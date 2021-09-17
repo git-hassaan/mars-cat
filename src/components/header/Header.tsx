@@ -1,30 +1,47 @@
 import React from 'react';
-import { AppBar, Toolbar, IconButton, Typography, Box, Button } from "@material-ui/core";
-import useStyles from './HeaderStyles';
-import ShortTextIcon from '@material-ui/icons/ShortText';
+import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, Switch } from "@material-ui/core";
 import PublishIcon from '@material-ui/icons/Publish';
 import SettingsIcon from '@material-ui/icons/Settings';
 import LiveHelpIcon from '@material-ui/icons/LiveHelp';
 import LayersIcon from '@material-ui/icons/Layers';
 import SelectLanguage from './SelectLanguage';
+import SelectDocument from './SelectDocument';
+import useStyles from './HeaderStyles';
+
+interface IProps{
+    setThemeType: Function,
+    themeType: boolean
+}
 
 
-const Header = () => {
+const Header = ({setThemeType, themeType}:IProps) => {
     const classes = useStyles();
+
+    const handleChange = (event:React.ChangeEvent<HTMLInputElement>) => {
+        setThemeType(event.target.checked);
+    };
 
     return(
         <AppBar className={classes.header} color="default" position="static">
             <Toolbar>
                 <Box display="flex" alignItems="center">
-                    <IconButton edge="start">
-                        <ShortTextIcon color="primary" fontSize="large" />
-                    </IconButton>
+                    <SelectDocument />
                     <SelectLanguage />
                     <Box ml={4}>
                         <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
                     </Box>
+                    <Box width={250} ml={8.5}>
+                        <Typography variant="body2" className={classes.progressTextStyle}>Files: 20/100</Typography>
+                        <LinearProgress color="secondary" variant="determinate" value={30} />
+                    </Box>
                 </Box>
                 <Box display="flex" alignItems="center">
+                    <Switch
+                        checked={themeType}
+                        onChange={handleChange}
+                        name="checkedA"
+                        inputProps={{ 'aria-label': 'secondary checkbox' }}
+                    />
                     <Button color="inherit">
                         <PublishIcon color="action" fontSize="medium" />
                         <Box ml={.5} mr={1}>
@@ -49,7 +66,7 @@ const Header = () => {
                             <Typography variant="body2">Help Center</Typography>
                         </Box>
                     </Button>
-                    <Box pl={3.5} ml={3} className={classes.logoDivider}>
+                    <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
                         <img src="/assets/images/logo.png" />
                     </Box>
                 </Box>

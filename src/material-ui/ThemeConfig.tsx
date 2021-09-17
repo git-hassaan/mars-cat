@@ -9,7 +9,7 @@ let ThemeConfig = createTheme({
       main: '#F77D3D',
       dark: '#e86a28',
       contrastText: '#fff'
-   },
+    },
     secondary: {
       light: '#f9d696',
       main: '#F8C567',
@@ -39,12 +39,12 @@ let ThemeConfig = createTheme({
     grey:{
       100:'#fff'
     },
-    // text: {
-    //   primary: '#3a3a3a',
-    //   secondary: '#6b778c',
-    //   disabled: 'rgba(0,0,0,0.38)',
-    //   hint: 'rgba(0,0,0,0.38)'
-    // },
+    text: {
+      primary: '#494949',
+      secondary: '#6b778c',
+      disabled: 'rgba(0,0,0,0.38)',
+      hint: 'rgba(0,0,0,0.38)'
+    },
   },
   
   typography: {
@@ -93,19 +93,28 @@ let ThemeConfig = createTheme({
     //   },
     // },
     
-    MuiButton: {
-      text: {
-        color: 'white',
-        root: {
-          fontSize: '1rem',
-        }
-      },
+    // MuiButton: {
+    //   text: {
+    //     color: 'white',
+    //     root: {
+    //       fontSize: '1rem',
+    //     }
+    //   },
       
-    },
+    // },
 
     MuiAppBar:{
+      colorDefault: {
+        color: '#494949'
+      },
       root:{
-        boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.15)'
+        boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.15) !important'
+      },
+    },
+
+    MuiLinearProgress:{
+      determinate:{
+        backgroundColor: '#f3f3f3'
       }
     },
 
@@ -118,10 +127,10 @@ let ThemeConfig = createTheme({
       }
     },
 
-    MuiPaper:{
+    MuiCard:{
       root:{
-        filter: 'drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.2))',
-        boxShadow: 'none !important'
+        filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))',
+        boxShadow: 'none'
       }
     },
     
@@ -131,6 +140,12 @@ let ThemeConfig = createTheme({
     //     minHeight:56,
     //   },
     // },
+
+    MuiSvgIcon:{
+      root:{
+        color: '#00000080'
+      }
+    },
 
     MuiFormLabel: {
       asterisk: {

@@ -1,15 +1,15 @@
-import React from 'react';
+import React, { MouseEvent } from 'react';
 import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core";
-import useStyles from './HeaderStyles';
 import LanguageIcon from '@material-ui/icons/Language';
+import useStyles from './HeaderStyles';
 
 
 const SelectLanguage = () => {
     const classes = useStyles();
-    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   
-    const handleClick = (event:any) => {
-      setAnchorEl(event.currentTarget);
+    const handleClick = (event: MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
     };
   
     const handleClose = () => {
@@ -26,6 +26,7 @@ const SelectLanguage = () => {
             </Button>
             <Menu
                 id="UserMenu"
+                className={classes.headerMenu}
                 anchorEl={anchorEl}
                 keepMounted
                 open={Boolean(anchorEl)}
