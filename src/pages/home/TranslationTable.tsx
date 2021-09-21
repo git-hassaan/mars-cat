@@ -10,6 +10,8 @@ import HelpOutlineRoundedIcon from '@material-ui/icons/HelpOutlineRounded';
 import WarningIcon from '@material-ui/icons/Warning';
 import BorderColorOutlinedIcon from '@material-ui/icons/BorderColorOutlined';
 import LinkOutlinedIcon from '@material-ui/icons/LinkOutlined';
+import { ReactComponent as ListSearch } from '../../shared/icons/list-search.svg';
+import { ReactComponent as Clean } from '../../shared/icons/clean.svg';
 import useStyles from "./HomeStyles";
 
 const TranslationTable = () => {
@@ -26,7 +28,7 @@ const TranslationTable = () => {
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" flexWrap="wrap" justifyContent="space-between">
                     <Box mr={2.75}>
-                        <SearchIcon />
+                        <ListSearch />
                     </Box>
                     <Box className={classes.fieldWrap} position="relative">
                         <TextField variant="outlined" size="small" placeholder="Original" />
@@ -37,7 +39,7 @@ const TranslationTable = () => {
                             <Button size="small" variant="contained" color="primary" className={classes.replaceBtn} disableElevation>Replace All</Button>
                         </Box>
                     </Box>
-                    <Box height={34} ml={3} display="flex">
+                    <Box height={48} ml={3} mt={-1} display="flex">
                         <FormControlLabel
                             control={<Checkbox checked={caseSensitive} onChange={handleCaseCheck} name="caseSensitive" />}
                             label="Aa"
@@ -52,7 +54,7 @@ const TranslationTable = () => {
                             <CachedRoundedIcon />
                         </IconButton>
                         <IconButton>
-                            <FormatPaintOutlinedIcon />
+                            <Clean />
                         </IconButton>
                     </Box>
                 </Box>

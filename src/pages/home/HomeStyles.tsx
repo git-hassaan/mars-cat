@@ -42,8 +42,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .MuiFormControl-root':{
                 width:'calc(50% - 12px)',
                 '& .MuiOutlinedInput-inputMarginDense':{
-                    paddingTop: 7.5,
-                    paddingBottom: 7.5,
+                    paddingTop: 5.5,
+                    paddingBottom: 9.5,
                     backgroundColor: 'rgba(232,232,232,0.5)',
                     borderRadius: 2,
                     '&::placeholder':{
@@ -62,8 +62,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .MuiFormControl-root':{
                 width:'72%',
                 '& .MuiOutlinedInput-inputMarginDense':{
-                    paddingTop: 7.5,
-                    paddingBottom: 7.5,
+                    paddingTop: 5.5,
+                    paddingBottom: 9.5,
                     backgroundColor: 'rgba(232,232,232,0.5)',
                     borderRadius: 2,
                     '&::placeholder':{

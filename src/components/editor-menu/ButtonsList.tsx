@@ -9,12 +9,13 @@ import TranslateOutlinedIcon from '@material-ui/icons/TranslateOutlined';
 import VisibilityIcon from '@material-ui/icons/Visibility';
 import DoneAllIcon from '@material-ui/icons/DoneAll';
 import ClearIcon from '@material-ui/icons/Clear';
-import PlaylistAddCheckIcon from '@material-ui/icons/PlaylistAddCheck';
 import CodeIcon from '@material-ui/icons/Code';
 import MemoryIcon from '@material-ui/icons/Memory';
-import FilterListIcon from '@material-ui/icons/FilterList';
-import FindReplaceIcon from '@material-ui/icons/FindReplace';
-import RotateRightOutlinedIcon from '@material-ui/icons/RotateRightOutlined';
+import { ReactComponent as TrackChanges } from '../../shared/icons/track-changes.svg';
+import { ReactComponent as ListSearch } from '../../shared/icons/list-search.svg';
+import { ReactComponent as VerifyChanges } from '../../shared/icons/verify-changes.svg';
+import { ReactComponent as Filter } from '../../shared/icons/filter.svg';
+
 
 const ButtonsList = [
     [
@@ -39,14 +40,14 @@ const ButtonsList = [
         {name:'MT', icon:<MemoryIcon />, options:['Option 1', 'Option 2']}
     ],
     [
-        {name:'Track Changes', icon:<PlaylistAddCheckIcon />},
+        {name:'Track Changes', icon:<TrackChanges />},
         {name:'Accept', icon:<DoneAllIcon />, options:['Accept Segment Changes', 'Accept All Changes']},
         {name:'Reject', icon:<ClearIcon />, options:['Reject Segment Changes', 'Reject All Changes']}
     ],
-    [{name:'Replace', icon:<FindReplaceIcon />}],
-    [{name:'Verify', icon:<RotateRightOutlinedIcon />}],
+    [{name:'Replace', icon:<ListSearch />}],
+    [{name:'Verify', icon:<VerifyChanges />}],
     [
-        {name:'All Segments', icon:<FilterListIcon />, options:['Option 1', 'Option 2']}
+        {name:'All Segments', icon:<Filter />, options:['Option 1', 'Option 2']}
     ],
 ];
 
