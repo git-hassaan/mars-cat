@@ -75,4 +75,4 @@ const Header = ({setThemeType, themeType}:IProps) => {
     )
 }
 
-export default Header;
+export default React.memo(Header);

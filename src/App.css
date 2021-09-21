@@ -1,3 +1,23 @@
 body{
   background-color: #E5E5E5;
 }
+
+/* .custom-table,
+.custom-table th,
+.custom-table td{
+  border: 1px solid #E0E0E0;
+  font-size: 13px;
+  padding: 10.5px 8px;
+} */
+
+/* .custom-table tr{
+  transition: all .3s;
+} */
+
+/* .custom-table tr:nth-child(2n+1){
+  background-color: #FCFCFC;
+} */
+
+/* .custom-table tr:hover{
+  background-color: #FCF5ED;
+} */

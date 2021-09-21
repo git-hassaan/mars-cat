@@ -16,4 +16,4 @@ const EditorMenu = () => {
     )
 }
 
-export default EditorMenu;
+export default React.memo(EditorMenu);

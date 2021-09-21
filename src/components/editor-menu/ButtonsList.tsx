@@ -10,35 +10,44 @@ import VisibilityIcon from '@material-ui/icons/Visibility';
 import DoneAllIcon from '@material-ui/icons/DoneAll';
 import ClearIcon from '@material-ui/icons/Clear';
 import PlaylistAddCheckIcon from '@material-ui/icons/PlaylistAddCheck';
-import SearchIcon from '@material-ui/icons/Search';
 import CodeIcon from '@material-ui/icons/Code';
-
+import MemoryIcon from '@material-ui/icons/Memory';
+import FilterListIcon from '@material-ui/icons/FilterList';
+import FindReplaceIcon from '@material-ui/icons/FindReplace';
+import RotateRightOutlinedIcon from '@material-ui/icons/RotateRightOutlined';
 
 const ButtonsList = [
     [
-        {name:'Confirm', icon:<CheckIcon />, more:true , options:['Confirm', 'Confirm All Segments']}
+        {name:'Confirm', icon:<CheckIcon />, options:['Confirm', 'Confirm All Segments']}
     ],
     [
-        {name:'Copy', icon:<FileCopyOutlinedIcon />, more:true, options:['Confirm', 'Confirm All Segments']},
-        {name:'Clear', icon:<FormatClearOutlinedIcon />, more:true, options:['Confirm', 'Confirm All Segments']}
+        {name:'Copy', icon:<FileCopyOutlinedIcon />, options:['Copy', 'Copy to All Empty']},
+        {name:'Clear', icon:<FormatClearOutlinedIcon />, options:['Clear', 'Clear All']}
     ],
     [
-        {name:'Merge', icon:<MergeTypeOutlinedIcon />, more:false},
-        {name:'Split', icon:<CallSplitOutlinedIcon />, more:false}
+        {name:'Merge', icon:<MergeTypeOutlinedIcon />},
+        {name:'Split', icon:<CallSplitOutlinedIcon />}
+    ],
+    [{name:'Insert Tag', icon:<CodeIcon />}],
+    [
+        {name:'Undo', icon:<UndoOutlinedIcon />},
+        {name:'Next', icon:<RedoOutlinedIcon />}
+    ],
+    [{name:'Whitespace', icon:<VisibilityIcon />}],
+    [
+        {name:'PT', icon:<TranslateOutlinedIcon />, options:['Option 1', 'Option 2']},
+        {name:'MT', icon:<MemoryIcon />, options:['Option 1', 'Option 2']}
     ],
     [
-        {name:'Undo', icon:<UndoOutlinedIcon />, more:false},
-        {name:'Next', icon:<RedoOutlinedIcon />, more:false}
+        {name:'Track Changes', icon:<PlaylistAddCheckIcon />},
+        {name:'Accept', icon:<DoneAllIcon />, options:['Accept Segment Changes', 'Accept All Changes']},
+        {name:'Reject', icon:<ClearIcon />, options:['Reject Segment Changes', 'Reject All Changes']}
     ],
-    [{name:'MT', icon:<TranslateOutlinedIcon />, more:false}],
-    [{name:'Whitespace', icon:<VisibilityIcon />, more:false}],
+    [{name:'Replace', icon:<FindReplaceIcon />}],
+    [{name:'Verify', icon:<RotateRightOutlinedIcon />}],
     [
-        {name:'Accept', icon:<DoneAllIcon />, more:true, options:['Confirm', 'Confirm All Segments']},
-        {name:'Refuse', icon:<ClearIcon />, more:true, options:['Confirm', 'Confirm All Segments']}
+        {name:'All Segments', icon:<FilterListIcon />, options:['Option 1', 'Option 2']}
     ],
-    [{name:'QA', icon:<PlaylistAddCheckIcon />, more:true, options:['Confirm', 'Confirm All Segments']}],
-    [{name:'Replace', icon:<SearchIcon />, more:false}],
-    [{name:'Insert Tag', icon:<CodeIcon />, more:false}],
 ];
 
 export default ButtonsList;

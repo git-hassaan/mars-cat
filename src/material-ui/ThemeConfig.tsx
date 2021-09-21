@@ -49,67 +49,54 @@ let ThemeConfig = createTheme({
   
   typography: {
     fontSize: 14,
-    h1: {
-      // '@media (min-width:600px)': {
-      //   fontSize: '1.5rem'
-      // },
-    },
     button: {
-      // fontSize: '1rem',
       fontSize: '0.875rem',
       textTransform: 'none',
-      // minHeight: 40,
-      // ripple: {
-      //   color: 'red',
-      // },
     },
     fontFamily: [
-      '"Segoe UI Regular"',
-      '"Segoe UI Light"',
-      '"Segoe UI Semibold"',
-      '"Al Bayan Plain"',
-      '"Arial"',
-      '"Segoe UI Bold"',
-      '"Segoe UI Symbol"',
-      '"Segoe UI Emoji"',
+      '"Roboto"',
+      '"Arial"', 
+      '"Helvetica Neue"',
       '"-apple-system"',
       '"BlinkMacSystemFont"',
-      '"Segoe UI"',
-      '"Roboto"',
-      '"Helvetica Neue"',
-      '"Arial"',
-      '"sans-serif"',
       '"Apple Color Emoji"',
-      'sans-serif'
+      '"sans-serif"',
       
     ].join(','),
   },
   
   overrides: {
-    // MuiCssBaseline: {
-    //   '@global': {
-    //     'body': {
-    //     }
-    //   },
-    // },
-    
-    // MuiButton: {
-    //   text: {
-    //     color: 'white',
-    //     root: {
-    //       fontSize: '1rem',
-    //     }
-    //   },
-      
-    // },
 
     MuiAppBar:{
       colorDefault: {
         color: '#494949'
       },
       root:{
-        boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.15) !important'
+        boxShadow: '0px 0px 7px rgb(0 0 0 / 15%) !important'
       },
+    },
+
+    MuiTableRow:{
+      root:{
+        transition: 'all .3s',
+        '&:nth-child(2n+1)':{
+          backgroundColor: '#FCFCFC'
+        },
+        '&:hover':{
+          backgroundColor: '#FCF5ED',
+          '& td':{
+            color:'#393939'
+          }
+        }
+      }
+    },
+
+    MuiTableCell:{
+      root:{
+        border: '1px solid #E0E0E0 !important',
+        fontSize: 13,
+        padding: '10.5px 8px'
+      }
     },
 
     MuiLinearProgress:{
@@ -133,13 +120,6 @@ let ThemeConfig = createTheme({
         boxShadow: 'none'
       }
     },
-    
-    // MuiButton: {
-    //   sizeLarge: {
-    //     // Adjust spacing to reach minimal touch target hitbox
-    //     minHeight:56,
-    //   },
-    // },
 
     MuiSvgIcon:{
       root:{
@@ -152,19 +132,6 @@ let ThemeConfig = createTheme({
         color: '#ff0000',
       },
     },
-
-    //overriding typography
-    MuiTypography:{
-      h1:{
-        // fontSize: 1,
-        // '@media (min-width:800px)': {
-        //   fontSize: '1rem'
-        // },
-        // '@media (min-width:600px)': {
-        //   fontSize: '1.5rem',
-        // }
-      }
-    }
 
   }
   

@@ -56,4 +56,4 @@ const SelectLanguage = () => {
     )
 }
 
-export default SelectLanguage;
+export default React.memo(SelectLanguage);

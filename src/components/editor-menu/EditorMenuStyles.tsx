@@ -14,12 +14,14 @@ export const useStyles = makeStyles((theme: Theme) =>
                 padding: '0 !important',
                 '& .MuiButton-root':{
                     border: 'none',
+                    minWidth: 'auto',
                     '& .MuiButton-label':{
                         display: 'flex',
                         flexDirection: 'column',
                         '& p':{
-                            fontSize: 13,
-                            minWidth: 46
+                            fontSize: 12,
+                            minWidth: 46,
+                            maxWidth: 71
                         },
                         '& svg':{
                             fontSize: 20,

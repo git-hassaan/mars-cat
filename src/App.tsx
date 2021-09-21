@@ -19,7 +19,7 @@ function App() {
                 <Header setThemeType={setThemeType} themeType={themeType} />
                 <Box px={3} py={2}>
                     <EditorMenu />
-                    {/* <Home/> */}
+                    <Home/>
                 </Box>
             </ThemeProvider>
         </div>

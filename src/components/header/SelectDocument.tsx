@@ -54,4 +54,4 @@ const SelectDocument = () => {
     )
 }
 
-export default SelectDocument;
+export default React.memo(SelectDocument);

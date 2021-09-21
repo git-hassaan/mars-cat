@@ -49,49 +49,22 @@ let ThemeConfig = createTheme({
   
   typography: {
     fontSize: 14,
-    h1: {
-      // '@media (min-width:600px)': {
-      //   fontSize: '1.5rem'
-      // },
-    },
     button: {
-      // fontSize: '1rem',
       fontSize: '0.875rem',
       textTransform: 'none',
-      // minHeight: 40,
-      // ripple: {
-      //   color: 'red',
-      // },
     },
     fontFamily: [
-      '"Segoe UI Regular"',
-      '"Segoe UI Light"',
-      '"Segoe UI Semibold"',
-      '"Al Bayan Plain"',
-      '"Arial"',
-      '"Segoe UI Bold"',
-      '"Segoe UI Symbol"',
-      '"Segoe UI Emoji"',
+      '"Roboto"',
+      '"Arial"', 
+      '"Helvetica Neue"',
       '"-apple-system"',
       '"BlinkMacSystemFont"',
-      '"Segoe UI"',
-      '"Roboto"',
-      '"Helvetica Neue"',
-      '"Arial"',
-      '"sans-serif"',
       '"Apple Color Emoji"',
-      'sans-serif'
-      
+      '"sans-serif"',
     ].join(','),
   },
   
   overrides: {
-    // MuiCssBaseline: {
-    //   '@global': {
-    //     'body': {
-    //     }
-    //   },
-    // },
     
     MuiButton: {
       text: {
@@ -112,9 +85,26 @@ let ThemeConfig = createTheme({
       },
     },
 
+    MuiTableRow:{
+      root:{
+        transition: 'all .3s',
+        '&:hover':{
+          backgroundColor: '#616161'
+        }
+      }
+    },
+
+    MuiTableCell:{
+      root:{
+        border: '1px solid #595959 !important',
+        fontSize: 13,
+        padding: '10.5px 8px'
+      }
+    },
+
     MuiLinearProgress:{
       determinate:{
-        backgroundColor: '#f3f3f3'
+        backgroundColor: '#424242'
       }
     },
 
@@ -139,31 +129,12 @@ let ThemeConfig = createTheme({
         color: '#fff'
       }
     },
-    // MuiButton: {
-    //   sizeLarge: {
-    //     // Adjust spacing to reach minimal touch target hitbox
-    //     minHeight:56,
-    //   },
-    // },
 
     MuiFormLabel: {
       asterisk: {
         color: '#ff0000',
       },
     },
-
-    //overriding typography
-    MuiTypography:{
-      h1:{
-        // fontSize: 1,
-        // '@media (min-width:800px)': {
-        //   fontSize: '1rem'
-        // },
-        // '@media (min-width:600px)': {
-        //   fontSize: '1.5rem',
-        // }
-      }
-    }
 
   }
   

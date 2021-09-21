@@ -1,12 +1,11 @@
 import React from 'react';
 import { Card, CardContent, Button, Typography, ButtonGroup, MenuItem, Menu, Fade } from '@material-ui/core';
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
+import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
 import useStyles from './EditorMenuStyles';
 
 interface IButton{
     name:string, 
     icon:React.ReactNode,
-    more:boolean,
     options?:string[]
 }
 
@@ -36,13 +35,13 @@ const ActionWraper = ({actionButtons}:IProps) => {
                     {actionButtons.map((item:IButton,index) => (
                         <>
                             <Button 
-                                style={{padding:(actionButtons.length>1? (index==0?'8px 6px 10px 12px':'8px 10px 10px 6px'):'8px 12px 10px')}}
+                                style={{padding:(actionButtons.length>1? (index==0?'12px 0px 7px 10px':'12px 10px 7px 0px'):'8px 12px 10px')}}
                                 onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index)}
                             >
                                 {item.icon}
                                 <Typography variant="body2">{item.name}</Typography>
-                                {item.more &&
-                                    <MoreHorizIcon className={classes.actionIcon} />
+                                {item.options &&
+                                    <ArrowDropDownIcon className={classes.actionIcon} />
                                 }
                             </Button>
                             {/* @ts-ignore */}
@@ -84,4 +83,4 @@ const ActionWraper = ({actionButtons}:IProps) => {
     )
 }
 
-export default ActionWraper;
+export default React.memo(ActionWraper);
