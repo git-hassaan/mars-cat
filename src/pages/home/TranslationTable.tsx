@@ -27,7 +27,7 @@ const TranslationTable = () => {
 		<Box>
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" flexWrap="wrap" justifyContent="space-between">
-                    <Box mr={2.75}>
+                    <Box className={classes.searchIcon} mr={2.75}>
                         <ListSearch />
                     </Box>
                     <Box className={classes.fieldWrap} position="relative">

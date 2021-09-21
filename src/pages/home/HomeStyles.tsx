@@ -94,6 +94,12 @@ export const useStyles = makeStyles((theme: Theme) =>
         segmentTabBar:{
             boxShadow: 'none !important',
             borderBottom: '2px solid #E5E5E5'
+        },
+        searchIcon:{
+            '& svg':{
+                width: 21,
+                height: 'auto'
+            }
         }
     }),
 );
