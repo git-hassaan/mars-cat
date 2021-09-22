@@ -91,6 +91,18 @@ let ThemeConfig = createTheme({
       }
     },
 
+    MuiTableHead:{
+      root:{
+        '& .MuiTableRow-root':{
+          backgroundColor: '#E4E4E4',
+          '& th':{
+            fontFamily:'Roboto Medium',
+            textTransform:'uppercase'
+          }
+        }
+      }
+    },
+
     MuiTableCell:{
       root:{
         border: '1px solid #E0E0E0 !important',
