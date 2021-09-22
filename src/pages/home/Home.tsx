@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Box, Grid, Button } from "@material-ui/core";
+import React from "react";
+import { Box, Grid } from "@material-ui/core";
 import useStyles from "./HomeStyles";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";

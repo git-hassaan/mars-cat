@@ -5,6 +5,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         boxWrap: {
             borderRadius:8,
             boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
+            height:"100%"
         },
         translationTable:{
             '& tr td':{
@@ -12,7 +13,8 @@ export const useStyles = makeStyles((theme: Theme) =>
                     minWidth:30
                 },
                 '&:nth-child(2)':{
-                    width:'40%'
+                    width:'40%',
+                    position:'relative'
                 },
                 '&:nth-child(3)':{
                     minWidth:53
@@ -57,10 +59,51 @@ export const useStyles = makeStyles((theme: Theme) =>
                 }
             }
         },
-        replaceWith:{
-            width: '100%',
+        replaceBtn:{
+            height: 34,
+            minWidth: 90,
+            marginLeft: 16
+        },
+        textStatus:{
+            fontSize: '12px !important',
+            width: 'auto !important',
+            height: 'auto !important',
+            display: 'inline-block !important',
+            padding: '3px 5px',
+            borderRadius: '2px !important',
+            '&.transparent':{
+                backgroundColor:'transparent !important',
+                color: '#C4C4C4',
+                border:'1px solid #C4C4C4'
+            },
+        },
+        segmentTabBar:{
+            boxShadow: 'none !important',
+            borderBottom: '2px solid #E5E5E5',
+            '& .MuiTab-root':{
+                minWidth: 80
+            }
+        },
+        searchIcon:{
+            '& svg':{
+                width: 21,
+                height: 'auto'
+            }
+        },
+        infoIconBlue:{
+            color:"#3D5882"
+        },
+        replaceWithField:{
+            width: '100% !important',
+            marginTop:'16px !important'
+        },
+        sourceIcon:{
+            position: 'absolute',
+            right: 9
+        },
+        tbFields:{
             '& .MuiFormControl-root':{
-                width:'72%',
+                width:'calc(50% - 4px)',
                 '& .MuiOutlinedInput-inputMarginDense':{
                     paddingTop: 5.5,
                     paddingBottom: 9.5,
@@ -77,30 +120,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                 }
             }
         },
-        replaceBtn:{
-            height: 34,
-            minWidth: 90,
-            marginLeft: 16
-        },
-        textStatus:{
-            backgroundColor: `${theme.palette.secondary.main} !important`,
-            fontSize: '12px !important',
-            width: 'auto !important',
-            height: 'auto !important',
-            display: 'inline-block !important',
-            padding: '3px 5px',
-            borderRadius: '2px !important'
-        },
-        segmentTabBar:{
-            boxShadow: 'none !important',
-            borderBottom: '2px solid #E5E5E5'
-        },
-        searchIcon:{
-            '& svg':{
-                width: 21,
-                height: 'auto'
-            }
-        }
     }),
 );
 

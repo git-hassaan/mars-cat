@@ -67,13 +67,20 @@ let ThemeConfig = createTheme({
   overrides: {
     
     MuiButton: {
+      root:{
+        '& svg':{
+          '& *':{
+            fill: '#fff',
+            fillOpacity: 1
+          }
+        }
+      },
       text: {
         color: 'white',
         root: {
           fontSize: '1rem',
         }
       },
-      
     },
 
     MuiAppBar:{

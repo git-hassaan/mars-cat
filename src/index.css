@@ -46,3 +46,15 @@ code {
 .font_14{
   font-size: 14px !important;
 }
+
+.color_success{
+  color: #43A047 !important;
+}
+
+.bg_success{
+  background-color: #43A047 !important;
+}
+
+.bg_secondary{
+  background-color: #f8c567 !important;
+}

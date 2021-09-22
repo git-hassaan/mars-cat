@@ -1,9 +1,6 @@
 import React from 'react';
 import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, Switch } from "@material-ui/core";
-import PublishIcon from '@material-ui/icons/Publish';
-import SettingsIcon from '@material-ui/icons/Settings';
-import LiveHelpIcon from '@material-ui/icons/LiveHelp';
-import LayersIcon from '@material-ui/icons/Layers';
+import * as Icons from '../../material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
@@ -43,25 +40,25 @@ const Header = ({setThemeType, themeType}:IProps) => {
                         inputProps={{ 'aria-label': 'secondary checkbox' }}
                     />
                     <Button color="inherit">
-                        <PublishIcon color="action" fontSize="medium" />
+                        <Icons.PublishIcon color="action" fontSize="medium" />
                         <Box ml={.5} mr={1}>
                             <Typography variant="body2">Submit</Typography>
                         </Box>
                     </Button>
                     <Button color="inherit">
-                        <SettingsIcon color="action" fontSize="medium" />
+                        <Icons.SettingsIcon color="action" fontSize="medium" />
                         <Box ml={.5} mr={1}>
                             <Typography variant="body2">Settings</Typography>
                         </Box>
                     </Button>
                     <Button color="inherit">
-                        <LayersIcon color="action" fontSize="medium" />
+                        <Icons.LayersIcon color="action" fontSize="medium" />
                         <Box ml={.5} mr={1}>
                             <Typography variant="body2">Shortcut</Typography>
                         </Box>
                     </Button>
                     <Button color="inherit">
-                        <LiveHelpIcon color="action" fontSize="medium" />
+                        <Icons.LiveHelpIcon color="action" fontSize="medium" />
                         <Box ml={.5} mr={1}>
                             <Typography variant="body2">Help Center</Typography>
                         </Box>

@@ -1,13 +1,8 @@
 import React from 'react';
 import { Card, CardContent, Button, Typography, ButtonGroup, MenuItem, Menu, Fade } from '@material-ui/core';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
+import { IButton } from './Interfaces';
+import { ArrowDropDownIcon } from '../../material-ui';
 import useStyles from './EditorMenuStyles';
-
-interface IButton{
-    name:string, 
-    icon:React.ReactNode,
-    options?:string[]
-}
 
 interface IProps{
     actionButtons: IButton[]
@@ -35,7 +30,7 @@ const ActionWraper = ({actionButtons}:IProps) => {
                     {actionButtons.map((item:IButton,index) => (
                         <>
                             <Button 
-                                style={{padding:(actionButtons.length>1? (index==0?'12px 0px 7px 10px':'12px 10px 7px 0px'):'8px 12px 10px')}}
+                                style={{padding:(actionButtons.length>1? (index==0?'10px 0px 10px 10px':'10px 10px 10px 0px'):'8px 12px 10px')}}
                                 onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index)}
                             >
                                 {item.icon}

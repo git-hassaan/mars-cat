@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ThemeProvider } from '@material-ui/core/styles';
 import { Box } from '@material-ui/core';
 import { ThemeConfig, ThemeConfigDark } from './material-ui';
-import { Header, EditorMenu } from './components';
+import { Header, EditorMenu, BottomBar } from './components';
 import Home from './pages/home/Home';
 import './App.css';
 
@@ -21,6 +21,7 @@ function App() {
                     <EditorMenu />
                     <Home/>
                 </Box>
+                <BottomBar />
             </ThemeProvider>
         </div>
     );

@@ -21,7 +21,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                         '& p':{
                             fontSize: 12,
                             minWidth: 46,
-                            maxWidth: 71
+                            maxWidth: 71,
+                            marginTop: 5,
+                            lineHeight: '13px'
                         },
                         '& svg':{
                             fontSize: 20,
@@ -31,8 +33,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
         },
         actionIcon:{
-            fontSize: 15,
-            marginTop: -6,
+            fontSize: '14px !important',
+            color:'#323232',
+            marginTop: -1,
         },
         headerMenu:{
             marginTop: 63,
@@ -50,6 +53,21 @@ export const useStyles = makeStyles((theme: Theme) =>
                 }
             }
         },
+        buttonGroup:{
+            display: 'flex !important',
+            flexWrap: 'wrap',
+            width: 92,
+            padding: 10,
+            alignContent: 'center',
+            justifyContent: 'center',
+            height: '50px !important',
+            '&>button':{
+                flex: '0 0 33.33%',
+                padding: 3,
+                minWidth: 'auto',
+                height: 25
+            }
+        }
     }),
 );
 

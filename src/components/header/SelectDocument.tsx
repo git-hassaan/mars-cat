@@ -1,7 +1,6 @@
 import React, { MouseEvent } from 'react';
 import { Box, MenuItem, Menu, Fade, IconButton } from "@material-ui/core";
-import ShortTextIcon from '@material-ui/icons/ShortText';
-import ArrowBackIosIcon from '@material-ui/icons/ArrowBackIos';
+import { ShortTextIcon, ArrowBackIosIcon } from '../../material-ui';
 import useStyles from './HeaderStyles';
 
 const SelectDocument = () => {
