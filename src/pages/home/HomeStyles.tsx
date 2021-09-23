@@ -120,6 +120,105 @@ export const useStyles = makeStyles((theme: Theme) =>
                 }
             }
         },
+        queryField:{
+            '& fieldset':{
+                border: '1px solid #E5E5E5',
+                filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
+            },
+            '& .MuiInputBase-root':{
+                padding: '13px 16px'
+            },
+            '& .MuiInputLabel-outlined':{
+                transform:'translate(16px, 13px) scale(1)',
+                fontSize:12,
+            },
+            '& .MuiInputLabel-outlined.MuiInputLabel-shrink':{
+                transform: 'translate(14px, -4px) scale(0.9) !important'
+            },
+            '& textarea':{
+                fontSize: 13
+            }
+        },
+        addQueryBtn:{
+            height: 34,
+            minWidth: 90,
+            marginTop:16
+        },
+        copyLink:{
+            fontSize:12,
+            display: 'flex',
+            alignItems: 'center'
+        },
+        pdfWraper:{
+            filter: 'drop-shadow(0px 0px 3px rgba(0, 0, 0, 0.1))'
+        },
+        pdfListWrap:{
+            '& p':{
+                fontSize:13,
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBottom: -16,
+                '&:last-child':{
+                    marginBottom: 0,
+                }
+            }
+        },
+        qaReportTable:{
+            '& thead tr th':{
+                width: '33.33%'
+            },
+            '& .MuiSvgIcon-root':{
+                fontSize: 20
+            },
+            '& del':{
+                color: '#f24822'
+            },
+            ' & ins':{
+                color: '#43a047'
+            }
+        },
+        qaFields:{
+            '& .MuiFormControl-root':{
+                width:'100%',
+                '& .MuiOutlinedInput-inputMarginDense':{
+                    paddingTop: 5.5,
+                    paddingBottom: 9.5,
+                    backgroundColor: 'rgba(232,232,232,0.5)',
+                    borderRadius: 2,
+                    '&::placeholder':{
+                        color: '#0000008A',
+                        fontSize: 13,
+                        opacity:1
+                    }
+                },
+                '& fieldset':{
+                    border: 'none'
+                }
+            }
+        },
+        qaSelect:{
+            '& .MuiSelect-root':{
+                padding: '7.5px 12px',
+                zIndex: 9,
+                fontSize: 12
+            },
+            '& .MuiInputLabel-outlined.MuiInputLabel-shrink':{
+                transform: 'translate(14px, -3px) scale(0.75) !important'
+            },
+            '& fieldset':{
+                backgroundColor: '#f3f3f3'
+            },
+            '& .MuiInputLabel-outlined':{
+                fontSize: 12,
+                transform: 'translate(12px, 12px) scale(1)'
+            },
+            '& .MuiSelect-iconOutlined':{
+                fontSize: 18,
+                top: 8,
+                right: 2,
+                zIndex: 9
+            }
+        }
     }),
 );
 

@@ -3,6 +3,9 @@ import { Box, Grid } from "@material-ui/core";
 import useStyles from "./HomeStyles";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
+import CommentBox from "./CommentBox";
+import StyleGuideBox from "./StyleGuideBox";
+import QAReport from "./QAReport";
 
 
 const Home = () => {
@@ -15,7 +18,10 @@ const Home = () => {
 					<TranslationTable />
 				</Grid>
 				<Grid item xs={4}>
-					<SegmentDataBox />
+					{/* <SegmentDataBox /> */}
+					{/* <CommentBox /> */}
+					{/* <StyleGuideBox /> */}
+					<QAReport />
 				</Grid>
 			</Grid>
 		</Box>

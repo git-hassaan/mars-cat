@@ -30,7 +30,7 @@ const TranslationTable = () => {
 	return (
 		<Box>
             <Paper className={classes.boxWrap} elevation={1}>
-                <Box p={3} display="flex" flexWrap="wrap" justifyContent="space-between">
+                <Box p={3} display="flex" justifyContent="space-between">
                     <Box className={classes.searchIcon} mr={2.75}>
                         <Icons.ListSearchIcon />
                     </Box>
@@ -139,7 +139,8 @@ const TranslationTable = () => {
                                     <TableCell>This Summit takes place as countries are going all out to fight COVID-19. To meet at such an unusual moment shows our resolve to stand together in face of difficulties and pursue shared development through cooperation.</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.HelpOutlineRoundedIcon />
+                                            <Icons.SmsOutlinedIcon />
+                                            <Icons.ReportProblemOutlinedIcon />
                                         </Box>
                                     </TableCell>
                                 </TableRow>

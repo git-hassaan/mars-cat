@@ -83,6 +83,14 @@ let ThemeConfig = createTheme({
       },
     },
 
+    MuiButtonBase: {
+      root:{
+        '& *':{
+            color:'#fff'
+          }
+        }
+    },
+
     MuiAppBar:{
       colorDefault: {
         color: '#fff'

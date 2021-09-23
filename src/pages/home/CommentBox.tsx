@@ -1,0 +1,40 @@
+import React from "react";
+import {Box, Button, Divider, Paper, TextField, Typography } from "@material-ui/core";
+import useStyles from "./HomeStyles";
+import { MessageBox } from "src/components";
+
+  
+const CommentBox = () => {
+	const classes = useStyles();
+
+	return (
+		<Box height="100%">
+            <Paper className={classes.boxWrap} elevation={1}>
+                <Box px={3} py={2.25}>
+                    <Box mb={1} display="flex" justifyContent="space-between">
+                        <Typography style={{fontSize:15,fontFamily:'Roboto Medium'}}>Comments</Typography>
+                    </Box>
+                    <Box>
+                        <TextField
+                            className={classes.queryField}
+                            label="Enter your comments"
+                            multiline
+                            rows={6}
+                            fullWidth
+                            variant="outlined"
+                        />
+                        <Button size="small" variant="contained" color="primary" className={classes.addQueryBtn} disableElevation>确定</Button>
+                    </Box>
+                    <Box py={4}>
+                        <Divider />
+                    </Box>
+                    {[0,1].map(() => (
+                        <MessageBox />
+                    ))}
+                </Box>
+            </Paper>
+		</Box>
+	);
+}
+
+export default  React.memo(CommentBox);

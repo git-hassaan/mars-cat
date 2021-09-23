@@ -1,12 +1,14 @@
 import React from "react";
-import { AppBar, Box, Button, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableRow, Tabs, TextField } from "@material-ui/core";
+import { AppBar, Box, Button, Divider, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableRow, Tabs, TextField, Tooltip, Typography } from "@material-ui/core";
 import { TabPanel, a11yProps } from 'src/material-ui';
+import * as Icons from 'src/material-ui';
 import useStyles from "./HomeStyles";
+import { MessageBox } from "src/components";
 
   
 const SegmentDataBox = () => {
 	const classes = useStyles();
-    const [value, setValue] = React.useState('tm');
+    const [value, setValue] = React.useState('query');
 
     const handleChange = (event:React.ChangeEvent<{}>, newValue:string) => {
       setValue(newValue);
@@ -18,14 +20,10 @@ const SegmentDataBox = () => {
                 <Box p={3}>
                     <AppBar className={classes.segmentTabBar} position="static" color="default">
                         <Tabs indicatorColor="primary" textColor="primary" value={value} onChange={handleChange}>
-                            <Tab
-                                value="tm"
-                                label={<Box fontSize="14px" fontFamily="Roboto Medium">TM</Box>}
-                                wrapped
-                                {...a11yProps('tm')}
-                            />
-                            <Tab value="tb" label={<Box fontSize="14px" fontFamily="Roboto Medium">TB</Box>} {...a11yProps('tb')} />
-                            <Tab value="query" label={<Box fontSize="14px" fontFamily="Roboto Medium">QUERY LOG</Box>} {...a11yProps('query')} />
+                            <Tab value="tm" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">TM</Box>} wrapped {...a11yProps('tm')}/>
+                            <Tab value="tb" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">TB</Box>} {...a11yProps('tb')} />
+                            <Tab value="mt" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">Machine Translation</Box>} {...a11yProps('mt')} />
+                            <Tab value="query" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">QUERY LOG</Box>} {...a11yProps('query')} />
                         </Tabs>
                     </AppBar>
                     <TabPanel value={value} index="tm">
@@ -86,7 +84,7 @@ const SegmentDataBox = () => {
                             <Box mt={.5}>Last Modified：2021-06-17 10:23:20</Box>
                         </Box>
                     </TabPanel>
-                    <TabPanel value={value} index="query">
+                    <TabPanel value={value} index="mt">
                         <TableContainer>
                             <Table>
                                 <TableBody>
@@ -103,6 +101,32 @@ const SegmentDataBox = () => {
                             <Box mt={.5}>Contributor：Translator's name</Box>
                             <Box mt={.5}>Last Modified：2021-06-17 10:23:20</Box>
                         </Box>
+                    </TabPanel>
+                    <TabPanel value={value} index="query">
+                        <Box mb={1} display="flex" justifyContent="space-between">
+                            <Typography style={{fontSize:15,fontFamily:'Roboto Medium'}}>Query Log</Typography>
+                            <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
+                                <Typography className={classes.copyLink}>Copy Link <Icons.LinkOutlinedIcon style={{marginLeft:7}} /></Typography>
+                            </Tooltip>
+                        </Box>
+                        <Box>
+                            <TextField
+                                className={classes.queryField}
+                                label="Enter query log"
+                                multiline
+                                rows={6}
+                                fullWidth
+                                variant="outlined"
+                            />
+                            <Button size="small" variant="contained" color="primary" className={classes.addQueryBtn} disableElevation>Add</Button>
+                        </Box>
+                        <Box py={4}>
+                            <Divider />
+                        </Box>
+                        {[0,1].map((val, index) => (
+                            <MessageBox />
+                        ))}
+                      
                     </TabPanel>
                 </Box>
             </Paper>
