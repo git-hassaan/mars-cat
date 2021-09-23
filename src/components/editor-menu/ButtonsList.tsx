@@ -1,4 +1,4 @@
-import * as Icons from '../../material-ui'
+import * as Icons from 'src/material-ui'
 
 const ButtonsList = [
     [

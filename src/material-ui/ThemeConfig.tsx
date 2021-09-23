@@ -94,7 +94,7 @@ let ThemeConfig = createTheme({
     MuiTableHead:{
       root:{
         '& .MuiTableRow-root':{
-          backgroundColor: '#E4E4E4',
+          backgroundColor: '#E4E4E4 !important',
           '& th':{
             fontFamily:'Roboto Medium',
             textTransform:'uppercase'

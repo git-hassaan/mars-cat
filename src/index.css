@@ -51,6 +51,10 @@ code {
   color: #43A047 !important;
 }
 
+.color_white{
+  color: #fff !important;
+}
+
 .bg_success{
   background-color: #43A047 !important;
 }

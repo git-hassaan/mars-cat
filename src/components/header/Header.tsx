@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, Switch } from "@material-ui/core";
-import * as Icons from '../../material-ui';
+import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ThemeProvider } from '@material-ui/core/styles';
 import { Box } from '@material-ui/core';
-import { ThemeConfig, ThemeConfigDark } from './material-ui';
-import { Header, EditorMenu, BottomBar } from './components';
-import Home from './pages/home/Home';
+import { ThemeConfig, ThemeConfigDark } from 'src/material-ui';
+import { Header, EditorMenu, BottomBar } from 'src/components';
+import Home from 'src/pages/home/Home';
 import './App.css';
 
 function App() {
@@ -17,7 +17,7 @@ function App() {
         <div className="App">
             <ThemeProvider theme={themeType? ThemeConfigDark:ThemeConfig}>
                 <Header setThemeType={setThemeType} themeType={themeType} />
-                <Box px={3} py={2}>
+                <Box px={3} pt={2} pb={8}>
                     <EditorMenu />
                     <Home/>
                 </Box>

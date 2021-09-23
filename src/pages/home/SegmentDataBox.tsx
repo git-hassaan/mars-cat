@@ -1,33 +1,7 @@
 import React from "react";
-import { AppBar, Box, Button, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Typography } from "@material-ui/core";
+import { AppBar, Box, Button, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableRow, Tabs, TextField } from "@material-ui/core";
+import { TabPanel, a11yProps } from 'src/material-ui';
 import useStyles from "./HomeStyles";
-
-function TabPanel(props:any) {
-    const { children, value, index, ...other } = props;
-  
-    return (
-        <div
-            role="tabpanel"
-            hidden={value !== index}
-            id={`wrapped-tabpanel-${index}`}
-            aria-labelledby={`wrapped-tab-${index}`}
-            {...other}
-        >
-            {value === index && (
-                <Box pt={2}>
-                    <Typography>{children}</Typography>
-                </Box>
-            )}
-        </div>
-    );
-}
-  
-function a11yProps(index:string) {
-    return {
-        id: `wrapped-tab-${index}`,
-        'aria-controls': `wrapped-tabpanel-${index}`,
-    };
-}
 
   
 const SegmentDataBox = () => {

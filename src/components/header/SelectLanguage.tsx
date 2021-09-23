@@ -1,6 +1,6 @@
 import React, { MouseEvent } from 'react';
 import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core";
-import { LanguageIcon } from '../../material-ui';
+import { LanguageIcon } from 'src/material-ui';
 import useStyles from './HeaderStyles';
 
 

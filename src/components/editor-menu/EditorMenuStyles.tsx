@@ -67,7 +67,16 @@ export const useStyles = makeStyles((theme: Theme) =>
                 minWidth: 'auto',
                 height: 25
             }
-        }
+        },
+        singleBtn:{
+            padding: '8px 12px 10px'
+        },
+        firstBtn:{
+            padding: '10px 0px 10px 10px'
+        },
+        secondBtn:{
+            padding: '10px 10px 10px 0px'
+        },
     }),
 );
 
