@@ -15,7 +15,7 @@ function App() {
 
     return (
         <div className="App">
-            <ThemeProvider theme={themeType=="light"? ThemeConfigDark:ThemeConfig}>
+            <ThemeProvider theme={themeType=="dark"? ThemeConfigDark:ThemeConfig}>
                 <CssBaseline />
                 <Header setThemeType={setThemeType} themeType={themeType} />
                 <Box px={3} pt={2} pb={8}>

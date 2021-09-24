@@ -70,7 +70,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         singleBtn:{
-            padding: '8px 12px 10px'
+            minWidth: '70px !important',
+            padding: '8px 12px 10px',
         },
         firstBtn:{
             padding: '10px 0px 10px 10px'
