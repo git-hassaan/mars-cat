@@ -17,13 +17,13 @@ export const useStyles = makeStyles((theme: Theme) =>
                     position:'relative'
                 },
                 '&:nth-child(3)':{
-                    minWidth:53
+                    minWidth:70
                 },
                 '&:nth-child(4)':{
                     width:'47%'
                 },
                 '&:nth-child(5)':{
-                    minWidth:50
+                    minWidth:65
                 },
             },
             '& .MuiSvgIcon-root':{
@@ -218,6 +218,14 @@ export const useStyles = makeStyles((theme: Theme) =>
                 right: 2,
                 zIndex: 9
             }
+        },
+        boxTitle:{
+            fontSize:15,
+            fontFamily:'Roboto Medium'
+        },
+        formDesc:{
+            fontSize:13,
+            margin:'8px 0 16px'
         }
     }),
 );

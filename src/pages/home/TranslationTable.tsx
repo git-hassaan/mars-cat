@@ -61,7 +61,7 @@ const TranslationTable = () => {
                         <IconButton>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
-                        <IconButton>
+                        <IconButton style={{width:48}}>
                             <Icons.CleanIcon />
                         </IconButton>
                     </Box>
@@ -139,7 +139,7 @@ const TranslationTable = () => {
                                     <TableCell>This Summit takes place as countries are going all out to fight COVID-19. To meet at such an unusual moment shows our resolve to stand together in face of difficulties and pursue shared development through cooperation.</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.SmsOutlinedIcon />
+                                            <Icons.SmsOutlinedIcon className="clickable_icon" />
                                             <Icons.ReportProblemOutlinedIcon />
                                         </Box>
                                     </TableCell>

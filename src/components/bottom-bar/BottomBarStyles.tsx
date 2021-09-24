@@ -97,7 +97,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         infoSmIcon:{
             fontSize: '16px !important',
-            color: '#0000004D',
+            color: theme.palette.grey[400],
             marginBottom: -3,
             marginRight: 2
         },

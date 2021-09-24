@@ -7,18 +7,19 @@ import useStyles from './EditorMenuStyles';
 interface IProps{
     actionButtons: IButton[]
 }
+interface IAnchor{
+    [x: number]: Element | ((element: Element) => Element) | null | undefined;
+}
 
 const ActionWraper = ({actionButtons}:IProps) => {
     const classes = useStyles();
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const [anchorEl, setAnchorEl] = React.useState<IAnchor>();
   
     const handleClick = (event: React.MouseEvent<HTMLElement>, index:number) => {
-        // @ts-ignore
         setAnchorEl({...anchorEl, [index]: event.currentTarget});
     };
   
     const handleClose = (index:number) => {
-    // @ts-ignore
       setAnchorEl({...anchorEl, [index]:null});
     };
 
@@ -39,15 +40,12 @@ const ActionWraper = ({actionButtons}:IProps) => {
                                     <ArrowDropDownIcon className={classes.actionIcon} />
                                 }
                             </Button>
-                            {/* @ts-ignore */}
-                            {anchorEl && anchorEl[index] && item.options &&
+                            {anchorEl && item.options &&
                                 <Menu
                                     id="UserMenu"
                                     className={classes.headerMenu}
-                                    // @ts-ignore
                                     anchorEl={anchorEl[index]}
                                     keepMounted
-                                    // @ts-ignore
                                     open={Boolean(anchorEl[index])}
                                     onClose={() => handleClose(index)}
                                     TransitionComponent={Fade}

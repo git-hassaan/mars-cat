@@ -16,8 +16,8 @@ const MessageBox = () => {
                     <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} /> 自己的用户名</Box>
                 </Box>
                 <Box height={18}>
-                    <Icons.CreateIcon style={{fontSize:16,marginRight:8}} />
-                    <Icons.DeleteIcon style={{fontSize:16}} />
+                    <Icons.CreateIcon className={`${classes.editIcon} clickable_icon`} />
+                    <Icons.DeleteIcon className={`${classes.deleteIcon} clickable_icon`} />
                 </Box>
             </Box>
         </Box>

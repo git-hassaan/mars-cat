@@ -12,7 +12,7 @@ const CommentBox = () => {
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box px={3} py={2.25}>
                     <Box mb={1} display="flex" justifyContent="space-between">
-                        <Typography style={{fontSize:15,fontFamily:'Roboto Medium'}}>Comments</Typography>
+                        <Typography className={classes.boxTitle}>Comments</Typography>
                     </Box>
                     <Box>
                         <TextField

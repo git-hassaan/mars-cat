@@ -1,7 +1,13 @@
 import React from 'react';
 import { Box, Typography } from "@material-ui/core";
 
-export function TabPanel(props:any) {
+interface IProps{
+    value:string,
+    index:string,
+    children: JSX.Element
+}
+
+export function TabPanel(props:IProps) {
     const { children, value, index, ...other } = props;
   
     return (

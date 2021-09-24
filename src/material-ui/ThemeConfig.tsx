@@ -1,4 +1,4 @@
-import { createTheme, responsiveFontSizes  } from '@material-ui/core/styles';
+import { createTheme, responsiveFontSizes, Theme  } from '@material-ui/core/styles';
 
 let ThemeConfig = createTheme({
   
@@ -41,7 +41,7 @@ let ThemeConfig = createTheme({
     },
     text: {
       primary: '#494949',
-      secondary: '#6b778c',
+      secondary: '#494949',
       disabled: 'rgba(0,0,0,0.38)',
       hint: 'rgba(0,0,0,0.38)'
     },
@@ -66,6 +66,14 @@ let ThemeConfig = createTheme({
   },
   
   overrides: {
+
+    MuiCssBaseline: {
+      '@global': {
+        body:{
+          backgroundColor:'#E5E5E5'
+        } 
+      },
+    },
 
     MuiAppBar:{
       colorDefault: {

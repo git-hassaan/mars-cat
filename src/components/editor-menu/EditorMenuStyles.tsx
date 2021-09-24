@@ -8,10 +8,12 @@ export const useStyles = makeStyles((theme: Theme) =>
             display: 'inline-block',
             marginRight: 16,
             '& .MuiButtonGroup-root':{
-                height: 70,
+                height: '70px !important',
             },
             '& .MuiCardContent-root':{
                 padding: '0 !important',
+                display: 'flex',
+                justifyContent:'center',
                 '& .MuiButton-root':{
                     border: 'none',
                     minWidth: 'auto',
@@ -20,7 +22,7 @@ export const useStyles = makeStyles((theme: Theme) =>
                         flexDirection: 'column',
                         '& p':{
                             fontSize: 12,
-                            minWidth: 46,
+                            minWidth: 36,
                             maxWidth: 71,
                             marginTop: 5,
                             lineHeight: '13px'
@@ -56,11 +58,10 @@ export const useStyles = makeStyles((theme: Theme) =>
         buttonGroup:{
             display: 'flex !important',
             flexWrap: 'wrap',
-            width: 92,
+            width: 95,
             padding: 10,
             alignContent: 'center',
             justifyContent: 'center',
-            height: '50px !important',
             '&>button':{
                 flex: '0 0 33.33%',
                 padding: 3,

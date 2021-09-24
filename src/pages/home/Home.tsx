@@ -18,10 +18,10 @@ const Home = () => {
 					<TranslationTable />
 				</Grid>
 				<Grid item xs={4}>
-					{/* <SegmentDataBox /> */}
+					<SegmentDataBox />
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}
-					<QAReport />
+					{/* <QAReport /> */}
 				</Grid>
 			</Grid>
 		</Box>

@@ -37,11 +37,12 @@ let ThemeConfig = createTheme({
       dark: '#388e3c'
     },
     grey:{
-      100:'#fff'
+      100:'#fff',
+      50: '#212121'
     },
     text: {
       primary: '#fff',
-      secondary: '#6b778c',
+      secondary: '#fff',
       disabled: 'rgba(0,0,0,0.38)',
       hint: 'rgba(0,0,0,0.38)'
     },
@@ -66,6 +67,14 @@ let ThemeConfig = createTheme({
   
   overrides: {
     
+    MuiCssBaseline: {
+      '@global': {
+        body:{
+          backgroundColor:'#212121'
+        } 
+      },
+    },
+
     MuiButton: {
       root:{
         '& svg':{
@@ -93,7 +102,8 @@ let ThemeConfig = createTheme({
 
     MuiAppBar:{
       colorDefault: {
-        color: '#fff'
+        color: '#fff',
+        backgroundColor: '#424242'
       },
       root:{
         boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.15)'

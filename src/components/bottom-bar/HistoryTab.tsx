@@ -13,6 +13,7 @@ const HistoryTab = ({value}:IProps) => {
 
     return(
         <TabPanel value={value} index="history">
+            <>
             <TableContainer>
                 <Table className={classes.historyTable}>
                     <TableHead>
@@ -52,6 +53,7 @@ const HistoryTab = ({value}:IProps) => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            </>
         </TabPanel>
     )
 }

@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ThemeProvider } from '@material-ui/core/styles';
-import { Box } from '@material-ui/core';
+import { Box, CssBaseline } from '@material-ui/core';
 import { ThemeConfig, ThemeConfigDark } from 'src/material-ui';
 import { Header, EditorMenu, BottomBar } from 'src/components';
 import Home from 'src/pages/home/Home';
 import './App.css';
 
 function App() {
-    const [themeType, setThemeType] = useState(false);
+    const [themeType, setThemeType] = useState('light');
 
     useEffect(() => {
         console.log(themeType)
@@ -15,7 +15,8 @@ function App() {
 
     return (
         <div className="App">
-            <ThemeProvider theme={themeType? ThemeConfigDark:ThemeConfig}>
+            <ThemeProvider theme={themeType=="light"? ThemeConfigDark:ThemeConfig}>
+                <CssBaseline />
                 <Header setThemeType={setThemeType} themeType={themeType} />
                 <Box px={3} pt={2} pb={8}>
                     <EditorMenu />

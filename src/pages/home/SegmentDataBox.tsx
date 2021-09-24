@@ -22,11 +22,12 @@ const SegmentDataBox = () => {
                         <Tabs indicatorColor="primary" textColor="primary" value={value} onChange={handleChange}>
                             <Tab value="tm" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">TM</Box>} wrapped {...a11yProps('tm')}/>
                             <Tab value="tb" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">TB</Box>} {...a11yProps('tb')} />
-                            <Tab value="mt" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">Machine Translation</Box>} {...a11yProps('mt')} />
                             <Tab value="query" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">QUERY LOG</Box>} {...a11yProps('query')} />
+                            <Tab value="mt" label={<Box color="#00000099" fontSize="14px" fontFamily="Roboto Medium">MACHINE TRANSLATION</Box>} {...a11yProps('mt')} />
                         </Tabs>
                     </AppBar>
                     <TabPanel value={value} index="tm">
+                        <>
                         <TableContainer>
                             <Table>
                                 <TableBody>
@@ -53,8 +54,10 @@ const SegmentDataBox = () => {
                             <Box mt={.5}>Contributor：Translator's name</Box>
                             <Box mt={.5}>Last Modified：2021-06-17 10:23:20</Box>
                         </Box>
+                        </>
                     </TabPanel>
                     <TabPanel value={value} index="tb">
+                        <>
                         <Box className={classes.tbFields} display="flex" justifyContent="space-between" position="relative" mb={2}>
                             <Box width="calc(100% - 72px)" display="flex" justifyContent="space-between">
                                 <TextField variant="outlined" size="small" placeholder="Source Term" />
@@ -83,8 +86,10 @@ const SegmentDataBox = () => {
                             <Box mt={.5}>Contributor：Translator's name</Box>
                             <Box mt={.5}>Last Modified：2021-06-17 10:23:20</Box>
                         </Box>
+                        </>
                     </TabPanel>
                     <TabPanel value={value} index="mt">
+                        <>
                         <TableContainer>
                             <Table>
                                 <TableBody>
@@ -101,12 +106,14 @@ const SegmentDataBox = () => {
                             <Box mt={.5}>Contributor：Translator's name</Box>
                             <Box mt={.5}>Last Modified：2021-06-17 10:23:20</Box>
                         </Box>
+                        </>
                     </TabPanel>
                     <TabPanel value={value} index="query">
+                        <>
                         <Box mb={1} display="flex" justifyContent="space-between">
-                            <Typography style={{fontSize:15,fontFamily:'Roboto Medium'}}>Query Log</Typography>
+                            <Typography className={classes.boxTitle}>Query Log</Typography>
                             <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
-                                <Typography className={classes.copyLink}>Copy Link <Icons.LinkOutlinedIcon style={{marginLeft:7}} /></Typography>
+                                <Typography className={`${classes.copyLink} clickable_icon`}>Copy Link <Icons.LinkOutlinedIcon style={{marginLeft:7}} /></Typography>
                             </Tooltip>
                         </Box>
                         <Box>
@@ -126,7 +133,7 @@ const SegmentDataBox = () => {
                         {[0,1].map((val, index) => (
                             <MessageBox />
                         ))}
-                      
+                      </>
                     </TabPanel>
                 </Box>
             </Paper>

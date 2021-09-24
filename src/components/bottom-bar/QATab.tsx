@@ -13,6 +13,7 @@ const QATab = ({value}:IProps) => {
 
     return(
         <TabPanel value={value} index="qa">
+            <>
             <TableContainer>
                 <Table className={classes.QATable}>
                     <TableHead>
@@ -45,6 +46,7 @@ const QATab = ({value}:IProps) => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            </>
         </TabPanel>
     )
 }

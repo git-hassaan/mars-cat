@@ -25,6 +25,65 @@ export const useStyles = makeStyles((theme: Theme) =>
         progressTextStyle:{
             fontSize: 13,
             marginBottom: 2
+        },
+        modalContentTitle:{
+            fontSize:14,
+            fontFamily:'Roboto Medium'
+        },
+        typeRadioWrap:{
+            '& .MuiFormGroup-root':{
+                flexDirection: 'row',
+                '& .MuiSvgIcon-root':{
+                    fontSize: 18
+                },
+                '& .MuiTypography-root':{
+                    fontSize: 13
+                },
+                '& .Mui-checked':{
+                    '& .MuiSvgIcon-root':{
+                        color: theme.palette.primary.main
+                    },
+                }
+            },
+            '& .MuiFormControl-root':{
+                '&:nth-child(2)':{
+                    width: 440,
+                    marginLeft:16
+                },
+                '& .MuiOutlinedInput-inputMarginDense':{
+                    paddingTop: 5.5,
+                    paddingBottom: 9.5,
+                    backgroundColor: 'rgba(232,232,232,0.5)',
+                    borderRadius: 2,
+                    '&::placeholder':{
+                        color: '#0000008A',
+                        fontSize: 13,
+                        opacity:1
+                    }
+                },
+                '& fieldset':{
+                    border: 'none'
+                }
+            }
+        },
+        shortcutTable:{
+            '& thead tr th':{
+                '&:nth-child(1)':{
+                    width:'50%'
+                },
+                '&:nth-child(2)':{
+                    width:'50%'
+                },
+            },
+            '& .MuiSvgIcon-root':{
+                fontSize: 20
+            },
+            '& del':{
+                color: '#f24822'
+            },
+            ' & ins':{
+                color: '#43a047'
+            }
         }
     }),
 );

@@ -12,15 +12,22 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
             '& .boxFooter':{
                 borderTop: '1px solid #E5E5E5',
-                backgroundColor: '#FCFCFC',
+                backgroundColor: theme.palette.grey[50],
                 borderRadius: '0 0 4px 4px'
             }
         },
         infoSmIcon:{
             fontSize: '16px !important',
-            color: '#0000004D',
+            color: theme.palette.grey[400],
             marginBottom: -3,
             marginRight: 2
+        },
+        editIcon:{
+            fontSize:16,
+            marginRight:8
+        },
+        deleteIcon:{
+            fontSize:16
         }
     }),
 );

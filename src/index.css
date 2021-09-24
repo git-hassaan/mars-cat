@@ -62,3 +62,16 @@ code {
 .bg_secondary{
   background-color: #f8c567 !important;
 }
+
+.clickable_icon{
+  cursor: pointer;
+  transition: all .3s !important;
+}
+
+.clickable_icon:hover{
+  color: #F77D3D;
+}
+
+.clickable_icon:hover svg{
+  color: #F77D3D;
+}

@@ -12,7 +12,7 @@ const StyleGuideBox = () => {
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box px={3} py={2.25}>
                     <Box mb={1} display="flex" justifyContent="space-between">
-                        <Typography style={{fontSize:15,fontFamily:'Roboto Medium'}}>Style Guide</Typography>
+                        <Typography className={classes.boxTitle}>Style Guide</Typography>
                     </Box>
                     <Box className={classes.pdfWraper}>
                         <img src="assets/images/pdf-preview.jpg" />

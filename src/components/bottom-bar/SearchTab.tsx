@@ -31,6 +31,7 @@ const QATab = ({value}:IProps) => {
 
     return(
         <TabPanel value={value} index="search">
+            <>
             <Box className={classes.typeRadioWrap} mb={2}>
                 <FormControl>
                     <RadioGroup name="type" value={type} onChange={handleChange}>
@@ -69,6 +70,7 @@ const QATab = ({value}:IProps) => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            </>
         </TabPanel>
     )
 }
