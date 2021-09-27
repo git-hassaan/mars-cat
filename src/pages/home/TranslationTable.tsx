@@ -82,7 +82,7 @@ const TranslationTable = () => {
                                             <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AT</Avatar>
                                         </Box>
                                     </TableCell>
-                                    <TableCell>Keeping up the Momentum and Working Together for a New Chapter in China</TableCell>
+                                    <TableCell contentEditable="true">Keeping up the Momentum and Working Together for a New Chapter in China</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />
@@ -101,7 +101,7 @@ const TranslationTable = () => {
                                             <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>
                                         </Box>
                                     </TableCell>
-                                    <TableCell>Xi Jinping, President of the People’s Republic of China</TableCell>
+                                    <TableCell contentEditable="true">Xi Jinping, President of the People’s Republic of China</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpIcon className={classes.infoIconBlue} />
@@ -119,7 +119,7 @@ const TranslationTable = () => {
                                             <Icons.ErrorIcon color="secondary" />
                                         </Box>
                                     </TableCell>
-                                    <TableCell>Ladies and Gentlemen, <del>F</del><ins>f</ins>riend</TableCell>
+                                    <TableCell contentEditable="true">Ladies and Gentlemen, <del>F</del><ins>f</ins>riend</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />
@@ -136,7 +136,7 @@ const TranslationTable = () => {
                                             <Icons.LockIcon />
                                         </Box>
                                     </TableCell>
-                                    <TableCell>This Summit takes place as countries are going all out to fight COVID-19. To meet at such an unusual moment shows our resolve to stand together in face of difficulties and pursue shared development through cooperation.</TableCell>
+                                    <TableCell contentEditable="true">This Summit takes place as countries are going all out to fight COVID-19. To meet at such an unusual moment shows our resolve to stand together in face of difficulties and pursue shared development through cooperation.</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.SmsOutlinedIcon className="clickable_icon" />
@@ -154,7 +154,7 @@ const TranslationTable = () => {
                                             <Icons.EditIcon />
                                         </Box>
                                     </TableCell>
-                                    <TableCell>It has been nine years since cooperation between China and Central and Eastern European countries (CEEC) started. <ins>Add something here</ins></TableCell>
+                                    <TableCell contentEditable="true">It has been nine years since cooperation between China and Central and Eastern European countries (CEEC) started. <ins>Add something here</ins></TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />
@@ -172,7 +172,7 @@ const TranslationTable = () => {
                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar>
                                         </Box>
                                     </TableCell>
-                                    <TableCell><del>Nine years on,</del> with a commitment to win-win cooperation and common development and a resolve to create a better future together, we jointly initiated this cooperation mechanism between China and CEE countries, a decision that responded to the call of our times and the trend of development. China-CEEC relations have thus entered a new stage.</TableCell>
+                                    <TableCell contentEditable="true"><del>Nine years on,</del> with a commitment to win-win cooperation and common development and a resolve to create a better future together, we jointly initiated this cooperation mechanism between China and CEE countries, a decision that responded to the call of our times and the trend of development. China-CEEC relations have thus entered a new stage.</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />
@@ -190,7 +190,7 @@ const TranslationTable = () => {
                                             <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar>
                                         </Box>
                                     </TableCell>
-                                    <TableCell>Nine years on, China-CEEC cooperation has stood the test of time and intricate changes in the international landscape. It has developed some principles that are reflective of its distinctive features and accepted by all parties.</TableCell>
+                                    <TableCell contentEditable="true">Nine years on, China-CEEC cooperation has stood the test of time and intricate changes in the international landscape. It has developed some principles that are reflective of its distinctive features and accepted by all parties.</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />
@@ -208,7 +208,7 @@ const TranslationTable = () => {
                                             <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar>
                                         </Box>
                                     </TableCell>
-                                    <TableCell>It has been nine years since cooperation between China and Central and Eastern European countries (CEEC) started. <ins>Add something here</ins></TableCell>
+                                    <TableCell contentEditable="true">It has been nine years since cooperation between China and Central and Eastern European countries (CEEC) started. <ins>Add something here</ins></TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />
@@ -226,7 +226,7 @@ const TranslationTable = () => {
                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar>
                                         </Box>
                                     </TableCell>
-                                    <TableCell>This Summit takes place as countries are going all out to fight COVID-19. To meet at such an unusual moment shows our resolve to stand together in face of difficulties and pursue shared development through cooperation.</TableCell>
+                                    <TableCell contentEditable="true">This Summit takes place as countries are going all out to fight COVID-19. To meet at such an unusual moment shows our resolve to stand together in face of difficulties and pursue shared development through cooperation.</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.HelpOutlineRoundedIcon />

@@ -133,7 +133,14 @@ export const useStyles = makeStyles((theme: Theme) =>
                     }
                 },
                 '& fieldset':{
-                    border: 'none'
+                    border: '1px solid rgba(232,232,232,0.5)',
+                    '&.':{
+                    }
+                },
+                '& .MuiOutlinedInput-root.Mui-focused':{
+                    '& fieldset':{
+                        border: '1px solid #f77d3d'
+                    }
                 }
             }
         },

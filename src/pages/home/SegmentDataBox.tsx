@@ -33,17 +33,17 @@ const SegmentDataBox = () => {
                                 <TableBody>
                                     <TableRow>
                                         <TableCell style={{width:'42%'}}>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                        <TableCell align="center" style={{minWidth:40}}>100%</TableCell>
+                                        <TableCell align="center" style={{minWidth:60}}>100%</TableCell>
                                         <TableCell>Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation</TableCell>
                                     </TableRow>
                                     <TableRow>
                                         <TableCell>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                        <TableCell>101%</TableCell>
+                                        <TableCell align="center" style={{minWidth:60}}>101%</TableCell>
                                         <TableCell>Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation</TableCell>
                                     </TableRow>
                                     <TableRow>
                                         <TableCell>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                        <TableCell>80%</TableCell>
+                                        <TableCell align="center" style={{minWidth:60}}>80%</TableCell>
                                         <TableCell>Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation</TableCell>
                                     </TableRow>
                                 </TableBody>
@@ -70,12 +70,12 @@ const SegmentDataBox = () => {
                                 <TableBody>
                                     <TableRow>
                                         <TableCell style={{width:'42%'}}>中华人民共和国主席</TableCell>
-                                        <TableCell align="center" style={{minWidth:40}}>TB</TableCell>
+                                        <TableCell align="center" style={{minWidth:60}}>TB</TableCell>
                                         <TableCell>President of the People’s Republic of China</TableCell>
                                     </TableRow>
                                     <TableRow>
                                         <TableCell>习近平</TableCell>
-                                        <TableCell>100%</TableCell>
+                                        <TableCell align="center" style={{minWidth:60}}>100%</TableCell>
                                         <TableCell>Xi Jinping</TableCell>
                                     </TableRow>
                                 </TableBody>
@@ -95,7 +95,7 @@ const SegmentDataBox = () => {
                                 <TableBody>
                                     <TableRow>
                                         <TableCell style={{width:'42%'}}>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                        <TableCell align="center" style={{minWidth:40}}>MT</TableCell>
+                                        <TableCell align="center" style={{minWidth:60}}>MT</TableCell>
                                         <TableCell>Keeping up the Momentum and Working Together for a New Chapter in China- CEEC Cooperation</TableCell>
                                     </TableRow>
                                 </TableBody>

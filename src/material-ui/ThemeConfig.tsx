@@ -115,7 +115,12 @@ let ThemeConfig = createTheme({
       root:{
         border: '1px solid #E0E0E0 !important',
         fontSize: 13,
-        padding: '10.5px 8px'
+        padding: '10.5px 8px',
+        outline: 'none',
+        wordBreak: 'break-all',
+        '&:focus':{
+          outline: '1px solid #f77d3d !important'
+        }
       }
     },
 
