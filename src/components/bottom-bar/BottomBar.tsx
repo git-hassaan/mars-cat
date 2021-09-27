@@ -8,10 +8,14 @@ import QATab from './QATab';
 import SearchTab from './SearchTab';
 import useStyles from './BottomBarStyles';
 
-const BottomBar = () => {
+interface IProps{
+    expanded: boolean,
+    setExpanded: Function
+}
+
+const BottomBar = ({expanded, setExpanded}:IProps) => {
     const classes = useStyles();
     const [value, setValue] = React.useState('history');
-    const [expanded, setExpanded] = React.useState(false);
 
     const handleChange = (event:React.ChangeEvent<{}>, newValue:string) => {
         if(!expanded){
@@ -42,7 +46,7 @@ const BottomBar = () => {
                     </AppBar>
                 </AccordionSummary>
                 <AccordionDetails className={classes.accordionDetails}>
-                    <Box width="100%" p={2} pt={0}>
+                    <Box width="100%" height={250} overflow="auto" p={2} pt={0}>
                         <HistoryTab value={value} />
                         <QATab value={value} />
                         <SearchTab value={value} />

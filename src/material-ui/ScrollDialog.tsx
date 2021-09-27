@@ -8,7 +8,8 @@ interface IProps{
     setOpen: Function,
     children: JSX.Element,
     title: string,
-    hideCloseBtn?: boolean
+    hideCloseBtn?: boolean,
+    handleSubmit?: Function
 }
 
 export const useStyles = makeStyles((theme: Theme) =>
@@ -50,12 +51,19 @@ export const useStyles = makeStyles((theme: Theme) =>
     })
 );
 
-const ScrollDialog = ({open, setOpen, children, title, hideCloseBtn}:IProps) => {
+const ScrollDialog = ({open, setOpen, children, title, hideCloseBtn, handleSubmit}:IProps) => {
     const classes = useStyles();
 
     const handleClose = () => {
       setOpen(false);
     };
+
+    const submitForm = () =>{
+        handleClose();
+        if(handleSubmit){
+            handleSubmit();
+        }
+    }
 
     return(
         <Dialog className={classes.modalWrap} open={open} onClose={handleClose} scroll={'paper'}>
@@ -72,7 +80,7 @@ const ScrollDialog = ({open, setOpen, children, title, hideCloseBtn}:IProps) => 
             </DialogContent>
             {!hideCloseBtn &&
                 <DialogActions>
-                    <Button className={classes.actionBtn} variant="contained" onClick={handleClose} color="primary" disableElevation>
+                    <Button className={classes.actionBtn} variant="contained" onClick={submitForm} color="primary" disableElevation>
                         确定
                     </Button>
                 </DialogActions>

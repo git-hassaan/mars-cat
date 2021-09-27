@@ -8,7 +8,7 @@ import { MessageBox } from "src/components";
   
 const SegmentDataBox = () => {
 	const classes = useStyles();
-    const [value, setValue] = React.useState('query');
+    const [value, setValue] = React.useState('tm');
 
     const handleChange = (event:React.ChangeEvent<{}>, newValue:string) => {
       setValue(newValue);

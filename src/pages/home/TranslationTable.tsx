@@ -32,7 +32,7 @@ const TranslationTable = () => {
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" justifyContent="space-between">
                     <Box className={classes.searchIcon} mr={2.75}>
-                        <Icons.ListSearchIcon />
+                        <Icons.ListSearchIcon className="custom_icon" />
                     </Box>
                     <Box className={classes.fieldWrap} position="relative">
                         <TextField variant="outlined" size="small" placeholder="Original" />
@@ -62,7 +62,7 @@ const TranslationTable = () => {
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                         <IconButton style={{width:48}}>
-                            <Icons.CleanIcon />
+                            <Icons.CleanIcon className="custom_icon" />
                         </IconButton>
                     </Box>
                 </Box>
@@ -75,7 +75,7 @@ const TranslationTable = () => {
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="baseline">1 <Icons.LinkOutlinedIcon color="primary" className="font_14" /></Box>
                                     </TableCell>
-                                    <TableCell>凝心聚力，继往开来 携手共谱合作新篇章 <Icons.LogoutIcon className={classes.sourceIcon} /></TableCell>
+                                    <TableCell>凝心聚力，继往开来 携手共谱合作新篇章 <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} /></TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.CheckRoundedIcon color="primary" />
@@ -94,10 +94,10 @@ const TranslationTable = () => {
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="baseline">2 <Icons.LinkOutlinedIcon className="font_14" /></Box>
                                     </TableCell>
-                                    <TableCell>中华人民共和国主席 习近平 <Icons.LogoutIcon className={classes.sourceIcon} /></TableCell>
+                                    <TableCell>中华人民共和国主席 习近平 <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} /></TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.EditIcon />
+                                            <Icons.EditIcon className="custom_icon" />
                                             <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>
                                         </Box>
                                     </TableCell>
@@ -112,7 +112,7 @@ const TranslationTable = () => {
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="baseline">3 <Icons.LinkOutlinedIcon color="primary" className="font_14" /></Box>
                                     </TableCell>
-                                    <TableCell>女士们，先生们，朋友们： <Icons.LogoutIcon className={classes.sourceIcon} /></TableCell>
+                                    <TableCell>女士们，先生们，朋友们： <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} /></TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
                                             <Icons.CheckCircleIcon className="color_success" />
@@ -151,7 +151,7 @@ const TranslationTable = () => {
                                     <TableCell>中国－中东欧国家合作已经走过9年历程。</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.EditIcon />
+                                            <Icons.EditIcon className="custom_icon" />
                                         </Box>
                                     </TableCell>
                                     <TableCell contentEditable="true">It has been nine years since cooperation between China and Central and Eastern European countries (CEEC) started. <ins>Add something here</ins></TableCell>
@@ -168,7 +168,7 @@ const TranslationTable = () => {
                                     <TableCell>9年前，本着合作共赢、共谋发展的初心，怀着共同开创美好未来的决心，我们顺应时代潮流和发展大势，联合倡议建立中国－中东欧 国家合作机制，开启中国同中东欧国家关系发展新阶段。</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.EditIcon />
+                                            <Icons.EditIcon className="custom_icon" />
                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar>
                                         </Box>
                                     </TableCell>
@@ -204,7 +204,7 @@ const TranslationTable = () => {
                                     <TableCell>中国－中东欧国家合作已经走过9年历程。</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.EditIcon />
+                                            <Icons.EditIcon className="custom_icon" />
                                             <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar>
                                         </Box>
                                     </TableCell>
@@ -222,7 +222,7 @@ const TranslationTable = () => {
                                     <TableCell>今天，我们在各国全力抗击新冠肺炎疫情的特殊背景下举行峰会，表明了各国通力合作、共克时艰、共谋发展的决心。</TableCell>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.EditIcon />
+                                            <Icons.EditIcon className="custom_icon" />
                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar>
                                         </Box>
                                     </TableCell>

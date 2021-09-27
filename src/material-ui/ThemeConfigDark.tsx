@@ -71,7 +71,14 @@ let ThemeConfig = createTheme({
       '@global': {
         body:{
           backgroundColor:'#212121'
-        } 
+        },
+        '.custom_icon':{
+          color:'#fff',
+          '& path':{
+            fill:'#fff',
+            fillOpacity:1,
+          }
+        }
       },
     },
 
@@ -129,7 +136,7 @@ let ThemeConfig = createTheme({
 
     MuiLinearProgress:{
       determinate:{
-        backgroundColor: '#424242'
+        backgroundColor: '#212121'
       }
     },
 
@@ -151,7 +158,7 @@ let ThemeConfig = createTheme({
 
     MuiSvgIcon:{
       root:{
-        color: '#fff'
+        color: '#fff',
       }
     },
 

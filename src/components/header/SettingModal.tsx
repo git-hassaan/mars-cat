@@ -13,18 +13,22 @@ interface IProps{
 const SettingModal = ({open, setOpen, themeType, setThemeType}:IProps) => {
     const classes = useStyles();
     const [size, setSize] = React.useState('medium');
-    const [mode, setMode] = React.useState('light');
+    const [mode, setMode] = React.useState(themeType);
 
     const handleSizeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSize(e.target.value)
     }
 
     const handleModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setThemeType(e.target.value)
+        setMode(e.target.value)
+    }
+
+    const handleSubmit = () => {
+        setThemeType(mode);
     }
 
     return(
-        <ScrollDialog title="Settings" open={open} setOpen={setOpen}>
+        <ScrollDialog title="Settings" open={open} setOpen={setOpen} handleSubmit={handleSubmit}>
             <Box minWidth={450} px={2.5} pt={3} pb={.75}>
                 <Box mb={2}>
                     <Typography className={classes.modalContentTitle}>Font size</Typography>
@@ -42,7 +46,7 @@ const SettingModal = ({open, setOpen, themeType, setThemeType}:IProps) => {
                     <Typography className={classes.modalContentTitle}>Editor Mode</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <FormControl>
-                            <RadioGroup name="mode" value={themeType} onChange={handleModeChange}>
+                            <RadioGroup name="mode" value={mode} onChange={handleModeChange}>
                                 <FormControlLabel value="green" control={<Radio />} label="Green Mode" />
                                 <FormControlLabel value="light" control={<Radio />} label="Normal Mode" />
                                 <FormControlLabel value="dark" control={<Radio />} label="Dark Mode" />

@@ -8,6 +8,7 @@ import './App.css';
 
 function App() {
     const [themeType, setThemeType] = useState('light');
+    const [expanded, setExpanded] = React.useState(false);
 
     useEffect(() => {
         console.log(themeType)
@@ -18,11 +19,11 @@ function App() {
             <ThemeProvider theme={themeType=="dark"? ThemeConfigDark:ThemeConfig}>
                 <CssBaseline />
                 <Header setThemeType={setThemeType} themeType={themeType} />
-                <Box px={3} pt={2} pb={8}>
+                <Box px={3} pt={2} pb={expanded?'320px':8}>
                     <EditorMenu />
                     <Home/>
                 </Box>
-                <BottomBar />
+                <BottomBar setExpanded={setExpanded} expanded={expanded} />
             </ThemeProvider>
         </div>
     );
