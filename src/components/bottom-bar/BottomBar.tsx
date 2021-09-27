@@ -35,7 +35,7 @@ const BottomBar = ({expanded, setExpanded}:IProps) => {
                     className={classes.accordionSummary}
                 >
                     <IconButton>
-                        {expanded ? <Icons.ExpandLessIcon className="color_white" />:<Icons.ExpandMoreIcon className="color_white" />}
+                        {expanded ? <Icons.ExpandMoreIcon className="color_white" />:<Icons.ExpandLessIcon className="color_white" />}
                     </IconButton>
                     <AppBar position="static" color="default">
                         <Tabs indicatorColor="primary" textColor="primary" value={value} onChange={handleChange}>
