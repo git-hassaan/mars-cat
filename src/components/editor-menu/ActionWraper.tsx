@@ -31,6 +31,7 @@ const ActionWraper = ({actionButtons}:IProps) => {
                     {actionButtons.map((item:IButton,index) => (
                         <>
                             <Button 
+                                disableTouchRipple
                                 className={`${(actionButtons.length>1? (index==0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}`}
                                 onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index)}
                             >
