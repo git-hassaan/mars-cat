@@ -9,12 +9,12 @@ const ButtonsList = [
         {name:'Clear', icon:<Icons.FormatClearOutlinedIcon />, options:['Clear', 'Clear All']}
     ],
     [
-        {name:'Bold', icon:<Icons.FormatBoldIcon />},
-        {name:'Underline', icon:<Icons.FormatUnderlinedIcon />},
-        {name:'Square', icon:<Icons.XSquareIcon />},
-        {name:'Italic', icon:<Icons.FormatItalicIcon />},
-        {name:'Line Through', icon:<Icons.StrikethroughSIcon />},
-        {name:'Square', icon:<Icons.XSquareIcon />},
+        {name:'Bold', icon:<Icons.FormatBoldIcon />, type:'bold'},
+        {name:'Underline', icon:<Icons.FormatUnderlinedIcon />, type:'underline'},
+        {name:'Square', icon:<Icons.SupScriptIcon />, type: 'superscript'},
+        {name:'Italic', icon:<Icons.FormatItalicIcon />, type:'italic'},
+        {name:'Line Through', icon:<Icons.StrikethroughSIcon />, type:'strikethrough'},
+        {name:'Square', icon:<Icons.SubScriptIcon />, type:'subscript'},
     ],
     [
         {name:'Merge', icon:<Icons.MergeTypeOutlinedIcon />},
@@ -22,8 +22,8 @@ const ButtonsList = [
     ],
     [{name:'Insert Tag', icon:<Icons.CodeIcon />}],
     [
-        {name:'Undo', icon:<Icons.UndoOutlinedIcon />},
-        {name:'Next', icon:<Icons.RedoOutlinedIcon />}
+        {name:'Undo', icon:<Icons.UndoOutlinedIcon />, type:'undo'},
+        {name:'Next', icon:<Icons.RedoOutlinedIcon />, type:'redo'}
     ],
     [{name:'Whitespace', icon:<Icons.VisibilityIcon />}],
     [

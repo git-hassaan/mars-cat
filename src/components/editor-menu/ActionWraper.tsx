@@ -5,17 +5,21 @@ import { IButton } from './Interfaces';
 import useStyles from './EditorMenuStyles';
 
 interface IProps{
-    actionButtons: IButton[]
+    actionButtons: IButton[],
+    btnClick:Function
 }
 interface IAnchor{
     [x: number]: Element | ((element: Element) => Element) | null | undefined;
 }
 
-const ActionWraper = ({actionButtons}:IProps) => {
+const ActionWraper = ({actionButtons, btnClick}:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<IAnchor>();
   
-    const handleClick = (event: React.MouseEvent<HTMLElement>, index:number) => {
+    const handleClick = (event: React.MouseEvent<HTMLElement>, index:number, val:string|undefined) => {
+        if(val){
+            btnClick(val);
+        }
         setAnchorEl({...anchorEl, [index]: event.currentTarget});
     };
   
@@ -33,7 +37,7 @@ const ActionWraper = ({actionButtons}:IProps) => {
                             <Button 
                                 disableTouchRipple
                                 className={`${(actionButtons.length>1? (index==0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}`}
-                                onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index)}
+                                onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index,item.type)}
                             >
                                 {item.icon}
                                 <Typography variant="body2">{item.name}</Typography>

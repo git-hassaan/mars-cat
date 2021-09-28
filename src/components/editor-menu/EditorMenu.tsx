@@ -5,8 +5,20 @@ import ButtonsList from './ButtonsList';
 import { IButton } from './Interfaces';
 import useStyles from './EditorMenuStyles';
 
+const editorMethods:any = {
+    exec: (val:string) => {
+        document.execCommand(val);
+    }
+}
+
 const EditorMenu = () => {
     const classes = useStyles();
+
+    const handleClick = (val:string|undefined) => {
+        if(val){
+            editorMethods.exec(val);
+        }
+    }
 
     return(
         <Box>
@@ -17,14 +29,14 @@ const EditorMenu = () => {
                             <CardContent>
                                 <ButtonGroup className={classes.buttonGroup} variant="outlined" color="default">
                                     {item.map((btn:IButton) => (
-                                        <Button>
+                                        <Button onClick={() => handleClick(btn.type)}>
                                             {btn.icon}
                                         </Button>
                                     ))}
                                 </ButtonGroup>
                             </CardContent>
                         </Card>:
-                        <ActionWraper actionButtons={item} />
+                        <ActionWraper actionButtons={item} btnClick={handleClick} />
                     }
                 </>
             ))}

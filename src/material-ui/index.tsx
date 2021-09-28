@@ -57,5 +57,6 @@ export { ReactComponent as TrackChangesIcon } from 'src/shared/icons/track-chang
 export { ReactComponent as VerifyChangesIcon } from 'src/shared/icons/verify-changes.svg';
 export { ReactComponent as RejectChangesIcon } from 'src/shared/icons/reject-changes.svg';
 export { ReactComponent as FilterIcon } from 'src/shared/icons/filter.svg';
-export { ReactComponent as XSquareIcon } from 'src/shared/icons/x-square.svg';
+export { ReactComponent as SupScriptIcon } from 'src/shared/icons/sup-script.svg';
+export { ReactComponent as SubScriptIcon } from 'src/shared/icons/sub-script.svg';
 export { ReactComponent as CopyIcon } from 'src/shared/icons/copy.svg';
