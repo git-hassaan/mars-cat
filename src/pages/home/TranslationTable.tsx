@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Avatar,
     Box,
     Button,
@@ -17,14 +17,26 @@ import { Avatar,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./HomeStyles";
+import { useRenderTags, useTrackChanges } from "src/helpers";
+import { ISegment, IHistory } from "src/interfaces";
 
-const TranslationTable = () => {
+interface IProps{
+    segmentData: ISegment[]
+}
+
+const TranslationTable = ({segmentData}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
+    // const [segmentData, setSegmentData] = useState<ISegment[]>(data.segments);
+    const {renderTags} = useRenderTags();
 
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
         setCaseSensitive(event.target.checked);
     };
+
+    const handleRowClick = (row:ISegment) => {
+
+    }
 
 
 	return (
@@ -71,25 +83,44 @@ const TranslationTable = () => {
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                <TableRow>
-                                    <TableCell>
-                                        <Box display="flex" justifyContent="space-between" alignItems="baseline">1 <Icons.LinkOutlinedIcon color="primary" className="font_14" /></Box>
-                                    </TableCell>
-                                    <TableCell>凝心聚力，继往开来 携手共谱合作新篇章 <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} /></TableCell>
-                                    <TableCell>
-                                        <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.CheckRoundedIcon color="primary" />
-                                            <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AT</Avatar>
-                                        </Box>
-                                    </TableCell>
-                                    <TableCell contentEditable="true">Keeping up the Momentum and Working Together for a New Chapter in China</TableCell>
-                                    <TableCell>
-                                        <Box display="flex" justifyContent="space-between" alignItems="center">
-                                            <Icons.HelpOutlineRoundedIcon />
-                                            <Icons.WarningIcon color="primary" />
-                                        </Box>
-                                    </TableCell>
-                                </TableRow>
+                                {segmentData.map((row:ISegment) => (
+                                    <TableRow key={row.id} onClick={() => handleRowClick(row)}>
+                                        <TableCell>
+                                            <Box display="flex" justifyContent="space-between" alignItems="baseline">
+                                                {row.id} 
+                                                <Icons.LinkOutlinedIcon color="primary" className="font_14" />
+                                            </Box>
+                                        </TableCell>
+                                        <TableCell>
+                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.s)}} />
+                                            <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Box display="flex" justifyContent="space-between" alignItems="center">
+                                                <Icons.CheckRoundedIcon color="primary" />
+                                                <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AT</Avatar>
+                                            </Box>
+                                        </TableCell>
+                                        <TableCell 
+                                            id={"custom-editor"+row.id} 
+                                            suppressContentEditableWarning={true} 
+                                            contentEditable
+                                        >
+                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Box display="flex" justifyContent="space-between" alignItems="center">
+                                                <Icons.HelpOutlineRoundedIcon />
+                                                <Icons.WarningIcon color="primary" />
+                                            </Box>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+
+
+
+
+
                                 <TableRow>
                                     <TableCell>
                                         <Box display="flex" justifyContent="space-between" alignItems="baseline">2 <Icons.LinkOutlinedIcon className="font_14" /></Box>
@@ -233,6 +264,7 @@ const TranslationTable = () => {
                                         </Box>
                                     </TableCell>
                                 </TableRow>
+                            
                             </TableBody>
                         </Table>
                     </TableContainer>

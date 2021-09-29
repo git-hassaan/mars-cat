@@ -79,7 +79,8 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fontSize: 20
             },
             '& del':{
-                color: '#f24822'
+                color: '#f24822',
+                textDecoration: 'line-through'
             },
             ' & ins':{
                 color: '#43a047'

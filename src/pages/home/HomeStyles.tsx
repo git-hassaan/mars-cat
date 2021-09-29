@@ -14,7 +14,8 @@ export const useStyles = makeStyles((theme: Theme) =>
                 },
                 '&:nth-child(2)':{
                     width:'40%',
-                    position:'relative'
+                    position:'relative',
+                    paddingRight: 30
                 },
                 '&:nth-child(3)':{
                     minWidth:70
@@ -30,11 +31,19 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fontSize: 20
             },
             '& del':{
-                color: '#f24822'
+                color: '#f24822',
+                textDecoration: 'line-through'
             },
             ' & ins':{
                 color: '#43a047'
-            }
+            },
+            '& img':{
+                height: '1em',
+                cursor: 'pointer',
+                margin: '0 0.1em',
+                verticalAlign: 'middle',
+                border:'none'
+            },
         },
         fieldWrap:{
             width: '72%',
@@ -106,7 +115,10 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         sourceIcon:{
             position: 'absolute',
-            right: 9
+            right: 9,
+            bottom:0,
+            top:0,
+            margin: 'auto'
         },
         tbFields:{
             '& .MuiFormControl-root':{
@@ -185,7 +197,8 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fontSize: 20
             },
             '& del':{
-                color: '#f24822'
+                color: '#f24822',
+                textDecoration: 'line-through'
             },
             ' & ins':{
                 color: '#43a047'

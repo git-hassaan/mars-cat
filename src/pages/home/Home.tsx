@@ -6,16 +6,20 @@ import SegmentDataBox from "./SegmentDataBox";
 import CommentBox from "./CommentBox";
 import StyleGuideBox from "./StyleGuideBox";
 import QAReport from "./QAReport";
+import { ISegment } from "src/interfaces";
 
+interface IProps{
+	segmentData: ISegment[]
+}
 
-const Home = () => {
+const Home = ({segmentData}:IProps) => {
 	const classes = useStyles();
 
 	return (
 		<Box mt={1.5}>
 			<Grid container spacing={4}>
 				<Grid item xs={8}>
-					<TranslationTable />
+					<TranslationTable segmentData={segmentData} />
 				</Grid>
 				<Grid item xs={4}>
 					<SegmentDataBox />

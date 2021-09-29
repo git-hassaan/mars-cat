@@ -1,24 +1,37 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box, Button, ButtonGroup, Card, CardContent } from '@material-ui/core';
 import ActionWraper from './ActionWraper';
 import ButtonsList from './ButtonsList';
 import { IButton } from './Interfaces';
 import useStyles from './EditorMenuStyles';
+import { ISegment } from 'src/interfaces';
+import { useTrackChanges } from 'src/helpers';
 
-const editorMethods:any = {
-    exec: (val:string) => {
-        document.execCommand(val);
-    }
+// const editorMethods:any = {
+//     exec: (val:string) => {
+//         document.execCommand(val);
+//     }
+// }
+interface IProps{
+    segmentData: ISegment[]
 }
 
-const EditorMenu = () => {
+const EditorMenu = ({segmentData}:IProps) => {
     const classes = useStyles();
+    const {trackChanges} = useTrackChanges();
 
     const handleClick = (val:string|undefined) => {
-        if(val){
-            editorMethods.exec(val);
-        }
+        // if(val){
+        //     editorMethods.exec(val);
+        // }
     }
+
+    useEffect(() => {
+        segmentData.forEach((el:ISegment) => {
+            let row = document.getElementById('custom-editor'+el.id);
+            row?.addEventListener('beforeinput', trackChanges);
+        });
+    },[])
 
     return(
         <Box>
