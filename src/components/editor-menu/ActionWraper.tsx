@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, Button, Typography, ButtonGroup, MenuItem, Menu, Fade } from '@material-ui/core';
+import { Card, CardContent, Button, Typography, ButtonGroup, MenuItem, Menu, Fade, Box } from '@material-ui/core';
 import { ArrowDropDownIcon } from 'src/material-ui';
 import { IButton } from './Interfaces';
 import useStyles from './EditorMenuStyles';
@@ -33,7 +33,7 @@ const ActionWraper = ({actionButtons, btnClick}:IProps) => {
             <CardContent>
                 <ButtonGroup variant="outlined" color="default">
                     {actionButtons.map((item:IButton,index) => (
-                        <>
+                        <Box>
                             <Button 
                                 disableTouchRipple
                                 className={`${(actionButtons.length>1? (index==0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}`}
@@ -73,7 +73,7 @@ const ActionWraper = ({actionButtons, btnClick}:IProps) => {
                                     ))}
                                 </Menu>
                             }
-                        </>
+                        </Box>
                     ))}
                 </ButtonGroup>
             </CardContent>

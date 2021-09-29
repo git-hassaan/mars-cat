@@ -10,3 +10,8 @@ export interface IHistory{
     id: string|number,
     history: string,
 }
+
+export interface IManageHistory{
+    undoHistory: IHistory[],
+    redoHistory: IHistory[]
+}

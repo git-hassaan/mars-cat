@@ -1,4 +1,9 @@
 
+export const stringToHTML =  (str) => {
+    var dom = document.createElement('div');
+    dom.innerHTML = str;
+    return dom;
+};
 
 export default function useTrackChanges(){
 
@@ -259,13 +264,6 @@ export default function useTrackChanges(){
             node.appendChild(cn.cloneNode(true));
         }
     }
-
-    const stringToHTML =  (str) => {
-        var dom = document.createElement('div');
-        dom.innerHTML = str;
-        return dom;
-    };
-
     return {
         trackChanges: trackListener,
         copyToDelFragment: copyToDelFragment,

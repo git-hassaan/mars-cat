@@ -7,6 +7,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: 70,
             display: 'inline-block',
             marginRight: 16,
+            '& .MuiButtonGroup-grouped':{
+                display: 'flex'
+            },
             '& .MuiButtonGroup-root':{
                 height: '70px !important',
             },

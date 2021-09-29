@@ -17,14 +17,16 @@ import { Avatar,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import { useRenderTags } from "src/helpers";
-import { ISegment } from "src/interfaces";
+import { IManageHistory, ISegment } from "src/interfaces";
 import useStyles from "./HomeStyles";
 
 interface IProps{
-    segmentData: ISegment[]
+    historyState: IManageHistory,
+    segmentData: ISegment[],
+    dispatchHistory: Function
 }
 
-const TranslationTable = ({segmentData}:IProps) => {
+const TranslationTable = ({segmentData, dispatchHistory, historyState}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
     const {renderTags} = useRenderTags();
@@ -32,6 +34,30 @@ const TranslationTable = ({segmentData}:IProps) => {
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
         setCaseSensitive(event.target.checked);
     };
+
+    const handleInput = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
+        dispatchHistory({
+            type: 'ADD',
+            payload: {
+                id: row.id,
+                history: e.target.innerHTML
+            }
+        })
+    }
+
+    const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
+        let oldUndoH = [...historyState.undoHistory];
+        let findRow = oldUndoH.find(undoH => undoH.id === row.id);
+        if(findRow === undefined){
+            dispatchHistory({
+                type: 'ADD',
+                payload: {
+                    id: row.id,
+                    history: e.target.innerHTML
+                }
+            })
+        }
+    }
 
 	return (
 		<Box>
@@ -109,8 +135,12 @@ const TranslationTable = ({segmentData}:IProps) => {
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true} 
                                             contentEditable
+                                            // @ts-ignore
+                                            onInput={e => handleInput(e,row)}
+                                            // @ts-ignore
+                                            onFocus={e => handleFocus(e,row)}
                                         >
-                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
+                                            <div  dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
                                         </TableCell>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
