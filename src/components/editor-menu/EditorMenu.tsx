@@ -1,17 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useReducer } from 'react';
 import { Box, Button, ButtonGroup, Card, CardContent } from '@material-ui/core';
-import ActionWraper from './ActionWraper';
-import ButtonsList from './ButtonsList';
 import { IButton } from './Interfaces';
-import useStyles from './EditorMenuStyles';
 import { ISegment } from 'src/interfaces';
 import { useTrackChanges } from 'src/helpers';
+import ActionReducer, { intialState } from './ActionReducer';
+import ActionWraper from './ActionWraper';
+import ButtonsList from './ButtonsList';
+import useStyles from './EditorMenuStyles';
 
-// const editorMethods:any = {
-//     exec: (val:string) => {
-//         document.execCommand(val);
-//     }
-// }
 interface IProps{
     segmentData: ISegment[]
 }
@@ -19,19 +15,26 @@ interface IProps{
 const EditorMenu = ({segmentData}:IProps) => {
     const classes = useStyles();
     const {trackChanges} = useTrackChanges();
+    const [state, dispatch] = useReducer(ActionReducer, intialState);
 
-    const handleClick = (val:string|undefined) => {
-        // if(val){
-        //     editorMethods.exec(val);
-        // }
+    const handleClick = (type:string) => {
+        dispatch({ type:type })
     }
 
     useEffect(() => {
-        segmentData.forEach((el:ISegment) => {
-            let row = document.getElementById('custom-editor'+el.id);
-            row?.addEventListener('beforeinput', trackChanges);
-        });
-    },[])
+        if(state.trackChanges){
+            segmentData.forEach((el:ISegment) => {
+                let row = document.getElementById('custom-editor'+el.id);
+                row?.addEventListener('beforeinput', trackChanges, false);
+            });
+        }else{
+            segmentData.forEach((el:ISegment) => {
+                let row = document.getElementById('custom-editor'+el.id);
+                row?.removeEventListener('beforeinput', trackChanges, false);
+            });
+        }
+    },[state])
+
 
     return(
         <Box>
