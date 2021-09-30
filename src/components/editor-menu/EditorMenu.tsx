@@ -24,7 +24,6 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
         }
     }
 
-
     return(
         <Box>
             {ButtonsList.map((item) => (

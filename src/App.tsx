@@ -17,6 +17,18 @@ function App() {
         console.log(state)
     },[state])
 
+    const handleKeyDown = (e:React.KeyboardEvent) => {
+        if((e.key==='z') && e.ctrlKey){
+            console.log(e.key)
+            // @ts-ignore
+            dispatch({type: 'UNDO'});
+        }else if((e.key==='y') && e.ctrlKey){
+            console.log(e.key)
+            // @ts-ignore
+            dispatch({type: 'REDO'});
+        }
+    }
+
     return (
         <div className="App">
             <ThemeProvider theme={themeType==="dark"? ThemeConfigDark:ThemeConfig}>
@@ -26,7 +38,7 @@ function App() {
                     themeType={themeType}
                     appDispatch={dispatch} 
                 />
-                <Box px={3} pt={2} pb={expanded?'320px':8}>
+                <Box onKeyDown={handleKeyDown} px={3} pt={2} pb={expanded?'320px':8}>
                     <EditorMenu
                         appState={state}
                         appDispatch={dispatch} 

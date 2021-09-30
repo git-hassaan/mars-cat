@@ -35,13 +35,18 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     };
 
     const handleInput = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
-        appDispatch({
-            type: 'ADD_HISTORY',
-            payload: {
-                id: row.id,
-                history: e.target.innerHTML
-            }
-        })
+        // @ts-ignore
+        if(((e.key === 'z') || (e.key === 'y') || (e.key === 'Control') && e.ctrlKey)){
+        }else{
+            console.log('run')
+            appDispatch({
+                type: 'ADD_HISTORY',
+                payload: {
+                    id: row.id,
+                    history: e.target.innerHTML
+                }
+            })
+        }
     }
 
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
@@ -139,7 +144,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
                                         >
-                                            <div  dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
+                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
                                         </TableCell>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
