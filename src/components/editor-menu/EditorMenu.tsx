@@ -1,8 +1,7 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useReducer } from 'react';
 import { Box, Button, ButtonGroup, Card, CardContent } from '@material-ui/core';
 import { IButton } from './Interfaces';
-import { IAppState, ISegment } from 'src/interfaces';
-import { useTrackChanges } from 'src/helpers';
+import { IAppState } from 'src/interfaces';
 import ActionReducer, { intialState } from './ActionReducer';
 import ActionWraper from './ActionWraper';
 import ButtonsList from './ButtonsList';
@@ -15,30 +14,15 @@ interface IProps{
 
 const EditorMenu = ({appState, appDispatch}:IProps) => {
     const classes = useStyles();
-    const {trackChanges} = useTrackChanges();
     const [state, dispatch] = useReducer(ActionReducer, intialState);
 
     const handleClick = (type:string) => {
         if(type==='UNDO' || type==="REDO"){
             appDispatch({ type:type })
         }else{
-            dispatch({ type:type })
+            dispatch({ type:type, payload:appState.data })
         }
     }
-
-    useEffect(() => {
-        if(state.trackChanges){
-            appState.data.forEach((el:ISegment) => {
-                let row = document.getElementById('custom-editor'+el.id);
-                row?.addEventListener('beforeinput', trackChanges, false);
-            });
-        }else{
-            appState.data.forEach((el:ISegment) => {
-                let row = document.getElementById('custom-editor'+el.id);
-                row?.removeEventListener('beforeinput', trackChanges, false);
-            });
-        }
-    },[state, appState.data, trackChanges])
 
 
     return(
