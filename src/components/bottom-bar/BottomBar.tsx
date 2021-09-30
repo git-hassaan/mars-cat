@@ -39,9 +39,9 @@ const BottomBar = ({expanded, setExpanded}:IProps) => {
                     </IconButton>
                     <AppBar position="static" color="default">
                         <Tabs indicatorColor="primary" textColor="primary" value={value} onChange={handleChange}>
-                            <Tab value="history" label={<Box fontSize="14px" fontFamily="Roboto Medium">HISTORY</Box>} wrapped {...a11yProps('history')}/>
-                            <Tab value="qa" label={<Box fontSize="14px" fontFamily="Roboto Medium">QA CHECK</Box>} {...a11yProps('qa')} />
                             <Tab value="search" label={<Box fontSize="14px" fontFamily="Roboto Medium">CONCORDANCE SEARCH</Box>} {...a11yProps('search')} />
+                            <Tab value="history" label={<Box fontSize="14px" fontFamily="Roboto Medium">HISTORY</Box>} wrapped {...a11yProps('history')}/>
+                            <Tab value="qa" label={<Box fontSize="14px" fontFamily="Roboto Medium">VERIFY RESULT</Box>} {...a11yProps('qa')} />
                         </Tabs>
                     </AppBar>
                 </AccordionSummary>

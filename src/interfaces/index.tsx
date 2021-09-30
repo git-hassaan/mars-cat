@@ -1,2 +1,2 @@
 export type { BooleanObj } from './ObjectTypes'
-export type { ISegment, IHistory, IManageHistory } from './SegmentType';
+export type { IAppState, IHistory, ISegment } from './SegmentType';

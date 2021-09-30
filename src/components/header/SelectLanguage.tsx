@@ -1,12 +1,24 @@
-import React, { MouseEvent } from 'react';
+import React, { MouseEvent, useEffect } from 'react';
 import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core";
 import { LanguageIcon } from 'src/material-ui';
+import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
+import axios, { AxiosResponse } from 'axios';
 
+interface IProps{
+    appDispatch: Function
+}
 
-const SelectLanguage = () => {
+interface IResponse extends AxiosResponse{
+    data:{
+        segments?: ISegment[]
+    }
+}
+
+const SelectLanguage = ({ appDispatch }:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const [language, setLanguage] = React.useState('english');
   
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -16,12 +28,29 @@ const SelectLanguage = () => {
       setAnchorEl(null);
     };
 
+    const selectLanguage = (val:string) => {
+        setLanguage(val);
+        handleClose();
+    }
+
+    useEffect(() => {
+        if(language){
+            axios.get(`/assets/json/${language}.json`)
+            .then((res:IResponse) => {
+                appDispatch({
+                    type: 'UPDATE_DATA',
+                    payload: res.data.segments
+                })
+            })
+        }
+    },[language, appDispatch])
+
     return(
         <Box ml={2}>
             <Button color="inherit" onClick={handleClick}>
                 <LanguageIcon color="primary" fontSize="medium" />
                 <Box ml={1}>
-                    <Typography variant="body2">English</Typography>
+                    <Typography variant="body2" style={{textTransform:'capitalize'}}>{language}</Typography>
                 </Box>
             </Button>
             <Menu
@@ -32,24 +61,21 @@ const SelectLanguage = () => {
                 open={Boolean(anchorEl)}
                 onClose={handleClose}
                 TransitionComponent={Fade}
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'left',
-                }}
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'left',
-                }}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'left'}}
+                transformOrigin={{ vertical: 'top', horizontal: 'left'}}
                 PaperProps={{
-                    style: {
-                        minWidth: 200,
-                    },
+                    style: { minWidth: 200 },
                 }}
             >
-                <MenuItem onClick={handleClose}>Japanese</MenuItem>
-                <MenuItem onClick={handleClose}>French</MenuItem>
-                <MenuItem onClick={handleClose}>Spanish</MenuItem>
-                <MenuItem onClick={handleClose}>Greek</MenuItem>
+                <MenuItem disabled={language==="arabic"} onClick={() => selectLanguage('arabic')}>Arabic</MenuItem>
+                <MenuItem disabled={language==="burmese"} onClick={() => selectLanguage('burmese')}>Burmese</MenuItem>
+                <MenuItem disabled={language==="chinese(PRC)"} onClick={() => selectLanguage('chinese(PRC)')}>Chinese(PRC)</MenuItem>
+                <MenuItem disabled={language==="chinese(traditional)"} onClick={() => selectLanguage('chinese(traditional)')}>Chinese(Traditional)</MenuItem>
+                <MenuItem disabled={language==="english"} onClick={() => selectLanguage('english')}>English</MenuItem>
+                <MenuItem disabled={language==="japanese"} onClick={() => selectLanguage('japanese')}>Japanese</MenuItem>
+                <MenuItem disabled={language==="korean"} onClick={() => selectLanguage('korean')}>Korean</MenuItem>
+                <MenuItem disabled={language==="spanish"} onClick={() => selectLanguage('spanish')}>Spanish</MenuItem>
+                <MenuItem disabled={language==="thai"} onClick={() => selectLanguage('thai')}>Thai</MenuItem>
             </Menu>
 
         </Box>

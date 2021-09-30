@@ -5,7 +5,6 @@ import { ThemeConfig, ThemeConfigDark } from 'src/material-ui';
 import { Header, EditorMenu, BottomBar } from 'src/components';
 import AppReducer, { initialState } from './AppReducer';
 import Home from 'src/pages/home/Home';
-import data from 'src/shared/segments.json';
 import './App.css';
 
 function App() {
@@ -20,19 +19,21 @@ function App() {
 
     return (
         <div className="App">
-            <ThemeProvider theme={themeType=="dark"? ThemeConfigDark:ThemeConfig}>
+            <ThemeProvider theme={themeType==="dark"? ThemeConfigDark:ThemeConfig}>
                 <CssBaseline />
-                <Header setThemeType={setThemeType} themeType={themeType} />
+                <Header 
+                    setThemeType={setThemeType} 
+                    themeType={themeType}
+                    appDispatch={dispatch} 
+                />
                 <Box px={3} pt={2} pb={expanded?'320px':8}>
                     <EditorMenu
-                        historyState={state}
-                        dispatchHistory={dispatch} 
-                        segmentData={data.segments} 
+                        appState={state}
+                        appDispatch={dispatch} 
                     />
                     <Home 
-                        segmentData={data.segments}
-                        historyState={state}
-                        dispatchHistory={dispatch}
+                        appState={state}
+                        appDispatch={dispatch}
                     />
                 </Box>
                 <BottomBar setExpanded={setExpanded} expanded={expanded} />

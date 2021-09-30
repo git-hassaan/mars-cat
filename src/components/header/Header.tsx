@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, Switch } from "@material-ui/core";
+import { AppBar, Toolbar, Typography, Box, Button, LinearProgress } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
@@ -9,11 +9,12 @@ import ShortcutModal from './ShortcutModal';
 
 interface IProps{
     setThemeType: Function,
-    themeType: string
+    themeType: string,
+    appDispatch: Function
 }
 
 
-const Header = ({setThemeType, themeType}:IProps) => {
+const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
     const classes = useStyles();
     const [openSetting, setOpenSetting] = React.useState(false);
     const [openShortcut, setOpenShortcut] = React.useState(false);
@@ -24,7 +25,7 @@ const Header = ({setThemeType, themeType}:IProps) => {
                 <Toolbar>
                     <Box display="flex" alignItems="center">
                         <SelectDocument />
-                        <SelectLanguage />
+                        <SelectLanguage appDispatch={appDispatch}/>
                         <Box ml={4}>
                             <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
                         </Box>
@@ -59,7 +60,7 @@ const Header = ({setThemeType, themeType}:IProps) => {
                             </Box>
                         </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
-                            <img src="/assets/images/logo.png" />
+                            <img src="/assets/images/logo.png" alt="MarsCat" />
                         </Box>
                     </Box>
                 </Toolbar>

@@ -5,24 +5,22 @@ import SegmentDataBox from "./SegmentDataBox";
 import CommentBox from "./CommentBox";
 import StyleGuideBox from "./StyleGuideBox";
 import QAReport from "./QAReport";
-import { IManageHistory, ISegment } from "src/interfaces";
+import { IAppState } from "src/interfaces";
 
 interface IProps{
-	segmentData: ISegment[],
-	dispatchHistory: Function,
-	historyState: IManageHistory
+	appDispatch: Function,
+	appState: IAppState
 }
 
-const Home = ({segmentData, dispatchHistory, historyState}:IProps) => {
+const Home = ({ appDispatch, appState}:IProps) => {
 
 	return (
 		<Box mt={1.5}>
 			<Grid container spacing={4}>
 				<Grid item xs={8}>
 					<TranslationTable
-						historyState={historyState}
-						segmentData={segmentData} 
-						dispatchHistory={dispatchHistory} 
+						appState={appState}
+						appDispatch={appDispatch} 
 					/>
 				</Grid>
 				<Grid item xs={4}>

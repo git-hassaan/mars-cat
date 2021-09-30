@@ -17,16 +17,15 @@ import { Avatar,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import { useRenderTags } from "src/helpers";
-import { IManageHistory, ISegment } from "src/interfaces";
+import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "./HomeStyles";
 
 interface IProps{
-    historyState: IManageHistory,
-    segmentData: ISegment[],
-    dispatchHistory: Function
+    appState: IAppState,
+    appDispatch: Function
 }
 
-const TranslationTable = ({segmentData, dispatchHistory, historyState}:IProps) => {
+const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
     const {renderTags} = useRenderTags();
@@ -36,8 +35,8 @@ const TranslationTable = ({segmentData, dispatchHistory, historyState}:IProps) =
     };
 
     const handleInput = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
-        dispatchHistory({
-            type: 'ADD',
+        appDispatch({
+            type: 'ADD_HISTORY',
             payload: {
                 id: row.id,
                 history: e.target.innerHTML
@@ -46,11 +45,11 @@ const TranslationTable = ({segmentData, dispatchHistory, historyState}:IProps) =
     }
 
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
-        let oldUndoH = [...historyState.undoHistory];
+        let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
         if(findRow === undefined){
-            dispatchHistory({
-                type: 'ADD',
+            appDispatch({
+                type: 'ADD_HISTORY',
                 payload: {
                     id: row.id,
                     history: e.target.innerHTML
@@ -103,7 +102,7 @@ const TranslationTable = ({segmentData, dispatchHistory, historyState}:IProps) =
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {segmentData.map((row:ISegment) => (
+                                {appState.data.map((row:ISegment) => (
                                     <TableRow key={row.id}>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">

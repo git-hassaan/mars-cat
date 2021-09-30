@@ -11,7 +11,8 @@ export interface IHistory{
     history: string,
 }
 
-export interface IManageHistory{
+export interface IAppState{
     undoHistory: IHistory[],
-    redoHistory: IHistory[]
+    redoHistory: IHistory[],
+    data: ISegment[]
 }

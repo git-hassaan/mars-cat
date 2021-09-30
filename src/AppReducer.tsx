@@ -1,4 +1,5 @@
-import { IHistory, IManageHistory } from './interfaces/SegmentType';
+import { IAppState, IHistory } from './interfaces/SegmentType';
+import data from 'src/shared/json/english.json';
 import { stringToHTML } from './helpers';
 
 interface IAction{
@@ -6,9 +7,10 @@ interface IAction{
     payload: IHistory
 }
 
-export const initialState:IManageHistory = {
+export const initialState: IAppState = {
     undoHistory: [],
-    redoHistory: []
+    redoHistory: [],
+    data: data.segments
 }
 
 const appendTargetChild = (t:string,id:string|number) => {
@@ -20,12 +22,12 @@ const appendTargetChild = (t:string,id:string|number) => {
     }
 }
 
-const undo = (state:IManageHistory) => {
+const undo = (state:IAppState) => {
     let undoHistory:IHistory[] = [...state.undoHistory];
     let redoHistory:IHistory[] = [...state.redoHistory];
 
     undoHistory.forEach((el:IHistory,index:number) => {
-        if(index==undoHistory.length-1){
+        if(index===undoHistory.length-1){
             redoHistory = [...redoHistory, {id:el.id, history:el.history}];
             appendTargetChild(el.history, el.id);
             undoHistory = undoHistory.filter((u:IHistory,i:number) => i !== index);
@@ -39,12 +41,12 @@ const undo = (state:IManageHistory) => {
     };
 }
 
-const redo = (state:IManageHistory) => {
+const redo = (state:IAppState) => {
     let undoHistory:IHistory[] = [...state.undoHistory];
     let redoHistory:IHistory[] = [...state.redoHistory];
 
     redoHistory.forEach((el:IHistory,index:number) => {
-        if(index==redoHistory.length-1){
+        if(index===redoHistory.length-1){
             undoHistory = [...undoHistory, {id:el.id, history:el.history}];
             appendTargetChild(el.history, el.id);
             redoHistory = redoHistory.filter((u:IHistory,i:number) => i !== index);
@@ -58,17 +60,20 @@ const redo = (state:IManageHistory) => {
     };
 }
 
-const AppReducer = (state:IManageHistory, action:IAction) => {
+const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
-        case 'ADD':
+        case 'UPDATE_DATA':
+            return {
+                ...state,
+                data: action.payload
+            }
+        case 'ADD_HISTORY':
             return {...state,
                 undoHistory: [...state.undoHistory, action.payload]
             }
         case 'UNDO':
-            console.log('undo')
             return undo(state);
         case 'REDO':
-            console.log('redo')
             return redo(state);
         default:
             return state;

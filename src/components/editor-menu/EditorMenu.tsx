@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer } from 'react';
 import { Box, Button, ButtonGroup, Card, CardContent } from '@material-ui/core';
 import { IButton } from './Interfaces';
-import { IManageHistory, ISegment } from 'src/interfaces';
+import { IAppState, ISegment } from 'src/interfaces';
 import { useTrackChanges } from 'src/helpers';
 import ActionReducer, { intialState } from './ActionReducer';
 import ActionWraper from './ActionWraper';
@@ -9,19 +9,18 @@ import ButtonsList from './ButtonsList';
 import useStyles from './EditorMenuStyles';
 
 interface IProps{
-    historyState: IManageHistory,
-    segmentData: ISegment[],
-    dispatchHistory: Function
+    appState: IAppState,
+    appDispatch: Function
 }
 
-const EditorMenu = ({segmentData, dispatchHistory, historyState}:IProps) => {
+const EditorMenu = ({appState, appDispatch}:IProps) => {
     const classes = useStyles();
     const {trackChanges} = useTrackChanges();
     const [state, dispatch] = useReducer(ActionReducer, intialState);
 
     const handleClick = (type:string) => {
-        if(type=='UNDO' || type=="REDO"){
-            dispatchHistory({ type:type })
+        if(type==='UNDO' || type==="REDO"){
+            appDispatch({ type:type })
         }else{
             dispatch({ type:type })
         }
@@ -29,17 +28,17 @@ const EditorMenu = ({segmentData, dispatchHistory, historyState}:IProps) => {
 
     useEffect(() => {
         if(state.trackChanges){
-            segmentData.forEach((el:ISegment) => {
+            appState.data.forEach((el:ISegment) => {
                 let row = document.getElementById('custom-editor'+el.id);
                 row?.addEventListener('beforeinput', trackChanges, false);
             });
         }else{
-            segmentData.forEach((el:ISegment) => {
+            appState.data.forEach((el:ISegment) => {
                 let row = document.getElementById('custom-editor'+el.id);
                 row?.removeEventListener('beforeinput', trackChanges, false);
             });
         }
-    },[state])
+    },[state, appState.data, trackChanges])
 
 
     return(
