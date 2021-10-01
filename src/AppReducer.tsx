@@ -1,6 +1,5 @@
 import { IAppState, IHistory, ISegment } from './interfaces/SegmentType';
-import data from 'src/shared/json/english.json';
-import { stringToHTML } from './helpers';
+import { renderTags, stringToHTML } from './helpers';
 
 interface IAction{
     type:string,
@@ -10,7 +9,8 @@ interface IAction{
 export const initialState: IAppState = {
     undoHistory: [],
     redoHistory: [],
-    data: data.segments
+    data: [],
+    showCode:false
 }
 
 const appendTargetChild = (t:string,id:string|number) => {
@@ -63,7 +63,6 @@ const redo = (state:IAppState) => {
 const setFontSize = (state:IAppState, size:number) => {
     if(size){
         state.data.forEach((row:ISegment) => {
-            console.log(row)
             let editor = document.getElementById('custom-editor'+row.id)?.style;
             if(editor){
                 editor.fontSize = size+'px';
@@ -71,6 +70,43 @@ const setFontSize = (state:IAppState, size:number) => {
         })
     }
     return state;
+}
+
+const showCode = (state:IAppState) => {
+    let showCode = !state.showCode;
+    if(showCode){
+        state.data.forEach((row:ISegment) => {
+            let editor = document.getElementById('custom-editor'+row.id);
+            // @ts-ignore
+            let imgTag = [...(editor?.querySelectorAll('img'))];
+            // @ts-ignore
+            let insTag = [...(editor?.querySelectorAll('ins'))];
+            // @ts-ignore
+            let delTag = [...(editor?.querySelectorAll('del'))];
+    
+            imgTag.forEach(el => {
+                el.outerHTML = el.getAttribute('alt');
+            });
+            insTag.forEach(el => {
+                el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
+            });
+            delTag.forEach(el => {
+                el.outerHTML = `[del:]${el.innerHTML}[:del]`;
+            })
+        })
+    }else{
+        state.data.forEach((row:ISegment) => {
+            let editorHTML = document.getElementById('custom-editor'+row.id)?.innerHTML;
+            if(editorHTML){
+                row.t = editorHTML;
+            }
+        })
+    }
+
+    return {
+        ...state,
+        showCode: showCode
+    };
 }
 
 const AppReducer = (state:IAppState, action:IAction) => {
@@ -90,6 +126,8 @@ const AppReducer = (state:IAppState, action:IAction) => {
             return undo(state);
         case 'REDO':
             return redo(state);
+        case 'SHOW_CODE':
+            return showCode(state);
         default:
             return state;
     }

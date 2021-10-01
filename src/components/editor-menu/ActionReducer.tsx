@@ -4,7 +4,6 @@ import { ISegment } from "src/interfaces";
 interface IState{
     trackChanges: boolean,
 }
-
 interface IAction{
     type: string,
     payload?:any
@@ -60,7 +59,6 @@ const replaceInsStr = (parent:any) => {
     }
 }
 
-
 const acceptChanges = (state:IState) => {
     let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
     replaceInsStr(row)
@@ -72,7 +70,6 @@ const rejectChanges = (state:IState) => {
     removeInsTag(row);
     return state;
 }
-
 
 const acceptAllChanges = (state:IState, action:IAction) => {
     const { payload } = action;
@@ -97,7 +94,6 @@ const rejectAllChanges = (state:IState, action:IAction) => {
     }
     return state;
 }
-
 
 const ActionReducer = (state:IState, action:IAction) => {
     switch (action.type) {

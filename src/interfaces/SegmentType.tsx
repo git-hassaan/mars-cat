@@ -14,5 +14,6 @@ export interface IHistory{
 export interface IAppState{
     undoHistory: IHistory[],
     redoHistory: IHistory[],
-    data: ISegment[]
+    data: ISegment[],
+    showCode:boolean
 }

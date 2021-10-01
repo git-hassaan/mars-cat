@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel, Slider } from '@material-ui/core';
 import { ScrollDialog } from 'src/material-ui';
-import useStyles from './HeaderStyles';
+import useStyles, {PrettoSlider} from './HeaderStyles';
 
 interface IProps{
     open: boolean,
@@ -38,14 +38,7 @@ const SettingModal = ({open, setOpen, themeType, setThemeType, appDispatch}:IPro
                 <Box maxWidth={250} mb={2}>
                     <Typography className={classes.modalContentTitle}>Font size</Typography>
                     <Box className={classes.typeRadioWrap}>
-                        {/* <FormControl>
-                            <RadioGroup name="type" value={size} onChange={handleSizeChange}>
-                                <FormControlLabel value="small" control={<Radio />} label="Small" />
-                                <FormControlLabel value="medium" control={<Radio />} label="Medium" />
-                                <FormControlLabel value="large" control={<Radio />} label="Large" />
-                            </RadioGroup>
-                        </FormControl> */}
-                        <Slider
+                        <PrettoSlider
                             value={size}
                             onChange={handleSizeChange}
                             valueLabelDisplay="auto"

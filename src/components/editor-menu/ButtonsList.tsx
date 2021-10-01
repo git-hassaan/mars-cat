@@ -40,7 +40,7 @@ const ButtonsList = [
         {name:'Merge', icon:<Icons.MergeTypeOutlinedIcon />, type:'NONE'},
         {name:'Split', icon:<Icons.CallSplitOutlinedIcon />, type:'NONE'}
     ],
-    [{name:'Insert Tag', icon:<Icons.CodeIcon />, type:'NONE'}],
+    [{name:'Insert Tag', icon:<Icons.CodeIcon />, type:'SHOW_CODE'}],
     [
         {name:'Undo', icon:<Icons.UndoOutlinedIcon />, type:'UNDO'},
         {name:'Next', icon:<Icons.RedoOutlinedIcon />, type:'REDO'}

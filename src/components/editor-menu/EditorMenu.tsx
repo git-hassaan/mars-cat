@@ -17,7 +17,7 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
     const [state, dispatch] = useReducer(ActionReducer, intialState);
 
     const handleClick = (type:string) => {
-        if(type==='UNDO' || type==="REDO"){
+        if(type==='UNDO' || type==="REDO" || type==="SHOW_CODE"){
             appDispatch({ type:type })
         }else{
             dispatch({ type:type, payload:appState.data })
