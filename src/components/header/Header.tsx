@@ -65,7 +65,7 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                     </Box>
                 </Toolbar>
             </AppBar>
-            <SettingModal setThemeType={setThemeType} themeType={themeType} setOpen={setOpenSetting} open={openSetting} />
+            <SettingModal appDispatch={appDispatch} setThemeType={setThemeType} themeType={themeType} setOpen={setOpenSetting} open={openSetting} />
             <ShortcutModal setOpen={setOpenShortcut} open={openShortcut} />
         </>
     )

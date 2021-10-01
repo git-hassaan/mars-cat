@@ -1,13 +1,33 @@
 import * as Icons from 'src/material-ui'
 
 const ButtonsList = [
-    [
-        {name:'Confirm', icon:<Icons.CheckIcon />, options:['Confirm', 'Confirm All Segments'], type:'NONE'}
-    ],
-    [
-        {name:'Copy', icon:<Icons.CopyIcon />, options:['Copy', 'Copy to All Empty'], type:'NONE'},
-        {name:'Clear', icon:<Icons.FormatClearOutlinedIcon />, options:['Clear', 'Clear All'], type:'NONE'}
-    ],
+    [{
+        name:'Confirm', 
+        icon:<Icons.CheckIcon />,
+        type:'NONE',
+        options:[
+            {name: 'Confirm', type:'NONE'},
+            {name: 'Confirm All Segments', type:'NONE'},
+        ],
+    }],
+    [{
+        name:'Copy', 
+        icon:<Icons.CopyIcon />, 
+        type:'NONE',
+        options:[
+            {name: 'Copy', type:'NONE'},
+            {name: 'Copy to All Empty', type:'NONE'},
+        ]
+    },
+    {
+        name:'Clear', 
+        icon:<Icons.FormatClearOutlinedIcon />, 
+        type:'NONE',
+        options:[
+            {name: 'Clear', type:'NONE'},
+            {name: 'Clear All', type:'NONE'},
+        ]
+    }],
     [
         {name:'Bold', icon:<Icons.FormatBoldIcon />, type:'BOLD'},
         {name:'Underline', icon:<Icons.FormatUnderlinedIcon />, type:'UNDERLINE'},
@@ -26,20 +46,58 @@ const ButtonsList = [
         {name:'Next', icon:<Icons.RedoOutlinedIcon />, type:'REDO'}
     ],
     [{name:'Whitespace', icon:<Icons.VisibilityIcon />, type:'NONE'}],
-    [
-        {name:'PT', icon:<Icons.TranslateOutlinedIcon />, options:['Option 1', 'Option 2'], type:'NONE'},
-        {name:'MT', icon:<Icons.MemoryIcon />, options:['Option 1', 'Option 2'], type:'NONE'}
-    ],
-    [
-        {name:'Track Changes', icon:<Icons.TrackChangesIcon />, type:'TRACK_CHANGES'},
-        {name:'Accept', icon:<Icons.DoneAllIcon />, options:['Accept Segment Changes', 'Accept All Changes'], type:'NONE'},
-        {name:'Reject', icon:<Icons.RejectChangesIcon />, options:['Reject Segment Changes', 'Reject All Changes'], type:'NONE'}
-    ],
+    [{
+        name:'PT', 
+        icon:<Icons.TranslateOutlinedIcon />, 
+        type:'NONE',
+        options:[
+            {name: 'Option 1', type:'NONE'},
+            {name: 'Option 2', type:'NONE'},
+        ]
+    },
+    {
+        name:'MT', 
+        icon:<Icons.MemoryIcon />, 
+        type:'NONE',
+        options:[
+            {name: 'Option 1', type:'NONE'},
+            {name: 'Option 2', type:'NONE'},
+        ]
+    }],
+    [{
+        name:'Track Changes', 
+        icon:<Icons.TrackChangesIcon />, 
+        type:'TRACK_CHANGES'
+    },
+    {
+        name:'Accept', 
+        icon:<Icons.DoneAllIcon />,
+        type:'NONE',
+        options:[
+            {name: 'Accept Segment Changes', type:'REJECT_ALL_CHANGES'}, 
+            {name: 'Accept All Changes', type:'REJECT_ALL_CHANGES'}, 
+        ]
+    },
+    {
+        name:'Reject', 
+        icon:<Icons.RejectChangesIcon />,
+        type:'NONE',
+        options:[
+            {name: 'Reject Segment Changes', type:'REJECT_CHANGES'}, 
+            {name: 'Reject All Changes', type:'REJECT_ALL_CHANGES'}, 
+        ]
+    }],
     [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'NONE'}],
     [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'NONE'}],
-    [
-        {name:'All Segments', icon:<Icons.FilterIcon />, options:['Option 1', 'Option 2'], type:'NONE'}
-    ],
+    [{
+        name:'All Segments', 
+        icon:<Icons.FilterIcon />, 
+        type:'NONE',
+        options:[
+            {name: 'Option 1', type:'NONE'},
+            {name: 'Option 2', type:'NONE'},
+        ]
+    }],
 ];
 
 export default ButtonsList;

@@ -118,9 +118,9 @@ let ThemeConfig = createTheme({
         padding: '10.5px 8px',
         outline: 'none',
         wordBreak: 'break-all',
-        '&:focus':{
-          outline: '1px solid #f77d3d !important'
-        }
+        // '&:focus':{
+        //   outline: '1px solid #f77d3d !important'
+        // }
       }
     },
 

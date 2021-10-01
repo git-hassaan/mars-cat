@@ -1,10 +1,10 @@
-import { IAppState, IHistory } from './interfaces/SegmentType';
+import { IAppState, IHistory, ISegment } from './interfaces/SegmentType';
 import data from 'src/shared/json/english.json';
 import { stringToHTML } from './helpers';
 
 interface IAction{
     type:string,
-    payload: IHistory
+    payload: any
 }
 
 export const initialState: IAppState = {
@@ -60,6 +60,19 @@ const redo = (state:IAppState) => {
     };
 }
 
+const setFontSize = (state:IAppState, size:number) => {
+    if(size){
+        state.data.forEach((row:ISegment) => {
+            console.log(row)
+            let editor = document.getElementById('custom-editor'+row.id)?.style;
+            if(editor){
+                editor.fontSize = size+'px';
+            }
+        })
+    }
+    return state;
+}
+
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
         case 'UPDATE_DATA':
@@ -71,6 +84,8 @@ const AppReducer = (state:IAppState, action:IAction) => {
             return {...state,
                 undoHistory: [...state.undoHistory, action.payload]
             }
+        case 'SET_FONT_SIZE':
+            return setFontSize(state, action.payload);
         case 'UNDO':
             return undo(state);
         case 'REDO':

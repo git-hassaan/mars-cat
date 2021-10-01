@@ -37,6 +37,33 @@ const toggleTrackChanges = (state:IState, action:IAction) => {
     return track;
 };
 
+const removeInsTag = (parent:any) => {
+    let rowIns = parent?.getElementsByTagName('ins');
+    if(rowIns){
+        // @ts-ignore
+        let insArr = [...rowIns];
+        insArr.forEach(item => item.remove());
+    }
+}
+
+const rejectChanges = (state:IState) => {
+    let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
+    removeInsTag(row);
+    return state;
+}
+
+const rejectAllChanges = (state:IState, action:IAction) => {
+    const { payload } = action;
+    if(payload){
+        const { data } = payload;
+        data.forEach((el:ISegment) => {
+            let row = document.getElementById('custom-editor'+el.id);
+            removeInsTag(row)
+        });
+    }
+    return state;
+}
+
 
 const ActionReducer = (state:IState, action:IAction) => {
     switch (action.type) {
@@ -45,6 +72,10 @@ const ActionReducer = (state:IState, action:IAction) => {
                 ...state,
                 trackChanges: toggleTrackChanges(state ,action)
             };
+        case 'REJECT_CHANGES':
+            return rejectChanges(state)
+        case 'REJECT_ALL_CHANGES':
+            return rejectAllChanges(state, action)
         case 'BOLD':
             return executeCommand('bold', state)
         case 'ITALIC':

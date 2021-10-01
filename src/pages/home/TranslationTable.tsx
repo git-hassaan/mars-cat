@@ -28,6 +28,7 @@ interface IProps{
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
+    const [selected, setSelected] = useState<string|number>('');
     const {renderTags} = useRenderTags();
 
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,6 +51,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
+        setSelected(row.id);
         let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
         if(findRow === undefined){
@@ -108,7 +110,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
                                 {appState.data.map((row:ISegment) => (
-                                    <TableRow key={row.id}>
+                                    <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">
                                                 {row.id} 

@@ -1,18 +1,21 @@
 import React from 'react';
 import { Card, CardContent, Button, Typography, ButtonGroup, MenuItem, Menu, Fade, Box } from '@material-ui/core';
 import { ArrowDropDownIcon } from 'src/material-ui';
-import { IButton } from './Interfaces';
+import { IButton, Options } from './Interfaces';
+import { IAppState } from 'src/interfaces';
 import useStyles from './EditorMenuStyles';
 
 interface IProps{
     actionButtons: IButton[],
-    btnClick:Function
+    appState: IAppState,
+    btnClick:Function,
+    actionDispatch: Function
 }
 interface IAnchor{
     [x: number]: Element | ((element: Element) => Element) | null | undefined;
 }
 
-const ActionWraper = ({actionButtons, btnClick}:IProps) => {
+const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState}:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<IAnchor>();
   
@@ -26,6 +29,15 @@ const ActionWraper = ({actionButtons, btnClick}:IProps) => {
     const handleClose = (index:number) => {
       setAnchorEl({...anchorEl, [index]:null});
     };
+
+    const handleMenuClick = (index:number, type:string) => {
+        handleClose(index);
+        console.log('click')
+        actionDispatch({
+            type: type,
+            payload: appState
+        })
+    }
 
 
     return(
@@ -68,8 +80,8 @@ const ActionWraper = ({actionButtons, btnClick}:IProps) => {
                                         },
                                     }}
                                 >
-                                    {item.options.map((option:string) => (
-                                        <MenuItem onClick={() => handleClose(index)}>{option}</MenuItem>
+                                    {item.options.map((option:Options) => (
+                                        <MenuItem onClick={() => handleMenuClick(index, option.type)}>{option.name}</MenuItem>
                                     ))}
                                 </Menu>
                             }

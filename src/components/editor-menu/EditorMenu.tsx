@@ -40,7 +40,7 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
                                 </ButtonGroup>
                             </CardContent>
                         </Card>:
-                        <ActionWraper actionButtons={item} btnClick={handleClick} />
+                        <ActionWraper appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} />
                     }
                 </>
             ))}

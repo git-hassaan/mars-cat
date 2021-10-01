@@ -8,6 +8,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             height:"100%"
         },
         translationTable:{
+            '& tr.active':{
+                backgroundColor:'#FCF5ED'
+            },
             '& tr td':{
                 '&:nth-child(1)':{
                     minWidth:50
