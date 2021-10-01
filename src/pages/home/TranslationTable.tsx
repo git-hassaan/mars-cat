@@ -122,7 +122,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 <Icons.LinkOutlinedIcon color="primary" className="font_14" />
                                             </Box>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell id={"source-td"+row.id} >
                                             <div dangerouslySetInnerHTML={{ __html: renderTags(row.s)}} />
                                             <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} />
                                         </TableCell>

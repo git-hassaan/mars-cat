@@ -65,8 +65,10 @@ const setFontSize = (state:IAppState, size:number) => {
     if(size){
         state.data.forEach((row:ISegment) => {
             let editor = document.getElementById('custom-editor'+row.id)?.style;
-            if(editor){
+            let sourceTd = document.getElementById('source-td'+row.id)?.style;
+            if(editor && sourceTd){
                 editor.fontSize = size+'px';
+                sourceTd.fontSize = size+'px';
             }
         })
     }
