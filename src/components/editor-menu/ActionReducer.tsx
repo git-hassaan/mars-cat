@@ -1,7 +1,7 @@
 import { trackChanges } from "src/helpers";
 import { ISegment } from "src/interfaces";
 
-interface IState{
+export interface IState{
     trackChanges: boolean,
 }
 interface IAction{
@@ -37,9 +37,8 @@ const toggleTrackChanges = (state:IState, action:IAction) => {
 };
 
 const removeInsTag = (parent:any) => {
-    let rowIns = parent?.getElementsByTagName('ins');
+    let rowIns:any = parent?.getElementsByTagName('ins');
     if(rowIns){
-        // @ts-ignore
         let insArr = [...rowIns];
         insArr.forEach(item => item.remove());
     }
@@ -47,9 +46,8 @@ const removeInsTag = (parent:any) => {
 
 const replaceInsStr = (parent:any) => {
     if(parent){
-        let rowIns = parent?.getElementsByTagName('ins');
+        let rowIns:any = parent?.getElementsByTagName('ins');
         if(rowIns){
-            // @ts-ignore
             let insArr = [...rowIns];
             insArr.forEach(item => {
                 

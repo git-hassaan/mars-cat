@@ -10,7 +10,8 @@ export const initialState: IAppState = {
     undoHistory: [],
     redoHistory: [],
     data: [],
-    showCode:false
+    showCode:false,
+    showWhiteSpace:false,
 }
 
 const appendTargetChild = (t:string,id:string|number) => {
@@ -76,12 +77,9 @@ const showCode = (state:IAppState) => {
     let showCode = !state.showCode;
     if(showCode){
         state.data.forEach((row:ISegment) => {
-            let editor = document.getElementById('custom-editor'+row.id);
-            // @ts-ignore
+            let editor:any = document.getElementById('custom-editor'+row.id);
             let imgTag = [...(editor?.querySelectorAll('img'))];
-            // @ts-ignore
             let insTag = [...(editor?.querySelectorAll('ins'))];
-            // @ts-ignore
             let delTag = [...(editor?.querySelectorAll('del'))];
     
             imgTag.forEach(el => {
@@ -109,6 +107,19 @@ const showCode = (state:IAppState) => {
     };
 }
 
+const showWhiteSpace = (state:IAppState) => {
+    let whiteSpace = !state.showWhiteSpace;
+    if(whiteSpace){
+        state.data.forEach((row:ISegment) => {
+            row.t = row.t.replaceAll(' ','<span class="dotChar">&#8226;</span>');
+        })
+    }
+    return {
+        ...state,
+        showWhiteSpace: whiteSpace
+    };
+}
+
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
         case 'UPDATE_DATA':
@@ -128,6 +139,8 @@ const AppReducer = (state:IAppState, action:IAction) => {
             return redo(state);
         case 'SHOW_CODE':
             return showCode(state);
+        case 'WHITE_SPACES':
+            return showWhiteSpace(state);
         default:
             return state;
     }

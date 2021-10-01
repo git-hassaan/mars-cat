@@ -17,7 +17,7 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
     const [state, dispatch] = useReducer(ActionReducer, intialState);
 
     const handleClick = (type:string) => {
-        if(type==='UNDO' || type==="REDO" || type==="SHOW_CODE"){
+        if(type==='UNDO' || type==="REDO" || type==="SHOW_CODE" || type==="WHITE_SPACES"){
             appDispatch({ type:type })
         }else{
             dispatch({ type:type, payload:appState.data })
@@ -40,7 +40,7 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
                                 </ButtonGroup>
                             </CardContent>
                         </Card>:
-                        <ActionWraper appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} />
+                        <ActionWraper actionState={state} appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} />
                     }
                 </>
             ))}

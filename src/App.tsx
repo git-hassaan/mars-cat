@@ -10,7 +10,6 @@ import './App.css';
 function App() {
     const [themeType, setThemeType] = useState('light');
     const [expanded, setExpanded] = useState(false);
-    // @ts-ignore
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
     useEffect(() => {
@@ -19,11 +18,9 @@ function App() {
 
     const handleKeyDown = (e:React.KeyboardEvent) => {
         if((e.key==='z') && e.ctrlKey){
-            console.log(e.key)
             // @ts-ignore
             dispatch({type: 'UNDO'});
         }else if((e.key==='y') && e.ctrlKey){
-            console.log(e.key)
             // @ts-ignore
             dispatch({type: 'REDO'});
         }

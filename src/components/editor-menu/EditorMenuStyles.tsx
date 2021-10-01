@@ -82,6 +82,16 @@ export const useStyles = makeStyles((theme: Theme) =>
         secondBtn:{
             padding: '10px 10px 10px 0px'
         },
+        activeBtn:{
+            color:'#f77d3d',
+            '& svg':{
+                color:'#f77d3d',
+            },
+            '& path':{
+                color:'#f77d3d',
+                fill:'#f77d3d',
+            }
+        }
     }),
 );
 

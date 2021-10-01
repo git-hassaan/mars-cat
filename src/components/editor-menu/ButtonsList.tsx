@@ -45,7 +45,7 @@ const ButtonsList = [
         {name:'Undo', icon:<Icons.UndoOutlinedIcon />, type:'UNDO'},
         {name:'Next', icon:<Icons.RedoOutlinedIcon />, type:'REDO'}
     ],
-    [{name:'Whitespace', icon:<Icons.VisibilityIcon />, type:'NONE'}],
+    [{name:'Whitespace', icon:<Icons.VisibilityIcon />, type:'WHITE_SPACES'}],
     [{
         name:'PT', 
         icon:<Icons.TranslateOutlinedIcon />, 

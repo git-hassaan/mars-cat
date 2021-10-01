@@ -4,10 +4,12 @@ import { ArrowDropDownIcon } from 'src/material-ui';
 import { IButton, Options } from './Interfaces';
 import { IAppState } from 'src/interfaces';
 import useStyles from './EditorMenuStyles';
+import { IState } from './ActionReducer';
 
 interface IProps{
     actionButtons: IButton[],
     appState: IAppState,
+    actionState: IState,
     btnClick:Function,
     actionDispatch: Function
 }
@@ -15,7 +17,7 @@ interface IAnchor{
     [x: number]: Element | ((element: Element) => Element) | null | undefined;
 }
 
-const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState}:IProps) => {
+const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, actionState}:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<IAnchor>();
   
@@ -39,7 +41,6 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState}:IProps
         })
     }
 
-
     return(
         <Card className={classes.actionWrap}>
             <CardContent>
@@ -48,7 +49,13 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState}:IProps
                         <Box>
                             <Button 
                                 disableTouchRipple
-                                className={`${(actionButtons.length>1? (index===0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}`}
+                                className={`
+                                    ${(actionButtons.length>1? (index===0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}
+                                    ${(item.type==="WHITE_SPACES" && appState.showWhiteSpace)?classes.activeBtn:''}
+                                    ${(item.type==="SHOW_CODE" && appState.showCode)?classes.activeBtn:''}
+                                    ${(item.type==="TRACK_CHANGES" && actionState.trackChanges)?classes.activeBtn:''}
+                                    
+                                `}
                                 onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index,item.type)}
                             >
                                 {item.icon}
