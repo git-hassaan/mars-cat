@@ -18,7 +18,7 @@ interface IResponse extends AxiosResponse{
 const SelectLanguage = ({ appDispatch }:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [language, setLanguage] = React.useState('japanese');
+    const [language, setLanguage] = React.useState('english');
   
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
