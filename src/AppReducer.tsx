@@ -107,19 +107,6 @@ const showCode = (state:IAppState) => {
     };
 }
 
-const showWhiteSpace = (state:IAppState) => {
-    let whiteSpace = !state.showWhiteSpace;
-    if(whiteSpace){
-        state.data.forEach((row:ISegment) => {
-            row.t = row.t.replaceAll(' ','<span class="dotChar">&#8226;</span>');
-        })
-    }
-    return {
-        ...state,
-        showWhiteSpace: whiteSpace
-    };
-}
-
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
         case 'UPDATE_DATA':
@@ -140,7 +127,11 @@ const AppReducer = (state:IAppState, action:IAction) => {
         case 'SHOW_CODE':
             return showCode(state);
         case 'WHITE_SPACES':
-            return showWhiteSpace(state);
+            return {
+                ...state,
+                showWhiteSpace: !state.showWhiteSpace,
+                showCode:false
+            };
         default:
             return state;
     }

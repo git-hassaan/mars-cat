@@ -109,7 +109,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {appState.data.map((row:ISegment) => (
+                                {appState.data.map((row:ISegment) => {
+                                    let target;
+                                    if(appState.showWhiteSpace){
+                                        target = row.t.replaceAll(' ','<span class="dotChar">&#8226;</span>');
+                                    }
+                                    return (
                                     <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">
@@ -146,7 +151,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
                                         >
-                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
+                                            <div dangerouslySetInnerHTML={{ __html: renderTags(target?target:row.t)}} />
                                         </TableCell>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
@@ -158,7 +163,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             </Box>
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                    )
+                                })}
                             </TableBody>
                         </Table>
                     </TableContainer>
