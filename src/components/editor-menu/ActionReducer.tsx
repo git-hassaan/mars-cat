@@ -46,9 +46,43 @@ const removeInsTag = (parent:any) => {
     }
 }
 
+const replaceInsStr = (parent:any) => {
+    if(parent){
+        let rowIns = parent?.getElementsByTagName('ins');
+        if(rowIns){
+            // @ts-ignore
+            let insArr = [...rowIns];
+            insArr.forEach(item => {
+                
+                item.outerHTML = item.innerHTML;
+            });
+        }
+    }
+}
+
+
+const acceptChanges = (state:IState) => {
+    let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
+    replaceInsStr(row)
+    return state;
+}
+
 const rejectChanges = (state:IState) => {
     let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
     removeInsTag(row);
+    return state;
+}
+
+
+const acceptAllChanges = (state:IState, action:IAction) => {
+    const { payload } = action;
+    if(payload){
+        const { data } = payload;
+        data.forEach((el:ISegment) => {
+            let row = document.getElementById('custom-editor'+el.id);
+            replaceInsStr(row)
+        });
+    }
     return state;
 }
 
@@ -72,6 +106,10 @@ const ActionReducer = (state:IState, action:IAction) => {
                 ...state,
                 trackChanges: toggleTrackChanges(state ,action)
             };
+        case 'ACCEPT_CHANGES':
+            return acceptChanges(state);
+        case 'ACCEPT_ALL_CHANGES':
+            return acceptAllChanges(state, action);
         case 'REJECT_CHANGES':
             return rejectChanges(state)
         case 'REJECT_ALL_CHANGES':

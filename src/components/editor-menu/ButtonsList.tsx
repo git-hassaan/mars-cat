@@ -74,8 +74,8 @@ const ButtonsList = [
         icon:<Icons.DoneAllIcon />,
         type:'NONE',
         options:[
-            {name: 'Accept Segment Changes', type:'REJECT_ALL_CHANGES'}, 
-            {name: 'Accept All Changes', type:'REJECT_ALL_CHANGES'}, 
+            {name: 'Accept Segment Changes', type:'ACCEPT_CHANGES'}, 
+            {name: 'Accept All Changes', type:'ACCEPT_ALL_CHANGES'}, 
         ]
     },
     {
