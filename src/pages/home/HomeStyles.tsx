@@ -47,6 +47,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 verticalAlign: 'middle',
                 border:'none'
             },
+            '& table':{
+                width:'100% !important'
+            }
         },
         fieldWrap:{
             width: '72%',

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Avatar,
     Box,
     Button,
@@ -55,6 +55,14 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         setSelected(row.id);
+
+        let element = document.getElementById('custom-editor'+row.id);
+        element?.addEventListener('paste', function(e:any){
+            var text = e.clipboardData.getData('text/plain')
+            document.execCommand('insertText', false, text)
+            e.preventDefault()
+        });
+
         let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
         if(findRow === undefined && (appState.undoHistory.length<11)){
@@ -153,6 +161,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             onInput={e => handleInput(e,row)}
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
+                                            onDrop={e => e.preventDefault()}
                                         >
                                             <div dangerouslySetInnerHTML={{ __html: renderTags(target?target:row.t)}} />
                                         </TableCell>
