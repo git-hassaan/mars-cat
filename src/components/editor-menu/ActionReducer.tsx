@@ -24,12 +24,12 @@ const toggleTrackChanges = (state:IState, action:IAction) => {
         if(track){
             action.payload.forEach((el:ISegment) => {
                 let row = document.getElementById('custom-editor'+el.id);
-                row?.addEventListener('beforeinput', trackChanges, false);
+                row?.addEventListener('beforeinput', trackChanges);
             });
         }else{
             action.payload.forEach((el:ISegment) => {
                 let row = document.getElementById('custom-editor'+el.id);
-                row?.removeEventListener('beforeinput', trackChanges, false);
+                row?.removeEventListener('beforeinput', trackChanges);
             });
         }
     }
