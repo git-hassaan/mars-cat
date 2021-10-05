@@ -1,5 +1,5 @@
 import { IAppState, IHistory, ISegment } from './interfaces/SegmentType';
-import { stringToHTML } from './helpers';
+import { renderTags, stringToHTML } from './helpers';
 
 interface IAction{
     type:string,
@@ -96,9 +96,10 @@ const showCode = (state:IAppState) => {
         })
     }else{
         state.data.forEach((row:ISegment) => {
-            let editorHTML = document.getElementById('custom-editor'+row.id)?.innerHTML;
+            let editorHTML = document.getElementById('custom-editor'+row.id);
             if(editorHTML){
-                row.t = editorHTML;
+                console.log('render')
+                editorHTML.innerHTML = renderTags(editorHTML.innerHTML);
             }
         })
     }
