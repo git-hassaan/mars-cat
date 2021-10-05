@@ -30,8 +30,8 @@ const undo = (state:IAppState) => {
     undoHistory.forEach((el:IHistory,index:number) => {
         if(index===undoHistory.length-1){
             redoHistory = [...redoHistory, {id:el.id, history:el.history}];
-            appendTargetChild(el.history, el.id);
             undoHistory = undoHistory.filter((u:IHistory,i:number) => i !== index);
+            appendTargetChild(el.history, el.id);
         }
     });
 
@@ -105,6 +105,8 @@ const showCode = (state:IAppState) => {
 
     return {
         ...state,
+        undoHistory:[],
+        redoHistory:[],
         showCode: showCode
     };
 }

@@ -2,7 +2,7 @@
 export const stringToHTML =  (str) => {
     var dom = document.createElement('div');
     dom.innerHTML = str;
-    return dom;
+    return dom.childNodes[0];
 };
 
 const copyToDelFragment = (node, fragment) => {

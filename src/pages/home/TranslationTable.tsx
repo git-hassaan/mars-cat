@@ -35,16 +35,16 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setCaseSensitive(event.target.checked);
     };
 
-    const handleInput = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
+    const handleInput = (e:React.KeyboardEvent<HTMLInputElement>, row: ISegment) => {
         // @ts-ignore
+        let rowHtml = e.target.innerHTML;
         if(((e.key === 'z') || (e.key === 'y') || (e.key === 'Control') && e.ctrlKey)){
         }else{
-            console.log('run')
             appDispatch({
                 type: 'ADD_HISTORY',
                 payload: {
                     id: row.id,
-                    history: e.target.innerHTML
+                    history: rowHtml
                 }
             })
         }
@@ -147,7 +147,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             suppressContentEditableWarning={true} 
                                             contentEditable
                                             // @ts-ignore
-                                            onInput={e => handleInput(e,row)}
+                                            onKeyPress={e => handleInput(e,row)}
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
                                         >
