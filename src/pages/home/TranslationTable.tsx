@@ -35,11 +35,14 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setCaseSensitive(event.target.checked);
     };
 
-    const handleInput = (e:React.KeyboardEvent<HTMLInputElement>, row: ISegment) => {
-        // @ts-ignore
+    const handleInput = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         let rowHtml = e.target.innerHTML;
-        if(((e.key === 'z') || (e.key === 'y') || (e.key === 'Control') && e.ctrlKey)){
-        }else{
+        let lastRedoH = appState.redoHistory[appState.redoHistory.length-1];
+        let lastUndoH = appState.undoHistory[appState.undoHistory.length-1];
+        let redoFound = (lastRedoH && lastRedoH.history === rowHtml);
+        let undoFound = (lastUndoH && lastUndoH.history === rowHtml);
+
+        if(!redoFound && !undoFound && (appState.undoHistory.length<11)){
             appDispatch({
                 type: 'ADD_HISTORY',
                 payload: {
@@ -54,7 +57,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setSelected(row.id);
         let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
-        if(findRow === undefined){
+        if(findRow === undefined && (appState.undoHistory.length<11)){
             appDispatch({
                 type: 'ADD_HISTORY',
                 payload: {
@@ -147,7 +150,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             suppressContentEditableWarning={true} 
                                             contentEditable
                                             // @ts-ignore
-                                            onKeyPress={e => handleInput(e,row)}
+                                            onInput={e => handleInput(e,row)}
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
                                         >

@@ -122,6 +122,9 @@ let ThemeConfig = createTheme({
         transition: 'all .3s',
         '&:hover':{
           backgroundColor: '#616161'
+        },
+        '&.active':{
+          backgroundColor: '#616161 !important'
         }
       }
     },

@@ -36,58 +36,34 @@ const toggleTrackChanges = (state:IState, action:IAction) => {
     return track;
 };
 
-const removeInsTag = (parent:any) => {
-    let rowIns:any = parent?.getElementsByTagName('ins');
+const insTagAction = (parent:any, act:IAction) => {
+    let rowIns:any = parent.querySelectorAll('ins,u');
+    let {type} = act;
     if(rowIns){
         let insArr = [...rowIns];
-        insArr.forEach(item => item.remove());
-    }
-}
-
-const replaceInsStr = (parent:any) => {
-    if(parent){
-        let rowIns:any = parent?.getElementsByTagName('ins');
-        if(rowIns){
-            let insArr = [...rowIns];
-            insArr.forEach(item => {
-                
+        insArr.forEach(item => {
+            if(type==="ACCEPT_CHANGES" || type==="ACCEPT_ALL_CHANGES"){
                 item.outerHTML = item.innerHTML;
-            });
-        }
-    }
-}
-
-const acceptChanges = (state:IState) => {
-    let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
-    replaceInsStr(row)
-    return state;
-}
-
-const rejectChanges = (state:IState) => {
-    let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
-    removeInsTag(row);
-    return state;
-}
-
-const acceptAllChanges = (state:IState, action:IAction) => {
-    const { payload } = action;
-    if(payload){
-        const { data } = payload;
-        data.forEach((el:ISegment) => {
-            let row = document.getElementById('custom-editor'+el.id);
-            replaceInsStr(row)
+            }else{
+                item.remove()
+            }
         });
     }
+}
+
+const acceptReject = (state:IState, action:IAction) => {
+    let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
+    insTagAction(row, action)
     return state;
 }
 
-const rejectAllChanges = (state:IState, action:IAction) => {
+const acceptRejectAll = (state:IState, action:IAction) => {
     const { payload } = action;
     if(payload){
         const { data } = payload;
         data.forEach((el:ISegment) => {
             let row = document.getElementById('custom-editor'+el.id);
-            removeInsTag(row)
+            insTagAction(row, action)
         });
     }
     return state;
@@ -101,13 +77,13 @@ const ActionReducer = (state:IState, action:IAction) => {
                 trackChanges: toggleTrackChanges(state ,action)
             };
         case 'ACCEPT_CHANGES':
-            return acceptChanges(state);
+            return acceptReject(state, action);
         case 'ACCEPT_ALL_CHANGES':
-            return acceptAllChanges(state, action);
+            return acceptRejectAll(state, action);
         case 'REJECT_CHANGES':
-            return rejectChanges(state)
+            return acceptReject(state, action)
         case 'REJECT_ALL_CHANGES':
-            return rejectAllChanges(state, action)
+            return acceptRejectAll(state, action)
         case 'BOLD':
             return executeCommand('bold', state)
         case 'ITALIC':

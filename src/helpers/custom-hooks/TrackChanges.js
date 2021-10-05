@@ -135,6 +135,7 @@ export const trackChanges = (evt) => {
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
                     var del = document.createElement("del");
+                    del.setAttribute('contenteditable','false')
                     del.appendChild(delFragment);
                     range.insertNode(del);
                     range.setStartAfter(del);
@@ -151,6 +152,7 @@ export const trackChanges = (evt) => {
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
                     var del = document.createElement("del");
+                    del.setAttribute('contenteditable','false')
                     del.appendChild(delFragment);
                     range.insertNode(del);
                     range.setStartBefore(del);
@@ -164,6 +166,7 @@ export const trackChanges = (evt) => {
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
                     var del = document.createElement("del");
+                    del.setAttribute('contenteditable','false')
                     del.appendChild(delFragment);
                     range.insertNode(del);
                     range.setStartBefore(del);
@@ -194,6 +197,7 @@ export const trackChanges = (evt) => {
             copyToDelFragment(fragment, delFragment);
             if (delFragment.hasChildNodes()) {
                 var del = document.createElement("del");
+                del.setAttribute('contenteditable','false')
                 del.appendChild(delFragment);
                 range.insertNode(del);
                 range.setStartAfter(mark);
@@ -233,6 +237,7 @@ export const trackChanges = (evt) => {
             range.deleteContents();
             if (ptag !== 'del' && ptag !== 'ins') {
                 var del = document.createElement("del");
+                del.setAttribute('contenteditable','false')
                 del.appendChild(contents);
                 // console.log(del.outerHTML)
                 range.insertNode(del);
