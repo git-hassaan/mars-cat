@@ -145,7 +145,6 @@ const showWhiteSpace = (state:IAppState) => {
         }else{
             newText = editor.textContent.replaceAll('•',' ');
         }
-        console.log(renderTags(newText))
         editor.innerHTML = renderTags(newText);
         editor = editor;
 
