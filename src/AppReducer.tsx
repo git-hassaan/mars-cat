@@ -121,6 +121,48 @@ const addHisotry = (state:IAppState, action:IAction) => {
     return state;
 }
 
+const showWhiteSpace = (state:IAppState) => {
+    let showWhiteSpace= !state.showWhiteSpace;
+    if(showWhiteSpace){
+        state.data.forEach((row:ISegment) => {
+            let editor:any = document.getElementById('custom-editor'+row.id);
+            let imgTag = [...(editor?.querySelectorAll('img'))];
+            let insTag = [...(editor?.querySelectorAll('ins'))];
+            let delTag = [...(editor?.querySelectorAll('del'))];
+    
+            imgTag.forEach(el => {
+                el.outerHTML = el.getAttribute('alt');
+            });
+            insTag.forEach(el => {
+                el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
+            });
+            delTag.forEach(el => {
+                el.outerHTML = `[del:]${el.innerHTML}[:del]`;
+            });
+            let newText = editor.textContent.replaceAll(' ','<p class="dotChar">&#8226;</p>');
+            console.log(renderTags(newText))
+            editor.innerHTML = renderTags(newText);
+            editor = editor;
+
+        })
+    }else{
+        state.data.forEach((row:ISegment) => {
+            let editor:any = document.getElementById('custom-editor'+row.id);
+            let allDots = [...(editor?.getElementsByClassName('dotChar'))];
+            console.log(allDots)
+            allDots.forEach(el => {
+                el.outerHTML = ' ';
+            });
+        })
+    }
+
+    return {
+        ...state,
+        showCode:false,
+        showWhiteSpace: showWhiteSpace
+    };
+}
+
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
         case 'UPDATE_DATA':
@@ -139,11 +181,7 @@ const AppReducer = (state:IAppState, action:IAction) => {
         case 'SHOW_CODE':
             return showCode(state);
         case 'WHITE_SPACES':
-            return {
-                ...state,
-                showWhiteSpace: !state.showWhiteSpace,
-                showCode:false
-            };
+            return showWhiteSpace(state);
         default:
             return state;
     }
