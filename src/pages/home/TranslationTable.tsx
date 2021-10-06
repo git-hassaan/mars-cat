@@ -41,9 +41,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let lastUndoH = appState.undoHistory[appState.undoHistory.length-1];
         let redoFound = (lastRedoH && lastRedoH.history === rowHtml);
         let undoFound = (lastUndoH && lastUndoH.history === rowHtml);
-        let maxLength = (appState.undoHistory.length+appState.redoHistory.length)
 
-        if(!redoFound && !undoFound && (maxLength<11)){
+        if(!redoFound && !undoFound){
             appDispatch({
                 type: 'ADD_HISTORY',
                 payload: {
@@ -66,9 +65,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
         let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
-        let maxLength = (appState.undoHistory.length+appState.redoHistory.length)
 
-        if(findRow === undefined && (maxLength<11)){
+        if(findRow === undefined){
             appDispatch({
                 type: 'ADD_HISTORY',
                 payload: {

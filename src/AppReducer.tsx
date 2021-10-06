@@ -112,6 +112,15 @@ const showCode = (state:IAppState) => {
     };
 }
 
+const addHisotry = (state:IAppState, action:IAction) => {
+    let maxLimit = (state.redoHistory.length+state.undoHistory.length);
+    if(maxLimit > 10){
+        state.undoHistory.shift();
+    }
+    state.undoHistory = [...state.undoHistory, action.payload]
+    return state;
+}
+
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
         case 'UPDATE_DATA':
@@ -120,9 +129,7 @@ const AppReducer = (state:IAppState, action:IAction) => {
                 data: action.payload
             }
         case 'ADD_HISTORY':
-            return {...state,
-                undoHistory: [...state.undoHistory, action.payload]
-            }
+            return addHisotry(state, action)
         case 'SET_FONT_SIZE':
             return setFontSize(state, action.payload);
         case 'UNDO':
