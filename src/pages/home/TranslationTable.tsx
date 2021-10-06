@@ -59,7 +59,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let element = document.getElementById('custom-editor'+row.id);
         element?.addEventListener('paste', function(e:any){
             var text = e.clipboardData.getData('text/plain')
-            document.execCommand('insertText', false, text)
+            document.execCommand('insertHTML', false, renderTags(text))
             e.preventDefault()
         });
 
