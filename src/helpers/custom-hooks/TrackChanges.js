@@ -135,7 +135,7 @@ export const trackChanges = (evt) => {
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
                     var del = document.createElement("del");
-                    del.setAttribute('contenteditable','false')
+                    // del.setAttribute('contenteditable','false')
                     del.appendChild(delFragment);
                     range.insertNode(del);
                     range.setStartAfter(del);
@@ -152,7 +152,7 @@ export const trackChanges = (evt) => {
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
                     var del = document.createElement("del");
-                    del.setAttribute('contenteditable','false')
+                    // del.setAttribute('contenteditable','false')
                     del.appendChild(delFragment);
                     range.insertNode(del);
                     range.setStartBefore(del);
@@ -166,7 +166,7 @@ export const trackChanges = (evt) => {
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
                     var del = document.createElement("del");
-                    del.setAttribute('contenteditable','false')
+                    // del.setAttribute('contenteditable','false')
                     del.appendChild(delFragment);
                     range.insertNode(del);
                     range.setStartBefore(del);
@@ -197,7 +197,7 @@ export const trackChanges = (evt) => {
             copyToDelFragment(fragment, delFragment);
             if (delFragment.hasChildNodes()) {
                 var del = document.createElement("del");
-                del.setAttribute('contenteditable','false')
+                // del.setAttribute('contenteditable','false')
                 del.appendChild(delFragment);
                 range.insertNode(del);
                 range.setStartAfter(mark);
@@ -212,8 +212,9 @@ export const trackChanges = (evt) => {
             range.insertNode(inputText)
         } else {
             var ins = document.createElement("ins");
-            ins.appendChild(inputText);
+            ins.innerText = evt.data;//撤销时会显示
             range.insertNode(ins);
+            range.selectNodeContents(ins);//替死鬼
         }
         // range.selectNodeContents(ins);//如果是insertText事件, 那么这部分会被删除(事件无法取消), 如果是paste事件则取消事件行为
         if (evt.inputType === 'insertFromDrop') {
@@ -237,7 +238,7 @@ export const trackChanges = (evt) => {
             range.deleteContents();
             if (ptag !== 'del' && ptag !== 'ins') {
                 var del = document.createElement("del");
-                del.setAttribute('contenteditable','false')
+                // del.setAttribute('contenteditable','false')
                 del.appendChild(contents);
                 // console.log(del.outerHTML)
                 range.insertNode(del);
