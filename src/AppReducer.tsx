@@ -1,5 +1,6 @@
 import { IAppState, IHistory, ISegment } from './interfaces/SegmentType';
 import { renderTags, stringToHTML } from './helpers';
+import {IState} from "./components/editor-menu/ActionReducer";
 
 interface IAction{
     type:string,
@@ -157,6 +158,16 @@ const showWhiteSpace = (state:IAppState) => {
     };
 }
 
+const findAndReplace = (state:IAppState) => {
+    const oldData = [...state.data];
+    oldData[0].t = '123';
+
+    return {
+        ...state,
+        data: oldData
+    };
+}
+
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
         case 'UPDATE_DATA':
@@ -176,6 +187,8 @@ const AppReducer = (state:IAppState, action:IAction) => {
             return showCode(state);
         case 'WHITE_SPACES':
             return showWhiteSpace(state);
+        case 'REPLACE':
+            return findAndReplace(state);
         default:
             return state;
     }

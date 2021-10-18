@@ -87,7 +87,7 @@ const ButtonsList = [
             {name: 'Reject All Changes', type:'REJECT_ALL_CHANGES'}, 
         ]
     }],
-    [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'NONE'}],
+    [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'REPLACE'}],
     [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'NONE'}],
     [{
         name:'All Segments', 
