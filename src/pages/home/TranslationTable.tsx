@@ -42,8 +42,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         (e) => {
         e.preventDefault();
 
-        e.pageX + 300 > window.innerWidth ? setXPos(`${window.innerWidth - 330}px`) : setXPos(`${e.pageX}px`);
-        e.pageY + 501 > window.innerHeight ? setYPos(`${window.innerHeight - 545}px`) : setYPos(`${e.pageY}px`);
+        e.pageX + 347 > window.innerWidth ? setXPos(`${window.innerWidth - 377}px`) : setXPos(`${e.pageX}px`);
+        e.pageY + 477 > window.innerHeight ? setYPos(`${window.innerHeight - 525}px`) : setYPos(`${e.pageY}px`);
 
         // setXPos(`${e.pageX}px`);
         // setYPos(`${e.pageY}px`);

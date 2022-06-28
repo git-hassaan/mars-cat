@@ -21,8 +21,9 @@ const Menu = ({xPos, yPos, showMenu}:any ,props:any) => {
   const classes = useStyles({});
   const style = ():any =>{
     return{
-      height: 'auto',
-      minWidth: '300px',
+      width: '347px',
+      height: '477px',
+      zIndex: 1,
       backgroundColor: '#ffffff',
       borderRadius: '0px',
       color: '#353535',
