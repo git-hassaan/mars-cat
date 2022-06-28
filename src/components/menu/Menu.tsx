@@ -1,0 +1,368 @@
+import useStyles from './MenuStyle';
+import ShuffleIcon from '@material-ui/icons/Shuffle';
+import FileCopyIcon from '@material-ui/icons/FileCopy';
+import TextFormatIcon from '@material-ui/icons/TextFormat';
+import HelpOutlineIcon from '@material-ui/icons/HelpOutline';
+import RemoveIcon from '@material-ui/icons/Remove';
+import SwapHorizIcon from '@material-ui/icons/SwapHoriz';
+import ArrowDropDownCircleOutlinedIcon from '@material-ui/icons/ArrowDropDownCircleOutlined';
+import DoubleArrowOutlinedIcon from '@material-ui/icons/DoubleArrowOutlined';
+import GradientOutlinedIcon from '@material-ui/icons/GradientOutlined';
+import LockIcon from '@material-ui/icons/Lock';
+import LockOpenIcon from '@material-ui/icons/LockOpen';
+import EditIcon from '@material-ui/icons/Edit';
+import CheckIcon from '@material-ui/icons/Check';
+import CheckCircleIcon from '@material-ui/icons/CheckCircle';
+import ErrorIcon from '@material-ui/icons/Error';
+import SearchIcon from '@material-ui/icons/Search';
+import AddIcon from '@material-ui/icons/Add';
+
+const Menu = ({xPos, yPos, showMenu}:any ,props:any) => {
+  const classes = useStyles({});
+  const style = ():any =>{
+    return{
+      height: 'auto',
+      minWidth: '300px',
+      backgroundColor: '#ffffff',
+      borderRadius: '0px',
+      color: '#353535',
+      flexDirection: 'column',
+      padding: '0 10px',
+      top: yPos,
+      left: xPos,
+      position: 'absolute',
+      display: showMenu ? 'flex' : 'none',
+      border: '1px solid #c5c5c5'
+    };
+  };
+
+  // const onClick = () => alert('hi');
+
+  return(
+    <div style={style()}>
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <ShuffleIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Cut
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+X
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <FileCopyIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Copy
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+C
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <FileCopyIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Paste
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+V
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <TextFormatIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Apply Machine Translation
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          F1
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <TextFormatIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+          Apply Machine Translation (Without Tags)
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+X
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <HelpOutlineIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+          Multi-Engine Machine Translation
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          F2
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <RemoveIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Merge Segments
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Tab
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <SwapHorizIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Extend Selection
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+Q
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Next Text Range
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Tab
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Copy Source to Target
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+I
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <GradientOutlinedIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+             Clear Translation
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+D
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <LockIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+             Lock
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+L
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <LockOpenIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Unlock
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+K
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <EditIcon className={classes.iconPrimary} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Draft
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <CheckIcon className={classes.iconPrimary} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+          Translated
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          Ctrl+Enter
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <CheckCircleIcon className={classes.iconPrimary} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+          Reviewed
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          ALT+Enter
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <ErrorIcon className={classes.iconWarning} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Translation Rejected
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          ALT+P
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <CheckCircleIcon className={classes.iconSuccess} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+             Translation Approved
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          ALT+A
+        </div>
+      </div>
+
+      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <SearchIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+             Concordance Search
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          F3
+        </div>
+      </div>
+
+      <div className={classes.menuDiv}>
+        <div className={classes.menuItems}>
+          <div className={classes.menuIcon}>
+            <AddIcon className={classes.iconStyle} fontSize="small"/>
+          </div>
+
+          <div className={classes.menuTitle}>
+            Add New Term
+          </div>
+        </div>
+
+        <div className={classes.menuInfo}>
+          F2
+        </div>
+      </div>
+
+
+    </div>
+  )
+}
+
+export default Menu

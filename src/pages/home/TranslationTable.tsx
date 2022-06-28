@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Avatar,
     Box,
     Button,
@@ -19,10 +19,11 @@ import * as Icons from 'src/material-ui';
 import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "./HomeStyles";
+import Menu from "../../components/menu/Menu";
 
 interface IProps{
     appState: IAppState,
-    appDispatch: Function
+    appDispatch: Function,
 }
 
 const TranslationTable = ({appState, appDispatch}:IProps) => {
@@ -30,6 +31,41 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const [caseSensitive, setCaseSensitive] = useState(false);
     const [selected, setSelected] = useState<string|number>('');
     const {renderTags} = useRenderTags();
+
+    /* ContextMenu code */
+
+    const [xPos, setXPos] = useState("0px");
+    const [yPos, setYPos] = useState("0px");
+    const [showMenu, setShowMenu] = useState(false);
+
+    const handleContextMenu = useCallback(
+        (e) => {
+        e.preventDefault();
+
+        e.pageX + 300 > window.innerWidth ? setXPos(`${window.innerWidth - 330}px`) : setXPos(`${e.pageX}px`);
+        e.pageY + 501 > window.innerHeight ? setYPos(`${window.innerHeight - 545}px`) : setYPos(`${e.pageY}px`);
+
+        // setXPos(`${e.pageX}px`);
+        // setYPos(`${e.pageY}px`);
+
+        setShowMenu(true);
+        },
+        [setXPos, setYPos]
+    );
+
+    useEffect(() => {
+        const handleClick  = () => {
+            showMenu && setShowMenu(false);
+        };
+        document.addEventListener("click", handleClick);
+        // document.addEventListener("contextmenu", handleContextMenu);
+        return () => {
+        document.removeEventListener("click", handleClick);
+        document.removeEventListener("contextmenu", handleContextMenu);
+        };
+    });
+
+    /* End ContextMenu */
 
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
         setCaseSensitive(event.target.checked);
@@ -57,6 +93,17 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setSelected(row.id);
 
         let element = document.getElementById('custom-editor'+row.id);
+
+        // element?.addEventListener('contextmenu', function(e:any){
+        //     e.preventDefault();
+        //     const xPos = e.pageX + "px";
+        //     const yPos = e.pageY + "px";
+        // });
+        
+        /* ContextMenu Event*/ 
+
+        element?.addEventListener("contextmenu", handleContextMenu);
+
         element?.addEventListener('paste', function(e:any){
             var text = e.clipboardData.getData('text/plain')
             document.execCommand('insertHTML', false, renderTags(text))
@@ -77,8 +124,32 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         }
     }
 
+    const iconArr = [ 
+        // <Icons.EditIcon className="custom_icon" />,
+        <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>,
+        <Icons.CheckCircleIcon className="color_success" />,
+        <Icons.ErrorIcon color="secondary" />,
+        <Icons.LockIcon />,
+        <Icons.CheckCircleIcon color="primary" />,
+        <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar>,
+        <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar>,
+        <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar>,
+        <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar>
+    ];
+
+    const getIconRandom = (index:any) => {
+        let ind = index >= 9 ? index % 9 : index;
+        let ramdomNo = Math.floor(ind)
+        return iconArr[ramdomNo];
+    };
+    
+
 	return (
-		<Box>
+       
+		<Box>  
+            {showMenu ? 
+            <Menu xPos={xPos} yPos={yPos} showMenu={showMenu} />
+            : ''}
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" justifyContent="space-between">
                     <Box className={classes.searchIcon} mr={2.75}>
@@ -121,7 +192,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {appState.data.map((row:ISegment) => (
+                                {appState.data.map((row:ISegment,ind:any) => (
                                     <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">
@@ -136,8 +207,13 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                                 <Icons.CheckRoundedIcon color="primary" />
-                                                <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AT</Avatar>
-                                                {/* <Icons.EditIcon className="custom_icon" />
+                                                
+                                                {/* {ind} */}
+                                                {getIconRandom(ind)}
+                                                
+
+                                                {/* <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AT</Avatar>
+                                                <Icons.EditIcon className="custom_icon" />
                                                 <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>
                                                 <Icons.CheckCircleIcon className="color_success" />
                                                 <Icons.ErrorIcon color="secondary" />
@@ -162,6 +238,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
                                         </TableCell>
                                         <TableCell>
+
+                                        
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                                 <Icons.HelpOutlineRoundedIcon />
                                                 <Icons.WarningIcon color="primary" />
