@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { Avatar,
     Box,
     Button,
@@ -34,24 +34,44 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     /* ContextMenu code */
 
-    const [xPos, setXPos] = useState("0px");
-    const [yPos, setYPos] = useState("0px");
+    const [x, setX] = useState<any>(0);
+    const [y, setY] = useState<any>(0);
     const [showMenu, setShowMenu] = useState(false);
 
-    const handleContextMenu = useCallback(
-        (e) => {
+    const handleContextMenu = 
+        (e:any) => {
         e.preventDefault();
 
-        e.pageX + 347 > window.innerWidth ? setXPos(`${window.innerWidth - 377}px`) : setXPos(`${e.pageX}px`);
-        e.pageY + 477 > window.innerHeight ? setYPos(`${window.innerHeight - 525}px`) : setYPos(`${e.pageY}px`);
+        e.clientX + 347 > window.innerWidth ? setX(`${window.innerWidth - 377}px`) : setX(e.clientX);
 
-        // setXPos(`${e.pageX}px`);
-        // setYPos(`${e.pageY}px`);
+       {/* if(e.clientY + 477 > window.innerHeight){
+            console.log("greater")
+           setY(`${window.innerHeight - 375}px`);
+        }else if(e.clientY + 477 < window.innerHeight){
+            console.log("smaller")
+            setY(`${window.innerHeight - 570}px`);
+        }    */}
+
+        if(e.clientY<350){
+            if(window.scrollY>320 && window.scrollY < 360){
+                setY(`${e.clientY+250}px`);
+            } else {
+                setY(`${e.clientY+0}px`);
+            }
+        }else if(e.clientY > 650 && window.scrollY > 360) {
+            setY(`${e.clientY-10}px`);
+        }else{
+            setY(`${e.clientY-50}px`);
+        }
+        
+        // e.pageY + 477 < window.innerHeight ? setYPos(`${window.innerHeight - 525}px`) : setYPos(`${e.pageY}px`);
+
+        // setX(e.clientX);
+        // setY(e.clientY - window.innerHeight+900);
 
         setShowMenu(true);
-        },
-        [setXPos, setYPos]
-    );
+        }
+  
 
     useEffect(() => {
         const handleClick  = () => {
@@ -66,6 +86,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     });
 
     /* End ContextMenu */
+
 
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
         setCaseSensitive(event.target.checked);
@@ -142,13 +163,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let ramdomNo = Math.floor(ind)
         return iconArr[ramdomNo];
     };
-    
 
 	return (
        
 		<Box>  
             {showMenu ? 
-            <Menu xPos={xPos} yPos={yPos} showMenu={showMenu} />
+            <Menu x={x} y={y} showMenu={showMenu} />
             : ''}
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" justifyContent="space-between">

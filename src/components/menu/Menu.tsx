@@ -17,7 +17,7 @@ import ErrorIcon from '@material-ui/icons/Error';
 import SearchIcon from '@material-ui/icons/Search';
 import AddIcon from '@material-ui/icons/Add';
 
-const Menu = ({xPos, yPos, showMenu}:any ,props:any) => {
+const Menu = ({x, y, showMenu}:any ,props:any) => {
   const classes = useStyles({});
   const style = ():any =>{
     return{
@@ -29,8 +29,8 @@ const Menu = ({xPos, yPos, showMenu}:any ,props:any) => {
       color: '#353535',
       flexDirection: 'column',
       padding: '0 10px',
-      top: yPos,
-      left: xPos,
+      top: y,
+      left: x,
       position: 'absolute',
       display: showMenu ? 'flex' : 'none',
       border: '1px solid #c5c5c5'
