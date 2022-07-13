@@ -34,6 +34,34 @@ export const useStyles = makeStyles((theme: Theme) =>
                 justifyContent: 'space-between'
             }
         },
+        paper:{
+            zIndex: 1,
+        },
+        item:{
+            fontSize: '14px',
+        },
+        progressStatus:{
+            display: 'flex',
+            justifyContent: 'space-between',
+        },
+        root:{
+            backgroundColor: '#fbcc6b',
+        },
+        translatedProgress:{
+            "& .MuiLinearProgress-barColorPrimary": {
+                backgroundColor: "#fbcc6b",
+            },
+        },
+        reviewProgress: {
+            "& .MuiLinearProgress-barColorPrimary": {
+                backgroundColor: "#76d700",
+            },
+        },
+        approvedProgess: {
+            "& .MuiLinearProgress-barColorPrimary": {
+                backgroundColor: "#f6c",
+            },
+        },
         logoDivider:{
             borderLeft: '1px solid #E5E5E5',
         },
