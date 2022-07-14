@@ -29,6 +29,8 @@ interface IProps{
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
+    const [translationData, setTranslationData] = useState(appState.data);
+    const [translationDataCount, setTranslationDataCount] = useState(appState.data.length);
     const [selected, setSelected] = useState<string|number>('');
     const {renderTags} = useRenderTags();
 
@@ -164,6 +166,29 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         return iconArr[ramdomNo];
     };
 
+    const [value, setValue] = useState("");
+
+    const searchData = (e:any) =>{
+        if(e.target.value != "") {
+            setValue(e.target.value);
+            
+            let filteredData:any = [];
+
+            for(let i = 0;i < translationData.length;i++) {
+                if(translationData[i].t.includes(e.target.value)) {
+                    filteredData.push(translationData[i]);
+                }
+            }
+
+            setTranslationDataCount(filteredData.length);
+            // setTranslationData(filteredData);
+        } else {
+            setTranslationDataCount(appState.data.length);
+            // setTranslationData(appState && appState.data?appState.data:[]);
+           
+        }
+    }
+
 	return (
        
 		<Box>  
@@ -176,9 +201,26 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                         <Icons.ListSearchIcon className="custom_icon" />
                     </Box>
                     <Box className={classes.fieldWrap} position="relative">
-                        <TextField variant="outlined" size="small" placeholder="Original" />
-                        <TextField variant="outlined" size="small" placeholder="Translation" />
-                        <TextField variant="outlined" size="small" placeholder="Replace with" className={classes.replaceWithField} />
+                        <TextField 
+                            variant="outlined" 
+                            size="small" 
+                            placeholder="Original" 
+                        />
+                        <TextField 
+                            variant="outlined" 
+                            size="small" 
+                            onChange={searchData} 
+                            placeholder="Translation" 
+                        />
+                        <TextField 
+                            variant="outlined" 
+                            size="small" 
+                            placeholder="Replace with" 
+                            className={classes.replaceWithField} 
+                        />
+                        <Box>
+                            Filtered:{translationDataCount}
+                        </Box>
                         <Box position="absolute" bottom={0} right={-220}>
                             <Button size="small" variant="contained" color="primary" className={classes.replaceBtn} disableElevation>Replace</Button>
                             <Button size="small" variant="contained" color="primary" className={classes.replaceBtn} disableElevation>Replace All</Button>
@@ -212,7 +254,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {appState.data.map((row:ISegment,ind:any) => (
+                                {translationData.map((row:ISegment,ind:any) => (
                                     <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">

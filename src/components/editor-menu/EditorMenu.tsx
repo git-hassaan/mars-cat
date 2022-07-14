@@ -26,7 +26,7 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
 
     return(
         <Box>
-            {ButtonsList.map((item) => (
+            {ButtonsList.map((item:any) => (
                 <>
                     {item.length>3 ?
                          <Card className={classes.actionWrap}>
