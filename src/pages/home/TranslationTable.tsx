@@ -29,12 +29,11 @@ interface IProps{
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
-    const [translationData, setTranslationData] = useState(appState.data);
-    const [translationDataCount, setTranslationDataCount] = useState(appState.data.length);
+    const [translationData, setTranslationData]:any = useState([]);
+    const [translationDataCount, setTranslationDataCount] = useState(0);
     const [selected, setSelected] = useState<string|number>('');
     const {renderTags} = useRenderTags();
-
-    /* ContextMenu code */
+     /* ContextMenu code */
 
     const [x, setX] = useState<any>(0);
     const [y, setY] = useState<any>(0);
@@ -74,8 +73,9 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setShowMenu(true);
         }
   
-
     useEffect(() => {
+        setTranslationData(appState.data)
+
         const handleClick  = () => {
             showMenu && setShowMenu(false);
         };
@@ -85,7 +85,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         document.removeEventListener("click", handleClick);
         document.removeEventListener("contextmenu", handleContextMenu);
         };
-    });
+    },[appState.data]);
 
     /* End ContextMenu */
 
@@ -166,28 +166,99 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         return iconArr[ramdomNo];
     };
 
+
     const [value, setValue] = useState("");
 
     const searchData = (e:any) =>{
+
         if(e.target.value != "") {
             setValue(e.target.value);
             
             let filteredData:any = [];
 
-            for(let i = 0;i < translationData.length;i++) {
+            for(let i = 0; i < translationData.length; i++) {
                 if(translationData[i].t.includes(e.target.value)) {
                     filteredData.push(translationData[i]);
                 }
             }
+            console.log(filteredData, "Highlight");
 
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
+
+            console.log(filteredData + "IF");
+
         } else {
-            setTranslationDataCount(appState.data.length);
+            setTranslationDataCount(0);
             // setTranslationData(appState && appState.data?appState.data:[]);
            
+            console.log("ELSE");
+
         }
     }
+
+    const [replaceValue, setReplaceValue] = useState("");
+
+    const replaceText = (e:any) => {
+        const newValue = e.currentTarget.value;
+        setReplaceValue(newValue);
+    }
+
+    function escapeRegExp(string:any) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
+    }
+    
+    function replaceAll(str:any, find:any, replace:any) {
+        return str.replace(new RegExp(escapeRegExp(find), 'g'), replace);
+    }
+
+    const handleReplaceWith = (e:any) =>{
+
+        let replacedData:any = [];
+        if(value != "") {
+        
+            let isReplace = 0;
+        
+            for(let i = 0; i < translationData.length; i++) {
+            
+                // console.log('sd1',e.target.value);
+                if(translationData[i].t.includes(value) && isReplace === 0) {
+            
+                    translationData[i].t = replaceAll(translationData[i].t, value, replaceValue);
+                    isReplace = 1;
+                }
+
+                replacedData.push(translationData[i]);
+            }
+
+            setTranslationData(replacedData);
+            
+        }
+    }
+
+    const handleReplaceAll = (e:any) =>{
+       
+        let replacedData:any = [];
+        if(value != "") {
+        
+            for(let i = 0; i < translationData.length; i++) {
+            
+                // console.log('sd1',e.target.value);
+                if(translationData[i].t.includes(value)){
+            
+                    translationData[i].t = replaceAll(translationData[i].t, value, replaceValue);
+                }
+
+                replacedData.push(translationData[i]);
+            }
+
+            setTranslationData(replacedData);
+            
+        }
+    }
+
+
+
 
 	return (
        
@@ -217,13 +288,34 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             size="small" 
                             placeholder="Replace with" 
                             className={classes.replaceWithField} 
+                            onChange={replaceText}
                         />
+
                         <Box>
-                            Filtered:{translationDataCount}
+                            Found:{translationDataCount}
                         </Box>
+
                         <Box position="absolute" bottom={0} right={-220}>
-                            <Button size="small" variant="contained" color="primary" className={classes.replaceBtn} disableElevation>Replace</Button>
-                            <Button size="small" variant="contained" color="primary" className={classes.replaceBtn} disableElevation>Replace All</Button>
+                            <Button 
+                                size="small" 
+                                variant="contained" 
+                                color="primary" 
+                                className={classes.replaceBtn} 
+                                disableElevation 
+                                onClick={handleReplaceWith}
+                            >
+                                Replace
+                            </Button>
+                            <Button 
+                                size="small" 
+                                variant="contained" 
+                                color="primary" 
+                                className={classes.replaceBtn} 
+                                disableElevation
+                                onClick={handleReplaceAll}
+                            >
+                                Replace All
+                            </Button>
                         </Box>
                     </Box>
                     <Box height={48} ml={3} mt={-1} display="flex">
@@ -254,7 +346,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {translationData.map((row:ISegment,ind:any) => (
+                                {translationData && translationData.map((row:ISegment,ind:any) => (
                                     <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">
