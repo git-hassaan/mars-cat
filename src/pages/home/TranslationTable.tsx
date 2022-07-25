@@ -252,27 +252,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar> */}
                                             </Box>
                                         </TableCell>
-                                    
-                                        {/* <Editor data={{html:renderTags(row.t)}} /> */}
+                                 
                                         
-                                        {/* <TableCell 
-                                            id={"custom-editor"+row.id} 
-                                            suppressContentEditableWarning={true} 
-                                            contentEditable
-                                            // @ts-ignore
-                                            onInput={e => handleInput(e,row)}
-                                            // @ts-ignore
-                                            onFocus={e => handleFocus(e,row)}
-                                            onDrop={e => e.preventDefault()}
-                                        >                                         
-                                            <div className='editorjs'  dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
-
-                                        </TableCell> */}
-
                                          <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true} 
-                                            contentEditable
+                                           // contentEditable
                                             // @ts-ignore
                                             onInput={e => handleInput(e,row)}
                                             // @ts-ignore
@@ -280,14 +265,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             onDrop={e => e.preventDefault()}
                                         >    
                                       
-                                         <Markup   content={renderTags(row.t)}/>
-                                         {/* 
-                                           <div className='editorjs'
-                                          //  data-id={""+ind+1}
-                                            dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
-                                         */}
-                                                            
-                                       
+                                         <Markup  className='editorjs'
+                                           content={renderTags(row.t)}/>                        
                                         </TableCell>
 
                                         <TableCell>
