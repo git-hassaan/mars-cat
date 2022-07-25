@@ -20,6 +20,9 @@ import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "./HomeStyles";
 import Menu from "../../components/menu/Menu";
+// import Editor from '../../components/marsEditor';
+
+import {Markup} from 'interweave';
 
 interface IProps{
     appState: IAppState,
@@ -84,6 +87,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         document.removeEventListener("contextmenu", handleContextMenu);
         };
     });
+
+
 
     /* End ContextMenu */
 
@@ -171,6 +176,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             <Menu x={x} y={y} showMenu={showMenu} />
             : ''}
             <Paper className={classes.boxWrap} elevation={1}>
+                <div id='parseTagBtn'></div>
                 <Box p={3} display="flex" justifyContent="space-between">
                     <Box className={classes.searchIcon} mr={2.75}>
                         <Icons.ListSearchIcon className="custom_icon" />
@@ -214,6 +220,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             <TableBody>
                                 {appState.data.map((row:ISegment,ind:any) => (
                                     <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
+                                        
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="baseline">
                                                 {row.id} 
@@ -245,7 +252,10 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar> */}
                                             </Box>
                                         </TableCell>
-                                        <TableCell 
+                                    
+                                        {/* <Editor data={{html:renderTags(row.t)}} /> */}
+                                        
+                                        {/* <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true} 
                                             contentEditable
@@ -254,12 +264,33 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
                                             onDrop={e => e.preventDefault()}
-                                        >
-                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
-                                        </TableCell>
-                                        <TableCell>
+                                        >                                         
+                                            <div className='editorjs'  dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
 
-                                        
+                                        </TableCell> */}
+
+                                         <TableCell 
+                                            id={"custom-editor"+row.id} 
+                                            suppressContentEditableWarning={true} 
+                                            contentEditable
+                                            // @ts-ignore
+                                            onInput={e => handleInput(e,row)}
+                                            // @ts-ignore
+                                            onFocus={e => handleFocus(e,row)}
+                                            onDrop={e => e.preventDefault()}
+                                        >    
+                                      
+                                         <Markup   content={renderTags(row.t)}/>
+                                         {/* 
+                                           <div className='editorjs'
+                                          //  data-id={""+ind+1}
+                                            dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
+                                         */}
+                                                            
+                                       
+                                        </TableCell>
+
+                                        <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                                 <Icons.HelpOutlineRoundedIcon />
                                                 <Icons.WarningIcon color="primary" />

@@ -14,7 +14,25 @@ function App() {
 
     useEffect(() => {
         console.log(state)
-    },[state])
+    },[state]);
+
+    useEffect(() => {
+        const script2 = document.createElement("script");
+        script2.src = "assets/js/marsEditor.js";    
+        script2.async = true;
+        script2.onload = () => scriptLoaded2();
+
+        document.body.appendChild(script2);
+
+        return () => {
+            document.body.removeChild(script2);
+        }
+    },[]);
+
+    const scriptLoaded2=()=>{
+        console.log('marsEditor.js is loaded');
+    }
+
 
     const handleKeyDown = (e:React.KeyboardEvent) => {
         if((e.key==='z') && e.ctrlKey){

@@ -1,10 +1,11 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import { Card, CardContent, Button, Typography, ButtonGroup, MenuItem, Menu, Fade, Box } from '@material-ui/core';
 import { ArrowDropDownIcon } from 'src/material-ui';
 import { IButton, Options } from './Interfaces';
 import { IAppState } from 'src/interfaces';
 import useStyles from './EditorMenuStyles';
 import { IState } from './ActionReducer';
+
 
 interface IProps{
     actionButtons: IButton[],
@@ -20,12 +21,19 @@ interface IAnchor{
 const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, actionState}:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<IAnchor>();
+
+    useEffect(()=>{
+     // require('../../components/marsEditor/editorCode');
+    },[]);
+
   
     const handleClick = (event: React.MouseEvent<HTMLElement>, index:number, val:string|undefined) => {
-        if(val){
+        if (val ){
             btnClick(val);
+         
         }
         setAnchorEl({...anchorEl, [index]: event.currentTarget});
+    
     };
   
     const handleClose = (index:number) => {
@@ -47,7 +55,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                 <ButtonGroup variant="outlined" color="default">
                     {actionButtons.map((item:IButton,index) => (
                         <Box>
-                            <Button 
+                            <Button id={item.type==="WHITE_SPACES"? "toggleSpace": 'actionWraper-'+index.toString()}
                                 disableTouchRipple
                                 className={`
                                     ${(actionButtons.length>1? (index===0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}
@@ -58,12 +66,31 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                 `}
                                 onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index,item.type)}
                             >
-                                {item.icon}
+                                {item.icon} 
                                 <Typography variant="body2">{item.name}</Typography>
                                 {item.options &&
                                     <ArrowDropDownIcon className={classes.actionIcon} />
                                 }
+                             
                             </Button>
+
+
+                            {
+                            // item.type==='WHITE_SPACES' &&(
+                            //     <>
+                            //     <Button id='toggleSpace'
+                            //    // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
+                            //     >toggleSpace</Button>
+                            //     <Button id='parseTagBtn'
+                            //     >Pars Tag</Button>
+                            //     <Button id='convertTagBtn'
+                            //      >Convert Tag</Button>
+                            //     </>
+                            // )
+                            }
+
+
+                         
                             {anchorEl && item.options &&
                                 <Menu
                                     id="UserMenu"
@@ -94,6 +121,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                             }
                         </Box>
                     ))}
+                   
                 </ButtonGroup>
             </CardContent>
         </Card>
