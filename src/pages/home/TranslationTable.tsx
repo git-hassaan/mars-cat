@@ -184,23 +184,17 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             let filteredData:any = [];
 
             for(let i = 0; i < translationData.length; i++) {
-                if(translationData[i].t.includes(e.target.value)) {
+                if(translationData[i].t.toLowerCase().includes(e.target.value)) {
                     filteredData.push(translationData[i]);
                 }
             }
-            console.log(filteredData, "Highlight");
 
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
 
-            console.log(filteredData + "IF");
-
         } else {
             setTranslationDataCount(0);
             // setTranslationData(appState && appState.data?appState.data:[]);
-           
-            console.log("ELSE");
-
         }
     }
 
@@ -212,7 +206,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             let filteredData:any = [];
 
             for(let i = 0; i < translationData.length; i++) {
-                if(translationData[i].s.includes(e.target.value)) {
+                if(translationData[i].s.toLowerCase().includes(e.target.value)) {
                     filteredData.push(translationData[i]);
                 }
             }
@@ -262,15 +256,13 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         if(value != "") {
             let isReplace = 0;
             for(let i = 0; i < translationData.length; i++) {
-                if((sourceSearch !== true && translationData[i].t.includes(value) && isReplace === 0) && (!translationData[i].s.value)) {
-                    translationData[i].t = replaceAll(translationData[i].t, value, replaceValue);
+                if((sourceSearch !== true && translationData[i].t.toLowerCase().includes(value) && isReplace === 0) && (!translationData[i].s.value)) {
+                    translationData[i].t = replaceAll(translationData[i].t.toLowerCase(), value, replaceValue);
                     isReplace = 1;
                 }
-                else if((translationData[i].s.includes(value) && isReplace === 0) && (translationData[i].t.includes!(value))){
-                    translationData[i].s = replaceAll(translationData[i].s, value, replaceValue);
+                else if((translationData[i].s.toLowerCase().includes(value) && isReplace === 0) && (translationData[i].t.toLowerCase().includes!(value))){
+                    translationData[i].s = replaceAll(translationData[i].s.toLowerCase(), value, replaceValue);
                     isReplace = 1;
-                
-                    console.log("Else if Stetement");
                 }
                 replacedData.push(translationData[i]);
             }
@@ -282,17 +274,25 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let replacedData:any = [];
         if(value != "") {
             for(let i = 0; i < translationData.length; i++) {
-                if((sourceSearch !== true && translationData[i].t.includes(value)) && (!translationData[i].s.value)){
-                    translationData[i].t = replaceAll(translationData[i].t, value, replaceValue);
+                if((sourceSearch !== true && translationData[i].t.toLowerCase().includes(value)) && (!translationData[i].s.value)){
+                    translationData[i].t = replaceAll(translationData[i].t.toLowerCase(), value, replaceValue);
                 }
-                else if((translationData[i].s.includes(value)) && (translationData[i].t.includes!(value)))
+                else if((translationData[i].s.toLowerCase().includes(value)) && (translationData[i].t.toLowerCase().includes!(value)))
                 {
-                    translationData[i].s = replaceAll(translationData[i].s, value, replaceValue); 
+                    translationData[i].s = replaceAll(translationData[i].s.toLowerCase(), value, replaceValue); 
                 }
                 replacedData.push(translationData[i]);
             }
             setTranslationData(replacedData);
         }
+    }
+
+    const handleClearFilters = (e:any) =>{
+       
+        let clear = e.target.value;
+        clear = "";
+        e.target.value = clear;
+        console.log(clear,"valllllllll");
     }
 
 	return (
@@ -302,7 +302,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             <Menu x={x} y={y} showMenu={showMenu} />
             : ''}
             <Paper className={classes.boxWrap} elevation={1}>
-                <Box p={3} display="flex" justifyContent="space-between">
+                <Box p={3} display="flex" justifyContent="flex-start">
                     <Box className={classes.searchIcon} mr={2.75}>
                         <Icons.ListSearchIcon className="custom_icon" />
                     </Box>
@@ -354,7 +354,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             control={<Checkbox checked={caseSensitive} onChange={handleCaseCheck} name="caseSensitive" />}
                             label="Aa"
                         />
-                        <Tooltip title="Up">
+                        {/* <Tooltip title="Up">
                             <IconButton>
                                 <Icons.ArrowUpwardRoundedIcon />
                             </IconButton>
@@ -363,11 +363,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             <IconButton>
                                 <Icons.ArrowDownwardRoundedIcon />
                             </IconButton>
-                        </Tooltip>
+                        </Tooltip> */}
                         <IconButton>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
-                        <IconButton style={{width:48}}>
+                        <IconButton onClick={handleClearFilters} style={{width:48}}>
                             <Icons.CleanIcon className="custom_icon" />
                         </IconButton>
                         {translationDataCount ? 
@@ -389,7 +389,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 <Icons.LinkOutlinedIcon color="primary" className="font_14" />
                                             </Box>
                                         </TableCell>
-                                        <TableCell id={"source-td"+row.id} >
+                                        <TableCell id={"source-td"+row.id}>
                                             <div dangerouslySetInnerHTML={{ __html: renderTags(row.s)}} />
                                             <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} />
                                         </TableCell>
