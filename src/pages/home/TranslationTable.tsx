@@ -20,11 +20,16 @@ import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "./HomeStyles";
 import Menu from "../../components/menu/Menu";
+import { setSourceMapRange } from "typescript";
 
 interface IProps{
     appState: IAppState,
     appDispatch: Function,
 }
+
+interface IDifObjYo {
+     part: any,
+  }
 
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
@@ -38,6 +43,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const [x, setX] = useState<any>(0);
     const [y, setY] = useState<any>(0);
     const [showMenu, setShowMenu] = useState(false);
+
+    const [sourceSearch, setSourceSearch] = useState(false);
+    const [disableReplace, setDisableReplace] = useState(true);
+    const [disableReplaceAll, setDisableReplaceAll] = useState(true);
+    const [value, setValue] = useState("");
 
     const handleContextMenu = 
         (e:any) => {
@@ -166,10 +176,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         return iconArr[ramdomNo];
     };
 
-
-    const [value, setValue] = useState("");
-
-    const searchData = (e:any) =>{
+    const searchTargetText = (e:any) =>{
 
         if(e.target.value != "") {
             setValue(e.target.value);
@@ -197,11 +204,43 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         }
     }
 
+    const searchSourceText = (e:any) =>{
+
+        if(e.target.value != "") {
+            setValue(e.target.value);
+            
+            let filteredData:any = [];
+
+            for(let i = 0; i < translationData.length; i++) {
+                if(translationData[i].s.includes(e.target.value)) {
+                    filteredData.push(translationData[i]);
+                }
+            }
+            console.log(filteredData, "Highlight");
+
+            setTranslationDataCount(filteredData.length);
+            // setTranslationData(filteredData);
+            setSourceSearch(true);
+        } 
+        else 
+        {
+            setTranslationDataCount(0);
+            // setTranslationData(appState && appState.data?appState.data:[]);
+        }
+    }
+
+
     const [replaceValue, setReplaceValue] = useState("");
 
     const replaceText = (e:any) => {
+        
         const newValue = e.currentTarget.value;
+
         setReplaceValue(newValue);
+
+        setDisableReplace(e.target.value === '');
+
+        setDisableReplaceAll(e.target.value === '');
     }
 
     function escapeRegExp(string:any) {
@@ -212,53 +251,49 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         return str.replace(new RegExp(escapeRegExp(find), 'g'), replace);
     }
 
-    const handleReplaceWith = (e:any) =>{
+    // function getHighlightedText(text:any, highlight:any) {
+    //     // Split text on highlight term, include term itself into parts, ignore case
+    //     const parts:any = text.split(new RegExp(`(${highlight})`, 'gi'));
+    //     return <span>{parts.map((part:any) => part.toLowerCase() === highlight.toLowerCase() ? <b>{part}</b> : part)}</span>;
+    // }
 
+    const handleReplaceWith = (e:any) =>{
         let replacedData:any = [];
         if(value != "") {
-        
             let isReplace = 0;
-        
             for(let i = 0; i < translationData.length; i++) {
-            
-                // console.log('sd1',e.target.value);
-                if(translationData[i].t.includes(value) && isReplace === 0) {
-            
+                if((sourceSearch !== true && translationData[i].t.includes(value) && isReplace === 0) && (!translationData[i].s.value)) {
                     translationData[i].t = replaceAll(translationData[i].t, value, replaceValue);
                     isReplace = 1;
                 }
-
+                else if((translationData[i].s.includes(value) && isReplace === 0) && (translationData[i].t.includes!(value))){
+                    translationData[i].s = replaceAll(translationData[i].s, value, replaceValue);
+                    isReplace = 1;
+                
+                    console.log("Else if Stetement");
+                }
                 replacedData.push(translationData[i]);
             }
-
             setTranslationData(replacedData);
-            
         }
     }
 
     const handleReplaceAll = (e:any) =>{
-       
         let replacedData:any = [];
         if(value != "") {
-        
             for(let i = 0; i < translationData.length; i++) {
-            
-                // console.log('sd1',e.target.value);
-                if(translationData[i].t.includes(value)){
-            
+                if((sourceSearch !== true && translationData[i].t.includes(value)) && (!translationData[i].s.value)){
                     translationData[i].t = replaceAll(translationData[i].t, value, replaceValue);
                 }
-
+                else if((translationData[i].s.includes(value)) && (translationData[i].t.includes!(value)))
+                {
+                    translationData[i].s = replaceAll(translationData[i].s, value, replaceValue); 
+                }
                 replacedData.push(translationData[i]);
             }
-
             setTranslationData(replacedData);
-            
         }
     }
-
-
-
 
 	return (
        
@@ -276,11 +311,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             variant="outlined" 
                             size="small" 
                             placeholder="Original" 
+                            onChange={searchSourceText} 
                         />
                         <TextField 
                             variant="outlined" 
                             size="small" 
-                            onChange={searchData} 
+                            onChange={searchTargetText} 
                             placeholder="Translation" 
                         />
                         <TextField 
@@ -290,18 +326,13 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             className={classes.replaceWithField} 
                             onChange={replaceText}
                         />
-
-                        <Box>
-                            Found:{translationDataCount}
-                        </Box>
-
                         <Box position="absolute" bottom={0} right={-220}>
                             <Button 
                                 size="small" 
                                 variant="contained" 
                                 color="primary" 
                                 className={classes.replaceBtn} 
-                                disableElevation 
+                                disabled={disableReplace} 
                                 onClick={handleReplaceWith}
                             >
                                 Replace
@@ -311,7 +342,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                 variant="contained" 
                                 color="primary" 
                                 className={classes.replaceBtn} 
-                                disableElevation
+                                disabled={disableReplaceAll}
                                 onClick={handleReplaceAll}
                             >
                                 Replace All
@@ -339,6 +370,10 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                         <IconButton style={{width:48}}>
                             <Icons.CleanIcon className="custom_icon" />
                         </IconButton>
+                        {translationDataCount ? 
+                        <Box p={2} color={'#7f7f7f'}>
+                            Found:<span style={{marginLeft: "4px", color: "#7f7f7f", fontWeight: "bold"}}>{translationDataCount}</span>
+                        </Box> : ""}
                     </Box>
                 </Box>
                 <Divider />
@@ -392,8 +427,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             <div dangerouslySetInnerHTML={{ __html: renderTags(row.t)}} />
                                         </TableCell>
                                         <TableCell>
-
-                                        
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                                 <Icons.HelpOutlineRoundedIcon />
                                                 <Icons.WarningIcon color="primary" />
