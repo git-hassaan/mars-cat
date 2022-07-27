@@ -1,7 +1,7 @@
 
 import axios from 'axios';
 
-export async function get( requested_path : any) {
+export async function getRequest( requested_path : any) {
 
   // console.log('path --> ',requested_path);
 

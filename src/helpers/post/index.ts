@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 
-export async function post( requested_data : any) {
+export async function postRequset( requested_data : any) {
 
    let data=  JSON.stringify(requested_data?.data);
    let token='qa.ccjk.tech'; // <==== change this <====

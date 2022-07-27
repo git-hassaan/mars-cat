@@ -169,6 +169,57 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         return iconArr[ramdomNo];
     };
 
+      
+    const [isColor,setColor]:any=useState([]);
+
+     useEffect(()=>{
+      var temp:any=[];
+          for (let index = 0; index < appState.data.length; index++) {
+              const element = appState.data[index];
+              temp.push({'id':element.id,'propagation':true});
+             }
+       setColor(temp);
+       return ;
+     },[appState.data]);
+
+    // console.log(' is ', isColor);
+
+
+    function  onClickPropagationFlow(e:any,idx:any) {
+ 
+
+      e['target']['style']['background']='secondary';
+
+      
+
+        let temp1 = isColor;
+
+        let temp2:any =[];
+
+        temp1.forEach((element:any) => {
+
+         if(element.id===idx){
+            let change=!element.propagation;
+            element.propagation=change;
+            temp2.push(element);
+         }else{
+            temp2.push(element);
+         }
+          
+            
+        });
+
+
+        setColor(temp2);
+
+        // temp.forEach(element => {
+        //     if(element.id==)
+        // });
+
+    }
+
+
+
 	return (
        
 		<Box>  
@@ -218,13 +269,33 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {appState.data.map((row:ISegment,ind:any) => (
+                                {appState.data.map((row:ISegment,ind:any) => 
+                                {
+                                
+                                    let flag=0;
+                                    appState.data.forEach(element => 
+                                        {
+                                          if(element.s=== row.s)
+                                           flag++;
+                                        });
+
+                                    
+
+                                    return(
                                     <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
-                                        
                                         <TableCell>
-                                            <Box display="flex" justifyContent="space-between" alignItems="baseline">
-                                                {row.id} 
-                                                <Icons.LinkOutlinedIcon color="primary" className="font_14" />
+                                            <Box 
+                                             display="flex" 
+                                             justifyContent="space-between" 
+                                             alignItems="baseline"
+                                             >
+                                                {row.id } 
+                                                  {flag>1 && 
+                                                     <IconButton
+                                                      onClick={e=>onClickPropagationFlow(e,row.id)}>
+                                                      <Icons.LinkOutlinedIcon color={ (isColor.length>0 && isColor[ind]['propagation']) ? "primary":"disabled"}  className="font_14" /> 
+                                                     </IconButton> 
+                                                  } 
                                             </Box>
                                         </TableCell>
                                         <TableCell id={"source-td"+row.id} >
@@ -257,7 +328,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                          <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true} 
-                                           // contentEditable
+                                            contentEditable
                                             // @ts-ignore
                                             onInput={e => handleInput(e,row)}
                                             // @ts-ignore
@@ -265,7 +336,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             onDrop={e => e.preventDefault()}
                                         >    
                                       
-                                         <Markup  className='editorjs'
+                                         <Markup  
+                                          // className='editorjs'
                                            content={renderTags(row.t)}/>                        
                                         </TableCell>
 
@@ -279,7 +351,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             </Box>
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                )})}
                             </TableBody>
                         </Table>
                     </TableContainer>
