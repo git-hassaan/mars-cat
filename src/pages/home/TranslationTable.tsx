@@ -90,7 +90,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setTranslationData(appState.data)
 
         const handleClick  = () => {
-            showMenu && setShowMenu(false);
+          setShowMenu(false);
         };
         document.addEventListener("click", handleClick);
         // document.addEventListener("contextmenu", handleContextMenu);

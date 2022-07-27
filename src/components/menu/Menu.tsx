@@ -18,6 +18,8 @@ import SearchIcon from '@material-ui/icons/Search';
 import AddIcon from '@material-ui/icons/Add';
 
 const Menu = ({x, y, showMenu}:any ,props:any) => {
+
+  
   const classes = useStyles({});
   const style = ():any =>{
     return{
@@ -39,9 +41,54 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
 
   // const onClick = () => alert('hi');
 
+  const onCut=(e:any)=>{
+    console.log('onCut ' ,e);
+  }
+
+  const onCopy=(e:any)=>{
+    console.log('onCopy ' ,e);
+  }
+
+  const onPaste=(e:any)=>{
+    console.log('onPaste ' ,e);
+  }
+
+  const onLock=(e:any)=>{
+    console.log('onLock ' ,e);
+  }
+
+  const onUnLock=(e:any)=>{
+    console.log('onUnLock ' ,e);
+  }
+
+  const onDraft=(e:any)=>{
+    console.log('onDraft ' ,e);
+  }
+
+  const onTranslated=(e:any)=>{
+    console.log('onTranslated ' ,e);
+  }
+
+  const onReviewed=(e:any)=>{
+    console.log('onReviewed ' ,e);
+  }
+
+  const onTranslationApproved=(e:any)=>{
+    console.log('onTranslationApproved ' ,e);
+  }
+
+  const onConcordanceSearch=(e:any)=>{
+    console.log('onConcordanceSearch ' ,e);
+  }
+
+  
+
+
+
   return(
     <div style={style()}>
-      <div className={classes.menuDiv}>
+
+      <div className={classes.menuDiv} onClick={onCut}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <ShuffleIcon className={classes.iconStyle} fontSize="small"/>
@@ -57,7 +104,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={classes.menuDiv} onClick={onCopy}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <FileCopyIcon className={classes.iconStyle} fontSize="small"/>
@@ -73,7 +120,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle}`} onClick={onPaste}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <FileCopyIcon className={classes.iconStyle} fontSize="small"/>
@@ -112,7 +159,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
           </div>
 
           <div className={classes.menuTitle}>
-          Apply Machine Translation (Without Tags)
+             Apply Machine Translation (Without Tags)
           </div>
         </div>
 
@@ -217,7 +264,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={classes.menuDiv} onClick={onLock}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <LockIcon className={classes.iconStyle} fontSize="small"/>
@@ -233,7 +280,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle}`} onClick={onUnLock}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <LockOpenIcon className={classes.iconStyle} fontSize="small"/>
@@ -249,7 +296,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={classes.menuDiv} onClick={onDraft}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <EditIcon className={classes.iconPrimary} fontSize="small"/>
@@ -265,7 +312,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={classes.menuDiv} onClick={onTranslated}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <CheckIcon className={classes.iconPrimary} fontSize="small"/>
@@ -281,7 +328,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={classes.menuDiv} onClick={onReviewed}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <CheckCircleIcon className={classes.iconPrimary} fontSize="small"/>
@@ -313,7 +360,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle}`} onClick={onTranslationApproved}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <CheckCircleIcon className={classes.iconSuccess} fontSize="small"/>
@@ -329,7 +376,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle}`} onClick={onConcordanceSearch}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <SearchIcon className={classes.iconStyle} fontSize="small"/>
