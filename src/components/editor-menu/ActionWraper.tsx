@@ -5,6 +5,7 @@ import { IButton, Options } from './Interfaces';
 import { IAppState } from 'src/interfaces';
 import useStyles from './EditorMenuStyles';
 import { IState } from './ActionReducer';
+import { isTemplateExpression } from 'typescript';
 
 
 interface IProps{
@@ -42,7 +43,32 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
 
     const handleMenuClick = (index:number, type:string) => {
         handleClose(index);
-        console.log('click')
+        if(type==="CONFIRM"){
+            alert("Confirm Segment (Ctrl+Enter)")
+        }
+        else if(type==="CONFIRM_CURRENT"){
+            alert("Confirm Segments of Current Page")
+        }
+        else if(type==="COPY"){
+            alert("Copy Source to Target (Ctrl+I)")
+        }
+        else if(type==="COPY_ALL"){
+            alert("Copy all Source to Target of Current Page")
+        }
+        else if(type==="CLEAR"){
+            alert("Clear Translation (Ctrl+D)")
+        }
+        else if(type==="CLEAR_ALL"){
+            alert("Clear all Translation of Current Page")
+        }
+        else if(type==="TRANSLATE_SEGMENT"){
+            alert("Translate this Segment")
+        }
+        else if(type==="TRANSLATE_ALL"){
+            alert("Translate all Segments")
+        }
+        else{
+        console.log('click')}
         actionDispatch({
             type: type,
             payload: appState
@@ -62,7 +88,6 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                     ${(item.type==="WHITE_SPACES" && appState.showWhiteSpace)?classes.activeBtn:''}
                                     ${(item.type==="SHOW_CODE" && appState.showCode)?classes.activeBtn:''}
                                     ${(item.type==="TRACK_CHANGES" && actionState.trackChanges)?classes.activeBtn:''}
-                                    
                                 `}
                                 onClick={(e:React.MouseEvent<HTMLElement>) => handleClick(e,index,item.type)}
                             >
