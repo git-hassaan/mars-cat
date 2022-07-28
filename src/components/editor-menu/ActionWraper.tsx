@@ -103,9 +103,9 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                             {
                             item.type==='WHITE_SPACES' &&(
                                 <>
-                                <Button id='toggleSpace'
+                                {/* <Button id='toggleSpace'
                                // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
-                                >toggleSpace</Button>
+                                >toggleSpace</Button> */}
                                 <Button id='parseTagBtn'
                                 >Pars Tag</Button>
                                 <Button id='convertTagBtn'

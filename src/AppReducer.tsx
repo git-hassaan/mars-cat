@@ -124,31 +124,31 @@ const addHisotry = (state:IAppState, action:IAction) => {
 const showWhiteSpace = (state:IAppState) => {
     let showWhiteSpace= !state.showWhiteSpace;
     
-    state.data.forEach((row:ISegment) => {
-        let editor:any = document.getElementById('custom-editor'+row.id);
-        let imgTag = [...(editor?.querySelectorAll('img'))];
-        let insTag = [...(editor?.querySelectorAll('ins'))];
-        let delTag = [...(editor?.querySelectorAll('del'))];
+    // state.data.forEach((row:ISegment) => {
+    //     let editor:any = document.getElementById('custom-editor'+row.id);
+    //     let imgTag = [...(editor?.querySelectorAll('img'))];
+    //     let insTag = [...(editor?.querySelectorAll('ins'))];
+    //     let delTag = [...(editor?.querySelectorAll('del'))];
 
-        imgTag.forEach(el => {
-            el.outerHTML = el.getAttribute('alt');
-        });
-        insTag.forEach(el => {
-            el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
-        });
-        delTag.forEach(el => {
-            el.outerHTML = `[del:]${el.innerHTML}[:del]`;
-        });
-        let newText = '';
-        if(showWhiteSpace){
-            newText = editor.textContent.replaceAll(' ','•');
-        }else{
-            newText = editor.textContent.replaceAll('•',' ');
-        }
-        editor.innerHTML = renderTags(newText);
-        editor = editor;
+    //     imgTag.forEach(el => {
+    //         el.outerHTML = el.getAttribute('alt');
+    //     });
+    //     insTag.forEach(el => {
+    //         el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
+    //     });
+    //     delTag.forEach(el => {
+    //         el.outerHTML = `[del:]${el.innerHTML}[:del]`;
+    //     });
+    //     let newText = '';
+    //     if(showWhiteSpace){
+    //         newText = editor.textContent.replaceAll(' ','•');
+    //     }else{
+    //         newText = editor.textContent.replaceAll('•',' ');
+    //     }
+    //     editor.innerHTML = renderTags(newText);
+    //     editor = editor;
 
-    })
+    // })
 
     return {
         ...state,

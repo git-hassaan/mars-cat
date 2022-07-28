@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Avatar,
     Box,
     Button,
@@ -58,13 +58,15 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
         e.clientX + 347 > window.innerWidth ? setX(`${window.innerWidth - 377}px`) : setX(e.clientX);
 
-       {/* if(e.clientY + 477 > window.innerHeight){
+       {/*
+        if(e.clientY + 477 > window.innerHeight){
             console.log("greater")
            setY(`${window.innerHeight - 375}px`);
         }else if(e.clientY + 477 < window.innerHeight){
             console.log("smaller")
             setY(`${window.innerHeight - 570}px`);
-        }    */}
+        }   
+       */}
 
         if(e.clientY<350){
             if(window.scrollY>320 && window.scrollY < 360){
@@ -127,9 +129,68 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         }
     }
 
+  
+
+    const menuData =async (exec:string)=>{
+      if(exec==='copy'){
+       console.log('copy ',selected);
+      navigator?.clipboard.writeText(onRightClickData).then(function() {
+        console.log('Async: Copying to clipboard was successful!');
+      }, function(err) {
+        console.error('Async: Could not copy text: ', err);
+      });
+
+      }
+      if(exec==='cut'){
+        console.log('cut ',selected);
+        navigator?.clipboard.writeText(onRightClickData).then(function() {
+
+            let temp= translationData;
+            temp.forEach((element:any) => {
+                if(element.id===selected){
+                    element.t=' ';
+                    console.log('cut ==> ',element.t);
+                }
+               
+                
+            });
+           setTranslationData(temp);
+
+          }, function(err) {
+            console.error('Async: Could not copy text: ', err);
+          });
+      }
+      if(exec==='paste'){
+     
+        const text = await navigator?.clipboard.readText();
+
+        let temp= translationData;
+        temp.forEach((element:any) => {
+            if(element.id===selected){
+                let t=element.t;
+                element.t=t+' '+text;
+                console.log('paste ==> ',element.t);
+            }
+           
+            
+        });
+       setTranslationData(temp);
+        
+
+        
+      }
+             
+      
+    }
+
+  
+
+    const [onRightClickData,setOnRightClickData]:any=useState();
+    
+
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         setSelected(row.id);
-
+        setOnRightClickData(row.t);
         let element = document.getElementById('custom-editor'+row.id);
 
         // element?.addEventListener('contextmenu', function(e:any){
@@ -150,6 +211,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
         let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
+
 
         if(findRow === undefined){
             appDispatch({
@@ -354,7 +416,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
        
 		<Box>  
             {showMenu ? 
-            <Menu x={x} y={y} showMenu={showMenu} />
+            <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} />
             : ''}
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" justifyContent="flex-start">
@@ -490,7 +552,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         
                                          <TableCell 
                                             id={"custom-editor"+row.id} 
-                                            suppressContentEditableWarning={true} 
+                                            suppressContentEditableWarning={true}
                                           //  contentEditable
                                             // @ts-ignore
                                             onInput={e => handleInput(e,row)}
@@ -499,7 +561,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             onDrop={e => e.preventDefault()}
                                         >    
                                       
-                                      <Markup  
+                                        <Markup  
                                            className='editorjs'
                                            content={renderTags(row.t)}/>            
                                  

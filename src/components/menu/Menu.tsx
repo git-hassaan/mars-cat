@@ -17,7 +17,7 @@ import ErrorIcon from '@material-ui/icons/Error';
 import SearchIcon from '@material-ui/icons/Search';
 import AddIcon from '@material-ui/icons/Add';
 
-const Menu = ({x, y, showMenu}:any ,props:any) => {
+const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
 
   
   const classes = useStyles({});
@@ -39,18 +39,20 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
     };
   };
 
+
+
   // const onClick = () => alert('hi');
 
   const onCut=(e:any)=>{
-    console.log('onCut ' ,e);
+    menuData('cut');
   }
 
   const onCopy=(e:any)=>{
-    console.log('onCopy ' ,e);
+    menuData('copy');
   }
 
   const onPaste=(e:any)=>{
-    console.log('onPaste ' ,e);
+    menuData('paste');
   }
 
   const onLock=(e:any)=>{
