@@ -51,6 +51,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const [disableReplace, setDisableReplace] = useState(true);
     const [disableReplaceAll, setDisableReplaceAll] = useState(true);
     const [value, setValue] = useState("");
+    const [targetValue, setTargetValue] = useState("");
+
 
     const handleContextMenu = 
         (e:any) => {
@@ -256,9 +258,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
        return ;
      },[appState.data]);
 
-    // console.log(' is ', isColor);
-
-
     function  onClickPropagationFlow(e:any,idx:any) {
  
 
@@ -296,12 +295,26 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const searchTargetText = (e:any) =>{
 
         if(e.target.value != "") {
-            setValue(e.target.value);
-            
+            setTargetValue(e.target.value);
+
             let filteredData:any = [];
 
+            // for(let i = 0; i < translationData.length; i++) {
+            //     if(translationData[i].t.toLowerCase().includes(e.target.value.toLowerCase())) {
+            //         filteredData.push(translationData[i]);
+            //     }
+            // }
+
             for(let i = 0; i < translationData.length; i++) {
-                if(translationData[i].t.toLowerCase().includes(e.target.value)) {
+                let searchVal = e.target.value;
+                let searchString = translationData[i].t;
+
+                if(!caseSensitive) {
+                    searchVal = searchVal.toLowerCase();
+                    searchString = searchString.toLowerCase();
+                }
+
+                if(searchString.includes(searchVal)) {
                     filteredData.push(translationData[i]);
                 }
             }
@@ -310,6 +323,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             // setTranslationData(filteredData);
 
         } else {
+            setTargetValue(e.target.value);
             setTranslationDataCount(0);
             // setTranslationData(appState && appState.data?appState.data:[]);
         }
@@ -323,11 +337,18 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             let filteredData:any = [];
 
             for(let i = 0; i < translationData.length; i++) {
-                if(translationData[i].s.toLowerCase().includes(e.target.value)) {
+                let searchVal = e.target.value;
+                let searchString = translationData[i].s;
+
+                if(!caseSensitive) {
+                    searchVal = searchVal.toLowerCase();
+                    searchString = searchString.toLowerCase();
+                }
+
+                if(searchString.includes(searchVal)) {
                     filteredData.push(translationData[i]);
                 }
             }
-            console.log(filteredData, "Highlight");
 
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
@@ -335,6 +356,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         } 
         else 
         {
+            setValue(e.target.value);
             setTranslationDataCount(0);
             // setTranslationData(appState && appState.data?appState.data:[]);
         }
@@ -362,23 +384,32 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         return str.replace(new RegExp(escapeRegExp(find), 'g'), replace);
     }
 
-    // function getHighlightedText(text:any, highlight:any) {
-    //     // Split text on highlight term, include term itself into parts, ignore case
-    //     const parts:any = text.split(new RegExp(`(${highlight})`, 'gi'));
-    //     return <span>{parts.map((part:any) => part.toLowerCase() === highlight.toLowerCase() ? <b>{part}</b> : part)}</span>;
-    // }
-
     const handleReplaceWith = (e:any) =>{
         let replacedData:any = [];
-        if(value != "") {
+        if(value != "" || targetValue != "") {
+
             let isReplace = 0;
+
             for(let i = 0; i < translationData.length; i++) {
-                if((sourceSearch !== true && translationData[i].t.toLowerCase().includes(value) && isReplace === 0) && (!translationData[i].s.value)) {
-                    translationData[i].t = replaceAll(translationData[i].t.toLowerCase(), value, replaceValue);
+
+                let searchVal = value;
+                let searchTargetVal = targetValue;
+                let searchSourceString = translationData[i].s;
+                let searchTargetString = translationData[i].t;
+
+                if(!caseSensitive) {
+                    searchVal = searchVal.toLowerCase();
+                    searchTargetVal = searchTargetVal.toLocaleLowerCase();
+                    searchSourceString = searchSourceString.toLowerCase();
+                    searchTargetString = searchTargetString.toLowerCase();
+                }
+
+                if((sourceSearch !== true && searchTargetString.includes(searchTargetVal) && isReplace === 0) && (!searchSourceString.searchVal)) {
+                    translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
                     isReplace = 1;
                 }
-                else if((translationData[i].s.toLowerCase().includes(value) && isReplace === 0) && (translationData[i].t.toLowerCase().includes!(value))){
-                    translationData[i].s = replaceAll(translationData[i].s.toLowerCase(), value, replaceValue);
+                else if((searchSourceString.includes(searchVal) && isReplace === 0) && (searchTargetString.includes!(searchTargetVal))){
+                    translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue);
                     isReplace = 1;
                 }
                 replacedData.push(translationData[i]);
@@ -389,14 +420,27 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     const handleReplaceAll = (e:any) =>{
         let replacedData:any = [];
-        if(value != "") {
+        if(value != "" || targetValue != "") {
             for(let i = 0; i < translationData.length; i++) {
-                if((sourceSearch !== true && translationData[i].t.toLowerCase().includes(value)) && (!translationData[i].s.value)){
-                    translationData[i].t = replaceAll(translationData[i].t.toLowerCase(), value, replaceValue);
+
+                let searchVal = value;
+                let searchTargetVal = targetValue;
+                let searchSourceString = translationData[i].s;
+                let searchTargetString = translationData[i].t;
+
+                if(!caseSensitive) {
+                    searchVal = searchVal.toLowerCase();
+                    searchTargetVal = searchTargetVal.toLocaleLowerCase();
+                    searchSourceString = searchSourceString.toLowerCase();
+                    searchTargetString = searchTargetString.toLowerCase();
                 }
-                else if((translationData[i].s.toLowerCase().includes(value)) && (translationData[i].t.toLowerCase().includes!(value)))
+
+                if((sourceSearch !== true && searchTargetString.includes(searchTargetVal)) && (!searchSourceString.searchVal)){
+                    translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
+                }
+                else if((searchSourceString.includes(searchVal)) && (searchTargetString.includes!(searchTargetVal)))
                 {
-                    translationData[i].s = replaceAll(translationData[i].s.toLowerCase(), value, replaceValue); 
+                    translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue); 
                 }
                 replacedData.push(translationData[i]);
             }
@@ -405,11 +449,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const handleClearFilters = (e:any) =>{
-       
-        let clear = e.target.value;
-        clear = "";
-        e.target.value = clear;
-        console.log(clear,"valllllllll");
+        setValue('');
+        setTargetValue('');
     }
 
 	return (
@@ -429,12 +470,14 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             size="small" 
                             placeholder="Original" 
                             onChange={searchSourceText} 
+                            value={value}
                         />
                         <TextField 
                             variant="outlined" 
                             size="small" 
                             onChange={searchTargetText} 
                             placeholder="Translation" 
+                            value={targetValue}
                         />
                         <TextField 
                             variant="outlined" 
@@ -507,20 +550,25 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         });
 
 
-                                 return   <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
+                                 return <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box 
-                                             display="flex" 
-                                             justifyContent="space-between" 
-                                             alignItems="baseline"
-                                             >
-                                                {row.id } 
-                                                  {flag>1 && 
-                                                     <IconButton
-                                                      onClick={e=>onClickPropagationFlow(e,row.id)}>
-                                                      <Icons.LinkOutlinedIcon color={ (isColor.length>0 && isColor[ind]['propagation']) ? "primary":"disabled"}  className="font_14" /> 
-                                                     </IconButton> 
-                                                  } 
+                                                display="flex" 
+                                                justifyContent="space-between" 
+                                                alignItems="baseline"
+                                            >
+                                                <Box width={'15px'}>
+                                                    {row.id } 
+                                                </Box>
+                                               
+                                                {flag>1 && 
+                                                     <Box marginLeft={'4px'}>
+                                                        <IconButton style={{padding: "8px"}}
+                                                            onClick={e=>onClickPropagationFlow(e,row.id)}>
+                                                            <Icons.LinkOutlinedIcon color={ (isColor.length>0 && isColor[ind]['propagation']) ? "primary":"disabled"} className="font_14" /> 
+                                                        </IconButton> 
+                                                    </Box>
+                                                } 
                                             </Box>
                                         </TableCell>
                                         <TableCell id={"source-td"+row.id}>
