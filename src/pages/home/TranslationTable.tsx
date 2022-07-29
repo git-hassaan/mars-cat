@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Avatar,
     Box,
     Button,
@@ -23,16 +23,16 @@ import Menu from "../../components/menu/Menu";
 // import Editor from '../../components/marsEditor';
 
 import {Markup} from 'interweave';
-import { setSourceMapRange } from "typescript";
+// import { setSourceMapRange } from "typescript";
 
 interface IProps{
     appState: IAppState,
     appDispatch: Function,
 }
 
-interface IDifObjYo {
-     part: any,
-  }
+// interface IDifObjYo {
+//      part: any,
+//   }
 
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
