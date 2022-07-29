@@ -136,6 +136,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const menuData =async (exec:string)=>{
       if(exec==='copy'){
        console.log('copy ',selected);
+       
       navigator?.clipboard.writeText(onRightClickData).then(function() {
         console.log('Async: Copying to clipboard was successful!');
       }, function(err) {
@@ -145,6 +146,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
       }
       if(exec==='cut'){
         console.log('cut ',selected);
+        
         navigator?.clipboard.writeText(onRightClickData).then(function() {
 
             let temp= translationData;
@@ -152,26 +154,33 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                 if(element.id===selected){
                     element.t=' ';
                     console.log('cut ==> ',element.t);
+                    let secondDivContent = document?.getElementById('custom-editor'+selected);
+
+                    if(secondDivContent?.innerHTML){
+                        secondDivContent.innerHTML =' ';
+                        console.log('cut ==> ',element.t);            
+                    }
                 }
                
-                
             });
            setTranslationData(temp);
-
           }, function(err) {
             console.error('Async: Could not copy text: ', err);
           });
       }
       if(exec==='paste'){
-     
         const text = await navigator?.clipboard.readText();
-
         let temp= translationData;
         temp.forEach((element:any) => {
             if(element.id===selected){
                 let t=element.t;
                 element.t=t+' '+text;
-                console.log('paste ==> ',element.t);
+            let secondDivContent = document?.getElementById('custom-editor'+selected);
+            if(secondDivContent?.innerHTML){
+                secondDivContent.innerHTML = '<span contenteditable class="editorjs">' + renderTags(t)+' '+ renderTags(text)+'</span>';
+                console.log('paste ==> ',element.t);            
+            }
+
             }
            
             
@@ -260,10 +269,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     function  onClickPropagationFlow(e:any,idx:any) {
  
-
       e['target']['style']['background']='secondary';
-
-      
 
         let temp1 = isColor;
 
