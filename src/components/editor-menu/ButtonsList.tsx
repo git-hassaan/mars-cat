@@ -88,7 +88,7 @@ const ButtonsList:any = [
         ]
     }],
     [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'NONE'}],
-    [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'NONE'}],
+    [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'VERIFY'}],
     [{
         name:'All Segments', 
         icon:<Icons.FilterIcon />, 

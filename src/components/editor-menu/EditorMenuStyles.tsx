@@ -91,6 +91,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color:'#f77d3d',
                 fill:'#f77d3d',
             }
+        },
+        iconBtn:{
+            fontSize: '12px',
         }
     }),
 );
