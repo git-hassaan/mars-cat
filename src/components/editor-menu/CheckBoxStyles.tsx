@@ -1,0 +1,56 @@
+import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
+import { pink } from '@material-ui/core/colors';
+
+export const useStyles = makeStyles((theme: Theme) =>
+    createStyles({
+        childTitle:{
+            padding: '16px 20px 16px 20px',
+            borderBottom: '1px solid #dedede',
+            fontSize: '20px',
+            fontWeight: 'bold'
+        },
+        modalBody:{
+            padding: '20px',
+        },
+        childFooter:{
+            padding: '16px 20px 16px 20px',
+            borderTop: '1px solid #dedede',
+            display: 'flex',
+            justifyContent: 'right'
+        },
+        modalStyles:{
+            position: 'absolute' as 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '30%',
+            backgroundColor: '#ffffff',
+            border: '1px solid #dedede',
+            borderRadius: '4px',
+            boxShadow: '24',
+        },
+        textArea:{
+            width: '100%',
+            borderRadius: '4px',
+            borderColor: '#dedede',
+        },
+        footerWrap:{
+            '&.MuiSvgIcon-root':{
+                color: 'red !important',
+                fill: 'red !important'
+
+            },
+        },
+        checkboxColor:{
+            color: '#f77d3d',
+            '&.Mui-checked svg': {
+                color: '#f77d3d !important',
+            }, 
+        }, 
+        labelStyle:{
+            fontWeight: 'bold',
+        }
+    }),
+);
+    
+export default useStyles;

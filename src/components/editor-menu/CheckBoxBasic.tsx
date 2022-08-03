@@ -1,11 +1,46 @@
 import React from 'react';
-import { Box, FormControlLabel, Checkbox } from '@material-ui/core';
-
+import { Box, FormControlLabel, Checkbox, IconButton, Button, Modal } from '@material-ui/core';
+import SettingsIcon from '@material-ui/icons/Settings';
+import useStyles from './CheckBoxStyles';
+import { pink } from '@material-ui/core/colors';
 
 export default function CheckBoxBasic() {
-
+    const classes = useStyles();
     const [checked, setChecked]:any = React.useState([]);
     const [isAllchecked, setIsAllChecked]:any = React.useState(0);
+
+    const [sourceCheck, setSourceCheck] = React.useState(false);
+
+    const [open, setOpen] = React.useState(false);
+    const handleOpen = () => {
+      setOpen(true);
+      setSourceCheck(false);
+    };
+    const handleClose = () => {
+      setOpen(false);
+    };
+
+    const handleSourceOpen = () =>{
+        setSourceCheck(true);
+        setOpen(true);
+    }
+
+    // Child Modal Checkbox States
+
+    const [state, setState] = React.useState({
+        checkedCase: true,
+        checkedTags: true,
+        checkedPunctuation: true,
+        checkedCaseSource: true,
+        checkedTagsSource: true,
+        checkedPunctuationSource: true,
+    });
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setState({ ...state, [event.target.name]: event.target.checked });
+    };
+
+    // Parent Modal
 
     const handleChangeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         if(event.target.checked) {
@@ -86,41 +121,155 @@ export default function CheckBoxBasic() {
 
     const basic = (
         <Box sx={{ display: 'flex', flexDirection: 'column', ml: 3 }}>
-            <FormControlLabel
-                label="Inconsistency in Target"
-                control={<Checkbox checked={checked.findIndex((item:any) => item == 'target')>=0 ?true:false} onChange={handleTarget} />}
-            />
-            <FormControlLabel
-                label="Inconsistency in Source"
-                control={<Checkbox checked={checked.findIndex((item:any) => item == 'source')>=0 ?true:false} onChange={handleSource} />}
-            />
+            <Box display={'flex'}>
+                <FormControlLabel
+                    label="Inconsistency in Target"
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'target') >= 0 ?true : false} onChange={handleTarget} />}
+                />
+                <IconButton onClick={handleOpen}>
+                    <SettingsIcon />
+                </IconButton>
+            </Box>
+            <Box display={'flex'}>
+                <FormControlLabel
+                    label="Inconsistency in Source"
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'source') >= 0 ? true : false} onChange={handleSource} />}
+                />
+                <IconButton onClick={handleSourceOpen}>
+                    <SettingsIcon />
+                </IconButton>
+            </Box>
             <FormControlLabel
                 label="Empty Translation"
-                control={<Checkbox checked={checked.findIndex((item:any) => item == 'emptyTrans')>=0 ?true:false} onChange={handleEmptyTranslation} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'emptyTrans') >= 0 ? true : false} onChange={handleEmptyTranslation} />}
             />
             <FormControlLabel
                 label="Inconsistency in Source"
-                control={<Checkbox checked={checked.findIndex((item:any) => item == 'inconsistency')>=0 ?true:false} onChange={handleInconsistency} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'inconsistency') >=0 ? true : false} onChange={handleInconsistency} />}
             />
         </Box>
     );
 
     return (
         <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
-        <Box>
-            <FormControlLabel
-                label="Basic"
-                control={
-                    <Checkbox
-                        checked={checked.length == 4 ? true:false}
-                        indeterminate={checked.length !=4 && isAllchecked ? true : false}
-                        onChange={handleChangeAll}
-                    />
-                }
-            />
-            {basic}
-        </Box>                           
-    </Box>
+            <Box>
+                <FormControlLabel
+                    label="Basic"
+                    control={
+                        <Checkbox
+                            className={classes.checkboxColor}
+                            checked={checked.length == 4 ? true : false}
+                            indeterminate={checked.length != 4 && isAllchecked ? true : false}
+                            onChange={handleChangeAll}
+                        />
+                    }
+                />
+                {basic}
+            </Box> 
 
+            <Modal
+                hideBackdrop={false}
+                open={open}
+                onClose={handleClose}
+                aria-labelledby="child-modal-title"
+                aria-describedby="child-modal-description"
+            >
+                <Box className={classes.modalStyles}>
+                    {!sourceCheck ?
+                        <Box className={classes.childTitle} id="child-modal-title">
+                            Inconsistency Target Options
+                        </Box>:
+                        <Box className={classes.childTitle} id="child-modal-title">
+                            Inconsistency Source Options
+                        </Box>
+                    } 
+
+                    {!sourceCheck ?
+                        <Box className={classes.modalBody}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column'}}>
+                                <FormControlLabel
+                                    control={
+                                    <Checkbox
+                                        checked={state.checkedCase}
+                                        onChange={handleChange}
+                                        name="checkedCase"
+                                        className={classes.checkboxColor}
+                                    />
+                                    }
+                                    label="Ignore case"
+                                />
+
+                                <FormControlLabel
+                                    control={
+                                    <Checkbox
+                                        checked={state.checkedTags}
+                                        onChange={handleChange}
+                                        name="checkedTags"
+                                        className={classes.checkboxColor}
+                                    />
+                                    }
+                                    label="Ignore tags"
+                                />
+
+                                <FormControlLabel
+                                    control={
+                                    <Checkbox
+                                        checked={state.checkedPunctuation}
+                                        onChange={handleChange}
+                                        name="checkedPunctuation"
+                                        className={classes.checkboxColor}
+                                    />
+                                    }
+                                    label="Ignore and punctuation"
+                                />
+                            </Box>
+                        </Box> : 
+                        <Box className={classes.modalBody}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column'}}>
+                                <FormControlLabel
+                                    control={
+                                    <Checkbox
+                                        checked={state.checkedCaseSource}
+                                        onChange={handleChange}
+                                        name="checkedCaseSource"
+                                        className={classes.checkboxColor}
+                                    />
+                                    }
+                                    label="Ignore case"
+                                />
+
+                                <FormControlLabel
+                                    control={
+                                    <Checkbox
+                                        checked={state.checkedTagsSource}
+                                        onChange={handleChange}
+                                        name="checkedTagsSource"
+                                        className={classes.checkboxColor}
+                                    />
+                                    }
+                                    label="Ignore case"
+                                />
+
+                                <FormControlLabel
+                                    control={
+                                    <Checkbox
+                                        checked={state.checkedPunctuationSource}
+                                        onChange={handleChange}
+                                        name="checkedPunctuationSource"
+                                        className={classes.checkboxColor}
+                                    />
+                                    }
+                                    label="Ignore and punctuation"
+                                />
+                            </Box>
+                        </Box>
+                    }
+                    
+                    <Box className={classes.childFooter}>
+                        <Button variant="contained" color="primary" onClick={handleClose}>Close</Button>
+                    </Box>
+                </Box>
+            </Modal>     
+        </Box>
     )
 }
