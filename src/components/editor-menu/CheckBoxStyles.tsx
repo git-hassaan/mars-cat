@@ -1,5 +1,4 @@
 import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
-import { pink } from '@material-ui/core/colors';
 
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -23,7 +22,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
-            width: '30%',
+            width: '40%',
             backgroundColor: '#ffffff',
             border: '1px solid #dedede',
             borderRadius: '4px',
@@ -38,17 +37,50 @@ export const useStyles = makeStyles((theme: Theme) =>
             '&.MuiSvgIcon-root':{
                 color: 'red !important',
                 fill: 'red !important'
-
             },
         },
         checkboxColor:{
             color: '#f77d3d',
+            padding: '8px !important',
             '&.Mui-checked svg': {
                 color: '#f77d3d !important',
+                width: '18px !important',
+                height: '18px !important',
             }, 
+            '&.MuiIconButton-colorSecondary svg':{
+                width: '18px !important',
+                height: '18px !important',
+     
+            }
         }, 
         labelStyle:{
             fontWeight: 'bold',
+        },
+        checkboxLabel:{
+            fontSize: '14px !important',
+        },
+        iconStyles:{
+            padding: '8px',
+            '&.MuiIconButton-root svg':{
+                width: '18px',
+                height: '18px',
+            }
+        },
+        selectStyle:{
+            fontSize: '14px !important'
+        },
+        root: {
+            "& > *": {
+                borderBottom: "unset",
+            },
+        },
+        table: {
+            minWidth: '100%',
+            border: '1px solid #dedede',
+            borderRadius: '8px'
+        },
+        cellStyles:{
+            padding: '11px !important',
         }
     }),
 );

@@ -100,7 +100,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
-            width: '80%',
+            width: '70%',
             backgroundColor: '#ffffff',
             border: '1px solid #dedede',
             borderRadius: '4px',

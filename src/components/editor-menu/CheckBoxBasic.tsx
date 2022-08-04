@@ -2,7 +2,6 @@ import React from 'react';
 import { Box, FormControlLabel, Checkbox, IconButton, Button, Modal } from '@material-ui/core';
 import SettingsIcon from '@material-ui/icons/Settings';
 import useStyles from './CheckBoxStyles';
-import { pink } from '@material-ui/core/colors';
 
 export default function CheckBoxBasic() {
     const classes = useStyles();
@@ -123,28 +122,28 @@ export default function CheckBoxBasic() {
         <Box sx={{ display: 'flex', flexDirection: 'column', ml: 3 }}>
             <Box display={'flex'}>
                 <FormControlLabel
-                    label="Inconsistency in Target"
+                    label={<span className={classes.checkboxLabel}>Inconsistency in Target</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'target') >= 0 ?true : false} onChange={handleTarget} />}
                 />
-                <IconButton onClick={handleOpen}>
+                <IconButton className={classes.iconStyles} onClick={handleOpen}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <Box display={'flex'}>
                 <FormControlLabel
-                    label="Inconsistency in Source"
+                    label={<span className={classes.checkboxLabel}>Inconsistency in Source</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'source') >= 0 ? true : false} onChange={handleSource} />}
                 />
-                <IconButton onClick={handleSourceOpen}>
+                <IconButton className={classes.iconStyles} onClick={handleSourceOpen}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <FormControlLabel
-                label="Empty Translation"
+                label={<span className={classes.checkboxLabel}>Empty Translation</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'emptyTrans') >= 0 ? true : false} onChange={handleEmptyTranslation} />}
             />
             <FormControlLabel
-                label="Inconsistency in Source"
+                label={<span className={classes.checkboxLabel}>Inconsistency in Source</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'inconsistency') >=0 ? true : false} onChange={handleInconsistency} />}
             />
         </Box>
@@ -154,7 +153,8 @@ export default function CheckBoxBasic() {
         <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
             <Box>
                 <FormControlLabel
-                    label="Basic"
+                    className={classes.checkboxLabel}
+                    label={<span className={classes.checkboxLabel}><b>Basic</b></span>}
                     control={
                         <Checkbox
                             className={classes.checkboxColor}
@@ -196,7 +196,7 @@ export default function CheckBoxBasic() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Ignore case"
+                                    label={<span className={classes.checkboxLabel}>Ignore case</span>}
                                 />
 
                                 <FormControlLabel
@@ -208,7 +208,7 @@ export default function CheckBoxBasic() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Ignore tags"
+                                    label={<span className={classes.checkboxLabel}>Ignore tags</span>}
                                 />
 
                                 <FormControlLabel
@@ -220,7 +220,7 @@ export default function CheckBoxBasic() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Ignore and punctuation"
+                                    label={<span className={classes.checkboxLabel}>Ignore and punctuation</span>}
                                 />
                             </Box>
                         </Box> : 
@@ -235,7 +235,7 @@ export default function CheckBoxBasic() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Ignore case"
+                                    label={<span className={classes.checkboxLabel}>Ignore case</span>}
                                 />
 
                                 <FormControlLabel
@@ -247,7 +247,7 @@ export default function CheckBoxBasic() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Ignore case"
+                                    label={<span className={classes.checkboxLabel}>Ignore tags</span>}
                                 />
 
                                 <FormControlLabel
@@ -259,7 +259,7 @@ export default function CheckBoxBasic() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Ignore and punctuation"
+                                    label={<span className={classes.checkboxLabel}>Ignore and punctuation</span>}
                                 />
                             </Box>
                         </Box>

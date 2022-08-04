@@ -1,7 +1,9 @@
-import React from 'react';
-import { Box, FormControlLabel, Checkbox, IconButton, Button, Modal, TextField, InputLabel, TextareaAutosize } from '@material-ui/core';
+import React, {useState} from 'react';
+import { Box, FormControlLabel, Checkbox, IconButton, Button, Modal, TextField, InputLabel, TextareaAutosize, Table, TableHead, TableBody, TableRow, Link } from '@material-ui/core';
 import SettingsIcon from '@material-ui/icons/Settings';
 import useStyles from './CheckBoxStyles';
+import Input from '@material-ui/core';
+import {Snackbar, TableCell, Dialog, DialogTitle, DialogActions, DialogContent, DialogContentText} from '@material-ui/core';
 
 export default function CheckBoxCommon() {
     const classes = useStyles();
@@ -12,6 +14,7 @@ export default function CheckBoxCommon() {
     const [spaceCheck, setSpaceCheck] = React.useState(false);
     const [variableCheck, setVariableCheck] = React.useState(false);
     const [forbiddenWordCheck, setForbiddenWordCheck] = React.useState(false);
+    const [keyTermCheck, setKeyTermCheck] = React.useState(false);
 
     const [open, setOpen] = React.useState(false);
 
@@ -20,6 +23,7 @@ export default function CheckBoxCommon() {
       setSpaceCheck(false);
       setVariableCheck(false);
       setForbiddenWordCheck(false);
+      setKeyTermCheck(false);
     };
     const handleClose = () => {
       setOpen(false);
@@ -30,6 +34,7 @@ export default function CheckBoxCommon() {
         setOpen(true);
         setVariableCheck(false);
         setForbiddenWordCheck(false);
+        setKeyTermCheck(false);
     }
 
     const handleVariableMismatch = () => {
@@ -37,11 +42,21 @@ export default function CheckBoxCommon() {
         setOpen(true);
         setForbiddenWordCheck(false);
         setSpaceCheck(false);
+        setKeyTermCheck(false);
     }
 
     const handleForbiddenWords = () => {
         setOpen(true);
         setForbiddenWordCheck(true);
+        setSpaceCheck(false);
+        setVariableCheck(false);
+        setKeyTermCheck(false);
+    }
+
+    const handleKeyTermMismatch = () => {
+        setOpen(true);
+        setKeyTermCheck(true);
+        setForbiddenWordCheck(false);
         setSpaceCheck(false);
         setVariableCheck(false);
     }
@@ -279,96 +294,163 @@ export default function CheckBoxCommon() {
         <Box sx={{ display: 'flex', flexDirection: 'column', ml: 3 }}>
             <Box display={'flex'}>
                <FormControlLabel
-                    label="Punctuation Mismatch"
+                    label={<span className={classes.checkboxLabel}>Punctuation Mismatch</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'punctuationMismatch') >= 0 ? true : false} onChange={punctuationMismatch} />}
                 />
-                <IconButton onClick={handleOpen}>
+                <IconButton className={classes.iconStyles} onClick={handleOpen}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <FormControlLabel
-                label="Tag Mismatch"
+                label={<span className={classes.checkboxLabel}>Tag Mismatch</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'tagMismatch')>=0 ?true:false} onChange={tagMismatch} />}
             />
             <FormControlLabel
-                label="URL Mismatch"
+                label={<span className={classes.checkboxLabel}>URL Mismatch</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'urlMismatch')>=0 ?true:false} onChange={urlMismatch} />}
             />
             <FormControlLabel
-                label="Camel Case Mismatch"
+                label={<span className={classes.checkboxLabel}>Camel Case Mismatch</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'caseMismatch')>=0 ?true:false} onChange={caseMismatch} />}
             />
-
             <FormControlLabel
-                label="All Uppercase Mismatch"
+                label={<span className={classes.checkboxLabel}>All Uppercase Mismatch</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'upperCase')>=0 ?true:false} onChange={upperCase} />}
             />
             <FormControlLabel
-                label="Alphanumeric Mismatch"
+                label={<span className={classes.checkboxLabel}>Alphanumeric Mismatch</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'alphanumeric')>=0 ?true:false} onChange={alphanumeric} />}
             />
             <FormControlLabel
-                label="Numeric Mismatch"
+                label={<span className={classes.checkboxLabel}>Numeric Mismatch</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'numeric')>=0 ?true:false} onChange={numeric} />}
             />
             <Box display={'flex'}>
                 <FormControlLabel
-                    label="Variable/Placeholder Mismatch"
+                    label={<span className={classes.checkboxLabel}>Variable/Placeholder Mismatch</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'variable')>=0 ?true:false} onChange={variable} />}
                 />
-                <IconButton onClick={handleVariableMismatch}>
+                <IconButton className={classes.iconStyles} onClick={handleVariableMismatch}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <Box display={'flex'}>
                 <FormControlLabel
-                    label="Key Term Mismatch"
+                    label={<span className={classes.checkboxLabel}>Key Term Mismatch</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'keyTerm')>=0 ?true:false} onChange={keyTerm} />}
                 />
-                <IconButton aria-label="delete">
+                <IconButton className={classes.iconStyles} onClick={handleKeyTermMismatch}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <Box display={'flex'}>
                 <FormControlLabel
-                    label="Spaces Check"
+                    label={<span className={classes.checkboxLabel}>Spaces Check</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'spacesCheck')>=0 ?true:false} onChange={spacesCheck} />}
                 />
-                <IconButton onClick={handleSpaceOpen}>
+                <IconButton className={classes.iconStyles} onClick={handleSpaceOpen}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <FormControlLabel
-                label="Repeated Words"
+                label={<span className={classes.checkboxLabel}>Repeated Words</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'repeatedWords')>=0 ?true:false} onChange={repeatedWords} />}
             />
             <Box display={'flex'}>
                 <FormControlLabel
-                    label="Forbidden Words"
+                    label={<span className={classes.checkboxLabel}>Forbidden Words</span>}
                     control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'forbiddenWords')>=0 ?true:false} onChange={forbiddenWords} />}
                 />
-                <IconButton onClick={handleForbiddenWords}>
+                <IconButton className={classes.iconStyles} onClick={handleForbiddenWords}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <FormControlLabel
-                label="Translation not Confirmed"
+                label={<span className={classes.checkboxLabel}>Translation not Confirmed</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'notConfirmed')>=0 ?true:false} onChange={notConfirmed} />}
             />
-
             <FormControlLabel
-                label="Unedited Fuzzy Match"
+                label={<span className={classes.checkboxLabel}>Unedited Fuzzy Match</span>}
                 control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'fuzzyMatch')>=0 ?true:false} onChange={fuzzyMatch} />}
             />
-
         </Box>
     );
+
+
+
+    const [rows, setRows] = useState([
+        { id: 1, firstname: "", lastname: "", action: "" },
+    ]);
+
+    const [openRow, setOpenRow] = React.useState(false);
+    const [isEdit, setEdit] = React.useState(false);
+    const [disable, setDisable] = React.useState(true);
+    const [showConfirm, setShowConfirm] = React.useState(false);
+
+
+    const handleNo = () => {
+        setShowConfirm(false);
+    };
+
+    const handleRemoveClick = (i:any) => {
+        const list = [...rows];
+        list.splice(i, 1);
+        setRows(list);
+        setShowConfirm(false);
+    };
+
+    const handleConfirm = () => {
+        setShowConfirm(true);
+    };
+
+    const handleInputChange = (e:any, index:any) => {
+        setDisable(false);
+        const { name, value }:any = e.target;
+        const list:any = [...rows];
+        list[index][name] = value;
+        setRows(list);
+    };
+
+    const handleSave = () => {
+        setEdit(!isEdit);
+        setRows(rows);
+        console.log("saved : ", rows);
+        setDisable(true);
+        setOpenRow(true);
+    };
+
+    const handleEdit = (i:any) => {
+        // If edit mode is true setEdit will 
+        // set it to false and vice versa
+        setEdit(!isEdit);
+    };
+
+    const handleAdd = () => {
+        setRows([
+            ...rows,
+            {
+                id: rows.length + 1, firstname: "",
+                lastname: "", action: ""
+            },
+        ]);
+        setEdit(true);
+    };
+
+    const handleRowClose = (event:any, reason:any) => {
+        if (reason === "clickaway") {
+            return;
+        }
+        setOpenRow(false);
+    };
+
+
+
 
     return (
         <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
             <Box>
                 <FormControlLabel
-                    label="Common"
+                    label={<span className={classes.checkboxLabel}><b>Common</b></span>}
                     control={
                         <Checkbox
                             checked={checked.length == 14 ? true:false}
@@ -389,7 +471,7 @@ export default function CheckBoxCommon() {
                 aria-describedby="child-modal-description"
             >
                 <Box className={classes.modalStyles}>
-                    {!spaceCheck && !variableCheck && !forbiddenWordCheck ?
+                    {!spaceCheck && !variableCheck && !forbiddenWordCheck && !keyTermCheck ?
                         <Box className={classes.childTitle} id="child-modal-title">
                             Punctuation Options
                         </Box>:
@@ -404,10 +486,14 @@ export default function CheckBoxCommon() {
                         forbiddenWordCheck ? 
                         <Box className={classes.childTitle} id="child-modal-title">
                             Forbidden words Options
+                        </Box>:
+                        keyTermCheck ?
+                        <Box className={classes.childTitle} id="child-modal-title">
+                            Glossary Options
                         </Box>:''
                     } 
 
-                    {!spaceCheck && !variableCheck && !forbiddenWordCheck ?
+                    {!spaceCheck && !variableCheck && !forbiddenWordCheck && !keyTermCheck ?
                         <Box className={classes.modalBody}>
                             <Box sx={{ display: 'flex', flexDirection: 'column'}}>
                                 <FormControlLabel
@@ -419,7 +505,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check incorrect punctuation"
+                                    label={<span className={classes.checkboxLabel}>Check incorrect punctuation</span>}
                                 />
 
                                 <FormControlLabel
@@ -431,7 +517,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check multiple punctuation"
+                                    label={<span className={classes.checkboxLabel}>Check multiple punctuation</span>}
                                 />
 
                                 <FormControlLabel
@@ -443,7 +529,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check extra spaces before punctuation (, . ! ? ; :)"
+                                    label={<span className={classes.checkboxLabel}>Check extra spaces before punctuation (, . ! ? ; :)</span>}
                                 />
 
                                 <FormControlLabel
@@ -455,7 +541,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check missing space after punctuation (, . ! ? ; :)"
+                                    label={<span className={classes.checkboxLabel}>Check missing space after punctuation (, . ! ? ; :)</span>}
                                 />
 
                                 <FormControlLabel
@@ -467,7 +553,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check trailing space"
+                                    label={<span className={classes.checkboxLabel}>Check trailing space</span>}
                                 />
 
                                 <FormControlLabel
@@ -479,7 +565,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check bracket mismatch"
+                                    label={<span className={classes.checkboxLabel}>Check bracket mismatch</span>}
                                 />
 
                                 <FormControlLabel
@@ -491,7 +577,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check punctuation mismatch (Source -> Target)"
+                                    label={<span className={classes.checkboxLabel}>Check punctuation mismatch (Source {'->'} Target)</span>}
                                 />
                             </Box>
                         </Box> : 
@@ -507,7 +593,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check multiple spaces"
+                                    label={<span className={classes.checkboxLabel}>Check multiple spaces</span>}
                                 />
 
                                 <FormControlLabel
@@ -519,7 +605,7 @@ export default function CheckBoxCommon() {
                                         className={classes.checkboxColor}
                                     />
                                     }
-                                    label="Check zero width spaces (Non-printing characters)"
+                                    label={<span className={classes.checkboxLabel}>Check zero width spaces (Non-printing characters)</span>}
                                 />
 
                             </Box>
@@ -542,11 +628,204 @@ export default function CheckBoxCommon() {
                         forbiddenWordCheck ?
                         <Box className={classes.modalBody}>
                             <Box sx={{ display: 'flex', flexDirection: 'column'}}>
-                            <TextareaAutosize
-                                minRows={10}
-                                maxRows={10}
-                                className={classes.textArea}
-                            />
+                                <TextareaAutosize
+                                    minRows={10}
+                                    maxRows={10}
+                                    className={classes.textArea}
+                                />
+                                </Box>
+                        </Box>:
+                        keyTermCheck ?
+                        <Box className={classes.modalBody}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column'}}>
+
+                                <Box style={{maxHeight: '370px', overflow: 'auto'}}>
+                                    <Table>
+                                        <TableBody>
+                                            <Box>
+                                                <Table
+                                                    className={classes.table}
+                                                    size="small"
+                                                    aria-label="a dense table"
+                                                >
+                                                    <TableHead>
+                                                        <TableRow>
+                                                            <TableCell>Term</TableCell>
+                                                            <TableCell>Translation</TableCell>
+                                                            <TableCell>Action</TableCell>
+                                                        </TableRow>
+                                                    </TableHead>
+
+                                                    <TableBody>
+                                                        {rows.map((row, i) => {
+                                                        return (
+                                                        
+                                                            <TableRow>
+                                                                {isEdit ? (
+                                                                <>
+                                                                    <TableCell className={classes.cellStyles}>
+                                                                        <TextField
+                                                                            variant='outlined'
+                                                                            size="small"
+                                                                            fullWidth
+                                                                            value={row.firstname}
+                                                                            name="firstname"
+                                                                            onChange={(e) => handleInputChange(e, i)}
+                                                                        />
+                                                                    </TableCell>
+
+                                                                    <TableCell className={classes.cellStyles}>
+                                                                        <TextField
+                                                                            variant='outlined'
+                                                                            size="small"
+                                                                            fullWidth
+                                                                            value={row.lastname}
+                                                                            name="lastname"
+                                                                            onChange={(e) => handleInputChange(e, i)}
+                                                                        />
+                                                                    </TableCell>
+
+                                                                    <TableCell align="center" className={classes.cellStyles}>
+                                                                        {isEdit ? (
+                                                                            <Link
+                                                                            component="button"
+                                                                            variant="body2"
+                                                                            onClick={handleConfirm}
+                                                                            >
+                                                                                Remove
+                                                                            </Link>
+                                                                        ) : (
+                                                                            <Link
+                                                                            component="button"
+                                                                            variant="body2"
+                                                                            onClick={handleConfirm}
+                                                                            >
+                                                                                Remove
+                                                                            </Link>
+                                                                        )}
+                                                                    </TableCell>
+                                                                </>
+                                                                ) : (
+                                                                <>
+                                                                    <TableCell component="th" scope="row">
+                                                                        {row.firstname}
+                                                                    </TableCell>
+
+                                                                    <TableCell component="th" scope="row">
+                                                                        {row.lastname}
+                                                                    </TableCell>
+
+                                                                    <TableCell component="th" scope="row">
+                                                                        {isEdit ? (
+                                                                            <Link
+                                                                            component="button"
+                                                                            variant="body2"
+                                                                            onClick={handleConfirm}
+                                                                            >
+                                                                                Remove
+                                                                            </Link>
+                                                                        ) : (
+                                                                            <Link
+                                                                            component="button"
+                                                                            variant="body2"
+                                                                            onClick={handleConfirm}
+                                                                            >
+                                                                                Remove
+                                                                            </Link>
+                                                                        )}
+                                                                    </TableCell>
+                                                                </>
+                                                                )}
+                                                                
+                                                                {showConfirm && (
+                                                                <div>
+                                                                    <Dialog
+                                                                    open={showConfirm}
+                                                                    onClose={handleNo}
+                                                                    aria-labelledby="alert-dialog-title"
+                                                                    aria-describedby="alert-dialog-description"
+                                                                    >
+                                                                        <DialogTitle id="alert-dialog-title">
+                                                                            {"Confirm Delete"}
+                                                                        </DialogTitle>
+                                                                        <DialogContent>
+                                                                            <DialogContentText id="alert-dialog-description">
+                                                                            Are you sure to delete
+                                                                            </DialogContentText>
+                                                                        </DialogContent>
+                                                                        <DialogActions>
+                                                                            <Button
+                                                                            onClick={() => handleRemoveClick(i)}
+                                                                            color="primary"
+                                                                            autoFocus
+                                                                            >
+                                                                            Yes
+                                                                            </Button>
+                                                                            <Button
+                                                                            onClick={handleNo}
+                                                                            color="primary"
+                                                                            autoFocus
+                                                                            >
+                                                                            No
+                                                                            </Button>
+                                                                        </DialogActions>
+                                                                    </Dialog>
+                                                                </div>
+                                                                )}
+                                                            </TableRow>
+                                                            
+                                                        );
+                                                        })}
+                                                    </TableBody>
+                                                </Table>
+
+                                                <Box style={{ display: "flex", justifyContent: "space-between", marginTop: "20px" }}>
+                                                    <Box>
+                                                        {isEdit ? (
+                                                        <Box style={{ display: "flex", justifyContent: "space-between"}}>
+                                                            <Button variant="contained" color='primary' onClick={handleAdd}>
+                                                                Add Term
+                                                            </Button>
+                                                            {rows.length !== 0 && (
+                                                            <Box ml={2}>
+                                                                {disable ? (
+                                                                <Button variant="contained" color='primary' disabled onClick={handleSave}>
+                                                                    Save
+                                                                </Button>
+                                                                ) : (
+                                                                <Button variant="contained" color='primary' onClick={handleSave}>
+                                                                    Save
+                                                                </Button>
+                                                                )}
+                                                            </Box>
+                                                            )}
+                                                        </Box>
+                                                        ) : (
+                                                        <Box>
+                                                            <Button variant="contained" color='primary' onClick={handleAdd}>
+                                                                Add Term
+                                                            </Button>
+                                                            <Button variant='contained' onClick={handleEdit}>
+                                                                Edit
+                                                            </Button>
+                                                        </Box>
+                                                        )}
+                                                    </Box>
+                                                </Box>
+                                            </Box>
+                                        </TableBody>
+                                    </Table>
+
+                                    {/* <Box>
+                                        <input id="term-file" type="file"/>
+                                        <Button>Add Term</Button>
+                                        <Button>Clear All</Button>
+                                        <Button style={{float: 'right'}}>
+                                            Import CSV/Excel
+                                        </Button>
+                                    </Box> */}
+                                </Box>
+
                             </Box>
                         </Box>:''
                     }
