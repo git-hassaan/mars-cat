@@ -22,7 +22,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
-            width: '40%',
+            width: '38%',
             backgroundColor: '#ffffff',
             border: '1px solid #dedede',
             borderRadius: '4px',
@@ -51,6 +51,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 width: '18px !important',
                 height: '18px !important',
      
+            },
+            '&.MuiCheckbox-indeterminate svg':{
+                color: '#f77d3d !important',
             }
         }, 
         labelStyle:{
@@ -81,6 +84,27 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         cellStyles:{
             padding: '11px !important',
+        },
+        dialogStyles:{
+            '&.MuiDialog-paperWidthSm':{
+                minWidth: '25% !important',
+                maxWidth: '25% !important',
+            }
+        },
+        paper: { minWidth: "500px", padding: "20px" },
+        dialogTitle:{
+            padding: '0',
+            '& h2':{
+            fontSize: '20px',
+            fontWeight: 'bold',
+            marginBottom: '15px'
+            }
+        },
+        dialogContent:{
+            padding: '0'
+        },
+        dialogActions:{
+            padding: '0'
         }
     }),
 );

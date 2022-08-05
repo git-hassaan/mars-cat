@@ -2,14 +2,12 @@ import React, {useState} from 'react';
 import { Box, FormControlLabel, Checkbox, IconButton, Button, Modal, TextField, InputLabel, TextareaAutosize, Table, TableHead, TableBody, TableRow, Link } from '@material-ui/core';
 import SettingsIcon from '@material-ui/icons/Settings';
 import useStyles from './CheckBoxStyles';
-import Input from '@material-ui/core';
-import {Snackbar, TableCell, Dialog, DialogTitle, DialogActions, DialogContent, DialogContentText} from '@material-ui/core';
+import {TableCell, Dialog, DialogTitle, DialogActions, DialogContent, DialogContentText} from '@material-ui/core';
 
 export default function CheckBoxCommon() {
     const classes = useStyles();
     const [checked, setChecked]:any = React.useState([]);
     const [isAllChecked, setIsAllChecked]:any = React.useState(0);
-
 
     const [spaceCheck, setSpaceCheck] = React.useState(false);
     const [variableCheck, setVariableCheck] = React.useState(false);
@@ -61,7 +59,7 @@ export default function CheckBoxCommon() {
         setVariableCheck(false);
     }
 
-    // Child Modal Checkbox States
+    // Punctuation Mismatch and Spaces Check Modal
 
     const [state, setState] = React.useState({
         checkedIncorrectPunct: false,
@@ -79,6 +77,86 @@ export default function CheckBoxCommon() {
         setState({ ...state, [event.target.name]: event.target.checked });
     };
 
+    // End of Punctuation Mismatch
+
+
+    // Key-Term Mismatch Modal
+
+    const [rows, setRows] = useState([
+        { id: 1, firstname: "", lastname: "", action: "" },
+    ]);
+
+    const [openRow, setOpenRow] = React.useState(false);
+    const [isEdit, setEdit] = React.useState(false);
+    const [disable, setDisable] = React.useState(true);
+    const [showConfirm, setShowConfirm] = React.useState(false);
+    const [clearAll, setClearAll] = React.useState(false);
+
+    const handleNo = () => {
+        setShowConfirm(false);
+    };
+
+    const handleRemoveClick = (i:any) => {
+        const list = [...rows];
+        list.splice(i, 1);
+        setRows(list);
+        setShowConfirm(false);
+    };
+
+    const handleClearAll = () =>{
+        let i:any;
+        const list = [...rows];
+        list.splice(i);
+        setRows(list);
+        setShowConfirm(false);
+    }
+
+    const handleConfirm = () => {
+        setShowConfirm(true);
+        setClearAll(false);
+    };
+
+    const handleConfirmAll = () => {
+        setShowConfirm(true);
+        setClearAll(true);
+    };
+
+    const handleInputChange = (e:any, index:any) => {
+        setDisable(false);
+        const { name, value }:any = e.target;
+        const list:any = [...rows];
+        list[index][name] = value;
+        setRows(list);
+    };
+
+    const handleSave = () => {
+        setEdit(!isEdit);
+        setRows(rows);
+        console.log("saved : ", rows);
+        setDisable(true);
+        setOpenRow(true);
+    };
+
+    const handleEdit = (i:any) => {
+        // If edit mode is true setEdit will 
+        // set it to false and vice versa
+        setEdit(!isEdit);
+    };
+
+    const handleAdd = () => {
+        setRows([
+            ...rows,
+            {
+                id: rows.length + 1, firstname: "",
+                lastname: "", action: ""
+            },
+        ]);
+        setEdit(true);
+        setClearAll(false);
+        setShowConfirm(false);
+    };
+
+    // End of Key-Term Modal
 
 
     const handleChangeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -376,76 +454,6 @@ export default function CheckBoxCommon() {
         </Box>
     );
 
-
-
-    const [rows, setRows] = useState([
-        { id: 1, firstname: "", lastname: "", action: "" },
-    ]);
-
-    const [openRow, setOpenRow] = React.useState(false);
-    const [isEdit, setEdit] = React.useState(false);
-    const [disable, setDisable] = React.useState(true);
-    const [showConfirm, setShowConfirm] = React.useState(false);
-
-
-    const handleNo = () => {
-        setShowConfirm(false);
-    };
-
-    const handleRemoveClick = (i:any) => {
-        const list = [...rows];
-        list.splice(i, 1);
-        setRows(list);
-        setShowConfirm(false);
-    };
-
-    const handleConfirm = () => {
-        setShowConfirm(true);
-    };
-
-    const handleInputChange = (e:any, index:any) => {
-        setDisable(false);
-        const { name, value }:any = e.target;
-        const list:any = [...rows];
-        list[index][name] = value;
-        setRows(list);
-    };
-
-    const handleSave = () => {
-        setEdit(!isEdit);
-        setRows(rows);
-        console.log("saved : ", rows);
-        setDisable(true);
-        setOpenRow(true);
-    };
-
-    const handleEdit = (i:any) => {
-        // If edit mode is true setEdit will 
-        // set it to false and vice versa
-        setEdit(!isEdit);
-    };
-
-    const handleAdd = () => {
-        setRows([
-            ...rows,
-            {
-                id: rows.length + 1, firstname: "",
-                lastname: "", action: ""
-            },
-        ]);
-        setEdit(true);
-    };
-
-    const handleRowClose = (event:any, reason:any) => {
-        if (reason === "clickaway") {
-            return;
-        }
-        setOpenRow(false);
-    };
-
-
-
-
     return (
         <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
             <Box>
@@ -621,6 +629,7 @@ export default function CheckBoxCommon() {
                                 <TextField 
                                     variant="outlined" 
                                     size="small"
+                                    defaultValue='\{\d+}'
                                 />
                                 <Box mt={1}><li><b>\{`{\\d+}`}</b> match example: {'{0}'}, {'{1}'}, {'{2}'} ...</li></Box>
                             </Box>
@@ -638,7 +647,6 @@ export default function CheckBoxCommon() {
                         keyTermCheck ?
                         <Box className={classes.modalBody}>
                             <Box sx={{ display: 'flex', flexDirection: 'column'}}>
-
                                 <Box style={{maxHeight: '370px', overflow: 'auto'}}>
                                     <Table>
                                         <TableBody>
@@ -659,7 +667,6 @@ export default function CheckBoxCommon() {
                                                     <TableBody>
                                                         {rows.map((row, i) => {
                                                         return (
-                                                        
                                                             <TableRow>
                                                                 {isEdit ? (
                                                                 <>
@@ -707,12 +714,26 @@ export default function CheckBoxCommon() {
                                                                 </>
                                                                 ) : (
                                                                 <>
-                                                                    <TableCell component="th" scope="row">
-                                                                        {row.firstname}
+                                                                    <TableCell className={classes.cellStyles}>
+                                                                        <TextField
+                                                                            variant='outlined'
+                                                                            size="small"
+                                                                            fullWidth
+                                                                            value={row.firstname}
+                                                                            name="firstname"
+                                                                            onChange={(e) => handleInputChange(e, i)}
+                                                                        />
                                                                     </TableCell>
 
-                                                                    <TableCell component="th" scope="row">
-                                                                        {row.lastname}
+                                                                    <TableCell className={classes.cellStyles}>
+                                                                        <TextField
+                                                                            variant='outlined'
+                                                                            size="small"
+                                                                            fullWidth
+                                                                            value={row.lastname}
+                                                                            name="lastname"
+                                                                            onChange={(e) => handleInputChange(e, i)}
+                                                                        />
                                                                     </TableCell>
 
                                                                     <TableCell component="th" scope="row">
@@ -738,94 +759,154 @@ export default function CheckBoxCommon() {
                                                                 )}
                                                                 
                                                                 {showConfirm && (
-                                                                <div>
+                                                                <Box>
                                                                     <Dialog
-                                                                    open={showConfirm}
-                                                                    onClose={handleNo}
-                                                                    aria-labelledby="alert-dialog-title"
-                                                                    aria-describedby="alert-dialog-description"
+                                                                        open={showConfirm}
+                                                                        onClose={handleNo}
+                                                                        aria-labelledby="alert-dialog-title"
+                                                                        aria-describedby="alert-dialog-description"
+                                                                        classes={{ paper: classes.paper}}
                                                                     >
-                                                                        <DialogTitle id="alert-dialog-title">
+                                                                        <DialogTitle className={classes.dialogTitle} id="alert-dialog-title">
                                                                             {"Confirm Delete"}
                                                                         </DialogTitle>
-                                                                        <DialogContent>
-                                                                            <DialogContentText id="alert-dialog-description">
-                                                                            Are you sure to delete
-                                                                            </DialogContentText>
-                                                                        </DialogContent>
-                                                                        <DialogActions>
-                                                                            <Button
-                                                                            onClick={() => handleRemoveClick(i)}
-                                                                            color="primary"
-                                                                            autoFocus
-                                                                            >
-                                                                            Yes
-                                                                            </Button>
-                                                                            <Button
-                                                                            onClick={handleNo}
-                                                                            color="primary"
-                                                                            autoFocus
-                                                                            >
-                                                                            No
-                                                                            </Button>
-                                                                        </DialogActions>
+
+                                                                        {!clearAll ? (
+                                                                            <>
+                                                                                <DialogContent className={classes.dialogContent}>
+                                                                                    <DialogContentText id="alert-dialog-description">
+                                                                                    Are you sure to delete it?
+                                                                                    </DialogContentText>
+                                                                                </DialogContent>
+
+                                                                                <DialogActions className={classes.dialogActions}>
+                                                                                        <Button
+                                                                                        onClick={() => handleRemoveClick(i)}
+                                                                                        color="primary"
+                                                                                        variant='contained'
+                                                                                        autoFocus
+                                                                                    >
+                                                                                        Yes
+                                                                                    </Button>
+                                                                                    <Button
+                                                                                        onClick={handleNo}
+                                                                                        autoFocus
+                                                                                    >
+                                                                                        No
+                                                                                    </Button>
+                                                                                </DialogActions>
+                                                                            </> ):
+                                                                            clearAll ?
+                                                                            (
+                                                                            <>
+                                                                                <DialogContent className={classes.dialogContent}>
+                                                                                    <DialogContentText id="alert-dialog-description">
+                                                                                        Are you sure to delete all rows?
+                                                                                    </DialogContentText>
+                                                                                </DialogContent>
+
+                                                                                <DialogActions className={classes.dialogActions}>
+                                                                                    <Button
+                                                                                        onClick={() => handleClearAll()}
+                                                                                        color="primary"
+                                                                                        variant='contained'
+                                                                                        autoFocus
+                                                                                    >
+                                                                                        Yes
+                                                                                    </Button>
+                                                                                    <Button
+                                                                                        onClick={handleNo}
+                                                                                        autoFocus
+                                                                                    >
+                                                                                        No
+                                                                                    </Button>
+                                                                                </DialogActions>
+                                                                            </>
+                                                                        ):''}
                                                                     </Dialog>
-                                                                </div>
+                                                                </Box>
                                                                 )}
                                                             </TableRow>
-                                                            
                                                         );
                                                         })}
                                                     </TableBody>
                                                 </Table>
-
-                                                <Box style={{ display: "flex", justifyContent: "space-between", marginTop: "20px" }}>
-                                                    <Box>
-                                                        {isEdit ? (
-                                                        <Box style={{ display: "flex", justifyContent: "space-between"}}>
-                                                            <Button variant="contained" color='primary' onClick={handleAdd}>
-                                                                Add Term
-                                                            </Button>
-                                                            {rows.length !== 0 && (
-                                                            <Box ml={2}>
-                                                                {disable ? (
-                                                                <Button variant="contained" color='primary' disabled onClick={handleSave}>
-                                                                    Save
-                                                                </Button>
-                                                                ) : (
-                                                                <Button variant="contained" color='primary' onClick={handleSave}>
-                                                                    Save
-                                                                </Button>
-                                                                )}
-                                                            </Box>
-                                                            )}
-                                                        </Box>
-                                                        ) : (
-                                                        <Box>
-                                                            <Button variant="contained" color='primary' onClick={handleAdd}>
-                                                                Add Term
-                                                            </Button>
-                                                            <Button variant='contained' onClick={handleEdit}>
-                                                                Edit
-                                                            </Button>
-                                                        </Box>
-                                                        )}
-                                                    </Box>
-                                                </Box>
                                             </Box>
                                         </TableBody>
                                     </Table>
-
-                                    {/* <Box>
-                                        <input id="term-file" type="file"/>
-                                        <Button>Add Term</Button>
-                                        <Button>Clear All</Button>
-                                        <Button style={{float: 'right'}}>
-                                            Import CSV/Excel
-                                        </Button>
-                                    </Box> */}
                                 </Box>
 
+                                <Box mt={2.5}>
+                                    <Box>
+                                        {isEdit ? (
+                                        <Box style={{ display: "flex", justifyContent: "space-between"}}>
+                                            <Box display="flex">
+                                                <Button variant="contained" color='primary' onClick={handleAdd}>
+                                                    Add Term
+                                                </Button>
+                                                <Box ml={1}>
+                                                    <Button variant="contained" onClick={handleConfirmAll}>
+                                                        Clear All
+                                                    </Button>
+                                                </Box>
+
+                                            </Box>
+
+                                            <Box display="flex">
+                                                {rows.length !== 0 && (
+                                                <Box mr={1}>
+                                                    {disable ? (
+                                                    <Button variant="contained" color='primary' disabled onClick={handleSave}>
+                                                        Save
+                                                    </Button>
+                                                    ) : (
+                                                    <Button variant="contained" color='primary' onClick={handleSave}>
+                                                        Save
+                                                    </Button>
+                                                    )}
+                                                </Box>
+                                                )}
+
+                                                <Button
+                                                    variant="contained"
+                                                    component="label"
+                                                    >
+                                                    Import CSV/Excel
+                                                    <input
+                                                        type="file"
+                                                        accept=".csv, .xlsx"
+                                                        hidden
+                                                    />
+                                                </Button>
+                                            </Box>
+                                        </Box>
+                                        ) : (
+                                        <Box style={{ display: "flex", justifyContent: "space-between"}}>
+                                            <Box>
+                                                <Button variant="contained" color='primary' onClick={handleAdd}>
+                                                    Add Term
+                                                </Button>
+                                                {/* <Button variant='contained' onClick={handleEdit}>
+                                                    Edit
+                                                </Button> */}
+                                            </Box>
+
+                                            <Box>
+                                                <Button
+                                                    variant="contained"
+                                                    component="label"
+                                                    >
+                                                    Import CSV/Excel
+                                                    <input
+                                                        type="file"
+                                                        hidden
+                                                    />
+                                                </Button>
+                                            </Box>
+                                        </Box>
+                                        )}
+                                    </Box>
+                                </Box>
                             </Box>
                         </Box>:''
                     }
@@ -835,8 +916,6 @@ export default function CheckBoxCommon() {
                     </Box>
                 </Box>
             </Modal>     
-
         </Box>
     )
-
 }
