@@ -352,7 +352,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
-            setSourceSearch(true);
         } 
         else 
         {
@@ -399,20 +398,22 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
                 if(!caseSensitive) {
                     searchVal = searchVal.toLowerCase();
-                    searchTargetVal = searchTargetVal.toLocaleLowerCase();
+                    searchTargetVal = searchTargetVal.toLowerCase();
                     searchSourceString = searchSourceString.toLowerCase();
                     searchTargetString = searchTargetString.toLowerCase();
                 }
 
-                if((sourceSearch !== true && searchTargetString.includes(searchTargetVal) && isReplace === 0) && (!searchSourceString.searchVal)) {
+                if(searchTargetVal != "" && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
                     isReplace = 1;
                 }
-                else if((searchSourceString.includes(searchVal) && isReplace === 0) && (searchTargetString.includes!(searchTargetVal))){
+                
+                if(searchVal!="" && searchSourceString.includes(searchVal)){
                     translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue);
                     isReplace = 1;
-                }
+                } 
                 replacedData.push(translationData[i]);
+                // console.log(replacedData)
             }
             setTranslationData(replacedData);
         }
@@ -420,6 +421,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     const handleReplaceAll = (e:any) =>{
         let replacedData:any = [];
+        
         if(value != "" || targetValue != "") {
             for(let i = 0; i < translationData.length; i++) {
 
@@ -430,20 +432,22 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
                 if(!caseSensitive) {
                     searchVal = searchVal.toLowerCase();
-                    searchTargetVal = searchTargetVal.toLocaleLowerCase();
+                    searchTargetVal = searchTargetVal.toLowerCase();
                     searchSourceString = searchSourceString.toLowerCase();
                     searchTargetString = searchTargetString.toLowerCase();
                 }
 
-                if((sourceSearch !== true && searchTargetString.includes(searchTargetVal)) && (!searchSourceString.searchVal)){
+                if(searchTargetVal != "" && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
                 }
-                else if((searchSourceString.includes(searchVal)) && (searchTargetString.includes!(searchTargetVal)))
-                {
+                
+                if(searchVal!="" && searchSourceString.includes(searchVal)) {
                     translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue); 
                 }
+
                 replacedData.push(translationData[i]);
             }
+
             setTranslationData(replacedData);
         }
     }
@@ -601,7 +605,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                          <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true}
-                                          //  contentEditable
+                                            contentEditable
                                             // @ts-ignore
                                             onInput={e => handleInput(e,row)}
                                             // @ts-ignore
@@ -610,11 +614,9 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         >    
                                       
                                         <Markup  
-                                           className='editorjs'
+                                        //    className='editorjs'    // Replace function is not working with editorjs class.
                                            content={renderTags(row.t)}/>            
                                  
-
-                           
 
                                         </TableCell>
                                         <TableCell>
