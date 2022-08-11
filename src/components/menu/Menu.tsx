@@ -57,38 +57,48 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
 
   const onLock=(e:any)=>{
     console.log('onLock ' ,e);
+    menuData('lock');
+
   }
 
   const onUnLock=(e:any)=>{
     console.log('onUnLock ' ,e);
+    menuData('unlock');
   }
 
   const onDraft=(e:any)=>{
     console.log('onDraft ' ,e);
+    menuData('draft');
   }
 
   const onTranslated=(e:any)=>{
     console.log('onTranslated ' ,e);
+    menuData('translated');
   }
 
   const onReviewed=(e:any)=>{
     console.log('onReviewed ' ,e);
+    menuData('reviewed');
   }
 
   const onTranslationApproved=(e:any)=>{
     console.log('onTranslationApproved ' ,e);
+    menuData('translationApproved');
   }
 
   const onConcordanceSearch=(e:any)=>{
     console.log('onConcordanceSearch ' ,e);
+    menuData('concordanceSearch');
   }
 
   const onTranslationRejected=(e:any)=>{
     console.log('onTranslationRejected ' ,e);
+    menuData('translationRejected');
   }
 
   const onAddNewTerm=(e:any)=>{
     console.log('onAddNewTerm ' ,e);
+    menuData('addNewTerm');
   }
 
   const onApplyMachineTranslation=(e:any)=>{
