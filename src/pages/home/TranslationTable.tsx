@@ -403,12 +403,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     searchTargetString = searchTargetString.toLowerCase();
                 }
 
-                if(searchTargetVal != "" && searchTargetString.includes(searchTargetVal)) {
+                if(searchTargetVal != "" && isReplace === 0 && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
                     isReplace = 1;
                 }
                 
-                if(searchVal!="" && searchSourceString.includes(searchVal)){
+                if(searchVal!="" && isReplace === 0 && searchSourceString.includes(searchVal)){
                     translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue);
                     isReplace = 1;
                 } 
