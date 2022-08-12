@@ -392,6 +392,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const handleReplaceWith = (e:any) =>{
+       
+
         let replacedData:any = [];
         if(value !== "" || targetValue !== "") {
 
@@ -399,6 +401,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
             for(let i = 0; i < translationData.length; i++) {
 
+                let targetDivContent:any = document?.getElementById('custom-editor'+translationData[i].id);
                 let searchVal = value;
                 let searchTargetVal = targetValue;
                 let searchSourceString = translationData[i].s;
@@ -413,6 +416,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
                 if(searchTargetVal != "" && isReplace === 0 && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
+
+                    if(targetDivContent?.innerHTML){
+                        targetDivContent.innerHTML = translationData[i].t;
+                    }
+
                     isReplace = 1;
                 }
                 
@@ -432,6 +440,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         if(value !== "" || targetValue !== "") {
             for(let i = 0; i < translationData.length; i++) {
 
+                let targetDivContent:any = document?.getElementById('custom-editor'+translationData[i].id);
                 let searchVal = value;
                 let searchTargetVal = targetValue;
                 let searchSourceString = translationData[i].s;
@@ -446,6 +455,10 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
                 if(searchTargetVal != "" && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
+
+                    if(targetDivContent?.innerHTML){
+                        targetDivContent.innerHTML = translationData[i].t;
+                    }
                 }
                 
                 if(searchVal!="" && searchSourceString.includes(searchVal)) {
