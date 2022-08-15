@@ -2,9 +2,9 @@ import React from "react";
 import { Box, Grid } from "@material-ui/core";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
-import CommentBox from "./CommentBox";
-import StyleGuideBox from "./StyleGuideBox";
-import QAReport from "./QAReport";
+// import CommentBox from "./CommentBox";
+// import StyleGuideBox from "./StyleGuideBox";
+// import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
 
 interface IProps{

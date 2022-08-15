@@ -21,19 +21,15 @@ import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "./HomeStyles";
 import Menu from "../../components/menu/Menu";
 // import Editor from '../../components/marsEditor';
-
 import {Markup} from 'interweave';
 // import { setSourceMapRange } from "typescript";
-
 interface IProps{
     appState: IAppState,
     appDispatch: Function,
 }
-
 // interface IDifObjYo {
 //      part: any,
 //   }
-
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
@@ -45,7 +41,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const [x, setX] = useState<any>(0);
     const [y, setY] = useState<any>(0);
     const [showMenu, setShowMenu] = useState(false);
-    const [sourceSearch, setSourceSearch] = useState(false);
+    // const [sourceSearch, setSourceSearch] = useState(false);
     const [disableReplace, setDisableReplace] = useState(true);
     const [disableReplaceAll, setDisableReplaceAll] = useState(true);
     const [value, setValue] = useState("");
@@ -54,10 +50,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const handleContextMenu = 
         (e:any) => {
         e.preventDefault();
-
         e.clientX + 347 > window.innerWidth ? setX(`${window.innerWidth - 377}px`) : setX(e.clientX);
-
-   
         // if(e.clientY + 477 > window.innerHeight){
         //     console.log("greater")
         //    setY(`${window.innerHeight - 375}px`);
@@ -78,12 +71,9 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         }else{
             setY(`${e.clientY-50}px`);
         }
-        
         // e.pageY + 477 < window.innerHeight ? setYPos(`${window.innerHeight - 525}px`) : setYPos(`${e.pageY}px`);
-
         // setX(e.clientX);
         // setY(e.clientY - window.innerHeight+900);
-
         setShowMenu(true);
         }
   
@@ -178,15 +168,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
              setTranslationData(temp);
             break;
         case 'lock':
-          
               if(targetDivContent){
                 let editorJS = targetDivContent?.querySelector('.editorjs');
                  editorJS.contentEditable = false;
               }
-           
              break;
         case 'unlock':
-              
             let editorJS = targetDivContent?.querySelector('.editorjs');
             editorJS.contentEditable = true;
           // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
@@ -195,27 +182,18 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             break;
       }
              
-      
     }
-
-  
-
     const [onRightClickData,setOnRightClickData]:any=useState();
-    
-
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         setSelected(row.id);
         setOnRightClickData(row.t);
         let element = document.getElementById('custom-editor'+row.id);
-
         // element?.addEventListener('contextmenu', function(e:any){
         //     e.preventDefault();
         //     const xPos = e.pageX + "px";
         //     const yPos = e.pageY + "px";
         // });
-        
         /* ContextMenu Event*/ 
-
         element?.addEventListener("contextmenu", handleContextMenu);
         element?.addEventListener('paste', function(e:any){
             var text = e.clipboardData.getData('text/plain')
@@ -224,8 +202,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         });
         let oldUndoH = [...appState.undoHistory];
         let findRow = oldUndoH.find(undoH => undoH.id === row.id);
-
-
         if(findRow === undefined){
             appDispatch({
                 type: 'ADD_HISTORY',
@@ -255,10 +231,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let ramdomNo = Math.floor(ind)
         return iconArr[ramdomNo];
     };
-
-      
     const [isColor,setColor]:any=useState([]);
-
      useEffect(()=>{
       var temp:any=[];
           for (let index = 0; index < appState.data.length; index++) {
@@ -270,15 +243,10 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
      },[appState.data]);
 
     function  onClickPropagationFlow(e:any,idx:any) {
- 
       e['target']['style']['background']='secondary';
-
         let temp1 = isColor;
-
         let temp2:any =[];
-
         temp1.forEach((element:any) => {
-
          if(element.id===idx){
             let change=!element.propagation;
             element.propagation=change;
@@ -286,17 +254,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
          }else{
             temp2.push(element);
          }
-          
-            
         });
-
-
         setColor(temp2);
-
         // temp.forEach(element => {
         //     if(element.id==)
         // });
-
     }
 
 
@@ -304,32 +266,25 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
         if(e.target.value !== "") {
             setTargetValue(e.target.value);
-
             let filteredData:any = [];
-
             // for(let i = 0; i < translationData.length; i++) {
             //     if(translationData[i].t.toLowerCase().includes(e.target.value.toLowerCase())) {
             //         filteredData.push(translationData[i]);
             //     }
             // }
-
             for(let i = 0; i < translationData.length; i++) {
                 let searchVal = e.target.value;
                 let searchString = translationData[i].t;
-
                 if(!caseSensitive) {
                     searchVal = searchVal.toLowerCase();
                     searchString = searchString.toLowerCase();
                 }
-
                 if(searchString.includes(searchVal)) {
                     filteredData.push(translationData[i]);
                 }
             }
-
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
-
         } else {
             setTargetValue(e.target.value);
             setTranslationDataCount(0);
@@ -338,12 +293,9 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const searchSourceText = (e:any) =>{
-
         if(e.target.value !== "") {
             setValue(e.target.value);
-            
             let filteredData:any = [];
-
             for(let i = 0; i < translationData.length; i++) {
                 let searchVal = e.target.value;
                 let searchString = translationData[i].s;
@@ -357,7 +309,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     filteredData.push(translationData[i]);
                 }
             }
-
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
         } 
@@ -411,12 +362,12 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     searchTargetString = searchTargetString.toLowerCase();
                 }
 
-                if(searchTargetVal != "" && isReplace === 0 && searchTargetString.includes(searchTargetVal)) {
+                if(searchTargetVal !== "" && isReplace === 0 && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
                     isReplace = 1;
                 }
                 
-                if(searchVal!="" && isReplace === 0 && searchSourceString.includes(searchVal)){
+                if(searchVal!=="" && isReplace === 0 && searchSourceString.includes(searchVal)){
                     translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue);
                     isReplace = 1;
                 } 
@@ -444,11 +395,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     searchTargetString = searchTargetString.toLowerCase();
                 }
 
-                if(searchTargetVal != "" && searchTargetString.includes(searchTargetVal)) {
+                if(searchTargetVal !== "" && searchTargetString.includes(searchTargetVal)) {
                     translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
                 }
                 
-                if(searchVal!="" && searchSourceString.includes(searchVal)) {
+                if(searchVal!=="" && searchSourceString.includes(searchVal)) {
                     translationData[i].s = replaceAll(searchSourceString, searchVal, replaceValue); 
                 }
 

@@ -1,13 +1,13 @@
 import React from 'react';
 import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, 
-FormControl, InputLabel, Select, MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
+ MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
-import { isClassExpression } from 'typescript';
+
 
 interface IProps{
     setThemeType: Function,
@@ -21,14 +21,17 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
     const [openSetting, setOpenSetting] = React.useState(false);
     const [openShortcut, setOpenShortcut] = React.useState(false);
 
-    const [file, setFile] = React.useState('');
+ //  const [file, setFile] = React.useState('');
 
-    const [currentStatus, setCurrentStatus] = React.useState('Reviewed');
+  //  const [currentStatus, setCurrentStatus] = React.useState('Reviewed');
+    
+    const currentStatus = 'Reviewed';
 
-
-    const handleChange = (event:any) => {
-      setFile(event.target.value);
-    };
+    // const handleChange = (event:any) => {
+    //     console.log('file ',file);
+        
+    //   setFile(event.target.value);
+    // };
 
 
     const [open, setOpen] = React.useState(false);

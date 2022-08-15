@@ -4,13 +4,13 @@ import {
     CardContent, 
     Button, Typography,
     ButtonGroup, MenuItem, Menu, Fade, Box,
-    IconButton, Modal, FormControlLabel, Checkbox } from '@material-ui/core';
+    IconButton, Modal,  } from '@material-ui/core';
 import { ArrowDropDownIcon } from 'src/material-ui';
 import { IButton, Options } from './Interfaces';
 import { IAppState } from 'src/interfaces';
 import useStyles from './EditorMenuStyles';
 import { IState } from './ActionReducer';
-import { isTemplateExpression } from 'typescript';
+// import { isTemplateExpression } from 'typescript';
 import LaunchIcon from '@material-ui/icons/Launch';
 import CheckBoxBasic from './CheckBoxBasic';
 import CheckBoxCommon from './CheckBoxCommon';
@@ -97,8 +97,8 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
             <CardContent>
                 <ButtonGroup variant="outlined" color="default">
                     {actionButtons.map((item:IButton,index) => (
-                        <Box>
-                            <Button id={item.type==="WHITE_SPACES"? "toggleSpace": 'actionWraper-'+index.toString()}
+                        <Box key={index}>
+                            <Button  id={item.type==="WHITE_SPACES"? "toggleSpace": 'actionWraper-'+index.toString()}
                                 disableTouchRipple
                                 className={`
                                     ${(actionButtons.length>1? (index===0?classes.firstBtn:classes.secondBtn):classes.singleBtn)}
@@ -151,18 +151,18 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                 aria-labelledby="parent-modal-title"
                                 aria-describedby="parent-modal-description"
                             >
-                                <Box className={classes.parentModalStyles}>
+                                <Box className={classes.parentModalStyles} key={0}>
                                     <Box className={classes.modalTitle}>
                                         List of Checks
                                     </Box>
-                                    <Box className={classes.modalBody}>
+                                    <Box className={classes.modalBody} key={1}>
                                         <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
                                             <CheckBoxBasic/>
                                             <CheckBoxCommon/>
                                             <CheckBoxAdvance/>
                                         </Box>
                                     </Box>
-                                    <Box className={classes.modalFooter}>
+                                    <Box className={classes.modalFooter} key={2}>
                                         <Button variant="contained" color="primary" onClick={handleModalClose}>Close</Button>
                                     </Box>
                                 </Box>
@@ -191,8 +191,11 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                         },
                                     }}
                                 >
-                                    {item.options.map((option:Options) => (
-                                        <MenuItem onClick={() => handleMenuClick(index, option.type)}>{option.name}</MenuItem>
+                                    {item.options.map((option:Options,i) => (
+                                        <MenuItem 
+                                        key={i} 
+                                        onClick={() => handleMenuClick(index, option.type)
+                                        }>{option.name}</MenuItem>
                                     ))}
                                 </Menu>
                             }

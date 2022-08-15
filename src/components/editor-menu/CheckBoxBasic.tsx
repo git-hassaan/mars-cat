@@ -54,7 +54,7 @@ export default function CheckBoxBasic() {
     };
 
     const handleTarget = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'target');
+        let index = checked.findIndex((item:any) => item === 'target');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'target']);
@@ -69,7 +69,7 @@ export default function CheckBoxBasic() {
 
     const handleSource = (event: React.ChangeEvent<HTMLInputElement>) => {
 
-        let index = checked.findIndex((item:any) => item == 'source');
+        let index = checked.findIndex((item:any) => item === 'source');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'source']);
@@ -86,7 +86,7 @@ export default function CheckBoxBasic() {
 
     const handleEmptyTranslation = (event: React.ChangeEvent<HTMLInputElement>) => {
 
-        let index = checked.findIndex((item:any) => item == 'emptyTrans');
+        let index = checked.findIndex((item:any) => item === 'emptyTrans');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'emptyTrans']);
@@ -103,7 +103,7 @@ export default function CheckBoxBasic() {
 
     const handleInconsistency = (event: React.ChangeEvent<HTMLInputElement>) => {
 
-        let index = checked.findIndex((item:any) => item == 'inconsistency');
+        let index = checked.findIndex((item:any) => item === 'inconsistency');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'inconsistency']);
@@ -123,7 +123,7 @@ export default function CheckBoxBasic() {
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Inconsistency in Target</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'target') >= 0 ?true : false} onChange={handleTarget} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'target') >= 0 ?true : false} onChange={handleTarget} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleOpen}>
                     <SettingsIcon />
@@ -132,7 +132,7 @@ export default function CheckBoxBasic() {
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Inconsistency in Source</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'source') >= 0 ? true : false} onChange={handleSource} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'source') >= 0 ? true : false} onChange={handleSource} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleSourceOpen}>
                     <SettingsIcon />
@@ -140,11 +140,11 @@ export default function CheckBoxBasic() {
             </Box>
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Empty Translation</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'emptyTrans') >= 0 ? true : false} onChange={handleEmptyTranslation} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'emptyTrans') >= 0 ? true : false} onChange={handleEmptyTranslation} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Inconsistency in Source</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'inconsistency') >=0 ? true : false} onChange={handleInconsistency} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'inconsistency') >=0 ? true : false} onChange={handleInconsistency} />}
             />
         </Box>
     );
@@ -158,8 +158,8 @@ export default function CheckBoxBasic() {
                     control={
                         <Checkbox
                             className={classes.checkboxColor}
-                            checked={checked.length == 4 ? true : false}
-                            indeterminate={checked.length != 4 && isAllchecked ? true : false}
+                            checked={checked.length === 4 ? true : false}
+                            indeterminate={checked.length !== 4 && isAllchecked ? true : false}
                             onChange={handleChangeAll}
                         />
                     }

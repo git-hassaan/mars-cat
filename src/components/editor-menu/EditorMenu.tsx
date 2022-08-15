@@ -26,10 +26,10 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
 
     return(
         <Box>
-            {ButtonsList.map((item:any) => (
+            {ButtonsList.map((item:any,idx:number) => (
                 <>
                     {item.length>3 ?
-                         <Card className={classes.actionWrap}>
+                         <Card className={classes.actionWrap} key={idx}>
                             <CardContent>
                                 <ButtonGroup className={classes.buttonGroup} variant="outlined" color="default">
                                     {item.map((btn:IButton) => (
@@ -40,7 +40,7 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
                                 </ButtonGroup>
                             </CardContent>
                         </Card>:
-                        <ActionWraper actionState={state} appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} />
+                        <ActionWraper actionState={state} appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} key={idx} />
                     }
                 </>
             ))}
