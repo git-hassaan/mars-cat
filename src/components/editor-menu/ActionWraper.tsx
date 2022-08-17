@@ -4,7 +4,7 @@ import {
     CardContent, 
     Button, Typography,
     ButtonGroup, MenuItem, Menu, Fade, Box,
-    IconButton, Modal, FormControlLabel, Checkbox } from '@material-ui/core';
+    IconButton, Modal, FormControlLabel, Checkbox, } from '@material-ui/core';
 import { ArrowDropDownIcon } from 'src/material-ui';
 import { IButton, Options } from './Interfaces';
 import { IAppState } from 'src/interfaces';
@@ -29,7 +29,7 @@ interface IAnchor{
 
 const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, actionState}:IProps) => {
     const classes = useStyles();
-    const [anchorEl, setAnchorEl] = React.useState<IAnchor>();
+    const [anchorEl, setAnchorEl]:any = React.useState<IAnchor>();
 
     const [open, setOpen] = React.useState(false);
     const handleModalOpen = () => {
@@ -51,7 +51,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
          
         }
         setAnchorEl({...anchorEl, [index]: event.currentTarget});
-    
+
     };
   
     const handleClose = (index:number) => {
@@ -91,6 +91,17 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
             payload: appState
         })
     }
+
+    const [checked, setChecked]:any = React.useState([]);
+
+    const [state, setState] = React.useState({
+        option: true,
+    });
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setState({ ...state, [event.target.name]: event.target.checked });
+        console.log(event.target.checked)
+    };
 
     return(
         <Card className={classes.actionWrap}>
@@ -168,6 +179,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                 </Box>
                             </Modal>
 
+
                             {anchorEl && item.options &&
                                 <Menu
                                     id="UserMenu"
@@ -177,22 +189,59 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                     open={Boolean(anchorEl[index])}
                                     onClose={() => handleClose(index)}
                                     TransitionComponent={Fade}
-                                    anchorOrigin={{
-                                        vertical: 'bottom',
-                                        horizontal: 'left',
-                                    }}
-                                    transformOrigin={{
-                                        vertical: 'top',
-                                        horizontal: 'left',
-                                    }}
-                                    PaperProps={{
+                                    anchorOrigin= {item.type !== "ALL_SEGMENTS" ? 
+                                        {
+                                            vertical: 'bottom',
+                                            horizontal: 'left',
+                                        } : {
+                                            vertical: 'bottom',
+                                            horizontal: 'right',
+                                        }
+                                    }
+                                    transformOrigin= {item.type !== "ALL_SEGMENTS" ? 
+                                        {
+                                            vertical: 'top',
+                                            horizontal: 'left',
+                                        } : {
+                                            vertical: 'top',
+                                            horizontal: 'right',
+                                        }
+                                    }
+                                    PaperProps= {item.type !== "ALL_SEGMENTS" ? { 
                                         style: {
                                             minWidth: 200,
                                         },
-                                    }}
+                                    } : {
+                                            style: {
+                                                minWidth: 200,
+                                                height: '305px',
+                                                overflowY: 'scroll',
+                                                paddingLeft: '15px',
+                                                top: '86px !important',
+                                            },
+                                        }
+                                    }
                                 >
                                     {item.options.map((option:Options) => (
-                                        <MenuItem onClick={() => handleMenuClick(index, option.type)}>{option.name}</MenuItem>
+                                        <Box>
+
+                                            {item.type==="ALL_SEGMENTS" ?
+                                                <Box display={'flex'} flexDirection={'row'}>
+                                                     <FormControlLabel className={classes.labelStyle} control={
+                                                        <Checkbox
+                                                            checked={checked.option}
+                                                            onChange={handleChange}
+                                                            inputProps={{ 'aria-label': 'primary checkbox' }}
+                                                            className={classes.checkboxColor}
+                                                        />
+                                                    } label={option.name} />
+                                                  
+                                                </Box>
+                                            :
+                                            <MenuItem onClick={() => handleMenuClick(index, option.type)}>{option.name}</MenuItem>
+                                            }
+                                        
+                                        </Box>
                                     ))}
                                 </Menu>
                             }
