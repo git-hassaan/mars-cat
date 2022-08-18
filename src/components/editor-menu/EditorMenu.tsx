@@ -26,21 +26,21 @@ const EditorMenu = ({appState, appDispatch}:IProps) => {
 
     return(
         <Box>
-            {ButtonsList.map((item:any,idx:number) => (
+            {ButtonsList.map((item:any,idx1:number) => (
                 <>
                     {item.length>3 ?
-                         <Card className={classes.actionWrap} key={idx}>
+                         <Card className={classes.actionWrap}  key={idx1}> 
                             <CardContent>
                                 <ButtonGroup className={classes.buttonGroup} variant="outlined" color="default">
-                                    {item.map((btn:IButton) => (
-                                        <Button onClick={() => handleClick(btn.type)}>
+                                    {item.map((btn:IButton,idx2:number) => (
+                                        <Button onClick={() => handleClick(btn.type)} key={idx2} >
                                             {btn.icon}
                                         </Button>
                                     ))}
                                 </ButtonGroup>
                             </CardContent>
                         </Card>:
-                        <ActionWraper actionState={state} appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} key={idx} />
+                        <ActionWraper actionState={state} appState={appState} actionDispatch={dispatch} actionButtons={item} btnClick={handleClick} key={idx1} />
                     }
                 </>
             ))}

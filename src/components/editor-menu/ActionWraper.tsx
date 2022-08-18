@@ -117,7 +117,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                             </Button>
 
 
-                            {
+                           {
                             item.type==='WHITE_SPACES' &&(
                                 <>
                                 {/* <Button id='toggleSpace'
@@ -129,9 +129,10 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                  >Convert Tag</Button>
                                 </>
                             )
-                            }
+                            } 
+                    
 
-                            {
+                         {
                                 item.type==="VERIFY" &&(
                                     <>
                                     <IconButton 
@@ -143,7 +144,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                     </IconButton>
                                     </>
                                 )
-                            }
+                            } 
 
                             <Modal
                                 open={open}
@@ -151,8 +152,8 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                 aria-labelledby="parent-modal-title"
                                 aria-describedby="parent-modal-description"
                             >
-                                <Box className={classes.parentModalStyles} key={0}>
-                                    <Box className={classes.modalTitle}>
+                                <Box className={classes.parentModalStyles}>
+                                    <Box className={classes.modalTitle} key={0}>
                                         List of Checks
                                     </Box>
                                     <Box className={classes.modalBody} key={1}>
@@ -191,7 +192,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                         },
                                     }}
                                 >
-                                    {item.options.map((option:Options,i) => (
+                                    {item.options.map((option:Options,i:number) => (
                                         <MenuItem 
                                         key={i} 
                                         onClick={() => handleMenuClick(index, option.type)
