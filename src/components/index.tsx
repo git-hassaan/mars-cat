@@ -8,3 +8,4 @@ export {default as HandleReplaceAll} from './translation-table/HandleReplaceAll'
 export {default as ClickPropagationFlow} from './translation-table/ClickPropagationFlow';
 export {default as TargetKeyUp} from './translation-table/TargetKeyUp';
 export {default as TranslationTable} from './translation-table/TranslationTable';
+export {default as Layout} from './layout/Layout';
