@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Grid } from "@material-ui/core";
-import {TranslationTable} from "src/components/index";
+import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
 // import CommentBox from "./CommentBox";
 // import StyleGuideBox from "./StyleGuideBox";
