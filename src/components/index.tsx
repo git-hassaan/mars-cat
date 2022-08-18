@@ -5,3 +5,5 @@ export {default as MessageBox} from './message-box/MessageBox';
 export {default as RightClickFunction} from './translation-table/RightClickSelection';
 export {default as HandleReplaceWith} from './translation-table/HandleReplaceWith';
 export {default as HandleReplaceAll} from './translation-table/HandleReplaceAll';
+export {default as ClickPropagationFlow} from './translation-table/ClickPropagationFlow';
+export {default as TranslationTable} from './translation-table/TranslationTable';

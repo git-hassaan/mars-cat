@@ -18,21 +18,18 @@ import { Avatar,
 import * as Icons from 'src/material-ui';
 import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
-import useStyles from "./HomeStyles";
+import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
 // import Editor from '../../components/marsEditor';
 import {Markup} from 'interweave';
 // import { setSourceMapRange } from "typescript";
-import { RightClickFunction } from 'src/components/index';
-import { HandleReplaceWith ,HandleReplaceAll} from 'src/components/index';
+import { HandleReplaceWith ,HandleReplaceAll,ClickPropagationFlow,RightClickFunction} from 'src/components/index';
 
 interface IProps{
     appState: IAppState,
     appDispatch: Function,
 }
-// interface IDifObjYo {
-//      part: any,
-//   }
+
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
@@ -179,7 +176,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const searchTargetText = (e:any) =>{
-
         if(e.target.value !== "") {
             setTargetValue(e.target.value);
             let filteredData:any = [];
@@ -286,7 +282,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
 	return (
-       
 		<Box>  
             {showMenu ? 
             <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} />
@@ -346,16 +341,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             control={<Checkbox checked={caseSensitive} onChange={handleCaseCheck} name="caseSensitive" />}
                             label="Aa"
                         />
-                        {/* <Tooltip title="Up">
-                            <IconButton>
-                                <Icons.ArrowUpwardRoundedIcon />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Down">
-                            <IconButton>
-                                <Icons.ArrowDownwardRoundedIcon />
-                            </IconButton>
-                        </Tooltip> */}
                         <IconButton>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
@@ -381,7 +366,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         flag++;
                                         });
 
-                                 return <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
+                                   return <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box 
                                                 display="flex" 
@@ -395,7 +380,10 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 {flag>1 && 
                                                      <Box marginLeft={'4px'}>
                                                         <IconButton style={{padding: "8px"}}
-                                                            onClick={e=>onClickPropagationFlow(e,row.id)}>
+                                                            onClick={e=>
+                                                           // onClickPropagationFlow(e,row.id)
+                                                           ClickPropagationFlow(e,row.id,isColor,setColor)
+                                                            }>
                                                             <Icons.LinkOutlinedIcon color={ (isColor.length>0 && isColor[ind]['propagation']) ? "primary":"disabled"} className="font_14" /> 
                                                         </IconButton> 
                                                     </Box>
@@ -433,9 +421,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                                 <Icons.HelpOutlineRoundedIcon />
                                                 <Icons.WarningIcon color="primary" />
-                                                {/* <Icons.HelpIcon className={classes.infoIconBlue} />
-                                                <Icons.SmsOutlinedIcon className="clickable_icon" />
-                                                <Icons.ReportProblemOutlinedIcon /> */}
                                             </Box>
                                         </TableCell>
                                     </TableRow>
