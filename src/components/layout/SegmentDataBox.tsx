@@ -2,7 +2,7 @@ import React from "react";
 import { AppBar, Box, Button, Divider, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableRow, Tabs, TextField, Tooltip, Typography } from "@material-ui/core";
 import { TabPanel, a11yProps } from 'src/material-ui';
 import * as Icons from 'src/material-ui';
-import useStyles from "./HomeStyles";
+import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
 
   

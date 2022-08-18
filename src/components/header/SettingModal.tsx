@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel, Slider } from '@material-ui/core';
+import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel } from '@material-ui/core';
 import { ScrollDialog } from 'src/material-ui';
 import useStyles, {PrettoSlider} from './HeaderStyles';
 

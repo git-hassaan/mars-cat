@@ -43,7 +43,7 @@ export default function CheckBoxAdvance() {
     };
 
     const spellCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'spellCheck');
+        let index = checked.findIndex((item:any) => item === 'spellCheck');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'spellCheck']);
@@ -58,7 +58,7 @@ export default function CheckBoxAdvance() {
 
     const machineTransCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
 
-        let index = checked.findIndex((item:any) => item == 'machineTransCheck');
+        let index = checked.findIndex((item:any) => item === 'machineTransCheck');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'machineTransCheck']);
@@ -100,12 +100,12 @@ export default function CheckBoxAdvance() {
         <Box sx={{ display: 'flex', flexDirection: 'column', ml: 3 }}>
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Spell Check</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'spellCheck') >= 0 ? true : false} onChange={spellCheck} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'spellCheck') >= 0 ? true : false} onChange={spellCheck} />}
             />
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Machine Translation Check</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'machineTransCheck') >=0 ? true : false} onChange={machineTransCheck} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'machineTransCheck') >=0 ? true : false} onChange={machineTransCheck} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleOpen} aria-label="delete">
                     <SettingsIcon />
@@ -121,8 +121,8 @@ export default function CheckBoxAdvance() {
                     label={<span className={classes.checkboxLabel}><b>Advance</b></span>}
                     control={
                         <Checkbox
-                            checked={checked.length == 2 ? true : false}
-                            indeterminate={checked.length != 2 && isAllchecked ? true : false}
+                            checked={checked.length === 2 ? true : false}
+                            indeterminate={checked.length !== 2 && isAllchecked ? true : false}
                             onChange={handleChangeAll}
                             className={classes.checkboxColor}
                         />

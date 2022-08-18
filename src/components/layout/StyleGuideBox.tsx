@@ -1,6 +1,6 @@
 import React from "react";
 import {Box, IconButton, Paper, Typography } from "@material-ui/core";
-import useStyles from "./HomeStyles";
+import useStyles from "../../pages/home/HomeStyles";
 import { GetAppIcon } from "src/material-ui";
 
   

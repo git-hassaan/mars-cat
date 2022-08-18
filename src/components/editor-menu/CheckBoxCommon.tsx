@@ -132,16 +132,16 @@ export default function CheckBoxCommon() {
     const handleSave = () => {
         setEdit(!isEdit);
         setRows(rows);
-        console.log("saved : ", rows);
+        console.log(openRow," :openRow saved : ", rows);
         setDisable(true);
         setOpenRow(true);
     };
 
-    const handleEdit = (i:any) => {
-        // If edit mode is true setEdit will 
-        // set it to false and vice versa
-        setEdit(!isEdit);
-    };
+    // const handleEdit = (i:any) => {
+    //     // If edit mode is true setEdit will 
+    //     // set it to false and vice versa
+    //     setEdit(!isEdit);
+    // };
 
     const handleAdd = () => {
         setRows([
@@ -173,7 +173,7 @@ export default function CheckBoxCommon() {
 
     const punctuationMismatch = (event: React.ChangeEvent<HTMLInputElement>) => {
         
-        let index = checked.findIndex((item:any) => item == 'punctuationMismatch');
+        let index = checked.findIndex((item:any) => item === 'punctuationMismatch');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'punctuationMismatch']);
@@ -187,7 +187,7 @@ export default function CheckBoxCommon() {
     };
 
     const tagMismatch = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'tagMismatch');
+        let index = checked.findIndex((item:any) => item === 'tagMismatch');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'tagMismatch']);
@@ -201,7 +201,7 @@ export default function CheckBoxCommon() {
     };
 
     const urlMismatch = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'urlMismatch');
+        let index = checked.findIndex((item:any) => item === 'urlMismatch');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'urlMismatch']);
@@ -215,7 +215,7 @@ export default function CheckBoxCommon() {
     };
 
     const caseMismatch = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'caseMismatch');
+        let index = checked.findIndex((item:any) => item === 'caseMismatch');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'caseMismatch']);
@@ -229,7 +229,7 @@ export default function CheckBoxCommon() {
     };
 
     const upperCase = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'upperCase');
+        let index = checked.findIndex((item:any) => item === 'upperCase');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'upperCase']);
@@ -243,7 +243,7 @@ export default function CheckBoxCommon() {
     };
 
     const alphanumeric = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'alphanumeric');
+        let index = checked.findIndex((item:any) => item === 'alphanumeric');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'alphanumeric']);
@@ -257,7 +257,7 @@ export default function CheckBoxCommon() {
     };
 
     const numeric = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'numeric');
+        let index = checked.findIndex((item:any) => item === 'numeric');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'numeric']);
@@ -271,7 +271,7 @@ export default function CheckBoxCommon() {
     };
 
     const variable = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'variable');
+        let index = checked.findIndex((item:any) => item === 'variable');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'variable']);
@@ -285,7 +285,7 @@ export default function CheckBoxCommon() {
     };
 
     const keyTerm = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'keyTerm');
+        let index = checked.findIndex((item:any) => item === 'keyTerm');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'keyTerm']);
@@ -299,7 +299,7 @@ export default function CheckBoxCommon() {
     };
 
     const spacesCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'spacesCheck');
+        let index = checked.findIndex((item:any) => item === 'spacesCheck');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'spacesCheck']);
@@ -313,7 +313,7 @@ export default function CheckBoxCommon() {
     };
 
     const repeatedWords = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'repeatedWords');
+        let index = checked.findIndex((item:any) => item === 'repeatedWords');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'repeatedWords']);
@@ -327,7 +327,7 @@ export default function CheckBoxCommon() {
     };
 
     const forbiddenWords = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'forbiddenWords');
+        let index = checked.findIndex((item:any) => item === 'forbiddenWords');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'forbiddenWords']);
@@ -341,7 +341,7 @@ export default function CheckBoxCommon() {
     };
 
     const notConfirmed = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'notConfirmed');
+        let index = checked.findIndex((item:any) => item === 'notConfirmed');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'notConfirmed']);
@@ -355,7 +355,7 @@ export default function CheckBoxCommon() {
     };
 
     const fuzzyMatch = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item == 'fuzzyMatch');
+        let index = checked.findIndex((item:any) => item === 'fuzzyMatch');
 
         if(event.target.checked && index < 0) {
             setChecked([...checked,'fuzzyMatch']);
@@ -373,7 +373,7 @@ export default function CheckBoxCommon() {
             <Box display={'flex'}>
                <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Punctuation Mismatch</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'punctuationMismatch') >= 0 ? true : false} onChange={punctuationMismatch} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'punctuationMismatch') >= 0 ? true : false} onChange={punctuationMismatch} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleOpen}>
                     <SettingsIcon />
@@ -381,32 +381,32 @@ export default function CheckBoxCommon() {
             </Box>
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Tag Mismatch</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'tagMismatch')>=0 ?true:false} onChange={tagMismatch} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'tagMismatch')>=0 ?true:false} onChange={tagMismatch} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>URL Mismatch</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'urlMismatch')>=0 ?true:false} onChange={urlMismatch} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'urlMismatch')>=0 ?true:false} onChange={urlMismatch} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Camel Case Mismatch</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'caseMismatch')>=0 ?true:false} onChange={caseMismatch} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'caseMismatch')>=0 ?true:false} onChange={caseMismatch} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>All Uppercase Mismatch</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'upperCase')>=0 ?true:false} onChange={upperCase} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'upperCase')>=0 ?true:false} onChange={upperCase} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Alphanumeric Mismatch</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'alphanumeric')>=0 ?true:false} onChange={alphanumeric} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'alphanumeric')>=0 ?true:false} onChange={alphanumeric} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Numeric Mismatch</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'numeric')>=0 ?true:false} onChange={numeric} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'numeric')>=0 ?true:false} onChange={numeric} />}
             />
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Variable/Placeholder Mismatch</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'variable')>=0 ?true:false} onChange={variable} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'variable')>=0 ?true:false} onChange={variable} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleVariableMismatch}>
                     <SettingsIcon />
@@ -415,7 +415,7 @@ export default function CheckBoxCommon() {
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Key Term Mismatch</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'keyTerm')>=0 ?true:false} onChange={keyTerm} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'keyTerm')>=0 ?true:false} onChange={keyTerm} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleKeyTermMismatch}>
                     <SettingsIcon />
@@ -424,7 +424,7 @@ export default function CheckBoxCommon() {
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Spaces Check</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'spacesCheck')>=0 ?true:false} onChange={spacesCheck} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'spacesCheck')>=0 ?true:false} onChange={spacesCheck} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleSpaceOpen}>
                     <SettingsIcon />
@@ -432,12 +432,12 @@ export default function CheckBoxCommon() {
             </Box>
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Repeated Words</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'repeatedWords')>=0 ?true:false} onChange={repeatedWords} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'repeatedWords')>=0 ?true:false} onChange={repeatedWords} />}
             />
             <Box display={'flex'}>
                 <FormControlLabel
                     label={<span className={classes.checkboxLabel}>Forbidden Words</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'forbiddenWords')>=0 ?true:false} onChange={forbiddenWords} />}
+                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'forbiddenWords')>=0 ?true:false} onChange={forbiddenWords} />}
                 />
                 <IconButton className={classes.iconStyles} onClick={handleForbiddenWords}>
                     <SettingsIcon />
@@ -445,11 +445,11 @@ export default function CheckBoxCommon() {
             </Box>
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Translation not Confirmed</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'notConfirmed')>=0 ?true:false} onChange={notConfirmed} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'notConfirmed')>=0 ?true:false} onChange={notConfirmed} />}
             />
             <FormControlLabel
                 label={<span className={classes.checkboxLabel}>Unedited Fuzzy Match</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item == 'fuzzyMatch')>=0 ?true:false} onChange={fuzzyMatch} />}
+                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'fuzzyMatch')>=0 ?true:false} onChange={fuzzyMatch} />}
             />
         </Box>
     );
@@ -461,8 +461,8 @@ export default function CheckBoxCommon() {
                     label={<span className={classes.checkboxLabel}><b>Common</b></span>}
                     control={
                         <Checkbox
-                            checked={checked.length == 14 ? true:false}
-                            indeterminate={checked.length != 14 && isAllChecked ? true : false}
+                            checked={checked.length === 14 ? true:false}
+                            indeterminate={checked.length !== 14 && isAllChecked ? true : false}
                             onChange={handleChangeAll}
                             className={classes.checkboxColor}
                         />

@@ -15,7 +15,7 @@ import {Box,
     Select,
     MenuItem
 } from "@material-ui/core";
-import useStyles from "./HomeStyles";
+import useStyles from "../../pages/home/HomeStyles";
 
   
 const QAReport = () => {

@@ -114,7 +114,8 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
   }
 
   const onMergeSegments=(e:any)=>{
-    console.log('onMergeSegments ' ,e);
+   // console.log('onMergeSegments ' ,e);
+    menuData('merge');
   }
 
   const onExtendSelection=(e:any)=>{
@@ -132,6 +133,8 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
   const onClearTranslation=(e:any)=>{
     console.log('onClearTranslation ' ,e);
   }
+
+
 
   return(
     <div style={style()}>
@@ -232,7 +235,7 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`} onClick={onMergeSegments}>
+      <div className={`${classes.menuDiv} ${classes.textStyle}`} onClick={onMergeSegments} >
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <RemoveIcon className={classes.iconStyle} fontSize="small"/>
@@ -244,7 +247,7 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
         </div>
 
         <div className={classes.menuInfo}>
-          Tab
+          Ctrl + M
         </div>
       </div>
 
