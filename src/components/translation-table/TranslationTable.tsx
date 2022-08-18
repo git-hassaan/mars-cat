@@ -20,10 +20,9 @@ import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
-// import Editor from '../../components/marsEditor';
 import {Markup} from 'interweave';
-// import { setSourceMapRange } from "typescript";
-import { HandleReplaceWith ,HandleReplaceAll,ClickPropagationFlow,RightClickFunction} from 'src/components/index';
+import { HandleReplaceWith , HandleReplaceAll, ClickPropagationFlow,
+    RightClickFunction,TargetKeyUp} from 'src/components/index';
 
 interface IProps{
     appState: IAppState,
@@ -106,6 +105,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
            setTranslationData(res);
         }             
     }
+
     const [onRightClickData,setOnRightClickData]:any=useState();
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         setSelected(row.id);
@@ -148,6 +148,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let ramdomNo = Math.floor(ind)
         return iconArr[ramdomNo];
     };
+
     const [isColor,setColor]:any=useState([]);
      useEffect(()=>{
       var temp:any=[];
@@ -158,22 +159,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
        setColor(temp);
        return ;
      },[appState.data]);
-
-    function  onClickPropagationFlow(e:any,idx:any) {
-      e['target']['style']['background']='secondary';
-        let temp1 = isColor;
-        let temp2:any =[];
-        temp1.forEach((element:any) => {
-         if(element.id===idx){
-            let change=!element.propagation;
-            element.propagation=change;
-            temp2.push(element);
-         }else{
-            temp2.push(element);
-         }
-        });
-        setColor(temp2);
-    }
 
     const searchTargetText = (e:any) =>{
         if(e.target.value !== "") {
@@ -233,7 +218,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const [replaceValue, setReplaceValue] = useState("");
-
     const replaceText = (e:any) => {
         const newValue = e.currentTarget.value;
         setReplaceValue(newValue);
@@ -268,17 +252,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const handleClearFilters = (e:any) =>{
         setValue('');
         setTargetValue('');
-    }
-
-    const onTargetKeyPress=(event:any)=>{  // 
-        var name = event?.key;
-        var code = event?.keyCode;
-        console.log('onTargetKeyPress ',name);
-        console.log(code);
-        if (code == 77 && event?.ctrlKey) {
-            menuData('merge');
-        }
-        
     }
 
 	return (
@@ -381,8 +354,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                      <Box marginLeft={'4px'}>
                                                         <IconButton style={{padding: "8px"}}
                                                             onClick={e=>
-                                                           // onClickPropagationFlow(e,row.id)
-                                                           ClickPropagationFlow(e,row.id,isColor,setColor)
+                                                             ClickPropagationFlow(e,row.id,isColor,setColor)
                                                             }>
                                                             <Icons.LinkOutlinedIcon color={ (isColor.length>0 && isColor[ind]['propagation']) ? "primary":"disabled"} className="font_14" /> 
                                                         </IconButton> 
@@ -409,7 +381,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             // @ts-ignore
                                             onFocus={e => handleFocus(e,row)}
                                             onDrop={e => e.preventDefault()}
-                                            onKeyUp={e=> onTargetKeyPress(e)}
+                                            onKeyUp={e=> TargetKeyUp(e,menuData)}
                                         >    
                                         <Markup  
                                            className='editorjs'
