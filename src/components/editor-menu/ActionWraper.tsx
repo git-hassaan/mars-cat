@@ -161,6 +161,7 @@ const ActionWraper = ({actionButtons, btnClick, actionDispatch, appState, action
                                 onClose={handleModalClose}
                                 aria-labelledby="parent-modal-title"
                                 aria-describedby="parent-modal-description"
+                                className="MuiModal-root"
                             >
                                 <Box className={classes.parentModalStyles}>
                                     <Box className={classes.modalTitle}>

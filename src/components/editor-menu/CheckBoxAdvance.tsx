@@ -191,6 +191,7 @@ export default function CheckBoxAdvance() {
                 onClose={handleClose}
                 aria-labelledby="child-modal-title"
                 aria-describedby="child-modal-description"
+                className="MuiModal-root"
             >
                 <Box className={classes.modalStyles}>
                     <Box className={classes.childTitle} id="child-modal-title">

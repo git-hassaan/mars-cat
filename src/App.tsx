@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import { ThemeProvider } from '@material-ui/core/styles';
 import { Box, CssBaseline } from '@material-ui/core';
-import { ThemeConfig, ThemeConfigDark } from 'src/material-ui';
+import { ThemeConfig, ThemeConfigDark, ThemeConfigGreen } from 'src/material-ui';
 import { Header, EditorMenu, BottomBar } from 'src/components';
 import AppReducer, { initialState } from './AppReducer';
 import Home from 'src/pages/home/Home';
@@ -40,7 +40,7 @@ function App() {
 
     return (
         <div className="App">
-            <ThemeProvider theme={themeType==="dark"? ThemeConfigDark:ThemeConfig}>
+            <ThemeProvider theme={themeType==="dark"? ThemeConfigDark: (themeType=="light" ? ThemeConfig : ThemeConfigGreen)}>
                 <CssBaseline />
                 <Header 
                     setThemeType={setThemeType} 

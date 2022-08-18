@@ -477,6 +477,7 @@ export default function CheckBoxCommon() {
                 onClose={handleClose}
                 aria-labelledby="child-modal-title"
                 aria-describedby="child-modal-description"
+                className="MuiModal-root"
             >
                 <Box className={classes.modalStyles}>
                     {!spaceCheck && !variableCheck && !forbiddenWordCheck && !keyTermCheck ?

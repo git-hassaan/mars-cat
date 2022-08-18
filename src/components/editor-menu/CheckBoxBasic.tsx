@@ -173,6 +173,7 @@ export default function CheckBoxBasic() {
                 onClose={handleClose}
                 aria-labelledby="child-modal-title"
                 aria-describedby="child-modal-description"
+                className="MuiModal-root"
             >
                 <Box className={classes.modalStyles}>
                     {!sourceCheck ?

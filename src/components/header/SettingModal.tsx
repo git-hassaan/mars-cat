@@ -22,6 +22,7 @@ const SettingModal = ({open, setOpen, themeType, setThemeType, appDispatch}:IPro
 
     const handleModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setMode(e.target.value)
+        console.log(e.target.value)
     }
 
     const handleSubmit = () => {
