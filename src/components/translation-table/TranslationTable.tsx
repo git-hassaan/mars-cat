@@ -23,7 +23,6 @@ import Menu from "../../components/menu/Menu";
 import {Markup} from 'interweave';
 import { HandleReplaceWith , HandleReplaceAll, ClickPropagationFlow,
     RightClickFunction,TargetKeyUp} from 'src/components/index';
-
 interface IProps{
     appState: IAppState,
     appDispatch: Function,
