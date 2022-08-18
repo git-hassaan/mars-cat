@@ -6,14 +6,11 @@ import SegmentDataBox from "./SegmentDataBox";
 // import StyleGuideBox from "./StyleGuideBox";
 // import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
-
 interface IProps{
 	appDispatch: Function,
 	appState: IAppState
 }
-
 const Home = ({ appDispatch, appState}:IProps) => {
-
 	return (
 		<Box mt={1.5}>
 			<Grid container spacing={4}>
