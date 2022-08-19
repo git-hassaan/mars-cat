@@ -99,6 +99,15 @@ let ThemeConfig = createTheme({
           '& .MuiBox-root .boxFooter':{
             backgroundColor: '#424242'
           },
+          '& .MuiGrid-grid-xs-8 .customMenu':{
+            backgroundColor: '#616161 !important',
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem':{
+            color: '#ffffff !important',
+          },     
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover':{
+            backgroundColor: '#797575 !important'
+          } 
         },
         '.custom_icon':{
           color:'#fff',

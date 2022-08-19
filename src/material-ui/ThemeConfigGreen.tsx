@@ -146,8 +146,16 @@ let ThemeConfig = createTheme({
           },
           '& .MuiTableCell-body .MuiSvgIcon-colorSecondary':{
             color: '#F8C567; !important',
-          }
-
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu':{
+            backgroundColor: '#66bb6a !important',
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem':{
+            color: '#ffffff !important',
+          },     
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover':{
+            backgroundColor: '#9ab999 !important'
+          }      
         },
         '.custom_icon':{
           color:'#fff',
