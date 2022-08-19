@@ -87,8 +87,8 @@ let ThemeConfig = createTheme({
           '& .MuiAccordionSummary-content .MuiPaper-root':{
             backgroundColor: '#1b5e20',
           },
-          '& .MuiTable-root .MuiTableHead-root':{
-            backgroundColor: '#1b5e20',
+          '& .MuiTable-root .MuiTableHead-root .MuiTableRow-root':{
+            backgroundColor: '#1b5e20 !important',
           },
           '& .MuiAccordion-root .MuiAccordionSummary-root':{
             backgroundColor: '#1b5e20',
@@ -125,7 +125,29 @@ let ThemeConfig = createTheme({
           },
           '& .MuiTableRow-root':{
             backgroundColor: '#4c8c4a !important',
+          },
+          '& .MuiBox-root .boxFooter':{
+            backgroundColor: '#4c8c4a'
+          },
+          '& .MuiBox-root .boxFooter .MuiBox-root':{
+            color: '#ffffff',
+            '& svg':{
+              color: '#ffffff',
+            }
+          },
+          '& .MuiAccordionDetails-root .MuiTableCell-root .MuiBox-root':{
+            color: '#ffffff',
+            '& svg':{
+              color: '#ffffff',
+            }
+          },
+          '& .MuiTableCell-body .MuiSvgIcon-colorPrimary':{
+            color: '#F77D3D !important',
+          },
+          '& .MuiTableCell-body .MuiSvgIcon-colorSecondary':{
+            color: '#F8C567; !important',
           }
+
         },
         '.custom_icon':{
           color:'#fff',

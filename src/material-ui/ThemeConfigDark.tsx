@@ -70,7 +70,35 @@ let ThemeConfig = createTheme({
     MuiCssBaseline: {
       '@global': {
         body:{
-          backgroundColor:'#212121'
+          backgroundColor:'#212121',
+          '& .MuiTableRow-root':{
+            backgroundColor: '#424242 !important',
+          },
+          '& .MuiTableRow-root:hover':{
+            backgroundColor: '#616161 !important',
+          },
+          '& .MuiModal-root .MuiBox-root':{
+            backgroundColor: '#424242 !important',
+          },
+          '& .MuiModal-root .MuiOutlinedInput-inputMarginDense':{
+            backgroundColor: '#959595',
+            borderRadius: '5px',
+          },
+          '& .MuiModal-root .MuiButton-containedPrimary .MuiButton-label':{
+            color: '#ffffff'
+          },
+          '& .MuiModal-root .MuiButton-label':{
+            color: '#212121'
+          },
+          '& .MuiModal-root textarea':{
+            backgroundColor: '#959595',
+          },
+          '& .MuiTableHead-root .MuiTableRow-root':{
+            backgroundColor: '#a6a6a6 !important',
+          },
+          '& .MuiBox-root .boxFooter':{
+            backgroundColor: '#424242'
+          },
         },
         '.custom_icon':{
           color:'#fff',
@@ -78,7 +106,9 @@ let ThemeConfig = createTheme({
             fill:'#fff',
             fillOpacity:1,
           }
-        }
+        },
+
+
       },
     },
 
