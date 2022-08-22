@@ -266,7 +266,31 @@ export const useStyles = makeStyles((theme: Theme) =>
         formDesc:{
             fontSize:13,
             margin:'8px 0 16px'
-        }
+        },
+
+        table: {
+            minWidth: '100%',
+            border: '1px solid #dedede',
+            borderRadius: '8px'
+        },
+        cellStyles:{
+            padding: '11px !important',
+        },
+        dialogTitle:{
+            padding: '0',
+            '& h2':{
+            fontSize: '20px',
+            fontWeight: 'bold',
+            marginBottom: '15px'
+            }
+        },
+        dialogContent:{
+            padding: '0'
+        },
+        dialogActions:{
+            padding: '0'
+        },
+        paper: { minWidth: "500px", padding: "20px" },
     }),
 );
 
