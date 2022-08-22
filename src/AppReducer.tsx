@@ -159,7 +159,7 @@ const showWhiteSpace = (state:IAppState) => {
 
 const AppReducer = (state:IAppState, action:IAction) => {
     switch (action.type) {
-        case 'UPDATE_DATA':
+        case 'CONVERT_DATA':
             return {
                 ...state,
                 data: action.payload

@@ -7,7 +7,8 @@ import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
-
+import { useQuery } from '@apollo/client';
+ import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 
 interface IProps{
     setThemeType: Function,
@@ -21,18 +22,8 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
     const [openSetting, setOpenSetting] = React.useState(false);
     const [openShortcut, setOpenShortcut] = React.useState(false);
 
- //  const [file, setFile] = React.useState('');
-
-  //  const [currentStatus, setCurrentStatus] = React.useState('Reviewed');
-    
+    const { data, loading, error } = useQuery(PROJECT_DETAIL("202208181660800028"));
     const currentStatus = 'Reviewed';
-
-    // const handleChange = (event:any) => {
-    //     console.log('file ',file);
-        
-    //   setFile(event.target.value);
-    // };
-
 
     const [open, setOpen] = React.useState(false);
     const anchorRef = React.useRef<HTMLButtonElement>(null);
@@ -87,10 +78,8 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
     const showProgressBar = () => {
         
         let index = status.findIndex((x:any) => x.name === currentStatus);
-
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-
         let segmentPercentage = (segmentValue/273)*100;
 
         return <Box width={250} ml={8.5}>
@@ -109,7 +98,10 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                 <Toolbar>
                     <Box display="flex" alignItems="center">
                         <SelectDocument />
-                        <SelectLanguage appDispatch={appDispatch}/>
+                        <SelectLanguage 
+                         appDispatch={appDispatch}
+                         languageArray={data?.getProjectDetailById?.tl}
+                        />
                         {/* <Box ml={4}>
                             <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
                         </Box> */}
@@ -121,7 +113,8 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                             aria-haspopup="true"
                             onClick={handleToggle}
                             >
-                                反对不正当竞争 推动高质量发展1.docx
+                                {/* 反对不正当竞争 推动高质量发展1.docx */}
+                                { error ? error?.message : data?.getProjectDetailById?.files[0]?.filename}
                             </Button>
                             <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
                             {({ TransitionProps, placement }) => (
@@ -132,9 +125,12 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                                 <Paper>
                                     <ClickAwayListener onClickAway={handleClose}>
                                     <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
-                                        <MenuItem className={classes.item} onClick={handleClose}>Back to Task List</MenuItem>
+                                        {data?.getProjectDetailById?.files && data?.getProjectDetailById?.files.map((item:any)=>
+                                          <MenuItem className={classes.item} onClick={handleClose}>{item.filename}</MenuItem>
+                                        )}
+                                        {/* <MenuItem className={classes.item} onClick={handleClose}>Back to Task List</MenuItem>
                                         <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展2.docx</MenuItem>
-                                        <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展3.docx</MenuItem>
+                                        <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展3.docx</MenuItem> */}
                                     </MenuList>
                                     </ClickAwayListener>
                                 </Paper>

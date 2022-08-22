@@ -64,7 +64,24 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         }
   
     useEffect(() => {
-        setTranslationData(appState.data)
+        var temp:any=[];
+        for (let index = 0; index < appState.data.length; index++) {
+            const element = appState.data[index];
+            let propFlag=0;
+            appState.data.forEach((element2:any) => 
+            {
+            if(element.s=== element2.s)
+            propFlag++;
+            })
+            if(propFlag>1){
+                const allObjects = Object.assign( element,{'propagation':true,'propagationId':element.s?.length>20?element.s.substring(0,20):element.s}); // 'propagationId':index
+                temp.push(allObjects); 
+            }else{
+                temp.push(element); 
+            }
+
+           }
+        setTranslationData(temp);
         const handleClick  = () => {
             setShowMenu(false);
         };
@@ -147,17 +164,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let ramdomNo = Math.floor(ind)
         return iconArr[ramdomNo];
     };
-
-    const [isColor,setColor]:any=useState([]);
-     useEffect(()=>{
-      var temp:any=[];
-          for (let index = 0; index < appState.data.length; index++) {
-              const element = appState.data[index];
-              temp.push({'id':element.id,'propagation':true});
-             }
-       setColor(temp);
-       return ;
-     },[appState.data]);
 
     const searchTargetText = (e:any) =>{
         if(e.target.value !== "") {
@@ -331,12 +337,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
                                 {translationData && translationData.map((row:ISegment,ind:any) => {
-                                    let flag=0;
-                                    translationData.forEach((element:any) => 
-                                        {
-                                        if(element.s=== row.s)
-                                        flag++;
-                                        });
 
                                    return <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
@@ -349,13 +349,13 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                     {row.id } 
                                                 </Box>
                                                
-                                                {flag>1 && 
+                                                {(row?.propagation == true || row?.propagation == false) && 
                                                      <Box marginLeft={'4px'}>
                                                         <IconButton style={{padding: "8px"}}
                                                             onClick={e=>
-                                                             ClickPropagationFlow(e,row.id,isColor,setColor)
+                                                             ClickPropagationFlow(e,row.id,translationData,setTranslationData)
                                                             }>
-                                                            <Icons.LinkOutlinedIcon color={ (isColor.length>0 && isColor[ind]['propagation']) ? "primary":"disabled"} className="font_14" /> 
+                                                            <Icons.LinkOutlinedIcon color={ (translationData.length>0 && translationData[ind]['propagation']) ? "primary":"disabled"} className="font_14" /> 
                                                         </IconButton> 
                                                     </Box>
                                                 } 

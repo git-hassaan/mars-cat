@@ -7,15 +7,17 @@ import AppReducer, { initialState } from '../../AppReducer';
 
 import '../../App.css';
 
-function App() {
+const Home=()=> {
     const [themeType, setThemeType] = useState('light');
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
+
     useEffect(() => {
-        console.log(state)
+        console.log('state==> ',state)
     },[state]);
     useEffect(() => {
+
         const script2 = document.createElement("script");
         script2.src = "assets/js/marsEditor.js";    
         script2.async = true;
@@ -24,7 +26,9 @@ function App() {
         return () => {
             document.body.removeChild(script2);
         }
+      
     },[]);
+
     const scriptLoaded2=()=>{
         console.log('marsEditor.js is loaded');
     }
@@ -63,4 +67,4 @@ function App() {
     );
 }
 
-export default App;
+export default Home;
