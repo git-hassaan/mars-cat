@@ -26,7 +26,7 @@ function App() {
         }
     },[]);
     const scriptLoaded2=()=>{
-        console.log('marsEditor.js is loaded');
+        // console.log('marsEditor.js is loaded');
     }
     const handleKeyDown = (e:React.KeyboardEvent) => {
         if((e.key==='z') && e.ctrlKey){
