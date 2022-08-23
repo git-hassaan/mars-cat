@@ -107,6 +107,12 @@ let ThemeConfig = createTheme({
           },     
           '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover':{
             backgroundColor: '#797575 !important'
+          },
+          '& .MuiTable-root .innerTable':{
+            border: '1px solid #595959',
+          },
+          '& .MuiTableCell-root .selectInput .MuiSelect-root':{
+            backgroundColor: '#959595 !important',
           } 
         },
         '.custom_icon':{

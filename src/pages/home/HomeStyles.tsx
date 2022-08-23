@@ -271,10 +271,17 @@ export const useStyles = makeStyles((theme: Theme) =>
         table: {
             minWidth: '100%',
             border: '1px solid #dedede',
-            borderRadius: '8px'
+            borderRadius: '8px',
+            '& .tableRow:last-child td, .tableRow:last-child th': {
+                borderBottom: '0 !important',
+            },
         },
         cellStyles:{
             padding: '11px !important',
+            borderLeft: 'none !important',
+            borderRight: 'none !important',
+            borderTop: 'none !important',
+            borderBottom: '1px solid #e4e4e4',
         },
         dialogTitle:{
             padding: '0',
@@ -290,7 +297,22 @@ export const useStyles = makeStyles((theme: Theme) =>
         dialogActions:{
             padding: '0'
         },
-        paper: { minWidth: "500px", padding: "20px" },
+        paper:{ 
+            minWidth: "500px", 
+            padding: "20px" 
+        },
+        addRow:{
+            border: '1px solid #e4e4e4',
+        },
+        minorSeverity:{
+            color: '#a2e841 !important',
+        },
+        majorSeverity:{
+            color: '#ffb124 !important',
+        },
+        criticalSeverity:{
+            color: '#f24444 !important'
+        }
     }),
 );
 
