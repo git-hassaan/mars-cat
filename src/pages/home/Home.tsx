@@ -16,7 +16,6 @@ const Home=()=> {
     const { data, loading, error } = useQuery(PROJECT_DETAIL('202208181660800028'));
 
     console.log('grapgql data ',data);
-    
     useEffect(() => {
         console.log('state==> ',state)
     },[state]);
