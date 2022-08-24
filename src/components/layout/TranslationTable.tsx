@@ -172,12 +172,15 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                 let searchVal = e.target.value;
                 let searchString = translationData[i].t;
                 if(!caseSensitive) {
-                    searchVal = searchVal.toLowerCase();
-                    searchString = searchString.toLowerCase();
+                    searchVal = searchVal?.toLowerCase();
+                    searchString = searchString?.toLowerCase();
                 }
-                if(searchString.includes(searchVal)) {
-                    filteredData.push(translationData[i]);
-                }
+
+                searchString.split(' ').forEach((element:any) => {
+                    if(element.includes(searchVal)) {
+                        filteredData.push(translationData[i]);
+                    }
+                });
             }
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
@@ -201,9 +204,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     searchString = searchString.toLowerCase();
                 }
 
-                if(searchString.includes(searchVal)) {
-                    filteredData.push(translationData[i]);
-                }
+                searchString.split(' ').forEach((element:any) => {
+                    if(element.includes(searchVal)) {
+                        filteredData.push(translationData[i]);
+                    }
+                });
             }
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
@@ -313,9 +318,19 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             control={<Checkbox checked={caseSensitive} onChange={handleCaseCheck} name="caseSensitive" />}
                             label="Aa"
                         />
-                        <IconButton>
-                            <Icons.CachedRoundedIcon />
-                        </IconButton>
+                        {value ?
+                            <IconButton onClick={searchSourceText}>
+                                <Icons.CachedRoundedIcon />
+                            </IconButton>
+                            :targetValue ?
+                                <IconButton onClick={searchTargetText}>
+                                    <Icons.CachedRoundedIcon />
+                                </IconButton>
+                            :
+                            <IconButton disabled>
+                                <Icons.CachedRoundedIcon />
+                            </IconButton>
+                        }
                         <IconButton onClick={handleClearFilters} style={{width:48}}>
                             <Icons.CleanIcon className="custom_icon" />
                         </IconButton>

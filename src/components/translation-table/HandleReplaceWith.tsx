@@ -22,10 +22,10 @@ const HandleReplaceWith = (
             let searchSourceString = translationData[i].s;
             let searchTargetString = translationData[i].t;
             if(!caseSensitive) {
-                searchVal = searchVal.toLowerCase();
-                searchTargetVal = searchTargetVal.toLowerCase();
-                searchSourceString = searchSourceString.toLowerCase();
-                searchTargetString = searchTargetString.toLowerCase();
+                searchVal = searchVal?.toLowerCase();
+                searchTargetVal = searchTargetVal?.toLowerCase();
+                searchSourceString = searchSourceString?.toLowerCase();
+                searchTargetString = searchTargetString?.toLowerCase();
             }
             if(searchTargetVal !== "" && isReplace === 0 && searchTargetString.includes(searchTargetVal)) {
                 translationData[i].t = replaceAll(searchTargetString, searchTargetVal, replaceValue);
