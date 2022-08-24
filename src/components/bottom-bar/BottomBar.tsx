@@ -7,6 +7,7 @@ import HistoryTab from './HistoryTab';
 import QATab from './QATab';
 import SearchTab from './SearchTab';
 import useStyles from './BottomBarStyles';
+import QAReport from './QAReport';
 
 interface IProps{
     expanded: boolean,
@@ -42,6 +43,7 @@ const BottomBar = ({expanded, setExpanded}:IProps) => {
                             <Tab value="search" label={<Box fontSize="14px" fontFamily="Roboto Medium">CONCORDANCE SEARCH</Box>} {...a11yProps('search')} />
                             <Tab value="history" label={<Box fontSize="14px" fontFamily="Roboto Medium">HISTORY</Box>} wrapped {...a11yProps('history')}/>
                             <Tab value="qa" label={<Box fontSize="14px" fontFamily="Roboto Medium">VERIFY RESULT</Box>} {...a11yProps('qa')} />
+                            <Tab value="qaReport" label={<Box fontSize="14px" fontFamily="Roboto Medium">QA</Box>} {...a11yProps('qa_report')} />
                         </Tabs>
                     </AppBar>
                 </AccordionSummary>
@@ -50,6 +52,7 @@ const BottomBar = ({expanded, setExpanded}:IProps) => {
                         <HistoryTab value={value} />
                         <QATab value={value} />
                         <SearchTab value={value} />
+                        <QAReport value={value} />
                     </Box>
                 </AccordionDetails>
             </Accordion>

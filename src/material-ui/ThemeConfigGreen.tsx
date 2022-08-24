@@ -87,8 +87,8 @@ let ThemeConfig = createTheme({
           '& .MuiAccordionSummary-content .MuiPaper-root':{
             backgroundColor: '#1b5e20',
           },
-          '& .MuiTable-root .MuiTableHead-root':{
-            backgroundColor: '#1b5e20',
+          '& .MuiTable-root .MuiTableHead-root .MuiTableRow-root':{
+            backgroundColor: '#1b5e20 !important',
           },
           '& .MuiAccordion-root .MuiAccordionSummary-root':{
             backgroundColor: '#1b5e20',
@@ -125,7 +125,44 @@ let ThemeConfig = createTheme({
           },
           '& .MuiTableRow-root':{
             backgroundColor: '#4c8c4a !important',
-          }
+          },
+          '& .MuiBox-root .boxFooter':{
+            backgroundColor: '#4c8c4a'
+          },
+          '& .MuiBox-root .boxFooter .MuiBox-root':{
+            color: '#ffffff',
+            '& svg':{
+              color: '#ffffff',
+            }
+          },
+          '& .MuiAccordionDetails-root .MuiTableCell-root .MuiBox-root':{
+            color: '#ffffff',
+            '& svg':{
+              color: '#ffffff',
+            }
+          },
+          '& .MuiTableCell-body .MuiSvgIcon-colorPrimary':{
+            color: '#F77D3D !important',
+          },
+          '& .MuiTableCell-body .MuiSvgIcon-colorSecondary':{
+            color: '#F8C567; !important',
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu':{
+            backgroundColor: '#66bb6a !important',
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem':{
+            color: '#ffffff !important',
+          },     
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover':{
+            backgroundColor: '#9ab999 !important'
+          },
+          '& .MuiTable-root .innerTable':{
+            border: '1px solid #1b5e20',
+          },
+          '& .MuiTableCell-root .selectInput .MuiSelect-root':{
+            backgroundColor: '#9eba9d !important',
+            color: '#1b5e20'
+          }    
         },
         '.custom_icon':{
           color:'#fff',
