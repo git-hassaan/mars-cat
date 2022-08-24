@@ -7,22 +7,24 @@ import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
-import { useQuery } from '@apollo/client';
- import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
+
 
 interface IProps{
     setThemeType: Function,
     themeType: string,
-    appDispatch: Function
+    appDispatch: Function,
+    headerData:any,
 }
 
 
-const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
+const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
     const classes = useStyles();
     const [openSetting, setOpenSetting] = React.useState(false);
     const [openShortcut, setOpenShortcut] = React.useState(false);
 
-    const { data, loading, error } = useQuery(PROJECT_DETAIL("202208181660800028"));
+    const data = headerData;
+
+
     const currentStatus = 'Reviewed';
 
     const [open, setOpen] = React.useState(false);
@@ -113,8 +115,8 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                             aria-haspopup="true"
                             onClick={handleToggle}
                             >
-                                {/* 反对不正当竞争 推动高质量发展1.docx */}
-                                { error ? error?.message : data?.getProjectDetailById?.files[0]?.filename}
+                            
+                                { data?.getProjectDetailById?.files[0]?.filename}
                             </Button>
                             <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
                             {({ TransitionProps, placement }) => (
@@ -128,9 +130,6 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                                         {data?.getProjectDetailById?.files && data?.getProjectDetailById?.files.map((item:any)=>
                                           <MenuItem className={classes.item} onClick={handleClose}>{item.filename}</MenuItem>
                                         )}
-                                        {/* <MenuItem className={classes.item} onClick={handleClose}>Back to Task List</MenuItem>
-                                        <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展2.docx</MenuItem>
-                                        <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展3.docx</MenuItem> */}
                                     </MenuList>
                                     </ClickAwayListener>
                                 </Paper>

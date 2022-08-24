@@ -60,25 +60,16 @@ const SelectLanguage = ({ appDispatch,languageArray }:IProps) => {
                 })
             })
         }
-        // else if(language && language?.includes('English')){
-        //     axios.get(`/assets/json/english.json`)
-        //     .then((res:IResponse) => {
-        //         appDispatch({
-        //             type: 'CONVERT_DATA',
-        //             payload: res.data.segments
-        //         })
-        //     })
-        // }
 
-        // else{
-            // axios.get(`/assets/json/english.json`)
-            // .then((res:IResponse) => {
-            //     appDispatch({
-            //         type: 'CONVERT_DATA',
-            //         payload: res.data.segments
-            //     })
-            // })
-      //  }
+        else{
+            axios.get(`/assets/json/english.json`)
+            .then((res:IResponse) => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: res.data.segments
+                })
+            })
+       }
 
 
 

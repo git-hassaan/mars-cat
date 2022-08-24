@@ -4,10 +4,12 @@ import { ApolloClient, ApolloLink, InMemoryCache,HttpLink } from "@apollo/client
 const httpLink = new HttpLink({
   uri: "http://me-backend.lifesciencetranslation.com:8084/",
   headers:{
-  //  'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
+    'Content-Type': 'application/json',
+    // 'Access-Control-Allow-Origin': '*',
+    // "Access-Control-Allow-Methods": "DELETE, POST, GET, OPTIONS",
+    // 'Accept': '*/*',
   },
-  useGETForQueries:true,
+ // useGETForQueries:true,
   
 });
 
@@ -18,5 +20,5 @@ export const client = new ApolloClient({
  
 // export const client = new ApolloClient({
 //   cache: new InMemoryCache(),
-//   uri: "http://local.marseditor.com/"
+//   uri: "http://me-backend.lifesciencetranslation.com:8084/"
 // });

@@ -3,6 +3,8 @@ import { ThemeProvider } from '@material-ui/core/styles';
 import { Box, CssBaseline } from '@material-ui/core';
 import { ThemeConfig, ThemeConfigDark, ThemeConfigGreen } from 'src/material-ui';
 import { Header, EditorMenu, BottomBar,Layout } from 'src/components';
+import { useQuery } from '@apollo/client';
+ import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 import AppReducer, { initialState } from '../../AppReducer';
 
 import '../../App.css';
@@ -11,8 +13,10 @@ const Home=()=> {
     const [themeType, setThemeType] = useState('light');
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
+    const { data, loading, error } = useQuery(PROJECT_DETAIL('202208181660800028'));
 
-
+    console.log('grapgql data ',data);
+    
     useEffect(() => {
         console.log('state==> ',state)
     },[state]);
@@ -50,6 +54,7 @@ const Home=()=> {
                     setThemeType={setThemeType} 
                     themeType={themeType}
                     appDispatch={dispatch} 
+                    headerData={data}
                 />
                 <Box onKeyDown={handleKeyDown} px={3} pt={2} pb={expanded?'320px':8}>
                     <EditorMenu
