@@ -3,19 +3,25 @@ import { ThemeProvider } from '@material-ui/core/styles';
 import { Box, CssBaseline } from '@material-ui/core';
 import { ThemeConfig, ThemeConfigDark, ThemeConfigGreen } from 'src/material-ui';
 import { Header, EditorMenu, BottomBar,Layout } from 'src/components';
+import { useQuery } from '@apollo/client';
+ import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 import AppReducer, { initialState } from '../../AppReducer';
 
 import '../../App.css';
 
-function App() {
+const Home=()=> {
     const [themeType, setThemeType] = useState('light');
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
+    const { data, loading, error } = useQuery(PROJECT_DETAIL('202208181660800028'));
 
+    console.log('grapgql data ',data);
+    
     useEffect(() => {
-        console.log(state)
+        console.log('state==> ',state)
     },[state]);
     useEffect(() => {
+
         const script2 = document.createElement("script");
         script2.src = "assets/js/marsEditor.js";    
         script2.async = true;
@@ -24,7 +30,9 @@ function App() {
         return () => {
             document.body.removeChild(script2);
         }
+      
     },[]);
+
     const scriptLoaded2=()=>{
         console.log('marsEditor.js is loaded');
     }
@@ -46,6 +54,7 @@ function App() {
                     setThemeType={setThemeType} 
                     themeType={themeType}
                     appDispatch={dispatch} 
+                    headerData={data}
                 />
                 <Box onKeyDown={handleKeyDown} px={3} pt={2} pb={expanded?'320px':8}>
                     <EditorMenu
@@ -63,4 +72,4 @@ function App() {
     );
 }
 
-export default App;
+export default Home;

@@ -4,6 +4,10 @@ export interface ISegment{
     tl: string,
     s: string,
     t: string,
+    propagation:boolean,
+    propagationId:number,
+    name:string,
+    code:string
 }
 
 export interface IHistory{
