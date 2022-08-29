@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Avatar,
+import {
     Box,
     Button,
     Checkbox,
@@ -22,7 +22,7 @@ import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
 import {Markup} from 'interweave';
 import { HandleReplaceWith , HandleReplaceAll, ClickPropagationFlow,
-    RightClickFunction,TargetKeyUp} from 'src/components/index';
+    RightClickFunction,TargetKeyUp, MakePropArray, GetIcon, ReplaceSearch} from 'src/components/index';
 interface IProps{
     appState: IAppState,
     appDispatch: Function,
@@ -31,6 +31,7 @@ interface IProps{
 const TranslationTable = ({appState, appDispatch}:IProps) => {
 	const classes = useStyles();
     const [caseSensitive, setCaseSensitive] = useState(false);
+    const [propagaionData,setPropagaionData]:any =useState([]);
     const [translationData, setTranslationData]:any = useState([]);
     const [translationDataCount, setTranslationDataCount] = useState(0);
     const [selected, setSelected] = useState<string|number>('');
@@ -62,9 +63,8 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         }
         setShowMenu(true);
         }
-  
     useEffect(() => {
-        var temp:any=[];
+        let temp2:any =[];
         for (let index = 0; index < appState.data.length; index++) {
             const element = appState.data[index];
             let propFlag=0;
@@ -72,16 +72,14 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             {
             if(element.s=== element2.s)
             propFlag++;
-            })
+            });
             if(propFlag>1){
-                const allObjects = Object.assign( element,{'propagation':true,'propagationId':element.s?.length>20?element.s.substring(0,20):element.s}); // 'propagationId':index
-                temp.push(allObjects); 
-            }else{
-                temp.push(element); 
+                temp2.push({'propagation':true,'id':element.id,'s':element.s});
             }
-
            }
-        setTranslationData(temp);
+        let res= MakePropArray(temp2);
+        setPropagaionData(res);
+        setTranslationData(appState.data);
         const handleClick  = () => {
             setShowMenu(false);
         };
@@ -91,7 +89,9 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         document.removeEventListener("click", handleClick);
         document.removeEventListener("contextmenu", handleContextMenu);
         };
+      
     },[appState.data]);
+
     /* End ContextMenu */
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
         setCaseSensitive(event.target.checked);
@@ -145,25 +145,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             })
         }
     }
-
-    const iconArr = [ 
-        // <Icons.EditIcon className="custom_icon" />,
-        <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>,
-        <Icons.CheckCircleIcon className="color_success" />,
-        <Icons.ErrorIcon color="secondary" />,
-        <Icons.LockIcon />,
-        <Icons.CheckCircleIcon color="primary" />,
-        <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar>,
-        <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar>,
-        <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar>,
-        <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar>
-    ];
-
-    const getIconRandom = (index:any) => {
-        let ind = index >= 9 ? index % 9 : index;
-        let ramdomNo = Math.floor(ind)
-        return iconArr[ramdomNo];
-    };
 
     const searchTargetText = (e:any) =>{
         if(e.target.value !== "") {
@@ -270,90 +251,30 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} />
             : ''}
             <Paper className={classes.boxWrap} elevation={1}>
-                <Box p={3} display="flex" justifyContent="flex-start">
-                    <Box className={classes.searchIcon} mr={2.75}>
-                        <Icons.ListSearchIcon className="custom_icon" />
-                    </Box>
-                    <Box className={classes.fieldWrap} position="relative">
-                        <TextField 
-                            variant="outlined" 
-                            size="small" 
-                            placeholder="Original" 
-                            onChange={searchSourceText} 
-                            value={value}
-                        />
-                        <TextField 
-                            variant="outlined" 
-                            size="small" 
-                            onChange={searchTargetText} 
-                            placeholder="Translation" 
-                            value={targetValue}
-                        />
-                        <TextField 
-                            variant="outlined" 
-                            size="small" 
-                            placeholder="Replace with" 
-                            className={classes.replaceWithField} 
-                            onChange={replaceText}
-                        />
-                        <Box position="absolute" bottom={0} right={-220}>
-                            <Button 
-                                size="small" 
-                                variant="contained" 
-                                color="primary" 
-                                className={classes.replaceBtn} 
-                                disabled={disableReplace} 
-                                onClick={handleReplaceWith}
-                            >
-                                Replace
-                            </Button>
-                            <Button 
-                                size="small" 
-                                variant="contained" 
-                                color="primary" 
-                                className={classes.replaceBtn} 
-                                disabled={disableReplaceAll}
-                                onClick={handleReplaceAll}
-                            >
-                                Replace All
-                            </Button>
-                        </Box>
-                    </Box>
-                    <Box height={48} ml={3} mt={-1} display="flex">
-                        <FormControlLabel
-                            control={<Checkbox checked={caseSensitive} onChange={handleCaseCheck} name="caseSensitive" />}
-                            label="Aa"
-                        />
-                        {value ?
-                            <IconButton onClick={searchSourceText}>
-                                <Icons.CachedRoundedIcon />
-                            </IconButton>
-                            :targetValue ?
-                                <IconButton onClick={searchTargetText}>
-                                    <Icons.CachedRoundedIcon />
-                                </IconButton>
-                            :
-                            <IconButton disabled>
-                                <Icons.CachedRoundedIcon />
-                            </IconButton>
-                        }
-                        <IconButton onClick={handleClearFilters} style={{width:48}}>
-                            <Icons.CleanIcon className="custom_icon" />
-                        </IconButton>
-                        {translationDataCount ? 
-                        <Box p={2} color={'#7f7f7f'}>
-                            Found:<span style={{marginLeft: "4px", color: "#7f7f7f", fontWeight: "bold"}}>{translationDataCount}</span>
-                        </Box> : ""}
-                    </Box>
-                </Box>
+                {ReplaceSearch(
+                        classes,
+                        value,
+                        searchSourceText,
+                        searchTargetText,
+                        targetValue,
+                        replaceText,
+                        disableReplace,
+                        handleReplaceWith,
+                        caseSensitive,
+                        handleCaseCheck,
+                        disableReplaceAll,
+                        handleReplaceAll,
+                        handleClearFilters,
+                        translationDataCount
+                )}
+           
                 <Divider />
                 <Box p={3}>
                     <TableContainer>
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
-                                {translationData && translationData.map((row:ISegment,ind:any) => {
-
-                                   return <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
+                                {translationData && translationData.map((row:ISegment,ind:any) => 
+                                    <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
                                         <TableCell>
                                             <Box 
                                                 display="flex" 
@@ -363,17 +284,23 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 <Box width={'15px'}>
                                                     {row.id } 
                                                 </Box>
-                                               
-                                                {(row?.propagation == true || row?.propagation == false) && 
-                                                     <Box marginLeft={'4px'}>
-                                                        <IconButton style={{padding: "8px"}}
-                                                            onClick={e=>
-                                                             ClickPropagationFlow(e,row.id,translationData,setTranslationData)
-                                                            }>
-                                                            <Icons.LinkOutlinedIcon color={ (translationData.length>0 && translationData[ind]['propagation']) ? "primary":"disabled"} className="font_14" /> 
-                                                        </IconButton> 
-                                                    </Box>
-                                                } 
+
+                                                {propagaionData && propagaionData.map((item1:any,propIndex:number)=>
+                                                 item1.map((item2:any,i:number)=> {
+                                                    if(item2.id === row.id){
+                                                        if(propagaionData[propIndex][i]['propagation'] === true || propagaionData[propIndex][i]['propagation'] === false ){
+                                                            return  <Box marginLeft={'4px'}>
+                                                            <IconButton style={{padding: "8px"}}
+                                                                onClick={e=>
+                                                                    ClickPropagationFlow(e,item2.id,propagaionData,setPropagaionData)
+                                                                }>
+                                                                <Icons.LinkOutlinedIcon color={ (propagaionData[propIndex][i]['propagation']) ? "primary":"disabled"} className="font_14" /> 
+                                                            </IconButton> 
+                                                        </Box>
+                                                     }
+                                                     }
+                                                 })
+                                                )}
                                             </Box>
                                         </TableCell>
                                         <TableCell id={"source-td"+row.id}>
@@ -383,7 +310,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                                 <Icons.CheckRoundedIcon color="primary" />
-                                                {getIconRandom(ind)}                                               
+                                                {GetIcon(ind,classes)}                                               
                                             </Box>
                                         </TableCell>
                                          <TableCell 
@@ -410,8 +337,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             </Box>
                                         </TableCell>
                                     </TableRow>
-                                 
-                                 })}
+                                 )}
                             </TableBody>
                         </Table>
                     </TableContainer>
