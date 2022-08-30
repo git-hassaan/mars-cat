@@ -18,8 +18,6 @@ const GetIconRandom = (index:number,classes:any) => {
     ];
     let ind = index >= 9 ? index % 9 : index;
     let ramdomNo = Math.floor(ind);
-    console.log('ramdomNo ',ramdomNo);
-    
     return iconArr[ramdomNo];
 };
 
