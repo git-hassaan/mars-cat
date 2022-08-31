@@ -1,19 +1,26 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 
-async function MenuData(exec:string,temp:any,targetDivContent:any,onRightClickData:string,selected:string | number){
+async function MenuData(exec:string,temp:any,targetDivContent:any,onRightClickData:string,selected:string | number,flag:any){
   //  let targetDivContent:any = document?.getElementById('custom-editor'+selected);
-   // let sourceDivContent:any = document?.getElementById('source-td'+selected);
+    let sourceDivContent:any = document?.getElementById('source-td'+selected);
   //  let temp= translationData;
    let ret:any =[];
   const {renderTags} = useRenderTags();
   switch (exec) {
     case 'copy':
        // console.log('copy ',selected);
+       {onRightClickData && flag==='t' ? 
         navigator?.clipboard?.writeText(onRightClickData).then(function() {
           console.log('Async: Copying to clipboard was successful!');
         }, function(err) {
           console.error('Async: Could not copy text: ', err);
-        });  
+        }):
+        navigator?.clipboard?.writeText(flag).then(function() {
+          console.log('Async: Copying to Source');
+        }, function(err) {
+          console.error('Async: Source error: ', err);
+        })
+      }
         break;
     case 'cut':
        // console.log('cut ',selected);

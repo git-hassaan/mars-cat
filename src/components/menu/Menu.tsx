@@ -17,7 +17,7 @@ import ErrorIcon from '@material-ui/icons/Error';
 import SearchIcon from '@material-ui/icons/Search';
 import AddIcon from '@material-ui/icons/Add';
 
-const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
+const Menu = ({x, y, showMenu,menuData,flag}:any ,props:any) => {
 
   
   const classes = useStyles({});
@@ -139,7 +139,7 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
   return(
     <div style={style()} className="customMenu">
 
-      <div className={`${classes.menuDiv} menuItem`} onClick={onCut}>
+      <div className={flag==='t' ? `${classes.menuDiv} menuItem`: `${classes.sourceMenuDiv} menuItem`} onClick={onCut}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <ShuffleIcon className={classes.iconStyle} fontSize="small"/>
@@ -171,7 +171,7 @@ const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onPaste}>
+      <div className={flag==='t' ? `${classes.menuDiv} menuItem`: `${classes.sourceMenuDiv} menuItem`} onClick={onPaste}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <FileCopyIcon className={classes.iconStyle} fontSize="small"/>

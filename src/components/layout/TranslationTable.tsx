@@ -45,23 +45,28 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const [value, setValue] = useState("");
     const [targetValue, setTargetValue] = useState("");
 
-    const handleContextMenu = 
-        (e:any) => {
+    const [sourceDiv, setSourceDiv] = useState("");
+
+    const handleContextMenu = (e:any) => {
         e.preventDefault();
         e.clientX + 347 > window.innerWidth ? setX(`${window.innerWidth - 377}px`) : setX(e.clientX);
         if(e.clientY<350){
             if(window.scrollY>320 && window.scrollY < 360){
                 setY(`${e.clientY+250}px`);
-            } else {
+            } 
+            else 
+            {
                 setY(`${e.clientY+0}px`);
             }
-        }else if(e.clientY > 650 && window.scrollY > 360) {
+        }
+        else if(e.clientY > 650 && window.scrollY > 360) {
             setY(`${e.clientY-10}px`);
-        }else{
+        }
+        else{
             setY(`${e.clientY-50}px`);
         }
         setShowMenu(true);
-        }
+    }
   
     useEffect(() => {
         var temp:any=[];
@@ -70,17 +75,18 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
             let propFlag=0;
             appState.data.forEach((element2:any) => 
             {
-            if(element.s=== element2.s)
-            propFlag++;
+                if(element.s=== element2.s)
+                propFlag++;
             })
-            if(propFlag>1){
+            if(propFlag>1)
+            {
                 const allObjects = Object.assign( element,{'propagation':true,'propagationId':element.s?.length>20?element.s.substring(0,20):element.s}); // 'propagationId':index
                 temp.push(allObjects); 
-            }else{
+            }
+            else{
                 temp.push(element); 
             }
-
-           }
+        }
         setTranslationData(temp);
         const handleClick  = () => {
             setShowMenu(false);
@@ -88,14 +94,17 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         document.addEventListener("click", handleClick);
         // document.addEventListener("contextmenu", handleContextMenu);
         return () => {
-        document.removeEventListener("click", handleClick);
-        document.removeEventListener("contextmenu", handleContextMenu);
+            document.removeEventListener("click", handleClick);
+            document.removeEventListener("contextmenu", handleContextMenu);
         };
-    },[appState.data]);
+    },[appState.data]
+    );
     /* End ContextMenu */
+
     const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
         setCaseSensitive(event.target.checked);
     };
+
     const handleInput = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         let rowHtml = e.target.innerHTML;
         let lastRedoH = appState.redoHistory[appState.redoHistory.length-1];
@@ -115,18 +124,46 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     const menuData =async (exec:string)=>{
         let targetDivContent:any = document?.getElementById('custom-editor'+selected);
-       // let sourceDivContent:any = document?.getElementById('source-td'+selected);
-       let res:any =await RightClickFunction(exec,translationData,targetDivContent,onRightClickData,selected);
-       if(res && res.length>0){
-           setTranslationData(res);
+        let res:any =await RightClickFunction(exec,translationData,targetDivContent,onRightClickData,selected,flag);
+        if(res && res.length>0)
+        {
+            setTranslationData(res);
         }             
     }
 
     const [onRightClickData,setOnRightClickData]:any=useState();
+
     const handleFocus = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
         setSelected(row.id);
         setOnRightClickData(row.t);
         let element = document.getElementById('custom-editor'+row.id);
+        element?.addEventListener("contextmenu", handleContextMenu);
+        element?.addEventListener('paste', function(e:any){
+            var text = e.clipboardData.getData('text/plain')
+            document.execCommand('insertHTML', false, renderTags(text))
+            e.preventDefault()
+        });
+        let oldUndoH = [...appState.undoHistory];
+        let findRow = oldUndoH.find(undoH => undoH.id === row.id);
+        if(findRow === undefined){
+            appDispatch({
+                type: 'ADD_HISTORY',
+                payload: {
+                    id: row.id,
+                    history: e.target.innerHTML
+                }
+            })
+        }
+        setFlag('t');
+    }
+
+    const [flag,setFlag]:any=useState();
+
+    const handleFocusSource = (e:React.ChangeEvent<HTMLInputElement>, row: ISegment) => {
+        setFlag('s');
+        setSelected(row.id);
+        // setOnSourceClickData(row.s);
+        let element = document.getElementById('source-td'+row.id);
         element?.addEventListener("contextmenu", handleContextMenu);
         element?.addEventListener('paste', function(e:any){
             var text = e.clipboardData.getData('text/plain')
@@ -181,12 +218,18 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                     searchVal = searchVal?.toLowerCase();
                     searchString = searchString?.toLowerCase();
                 }
-
-                searchString.split(' ').forEach((element:any) => {
-                    if(element.includes(searchVal)) {
+                if(searchVal?.includes(' ')){
+                    if(searchString.includes(searchVal)) {
                         filteredData.push(translationData[i]);
                     }
-                });
+                }
+                else{
+                    searchString.split(' ').forEach((element:any) => {
+                        if(element.includes(searchVal)) {
+                            filteredData.push(translationData[i]);
+                        }
+                    });
+                }
             }
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
@@ -206,15 +249,21 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                 let searchString = translationData[i].s;
 
                 if(!caseSensitive) {
-                    searchVal = searchVal.toLowerCase();
-                    searchString = searchString.toLowerCase();
+                    searchVal = searchVal?.toLowerCase();
+                    searchString = searchString?.toLowerCase();
                 }
-
-                searchString.split(' ').forEach((element:any) => {
-                    if(element.includes(searchVal)) {
+                if(searchVal?.includes(' ')){
+                    if(searchString.includes(searchVal)) {
                         filteredData.push(translationData[i]);
                     }
-                });
+                }
+                else{
+                    searchString.split(' ').forEach((element:any) => {
+                        if(element.includes(searchVal)) {
+                            filteredData.push(translationData[i]);
+                        }
+                    });
+                }
             }
             setTranslationDataCount(filteredData.length);
             // setTranslationData(filteredData);
@@ -228,6 +277,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
 
     const [replaceValue, setReplaceValue] = useState("");
+
     const replaceText = (e:any) => {
         const newValue = e.currentTarget.value;
         setReplaceValue(newValue);
@@ -264,10 +314,16 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setTargetValue('');
     }
 
+    const style = ():any =>{
+        return{
+            webkitUserModify: 'read-only',
+        };
+    };
+
 	return (
 		<Box>  
             {showMenu ? 
-            <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} />
+            <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag}/>
             : ''}
             <Paper className={classes.boxWrap} elevation={1}>
                 <Box p={3} display="flex" justifyContent="flex-start">
@@ -324,7 +380,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                             control={<Checkbox checked={caseSensitive} onChange={handleCaseCheck} name="caseSensitive" />}
                             label="Aa"
                         />
-                        {value ?
+                        {value ? 
                             <IconButton onClick={searchSourceText}>
                                 <Icons.CachedRoundedIcon />
                             </IconButton>
@@ -376,8 +432,16 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 } 
                                             </Box>
                                         </TableCell>
-                                        <TableCell id={"source-td"+row.id}>
-                                            <div dangerouslySetInnerHTML={{ __html: renderTags(row.s)}} />
+                                        <TableCell 
+                                            id={"source-td"+row.id}
+                                            contentEditable
+                                            suppressContentEditableWarning={false}
+                                            onFocus={(e:any) => handleFocusSource(e,row)}
+                                            onDrop={e => e.preventDefault()}
+                                            onKeyUp={e=> TargetKeyUp(e,menuData)}
+                                            onInput={(e:any) => handleInput(e,row)}
+                                        >
+                                            <div style={style()} dangerouslySetInnerHTML={{ __html: renderTags(row.s)}} />
                                             <Icons.LogoutIcon className={`${classes.sourceIcon} custom_icon`} />
                                         </TableCell>
                                         <TableCell>
@@ -386,7 +450,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                                 {getIconRandom(ind)}                                               
                                             </Box>
                                         </TableCell>
-                                         <TableCell 
+                                        <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true}
                                             // contentEditable   
@@ -401,7 +465,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                            className='editorjs'
                                            content={renderTags(row.t)}
                                         />            
-                                
                                         </TableCell>
                                         <TableCell>
                                             <Box display="flex" justifyContent="space-between" alignItems="center">
@@ -410,8 +473,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             </Box>
                                         </TableCell>
                                     </TableRow>
-                                 
-                                 })}
+                                })}
                             </TableBody>
                         </Table>
                     </TableContainer>
