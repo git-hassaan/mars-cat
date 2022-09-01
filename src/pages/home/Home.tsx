@@ -11,7 +11,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 
-import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
+// import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
 
 import "../../App.css";
 
