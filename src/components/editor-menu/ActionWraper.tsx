@@ -201,7 +201,7 @@ const ActionWraper = ({
                 }
               >
                 {item.icon}
-                <Typography variant="body2">{item.name}</Typography>
+                <Typography variant="body2"> {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}</Typography>
                 {item.options && (
                   <ArrowDropDownIcon className={classes.actionIcon} />
                 )}

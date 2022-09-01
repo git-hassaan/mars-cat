@@ -1,4 +1,4 @@
-import { IAppState, IHistory, ISegment } from "./interfaces/SegmentType";
+import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
 
 interface IAction {

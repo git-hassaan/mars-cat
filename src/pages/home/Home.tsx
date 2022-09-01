@@ -7,11 +7,14 @@ import {
   ThemeConfigGreen,
 } from "src/material-ui";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 
+import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
+
 import "../../App.css";
+
 
 const Home = () => {
   const [themeType, setThemeType] = useState("light");
@@ -21,7 +24,11 @@ const Home = () => {
     PROJECT_DETAIL("202208181660800028")
   );
 
-  console.log("graphql data ", data);
+  // let getSegment=GetSegments(data?.getProjectDetailById);
+  // console.log( typeof(data),"graphql data ", data);
+  // console.log('getSegment ==> ',getSegment?.data2); // ?.getFileSegments?.files
+
+  
   useEffect(() => {
     console.log("state==> ", state);
   }, [state]);
@@ -61,12 +68,13 @@ const Home = () => {
         }
       >
         <CssBaseline />
-        <Header
+        {!loading &&  <Header
           setThemeType={setThemeType}
           themeType={themeType}
           appDispatch={dispatch}
-          headerData={[]}
-        />
+          headerData={data?.getProjectDetailById}
+        /> }
+    
         <Box
           onKeyDown={handleKeyDown}
           px={3}

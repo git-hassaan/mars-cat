@@ -1,12 +1,19 @@
 import { gql } from '@apollo/client';
-const FILE_SEGMENTS=(projectId:number | string,id:number | string, filename:string,uri:string)=>{  // 202208181660800028
+//   const ADD_TODO = gql`
+//   mutation AddTodo($type: String!) {
+//     addTodo(type: $type) {
+//       id
+//       type
+//     }
+//   }
+// `;
+const FILE_SEGMENTS= gql `mutation GetFileSegments($projectId:String!,$fileId:Int!,$uri:String!,$filename:String!){
 
-   return gql `mutation{
     getFileSegments(data: {
-      id:"${id}",  
-      projectId: "${projectId}",
-      uri: "${uri}",
-      filename: "${filename}",
+      projectId: $projectId,
+      fileId:$fileId,  
+      uri: $uri,
+      filename: $filename,
       srcLang: "en-US",
       filter: "",
         options: []
@@ -34,8 +41,9 @@ const FILE_SEGMENTS=(projectId:number | string,id:number | string, filename:stri
         }
       }
     }
-  }`
-}
+   
+  }`;
+
 
 
 export default FILE_SEGMENTS;
