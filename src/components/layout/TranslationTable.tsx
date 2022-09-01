@@ -241,6 +241,11 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         setTargetValue('');
     }
 
+    useEffect(()=>{
+      console.log('-->',appState.filters);
+      
+    },[appState.filters]);
+
 	return (
 		<Box>  
             {showMenu ? 
@@ -270,7 +275,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                         <Table className={`${classes.translationTable} custom-table`} aria-label="simple table">
                             <TableBody>
                                 {translationData && translationData.map((row:ISegment,ind:any) => 
-                                    <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`}>
+                                    <TableRow key={row.id} className={`${selected===row.id ? 'active':''}`} id={'row'+row?.id}>
                                         <TableCell>
                                             <Box 
                                                 display="flex" 
