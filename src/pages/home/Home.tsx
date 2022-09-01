@@ -7,14 +7,13 @@ import {
   ThemeConfigGreen,
 } from "src/material-ui";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
-import { useMutation, useQuery } from "@apollo/client";
+import {  useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 
 // import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
 
 import "../../App.css";
-
 
 const Home = () => {
   const [themeType, setThemeType] = useState("light");
