@@ -53,7 +53,7 @@ const Home=()=> {
                     setThemeType={setThemeType} 
                     themeType={themeType}
                     appDispatch={dispatch} 
-                    headerData={data}
+                    headerData={[]}
                 />
                 <Box onKeyDown={handleKeyDown} px={3} pt={2} pb={expanded?'320px':8}>
                     <EditorMenu
