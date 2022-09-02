@@ -130,7 +130,10 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
               if (editorHTML) {
                 editorHTML.innerHTML =
                   '<span contenteditable class="editorjs">' + text + "</span>";
+                //  row.t='<span contenteditable class="editorjs">' + text + "</span>";
+
               }
+
             }
           }
         }

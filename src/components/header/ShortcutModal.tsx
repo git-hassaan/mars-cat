@@ -29,10 +29,14 @@ const ShortcutModal = ({open, setOpen}:IProps) => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {shortcutList.map((val:IShortcut,index:number) => (
+                            {shortcutList.map((val:any,index:number) => (
                                 <TableRow key={index}>
                                     <TableCell>{val.name}</TableCell>
-                                    <TableCell>{val.key}</TableCell>
+                                    <TableCell>
+                                    {window?.navigator.userAgent.indexOf("Mac") !== -1
+                                    ? val.mkey
+                                    : val.wkey}
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
