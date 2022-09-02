@@ -42,8 +42,6 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     const [value, setValue] = useState("");
     const [targetValue, setTargetValue] = useState("");
 
-    const [sourceDiv, setSourceDiv] = useState("");
-
     const handleContextMenu = (e:any) => {
         e.preventDefault();
         e.clientX + 347 > window.innerWidth ? setX(`${window.innerWidth - 377}px`) : setX(e.clientX);
@@ -66,8 +64,24 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
     }
   
     useEffect(() => {
+
+        setTranslationData(appState.data);
+        checkPropagation();
+        const handleClick  = () => {
+            setShowMenu(false);
+        };
+        document.addEventListener("click", handleClick);
+        // document.addEventListener("contextmenu", handleContextMenu);
+        return () => {
+            document.removeEventListener("click", handleClick);
+            document.removeEventListener("contextmenu", handleContextMenu);
+        };
+      
+    },[appState.data]);
+
+    const checkPropagation=()=>{
         let temp2:any =[];
-        for (let index = 0; index < appState.data.length; index++) {
+        for (let index = 0; index < appState?.data.length; index++) {
             const element = appState.data[index];
             let propFlag=0;
             appState.data.forEach((element2:any) => 
@@ -81,18 +95,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
            }
         let res= MakePropArray(temp2);
         setPropagaionData(res);
-        setTranslationData(appState.data);
-        const handleClick  = () => {
-            setShowMenu(false);
-        };
-        document.addEventListener("click", handleClick);
-        // document.addEventListener("contextmenu", handleContextMenu);
-        return () => {
-            document.removeEventListener("click", handleClick);
-            document.removeEventListener("contextmenu", handleContextMenu);
-        };
-      
-    },[appState.data]);
+    }
 
     /* End ContextMenu */
 
@@ -106,6 +109,33 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
         let lastUndoH = appState.undoHistory[appState.undoHistory.length-1];
         let redoFound = (lastRedoH && lastRedoH.history === rowHtml);
         let undoFound = (lastUndoH && lastUndoH.history === rowHtml);
+        const text = e.target.innerHTML;
+    const idArray: any = [];
+
+    propagaionData.map((elem: any) => {
+      elem.map((el: any) => {
+        if (el.id != row.id)
+          if (el.s === row.s && el.propagation === true) idArray.push(el.id);
+      });
+    });
+    propagaionData.map((elem: any) => {
+      elem.map((el: any) => {
+        if (el.id === row.id && el.propagation === true) {
+          let i = 0;
+          for (i = 0; i < idArray.length; i++) {
+            if (idArray[i] != row.id) {
+              let editorHTML = document.getElementById(
+                "custom-editor" + idArray[i]
+              );
+              if (editorHTML) {
+                editorHTML.innerHTML =
+                  '<span contenteditable class="editorjs">' + text + "</span>";
+              }
+            }
+          }
+        }
+      });
+    });
         if(!redoFound && !undoFound){
             appDispatch({
                 type: 'ADD_HISTORY',
@@ -119,7 +149,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
 
     const menuData =async (exec:string)=>{
         let targetDivContent:any = document?.getElementById('custom-editor'+selected);
-        let res:any =await RightClickFunction(exec,translationData,targetDivContent,onRightClickData,selected,flag);
+        let res:any =await RightClickFunction(exec,translationData,targetDivContent,onRightClickData,selected,flag,checkPropagation);
         if(res && res.length>0)
         {
             setTranslationData(res);
@@ -379,7 +409,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true}
-                                            // contentEditable   
+                                             contentEditable   
                                             // @ts-ignore
                                             onInput={e => handleInput(e,row)}
                                             // @ts-ignore
@@ -388,7 +418,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             onKeyUp={e=> TargetKeyUp(e,menuData)}
                                         >    
                                         <Markup  
-                                           className='editorjs'
+                                          // className='editorjs'
                                            content={renderTags(row.t)}
                                         />            
                                         </TableCell>

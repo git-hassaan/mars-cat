@@ -11,7 +11,7 @@ import {  useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 
-import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
+// import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
 
 import "../../App.css";
 
@@ -23,18 +23,12 @@ const Home = () => {
     PROJECT_DETAIL("202208181660800028")
   );
 
-
-    let getSegmentData=GetSegments(data?.getProjectDetailById);
-    if(getSegmentData && getSegmentData?.getFileSegments){ // use segments from backend
-       console.log('getFileSegments ==> ',getSegmentData?.getFileSegments);
-    }
+  // let getSegmentData=GetSegments(data?.getProjectDetailById);
+  // if(getSegmentData && getSegmentData?.getFileSegments){ // use segments from backend
+  //     console.log('getFileSegments ==> ',getSegmentData?.getFileSegments);
+  // }
   
-
-  // console.log( typeof(data),"graphql data ", data);
-
-
-
-  
+  // console.log( typeof(data),"graphql data ", data);  
   useEffect(() => {
     console.log("state==> ", state);
   }, [state]);

@@ -1,6 +1,6 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 
-async function MenuData(exec:string,temp:any,targetDivContent:any,onRightClickData:string,selected:string | number,flag:any){
+async function MenuData(exec:string,temp:any,targetDivContent:any,onRightClickData:string,selected:string | number,flag:any,checkPropagation:Function){
   //  let targetDivContent:any = document?.getElementById('custom-editor'+selected);
     let sourceDivContent:any = document?.getElementById('source-td'+selected);
   //  let temp= translationData;
@@ -93,6 +93,10 @@ async function MenuData(exec:string,temp:any,targetDivContent:any,onRightClickDa
 
             });
 
+            let time_go = setTimeout(() => {
+              checkPropagation();
+              clearTimeout(time_go);
+            }, 800);
 
 
         break;
