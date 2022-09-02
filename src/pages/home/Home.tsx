@@ -23,12 +23,12 @@ const Home = () => {
     PROJECT_DETAIL("202208181660800028")
   );
 
-  if(!error){
+
     let getSegmentData=GetSegments(data?.getProjectDetailById);
     if(getSegmentData && getSegmentData?.getFileSegments){ // use segments from backend
        console.log('getFileSegments ==> ',getSegmentData?.getFileSegments);
     }
-  }
+  
 
   // console.log( typeof(data),"graphql data ", data);
 
