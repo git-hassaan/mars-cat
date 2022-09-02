@@ -98,7 +98,7 @@ const showCode = (state: IAppState) => {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        console.log("render");
+       // console.log("render");
         editorHTML.innerHTML = renderTags(editorHTML.innerHTML);
       }
     });
@@ -122,7 +122,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
 };
 
 const applyFilters = (state: IAppState, action: IAction) => {
-  console.log("==> applyFilters ");
 
   const dataArray = action.payload[0].data;
   const filters = action.payload[1];
@@ -136,7 +135,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
         }
       });
     }
-    console.log("===> Empty: ", idArray);
+
     if (filters.some((elem: any) => elem === "Target Same as Source")) {
       dataArray.forEach((row: ISegment) => {
         if (row.t === row.s && !idArray.find((item: any) => item === row.id)) {
@@ -144,7 +143,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
         }
       });
     }
-    console.log("===> Target Same as Source: ", idArray);
+
     if (filters.some((elem: any) => elem === "Contains Tags")) {
       dataArray.forEach((row: ISegment) => {
         if (
@@ -155,11 +154,11 @@ const applyFilters = (state: IAppState, action: IAction) => {
         }
       });
     }
-    console.log("===> Contains Tags: ", idArray);
+
 
     dataArray.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("row" + row.id);
-      console.log(row);
+
       if (idArray.some((elem: any) => elem === row.id)) {
         if (editorHTML) editorHTML.style.display = "table-row";
       } else {
