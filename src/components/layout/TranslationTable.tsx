@@ -409,7 +409,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                         <TableCell 
                                             id={"custom-editor"+row.id} 
                                             suppressContentEditableWarning={true}
-                                             contentEditable   
+                                            // contentEditable   
                                             // @ts-ignore
                                             onInput={e => handleInput(e,row)}
                                             // @ts-ignore
@@ -418,7 +418,7 @@ const TranslationTable = ({appState, appDispatch}:IProps) => {
                                             onKeyUp={e=> TargetKeyUp(e,menuData)}
                                         >    
                                         <Markup  
-                                          // className='editorjs'
+                                           className='editorjs'
                                            content={renderTags(row.t)}
                                         />            
                                         </TableCell>
