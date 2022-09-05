@@ -25,8 +25,7 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
     ) {
       appDispatch({ type: type });
     } else if (type === "MERGE") {
-      console.log("merge");
-      // menuData('merge');
+      appDispatch({ type: type, payload: appState });
     } else {
       dispatch({ type: type, payload: appState.data });
     }

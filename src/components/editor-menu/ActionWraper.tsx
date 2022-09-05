@@ -25,6 +25,7 @@ import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 import AppReducer, { initialState } from "../../AppReducer";
+
 interface IProps {
   actionButtons: IButton[];
   appState: IAppState;
@@ -83,13 +84,25 @@ const ActionWraper = ({
     } else if (type === "CONFIRM_CURRENT") {
       alert("Confirm Segments of Current Page");
     } else if (type === "COPY") {
-      alert("Copy Source to Target (Ctrl+I)");
+      appDispatch({
+        type: type,
+        payload: appState,
+      });
     } else if (type === "COPY_ALL") {
-      alert("Copy all Source to Target of Current Page");
+      appDispatch({
+        type: type,
+        payload: appState,
+      });
     } else if (type === "CLEAR") {
-      alert("Clear Translation (Ctrl+D)");
+      appDispatch({
+        type: type,
+        payload: appState,
+      });
     } else if (type === "CLEAR_ALL") {
-      alert("Clear all Translation of Current Page");
+      appDispatch({
+        type: type,
+        payload: appState,
+      });
     } else if (type === "TRANSLATE_SEGMENT") {
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
@@ -97,23 +110,13 @@ const ActionWraper = ({
     } else {
       console.log("click");
     }
-    actionDispatch({
+    dispatch({
       type: type,
       payload: appState,
     });
   };
-  // MAIN CPDE:_________________
-  // const applyFilters = (filters: any) => {
-  //   if (filters[0] != "All Segments") {
-  //     appState.filters = filters;
-  //   } else {
-  //     appState.filters = "";
-  //   }
-  // };
 
   const applyFilters = (filters: any) => {
-    // appState.filters = filters;
-    
     dispatch({
       type: "APPLY_FILTERS",
       payload: [appState, filters],
@@ -201,7 +204,10 @@ const ActionWraper = ({
                 }
               >
                 {item.icon}
-                <Typography variant="body2"> {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}</Typography>
+                <Typography variant="body2">
+                  {" "}
+                  {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
+                </Typography>
                 {item.options && (
                   <ArrowDropDownIcon className={classes.actionIcon} />
                 )}
@@ -328,14 +334,20 @@ const ActionWraper = ({
                                 className={classes.checkboxColor}
                               />
                             }
-                            label={option.name}
+                            label={
+                              window?.navigator.userAgent.indexOf("Mac") !== -1
+                                ? option.name.replace("Ctrl", "Cmd")
+                                : option.name
+                            }
                           />
                         </Box>
                       ) : (
                         <MenuItem
                           onClick={() => handleMenuClick(index, option.type)}
                         >
-                          {option.name}
+                          {window?.navigator.userAgent.indexOf("Mac") !== -1
+                            ? option.name.replace("Ctrl", "Cmd")
+                            : option.name}
                         </MenuItem>
                       )}
                     </Box>

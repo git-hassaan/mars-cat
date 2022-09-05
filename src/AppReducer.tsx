@@ -1,5 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
+import React from "react";
+import { TableRow } from "@material-ui/core";
 
 interface IAction {
   type: string;
@@ -14,7 +16,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
 };
-
+let focus = "";
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
@@ -98,7 +100,6 @@ const showCode = (state: IAppState) => {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-       // console.log("render");
         editorHTML.innerHTML = renderTags(editorHTML.innerHTML);
       }
     });
@@ -113,6 +114,7 @@ const showCode = (state: IAppState) => {
 };
 
 const addHisotry = (state: IAppState, action: IAction) => {
+  focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
   if (maxLimit > 10) {
     state.undoHistory.shift();
@@ -122,7 +124,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
 };
 
 const applyFilters = (state: IAppState, action: IAction) => {
-
   const dataArray = action.payload[0].data;
   const filters = action.payload[1];
   const idArray: any = [];
@@ -155,7 +156,6 @@ const applyFilters = (state: IAppState, action: IAction) => {
       });
     }
 
-
     dataArray.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("row" + row.id);
 
@@ -173,7 +173,79 @@ const applyFilters = (state: IAppState, action: IAction) => {
   }
   return { ...state };
 };
+const copySourceToTarget = (state: IAppState, action: IAction) => {
+  const data = action.payload.data;
+  let source;
+  data.forEach((row: any) => {
+    if (row.id === focus) {
+      source = row;
+      let editorHTML = document.getElementById("custom-editor" + source.id);
+      if (editorHTML)
+        editorHTML.innerHTML =
+          '<span contenteditable class="editorjs">' +
+          renderTags(source.s) +
+          "</span>";
+    }
+  });
+  return { ...state };
+};
+const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
+  const data = action.payload.data;
+  data.forEach((row: any) => {
+    let editorHTML = document.getElementById("custom-editor" + row.id);
+    if (editorHTML)
+      editorHTML.innerHTML =
+        '<span contenteditable class="editorjs">' +
+        renderTags(row.s) +
+        "</span>";
+  });
+  return { ...state };
+};
+const clearTranslation = (state: IAppState, action: IAction) => {
+  const data = action.payload.data;
+  data.forEach((row: any) => {
+    if (row.id === focus) {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
+      if (editorHTML)
+        editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+    }
+  });
+  return { ...state };
+};
+const clearAllTranslation = (state: IAppState, action: IAction) => {
+  const data = action.payload.data;
+  data.forEach((row: any) => {
+    let editorHTML = document.getElementById("custom-editor" + row.id);
+    if (editorHTML)
+      editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+  });
+  return { ...state };
+};
+const mergeSegments = (state: IAppState, action: IAction) => {
+  state.data.forEach((element: any, index: number) => {
+    if (element.id === focus) {
+   
+      if (index + 1 < state.data?.length) {
+        let next_t = element.t + " " + state.data[index + 1]?.t;
+        let next_s = element.s + " " + state.data[index + 1]?.s;
+        element.t = next_t;
+        element.s = next_s;
+        state.data = state.data.filter(
+          (item: any) => item.id !== state.data[index + 1].id
+        );
 
+        let editorHTML = document.getElementById("custom-editor" + focus);
+        if (editorHTML?.innerHTML) {
+          editorHTML.innerHTML =
+            '<span contenteditable class="editorjs"> ' +
+            renderTags(next_t) +
+            " </span>";
+        }
+      }
+    }
+  });
+  return { ...state };
+};
 // let editorHTML = document.getElementById("row" + row.id);
 // if (editorHTML) {
 //   editorHTML.style.display = "none";
@@ -201,6 +273,16 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return state;
     case "APPLY_FILTERS":
       return applyFilters(state, action);
+    case "COPY":
+      return copySourceToTarget(state, action);
+    case "COPY_ALL":
+      return copyAllSourceToTarget(state, action);
+    case "CLEAR":
+      return clearTranslation(state, action);
+    case "CLEAR_ALL":
+      return clearAllTranslation(state, action);
+    case "MERGE":
+      return mergeSegments(state, action);
     default:
       return state;
   }
