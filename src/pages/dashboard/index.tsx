@@ -1,11 +1,14 @@
 import React, { useEffect, useReducer, useState } from 'react';
-import { ThemeProvider } from '@material-ui/core/styles';
-import { Box, CssBaseline } from '@material-ui/core';
-import { ThemeConfig, ThemeConfigDark, ThemeConfigGreen } from 'src/material-ui';
 import { useQuery } from '@apollo/client';
 
-import { Header, EditorMenu, BottomBar } from 'src/components';
-import DashboardLayout from 'src/components/layout/DashboardLayout';
+// import { ThemeProvider } from '@material-ui/core/styles';
+// import { Box, CssBaseline } from '@material-ui/core';
+// import { ThemeConfig, ThemeConfigDark, ThemeConfigGreen } from 'src/material-ui';
+
+
+// import { Header, EditorMenu, BottomBar } from 'src/components';
+// import DashboardLayout from 'src/components/layout/DashboardLayout';
+
 import AppReducer, { initialState } from '../../AppReducer';
 
 import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
@@ -49,7 +52,7 @@ const DashboardPage=()=> {
 
     return (
         <div className="App">
-            <ThemeProvider theme={themeType==="dark"? ThemeConfigDark : (themeType==="light" ? ThemeConfig : ThemeConfigGreen)}>
+            {/* <ThemeProvider theme={themeType==="dark"? ThemeConfigDark : (themeType==="light" ? ThemeConfig : ThemeConfigGreen)}>
                 <CssBaseline />
                 <Header 
                     setThemeType={setThemeType} 
@@ -68,7 +71,7 @@ const DashboardPage=()=> {
                     />
                 </Box>
                 <BottomBar setExpanded={setExpanded} expanded={expanded} />
-            </ThemeProvider>
+            </ThemeProvider> */}
         </div>
     );
 }

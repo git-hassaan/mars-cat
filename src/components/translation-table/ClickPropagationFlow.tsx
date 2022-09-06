@@ -2,15 +2,14 @@ export default function  ClickPropagationFlow(e:any,idx:any,data:any,setData:Fun
     e['target']['style']['background']='secondary';
       let temp1 = data;
       let temp2:any =[];
-      temp1.forEach((element:any) => {
-       if(element.id===idx){
-          let change=!element.propagation;
-          element.propagation=change;
-          console.log(' temp1===> ',element);
-          temp2.push(element);
-       }else{
-          temp2.push(element);
-       }
+      temp1.forEach((element1:any) => {
+         element1.forEach((element2:any) => {
+            if(element2.id===idx){
+               let change=!element2.propagation;
+               element2.propagation=change;
+            }
+         });
+      temp2.push(element1);
       });
       setData(temp2);
   }

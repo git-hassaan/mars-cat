@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useState,useRef} from 'react';
 import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, 
  MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
 import * as Icons from 'src/material-ui';
@@ -8,27 +8,27 @@ import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 
+import { IGetProjectDetailById } from 'src/interfaces';
 
 interface IProps{
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
-    headerData:any,
+    headerData:IGetProjectDetailById,
 }
 
 
 const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
     const classes = useStyles();
-    const [openSetting, setOpenSetting] = React.useState(false);
-    const [openShortcut, setOpenShortcut] = React.useState(false);
+    const [openSetting, setOpenSetting] = useState(false);
+    const [openShortcut, setOpenShortcut] = useState(false);
+    const data1:IGetProjectDetailById =headerData;
 
-    const data = headerData;
-
-
+     //  console.log( typeof(data)," data ", data?.getProjectDetailById);
+    const [fileName, setFileName] = useState((data1?.files && data1?.files.length>0)?data1?.files[0]?.filename:'');
     const currentStatus = 'Reviewed';
-
-    const [open, setOpen] = React.useState(false);
-    const anchorRef = React.useRef<HTMLButtonElement>(null);
+    const [open, setOpen] = useState(false);
+    const anchorRef = useRef<HTMLButtonElement>(null);
   
     const handleToggle = () => {
       setOpen((prevOpen) => !prevOpen);
@@ -41,6 +41,15 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
   
       setOpen(false);
     };
+    const handleCloseFile = (event: React.MouseEvent<EventTarget>,name:string) => {
+        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+          return;
+        }
+    
+        setOpen(false);
+        setFileName(name);   
+
+       };
   
     function handleListKeyDown(event: React.KeyboardEvent) {
       if (event.key === 'Tab') {
@@ -102,7 +111,7 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
                         <SelectDocument />
                         <SelectLanguage 
                          appDispatch={appDispatch}
-                         languageArray={data?.getProjectDetailById?.tl}
+                         languageArray={data1?.tl}
                         />
                         {/* <Box ml={4}>
                             <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
@@ -115,8 +124,7 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
                             aria-haspopup="true"
                             onClick={handleToggle}
                             >
-                            
-                                { data?.getProjectDetailById?.files[0]?.filename}
+                            {fileName}
                             </Button>
                             <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
                             {({ TransitionProps, placement }) => (
@@ -127,9 +135,10 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
                                 <Paper>
                                     <ClickAwayListener onClickAway={handleClose}>
                                     <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
-                                        {data?.getProjectDetailById?.files && data?.getProjectDetailById?.files.map((item:any)=>
-                                          <MenuItem className={classes.item} onClick={handleClose}>{item.filename}</MenuItem>
-                                        )}
+                                 
+                                       {(data1?.files && data1?.files.length>0) ? data1?.files.map((item:any,index:number)=>
+                                          <MenuItem key={index} className={classes.item} onClick={(e)=>handleCloseFile(e,item?.filename)}>{item?.filename}</MenuItem>
+                                        ):<div></div>}
                                     </MenuList>
                                     </ClickAwayListener>
                                 </Paper>

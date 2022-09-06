@@ -41,7 +41,7 @@ const ButtonsList:any = [
         {name:'Square', icon:<Icons.SubScriptIcon />, type:'SUBSCRIPT'},
     ],
     [
-        {name:'Merge', icon:<Icons.MergeTypeOutlinedIcon />, type:'NONE'},
+        {name:'Merge', icon:<Icons.MergeTypeOutlinedIcon />, type:'MERGE'},
         {name:'Split', icon:<Icons.CallSplitOutlinedIcon />, type:'NONE'}
     ],
     [{name:'Insert Tag', icon:<Icons.CodeIcon />, type:'SHOW_CODE'}],

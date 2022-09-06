@@ -14,7 +14,26 @@ export const useStyles = makeStyles((theme: Theme) =>
         fontSize: '13px',
         "&:hover": {
           backgroundColor: '#f5f5f5'
-        }
+        },
+        // pointerEvents: 'none',
+        // opacity: 0.7,
+      },
+
+      sourceMenuDiv:{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        color: '#3c3c3c',
+        fontWeight: 300,
+        cursor: 'pointer',
+        lineHeight: 1.8,
+        fontSize: '13px',
+        "&:hover": {
+          backgroundColor: '#f5f5f5'
+        },
+        pointerEvents: 'none',
+        opacity: 0.7,
       },
       
       menuMargin:{

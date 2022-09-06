@@ -6,5 +6,8 @@ export {default as RightClickFunction} from './translation-table/RightClickSelec
 export {default as HandleReplaceWith} from './translation-table/HandleReplaceWith';
 export {default as HandleReplaceAll} from './translation-table/HandleReplaceAll';
 export {default as ClickPropagationFlow} from './translation-table/ClickPropagationFlow';
-export {default as TargetKeyUp} from './translation-table/TargetKeyUp';
+export {default as TargetKeyUp} from './translation-table/TargetKeyUp'; 
+export {default as MakePropArray} from './translation-table/MakePropagationArrat';
+export {default as GetIcon} from './translation-table/GetIcon';
+export {default as ReplaceSearch} from './translation-table/ReplaceSearch';
 export {default as Layout} from './layout/Layout';
