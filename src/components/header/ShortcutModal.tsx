@@ -29,8 +29,8 @@ const ShortcutModal = ({open, setOpen}:IProps) => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {shortcutList.map((val:IShortcut) => (
-                                <TableRow>
+                            {shortcutList.map((val:IShortcut,index:number) => (
+                                <TableRow key={index}>
                                     <TableCell>{val.name}</TableCell>
                                     <TableCell>{val.key}</TableCell>
                                 </TableRow>

@@ -1,13 +1,17 @@
-import * as Icons from 'src/material-ui'
+import * as Icons from 'src/material-ui';
+// import useStyles from './EditorMenuStyles';
+import '../../../src/App.css';
 
-const ButtonsList = [
+    // const classes = useStyles();
+
+const ButtonsList:any = [
     [{
         name:'Confirm', 
         icon:<Icons.CheckIcon />,
         type:'NONE',
         options:[
-            {name: 'Confirm', type:'NONE'},
-            {name: 'Confirm All Segments', type:'NONE'},
+            {name: 'Confirm Segment (Ctrl+Enter)', type:'CONFIRM'},
+            {name: 'Confirm Segments of Current Page', type:'CONFIRM_CURRENT'},
         ],
     }],
     [{
@@ -15,8 +19,8 @@ const ButtonsList = [
         icon:<Icons.CopyIcon />, 
         type:'NONE',
         options:[
-            {name: 'Copy', type:'NONE'},
-            {name: 'Copy to All Empty', type:'NONE'},
+            {name: 'Copy Source to Target(Ctrl+I)', type:'COPY'},
+            {name: 'Copy all Source to Target of Current Page', type:'COPY_ALL'},
         ]
     },
     {
@@ -24,8 +28,8 @@ const ButtonsList = [
         icon:<Icons.FormatClearOutlinedIcon />, 
         type:'NONE',
         options:[
-            {name: 'Clear', type:'NONE'},
-            {name: 'Clear All', type:'NONE'},
+            {name: 'Clear Translation (Ctrl+D)', type:'CLEAR'},
+            {name: 'Clear All Translation of Current Page', type:'CLEAR_ALL'},
         ]
     }],
     [
@@ -47,21 +51,17 @@ const ButtonsList = [
     ],
     [{name:'Whitespace', icon:<Icons.VisibilityIcon />, type:'WHITE_SPACES'}],
     [{
-        name:'PT', 
+        name:'Pre-translation', 
         icon:<Icons.TranslateOutlinedIcon />, 
         type:'NONE',
-        options:[
-            {name: 'Option 1', type:'NONE'},
-            {name: 'Option 2', type:'NONE'},
-        ]
     },
     {
-        name:'MT', 
+        name:'Machine Translation', 
         icon:<Icons.MemoryIcon />, 
         type:'NONE',
         options:[
-            {name: 'Option 1', type:'NONE'},
-            {name: 'Option 2', type:'NONE'},
+            {name: 'Translate this Segment', type:'TRANSLATE_SEGMENT'},
+            {name: 'Translate all Segments', type:'TRANSLATE_ALL'},
         ]
     }],
     [{
@@ -87,15 +87,32 @@ const ButtonsList = [
             {name: 'Reject All Changes', type:'REJECT_ALL_CHANGES'}, 
         ]
     }],
-    [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'REPLACE'}],
-    [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'NONE'}],
+    [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'NONE'}],
+    [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'VERIFY'}],
     [{
         name:'All Segments', 
         icon:<Icons.FilterIcon />, 
-        type:'NONE',
+        type:'ALL_SEGMENTS',
         options:[
-            {name: 'Option 1', type:'NONE'},
-            {name: 'Option 2', type:'NONE'},
+            {name: 'All Segments', type:'ALL'}, 
+            {name: 'Empty', type:'EMPTY'}, 
+            {name: 'Target Same as Source', type:'TARGET_SAME_SOURCE'}, 
+            {name: 'Contains Tags', type:'CONTAINS_TAGS'}, 
+            {name: '100% Matches', type:'100%_MATCHES'}, 
+            {name: 'Fuzzy Matches', type:'FUZZY_MATCHES'}, 
+            {name: 'Context Matches', type:'CONTEXT_MATCHES'}, 
+            {name: 'Auto Translation', type:'AUTO_TRANSLATION'}, 
+            {name: 'Translated', type:'TRANSLATED'}, 
+            {name: 'Reviewed', type:'REVIEWED'}, 
+            {name: 'Rejected', type:'REJECTED'}, 
+            {name: 'Approved', type:'APPROVED'}, 
+            {name: 'Unconfirmed', type:'UNCONFIRMED'}, 
+            {name: 'Not Translated', type:'NOT_TRANSLATED'}, 
+            {name: 'Draft', type:'DRAFT'}, 
+            {name: 'Track Changes', type:'TRACK_CHANGES'}, 
+            {name: 'Locked', type:'LOCKED'}, 
+            {name: 'Unlocked', type:'UNLOCKED'}, 
+            {name: 'Error/Warning', type:'ERROR'}, 
         ]
     }],
 ];

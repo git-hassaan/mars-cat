@@ -17,7 +17,9 @@ import ErrorIcon from '@material-ui/icons/Error';
 import SearchIcon from '@material-ui/icons/Search';
 import AddIcon from '@material-ui/icons/Add';
 
-const Menu = ({x, y, showMenu}:any ,props:any) => {
+const Menu = ({x, y, showMenu,menuData}:any ,props:any) => {
+
+  
   const classes = useStyles({});
   const style = ():any =>{
     return{
@@ -37,11 +39,107 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
     };
   };
 
+
+
   // const onClick = () => alert('hi');
 
+  const onCut=(e:any)=>{
+    menuData('cut');
+  }
+
+  const onCopy=(e:any)=>{
+    menuData('copy');
+  }
+
+  const onPaste=(e:any)=>{
+    menuData('paste');
+  }
+
+  const onLock=(e:any)=>{
+    console.log('onLock ' ,e);
+    menuData('lock');
+
+  }
+
+  const onUnLock=(e:any)=>{
+    console.log('onUnLock ' ,e);
+    menuData('unlock');
+  }
+
+  const onDraft=(e:any)=>{
+    console.log('onDraft ' ,e);
+    menuData('draft');
+  }
+
+  const onTranslated=(e:any)=>{
+    console.log('onTranslated ' ,e);
+    menuData('translated');
+  }
+
+  const onReviewed=(e:any)=>{
+    console.log('onReviewed ' ,e);
+    menuData('reviewed');
+  }
+
+  const onTranslationApproved=(e:any)=>{
+    console.log('onTranslationApproved ' ,e);
+    menuData('translationApproved');
+  }
+
+  const onConcordanceSearch=(e:any)=>{
+    console.log('onConcordanceSearch ' ,e);
+    menuData('concordanceSearch');
+  }
+
+  const onTranslationRejected=(e:any)=>{
+    console.log('onTranslationRejected ' ,e);
+    menuData('translationRejected');
+  }
+
+  const onAddNewTerm=(e:any)=>{
+    console.log('onAddNewTerm ' ,e);
+    menuData('addNewTerm');
+  }
+
+  const onApplyMachineTranslation=(e:any)=>{
+    console.log('onApplyMachineTranslation ' ,e);
+  }
+  
+  const onApplyMachineTranslationWithoutTags=(e:any)=>{
+    console.log('onApplyMachineTranslationWithoutTags ' ,e);
+  }
+
+  const onMultiEngineMachineTranslation=(e:any)=>{
+    console.log('onMultiEngineMachineTranslation ' ,e);
+  }
+
+  const onMergeSegments=(e:any)=>{
+   // console.log('onMergeSegments ' ,e);
+    menuData('merge');
+  }
+
+  const onExtendSelection=(e:any)=>{
+    console.log('onExtendSelection ' ,e);
+  }
+
+  const onNextTextRange=(e:any)=>{
+    console.log('onNextTextRange ' ,e);
+  }
+
+  const onCopySourcetoTarget=(e:any)=>{
+    console.log('onCopySourcetoTarget ' ,e);
+  }
+
+  const onClearTranslation=(e:any)=>{
+    console.log('onClearTranslation ' ,e);
+  }
+
+
+
   return(
-    <div style={style()}>
-      <div className={classes.menuDiv}>
+    <div style={style()} className="customMenu">
+
+      <div className={`${classes.menuDiv} menuItem`} onClick={onCut}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <ShuffleIcon className={classes.iconStyle} fontSize="small"/>
@@ -57,7 +155,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onCopy}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <FileCopyIcon className={classes.iconStyle} fontSize="small"/>
@@ -73,7 +171,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onPaste}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <FileCopyIcon className={classes.iconStyle} fontSize="small"/>
@@ -89,7 +187,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onApplyMachineTranslation}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <TextFormatIcon className={classes.iconStyle} fontSize="small"/>
@@ -105,14 +203,14 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onApplyMachineTranslationWithoutTags}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <TextFormatIcon className={classes.iconStyle} fontSize="small"/>
           </div>
 
           <div className={classes.menuTitle}>
-          Apply Machine Translation (Without Tags)
+             Apply Machine Translation (Without Tags)
           </div>
         </div>
 
@@ -121,7 +219,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`}  onClick={onMultiEngineMachineTranslation}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <HelpOutlineIcon className={classes.iconStyle} fontSize="small"/>
@@ -137,7 +235,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onMergeSegments} >
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <RemoveIcon className={classes.iconStyle} fontSize="small"/>
@@ -149,11 +247,11 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
 
         <div className={classes.menuInfo}>
-          Tab
+          Ctrl + M
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onExtendSelection}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <SwapHorizIcon className={classes.iconStyle} fontSize="small"/>
@@ -169,7 +267,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onNextTextRange}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small"/>
@@ -181,11 +279,11 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
 
         <div className={classes.menuInfo}>
-          Tab
+            Ctrl+R
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onCopySourcetoTarget}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small"/>
@@ -201,7 +299,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onClearTranslation}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <GradientOutlinedIcon className={classes.iconStyle} fontSize="small"/>
@@ -217,7 +315,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onLock}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <LockIcon className={classes.iconStyle} fontSize="small"/>
@@ -233,7 +331,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onUnLock}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <LockOpenIcon className={classes.iconStyle} fontSize="small"/>
@@ -249,7 +347,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onDraft}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <EditIcon className={classes.iconPrimary} fontSize="small"/>
@@ -265,7 +363,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onTranslated}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <CheckIcon className={classes.iconPrimary} fontSize="small"/>
@@ -281,7 +379,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onReviewed}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <CheckCircleIcon className={classes.iconPrimary} fontSize="small"/>
@@ -297,7 +395,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onTranslationRejected}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <ErrorIcon className={classes.iconWarning} fontSize="small"/>
@@ -313,7 +411,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onTranslationApproved}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <CheckCircleIcon className={classes.iconSuccess} fontSize="small"/>
@@ -329,7 +427,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={`${classes.menuDiv} ${classes.textStyle}`}>
+      <div className={`${classes.menuDiv} ${classes.textStyle} menuItem`} onClick={onConcordanceSearch}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <SearchIcon className={classes.iconStyle} fontSize="small"/>
@@ -345,7 +443,7 @@ const Menu = ({x, y, showMenu}:any ,props:any) => {
         </div>
       </div>
 
-      <div className={classes.menuDiv}>
+      <div className={`${classes.menuDiv} menuItem`} onClick={onAddNewTerm}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
             <AddIcon className={classes.iconStyle} fontSize="small"/>

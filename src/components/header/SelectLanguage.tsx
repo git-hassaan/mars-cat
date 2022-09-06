@@ -6,7 +6,8 @@ import useStyles from './HeaderStyles';
 import axios, { AxiosResponse } from 'axios';
 
 interface IProps{
-    appDispatch: Function
+    appDispatch: Function,
+    languageArray: ISegment[],
 }
 
 interface IResponse extends AxiosResponse{
@@ -15,10 +16,10 @@ interface IResponse extends AxiosResponse{
     }
 }
 
-const SelectLanguage = ({ appDispatch }:IProps) => {
+const SelectLanguage = ({ appDispatch,languageArray }:IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [language, setLanguage] = React.useState('english');
+    const [language, setLanguage] = React.useState((languageArray && languageArray.length>0)?languageArray[0]['name']:'English');
   
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -33,16 +34,46 @@ const SelectLanguage = ({ appDispatch }:IProps) => {
         handleClose();
     }
 
+    useEffect(()=>{
+        if(languageArray){
+            let lang=languageArray[0]?.name;
+            setLanguage(lang);
+        }
+    },[languageArray]);
+
     useEffect(() => {
-        if(language){
-            axios.get(`/assets/json/${language}.json`)
+        if(language && language?.includes('Chinese')){
+            axios.get(`/assets/json/chinese(PRC).json`)
             .then((res:IResponse) => {
                 appDispatch({
-                    type: 'UPDATE_DATA',
+                    type: 'CONVERT_DATA',
                     payload: res.data.segments
                 })
             })
         }
+        else if(language && language?.includes('Arabic')){
+            axios.get(`/assets/json/arabic.json`)
+            .then((res:IResponse) => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: res.data.segments
+                })
+            })
+        }
+
+        else{
+            axios.get(`/assets/json/english.json`)
+            .then((res:IResponse) => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: res.data.segments
+                })
+            })
+       }
+
+
+
+
     },[language, appDispatch])
 
     return(
@@ -67,15 +98,9 @@ const SelectLanguage = ({ appDispatch }:IProps) => {
                     style: { minWidth: 200 },
                 }}
             >
-                <MenuItem disabled={language==="arabic"} onClick={() => selectLanguage('arabic')}>Arabic</MenuItem>
-                <MenuItem disabled={language==="burmese"} onClick={() => selectLanguage('burmese')}>Burmese</MenuItem>
-                <MenuItem disabled={language==="chinese(PRC)"} onClick={() => selectLanguage('chinese(PRC)')}>Chinese(PRC)</MenuItem>
-                <MenuItem disabled={language==="chinese(traditional)"} onClick={() => selectLanguage('chinese(traditional)')}>Chinese(Traditional)</MenuItem>
-                <MenuItem disabled={language==="english"} onClick={() => selectLanguage('english')}>English</MenuItem>
-                <MenuItem disabled={language==="japanese"} onClick={() => selectLanguage('japanese')}>Japanese</MenuItem>
-                <MenuItem disabled={language==="korean"} onClick={() => selectLanguage('korean')}>Korean</MenuItem>
-                <MenuItem disabled={language==="spanish"} onClick={() => selectLanguage('spanish')}>Spanish</MenuItem>
-                <MenuItem disabled={language==="thai"} onClick={() => selectLanguage('thai')}>Thai</MenuItem>
+                {(languageArray && languageArray.length>0) && languageArray.map((item:any)=> {
+                    return <MenuItem disabled={language===item?.name} onClick={() => selectLanguage(item?.name)}>{item?.name}</MenuItem>
+                })}
             </Menu>
 
         </Box>

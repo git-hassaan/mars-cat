@@ -56,6 +56,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                     fontSize: 15,
                     marginRight: 4
                 }
+            },
+            '& .MuiPaper-root.MuiMenu-paper.MuiPopover-paper.MuiPaper-elevation8.MuiPaper-rounded':{
+                top: '86px !important',
             }
         },
         buttonGroup:{
@@ -91,7 +94,58 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color:'#f77d3d',
                 fill:'#f77d3d',
             }
-        }
+        },
+        iconBtn:{
+            fontSize: '12px',
+        },
+        parentModalStyles:{
+            position: 'absolute' as 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '70%',
+            backgroundColor: '#ffffff',
+            border: '1px solid #dedede',
+            borderRadius: '4px',
+            boxShadow: '24',
+        },
+        modalTitle:{
+            padding: '16px 20px 16px 20px',
+            borderBottom: '1px solid #dedede',
+            fontSize: '20px',
+            fontWeight: 'bold'
+        },
+        modalBody:{
+            padding: '20px',
+        },
+        modalFooter:{
+            padding: '16px 20px 16px 20px',
+            borderTop: '1px solid #dedede',
+            display: 'flex',
+            justifyContent: 'right'
+        },
+        labelStyle:{
+            '& .MuiFormControlLabel-label':{
+                fontSize: '13px',
+            }
+        },
+        checkboxColor:{
+            color: '#f77d3d',
+            padding: '8px !important',
+            '&.Mui-checked svg': {
+                color: '#f77d3d !important',
+                width: '18px !important',
+                height: '18px !important',
+            }, 
+            '&.MuiIconButton-colorSecondary svg':{
+                width: '18px !important',
+                height: '18px !important',
+     
+            },
+            '&.MuiCheckbox-indeterminate svg':{
+                color: '#f77d3d !important',
+            }
+        }, 
     }),
 );
 

@@ -3,6 +3,7 @@ export { TabPanel, a11yProps } from './TabPanel';
 export { default as ScrollDialog } from './ScrollDialog';
 export { default as ThemeConfig } from './ThemeConfig';
 export { default as ThemeConfigDark } from './ThemeConfigDark';
+export { default as ThemeConfigGreen } from './ThemeConfigGreen';
 
 // icons import
 export {default as CheckIcon} from '@material-ui/icons/Check';
