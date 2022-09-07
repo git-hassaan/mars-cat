@@ -7,7 +7,7 @@ import {
   ThemeConfigGreen,
 } from "src/material-ui";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
-import {  useQuery } from "@apollo/client";
+import { useQuery, useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 
@@ -19,21 +19,28 @@ const Home = () => {
   const [themeType, setThemeType] = useState("light");
   const [expanded, setExpanded] = useState(false);
   const [state, dispatch] = useReducer(AppReducer, initialState);
+  // const [getProjectDetailById, { data, loading, error }] = useLazyQuery(
+  //   PROJECT_DETAIL("202208181660800028")
+  // );
+
   const { data, loading, error } = useQuery(
     PROJECT_DETAIL("202208181660800028")
   );
 
-  // let getSegmentData=GetSegments(data?.getProjectDetailById);
-  // if(getSegmentData && getSegmentData?.getFileSegments){ // use segments from backend
-  //     console.log('getFileSegments ==> ',getSegmentData?.getFileSegments);
+
+  // let getSegmentData = GetSegments(data?.getProjectDetailById);
+
+  // if (getSegmentData && getSegmentData?.getFileSegments) { // use segments from backend
+  //   console.log('getFileSegments ==> ', getSegmentData?.getFileSegments);
   // }
-  
+
   // console.log( typeof(data),"graphql data ", data);  
   useEffect(() => {
     console.log("state==> ", state);
   }, [state]);
 
   useEffect(() => {
+    // getProjectDetailById();
     const script2 = document.createElement("script");
     script2.src = "assets/js/marsEditor.js";
     script2.async = true;
@@ -64,18 +71,18 @@ const Home = () => {
           themeType === "dark"
             ? ThemeConfigDark
             : themeType === "light"
-            ? ThemeConfig
-            : ThemeConfigGreen
+              ? ThemeConfig
+              : ThemeConfigGreen
         }
       >
         <CssBaseline />
-        {!loading &&  <Header
+        {!loading && <Header
           setThemeType={setThemeType}
           themeType={themeType}
           appDispatch={dispatch}
           headerData={data?.getProjectDetailById}
-        /> }
-    
+        />}
+
         <Box
           onKeyDown={handleKeyDown}
           px={3}
