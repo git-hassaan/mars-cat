@@ -1,6 +1,8 @@
-import React,{useState,useRef} from 'react';
-import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, 
- MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
+import React, { useState, useRef, useEffect } from 'react';
+import {
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress,
+    MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList
+} from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
@@ -9,63 +11,94 @@ import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 
 import { IGetProjectDetailById } from 'src/interfaces';
+import { useMutation } from '@apollo/client';
+import FILE_SEGMENTS from 'src/helpers/mutations/getFileSegments';
 
-interface IProps{
+
+interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
-    headerData:IGetProjectDetailById,
+    headerData: IGetProjectDetailById,
 }
 
 
-const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) => {
     const classes = useStyles();
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
-    const data1:IGetProjectDetailById =headerData;
+    const data1: IGetProjectDetailById = headerData;
 
-     //  console.log( typeof(data)," data ", data?.getProjectDetailById);
-    const [fileName, setFileName] = useState((data1?.files && data1?.files.length>0)?data1?.files[0]?.filename:'');
+    const [fileName, setFileName] = useState((data1?.files && data1?.files.length > 0) ? data1?.files[0]?.filename : '');
+
+
+    let projectDetailById = data1?.id;
+    let [file1, setFile1] = useState(data1?.files[0]);
+
+    const [GetFileSegments, { data }] = useMutation(FILE_SEGMENTS, { errorPolicy: 'all' });
+
+    useEffect(() => {
+        getSegments(file1);
+    }, []);
+
+    const getSegments = (file: any) => {
+        if (file) {
+            console.log('id: ', file?.id, ' file1.url: ', file?.url, ' filename: ', file?.filename, ' projectDetailById: ', projectDetailById)
+            if (projectDetailById && file1.id && file?.filename && file?.url) {
+                GetFileSegments({ variables: { projectId: projectDetailById, fileId: file.id, uri: file.url, filename: file.filename } });
+            }
+        }
+    }
+
+
+    //  console.log(' data ', data);
+
+
+
+
+
+
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null);
-  
-    const handleToggle = () => {
-      setOpen((prevOpen) => !prevOpen);
-    };
-  
-    const handleClose = (event: React.MouseEvent<EventTarget>) => {
-      if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
-        return;
-      }
-  
-      setOpen(false);
-    };
-    const handleCloseFile = (event: React.MouseEvent<EventTarget>,name:string) => {
-        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
-          return;
-        }
-    
-        setOpen(false);
-        setFileName(name);   
 
-       };
-  
-    function handleListKeyDown(event: React.KeyboardEvent) {
-      if (event.key === 'Tab') {
-        event.preventDefault();
+    const handleToggle = () => {
+        setOpen((prevOpen) => !prevOpen);
+    };
+
+    const handleClose = (event: React.MouseEvent<EventTarget>) => {
+        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+            return;
+        }
+
         setOpen(false);
-      }
+    };
+    const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
+        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+            return;
+        }
+
+        setOpen(false);
+        setFileName(name);
+        setFile1(item);
+        getSegments(item);
+    };
+
+    function handleListKeyDown(event: React.KeyboardEvent) {
+        if (event.key === 'Tab') {
+            event.preventDefault();
+            setOpen(false);
+        }
     }
-  
+
     // return focus to the button when we transitioned from !open -> open
     const prevOpen = React.useRef(open);
     React.useEffect(() => {
-      if (prevOpen.current === true && open === false) {
-        anchorRef.current!.focus();
-      }
-  
-      prevOpen.current = open;
+        if (prevOpen.current === true && open === false) {
+            anchorRef.current!.focus();
+        }
+
+        prevOpen.current = open;
     }, [open]);
 
     const status = [
@@ -87,31 +120,33 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
     ];
 
     const showProgressBar = () => {
-        
-        let index = status.findIndex((x:any) => x.name === currentStatus);
+
+        let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-        let segmentPercentage = (segmentValue/273)*100;
+        let segmentPercentage = (segmentValue / 273) * 100;
 
         return <Box width={250} ml={8.5}>
-        <Box className={classes.progressStatus}>
-            <Typography variant="body2" className={classes.progressTextStyle}>{currentStatus}</Typography>
-            <Typography variant="body2" className={classes.progressTextStyle}>{segmentValue}/273 Segments</Typography>
-        </Box>
-        
-        <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
-    </Box>;
+            <Box className={classes.progressStatus}>
+                <Typography variant="body2" className={classes.progressTextStyle}>{currentStatus}</Typography>
+                <Typography variant="body2" className={classes.progressTextStyle}>{segmentValue}/273 Segments</Typography>
+            </Box>
+
+            <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
+        </Box>;
     };
-     
-    return(
+
+    return (
         <>
             <AppBar className={classes.header} color="default" position="static">
                 <Toolbar>
                     <Box display="flex" alignItems="center">
                         <SelectDocument />
-                        <SelectLanguage 
-                         appDispatch={appDispatch}
-                         languageArray={data1?.tl}
+                        <SelectLanguage
+                            appDispatch={appDispatch}
+                            languageArray={data1?.tl}
+                            data1={data}
+                            fileName={fileName}
                         />
                         {/* <Box ml={4}>
                             <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
@@ -119,31 +154,31 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
 
                         <Box ml={4}>
                             <Button
-                            ref={anchorRef}
-                            aria-controls={open ? 'menu-list-grow' : undefined}
-                            aria-haspopup="true"
-                            onClick={handleToggle}
+                                ref={anchorRef}
+                                aria-controls={open ? 'menu-list-grow' : undefined}
+                                aria-haspopup="true"
+                                onClick={handleToggle}
                             >
-                            {fileName}
+                                {fileName}
                             </Button>
                             <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
-                            {({ TransitionProps, placement }) => (
-                                <Grow
-                                {...TransitionProps}
-                                style={{ transformOrigin: placement === 'bottom' ? 'left top' : 'left bottom' }}
-                                >
-                                <Paper>
-                                    <ClickAwayListener onClickAway={handleClose}>
-                                    <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
-                                 
-                                       {(data1?.files && data1?.files.length>0) ? data1?.files.map((item:any,index:number)=>
-                                          <MenuItem key={index} className={classes.item} onClick={(e)=>handleCloseFile(e,item?.filename)}>{item?.filename}</MenuItem>
-                                        ):<div></div>}
-                                    </MenuList>
-                                    </ClickAwayListener>
-                                </Paper>
-                                </Grow>
-                            )}
+                                {({ TransitionProps, placement }) => (
+                                    <Grow
+                                        {...TransitionProps}
+                                        style={{ transformOrigin: placement === 'bottom' ? 'left top' : 'left bottom' }}
+                                    >
+                                        <Paper>
+                                            <ClickAwayListener onClickAway={handleClose}>
+                                                <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
+
+                                                    {(data1?.files && data1?.files.length > 0) ? data1?.files.map((item: any, index: number) =>
+                                                        <MenuItem key={index} className={classes.item} onClick={(e) => handleCloseFile(e, item?.filename, item)}>{item?.filename}</MenuItem>
+                                                    ) : <div></div>}
+                                                </MenuList>
+                                            </ClickAwayListener>
+                                        </Paper>
+                                    </Grow>
+                                )}
                             </Popper>
                         </Box>
 

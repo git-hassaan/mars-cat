@@ -70,6 +70,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   };
 
   useEffect(() => {
+    console.log('=-=-=> ', appState.data);
+
     setTranslationData(appState.data);
     checkPropagation();
     const handleClick = () => {
@@ -354,7 +356,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const style = (): any => {
     return {
-      webkitUserModify: "read-only",
+      WebkitUserModify: "read-only",
     };
   };
   useEffect(() => {
@@ -416,14 +418,14 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                                   if (item2.id === row.id) {
                                     if (
                                       propagaionData[propIndex][i][
-                                        "propagation"
+                                      "propagation"
                                       ] === true ||
                                       propagaionData[propIndex][i][
-                                        "propagation"
+                                      "propagation"
                                       ] === false
                                     ) {
                                       return (
-                                        <Box marginLeft={"4px"}>
+                                        <Box marginLeft={"4px"} key={i}>
                                           <IconButton
                                             style={{ padding: "8px" }}
                                             onClick={(e) =>

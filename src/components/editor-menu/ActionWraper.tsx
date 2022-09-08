@@ -83,27 +83,17 @@ const ActionWraper = ({
       alert("Confirm Segment (Ctrl+Enter)");
     } else if (type === "CONFIRM_CURRENT") {
       alert("Confirm Segments of Current Page");
-    } else if (type === "COPY") {
+    } else if (
+      type === "COPY" ||
+      type === "COPY_ALL" ||
+      type === "CLEAR" ||
+      type === "CLEAR_ALL"
+    ) {
       appDispatch({
         type: type,
-        payload: appState,
       });
-    } else if (type === "COPY_ALL") {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    } else if (type === "CLEAR") {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    } else if (type === "CLEAR_ALL") {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    } else if (type === "TRANSLATE_SEGMENT") {
+    }
+    else if (type === "TRANSLATE_SEGMENT") {
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
       alert("Translate all Segments");
@@ -116,12 +106,7 @@ const ActionWraper = ({
     });
   };
 
-  const applyFilters = (filters: any) => {
-    dispatch({
-      type: "APPLY_FILTERS",
-      payload: [appState, filters],
-    });
-  };
+
 
   const [state, setState] = React.useState([
     {
@@ -156,7 +141,10 @@ const ActionWraper = ({
   };
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
-    applyFilters(filters);
+    dispatch({
+      type: "APPLY_FILTERS",
+      payload: [appState, filters],
+    });
   }, [state]);
 
   return (
@@ -173,31 +161,27 @@ const ActionWraper = ({
                 }
                 disableTouchRipple
                 className={`
-                                    ${
-                                      actionButtons.length > 1
-                                        ? index === 0
-                                          ? classes.firstBtn
-                                          : classes.secondBtn
-                                        : classes.singleBtn
-                                    }
-                                    ${
-                                      item.type === "WHITE_SPACES" &&
-                                      appState.showWhiteSpace
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                    ${
-                                      item.type === "SHOW_CODE" &&
-                                      appState.showCode
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                    ${
-                                      item.type === "TRACK_CHANGES" &&
-                                      actionState.trackChanges
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
+                                    ${actionButtons.length > 1
+                    ? index === 0
+                      ? classes.firstBtn
+                      : classes.secondBtn
+                    : classes.singleBtn
+                  }
+                                    ${item.type === "WHITE_SPACES" &&
+                    appState.showWhiteSpace
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "SHOW_CODE" &&
+                    appState.showCode
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "TRACK_CHANGES" &&
+                    actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+                  }
                                 `}
                 onClick={(e: React.MouseEvent<HTMLElement>) =>
                   handleClick(e, index, item.type)
@@ -279,41 +263,41 @@ const ActionWraper = ({
                   anchorOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          vertical: "bottom",
-                          horizontal: "left",
-                        }
+                        vertical: "bottom",
+                        horizontal: "left",
+                      }
                       : {
-                          vertical: "bottom",
-                          horizontal: "right",
-                        }
+                        vertical: "bottom",
+                        horizontal: "right",
+                      }
                   }
                   transformOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          vertical: "top",
-                          horizontal: "left",
-                        }
+                        vertical: "top",
+                        horizontal: "left",
+                      }
                       : {
-                          vertical: "top",
-                          horizontal: "right",
-                        }
+                        vertical: "top",
+                        horizontal: "right",
+                      }
                   }
                   PaperProps={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          style: {
-                            minWidth: 200,
-                          },
-                        }
+                        style: {
+                          minWidth: 200,
+                        },
+                      }
                       : {
-                          style: {
-                            minWidth: 200,
-                            height: "305px",
-                            overflowY: "scroll",
-                            paddingLeft: "15px",
-                            top: "86px !important",
-                          },
-                        }
+                        style: {
+                          minWidth: 200,
+                          height: "305px",
+                          overflowY: "scroll",
+                          paddingLeft: "15px",
+                          top: "86px !important",
+                        },
+                      }
                   }
                 >
                   {item.options.map((option: any) => (
