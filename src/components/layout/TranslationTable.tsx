@@ -117,32 +117,32 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     let undoFound = lastUndoH && lastUndoH.history === rowHtml;
     const idArray: any = [];
 
-    propagaionData.map((elem: any) => {
-      elem.map((el: any) => {
-        if (el.id != row.id)
-          if (el.s === row.s && el.propagation === true) idArray.push(el.id);
-      });
-    });
+    // propagaionData.map((elem: any) => {
+    //   elem.map((el: any) => {
+    //     if (el.id != row.id)
+    //       if (el.s === row.s && el.propagation === true) idArray.push(el.id);
+    //   });
+    // });
 
-    let temp = appState.data;
-    for (let i = 0; i < idArray.length; i++) {
-      for (let j = 0; j < temp.length; j++) {
-        if (temp[j].id === idArray[i]) {
-          temp[j].t = rowHtml;
-        }
-      }
-      let editorHTML = document.getElementById("custom-editor" + idArray[i]);
-      if (editorHTML) {
-        editorHTML.innerHTML =
-          '<span contenteditable class="editorjs">' + rowHtml + "</span>";
-      }
-    }
-    for (let i = 0; i < temp.length; i++) {
-      if (temp[i].id === row.id) {
-        temp[i].t = rowHtml;
-      }
-    }
-    appState.data = temp;
+    // let temp = appState.data;
+    // for (let i = 0; i < idArray.length; i++) {
+    //   for (let j = 0; j < temp.length; j++) {
+    //     if (temp[j].id === idArray[i]) {
+    //       temp[j].t = rowHtml;
+    //     }
+    //   }
+    //   let editorHTML = document.getElementById("custom-editor" + idArray[i]);
+    //   if (editorHTML) {
+    //     editorHTML.innerHTML =
+    //       '<span contenteditable class="editorjs">' + rowHtml + "</span>";
+    //   }
+    // }
+    // for (let i = 0; i < temp.length; i++) {
+    //   if (temp[i].id === row.id) {
+    //     temp[i].t = rowHtml;
+    //   }
+    // }
+    // appState.data = temp;
     if (!redoFound && !undoFound) {
       appDispatch({
         type: "ADD_HISTORY",
