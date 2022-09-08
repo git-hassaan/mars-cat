@@ -3,7 +3,7 @@ import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core
 import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
-import axios, { AxiosResponse } from 'axios';
+// import { AxiosResponse } from 'axios';
 
 
 interface IProps {
@@ -15,16 +15,16 @@ interface IProps {
 
 }
 
-interface IResponse extends AxiosResponse {
-    data: {
-        segments?: ISegment[]
-    }
-}
+// interface IResponse extends AxiosResponse {
+//     data: {
+//         segments?: ISegment[]
+//     }
+// }
 
 const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps) => {
     const classes = useStyles();
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [language, setLanguage] = React.useState((languageArray && languageArray.length > 0) ? languageArray[0]['name'] : 'English');
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [language, setLanguage] = useState((languageArray && languageArray?.length > 0) ? languageArray[0]['name'] : 'English');
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -93,7 +93,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
         //     })
         // console.log('-=0==> ', segmentsData);
 
-        if (data1)
+        if (segmentsData)
             appDispatch({
                 type: 'CONVERT_DATA',
                 payload: segmentsData

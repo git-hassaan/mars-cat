@@ -30,11 +30,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
     const data1: IGetProjectDetailById = headerData;
 
     const [fileName, setFileName] = useState((data1?.files && data1?.files.length > 0) ? data1?.files[0]?.filename : '');
-
-
     let projectDetailById = data1?.id;
     let [file1, setFile1] = useState(data1?.files[0]);
-
     const [GetFileSegments, { data }] = useMutation(FILE_SEGMENTS, { errorPolicy: 'all' });
 
     useEffect(() => {
@@ -42,26 +39,18 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
     }, []);
 
     const getSegments = (file: any) => {
+        console.log('file -=-=>', file);
         if (file) {
             console.log('id: ', file?.id, ' file1.url: ', file?.url, ' filename: ', file?.filename, ' projectDetailById: ', projectDetailById)
-            if (projectDetailById && file1.id && file?.filename && file?.url) {
+            if (projectDetailById && file1?.id && file?.filename && file?.url) {
                 GetFileSegments({ variables: { projectId: projectDetailById, fileId: file.id, uri: file.url, filename: file.filename } });
             }
         }
     }
 
-
-    //  console.log(' data ', data);
-
-
-
-
-
-
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null);
-
     const handleToggle = () => {
         setOpen((prevOpen) => !prevOpen);
     };
@@ -73,11 +62,11 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
 
         setOpen(false);
     };
+
     const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
         }
-
         setOpen(false);
         setFileName(name);
         setFile1(item);
@@ -92,8 +81,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
     }
 
     // return focus to the button when we transitioned from !open -> open
-    const prevOpen = React.useRef(open);
-    React.useEffect(() => {
+    const prevOpen = useRef(open);
+    useEffect(() => {
         if (prevOpen.current === true && open === false) {
             anchorRef.current!.focus();
         }
@@ -120,7 +109,6 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
     ];
 
     const showProgressBar = () => {
-
         let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
