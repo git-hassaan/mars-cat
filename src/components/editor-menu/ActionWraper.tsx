@@ -24,7 +24,7 @@ import LaunchIcon from "@material-ui/icons/Launch";
 import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
-import AppReducer, { initialState } from "../../AppReducer";
+// import AppReducer, { initialState } from "../../AppReducer";
 
 interface IProps {
   actionButtons: IButton[];
@@ -49,7 +49,7 @@ const ActionWraper = ({
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
   const [anchorEl, setAnchorEl]: any = React.useState<IAnchor>();
-  const [state1, dispatch] = useReducer(AppReducer, initialState);
+  // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = React.useState(false);
   const handleModalOpen = () => {
     setOpen(true);
@@ -110,14 +110,14 @@ const ActionWraper = ({
     } else {
       console.log("click");
     }
-    dispatch({
+    appDispatch({
       type: type,
       payload: appState,
     });
   };
 
   const applyFilters = (filters: any) => {
-    dispatch({
+    appDispatch({
       type: "APPLY_FILTERS",
       payload: [appState, filters],
     });
@@ -173,31 +173,27 @@ const ActionWraper = ({
                 }
                 disableTouchRipple
                 className={`
-                                    ${
-                                      actionButtons.length > 1
-                                        ? index === 0
-                                          ? classes.firstBtn
-                                          : classes.secondBtn
-                                        : classes.singleBtn
-                                    }
-                                    ${
-                                      item.type === "WHITE_SPACES" &&
-                                      appState.showWhiteSpace
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                    ${
-                                      item.type === "SHOW_CODE" &&
-                                      appState.showCode
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                    ${
-                                      item.type === "TRACK_CHANGES" &&
-                                      actionState.trackChanges
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
+                                    ${actionButtons.length > 1
+                    ? index === 0
+                      ? classes.firstBtn
+                      : classes.secondBtn
+                    : classes.singleBtn
+                  }
+                                    ${item.type === "WHITE_SPACES" &&
+                    appState.showWhiteSpace
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "SHOW_CODE" &&
+                    appState.showCode
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "TRACK_CHANGES" &&
+                    actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+                  }
                                 `}
                 onClick={(e: React.MouseEvent<HTMLElement>) =>
                   handleClick(e, index, item.type)
@@ -279,41 +275,41 @@ const ActionWraper = ({
                   anchorOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          vertical: "bottom",
-                          horizontal: "left",
-                        }
+                        vertical: "bottom",
+                        horizontal: "left",
+                      }
                       : {
-                          vertical: "bottom",
-                          horizontal: "right",
-                        }
+                        vertical: "bottom",
+                        horizontal: "right",
+                      }
                   }
                   transformOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          vertical: "top",
-                          horizontal: "left",
-                        }
+                        vertical: "top",
+                        horizontal: "left",
+                      }
                       : {
-                          vertical: "top",
-                          horizontal: "right",
-                        }
+                        vertical: "top",
+                        horizontal: "right",
+                      }
                   }
                   PaperProps={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          style: {
-                            minWidth: 200,
-                          },
-                        }
+                        style: {
+                          minWidth: 200,
+                        },
+                      }
                       : {
-                          style: {
-                            minWidth: 200,
-                            height: "305px",
-                            overflowY: "scroll",
-                            paddingLeft: "15px",
-                            top: "86px !important",
-                          },
-                        }
+                        style: {
+                          minWidth: 200,
+                          height: "305px",
+                          overflowY: "scroll",
+                          paddingLeft: "15px",
+                          top: "86px !important",
+                        },
+                      }
                   }
                 >
                   {item.options.map((option: any) => (

@@ -17,6 +17,11 @@ export const initialState: IAppState = {
   filters: [],
 };
 let focus = "";
+const setSelected = (state: IAppState, action: IAction) => {
+  focus = action?.payload;
+  return { ...state };
+};
+
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
@@ -173,31 +178,30 @@ const applyFilters = (state: IAppState, action: IAction) => {
   }
   return { ...state };
 };
-const copySourceToTarget = (state: IAppState, action: IAction) => {
-  const data = action.payload.data;
-  let source;
-  data.forEach((row: any) => {
-    if (row.id === focus) {
-      source = row;
-      let editorHTML = document.getElementById("custom-editor" + source.id);
+const copySourceToTarget = (state: IAppState) => {
+  state.data.forEach((row: any) => {
+    if (focus && row.id === focus) {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML)
         editorHTML.innerHTML =
           '<span contenteditable class="editorjs">' +
-          renderTags(source.s) +
+          renderTags(row.s) +
           "</span>";
+      row.t = row.s;
     }
   });
   return { ...state };
 };
-const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
-  const data = action.payload.data;
-  data.forEach((row: any) => {
+
+const copyAllSourceToTarget = (state: IAppState) => {
+  state.data.forEach((row: any) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML)
       editorHTML.innerHTML =
         '<span contenteditable class="editorjs">' +
         renderTags(row.s) +
         "</span>";
+    row.t = row.s;
   });
   return { ...state };
 };
@@ -224,7 +228,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: any, index: number) => {
     if (element.id === focus) {
-   
+
       if (index + 1 < state.data?.length) {
         let next_t = element.t + " " + state.data[index + 1]?.t;
         let next_s = element.s + " " + state.data[index + 1]?.s;
@@ -274,15 +278,17 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "APPLY_FILTERS":
       return applyFilters(state, action);
     case "COPY":
-      return copySourceToTarget(state, action);
+      return copySourceToTarget(state);
     case "COPY_ALL":
-      return copyAllSourceToTarget(state, action);
+      return copyAllSourceToTarget(state);
     case "CLEAR":
       return clearTranslation(state, action);
     case "CLEAR_ALL":
       return clearAllTranslation(state, action);
     case "MERGE":
       return mergeSegments(state, action);
+    case "SELECTED":
+      return setSelected(state, action);
     default:
       return state;
   }

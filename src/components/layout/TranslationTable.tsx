@@ -347,6 +347,14 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     }
   };
 
+  const handleClick = (row: ISegment) => {
+    appDispatch({
+      type: "SELECTED",
+      payload: row.id,
+    });
+  };
+
+
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
@@ -364,7 +372,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   return (
     <Box>
       {showMenu ? (
-        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} />
+        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} appDispatch={appDispatch} />
       ) : (
         ""
       )}
@@ -416,10 +424,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                                   if (item2.id === row.id) {
                                     if (
                                       propagaionData[propIndex][i][
-                                        "propagation"
+                                      "propagation"
                                       ] === true ||
                                       propagaionData[propIndex][i][
-                                        "propagation"
+                                      "propagation"
                                       ] === false
                                     ) {
                                       return (
@@ -461,8 +469,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                          TargetKeyUp(e, appDispatch, appState)
                         }
+                        onClick={() => handleClick(row)}
                         onInput={(e: any) => handleInput(e, row)}
                       >
                         <div
@@ -495,8 +504,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                          TargetKeyUp(e, appDispatch, appState)
                         }
+                        onClick={() => handleClick(row)}
                       >
                         <Markup
                           className="editorjs"

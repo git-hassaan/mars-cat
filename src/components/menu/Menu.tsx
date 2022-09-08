@@ -18,7 +18,7 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 import React from "react";
 
-const Menu = ({ x, y, showMenu, menuData }: any, props: any) => {
+const Menu = ({ x, y, showMenu, menuData, appDispatch }: any, props: any) => {
   const classes = useStyles({});
   const style = (): any => {
     return {
@@ -112,7 +112,10 @@ const Menu = ({ x, y, showMenu, menuData }: any, props: any) => {
 
   const onMergeSegments = (e: any) => {
     // console.log('onMergeSegments ' ,e);
-    menuData("merge");
+    appDispatch({
+      type: "MERGE",
+    });
+
   };
 
   const onExtendSelection = (e: any) => {
@@ -394,8 +397,8 @@ const Menu = ({ x, y, showMenu, menuData }: any, props: any) => {
         </div>
 
         <div className={classes.menuInfo}>
-        {checkOs ? "ALT+Enter" : "Option + Enter"}
-          </div>
+          {checkOs ? "ALT+Enter" : "Option + Enter"}
+        </div>
       </div>
 
       <div
@@ -411,7 +414,7 @@ const Menu = ({ x, y, showMenu, menuData }: any, props: any) => {
         </div>
 
         <div className={classes.menuInfo}>
-        {checkOs ? "ALT+P" : "Option + P"}
+          {checkOs ? "ALT+P" : "Option + P"}
         </div>
       </div>
 
@@ -428,7 +431,7 @@ const Menu = ({ x, y, showMenu, menuData }: any, props: any) => {
         </div>
 
         <div className={classes.menuInfo}>
-        {checkOs ? "ALT+A" : "Option + A"}
+          {checkOs ? "ALT+A" : "Option + A"}
         </div>
       </div>
 

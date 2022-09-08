@@ -56,7 +56,7 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
               actionState={state}
               appState={appState}
               actionDispatch={dispatch}
-              appDispatch={dispatch}
+              appDispatch={appDispatch}
               actionButtons={item}
               btnClick={handleClick}
               key={idx1}

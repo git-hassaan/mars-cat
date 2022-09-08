@@ -1,13 +1,13 @@
 const TargetKeyUp = (
   event: any,
-  menuData: Function,
-  row: any,
   appDispatch: any,
   appState: any
 ) => {
   var code = event?.keyCode;
   if (code === 77 && event?.ctrlKey) {
-    menuData("merge");
+    appDispatch({
+      type: "MERGE",
+    });
   }
   if (code === 73 && event?.ctrlKey) {
     appDispatch({
