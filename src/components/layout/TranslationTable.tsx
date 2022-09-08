@@ -144,6 +144,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
         temp[i].t = rowHtml;
       }
     }
+
     appState.data = temp;
     if (!redoFound && !undoFound) {
       appDispatch({
@@ -473,9 +474,11 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                             __html: renderTags(row.s),
                           }}
                         />
+
                         <Icons.LogoutIcon
                           className={`${classes.sourceIcon} custom_icon`}
                         />
+
                       </TableCell>
                       <TableCell>
                         <Box
@@ -484,7 +487,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           alignItems="center"
                         >
                           <Icons.CheckRoundedIcon color="primary" />
-                          {GetIcon(ind, classes)}
+                          {GetIcon(ind, classes, row?.state)}
                         </Box>
                       </TableCell>
                       <TableCell
