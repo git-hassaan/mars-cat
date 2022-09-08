@@ -4,9 +4,28 @@ import * as Icons from 'src/material-ui';
 
 const GetIconRandom = (index: number, classes: any, state: string) => {
 
+    const icons = [ // Translated
+        { 'state': 'initial', 'icon': <></> },
+        { 'state': 'draft', 'icon': <Icons.EditIcon className="custom_icon" /> },
+        { 'state': 'match100', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
+        { 'state': 'match92', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar> },
+        { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },
+        { 'state': 'CM', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square" >CM</Avatar > },
+        { 'state': 'AP', 'icon': <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar> },
+        { 'state': 'check_success', 'icon': <Icons.CheckCircleIcon className="color_success" /> },
+        { 'state': 'check_primery', 'icon': <Icons.CheckCircleIcon color="primary" /> },
+        { 'state': 'lock', 'icon': <Icons.LockIcon /> },
+        { 'state': 'error_secondary', 'icon': <Icons.ErrorIcon color="secondary" /> },
+        { 'state': 'translated', 'icon': <Icons.CheckRoundedIcon color="primary" /> },
+    ];
+
+    let res = icons.filter(item => item.state === state)
+    // console.log(' icon ==> ', res[0]?.icon);
+
+    return res[0]?.icon;
+
     const iconArr = [
         // <Icons.EditIcon className="custom_icon" />,
-        { '': '', 'match': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
         <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>,
         <Icons.CheckCircleIcon className="color_success" />,
         <Icons.ErrorIcon color="secondary" />,
@@ -19,10 +38,11 @@ const GetIconRandom = (index: number, classes: any, state: string) => {
     ];
     let ind = index >= 9 ? index % 9 : index;
     let ramdomNo = Math.floor(ind);
-    console.log('ramdomNo ==> ', iconArr[ramdomNo]);
-
     return iconArr[ramdomNo];
 };
 
 export default GetIconRandom;
+
+
+
 

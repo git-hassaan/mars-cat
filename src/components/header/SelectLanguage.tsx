@@ -3,7 +3,7 @@ import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core
 import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
-// import { AxiosResponse } from 'axios';
+// import axios from 'axios';
 
 
 interface IProps {
@@ -11,15 +11,8 @@ interface IProps {
     languageArray: ISegment[],
     data1: any,
     fileName: string,
-
-
 }
 
-// interface IResponse extends AxiosResponse {
-//     data: {
-//         segments?: ISegment[]
-//     }
-// }
 
 const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps) => {
     const classes = useStyles();
@@ -85,7 +78,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     useEffect(() => {
 
         // axios.get(`/assets/json/english.json`)
-        //     .then((res: IResponse) => {
+        //     .then((res: any) => {
         //         appDispatch({
         //             type: 'CONVERT_DATA',
         //             payload: res.data.segments

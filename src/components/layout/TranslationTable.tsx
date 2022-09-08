@@ -27,6 +27,7 @@ import {
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
+
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -486,7 +487,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           justifyContent="space-between"
                           alignItems="center"
                         >
-                          <Icons.CheckRoundedIcon color="primary" />
+                          {/* <Icons.CheckRoundedIcon color="primary" /> */}
                           {GetIcon(ind, classes, row?.state)}
                         </Box>
                       </TableCell>
