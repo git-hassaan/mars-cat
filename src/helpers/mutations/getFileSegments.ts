@@ -14,7 +14,7 @@ const FILE_SEGMENTS= gql `mutation GetFileSegments($projectId:String!,$fileId:In
       fileId:$fileId,  
       uri: $uri,
       filename: $filename,
-      srcLang: "$srcLang",
+      srcLang: $srcLang,
       filter: "",
         options: []
     }){
