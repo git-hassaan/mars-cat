@@ -1,12 +1,13 @@
 // import React from "react";
 import { Avatar } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
+import EditIcon from '@material-ui/icons/Edit';
 
 const GetIconRandom = (index: number, classes: any, state: string) => {
 
     const icons = [ // Translated
         { 'state': 'initial', 'icon': <></> },
-        { 'state': 'draft', 'icon': <Icons.EditIcon className="custom_icon" /> },
+        { 'state': 'draft', 'icon': <EditIcon className={classes.statusIcon}/> },
         { 'state': 'match100', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
         { 'state': 'match92', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar> },
         { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },

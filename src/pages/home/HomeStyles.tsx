@@ -312,6 +312,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         criticalSeverity:{
             color: '#f24444 !important'
+        },
+        statusIcon:{
+            color: '#F77D3D',
         }
     }),
 );
