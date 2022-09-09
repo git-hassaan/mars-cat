@@ -31,6 +31,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
 
     const [fileName, setFileName] = useState((data1?.files && data1?.files.length > 0) ? data1?.files[0]?.filename : '');
     let projectDetailById = data1?.id;
+    let scrLang = data1?.sl.code;
     let [file1, setFile1] = useState(data1?.files[0]);
     const [GetFileSegments, { data }] = useMutation(FILE_SEGMENTS, { errorPolicy: 'all' });
 
@@ -43,7 +44,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
         if (file) {
             console.log('id: ', file?.id, ' file1.url: ', file?.url, ' filename: ', file?.filename, ' projectDetailById: ', projectDetailById)
             if (projectDetailById && file1?.id && file?.filename && file?.url) {
-                GetFileSegments({ variables: { projectId: projectDetailById, fileId: file.id, uri: file.url, filename: file.filename } });
+                GetFileSegments({ variables: { projectId: projectDetailById, fileId: file.id, uri: file.url, filename: file.filename, srcLang: file.srcLang } });
             }
         }
     }
