@@ -494,7 +494,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        // contentEditable
+                        contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore
