@@ -16,6 +16,7 @@ const GetIconRandom = (index: number, classes: any, state: string) => {
         { 'state': 'check_success', 'icon': <Icons.CheckCircleIcon className="color_success" /> },
         { 'state': 'check_primery', 'icon': <Icons.CheckCircleIcon color="primary" /> },
         { 'state': 'lock', 'icon': <Icons.LockIcon /> },
+        { 'state': 'unlock', 'icon': <Icons.LockIcon /> },
         { 'state': 'error_secondary', 'icon': <Icons.ErrorIcon color="secondary" /> },
         { 'state': 'translated', 'icon': <Icons.CheckRoundedIcon color="primary" /> },
     ];
@@ -40,9 +41,29 @@ const GetIconRandom = (index: number, classes: any, state: string) => {
     let ind = index >= 9 ? index % 9 : index;
     let ramdomNo = Math.floor(ind);
     return iconArr[ramdomNo];
+
+    const state_icons = [
+        { 'state': 'initial' },
+        { 'state': 'draft' },
+        { 'state': 'match100' },
+        { 'state': 'match92' },
+        { 'state': 'AT' },
+        { 'state': 'CM' },
+        { 'state': 'AP' },
+        { 'state': 'check_success' },
+        { 'state': 'check_primery' },
+        { 'state': 'lock' },
+        { 'state': 'unlock' },
+        { 'state': 'error_secondary' },
+        { 'state': 'translated' },
+    ];
 };
 
+
+
+
 export default GetIconRandom;
+
 
 
 
