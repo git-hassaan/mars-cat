@@ -57,11 +57,13 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
                         units.forEach((element2: any) => {
                             let segments = element2.segments[0];
                             let segments_data = {
-                                id: element2?.tuId,
+                                id: segments?.sSegmentId,
                                 s: segments.source,
                                 t: segments.target,
                                 state: segments.state,
                                 words: segments.words,
+                                tSegmentId: segments.tSegmentId,
+                                sSegmentId: segments.sSegmentId,
                                 __typename: segments.__typename
                             }
                             temp.push(segments_data)

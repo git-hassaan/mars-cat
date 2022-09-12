@@ -17,6 +17,10 @@ import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
 import { Markup } from "interweave";
+
+import { useMutation } from '@apollo/client';
+import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+
 import {
   HandleReplaceWith,
   HandleReplaceAll,
@@ -50,6 +54,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
+
+  const [SaveSegments, { data }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -86,6 +93,21 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   }, [appState.data]);
+
+  const onSaveSegments = (e: any, row: any) => {
+
+    // console.log('id: ', file?.id, ' file1.url: ', file?.url, ' filename: ', file?.filename, ' projectDetailById: ', projectDetailById, 'scrLang', scrLang1)
+    SaveSegments({
+      variables: {
+        target: row.t,
+        tSegmentId: row.tSegmentId,
+        sSegmentId: row.sSegmentId,
+        tl: row.tl,
+        state: row.state
+      }
+    });
+
+  }
 
   const checkPropagation = () => {
     let temp2: any = [];
@@ -503,6 +525,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onKeyUp={(e) =>
                           TargetKeyUp(e, menuData, row, appDispatch, appState)
                         }
+                        onBlur={(e) => onSaveSegments(e, row)}
                       >
                         <Markup
                           className="editorjs"

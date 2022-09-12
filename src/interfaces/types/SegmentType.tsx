@@ -6,6 +6,8 @@ export interface ISegment {
   t: string;
   state: string;
   words: string;
+  tSegmentId: string | number;
+  sSegmentId: string | number;
   __typename: string;
   propagation: boolean;
   propagationId: number;
