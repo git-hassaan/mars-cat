@@ -57,6 +57,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const [SaveSegments, { data }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
+  
+console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -96,11 +98,12 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const onSaveSegments = (e: any, row: any) => {
 
-    // console.log('id: ', file?.id, ' file1.url: ', file?.url, ' filename: ', file?.filename, ' projectDetailById: ', projectDetailById, 'scrLang', scrLang1)
+    console.log('target: ', row.t, ' tSegmentId: ', row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl, 'state', row.state)
     SaveSegments({
       variables: {
         target: row.t,
-        tSegmentId: row.tSegmentId,
+
+        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
         sSegmentId: row.sSegmentId,
         tl: row.tl,
         state: row.state
@@ -193,8 +196,13 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       flag,
       checkPropagation
     );
-    if (res && res.length > 0) {
+    if (res && res.length > 0) 
+    {
       setTranslationData(res);
+      let result = res.filter((row:any) => row.id === selected)
+      if(result[0]){
+        onSaveSegments(null, result[0]);
+      }
     }
   };
 
@@ -235,7 +243,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   ) => {
     setFlag("s");
     setSelected(row.id);
-    // setOnSourceClickData(row.s);
+    setOnRightClickData(row.s);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -525,7 +533,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onKeyUp={(e) =>
                           TargetKeyUp(e, menuData, row, appDispatch, appState)
                         }
-                        onBlur={(e) => onSaveSegments(e, row)}
+                        onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
                           className="editorjs"

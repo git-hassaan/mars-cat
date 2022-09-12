@@ -2,6 +2,7 @@
 import { Avatar } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import EditIcon from '@material-ui/icons/Edit';
+import LockOpenIcon from '@material-ui/icons/LockOpen';
 
 const GetIconRandom = (index: number, classes: any, state: string) => {
 
@@ -15,8 +16,8 @@ const GetIconRandom = (index: number, classes: any, state: string) => {
         { 'state': 'AP', 'icon': <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar> },
         { 'state': 'check_success', 'icon': <Icons.CheckCircleIcon className="color_success" /> },
         { 'state': 'check_primery', 'icon': <Icons.CheckCircleIcon color="primary" /> },
-        { 'state': 'lock', 'icon': <Icons.LockIcon /> },
-        { 'state': 'unlock', 'icon': <Icons.LockIcon /> },
+        { 'state': 'lock', 'icon': <Icons.LockIcon className={classes.statusIcon}/> },
+        { 'state': 'unlock', 'icon': <LockOpenIcon className={classes.statusIcon}/> },
         { 'state': 'error_secondary', 'icon': <Icons.ErrorIcon color="secondary" /> },
         { 'state': 'translated', 'icon': <Icons.CheckRoundedIcon color="primary" /> },
     ];
