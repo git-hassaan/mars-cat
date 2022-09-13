@@ -174,19 +174,20 @@ const applyFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 const copySourceToTarget = (state: IAppState, action: IAction) => {
-  const data = action.payload.data;
+  const data = action.payload?.data;
   let source;
-  data.forEach((row: any) => {
-    if (row.id === focus) {
-      source = row;
-      let editorHTML = document.getElementById("custom-editor" + source.id);
-      if (editorHTML)
-        editorHTML.innerHTML =
-          '<span contenteditable class="editorjs">' +
-          renderTags(source.s) +
-          "</span>";
-    }
-  });
+  if (data)
+    data.forEach((row: any) => {
+      if (row.id === focus) {
+        source = row;
+        let editorHTML = document.getElementById("custom-editor" + source.id);
+        if (editorHTML)
+          editorHTML.innerHTML =
+            '<span contenteditable class="editorjs">' +
+            renderTags(source.s) +
+            "</span>";
+      }
+    });
   return { ...state };
 };
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
@@ -224,7 +225,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: any, index: number) => {
     if (element.id === focus) {
-   
+
       if (index + 1 < state.data?.length) {
         let next_t = element.t + " " + state.data[index + 1]?.t;
         let next_s = element.s + " " + state.data[index + 1]?.s;

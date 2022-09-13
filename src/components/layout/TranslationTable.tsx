@@ -57,8 +57,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const [SaveSegments, { data }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
-  
-console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
+
+  console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -196,11 +196,10 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
       flag,
       checkPropagation
     );
-    if (res && res.length > 0) 
-    {
+    if (res && res.length > 0) {
       setTranslationData(res);
-      let result = res.filter((row:any) => row.id === selected)
-      if(result[0]){
+      let result = res.filter((row: any) => row.id === selected)
+      if (result[0]) {
         onSaveSegments(null, result[0]);
       }
     }
@@ -490,7 +489,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                       </TableCell>
                       <TableCell
                         id={"source-td" + row.id}
-                        // contentEditable
+                        contentEditable
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
@@ -524,7 +523,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        //  contentEditable
+                        contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore

@@ -91,6 +91,7 @@ const ActionWraper = ({
     ) {
       appDispatch({
         type: type,
+        payload: appState,
       });
     }
     else if (type === "TRANSLATE_SEGMENT") {
