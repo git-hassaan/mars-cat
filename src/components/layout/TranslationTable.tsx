@@ -490,7 +490,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                       </TableCell>
                       <TableCell
                         id={"source-td" + row.id}
-                        contentEditable
+                        // contentEditable
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
@@ -524,7 +524,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        // contentEditable
+                        //  contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore

@@ -160,7 +160,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
                                             <ClickAwayListener onClickAway={handleClose}>
                                                 <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
 
-                                                    {(data1?.files && data1?.files.length > 0) ? data1?.files.map((item: any, index: number) =>
+                                                    {(data1?.files && data1?.files?.length > 0) ? data1?.files.map((item: any, index: number) =>
                                                         <MenuItem key={index} className={classes.item} onClick={(e) => handleCloseFile(e, item?.filename, item)}>{item?.filename}</MenuItem>
                                                     ) : <div></div>}
                                                 </MenuList>

@@ -2,9 +2,9 @@ import React, { useEffect, useReducer, useState } from "react";
 import { ThemeProvider } from "@material-ui/core/styles";
 import { Box, CssBaseline } from "@material-ui/core";
 import {
-  ThemeConfig,
-  ThemeConfigDark,
-  ThemeConfigGreen,
+    ThemeConfig,
+    ThemeConfigDark,
+    ThemeConfigGreen,
 } from "src/material-ui";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
 import { useQuery } from "@apollo/client";
@@ -18,7 +18,7 @@ const Home = () => {
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
     const { data, loading, error } = useQuery(
-        PROJECT_DETAIL("202208181660800028")
+        PROJECT_DETAIL("202209121662985969") // local 202208181660800028 live 202209121662985969
     );
 
     useEffect(() => {
@@ -32,7 +32,7 @@ const Home = () => {
         script2.onload = () => scriptLoaded2();
         document.body.appendChild(script2);
         return () => {
-        document.body.removeChild(script2);
+            document.body.removeChild(script2);
         };
     }, []);
 
@@ -41,44 +41,44 @@ const Home = () => {
     };
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "z" && e.ctrlKey) {
-        // @ts-ignore
-        dispatch({ type: "UNDO" });
+            // @ts-ignore
+            dispatch({ type: "UNDO" });
         } else if (e.key === "y" && e.ctrlKey) {
-        // @ts-ignore
-        dispatch({ type: "REDO" });
+            // @ts-ignore
+            dispatch({ type: "REDO" });
         }
     };
 
     return (
         <div className="App">
-        <ThemeProvider
-            theme={
-            themeType === "dark"
-                ? ThemeConfigDark
-                : themeType === "light"
-                ? ThemeConfig
-                : ThemeConfigGreen
-            }
-        >
-            <CssBaseline />
-            {!loading && <Header
-            setThemeType={setThemeType}
-            themeType={themeType}
-            appDispatch={dispatch}
-            headerData={data?.getProjectDetailById}
-            />}
-
-            <Box
-            onKeyDown={handleKeyDown}
-            px={3}
-            pt={2}
-            pb={expanded ? "320px" : 8}
+            <ThemeProvider
+                theme={
+                    themeType === "dark"
+                        ? ThemeConfigDark
+                        : themeType === "light"
+                            ? ThemeConfig
+                            : ThemeConfigGreen
+                }
             >
-            <EditorMenu appState={state} appDispatch={dispatch} />
-            <Layout appState={state} appDispatch={dispatch} />
-            </Box>
-            <BottomBar setExpanded={setExpanded} expanded={expanded} />
-        </ThemeProvider>
+                <CssBaseline />
+                {!loading && <Header
+                    setThemeType={setThemeType}
+                    themeType={themeType}
+                    appDispatch={dispatch}
+                    headerData={data?.getProjectDetailById}
+                />}
+
+                <Box
+                    onKeyDown={handleKeyDown}
+                    px={3}
+                    pt={2}
+                    pb={expanded ? "320px" : 8}
+                >
+                    <EditorMenu appState={state} appDispatch={dispatch} />
+                    <Layout appState={state} appDispatch={dispatch} />
+                </Box>
+                <BottomBar setExpanded={setExpanded} expanded={expanded} />
+            </ThemeProvider>
         </div>
     );
 };
