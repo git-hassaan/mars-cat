@@ -1,0 +1,538 @@
+import React, { useEffect, useReducer, useState } from "react";
+import {
+  Box,
+  Divider,
+  IconButton,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
+  //  Tooltip
+} from "@material-ui/core";
+import * as Icons from "src/material-ui";
+import { useRenderTags } from "src/helpers";
+import { IAppState, ISegment } from "src/interfaces";
+import useStyles from "../../pages/home/HomeStyles";
+import Menu from "../../components/menu/Menu";
+import { Markup } from "interweave";
+import {
+  HandleReplaceWith,
+  HandleReplaceAll,
+  ClickPropagationFlow,
+  RightClickFunction,
+  TargetKeyUp,
+  MakePropArray,
+  GetIcon,
+  ReplaceSearch,
+} from "src/components/index";
+interface IProps {
+  appState: IAppState;
+  appDispatch: Function;
+}
+
+const TranslationTable = ({ appState, appDispatch }: IProps) => {
+  const classes = useStyles();
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [propagaionData, setPropagaionData]: any = useState([]);
+  const [translationData, setTranslationData]: any = useState([]);
+  const [translationDataCount, setTranslationDataCount] = useState(0);
+  const [selected, setSelected] = useState<string | number>("");
+  const { renderTags } = useRenderTags();
+  /* ContextMenu code */
+  const [x, setX] = useState<any>(0);
+  const [y, setY] = useState<any>(0);
+  const [showMenu, setShowMenu] = useState(false);
+  // const [sourceSearch, setSourceSearch] = useState(false);
+  const [disableReplace, setDisableReplace] = useState(true);
+  const [disableReplaceAll, setDisableReplaceAll] = useState(true);
+  const [value, setValue] = useState("");
+  const [targetValue, setTargetValue] = useState("");
+
+  const handleContextMenu = (e: any) => {
+    e.preventDefault();
+    e.clientX + 347 > window.innerWidth
+      ? setX(`${window.innerWidth - 377}px`)
+      : setX(e.clientX);
+    if (e.clientY < 350) {
+      if (window.scrollY > 320 && window.scrollY < 360) {
+        setY(`${e.clientY + 250}px`);
+      } else {
+        setY(`${e.clientY + 0}px`);
+      }
+    } else if (e.clientY > 650 && window.scrollY > 360) {
+      setY(`${e.clientY - 10}px`);
+    } else {
+      setY(`${e.clientY - 50}px`);
+    }
+    setShowMenu(true);
+  };
+
+  useEffect(() => {
+    setTranslationData(appState.data);
+    checkPropagation();
+    const handleClick = () => {
+      setShowMenu(false);
+    };
+    document.addEventListener("click", handleClick);
+    // document.addEventListener("contextmenu", handleContextMenu);
+
+    return () => {
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("contextmenu", handleContextMenu);
+    };
+  }, [appState.data]);
+
+  const checkPropagation = () => {
+    let temp2: any = [];
+    for (let index = 0; index < appState?.data.length; index++) {
+      const element = appState.data[index];
+      let propFlag = 0;
+      appState.data.forEach((element2: any) => {
+        if (element.s === element2.s) propFlag++;
+      });
+      if (propFlag > 1) {
+        temp2.push({ propagation: true, id: element.id, s: element.s });
+      }
+    }
+    let res = MakePropArray(temp2);
+    setPropagaionData(res);
+  };
+
+  /* End ContextMenu */
+
+  const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setCaseSensitive(event.target.checked);
+  };
+
+  const handleInput = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    row: ISegment
+  ) => {
+    let rowHtml = e.target.innerHTML;
+    let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
+    let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
+    let redoFound = lastRedoH && lastRedoH.history === rowHtml;
+    let undoFound = lastUndoH && lastUndoH.history === rowHtml;
+    const idArray: any = [];
+
+    propagaionData.map((elem: any) => {
+      elem.map((el: any) => {
+        if (el.id != row.id)
+          if (el.s === row.s && el.propagation === true) idArray.push(el.id);
+      });
+    });
+    propagaionData.map((elem: any) => {
+      elem.map((el: any) => {
+        if (el.id === row.id && el.propagation === true) {
+          let i = 0;
+          for (i = 0; i < idArray.length; i++) {
+            if (idArray[i] != row.id) {
+              let editorHTML = document.getElementById(
+                "custom-editor" + idArray[i]
+              );
+              if (editorHTML) {
+                editorHTML.innerHTML =
+                  '<span contenteditable class="editorjs">' + rowHtml + "</span>";
+              }
+            }
+          }
+        }
+      });
+    });
+
+
+
+    if (!redoFound && !undoFound) {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: rowHtml,
+        },
+      });
+    }
+  };
+
+  const menuData = async (exec: string) => {
+    let targetDivContent: any = document?.getElementById(
+      "custom-editor" + selected
+    );
+    let res: any = await RightClickFunction(
+      exec,
+      translationData,
+      targetDivContent,
+      onRightClickData,
+      selected,
+      flag,
+      checkPropagation
+    );
+    if (res && res.length > 0) {
+      setTranslationData(res);
+    }
+  };
+
+  const [onRightClickData, setOnRightClickData]: any = useState();
+
+  const handleFocus = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    row: ISegment
+  ) => {
+    setSelected(row.id);
+    setOnRightClickData(row.t);
+    let element = document.getElementById("custom-editor" + row.id);
+    element?.addEventListener("contextmenu", handleContextMenu);
+    element?.addEventListener("paste", function (e: any) {
+      var text = e.clipboardData.getData("text/plain");
+      document.execCommand("insertHTML", false, renderTags(text));
+      e.preventDefault();
+    });
+    let oldUndoH = [...appState.undoHistory];
+    let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    if (findRow === undefined) {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: e.target.innerHTML,
+        },
+      });
+    }
+    setFlag("t");
+  };
+
+  const [flag, setFlag]: any = useState();
+
+  const handleFocusSource = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    row: ISegment
+  ) => {
+    setFlag("s");
+    setSelected(row.id);
+    // setOnSourceClickData(row.s);
+    let element = document.getElementById("source-td" + row.id);
+    element?.addEventListener("contextmenu", handleContextMenu);
+    element?.addEventListener("paste", function (e: any) {
+      var text = e.clipboardData.getData("text/plain");
+      document.execCommand("insertHTML", false, renderTags(text));
+      e.preventDefault();
+    });
+    let oldUndoH = [...appState.undoHistory];
+    let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    if (findRow === undefined) {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: e.target.innerHTML,
+        },
+      });
+    }
+  };
+
+  const searchTargetText = (e: any) => {
+    if (e.target.value !== "") {
+      setTargetValue(e.target.value);
+      let filteredData: any = [];
+      // for(let i = 0; i < translationData.length; i++) {
+      //     if(translationData[i].t.toLowerCase().includes(e.target.value.toLowerCase())) {
+      //         filteredData.push(translationData[i]);
+      //     }
+      // }
+      for (let i = 0; i < translationData.length; i++) {
+        let searchVal = e.target.value;
+        let searchString = translationData[i].t;
+        if (!caseSensitive) {
+          searchVal = searchVal?.toLowerCase();
+          searchString = searchString?.toLowerCase();
+        }
+        if (searchVal?.includes(" ")) {
+          if (searchString.includes(searchVal)) {
+            filteredData.push(translationData[i]);
+          }
+        } else {
+          searchString.split(" ").forEach((element: any) => {
+            if (element.includes(searchVal)) {
+              filteredData.push(translationData[i]);
+            }
+          });
+        }
+      }
+      setTranslationDataCount(filteredData.length);
+      // setTranslationData(filteredData);
+    } else {
+      setTargetValue(e.target.value);
+      setTranslationDataCount(0);
+      // setTranslationData(appState && appState.data?appState.data:[]);
+    }
+  };
+
+  const searchSourceText = (e: any) => {
+    if (e.target.value !== "") {
+      setValue(e.target.value);
+      let filteredData: any = [];
+      for (let i = 0; i < translationData.length; i++) {
+        let searchVal = e.target.value;
+        let searchString = translationData[i].s;
+
+        if (!caseSensitive) {
+          searchVal = searchVal?.toLowerCase();
+          searchString = searchString?.toLowerCase();
+        }
+        if (searchVal?.includes(" ")) {
+          if (searchString.includes(searchVal)) {
+            filteredData.push(translationData[i]);
+          }
+        } else {
+          searchString.split(" ").forEach((element: any) => {
+            if (element.includes(searchVal)) {
+              filteredData.push(translationData[i]);
+            }
+          });
+        }
+      }
+      setTranslationDataCount(filteredData.length);
+      // setTranslationData(filteredData);
+    } else {
+      setValue(e.target.value);
+      setTranslationDataCount(0);
+      // setTranslationData(appState && appState.data?appState.data:[]);
+    }
+  };
+
+  const [replaceValue, setReplaceValue] = useState("");
+
+  const replaceText = (e: any) => {
+    const newValue = e.currentTarget.value;
+    setReplaceValue(newValue);
+    setDisableReplace(e.target.value === "");
+    setDisableReplaceAll(e.target.value === "");
+  };
+
+  function escapeRegExp(string: any) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+  }
+
+  function replaceAll(str: any, find: any, replace: any) {
+    return str.replace(new RegExp(escapeRegExp(find), "g"), replace);
+  }
+
+  const handleReplaceWith = async (e: any) => {
+    if (value !== "" || targetValue !== "") {
+      let replacedData: any = await HandleReplaceWith({
+        targetValue,
+        translationData,
+        value,
+        caseSensitive,
+        replaceAll,
+        replaceValue,
+      });
+      if (replacedData && replacedData.length > 0)
+        setTranslationData(replacedData);
+    }
+  };
+
+  const handleReplaceAll = async (e: any) => {
+    if (value !== "" || targetValue !== "") {
+      let replacedData: any = await HandleReplaceAll({
+        targetValue,
+        translationData,
+        value,
+        caseSensitive,
+        replaceAll,
+        replaceValue,
+      });
+      if (replacedData && replacedData.length > 0)
+        setTranslationData(replacedData);
+    }
+  };
+
+  const handleClick = (row: ISegment) => {
+    appDispatch({
+      type: "SELECTED",
+      payload: row.id,
+    });
+  };
+
+
+  const handleClearFilters = (e: any) => {
+    setValue("");
+    setTargetValue("");
+  };
+
+  const style = (): any => {
+    return {
+      webkitUserModify: "read-only",
+    };
+  };
+  useEffect(() => {
+    console.log("-->", appState.filters);
+  }, [appState.filters]);
+
+  return (
+    <Box>
+      {showMenu ? (
+        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} appDispatch={appDispatch} />
+      ) : (
+        ""
+      )}
+      <Paper className={classes.boxWrap} elevation={1}>
+        {ReplaceSearch(
+          classes,
+          value,
+          searchSourceText,
+          searchTargetText,
+          targetValue,
+          replaceText,
+          disableReplace,
+          handleReplaceWith,
+          caseSensitive,
+          handleCaseCheck,
+          disableReplaceAll,
+          handleReplaceAll,
+          handleClearFilters,
+          translationDataCount
+        )}
+
+        <Divider />
+        <Box p={3}>
+          <TableContainer>
+            <Table
+              className={`${classes.translationTable} custom-table`}
+              aria-label="simple table"
+            >
+              <TableBody>
+                {translationData &&
+                  translationData.map((row: ISegment, ind: any) => (
+                    <TableRow
+                      key={row.id}
+                      className={`${selected === row.id ? "active" : ""}`}
+                      id={"row" + row?.id}
+                    >
+                      <TableCell>
+                        <Box
+                          display="flex"
+                          justifyContent="space-between"
+                          alignItems="baseline"
+                        >
+                          <Box width={"15px"}>{row.id}</Box>
+
+                          {propagaionData &&
+                            propagaionData.map(
+                              (item1: any, propIndex: number) =>
+                                item1.map((item2: any, i: number) => {
+                                  if (item2.id === row.id) {
+                                    if (
+                                      propagaionData[propIndex][i][
+                                      "propagation"
+                                      ] === true ||
+                                      propagaionData[propIndex][i][
+                                      "propagation"
+                                      ] === false
+                                    ) {
+                                      return (
+                                        <Box marginLeft={"4px"}>
+                                          <IconButton
+                                            style={{ padding: "8px" }}
+                                            onClick={(e) =>
+                                              ClickPropagationFlow(
+                                                e,
+                                                item2.id,
+                                                propagaionData,
+                                                setPropagaionData
+                                              )
+                                            }
+                                          >
+                                            <Icons.LinkOutlinedIcon
+                                              color={
+                                                propagaionData[propIndex][i][
+                                                  "propagation"
+                                                ]
+                                                  ? "primary"
+                                                  : "disabled"
+                                              }
+                                              className="font_14"
+                                            />
+                                          </IconButton>
+                                        </Box>
+                                      );
+                                    }
+                                  }
+                                })
+                            )}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        id={"source-td" + row.id}
+                        contentEditable
+                        suppressContentEditableWarning={false}
+                        onFocus={(e: any) => handleFocusSource(e, row)}
+                        onDrop={(e) => e.preventDefault()}
+                        onKeyUp={(e) =>
+                          TargetKeyUp(e, appDispatch, appState)
+                        }
+                        onClick={() => handleClick(row)}
+                        onInput={(e: any) => handleInput(e, row)}
+                      >
+                        <div
+                          style={style()}
+                          dangerouslySetInnerHTML={{
+                            __html: renderTags(row.s),
+                          }}
+                        />
+                        <Icons.LogoutIcon
+                          className={`${classes.sourceIcon} custom_icon`}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Box
+                          display="flex"
+                          justifyContent="space-between"
+                          alignItems="center"
+                        >
+                          <Icons.CheckRoundedIcon color="primary" />
+                          {GetIcon(ind, classes)}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        id={"custom-editor" + row.id}
+                        suppressContentEditableWarning={true}
+                        // contentEditable
+                        // @ts-ignore
+                        onInput={(e) => handleInput(e, row)}
+                        // @ts-ignore
+                        onFocus={(e) => handleFocus(e, row)}
+                        onDrop={(e) => e.preventDefault()}
+                        onKeyUp={(e) =>
+                          TargetKeyUp(e, appDispatch, appState)
+                        }
+                        onClick={() => handleClick(row)}
+                      >
+                        <Markup
+                          className="editorjs"
+                          content={renderTags(row.t)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Box
+                          display="flex"
+                          justifyContent="space-between"
+                          alignItems="center"
+                        >
+                          <Icons.HelpOutlineRoundedIcon />
+                          <Icons.WarningIcon color="primary" />
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      </Paper>
+    </Box>
+  );
+};
+
+export default React.memo(TranslationTable);

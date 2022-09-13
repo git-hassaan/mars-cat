@@ -344,6 +344,31 @@
           "comments": [],
           "mts": [],
           "qa": []
-      }
+      },
+      {
+        "uuid": "e0d9ebf1-9def-4637-b57e-5832403a8267#zh-CN-2",
+        "tuId": "ad5733cf-57e0-403f-81ac-ffc175263e17",
+        "number": 76.0,
+        "sl": "en-US",
+        "tl": "zh-CN",
+        "id": "57",
+        "s": "CAUTION",
+        "t": "حذر",
+        "p": "translated",
+        "cb": "P-V-9\\Administrator",
+        "ub": "STUTTGART31\\Kern.Stuttgart",
+        "ct": 1448236965000,
+        "ut": 1553154674000,
+        "l": false,
+        "wc": 1,
+        "ignore": false,
+        "origin": "tm",
+        "originSystem": "Zeiss_ENus-ZHcn",
+        "originChanged": false,
+        "percent": 100,
+        "comments": [],
+        "mts": [],
+        "qa": []
+    }
     ]
 }

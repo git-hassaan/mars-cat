@@ -1,0 +1,50 @@
+import { gql } from '@apollo/client';
+//   const ADD_TODO = gql`
+//   mutation AddTodo($type: String!) {
+//     addTodo(type: $type) {
+//       id
+//       type
+//     }
+//   }
+// `;
+const FILE_SEGMENTS= gql `mutation GetFileSegments($projectId:String!,$fileId:Int!,$uri:String!,$filename:String!){
+
+    getFileSegments(data: {
+      projectId: $projectId,
+      fileId:$fileId,  
+      uri: $uri,
+      filename: $filename,
+      srcLang: "en-US",
+      filter: "",
+        options: []
+    }){
+      uri
+      sl
+      tl
+      filter
+      files {
+        name
+        units{
+          tuId
+          segments{
+            id
+            source
+            target
+            state
+            words
+          }
+          tags{
+            id
+            tagType
+            tagType
+          }
+        }
+      }
+    }
+   
+  }`;
+
+
+
+export default FILE_SEGMENTS;
+

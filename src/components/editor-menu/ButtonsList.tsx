@@ -1,5 +1,5 @@
 import * as Icons from 'src/material-ui';
-import useStyles from './EditorMenuStyles';
+// import useStyles from './EditorMenuStyles';
 import '../../../src/App.css';
 
     // const classes = useStyles();
@@ -41,7 +41,7 @@ const ButtonsList:any = [
         {name:'Square', icon:<Icons.SubScriptIcon />, type:'SUBSCRIPT'},
     ],
     [
-        {name:'Merge', icon:<Icons.MergeTypeOutlinedIcon />, type:'NONE'},
+        {name:'Merge', icon:<Icons.MergeTypeOutlinedIcon />, type:'MERGE'},
         {name:'Split', icon:<Icons.CallSplitOutlinedIcon />, type:'NONE'}
     ],
     [{name:'Insert Tag', icon:<Icons.CodeIcon />, type:'SHOW_CODE'}],
@@ -88,14 +88,31 @@ const ButtonsList:any = [
         ]
     }],
     [{name:'Replace', icon:<Icons.ListSearchIcon />, type:'NONE'}],
-    [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'NONE'}],
+    [{name:'Verify', icon:<Icons.VerifyChangesIcon />, type:'VERIFY'}],
     [{
         name:'All Segments', 
         icon:<Icons.FilterIcon />, 
-        type:'NONE',
+        type:'ALL_SEGMENTS',
         options:[
-            {name: 'Option 1', type:'NONE'},
-            {name: 'Option 2', type:'NONE'},
+            {name: 'All Segments', type:'ALL'}, 
+            {name: 'Empty', type:'EMPTY'}, 
+            {name: 'Target Same as Source', type:'TARGET_SAME_SOURCE'}, 
+            {name: 'Contains Tags', type:'CONTAINS_TAGS'}, 
+            {name: '100% Matches', type:'100%_MATCHES'}, 
+            {name: 'Fuzzy Matches', type:'FUZZY_MATCHES'}, 
+            {name: 'Context Matches', type:'CONTEXT_MATCHES'}, 
+            {name: 'Auto Translation', type:'AUTO_TRANSLATION'}, 
+            {name: 'Translated', type:'TRANSLATED'}, 
+            {name: 'Reviewed', type:'REVIEWED'}, 
+            {name: 'Rejected', type:'REJECTED'}, 
+            {name: 'Approved', type:'APPROVED'}, 
+            {name: 'Unconfirmed', type:'UNCONFIRMED'}, 
+            {name: 'Not Translated', type:'NOT_TRANSLATED'}, 
+            {name: 'Draft', type:'DRAFT'}, 
+            {name: 'Track Changes', type:'TRACK_CHANGES'}, 
+            {name: 'Locked', type:'LOCKED'}, 
+            {name: 'Unlocked', type:'UNLOCKED'}, 
+            {name: 'Error/Warning', type:'ERROR'}, 
         ]
     }],
 ];

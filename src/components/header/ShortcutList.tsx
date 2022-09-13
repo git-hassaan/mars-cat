@@ -1,19 +1,17 @@
-
-
 const shortcutList = [
-    {name:'剪切', key:'Ctrl+X'},
-    {name:'复制', key:'Ctrl+C'},
-    {name:'粘贴', key:'Ctrl+V'},
-    {name:'确认句段', key:'Ctrl+Enter'},
-    {name:'添加术语', key:'Alt+T'},
-    {name:'添加备注', key:'Alt+M'},
-    {name:'复制原文到译文', key:'Alt+C'},
-    {name:'清除译文', key:'Alt+Delete'},
-    {name:'合并句段', key:'Alt+M'},
-    {name:'查找与替换', key:'Alt+S'},
-    {name:'上一句', key:'Alt+Up'},
-    {name:'下一句', key:'Alt+Down'},
-    {name:'相关搜索', key:'Alt+F'}
-];
-
-export default shortcutList;
+    { name: "剪切", wkey: "Ctrl+X", mkey: "Cmd+X" },
+    { name: "复制", wkey: "Ctrl+C", mkey: "Cmd+C" },
+    { name: "粘贴", wkey: "Ctrl+V", mkey: "Cmd+V" },
+    { name: "确认句段", wkey: "Ctrl+Enter", mkey: "Cmd+Enter" },
+    { name: "添加术语", wkey: "Alt+T", mkey: "Opt+T" },
+    { name: "添加备注", wkey: "Alt+M", mkey: "Opt+M" },
+    { name: "复制原文到译文", wkey: "Alt+C", mkey: "Opt+C" },
+    { name: "清除译文", wkey: "Alt+Delete", mkey: "Opt+Delete" },
+    { name: "合并句段", wkey: "Alt+M", mkey: "Opt+M" },
+    { name: "查找与替换", wkey: "Alt+S", mkey: "Opt+S" },
+    { name: "上一句", wkey: "Alt+Up", mkey: "Opt+Up" },
+    { name: "下一句", wkey: "Alt+Down", mkey: "Opt+Down" },
+    { name: "相关搜索", wkey: "Alt+F", mkey: "Opt+F" },
+  ];
+  
+  export default shortcutList;

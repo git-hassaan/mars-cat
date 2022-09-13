@@ -1,185 +1,297 @@
-import { IAppState, IHistory, ISegment } from './interfaces/SegmentType';
-import { renderTags, stringToHTML } from './helpers';
+import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
+import { renderTags, stringToHTML } from "./helpers";
+import React from "react";
+import { TableRow } from "@material-ui/core";
 
-interface IAction{
-    type:string,
-    payload: any
+interface IAction {
+  type: string;
+  payload: any;
 }
 
 export const initialState: IAppState = {
+  undoHistory: [],
+  redoHistory: [],
+  data: [],
+  showCode: false,
+  showWhiteSpace: false,
+  filters: [],
+};
+let focus = "";
+const setSelected = (state: IAppState, action: IAction) => {
+  focus = action?.payload;
+  return { ...state };
+};
+
+const appendTargetChild = (t: string, id: string | number) => {
+  let editor = document.getElementById("custom-editor" + id);
+  if (editor) {
+    editor.innerHTML = "";
+    editor.appendChild(stringToHTML(t));
+  }
+};
+
+const undo = (state: IAppState) => {
+  let undoHistory: IHistory[] = [...state.undoHistory];
+  let redoHistory: IHistory[] = [...state.redoHistory];
+
+  undoHistory.forEach((el: IHistory, index: number) => {
+    if (index === undoHistory.length - 1) {
+      redoHistory = [...redoHistory, { id: el.id, history: el.history }];
+      undoHistory = undoHistory.filter((u: IHistory, i: number) => i !== index);
+      appendTargetChild(el.history, el.id);
+    }
+  });
+
+  return {
+    ...state,
+    undoHistory: undoHistory,
+    redoHistory: redoHistory,
+  };
+};
+
+const redo = (state: IAppState) => {
+  let undoHistory: IHistory[] = [...state.undoHistory];
+  let redoHistory: IHistory[] = [...state.redoHistory];
+
+  redoHistory.forEach((el: IHistory, index: number) => {
+    if (index === redoHistory.length - 1) {
+      undoHistory = [...undoHistory, { id: el.id, history: el.history }];
+      appendTargetChild(el.history, el.id);
+      redoHistory = redoHistory.filter((u: IHistory, i: number) => i !== index);
+    }
+  });
+
+  return {
+    ...state,
+    undoHistory: undoHistory,
+    redoHistory: redoHistory,
+  };
+};
+
+const setFontSize = (state: IAppState, size: number) => {
+  if (size) {
+    state.data.forEach((row: ISegment) => {
+      let editor = document.getElementById("custom-editor" + row.id)?.style;
+      let sourceTd = document.getElementById("source-td" + row.id)?.style;
+      if (editor && sourceTd) {
+        editor.fontSize = size + "px";
+        sourceTd.fontSize = size + "px";
+      }
+    });
+  }
+  return state;
+};
+
+const showCode = (state: IAppState) => {
+  let showCode = !state.showCode;
+  if (showCode) {
+    state.data.forEach((row: ISegment) => {
+      let editor: any = document.getElementById("custom-editor" + row.id);
+      let imgTag = [...editor?.querySelectorAll("img")];
+      let insTag = [...editor?.querySelectorAll("ins")];
+      let delTag = [...editor?.querySelectorAll("del")];
+
+      imgTag.forEach((el) => {
+        el.outerHTML = el.getAttribute("alt");
+      });
+      insTag.forEach((el) => {
+        el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
+      });
+      delTag.forEach((el) => {
+        el.outerHTML = `[del:]${el.innerHTML}[:del]`;
+      });
+    });
+  } else {
+    state.data.forEach((row: ISegment) => {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
+      if (editorHTML) {
+        editorHTML.innerHTML = renderTags(editorHTML.innerHTML);
+      }
+    });
+  }
+
+  return {
+    ...state,
     undoHistory: [],
     redoHistory: [],
-    data: [],
-    showCode:false,
-    showWhiteSpace:false,
-}
+    showCode: showCode,
+  };
+};
 
-const appendTargetChild = (t:string,id:string|number) => {
+const addHisotry = (state: IAppState, action: IAction) => {
+  focus = action.payload.id;
+  let maxLimit = state.redoHistory.length + state.undoHistory.length;
+  if (maxLimit > 10) {
+    state.undoHistory.shift();
+  }
+  state.undoHistory = [...state.undoHistory, action.payload];
+  return state;
+};
 
-    let editor = document.getElementById('custom-editor'+id);
-    if(editor){
-        editor.innerHTML = "";
-        editor.appendChild(stringToHTML(t));
-    }
-}
+const applyFilters = (state: IAppState, action: IAction) => {
+  const dataArray = action.payload[0].data;
+  const filters = action.payload[1];
+  const idArray: any = [];
 
-const undo = (state:IAppState) => {
-    let undoHistory:IHistory[] = [...state.undoHistory];
-    let redoHistory:IHistory[] = [...state.redoHistory];
-
-    undoHistory.forEach((el:IHistory,index:number) => {
-        if(index===undoHistory.length-1){
-            redoHistory = [...redoHistory, {id:el.id, history:el.history}];
-            undoHistory = undoHistory.filter((u:IHistory,i:number) => i !== index);
-            appendTargetChild(el.history, el.id);
+  if (filters[0] != "All Segments") {
+    if (filters.some((elem: any) => elem === "Empty")) {
+      dataArray.forEach((row: ISegment) => {
+        if (row.t === "" && !idArray.find((item: any) => item === row.id)) {
+          idArray.push(row.id);
         }
+      });
+    }
+
+    if (filters.some((elem: any) => elem === "Target Same as Source")) {
+      dataArray.forEach((row: ISegment) => {
+        if (row.t === row.s && !idArray.find((item: any) => item === row.id)) {
+          idArray.push(row.id);
+        }
+      });
+    }
+
+    if (filters.some((elem: any) => elem === "Contains Tags")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          row.t.includes("{") &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    }
+
+    dataArray.forEach((row: ISegment) => {
+      let editorHTML = document.getElementById("row" + row.id);
+
+      if (idArray.some((elem: any) => elem === row.id)) {
+        if (editorHTML) editorHTML.style.display = "table-row";
+      } else {
+        if (editorHTML) editorHTML.style.display = "none";
+      }
     });
+  } else {
+    dataArray.forEach((row: ISegment) => {
+      let editorHTML = document.getElementById("row" + row.id);
+      if (editorHTML) editorHTML.style.display = "table-row";
+    });
+  }
+  return { ...state };
+};
+const copySourceToTarget = (state: IAppState) => {
+  state.data.forEach((row: any) => {
+    if (focus && row.id === focus) {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
+      if (editorHTML)
+        editorHTML.innerHTML =
+          '<span contenteditable class="editorjs">' +
+          renderTags(row.s) +
+          "</span>";
+      row.t = row.s;
+    }
+  });
+  return { ...state };
+};
 
-    return {
-        ...state,
-        undoHistory: undoHistory,
-        redoHistory: redoHistory
-    };
-}
+const copyAllSourceToTarget = (state: IAppState) => {
+  state.data.forEach((row: any) => {
+    let editorHTML = document.getElementById("custom-editor" + row.id);
+    if (editorHTML)
+      editorHTML.innerHTML =
+        '<span contenteditable class="editorjs">' +
+        renderTags(row.s) +
+        "</span>";
+    row.t = row.s;
+  });
+  return { ...state };
+};
+const clearTranslation = (state: IAppState, action: IAction) => {
+  const data = action.payload.data;
+  data.forEach((row: any) => {
+    if (row.id === focus) {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
+      if (editorHTML)
+        editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+    }
+  });
+  return { ...state };
+};
+const clearAllTranslation = (state: IAppState, action: IAction) => {
+  const data = action.payload.data;
+  data.forEach((row: any) => {
+    let editorHTML = document.getElementById("custom-editor" + row.id);
+    if (editorHTML)
+      editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+  });
+  return { ...state };
+};
+const mergeSegments = (state: IAppState, action: IAction) => {
+  state.data.forEach((element: any, index: number) => {
+    if (element.id === focus) {
 
-const redo = (state:IAppState) => {
-    let undoHistory:IHistory[] = [...state.undoHistory];
-    let redoHistory:IHistory[] = [...state.redoHistory];
+      if (index + 1 < state.data?.length) {
+        let next_t = element.t + " " + state.data[index + 1]?.t;
+        let next_s = element.s + " " + state.data[index + 1]?.s;
+        element.t = next_t;
+        element.s = next_s;
+        state.data = state.data.filter(
+          (item: any) => item.id !== state.data[index + 1].id
+        );
 
-    redoHistory.forEach((el:IHistory,index:number) => {
-        if(index===redoHistory.length-1){
-            undoHistory = [...undoHistory, {id:el.id, history:el.history}];
-            appendTargetChild(el.history, el.id);
-            redoHistory = redoHistory.filter((u:IHistory,i:number) => i !== index);
+        let editorHTML = document.getElementById("custom-editor" + focus);
+        if (editorHTML?.innerHTML) {
+          editorHTML.innerHTML =
+            '<span contenteditable class="editorjs"> ' +
+            renderTags(next_t) +
+            " </span>";
         }
-    })
+      }
+    }
+  });
+  return { ...state };
+};
+// let editorHTML = document.getElementById("row" + row.id);
+// if (editorHTML) {
+//   editorHTML.style.display = "none";
+// }
 
-    return {
+const AppReducer = (state: IAppState, action: IAction) => {
+  switch (action.type) {
+    case "CONVERT_DATA":
+      return {
         ...state,
-        undoHistory: undoHistory,
-        redoHistory: redoHistory
-    };
-}
-
-const setFontSize = (state:IAppState, size:number) => {
-    if(size){
-        state.data.forEach((row:ISegment) => {
-            let editor = document.getElementById('custom-editor'+row.id)?.style;
-            let sourceTd = document.getElementById('source-td'+row.id)?.style;
-            if(editor && sourceTd){
-                editor.fontSize = size+'px';
-                sourceTd.fontSize = size+'px';
-            }
-        })
-    }
-    return state;
-}
-
-const showCode = (state:IAppState) => {
-    let showCode = !state.showCode;
-    if(showCode){
-        state.data.forEach((row:ISegment) => {
-            let editor:any = document.getElementById('custom-editor'+row.id);
-            let imgTag = [...(editor?.querySelectorAll('img'))];
-            let insTag = [...(editor?.querySelectorAll('ins'))];
-            let delTag = [...(editor?.querySelectorAll('del'))];
-    
-            imgTag.forEach(el => {
-                el.outerHTML = el.getAttribute('alt');
-            });
-            insTag.forEach(el => {
-                el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
-            });
-            delTag.forEach(el => {
-                el.outerHTML = `[del:]${el.innerHTML}[:del]`;
-            })
-        })
-    }else{
-        state.data.forEach((row:ISegment) => {
-            let editorHTML = document.getElementById('custom-editor'+row.id);
-            if(editorHTML){
-                console.log('render')
-                editorHTML.innerHTML = renderTags(editorHTML.innerHTML);
-            }
-        })
-    }
-
-    return {
-        ...state,
-        undoHistory:[],
-        redoHistory:[],
-        showCode: showCode
-    };
-}
-
-const addHisotry = (state:IAppState, action:IAction) => {
-    let maxLimit = (state.redoHistory.length+state.undoHistory.length);
-    if(maxLimit > 10){
-        state.undoHistory.shift();
-    }
-    state.undoHistory = [...state.undoHistory, action.payload]
-    return state;
-}
-
-const showWhiteSpace = (state:IAppState) => {
-    let showWhiteSpace= !state.showWhiteSpace;
-    
-    state.data.forEach((row:ISegment) => {
-        let editor:any = document.getElementById('custom-editor'+row.id);
-        let imgTag = [...(editor?.querySelectorAll('img'))];
-        let insTag = [...(editor?.querySelectorAll('ins'))];
-        let delTag = [...(editor?.querySelectorAll('del'))];
-
-        imgTag.forEach(el => {
-            el.outerHTML = el.getAttribute('alt');
-        });
-        insTag.forEach(el => {
-            el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
-        });
-        delTag.forEach(el => {
-            el.outerHTML = `[del:]${el.innerHTML}[:del]`;
-        });
-        let newText = '';
-        if(showWhiteSpace){
-            newText = editor.textContent.replaceAll(' ','•');
-        }else{
-            newText = editor.textContent.replaceAll('•',' ');
-        }
-        editor.innerHTML = renderTags(newText);
-        editor = editor;
-
-    })
-
-    return {
-        ...state,
-        showCode:false,
-        showWhiteSpace: showWhiteSpace
-    };
-}
-
-const AppReducer = (state:IAppState, action:IAction) => {
-    switch (action.type) {
-        case 'UPDATE_DATA':
-            return {
-                ...state,
-                data: action.payload
-            }
-        case 'ADD_HISTORY':
-            return addHisotry(state, action)
-        case 'SET_FONT_SIZE':
-            return setFontSize(state, action.payload);
-        case 'UNDO':
-            return undo(state);
-        case 'REDO':
-            return redo(state);
-        case 'SHOW_CODE':
-            return showCode(state);
-        case 'WHITE_SPACES':
-            return showWhiteSpace(state);
-        default:
-            return state;
-    }
-
-}
+        data: action.payload,
+      };
+    case "ADD_HISTORY":
+      return addHisotry(state, action);
+    case "SET_FONT_SIZE":
+      return setFontSize(state, action.payload);
+    case "UNDO":
+      return undo(state);
+    case "REDO":
+      return redo(state);
+    case "SHOW_CODE":
+      return showCode(state);
+    case "WHITE_SPACES":
+      // return showWhiteSpace(state);
+      return state;
+    case "APPLY_FILTERS":
+      return applyFilters(state, action);
+    case "COPY":
+      return copySourceToTarget(state);
+    case "COPY_ALL":
+      return copyAllSourceToTarget(state);
+    case "CLEAR":
+      return clearTranslation(state, action);
+    case "CLEAR_ALL":
+      return clearAllTranslation(state, action);
+    case "MERGE":
+      return mergeSegments(state, action);
+    case "SELECTED":
+      return setSelected(state, action);
+    default:
+      return state;
+  }
+};
 
 export default AppReducer;

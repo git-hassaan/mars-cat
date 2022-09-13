@@ -1,38 +1,34 @@
-import React from 'react';
+import React,{useState,useRef} from 'react';
 import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, 
-FormControl, InputLabel, Select, MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
+ MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
-import { isClassExpression } from 'typescript';
+
+import { IGetProjectDetailById } from 'src/interfaces';
 
 interface IProps{
     setThemeType: Function,
     themeType: string,
-    appDispatch: Function
+    appDispatch: Function,
+    headerData:IGetProjectDetailById,
 }
 
 
-const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
+const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
     const classes = useStyles();
-    const [openSetting, setOpenSetting] = React.useState(false);
-    const [openShortcut, setOpenShortcut] = React.useState(false);
+    const [openSetting, setOpenSetting] = useState(false);
+    const [openShortcut, setOpenShortcut] = useState(false);
+    const data1:IGetProjectDetailById =headerData;
 
-    const [file, setFile] = React.useState('');
-
-    const [currentStatus, setCurrentStatus] = React.useState('Reviewed');
-
-
-    const handleChange = (event:any) => {
-      setFile(event.target.value);
-    };
-
-
-    const [open, setOpen] = React.useState(false);
-    const anchorRef = React.useRef<HTMLButtonElement>(null);
+     //  console.log( typeof(data)," data ", data?.getProjectDetailById);
+    const [fileName, setFileName] = useState((data1?.files && data1?.files.length>0)?data1?.files[0]?.filename:'');
+    const currentStatus = 'Reviewed';
+    const [open, setOpen] = useState(false);
+    const anchorRef = useRef<HTMLButtonElement>(null);
   
     const handleToggle = () => {
       setOpen((prevOpen) => !prevOpen);
@@ -45,6 +41,15 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
   
       setOpen(false);
     };
+    const handleCloseFile = (event: React.MouseEvent<EventTarget>,name:string) => {
+        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+          return;
+        }
+    
+        setOpen(false);
+        setFileName(name);   
+
+       };
   
     function handleListKeyDown(event: React.KeyboardEvent) {
       if (event.key === 'Tab') {
@@ -84,10 +89,8 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
     const showProgressBar = () => {
         
         let index = status.findIndex((x:any) => x.name === currentStatus);
-
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-
         let segmentPercentage = (segmentValue/273)*100;
 
         return <Box width={250} ml={8.5}>
@@ -106,7 +109,10 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                 <Toolbar>
                     <Box display="flex" alignItems="center">
                         <SelectDocument />
-                        <SelectLanguage appDispatch={appDispatch}/>
+                        <SelectLanguage 
+                         appDispatch={appDispatch}
+                         languageArray={data1?.tl}
+                        />
                         {/* <Box ml={4}>
                             <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
                         </Box> */}
@@ -118,7 +124,7 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                             aria-haspopup="true"
                             onClick={handleToggle}
                             >
-                                反对不正当竞争 推动高质量发展1.docx
+                            {fileName}
                             </Button>
                             <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
                             {({ TransitionProps, placement }) => (
@@ -129,9 +135,10 @@ const Header = ({setThemeType, themeType, appDispatch}:IProps) => {
                                 <Paper>
                                     <ClickAwayListener onClickAway={handleClose}>
                                     <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
-                                        <MenuItem className={classes.item} onClick={handleClose}>Back to Task List</MenuItem>
-                                        <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展2.docx</MenuItem>
-                                        <MenuItem className={classes.item} onClick={handleClose}>反对不正当竞争 推动高质量发展3.docx</MenuItem>
+                                 
+                                       {(data1?.files && data1?.files.length>0) ? data1?.files.map((item:any,index:number)=>
+                                          <MenuItem key={index} className={classes.item} onClick={(e)=>handleCloseFile(e,item?.filename)}>{item?.filename}</MenuItem>
+                                        ):<div></div>}
                                     </MenuList>
                                     </ClickAwayListener>
                                 </Paper>

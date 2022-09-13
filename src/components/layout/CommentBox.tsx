@@ -1,6 +1,6 @@
 import React from "react";
 import {Box, Button, Divider, Paper, TextField, Typography } from "@material-ui/core";
-import useStyles from "./HomeStyles";
+import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
 
   

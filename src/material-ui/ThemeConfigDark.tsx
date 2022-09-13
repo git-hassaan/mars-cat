@@ -70,7 +70,50 @@ let ThemeConfig = createTheme({
     MuiCssBaseline: {
       '@global': {
         body:{
-          backgroundColor:'#212121'
+          backgroundColor:'#212121',
+          '& .MuiTableRow-root':{
+            backgroundColor: '#424242 !important',
+          },
+          '& .MuiTableRow-root:hover':{
+            backgroundColor: '#616161 !important',
+          },
+          '& .MuiModal-root .MuiBox-root':{
+            backgroundColor: '#424242 !important',
+          },
+          '& .MuiModal-root .MuiOutlinedInput-inputMarginDense':{
+            backgroundColor: '#959595',
+            borderRadius: '5px',
+          },
+          '& .MuiModal-root .MuiButton-containedPrimary .MuiButton-label':{
+            color: '#ffffff'
+          },
+          '& .MuiModal-root .MuiButton-label':{
+            color: '#212121'
+          },
+          '& .MuiModal-root textarea':{
+            backgroundColor: '#959595',
+          },
+          '& .MuiTableHead-root .MuiTableRow-root':{
+            backgroundColor: '#a6a6a6 !important',
+          },
+          '& .MuiBox-root .boxFooter':{
+            backgroundColor: '#424242'
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu':{
+            backgroundColor: '#616161 !important',
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem':{
+            color: '#ffffff !important',
+          },     
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover':{
+            backgroundColor: '#797575 !important'
+          },
+          '& .MuiTable-root .innerTable':{
+            border: '1px solid #595959',
+          },
+          '& .MuiTableCell-root .selectInput .MuiSelect-root':{
+            backgroundColor: '#959595 !important',
+          } 
         },
         '.custom_icon':{
           color:'#fff',
@@ -78,7 +121,9 @@ let ThemeConfig = createTheme({
             fill:'#fff',
             fillOpacity:1,
           }
-        }
+        },
+
+
       },
     },
 
