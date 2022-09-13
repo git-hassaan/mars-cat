@@ -524,7 +524,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        contentEditable
+                        // contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore

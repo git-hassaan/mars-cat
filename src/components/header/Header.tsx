@@ -31,7 +31,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
 
     const [fileName, setFileName] = useState((data1?.files && data1?.files.length > 0) ? data1?.files[0]?.filename : '');
     let projectDetailById = data1?.id;
-    let scrLang1 = data1?.sl.code;
+    let scrLang1 = data1?.sl?.code;
     let [file1, setFile1] = useState(data1?.files[0]);
     const [GetFileSegments, { data }] = useMutation(FILE_SEGMENTS, { errorPolicy: 'all' });
 
