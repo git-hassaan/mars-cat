@@ -4,7 +4,7 @@ import { ApolloClient, ApolloLink, InMemoryCache, HttpLink } from "@apollo/clien
 // import { env } from "process";
 // console.log('REACT_APP_ENDPOINT ',process?.env?.REACT_APP_ENDPOINT);
 const httpLink = new HttpLink({
-  uri: process?.env?.REACT_APP_ENDPOINT,
+  uri: 'https://mebackend.marshub.com/',
   headers: {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
