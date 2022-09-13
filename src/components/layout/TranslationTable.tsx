@@ -482,7 +482,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       </TableCell>
                       <TableCell
                         id={"source-td" + row.id}
-                        contentEditable
+                        // contentEditable
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
@@ -516,7 +516,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        // contentEditable
+                        //  contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore
