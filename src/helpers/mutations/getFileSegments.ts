@@ -34,6 +34,8 @@ const FILE_SEGMENTS = gql`mutation GetFileSegments($projectId:String!,$fileId:In
             words
             tSegmentId
             sSegmentId
+            isLocked
+            __typename
           }
           tags{
             id

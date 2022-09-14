@@ -131,7 +131,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
   if (filters[0] != "All Segments") {
     if (filters.some((elem: any) => elem === "Empty")) {
       dataArray.forEach((row: ISegment) => {
-        if (row.t === "" && !idArray.find((item: any) => item === row.id)) {
+        if (row.target === "" && !idArray.find((item: any) => item === row.id)) {
           idArray.push(row.id);
         }
       });
@@ -139,7 +139,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
 
     if (filters.some((elem: any) => elem === "Target Same as Source")) {
       dataArray.forEach((row: ISegment) => {
-        if (row.t === row.s && !idArray.find((item: any) => item === row.id)) {
+        if (row.target === row.source && !idArray.find((item: any) => item === row.id)) {
           idArray.push(row.id);
         }
       });
@@ -148,7 +148,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
     if (filters.some((elem: any) => elem === "Contains Tags")) {
       dataArray.forEach((row: ISegment) => {
         if (
-          row.t.includes("{") &&
+          row.target.includes("{") &&
           !idArray.find((item: any) => item === row.id)
         ) {
           idArray.push(row.id);
@@ -184,7 +184,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         if (editorHTML)
           editorHTML.innerHTML =
             '<span contenteditable class="editorjs">' +
-            renderTags(source.s) +
+            renderTags(source.source) +
             "</span>";
       }
     });
@@ -197,7 +197,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
     if (editorHTML)
       editorHTML.innerHTML =
         '<span contenteditable class="editorjs">' +
-        renderTags(row.s) +
+        renderTags(row.source) +
         "</span>";
   });
   return { ...state };
@@ -227,10 +227,10 @@ const mergeSegments = (state: IAppState, action: IAction) => {
     if (element.id === focus) {
 
       if (index + 1 < state.data?.length) {
-        let next_t = element.t + " " + state.data[index + 1]?.t;
-        let next_s = element.s + " " + state.data[index + 1]?.s;
-        element.t = next_t;
-        element.s = next_s;
+        let next_t = element.target + " " + state.data[index + 1]?.target;
+        let next_s = element.source + " " + state.data[index + 1]?.source;
+        element.target = next_t;
+        element.source = next_s;
         state.data = state.data.filter(
           (item: any) => item.id !== state.data[index + 1].id
         );

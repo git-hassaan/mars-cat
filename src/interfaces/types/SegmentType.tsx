@@ -1,13 +1,14 @@
 export interface ISegment {
+  target: string;
+  source: any;
   id: string | number;
   sl: string;
   tl: string;
-  s: string;
-  t: string;
   state: string;
   words: string;
   tSegmentId: string | number;
   sSegmentId: string | number;
+  isLocked: boolean;
   __typename: string;
   propagation: boolean;
   propagationId: number;

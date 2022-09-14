@@ -58,11 +58,12 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
                             let segments = element2.segments[0];
                             let segments_data = {
                                 id: segments?.sSegmentId,
-                                s: segments.source,
-                                t: segments.target,
+                                source: segments.source,
+                                target: segments.target,
                                 tl: language.code,
                                 state: segments.state,
                                 words: segments.words,
+                                isLocked: segments.isLocked,
                                 tSegmentId: segments.tSegmentId,
                                 sSegmentId: segments.sSegmentId,
                                 __typename: segments.__typename
