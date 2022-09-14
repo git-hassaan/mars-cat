@@ -55,10 +55,15 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
 
-  const [SaveSegments, { data }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+
+  if (error) {
+    console.log('error ==>', error?.message);
+
+  }
 
 
-  console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
+  console.log("SAVE_SEGMENT_DATA ==> ", data?.saveSegmentTranslation)
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -80,8 +85,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   };
 
   useEffect(() => {
-    console.log('=-=-=> ', appState.data);
-
+    //  console.log('=-=-=> ', appState.data);
     setTranslationData(appState.data);
     checkPropagation();
     const handleClick = () => {
@@ -97,15 +101,20 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   }, [appState.data]);
 
   const onSaveSegments = (e: any, row: any) => {
+    console.log('row.target ', row.target);
 
-    console.log('target: ',
-      row.target, ' tSegmentId: ',
-      row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
-      ' state: ', row.state,
-      ' isLocked: ', row.isLocked);
+    let target1 = row.target === "<br>" ? "" : row.target;
+    console.log('after check target1 ', target1);
+
+    // console.log('target1:',
+    //   target1, ' tSegmentId: ',
+    //   row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
+    //   ' state: ', row.state,
+    //   ' isLocked: ', row.isLocked);
+
     SaveSegments({
       variables: {
-        target: row.target,
+        target: target1,
         tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
         sSegmentId: row.sSegmentId,
         tl: row.tl,
