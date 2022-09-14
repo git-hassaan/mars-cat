@@ -91,6 +91,7 @@ const ActionWraper = ({
     ) {
       appDispatch({
         type: type,
+        payload: appState,
       });
     }
     else if (type === "TRANSLATE_SEGMENT") {
@@ -197,15 +198,17 @@ const ActionWraper = ({
                 )}
               </Button>
 
-              {item.type === "WHITE_SPACES" && (
-                <>
-                  {/* <Button id='toggleSpace'
-                               // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
-                                >toggleSpace</Button> */}
-                  <Button id="parseTagBtn">Pars Tag</Button>
-                  <Button id="convertTagBtn">Convert Tag</Button>
-                </>
-              )}
+              {
+                // item.type === "WHITE_SPACES" && (
+                //   <>
+                //     {/* <Button id='toggleSpace'
+                //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
+                //                   >toggleSpace</Button> */}
+                //     <Button id="parseTagBtn">Pars Tag</Button>
+                //     <Button id="convertTagBtn">Convert Tag</Button>
+                //   </>
+                // )
+              }
 
               {item.type === "VERIFY" && (
                 <>

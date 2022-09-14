@@ -18,7 +18,7 @@ const Home = () => {
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
     const { data, loading, error } = useQuery(
-        PROJECT_DETAIL("202209121662985969") // local 202208181660800028 live 202209121662985969
+        PROJECT_DETAIL("202209131663066907")
     );
 
     useEffect(() => {

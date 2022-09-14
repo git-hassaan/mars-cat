@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Divider,
@@ -57,8 +57,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const [SaveSegments, { data }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
-  
-console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
+
+  console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -98,15 +98,19 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
 
   const onSaveSegments = (e: any, row: any) => {
 
-    console.log('target: ', row.t, ' tSegmentId: ', row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl, 'state', row.state)
+    console.log('target: ',
+      row.target, ' tSegmentId: ',
+      row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
+      ' state: ', row.state,
+      ' isLocked: ', row.isLocked);
     SaveSegments({
       variables: {
-        target: row.t,
-
+        target: row.target,
         tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
         sSegmentId: row.sSegmentId,
         tl: row.tl,
-        state: row.state
+        state: row.state,
+        isLocked: row.isLocked
       }
     });
 
@@ -118,10 +122,10 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
       const element = appState.data[index];
       let propFlag = 0;
       appState.data.forEach((element2: any) => {
-        if (element.s === element2.s) propFlag++;
+        if (element.source === element2.source) propFlag++;
       });
       if (propFlag > 1) {
-        temp2.push({ propagation: true, id: element.id, s: element.s });
+        temp2.push({ propagation: true, id: element.id, s: element.source });
       }
     }
     let res = MakePropArray(temp2);
@@ -148,7 +152,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
     propagaionData.map((elem: any) => {
       elem.map((el: any) => {
         if (el.id != row.id)
-          if (el.s === row.s && el.propagation === true) idArray.push(el.id);
+          if (el.source === row.source && el.propagation === true) idArray.push(el.id);
       });
     });
 
@@ -156,7 +160,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
     for (let i = 0; i < idArray.length; i++) {
       for (let j = 0; j < temp.length; j++) {
         if (temp[j].id === idArray[i]) {
-          temp[j].t = rowHtml;
+          temp[j].target = rowHtml;
         }
       }
       let editorHTML = document.getElementById("custom-editor" + idArray[i]);
@@ -167,7 +171,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
     }
     for (let i = 0; i < temp.length; i++) {
       if (temp[i].id === row.id) {
-        temp[i].t = rowHtml;
+        temp[i].target = rowHtml;
       }
     }
 
@@ -196,11 +200,10 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
       flag,
       checkPropagation
     );
-    if (res && res.length > 0) 
-    {
+    if (res && res.length > 0) {
       setTranslationData(res);
-      let result = res.filter((row:any) => row.id === selected)
-      if(result[0]){
+      let result = res.filter((row: any) => row.id === selected)
+      if (result[0]) {
         onSaveSegments(null, result[0]);
       }
     }
@@ -213,7 +216,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
     row: ISegment
   ) => {
     setSelected(row.id);
-    setOnRightClickData(row.t);
+    setOnRightClickData(row.target);
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -243,7 +246,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
   ) => {
     setFlag("s");
     setSelected(row.id);
-    setOnRightClickData(row.s);
+    setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -269,13 +272,13 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
       setTargetValue(e.target.value);
       let filteredData: any = [];
       // for(let i = 0; i < translationData.length; i++) {
-      //     if(translationData[i].t.toLowerCase().includes(e.target.value.toLowerCase())) {
+      //     if(translationData[i].target.toLowerCase().includes(e.target.value.toLowerCase())) {
       //         filteredData.push(translationData[i]);
       //     }
       // }
       for (let i = 0; i < translationData.length; i++) {
         let searchVal = e.target.value;
-        let searchString = translationData[i].t;
+        let searchString = translationData[i].target;
         if (!caseSensitive) {
           searchVal = searchVal?.toLowerCase();
           searchString = searchString?.toLowerCase();
@@ -307,7 +310,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
       let filteredData: any = [];
       for (let i = 0; i < translationData.length; i++) {
         let searchVal = e.target.value;
-        let searchString = translationData[i].s;
+        let searchString = translationData[i].source;
 
         if (!caseSensitive) {
           searchVal = searchVal?.toLowerCase();
@@ -502,7 +505,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                         <div
                           style={style()}
                           dangerouslySetInnerHTML={{
-                            __html: renderTags(row.s),
+                            __html: renderTags(row.source),
                           }}
                         />
 
@@ -518,7 +521,8 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                           alignItems="center"
                         >
                           {/* <Icons.CheckRoundedIcon color="primary" /> */}
-                          {GetIcon(ind, classes, row?.state)}
+
+                          {row.isLocked === true ? GetIcon(ind, classes, 'lock') : GetIcon(ind, classes, row?.state)}
                         </Box>
                       </TableCell>
                       <TableCell
@@ -537,7 +541,7 @@ console.log(data?.saveSegmentTranslation?.status, " SAVE SEGMENT DATA")
                       >
                         <Markup
                           className="editorjs"
-                          content={renderTags(row.t)}
+                          content={renderTags(row.target)}
                         />
                       </TableCell>
                       <TableCell>

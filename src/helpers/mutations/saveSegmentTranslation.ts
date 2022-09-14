@@ -7,13 +7,14 @@ import { gql } from '@apollo/client';
 //     }
 //   }
 // `;
-const SAVE_SEGMENTS = gql`mutation SaveSegments($target:String!,$tSegmentId:Int!,$sSegmentId:Int!,$tl:String!,$state:String!){
+const SAVE_SEGMENTS = gql`mutation SaveSegments($target:String!,$tSegmentId:Int!,$sSegmentId:Int!,$tl:String!,$state:String!,$isLocked:Boolean! ){
    saveSegmentTranslation(data: {
     target:$target
     tSegmentId: $tSegmentId
     sSegmentId: $sSegmentId
     tl: $tl
     state: $state
+    isLocked:$isLocked
   }){
       status
       error
