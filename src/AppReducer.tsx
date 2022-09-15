@@ -15,6 +15,7 @@ export const initialState: IAppState = {
   showCode: false,
   showWhiteSpace: false,
   filters: [],
+  segmentData: [],
 };
 let focus = "";
 const setSelected = (state: IAppState, action: IAction) => {
@@ -225,10 +226,10 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   });
   return { ...state };
 };
+
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: any, index: number) => {
     if (element.id === focus) {
-
       if (index + 1 < state.data?.length) {
         let next_t = element.t + " " + state.data[index + 1]?.t;
         let next_s = element.s + " " + state.data[index + 1]?.s;
@@ -250,11 +251,24 @@ const mergeSegments = (state: IAppState, action: IAction) => {
   });
   return { ...state };
 };
-// let editorHTML = document.getElementById("row" + row.id);
-// if (editorHTML) {
-//   editorHTML.style.display = "none";
-// }
 
+const translationMatches = (state: IAppState, action: IAction) => {
+  // const data = action.payload.data;
+  console.log(action.payload[1]);
+  if (focus !== "") {
+    state.data.forEach((row: any) => {
+      if (row.id === focus) {
+        let editorHTML = document.getElementById("custom-editor" + row.id);
+        if (editorHTML)
+          editorHTML.innerHTML =
+            '<span contenteditable class="editorjs"> ' +
+            renderTags(action.payload[1]) +
+            " </span>";
+      }
+    });
+  }
+  return { ...state };
+};
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -262,6 +276,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         ...state,
         data: action.payload,
       };
+    case "SELECTED":
+      return setSelected(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
     case "SET_FONT_SIZE":
@@ -287,8 +303,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return clearAllTranslation(state, action);
     case "MERGE":
       return mergeSegments(state, action);
-    case "SELECTED":
-      return setSelected(state, action);
+    case "TM":
+      return translationMatches(state, action);
     default:
       return state;
   }

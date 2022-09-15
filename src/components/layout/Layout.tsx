@@ -7,31 +7,26 @@ import SegmentDataBox from "./SegmentDataBox";
 // import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
 
-interface IProps{
-	appDispatch: Function,
-	appState: IAppState
+interface IProps {
+  appDispatch: Function;
+  appState: IAppState;
 }
-const HomeLayout = ({ appDispatch, appState}:IProps) => {
-
-
-	return (
-		<Box mt={1.5}>
-			<Grid container spacing={4}>
-				<Grid item xs={8}>
-					<TranslationTable
-						appState={appState}
-						appDispatch={appDispatch} 
-					/>
-				</Grid>
-				<Grid item xs={4}>
-					<SegmentDataBox />
-					{/* <CommentBox /> */}
-					{/* <StyleGuideBox /> */}
-					{/* <QAReport /> */}
-				</Grid>
-			</Grid>
-		</Box>
-	);
-}
+const HomeLayout = ({ appDispatch, appState }: IProps) => {
+  return (
+    <Box mt={1.5}>
+      <Grid container spacing={4}>
+        <Grid item xs={8}>
+          <TranslationTable appState={appState} appDispatch={appDispatch} />
+        </Grid>
+        <Grid item xs={4}>
+          <SegmentDataBox appState={appState} appDispatch={appDispatch} />
+          {/* <CommentBox /> */}
+          {/* <StyleGuideBox /> */}
+          {/* <QAReport /> */}
+        </Grid>
+      </Grid>
+    </Box>
+  );
+};
 
 export default React.memo(HomeLayout);
