@@ -49,6 +49,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
+  const [matchCount, setMatchCount] = useState(0);
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -134,15 +135,15 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
               );
               if (editorHTML) {
                 editorHTML.innerHTML =
-                  '<span contenteditable class="editorjs">' + rowHtml + "</span>";
+                  '<span contenteditable class="editorjs">' +
+                  rowHtml +
+                  "</span>";
               }
             }
           }
         }
       });
     });
-
-
 
     if (!redoFound && !undoFound) {
       appDispatch({
@@ -268,6 +269,27 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     }
   };
 
+  // const highlightSearch = (searchText: any, id: any) => {
+  //   if (searchText !== "") {
+  //     console.log(" searchText: ", searchText, ", id:", id);
+  //     let doc: any = document.getElementById("source-td" + id);
+  //     if (doc) {
+  //       const content = doc.textContent;
+  //       const searchExp = new RegExp(searchText, "ig");
+  //       const matches = content?.match(searchExp);
+  //       if (matches) {
+  //         setMatchCount(matches.length);
+  //         doc.innerHTML = content?.replace(searchExp, function (match: string) {
+  //           return renderTags("<span class='highlight'>" + match + "</span>");
+  //         });
+  //       }
+  //     }
+  //   } else {
+  //     Array.from(document.querySelectorAll(".editorjs")).forEach((el) =>
+  //       el.classList.remove("highlight")
+  //     );
+  //   }
+  // };
   const searchSourceText = (e: any) => {
     if (e.target.value !== "") {
       setValue(e.target.value);
@@ -275,7 +297,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       for (let i = 0; i < translationData.length; i++) {
         let searchVal = e.target.value;
         let searchString = translationData[i].s;
-
+        // if (searchString.includes(searchVal))
+        //   highlightSearch(searchVal, translationData[i].id);
         if (!caseSensitive) {
           searchVal = searchVal?.toLowerCase();
           searchString = searchString?.toLowerCase();
@@ -355,7 +378,6 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
   };
 
-
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
@@ -373,7 +395,14 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   return (
     <Box>
       {showMenu ? (
-        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} appDispatch={appDispatch} />
+        <Menu
+          x={x}
+          y={y}
+          showMenu={showMenu}
+          menuData={menuData}
+          flag={flag}
+          appDispatch={appDispatch}
+        />
       ) : (
         ""
       )}
@@ -425,10 +454,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                                   if (item2.id === row.id) {
                                     if (
                                       propagaionData[propIndex][i][
-                                      "propagation"
+                                        "propagation"
                                       ] === true ||
                                       propagaionData[propIndex][i][
-                                      "propagation"
+                                        "propagation"
                                       ] === false
                                     ) {
                                       return (
@@ -469,9 +498,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, appDispatch, appState)
-                        }
+                        onKeyUp={(e) => TargetKeyUp(e, appDispatch, appState)}
                         onClick={() => handleClick(row)}
                         onInput={(e: any) => handleInput(e, row)}
                       >
@@ -498,15 +525,13 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        // contentEditable
+                        contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, appDispatch, appState)
-                        }
+                        onKeyUp={(e) => TargetKeyUp(e, appDispatch, appState)}
                         onClick={() => handleClick(row)}
                       >
                         <Markup
