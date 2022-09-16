@@ -253,17 +253,19 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 };
 
 const translationMatches = (state: IAppState, action: IAction) => {
-  // const data = action.payload.data;
-  console.log(action.payload[1]);
   if (focus !== "") {
+    const row = action.payload;
+    const text = row.target;
+
     state.data.forEach((row: any) => {
       if (row.id === focus) {
         let editorHTML = document.getElementById("custom-editor" + row.id);
-        if (editorHTML)
+        if (editorHTML) {
           editorHTML.innerHTML =
             '<span contenteditable class="editorjs"> ' +
-            renderTags(action.payload[1]) +
+            renderTags(text) +
             " </span>";
+        }
       }
     });
   }
@@ -275,6 +277,11 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
+      };
+    case "TM_TB_MACHINE_DATA":
+      return {
+        ...state,
+        segmentData: action.payload,
       };
     case "SELECTED":
       return setSelected(state, action);

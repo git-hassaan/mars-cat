@@ -30,36 +30,72 @@ interface IProps {
 const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
   const classes = useStyles();
   const [value, setValue] = useState("tm");
-  const [state, setState] = useState([
-    {
-      from: "TM name",
-      contributer: "Translator's name",
-      lastModified: "2021-06-17 10:23:20",
-      data: [
-        {
-          esource: "凝心聚力，继往开来 携手共谱合作新篇章",
-          status: "100%",
-          target:
-            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-        },
-        {
-          esource: "凝心聚力，继往开来 携手共谱合作新篇章",
-          status: "101%",
-          target:
-            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-        },
-        {
-          esource: "凝心聚力，继往开来 携手共谱合作新篇章",
-          status: "80%",
-          target:
-            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-        },
-      ],
-    },
-  ]);
+  const [machineData, setMachineData]: any = useState([]);
 
   useEffect(() => {
-    appState.segmentData = state;
+    let temp = [
+      {
+        from: "TM name",
+        contributer: "Translator's name",
+        lastModified: "2021-06-17 10:23:20",
+        data: [
+          {
+            id: "0",
+            source: "往开来 携手共谱合作新篇章",
+            status: "100%",
+            target: "New Chapter in China-CEEC Cooperation",
+          },
+          {
+            id: "1",
+            source: "凝心力 携手共谱合作新篇章",
+            status: "101%",
+            target:
+              "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
+          },
+          {
+            id: "2",
+            source: "凝心聚力，继往开来 携手共谱合",
+            status: "80%",
+            target:
+              "Keeping up the Momentum and Working Together for a New Chapter in China",
+          },
+        ],
+      },
+      {
+        from: "TM name",
+        contributer: "Translator's name",
+        lastModified: "2021-06-17 10:23:20",
+        data: [
+          {
+            id: "0",
+            source: "凝心聚力，继往开来 携手共谱合作新篇章",
+            status: "100%",
+            target:
+              "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+          },
+        ],
+      },
+      {
+        id: "0",
+        from: "TM name",
+        contributer: "Translator's name",
+        lastModified: "2021-06-17 10:23:20",
+        data: [
+          {
+            source: "凝心聚力，继往开来 携手共谱合作新篇章",
+            status: "100%",
+            target:
+              "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+          },
+        ],
+      },
+    ];
+    setMachineData(temp);
+    appDispatch({
+      type: "TM_TB_MACHINE_DATA",
+      payload: temp,
+    });
+    // console.log(machineData);
   }, []);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -69,15 +105,14 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
   const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
     setValue(newValue);
   };
-  const handleClick = (id: any) => {
-    const data = document.getElementById("r" + id)?.textContent;
-    if (id !== 0) {
+  const handleClick = (row: any) => {
+    if (row) {
       appDispatch({
         type: "TM",
-        payload: [id, data],
+        payload: row,
       });
     } else {
-      console.log("id: ", id);
+      console.log("Not Fatal Error");
     }
   };
   return (
@@ -155,49 +190,31 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <TableContainer>
                 <Table>
                   <TableBody>
-                    <TableRow onClick={() => handleClick(1)}>
-                      <TableCell style={{ width: "42%" }}>
-                        凝心聚力，继往开来 携手共谱合作新篇章
-                      </TableCell>
-                      <TableCell align="center" style={{ minWidth: 60 }}>
-                        100%
-                      </TableCell>
-                      <TableCell id="r1">
-                        Keeping up the Momentum and Working Together for a New
-                        Chapter in China-CEEC Cooperation
-                      </TableCell>
-                    </TableRow>
-                    <TableRow onClick={() => handleClick(2)}>
-                      <TableCell>
-                        凝心聚力，继往开来 携手共谱合作新篇章
-                      </TableCell>
-                      <TableCell align="center" style={{ minWidth: 60 }}>
-                        101%
-                      </TableCell>
-                      <TableCell id="r2">
-                        Keeping up the Momentum and Working Together for a New
-                        Chapter in China-CEEC Cooperation
-                      </TableCell>
-                    </TableRow>
-                    <TableRow onClick={() => handleClick(3)}>
-                      <TableCell>
-                        凝心聚力，继往开来 携手共谱合作新篇章
-                      </TableCell>
-                      <TableCell align="center" style={{ minWidth: 60 }}>
-                        80%
-                      </TableCell>
-                      <TableCell id="r3">
-                        Keeping up the Momentum and Working Together for a New
-                        Chapter in China-CEEC Cooperation
-                      </TableCell>
-                    </TableRow>
+                    {machineData.length > 0 &&
+                      machineData[0].data.map((row: any, index: number) => (
+                        <TableRow key={index} onClick={() => handleClick(row)}>
+                          <TableCell style={{ width: "42%" }}>
+                            {row.source}
+                          </TableCell>
+                          <TableCell align="center" style={{ minWidth: 60 }}>
+                            {row.status}
+                          </TableCell>
+                          <TableCell>{row.target}</TableCell>
+                        </TableRow>
+                      ))}
                   </TableBody>
                 </Table>
               </TableContainer>
               <Box fontSize={12} mt={1.5}>
-                <Box>From：TM name</Box>
-                <Box mt={0.5}>Contributor：Translator's name</Box>
-                <Box mt={0.5}>Last Modified：2021-06-17 10:23:20</Box>
+                <Box>From: {machineData.length > 0 && machineData[0].from}</Box>
+                <Box mt={0.5}>
+                  Contributor:{" "}
+                  {machineData.length > 0 && machineData[0].contributer}
+                </Box>
+                <Box mt={0.5}>
+                  Last Modified:{" "}
+                  {machineData.length > 0 && machineData[0].lastModified}
+                </Box>
               </Box>
             </>
           </TabPanel>
@@ -238,31 +255,31 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <TableContainer>
                 <Table>
                   <TableBody>
-                    <TableRow onClick={() => handleClick(4)}>
-                      <TableCell style={{ width: "42%" }}>
-                        中华人民共和国主席
-                      </TableCell>
-                      <TableCell align="center" style={{ minWidth: 60 }}>
-                        TB
-                      </TableCell>
-                      <TableCell id="r4">
-                        President of the People’s Republic of China
-                      </TableCell>
-                    </TableRow>
-                    <TableRow onClick={() => handleClick(5)}>
-                      <TableCell>习近平</TableCell>
-                      <TableCell align="center" style={{ minWidth: 60 }}>
-                        100%
-                      </TableCell>
-                      <TableCell id="r5">Xi Jinping</TableCell>
-                    </TableRow>
+                    {machineData.length > 0 &&
+                      machineData[1].data.map((row: any, index: number) => (
+                        <TableRow key={index} onClick={() => handleClick(row)}>
+                          <TableCell style={{ width: "42%" }}>
+                            {row.source}
+                          </TableCell>
+                          <TableCell align="center" style={{ minWidth: 60 }}>
+                            {row.status}
+                          </TableCell>
+                          <TableCell>{row.target}</TableCell>
+                        </TableRow>
+                      ))}
                   </TableBody>
                 </Table>
               </TableContainer>
               <Box fontSize={12} mt={1.5}>
-                <Box>From：TM name</Box>
-                <Box mt={0.5}>Contributor：Translator's name</Box>
-                <Box mt={0.5}>Last Modified：2021-06-17 10:23:20</Box>
+                <Box>From: {machineData.length > 0 && machineData[1].from}</Box>
+                <Box mt={0.5}>
+                  Contributor:{" "}
+                  {machineData.length > 0 && machineData[1].contributer}
+                </Box>
+                <Box mt={0.5}>
+                  Last Modified:{" "}
+                  {machineData.length > 0 && machineData[1].lastModified}
+                </Box>
               </Box>
             </>
           </TabPanel>
@@ -271,25 +288,31 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <TableContainer>
                 <Table>
                   <TableBody>
-                    <TableRow onClick={() => handleClick(6)}>
-                      <TableCell style={{ width: "42%" }}>
-                        凝心聚力，继往开来 携手共谱合作新篇章
-                      </TableCell>
-                      <TableCell align="center" style={{ minWidth: 60 }}>
-                        MT
-                      </TableCell>
-                      <TableCell id="r6">
-                        Keeping up the Momentum and Working Together for a New
-                        Chapter in China- CEEC Cooperation
-                      </TableCell>
-                    </TableRow>
+                    {machineData.length > 0 &&
+                      machineData[2].data.map((row: any, index: number) => (
+                        <TableRow key={index} onClick={() => handleClick(row)}>
+                          <TableCell style={{ width: "42%" }}>
+                            {row.source}
+                          </TableCell>
+                          <TableCell align="center" style={{ minWidth: 60 }}>
+                            {row.status}
+                          </TableCell>
+                          <TableCell>{row.target}</TableCell>
+                        </TableRow>
+                      ))}
                   </TableBody>
                 </Table>
               </TableContainer>
               <Box fontSize={12} mt={1.5}>
-                <Box>From：TM name</Box>
-                <Box mt={0.5}>Contributor：Translator's name</Box>
-                <Box mt={0.5}>Last Modified：2021-06-17 10:23:20</Box>
+                <Box>From: {machineData.length > 0 && machineData[2].from}</Box>
+                <Box mt={0.5}>
+                  Contributor:{" "}
+                  {machineData.length > 0 && machineData[2].contributer}
+                </Box>
+                <Box mt={0.5}>
+                  Last Modified:{" "}
+                  {machineData.length > 0 && machineData[2].lastModified}
+                </Box>
               </Box>
             </>
           </TabPanel>

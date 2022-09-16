@@ -461,7 +461,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                                       ] === false
                                     ) {
                                       return (
-                                        <Box marginLeft={"4px"}>
+                                        <Box marginLeft={"4px"} key={i}>
                                           <IconButton
                                             style={{ padding: "8px" }}
                                             onClick={(e) =>
