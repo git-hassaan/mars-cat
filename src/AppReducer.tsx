@@ -254,8 +254,8 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    const row = action.payload;
-    const text = row.target;
+    // const row = action.payload;
+    const text = action.payload.target;
 
     state.data.forEach((row: any) => {
       if (row.id === focus) {
@@ -265,6 +265,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
             '<span contenteditable class="editorjs"> ' +
             renderTags(text) +
             " </span>";
+          row.t = text;
         }
       }
     });
