@@ -17,8 +17,8 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
-    const { data, loading, error } = useQuery(
-        PROJECT_DETAIL("202209131663066907")
+    const { data, loading, error }:any = useQuery(
+        PROJECT_DETAIL("202209161663324236")
     );
 
     useEffect(() => {

@@ -207,7 +207,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       onRightClickData,
       selected,
       flag,
-      checkPropagation
+      checkPropagation,
     );
     if (res && res.length > 0) {
       setTranslationData(res);
@@ -235,6 +235,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -248,6 +249,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   };
 
   const [flag, setFlag]: any = useState();
+  const [isLocked, setIsLocked]: any = useState(false);
 
   const handleFocusSource = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -255,6 +257,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   ) => {
     setFlag("s");
     setSelected(row.id);
+    console.log(row.isLocked, "RoW.islOckedddd")
+    setIsLocked(row.isLocked)
     setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
@@ -265,6 +269,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    
+
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -407,10 +413,20 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     console.log("-->", appState.filters);
   }, [appState.filters]);
 
+  // const [menuItems, setMenuItems]:any = useState([]);
+
+  // const [menuItemsH, setMenuItemsH]:any = useState([]);
+
   return (
     <Box>
       {showMenu ? (
-        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} />
+        
+        <Menu x={x} y={y}
+          showMenu={showMenu}
+          menuData={menuData}
+          flag={flag}
+          isLocked={isLocked}
+        />
       ) : (
         ""
       )}

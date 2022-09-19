@@ -3,7 +3,7 @@ import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core
 import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
-// import axios from 'axios';
+import axios from 'axios';
 
 
 interface IProps {
@@ -81,20 +81,20 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
 
     useEffect(() => {
 
-        // axios.get(`/assets/json/english.json`)
-        //     .then((res: any) => {
-        //         appDispatch({
-        //             type: 'CONVERT_DATA',
-        //             payload: res.data.segments
-        //         })
-        //     })
-        // console.log('-=0==> ', segmentsData);
-
-        if (segmentsData)
-            appDispatch({
-                type: 'CONVERT_DATA',
-                payload: segmentsData
+        axios.get(`/assets/json/english.json`)
+            .then((res: any) => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: res.data.segments
+                })
             })
+        console.log('-=0==> ', segmentsData);
+
+        // if (segmentsData)
+        //     appDispatch({
+        //         type: 'CONVERT_DATA',
+        //         payload: segmentsData
+        //     })
 
     }, [language, appDispatch, segmentsData])
 
