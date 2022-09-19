@@ -57,9 +57,6 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
-  if (error) {
-    console.log('error ==>', error?.message);
-  }
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -402,6 +399,16 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   useEffect(() => {
     // console.log("-->", appState.filters);
   }, [appState.filters]);
+
+
+
+  if (error) {
+    console.log('error ==>', error?.message);
+
+    return <div>
+      Error save query
+    </div>
+  }
 
   return (
     <Box>
