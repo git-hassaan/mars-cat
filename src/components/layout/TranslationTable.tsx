@@ -545,7 +545,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
-                          //  className="editorjs"
+                          className="editorjs"
                           content={renderTags(row.target)}
                         />
                       </TableCell>
