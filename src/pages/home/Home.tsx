@@ -18,7 +18,7 @@ const Home = () => {
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
     const { data, loading, error } = useQuery(
-        PROJECT_DETAIL("20220916166332423")
+        PROJECT_DETAIL("202209161663324236")
     );
 
     // let loading = false;
