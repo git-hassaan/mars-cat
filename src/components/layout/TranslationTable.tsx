@@ -59,11 +59,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   if (error) {
     console.log('error ==>', error?.message);
-
   }
-
-
-  console.log("SAVE_SEGMENT_DATA ==> ", data?.saveSegmentTranslation)
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -101,7 +97,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   }, [appState.data]);
 
   const onSaveSegments = (e: any, row: any) => {
-    console.log('row.target ', row.target);
+    //  console.log('row.target ', row.target);
 
     let target1 = row.target === "<br>" ? "" : row.target;
     console.log('after check target1 ', target1);
@@ -404,7 +400,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     };
   };
   useEffect(() => {
-    console.log("-->", appState.filters);
+    // console.log("-->", appState.filters);
   }, [appState.filters]);
 
   return (
@@ -549,7 +545,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
-                          className="editorjs"
+                          //  className="editorjs"
                           content={renderTags(row.target)}
                         />
                       </TableCell>
