@@ -1,5 +1,6 @@
 import React from 'react';
-import {  Table,
+import {
+    Table,
     TableBody,
     TableCell,
     TableContainer,
@@ -11,17 +12,17 @@ import {  Table,
     Radio,
     Typography,
     TextField,
-    Button 
+    Button
 } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import * as Icons from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 
-interface IProps{
+interface IProps {
     value: string
 }
 
-const QATab = ({value}:IProps) => {
+const QATab = ({ value }: IProps) => {
     const classes = useStyles();
     const [type, setType] = React.useState('1');
 
@@ -29,47 +30,47 @@ const QATab = ({value}:IProps) => {
         setType(event.target.value);
     };
 
-    return(
+    return (
         <TabPanel value={value} index="search">
             <>
-            <Box className={classes.typeRadioWrap} mb={2}>
-                <FormControl>
-                    <RadioGroup name="type" value={type} onChange={handleChange}>
-                        <FormControlLabel value="1" control={<Radio />} label="原文" />
-                        <FormControlLabel value="2" control={<Radio />} label="译文" />
-                    </RadioGroup>
-                </FormControl>
-                <TextField variant="outlined" size="small" placeholder="Text" />
-                <Button className={classes.searchBtn} size="small" variant="contained" color="primary" disableElevation>Search</Button>
-            </Box>
-            <TableContainer>
-                <Table className={classes.searchTable}>
-                    <TableBody>
-                        <TableRow>
-                            <TableCell>1</TableCell>
-                            <TableCell>
-                                <Typography>Ken Schwaber & Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.</Typography>
-                                <Box mt={.5}>
-                                    <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} /> 自己的用户名</Box>
-                                    <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} /> 2021.07.13 11:20:43</Box>
-                                </Box>
-                            </TableCell>
-                            <TableCell>肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園</TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell>2</TableCell>
-                            <TableCell>
-                                <Typography>Ken Schwaber & Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.</Typography>
-                                <Box mt={.5}>
-                                    <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} /> 自己的用户名</Box>
-                                    <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} /> 2021.07.13 11:20:43</Box>
-                                </Box>
-                            </TableCell>
-                            <TableCell>肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園</TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                <Box className={classes.typeRadioWrap} mb={2}>
+                    <FormControl>
+                        <RadioGroup name="type" value={type} onChange={handleChange}>
+                            <FormControlLabel value="1" control={<Radio />} label="原文" />
+                            <FormControlLabel value="2" control={<Radio />} label="译文" />
+                        </RadioGroup>
+                    </FormControl>
+                    <TextField variant="outlined" size="small" placeholder="Text" />
+                    <Button className={classes.searchBtn} size="small" variant="contained" color="primary" disableElevation>Search</Button>
+                </Box>
+                <TableContainer>
+                    <Table className={classes.searchTable}>
+                        <TableBody>
+                            <TableRow>
+                                <TableCell>1</TableCell>
+                                <TableCell>
+                                    <Typography component={'span'} >Ken Schwaber & Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.</Typography>
+                                    <Box mt={.5}>
+                                        <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} /> 自己的用户名</Box>
+                                        <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} /> 2021.07.13 11:20:43</Box>
+                                    </Box>
+                                </TableCell>
+                                <TableCell>肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園</TableCell>
+                            </TableRow>
+                            <TableRow>
+                                <TableCell>2</TableCell>
+                                <TableCell>
+                                    <Typography component={'span'} >Ken Schwaber & Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.</Typography>
+                                    <Box mt={.5}>
+                                        <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} /> 自己的用户名</Box>
+                                        <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} /> 2021.07.13 11:20:43</Box>
+                                    </Box>
+                                </TableCell>
+                                <TableCell>肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園</TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </TableContainer>
             </>
         </TabPanel>
     )

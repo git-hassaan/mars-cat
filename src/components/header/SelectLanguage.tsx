@@ -17,7 +17,7 @@ interface IProps {
 const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [language, setLanguage] = useState(languageArray[0]);
+    const [language, setLanguage] = useState(languageArray ? languageArray[0] : undefined);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -42,8 +42,17 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     const [segmentsData, setSegmentsData]: any = useState([]);
 
     useEffect(() => {
-        setSegmentsDispatch();
-        //  console.log('data ==> ', JSON.stringify(data, null, 4));
+        //  setSegmentsDispatch();
+
+        axios.get(`/assets/json/english.json`)
+            .then((res: any) => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: res.data.segments
+                })
+            })
+
+
     }, [data1, fileName]);
 
     const setSegmentsDispatch = () => {
@@ -60,7 +69,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
                                 id: segments?.sSegmentId,
                                 source: segments.source,
                                 target: segments.target,
-                                tl: language.code,
+                                tl: language?.code,
                                 state: segments.state,
                                 words: segments.words,
                                 isLocked: segments.isLocked,
@@ -103,7 +112,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
             <Button color="inherit" onClick={handleClick}>
                 <LanguageIcon color="primary" fontSize="medium" />
                 <Box ml={1}>
-                    <Typography variant="body2" style={{ textTransform: 'capitalize' }}>{language?.name}</Typography>
+                    <Typography component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{language?.name}</Typography>
                 </Box>
             </Button>
             <Menu
@@ -120,8 +129,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
                     style: { minWidth: 200 },
                 }}
             >
-                {(languageArray && languageArray.length > 0) && languageArray.map((item: any) => {
-                    return <MenuItem disabled={language === item?.name} onClick={() => selectLanguage(item)}>{item?.name}</MenuItem>
+                {(languageArray && languageArray.length > 0) && languageArray.map((item: any, idx: number) => {
+                    return <MenuItem key={idx} disabled={language === item?.name} onClick={() => selectLanguage(item)}>{item?.name}</MenuItem>
                 })}
             </Menu>
 

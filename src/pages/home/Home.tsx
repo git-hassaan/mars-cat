@@ -17,28 +17,32 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
-    const { data, loading, error }:any = useQuery(
+    const { data, loading, error } = useQuery(
         PROJECT_DETAIL("202209161663324236")
     );
 
+    // let loading = false;
+    // let data: any = null;
+
     useEffect(() => {
-        console.log("state==> ", state);
+        //  console.log("state==> ", state);
     }, [state]);
 
-    useEffect(() => {
-        const script2 = document.createElement("script");
-        script2.src = "assets/js/marsEditor.js";
-        script2.async = true;
-        script2.onload = () => scriptLoaded2();
-        document.body.appendChild(script2);
-        return () => {
-            document.body.removeChild(script2);
-        };
-    }, []);
+    // useEffect(() => {
+    //     const script2 = document.createElement("script");
+    //     script2.src = "assets/js/marsEditor.js";
+    //     script2.async = true;
+    //     script2.onload = () => scriptLoaded2();
+    //     document.body.appendChild(script2);
+    //     return () => {
+    //         document.body.removeChild(script2);
+    //     };
+    // }, []);
 
-    const scriptLoaded2 = () => {
-        console.log("marsEditor.js is loaded");
-    };
+    // const scriptLoaded2 = () => {
+    //     console.log("marsEditor.js is loaded");
+    // };
+
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "z" && e.ctrlKey) {
             // @ts-ignore
@@ -48,6 +52,17 @@ const Home = () => {
             dispatch({ type: "REDO" });
         }
     };
+
+    if (error) {
+
+        console.log('error mes: ', error?.message);
+        console.log('error nt: ', error?.networkError);
+        console.log('error gr: ', error?.graphQLErrors);
+        return <div>
+            Error {error?.message}
+        </div>
+    }
+
 
     return (
         <div className="App">
@@ -61,7 +76,7 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {!loading && <Header
+                {(!loading) && <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}
