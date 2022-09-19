@@ -268,7 +268,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
-
+  // Hassaan Asim work:
   // const highlightSearch = (searchText: any, id: any) => {
   //   if (searchText !== "") {
   //     console.log(" searchText: ", searchText, ", id:", id);

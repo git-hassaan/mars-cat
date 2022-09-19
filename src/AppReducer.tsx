@@ -183,12 +183,13 @@ const copySourceToTarget = (state: IAppState) => {
   state.data.forEach((row: any) => {
     if (focus && row.id === focus) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML)
+      if (editorHTML) {
         editorHTML.innerHTML =
           '<span contenteditable class="editorjs">' +
           renderTags(row.s) +
           "</span>";
-      row.t = row.s;
+        row.t = row.s;
+      }
     }
   });
   return { ...state };
@@ -197,12 +198,13 @@ const copySourceToTarget = (state: IAppState) => {
 const copyAllSourceToTarget = (state: IAppState) => {
   state.data.forEach((row: any) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
-    if (editorHTML)
+    if (editorHTML) {
       editorHTML.innerHTML =
         '<span contenteditable class="editorjs">' +
         renderTags(row.s) +
         "</span>";
-    row.t = row.s;
+      row.t = row.s;
+    }
   });
   return { ...state };
 };
@@ -213,6 +215,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML)
         editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+      // row.t = "";
     }
   });
   return { ...state };
@@ -223,6 +226,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML)
       editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+    // row.t = "";
   });
   return { ...state };
 };
@@ -254,8 +258,9 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    // const row = action.payload;
     const text = action.payload.target;
+
+    //  If propagation then what ???
 
     state.data.forEach((row: any) => {
       if (row.id === focus) {
@@ -265,7 +270,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
             '<span contenteditable class="editorjs"> ' +
             renderTags(text) +
             " </span>";
-          row.t = text;
+          // row.t = text;
         }
       }
     });

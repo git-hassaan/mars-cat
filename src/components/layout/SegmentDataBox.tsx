@@ -30,7 +30,10 @@ interface IProps {
 const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
   const classes = useStyles();
   const [value, setValue] = useState("tm");
+  const [input, setInput] = useState("");
   const [machineData, setMachineData]: any = useState([]);
+  const [tbSource, setTbSource]: any = useState("");
+  const [tbTarget, setTbTarget]: any = useState("");
 
   useEffect(() => {
     let temp = [
@@ -105,8 +108,24 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
   const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
     setValue(newValue);
   };
-  const handleClick = (row: any) => {
-    if (row) {
+
+  const addRow = () => {
+    const table: any = document?.getElementById("tb");
+    if (table && tbSource !== "" && tbTarget !== "") {
+      const temp = machineData[1].data;
+
+      temp.push({
+        source: tbSource,
+        status: "80%",
+        target: tbTarget,
+      });
+      machineData[1].data = temp;
+      setTbSource("");
+      setTbTarget("");
+    }
+  };
+  const handleClick = (e: any, row: any) => {
+    if (row && e.detail === 2) {
       appDispatch({
         type: "TM",
         payload: row,
@@ -192,7 +211,10 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                   <TableBody>
                     {machineData.length > 0 &&
                       machineData[0].data.map((row: any, index: number) => (
-                        <TableRow key={index} onClick={() => handleClick(row)}>
+                        <TableRow
+                          key={index}
+                          onClick={(e) => handleClick(e, row)}
+                        >
                           <TableCell style={{ width: "42%" }}>
                             {row.source}
                           </TableCell>
@@ -236,28 +258,36 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                     variant="outlined"
                     size="small"
                     placeholder="Source Term"
+                    value={tbSource}
+                    onChange={(e) => setTbSource(e.target.value)}
                   />
                   <TextField
                     variant="outlined"
                     size="small"
                     placeholder="Source Term"
+                    value={tbTarget}
+                    onChange={(e) => setTbTarget(e.target.value)}
                   />
                 </Box>
                 <Button
                   size="small"
                   variant="contained"
                   color="primary"
+                  onClick={() => addRow()}
                   disableElevation
                 >
                   Add
                 </Button>
               </Box>
               <TableContainer>
-                <Table>
+                <Table id="tb">
                   <TableBody>
                     {machineData.length > 0 &&
                       machineData[1].data.map((row: any, index: number) => (
-                        <TableRow key={index} onClick={() => handleClick(row)}>
+                        <TableRow
+                          key={index}
+                          onClick={(e) => handleClick(e, row)}
+                        >
                           <TableCell style={{ width: "42%" }}>
                             {row.source}
                           </TableCell>
@@ -290,7 +320,10 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                   <TableBody>
                     {machineData.length > 0 &&
                       machineData[2].data.map((row: any, index: number) => (
-                        <TableRow key={index} onClick={() => handleClick(row)}>
+                        <TableRow
+                          key={index}
+                          onClick={(e) => handleClick(e, row)}
+                        >
                           <TableCell style={{ width: "42%" }}>
                             {row.source}
                           </TableCell>
