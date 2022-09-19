@@ -406,7 +406,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     console.log('error ==>', error?.message);
 
     return <div>
-      Error save query
+      Error {error?.message}
     </div>
   }
 
