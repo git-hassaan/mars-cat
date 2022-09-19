@@ -17,12 +17,12 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
-    // const { data, loading } = useQuery(
-    //     PROJECT_DETAIL("202209161663324236")
-    // );
+    const { data, loading, error } = useQuery(
+        PROJECT_DETAIL("20220916166332423")
+    );
 
-    let loading = false;
-    let data: any = null;
+    // let loading = false;
+    // let data: any = null;
 
     useEffect(() => {
         //  console.log("state==> ", state);
@@ -53,6 +53,16 @@ const Home = () => {
         }
     };
 
+    if (error) {
+
+        console.log('error mes: ', error?.message);
+        console.log('error nt: ', error?.networkError);
+        console.log('error gr: ', error?.graphQLErrors);
+        return <div>
+            Error {error?.message}
+        </div>
+    }
+
 
     return (
         <div className="App">
@@ -66,7 +76,7 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {(!loading && data?.getProjectDetailById) && <Header
+                {(!loading) && <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}

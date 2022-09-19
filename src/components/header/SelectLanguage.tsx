@@ -3,7 +3,7 @@ import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core
 import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
-// import axios from 'axios';
+import axios from 'axios';
 
 
 interface IProps {
@@ -17,7 +17,7 @@ interface IProps {
 const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [language, setLanguage] = useState(languageArray[0]);
+    const [language, setLanguage] = useState(languageArray ? languageArray[0] : undefined);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -44,7 +44,15 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     useEffect(() => {
         //  setSegmentsDispatch();
 
-        //  console.log('data ==> ', JSON.stringify(data, null, 4));
+        axios.get(`/assets/json/english.json`)
+            .then((res: any) => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: res.data.segments
+                })
+            })
+
+
     }, [data1, fileName]);
 
     const setSegmentsDispatch = () => {
@@ -61,7 +69,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
                                 id: segments?.sSegmentId,
                                 source: segments.source,
                                 target: segments.target,
-                                tl: language.code,
+                                tl: language?.code,
                                 state: segments.state,
                                 words: segments.words,
                                 isLocked: segments.isLocked,

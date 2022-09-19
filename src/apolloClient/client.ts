@@ -7,46 +7,37 @@ import { onError } from "@apollo/client/link/error";
 // console.log('REACT_APP_ENDPOINT ',process?.env?.REACT_APP_ENDPOINT);
 // http://local.marseditor.com/    local server
 
-// const httpLink = new HttpLink({
-//   uri: process?.env?.REACT_APP_ENDPOINT,
-//   headers: {
-//     'Content-Type': 'application/json',
-//     // 'Access-Control-Allow-Origin': '*',
-//     //  "Access-Control-Allow-Methods": "DELETE, POST, GET, OPTIONS",
-//     // 'Accept': '*/*',
-//   },
-//   // useGETForQueries:true,
-// });
+const httpLink = new HttpLink({
+  uri: process?.env?.REACT_APP_ENDPOINT,
+  headers: {
+    'Content-Type': 'application/json',
+    // 'Access-Control-Allow-Origin': '*',
+    //  "Access-Control-Allow-Methods": "DELETE, POST, GET, OPTIONS",
+    // 'Accept': '*/*',
+  },
+  // useGETForQueries:true,
+});
 
-// export const client = new ApolloClient({
-//   cache: new InMemoryCache(),
-//   link: ApolloLink.from([httpLink]),
-// });
+const errorControl = onError(({ networkError, graphQLErrors }) => {
+  if (graphQLErrors) {
+    graphQLErrors.map(({ message, locations, path }) =>
+      console.log(
+        " [GraphQL error]: Message", message, ",\n Location: ", locations, ",\n Path: ", path)
+    );
+  }
+  if (networkError) {
+    console.log(" [Network error]:", networkError)
+  };
+
+});
 
 export const client = new ApolloClient({
   cache: new InMemoryCache(),
-  link: ApolloLink.from([
-    new HttpLink({
-      uri: process?.env?.REACT_APP_ENDPOINT,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    }),
-    onError(({ graphQLErrors, networkError }) => {
-      if (networkError) {
-        console.log(`[Network error]: ${networkError} \n `);
-      }
-      if (graphQLErrors) {
-        graphQLErrors.forEach(({ message, locations, path }) =>
-          console.log(
-            `[GraphQL error]: Message: ${message}, \n Location: ${locations}, \n Path: ${path}`
-          )
-        );
-      }
-    })
-  ]),
-
+  link: errorControl.concat(ApolloLink.from([httpLink])),
 });
+
+
+
 
 
 
