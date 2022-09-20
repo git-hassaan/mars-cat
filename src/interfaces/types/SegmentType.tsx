@@ -21,6 +21,8 @@ export interface IAppState {
   data: ISegment[];
   showCode: boolean;
   showWhiteSpace: boolean;
-  filters: any;
-  segmentData: any;
+  filters: ISegment[];
+  segmentData: ISegment[];
+  concordSearch: any;
+  selected: string | number;
 }

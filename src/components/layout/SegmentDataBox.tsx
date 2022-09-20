@@ -98,7 +98,6 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
       type: "TM_TB_MACHINE_DATA",
       payload: temp,
     });
-    // console.log(machineData);
   }, []);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////

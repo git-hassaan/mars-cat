@@ -22,7 +22,7 @@ import {
   HandleReplaceAll,
   ClickPropagationFlow,
   RightClickFunction,
-  TargetKeyUp,
+  TargetKeyDown,
   MakePropArray,
   GetIcon,
   ReplaceSearch,
@@ -498,7 +498,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) => TargetKeyUp(e, appDispatch, appState)}
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag)
+                        }
                         onClick={() => handleClick(row)}
                         onInput={(e: any) => handleInput(e, row)}
                       >
@@ -531,7 +533,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         // @ts-ignore
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) => TargetKeyUp(e, appDispatch, appState)}
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag)
+                        }
                         onClick={() => handleClick(row)}
                       >
                         <Markup

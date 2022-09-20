@@ -27,14 +27,13 @@ const Home = () => {
     PROJECT_DETAIL("202208181660800028")
   );
 
-
   // let getSegmentData = GetSegments(data?.getProjectDetailById);
 
   // if (getSegmentData && getSegmentData?.getFileSegments) { // use segments from backend
   //   console.log('getFileSegments ==> ', getSegmentData?.getFileSegments);
   // }
 
-  // console.log( typeof(data),"graphql data ", data);  
+  // console.log( typeof(data),"graphql data ", data);
   useEffect(() => {
     console.log("state==> ", state);
   }, [state]);
@@ -46,6 +45,8 @@ const Home = () => {
     script2.async = true;
     script2.onload = () => scriptLoaded2();
     document.body.appendChild(script2);
+    state.concordSearch = { expanded: false, flag: "s", text: "" };
+
     return () => {
       document.body.removeChild(script2);
     };
@@ -71,17 +72,19 @@ const Home = () => {
           themeType === "dark"
             ? ThemeConfigDark
             : themeType === "light"
-              ? ThemeConfig
-              : ThemeConfigGreen
+            ? ThemeConfig
+            : ThemeConfigGreen
         }
       >
         <CssBaseline />
-        {!loading && <Header
-          setThemeType={setThemeType}
-          themeType={themeType}
-          appDispatch={dispatch}
-          headerData={data?.getProjectDetailById}
-        />}
+        {!loading && (
+          <Header
+            setThemeType={setThemeType}
+            themeType={themeType}
+            appDispatch={dispatch}
+            headerData={data?.getProjectDetailById}
+          />
+        )}
 
         <Box
           onKeyDown={handleKeyDown}
@@ -92,7 +95,12 @@ const Home = () => {
           <EditorMenu appState={state} appDispatch={dispatch} />
           <Layout appState={state} appDispatch={dispatch} />
         </Box>
-        <BottomBar setExpanded={setExpanded} expanded={expanded} />
+        <BottomBar
+          appState={state}
+          appDispatch={dispatch}
+          setExpanded={setExpanded}
+          expanded={expanded}
+        />
       </ThemeProvider>
     </div>
   );

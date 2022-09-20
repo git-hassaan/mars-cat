@@ -1,7 +1,5 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
-import React from "react";
-import { TableRow } from "@material-ui/core";
 
 interface IAction {
   type: string;
@@ -16,11 +14,14 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   segmentData: [],
+  concordSearch: [],
+  selected: 0,
 };
 let focus = "";
 const setSelected = (state: IAppState, action: IAction) => {
   focus = action?.payload;
-  return { ...state };
+  state.selected = focus;
+  return state;
 };
 
 const appendTargetChild = (t: string, id: string | number) => {
@@ -277,6 +278,24 @@ const translationMatches = (state: IAppState, action: IAction) => {
   }
   return { ...state };
 };
+const concordanceSearch = (state: IAppState, action: IAction) => {
+  if (focus !== "") {
+    let text = "";
+    state.data.forEach((row: any) => {
+      if (row.id === focus) {
+        text = row.t;
+      }
+    });
+    if (state.concordSearch.expanded === false) {
+      state.concordSearch.expanded = true;
+    } else {
+      state.concordSearch.expanded = false;
+    }
+    state.concordSearch.flag = action.payload.flag;
+    state.concordSearch.text = text;
+  }
+  return { ...state };
+};
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -318,6 +337,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return mergeSegments(state, action);
     case "TM":
       return translationMatches(state, action);
+    case "CONCORDANCE_SEARCH":
+      return concordanceSearch(state, action);
     default:
       return state;
   }
