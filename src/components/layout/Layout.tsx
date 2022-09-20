@@ -7,11 +7,11 @@ import SegmentDataBox from "./SegmentDataBox";
 // import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
 
-interface IProps{
+interface IProps {
 	appDispatch: Function,
 	appState: IAppState
 }
-const HomeLayout = ({ appDispatch, appState}:IProps) => {
+const HomeLayout = ({ appDispatch, appState }: IProps) => {
 
 
 	return (
@@ -20,11 +20,14 @@ const HomeLayout = ({ appDispatch, appState}:IProps) => {
 				<Grid item xs={8}>
 					<TranslationTable
 						appState={appState}
-						appDispatch={appDispatch} 
+						appDispatch={appDispatch}
 					/>
 				</Grid>
 				<Grid item xs={4}>
-					<SegmentDataBox />
+					<SegmentDataBox
+						appState={appState}
+						appDispatch={appDispatch}
+					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}
 					{/* <QAReport /> */}

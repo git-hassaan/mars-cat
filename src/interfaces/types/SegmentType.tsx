@@ -30,4 +30,5 @@ export interface IAppState {
   showWhiteSpace: boolean;
   filters: any;
   selected: string | number;
+  segmentData: ISegment[];
 }

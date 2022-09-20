@@ -16,6 +16,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   selected: 0,
+  segmentData: [],
 };
 let focus = "";
 const appendTargetChild = (t: string, id: string | number) => {
@@ -253,6 +254,28 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 //   editorHTML.style.display = "none";
 // }
 
+const translationMatches = (state: IAppState, action: IAction) => {
+  if (focus !== "") {
+    const text = action.payload.target;
+
+    //  If propagation then what ???
+
+    state.data.forEach((row: any) => {
+      if (row.id === focus) {
+        let editorHTML = document.getElementById("custom-editor" + row.id);
+        if (editorHTML) {
+          editorHTML.innerHTML =
+            '<span contenteditable class="editorjs"> ' +
+            renderTags(text) +
+            " </span>";
+          // row.t = text;
+        }
+      }
+    });
+  }
+  return { ...state };
+};
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -285,6 +308,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return clearAllTranslation(state, action);
     case "MERGE":
       return mergeSegments(state, action);
+    case "TM":
+      return translationMatches(state, action);
     default:
       return state;
   }
