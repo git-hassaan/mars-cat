@@ -63,13 +63,13 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
                                 id: segments?.sSegmentId,
                                 source: segments.source,
                                 target: segments.target,
-                                tl: language?.code,
                                 state: segments.state,
-                                words: segments.words,
+                                //  words: segments.words,
                                 isLocked: segments.isLocked,
                                 tSegmentId: segments.tSegmentId,
                                 sSegmentId: segments.sSegmentId,
-                                __typename: segments.__typename
+                                tl: language?.code,
+                                // __typename: segments.__typename
                             }
                             temp.push(segments_data)
                         });
@@ -101,7 +101,10 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
 
   
 
-    }, [language, appDispatch, segmentsData])
+    }, [language, appDispatch, segmentsData]);
+
+
+
 
     return (
         <Box ml={2}>
