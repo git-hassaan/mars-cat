@@ -15,6 +15,7 @@ export const initialState: IAppState = {
   showCode: false,
   showWhiteSpace: false,
   filters: [],
+  selected: 0,
 };
 let focus = "";
 const appendTargetChild = (t: string, id: string | number) => {

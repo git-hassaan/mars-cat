@@ -1,3 +1,4 @@
+import React, {useState} from "react";
 import useStyles from "./MenuStyle";
 import ShuffleIcon from "@material-ui/icons/Shuffle";
 import FileCopyIcon from "@material-ui/icons/FileCopy";
@@ -16,14 +17,14 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
-import React from "react";
 
-const Menu = ({ x, y, showMenu, menuData, flag }: any, props: any) => {
+
+const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: any) => {
   const classes = useStyles({});
   const style = (): any => {
     return {
       width: "347px",
-      height: "477px",
+      height: "auto",
       zIndex: 1,
       backgroundColor: "#ffffff",
       borderRadius: "0px",
@@ -54,13 +55,23 @@ const Menu = ({ x, y, showMenu, menuData, flag }: any, props: any) => {
   };
 
   const onLock = (e: any) => {
-    console.log("onLock ", e);
     menuData("lock");
+    // console.log(isLocked, "isLockedddddddd")
   };
 
   const onUnLock = (e: any) => {
-    console.log("onUnLock ", e);
     menuData("unlock");
+    let temp= menuItem;
+
+    temp.forEach((item:any)=>{
+      if(item.id ===11){
+        item.enable = 0
+      }
+      else{
+        item.enable = 1
+      }
+    })
+    setMenuItem(temp);
   };
 
   const onDraft = (e: any) => {
@@ -111,7 +122,6 @@ const Menu = ({ x, y, showMenu, menuData, flag }: any, props: any) => {
   };
 
   const onMergeSegments = (e: any) => {
-    // console.log('onMergeSegments ' ,e);
     menuData("merge");
   };
 
@@ -138,326 +148,81 @@ const Menu = ({ x, y, showMenu, menuData, flag }: any, props: any) => {
   };
   React.useEffect(() => {
     windowOrMac();
-  });
+  })
+
+
+  const [menuItem, setMenuItem]:any = useState([ 
+    { 'id': 0, 'title': 'Cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
+    { 'id': 1, 'title': 'Copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy },
+    { 'id': 2, 'title': 'Paste', 'icon':  <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + V" : "Cmd + V", 'enable': 1,'function': onPaste },
+    { 'id': 3, 'title': 'Apply Machine Translation', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F1', 'enable': 1,'function': onApplyMachineTranslation },
+    { 'id': 4, 'title': 'Apply Machine Translation (Without Tags)', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl+X" : "Cmd+X", 'enable': 1,'function': onApplyMachineTranslationWithoutTags },
+    { 'id': 5, 'title': 'Multi-Engine Machine Translation', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F2', 'enable': 1,'function': onMultiEngineMachineTranslation },
+    { 'id': 6, 'title': 'Merge Segments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + M" : "Cmd + M", 'enable': 1,'function': onMergeSegments },
+    { 'id': 7, 'title': 'Extend Selection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Q" : "Cmd + Q", 'enable': 1,'function': onExtendSelection },
+    { 'id': 8, 'title': 'Next Text Range', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + R" : "Cmd + R", 'enable': 1 ,'function': onNextTextRange },
+    { 'id': 9, 'title': 'Copy Source to Target', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1 ,'function': onCopySourcetoTarget },
+    { 'id': 10, 'title': 'Clear Translation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1,'function': onClearTranslation },
+    { 'id': 11, 'title': 'Lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1 ,'function': onLock },
+    { 'id': 12, 'title': 'Unlock', 'icon':  <LockOpenIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1 ,'function': onUnLock },
+    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onDraft },
+    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1 ,'function': onTranslated },
+    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1 ,'function': onReviewed },
+    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onTranslationRejected },
+    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1 ,'function': onTranslationApproved },
+    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+A" : "Option + A", 'enable': 1 ,'function': onConcordanceSearch },
+    { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F4', 'enable': 1 ,'function': onAddNewTerm },
+  ]);
+
+
+  React.useEffect(()=>{
+    
+    let temp = menuItem;
+
+    let tempArr:any = [];
+    if(temp.length > 0) {
+      temp.forEach((item:any) => {
+    
+          if(isLocked == false || item.id === 1 || item.id === 12) {
+            item.enable = 1 
+          } else {
+            item.enable = 0 
+          }
+
+          tempArr.push(item);  
+      });
+    }
+
+    setMenuItem(tempArr);
+  
+  },[isLocked]);
+
 
   return (
     <div style={style()} className="customMenu">
-      <div className={flag==='t' ? `${classes.menuDiv} menuItem`: `${classes.sourceMenuDiv} menuItem`} onClick={onCut}>
+      {menuItem.map((item:any, index:any) =>    
+      item.enable === 1 ?
+       <div className={flag==='t' ? `${classes.menuDiv} menuItem`:  (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem`: `${classes.menuDiv} menuItem` )
+       } onClick={item.function}>
         <div className={classes.menuItems}>
           <div className={classes.menuIcon}>
-            <ShuffleIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Cut</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + X" : "Cmd + X"}
-        </div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onCopy}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <FileCopyIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Copy</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + C" : "Cmd + C"}
-        </div>
-      </div>
-
-      <div
-        className={flag==='t' ? `${classes.menuDiv} menuItem`: `${classes.sourceMenuDiv} menuItem`}
-        onClick={onPaste}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <FileCopyIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Paste</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + V" : "Cmd + V"}
-        </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} menuItem`}
-        onClick={onApplyMachineTranslation}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <TextFormatIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Apply Machine Translation</div>
-        </div>
-
-        <div className={classes.menuInfo}>F1</div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} menuItem`}
-        onClick={onApplyMachineTranslationWithoutTags}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <TextFormatIcon className={classes.iconStyle} fontSize="small" />
+            {item.icon}
           </div>
 
           <div className={classes.menuTitle}>
-            Apply Machine Translation (Without Tags)
+            {item.title}
           </div>
-        </div>
-
-        <div className={classes.menuInfo}>{checkOs ? "Ctrl+X" : "Cmd+X"}</div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} ${classes.textStyle} menuItem`}
-        onClick={onMultiEngineMachineTranslation}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <HelpOutlineIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>
-            Multi-Engine Machine Translation
-          </div>
-        </div>
-
-        <div className={classes.menuInfo}>F2</div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} ${classes.textStyle} menuItem`}
-        onClick={onMergeSegments}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <RemoveIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Merge Segments</div>
         </div>
 
         <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + M" : "Cmd + M"}
+          {item.key}
         </div>
       </div>
+      :
+      <></>
+      )}
+  
 
-      <div
-        className={`${classes.menuDiv} menuItem`}
-        onClick={onExtendSelection}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <SwapHorizIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Extend Selection</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + Q" : "Cmd + Q"}
-        </div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onNextTextRange}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <ArrowDropDownCircleOutlinedIcon
-              className={classes.iconStyle}
-              fontSize="small"
-            />
-          </div>
-
-          <div className={classes.menuTitle}>Next Text Range</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + R" : "Cmd + R"}
-        </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} menuItem`}
-        onClick={onCopySourcetoTarget}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <DoubleArrowOutlinedIcon
-              className={classes.iconStyle}
-              fontSize="small"
-            />
-          </div>
-
-          <div className={classes.menuTitle}>Copy Source to Target</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + I" : "Cmd + I"}
-        </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} ${classes.textStyle} menuItem`}
-        onClick={onClearTranslation}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <GradientOutlinedIcon
-              className={classes.iconStyle}
-              fontSize="small"
-            />
-          </div>
-
-          <div className={classes.menuTitle}>Clear Translation</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + D" : "Cmd + D"}
-        </div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onLock}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <LockIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Lock</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + L" : "Cmd + L"}
-        </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} ${classes.textStyle} menuItem`}
-        onClick={onUnLock}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <LockOpenIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Unlock</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + K" : "Cmd + K"}
-        </div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onDraft}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <EditIcon className={classes.iconPrimary} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Draft</div>
-        </div>
-
-        <div className={classes.menuInfo}></div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onTranslated}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <CheckIcon className={classes.iconPrimary} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Translated</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-          {checkOs ? "Ctrl + Enter" : "Cmd + Enter"}
-        </div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onReviewed}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <CheckCircleIcon className={classes.iconPrimary} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Reviewed</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-        {checkOs ? "ALT+Enter" : "Option + Enter"}
-          </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} menuItem`}
-        onClick={onTranslationRejected}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <ErrorIcon className={classes.iconWarning} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Translation Rejected</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-        {checkOs ? "ALT+P" : "Option + P"}
-        </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} ${classes.textStyle} menuItem`}
-        onClick={onTranslationApproved}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <CheckCircleIcon className={classes.iconSuccess} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Translation Approved</div>
-        </div>
-
-        <div className={classes.menuInfo}>
-        {checkOs ? "ALT+A" : "Option + A"}
-        </div>
-      </div>
-
-      <div
-        className={`${classes.menuDiv} ${classes.textStyle} menuItem`}
-        onClick={onConcordanceSearch}
-      >
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <SearchIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Concordance Search</div>
-        </div>
-
-        <div className={classes.menuInfo}>F3</div>
-      </div>
-
-      <div className={`${classes.menuDiv} menuItem`} onClick={onAddNewTerm}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            <AddIcon className={classes.iconStyle} fontSize="small" />
-          </div>
-
-          <div className={classes.menuTitle}>Add New Term</div>
-        </div>
-
-        <div className={classes.menuInfo}>F2</div>
-      </div>
     </div>
   );
 };

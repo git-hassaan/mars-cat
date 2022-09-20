@@ -93,6 +93,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     };
   }, [appState.data]);
 
+
   const onSaveSegments = (e: any, row: any) => {
     //  console.log('row.target ', row.target);
 
@@ -200,7 +201,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       onRightClickData,
       selected,
       flag,
-      checkPropagation
+      checkPropagation,
     );
     if (res && res.length > 0) {
       setTranslationData(res);
@@ -219,6 +220,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   ) => {
     setSelected(row.id);
     setOnRightClickData(row.target);
+    setIsLocked(row.isLocked)
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -228,6 +230,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -241,6 +244,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   };
 
   const [flag, setFlag]: any = useState();
+  const [isLocked, setIsLocked]: any = useState(false);
 
   const handleFocusSource = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -248,6 +252,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   ) => {
     setFlag("s");
     setSelected(row.id);
+    console.log(row.isLocked, "RoW.islOckedddd")
+    setIsLocked(row.isLocked)
     setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
@@ -258,6 +264,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    
+
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -413,7 +421,13 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   return (
     <Box>
       {showMenu ? (
-        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} />
+        
+        <Menu x={x} y={y}
+          showMenu={showMenu}
+          menuData={menuData}
+          flag={flag}
+          isLocked={isLocked}
+        />
       ) : (
         ""
       )}
@@ -437,7 +451,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
         <Divider />
         <Box p={3}>
-          <TableContainer>
+          <TableContainer
+          //  onBlur={()=>appState.selected = 0}
+           >
+
             <Table
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
@@ -513,6 +530,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           TargetKeyUp(e, menuData, row, appDispatch, appState)
                         }
                         onInput={(e: any) => handleInput(e, row)}
+                        onClick={() => appState.selected = row.id}
+                        // onBlur = {()=> appState.selected = 0}
                       >
                         <div
                           style={style()}
@@ -540,7 +559,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        contentEditable={true}
+                        contentEditable
                         // @ts-ignore
                         onInput={(e) => handleInput(e, row)}
                         // @ts-ignore
@@ -549,7 +568,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onKeyUp={(e) =>
                           TargetKeyUp(e, menuData, row, appDispatch, appState)
                         }
-                        onBlur={(e) => onSaveSegments(e, translationData[ind])}
+                        onClick={() => appState.selected = row.id}
+                        // onBlur = {()=> appState.selected = 0}
+                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
                           className="editorjs"
