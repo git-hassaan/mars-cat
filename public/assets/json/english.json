@@ -46,7 +46,7 @@
       "quality": "L1",
       "below": "f07a307f3b13",
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [
         {
@@ -79,7 +79,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
@@ -93,7 +93,7 @@
       "id": "47",
       "source": "Other brand names, software and hardware names referred to in this quick guide are subject to trademark or patent protection.",
       "target": "Other brand names, software and hardware names referred to in this quick guide are subject to trademark or patent protection.",
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "p": "draft",
       "cb": "testtranslator",
@@ -121,7 +121,7 @@
       "id": "48",
       "source": "The mentioning of product names is for information purposes only and does not constitute misuse of a trademark.",
       "target": "The mentioning of product names is for information purposes only and does not constitute misuse of a trademark.",
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "p": "draft",
       "l": false,
@@ -160,7 +160,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
@@ -188,7 +188,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
@@ -216,7 +216,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
@@ -243,7 +243,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
@@ -267,7 +267,7 @@
       "percent": 99,
       "quality": "L1",
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": [
@@ -296,7 +296,7 @@
       "percent": 91,
       "quality": "L1",
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": [
@@ -332,7 +332,7 @@
       "percent": 52,
       "quality": "MARS",
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": [
@@ -364,7 +364,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
@@ -391,7 +391,7 @@
       "originChanged": false,
       "percent": 100,
       "comments": [],
-      "isLocked": "false",
+      "isLocked": false,
       "state": "initial",
       "mts": [],
       "qa": []
