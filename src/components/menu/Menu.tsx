@@ -19,12 +19,12 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 
 
-const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state, updatedMenuItems }: any, props: any) => {
+const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: any) => {
   const classes = useStyles({});
   const style = (): any => {
     return {
       width: "347px",
-      height: "477px",
+      height: "auto",
       zIndex: 1,
       backgroundColor: "#ffffff",
       borderRadius: "0px",
@@ -55,15 +55,11 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state, updatedMenuItem
   };
 
   const onLock = (e: any) => {
-    
-    // console.log("onLock ", e);
     menuData("lock");
-    
     // console.log(isLocked, "isLockedddddddd")
   };
 
   const onUnLock = (e: any) => {
-    console.log("onUnLock ", e);
     menuData("unlock");
     let temp= menuItem;
 
@@ -74,11 +70,8 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state, updatedMenuItem
       else{
         item.enable = 1
       }
-    
     })
     setMenuItem(temp);
-
-    console.log(isLocked, "isLockedddddddd")
   };
 
   const onDraft = (e: any) => {
@@ -129,10 +122,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state, updatedMenuItem
   };
 
   const onMergeSegments = (e: any) => {
-    // console.log('onMergeSegments ' ,e);
     menuData("merge");
-
-    
   };
 
   const onExtendSelection = (e: any) => {
@@ -162,26 +152,26 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state, updatedMenuItem
 
 
   const [menuItem, setMenuItem]:any = useState([ 
-    { 'id': 0, 'title': 'Cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut, class: `${classes.menuDiv}` },
-    { 'id': 1, 'title': 'Copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy, class: `${classes.menuDiv}`  },
-    { 'id': 2, 'title': 'Paste', 'icon':  <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + V" : "Cmd + V", 'enable': 1,'function': onPaste, class: `${classes.menuDiv}`  },
-    { 'id': 3, 'title': 'Apply Machine Translation', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F1', 'enable': 1,'function': onApplyMachineTranslation, class: `${classes.menuDiv}` },
-    { 'id': 4, 'title': 'Apply Machine Translation (Without Tags)', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl+X" : "Cmd+X", 'enable': 1,'function': onApplyMachineTranslationWithoutTags, class: `${classes.menuDiv}` },
-    { 'id': 5, 'title': 'Multi-Engine Machine Translation', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F2', 'enable': 1,'function': onMultiEngineMachineTranslation, class: `${classes.menuDiv}` },
-    { 'id': 6, 'title': 'Merge Segments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + M" : "Cmd + M", 'enable': 1,'function': onMergeSegments, class: `${classes.menuDiv}` },
-    { 'id': 7, 'title': 'Extend Selection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Q" : "Cmd + Q", 'enable': 1,'function': onExtendSelection, class: `${classes.menuDiv}` },
-    { 'id': 8, 'title': 'Next Text Range', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + R" : "Cmd + R", 'enable': 1 ,'function': onNextTextRange, class: `${classes.menuDiv}`},
-    { 'id': 9, 'title': 'Copy Source to Target', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1 ,'function': onCopySourcetoTarget, class: `${classes.menuDiv}`},
-    { 'id': 10, 'title': 'Clear Translation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1,'function': onClearTranslation, class: `${classes.menuDiv}` },
-    { 'id': 11, 'title': 'Lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1 ,'function': onLock, class: `${classes.menuDiv}`},
-    { 'id': 12, 'title': 'Unlock', 'icon':  <LockOpenIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1 ,'function': onUnLock, class: `${classes.menuDiv}`},
-    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onDraft, class: `${classes.menuDiv}`},
-    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1 ,'function': onTranslated, class: `${classes.menuDiv}`},
-    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1 ,'function': onReviewed, class: `${classes.menuDiv}`},
-    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onTranslationRejected, class: `${classes.menuDiv}`},
-    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1 ,'function': onTranslationApproved, class: `${classes.menuDiv}`},
-    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+A" : "Option + A", 'enable': 1 ,'function': onConcordanceSearch, class: `${classes.menuDiv}`},
-    { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F4', 'enable': 1 ,'function': onAddNewTerm, class: `${classes.menuDiv}`},
+    { 'id': 0, 'title': 'Cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
+    { 'id': 1, 'title': 'Copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy },
+    { 'id': 2, 'title': 'Paste', 'icon':  <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + V" : "Cmd + V", 'enable': 1,'function': onPaste },
+    { 'id': 3, 'title': 'Apply Machine Translation', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F1', 'enable': 1,'function': onApplyMachineTranslation },
+    { 'id': 4, 'title': 'Apply Machine Translation (Without Tags)', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl+X" : "Cmd+X", 'enable': 1,'function': onApplyMachineTranslationWithoutTags },
+    { 'id': 5, 'title': 'Multi-Engine Machine Translation', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F2', 'enable': 1,'function': onMultiEngineMachineTranslation },
+    { 'id': 6, 'title': 'Merge Segments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + M" : "Cmd + M", 'enable': 1,'function': onMergeSegments },
+    { 'id': 7, 'title': 'Extend Selection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Q" : "Cmd + Q", 'enable': 1,'function': onExtendSelection },
+    { 'id': 8, 'title': 'Next Text Range', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + R" : "Cmd + R", 'enable': 1 ,'function': onNextTextRange },
+    { 'id': 9, 'title': 'Copy Source to Target', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1 ,'function': onCopySourcetoTarget },
+    { 'id': 10, 'title': 'Clear Translation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1,'function': onClearTranslation },
+    { 'id': 11, 'title': 'Lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1 ,'function': onLock },
+    { 'id': 12, 'title': 'Unlock', 'icon':  <LockOpenIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1 ,'function': onUnLock },
+    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onDraft },
+    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1 ,'function': onTranslated },
+    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1 ,'function': onReviewed },
+    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onTranslationRejected },
+    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1 ,'function': onTranslationApproved },
+    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+A" : "Option + A", 'enable': 1 ,'function': onConcordanceSearch },
+    { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F4', 'enable': 1 ,'function': onAddNewTerm },
   ]);
 
 
@@ -225,7 +215,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state, updatedMenuItem
         </div>
 
         <div className={classes.menuInfo}>
-          {item.key} {item.enable}
+          {item.key}
         </div>
       </div>
       :

@@ -29,4 +29,5 @@ export interface IAppState {
   showCode: boolean;
   showWhiteSpace: boolean;
   filters: any;
+  selected: string | number;
 }

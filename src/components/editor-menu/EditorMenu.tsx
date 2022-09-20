@@ -24,11 +24,16 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
       type === "WHITE_SPACES"
     ) {
       appDispatch({ type: type });
-    } else if (type === "MERGE") {
+    }
+    else if(type === "CONFIRM" && appState.selected === 0){
+       
+    }
+    else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
     } else {
       dispatch({ type: type, payload: appState.data });
     }
+
   };
 
   return (

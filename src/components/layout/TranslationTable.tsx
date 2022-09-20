@@ -93,6 +93,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     };
   }, [appState.data]);
 
+
   const onSaveSegments = (e: any, row: any) => {
     //  console.log('row.target ', row.target);
 
@@ -219,6 +220,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   ) => {
     setSelected(row.id);
     setOnRightClickData(row.target);
+    setIsLocked(row.isLocked)
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -449,7 +451,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
         <Divider />
         <Box p={3}>
-          <TableContainer>
+          <TableContainer
+          //  onBlur={()=>appState.selected = 0}
+           >
+
             <Table
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
@@ -525,6 +530,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           TargetKeyUp(e, menuData, row, appDispatch, appState)
                         }
                         onInput={(e: any) => handleInput(e, row)}
+                        onClick={() => appState.selected = row.id}
+                        // onBlur = {()=> appState.selected = 0}
                       >
                         <div
                           style={style()}
@@ -561,7 +568,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onKeyUp={(e) =>
                           TargetKeyUp(e, menuData, row, appDispatch, appState)
                         }
-                        onBlur={(e) => onSaveSegments(e, translationData[ind])}
+                        onClick={() => appState.selected = row.id}
+                        // onBlur = {()=> appState.selected = 0}
+                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
                           className="editorjs"
