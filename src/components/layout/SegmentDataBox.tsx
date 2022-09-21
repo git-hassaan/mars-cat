@@ -36,7 +36,7 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
   const [tbTarget, setTbTarget]: any = useState("");
 
   useEffect(() => {
-    let temp = [
+    let temp: any = [
       {
         from: "TM name",
         contributer: "Translator's name",
@@ -92,6 +92,7 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
           },
         ],
       },
+      { val: "" },
     ];
     setMachineData(temp);
     appDispatch({
@@ -99,7 +100,9 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
       payload: temp,
     });
   }, []);
-
+  // useEffect(() => {
+  //   setValue(machineData[4].val);
+  // }, [appState.segmentData[4].val]);
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////

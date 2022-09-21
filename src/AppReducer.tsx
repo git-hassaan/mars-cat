@@ -14,7 +14,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   segmentData: [],
-  concordSearch: [],
+  concordSearch: { expanded: false, flag: "s", text: "" },
   selected: 0,
 };
 let focus = "";
@@ -288,11 +288,13 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
     });
     if (state.concordSearch.expanded === false) {
       state.concordSearch.expanded = true;
+      state.concordSearch.flag = action.payload.flag;
+      state.concordSearch.text = window.getSelection();
     } else {
       state.concordSearch.expanded = false;
+      state.concordSearch.flag = "s";
+      state.concordSearch.text = "";
     }
-    state.concordSearch.flag = action.payload.flag;
-    state.concordSearch.text = text;
   }
   return { ...state };
 };

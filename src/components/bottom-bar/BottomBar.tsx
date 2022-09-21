@@ -46,6 +46,8 @@ const BottomBar = ({
   };
 
   useEffect(() => {
+    console.log("expanded: ", expanded);
+    console.log("concord: ", appState.concordSearch.expanded);
     const temp = appState.concordSearch;
     setExpanded(temp.expanded);
     setFlag(temp.flag);

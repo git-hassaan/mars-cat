@@ -39,7 +39,17 @@ const SearchTab = ({
   const classes = useStyles();
   const [type, setType] = React.useState("1");
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: any) => {
+    setText(event.target.value);
+    // setType(event.target.value);
+  };
+  const handleRadio = (event: any) => {
+    if (event.target.value === "1") {
+      setFlag("s");
+    } else {
+      setFlag("t");
+    }
+    setText(text);
     setType(event.target.value);
   };
 
@@ -48,7 +58,11 @@ const SearchTab = ({
       <>
         <Box className={classes.typeRadioWrap} mb={2}>
           <FormControl>
-            <RadioGroup name="type" value={type} onChange={handleChange}>
+            <RadioGroup
+              name="type"
+              value={type}
+              onChange={(e) => handleRadio(e)}
+            >
               <FormControlLabel
                 value="1"
                 control={<Radio checked={flag === "s"} />}
@@ -66,6 +80,7 @@ const SearchTab = ({
             size="small"
             placeholder="Text"
             value={text}
+            onChange={(e) => handleChange(e)}
           />
           <Button
             className={classes.searchBtn}
