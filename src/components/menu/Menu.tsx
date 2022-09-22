@@ -18,8 +18,10 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 import React from "react";
 
-const Menu = ({ x, y, showMenu, menuData, appDispatch }: any, props: any) => {
-  const classes = useStyles({});
+const Menu = (
+  { x, y, showMenu, menuData, flag, appDispatch }: any,
+  props: any
+) => {
   const style = (): any => {
     return {
       width: "347px",
@@ -37,6 +39,13 @@ const Menu = ({ x, y, showMenu, menuData, appDispatch }: any, props: any) => {
       border: "1px solid #c5c5c5",
     };
   };
+
+  const classes = useStyles({});
+  const [selection, setSelection] = React.useState("");
+  React.useEffect(() => {
+    const selectedText: any = window.getSelection()?.toString();
+    setSelection(selectedText);
+  }, []);
 
   const [checkOs, setCheckOs] = React.useState(true);
   // const onClick = () => alert('hi');
@@ -84,8 +93,12 @@ const Menu = ({ x, y, showMenu, menuData, appDispatch }: any, props: any) => {
   };
 
   const onConcordanceSearch = (e: any) => {
-    console.log("onConcordanceSearch ", e);
-    menuData("concordanceSearch");
+    // alert(selection);
+    const text = selection;
+    appDispatch({
+      type: "CONCORDANCE_SEARCH",
+      payload: { flag, text },
+    });
   };
 
   const onTranslationRejected = (e: any) => {
@@ -115,7 +128,6 @@ const Menu = ({ x, y, showMenu, menuData, appDispatch }: any, props: any) => {
     appDispatch({
       type: "MERGE",
     });
-
   };
 
   const onExtendSelection = (e: any) => {

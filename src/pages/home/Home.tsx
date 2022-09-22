@@ -46,8 +46,6 @@ const Home = () => {
     script2.onload = () => scriptLoaded2();
     document.body.appendChild(script2);
 
-    // state.concordSearch = { expanded: false, flag: "s", text: "" };
-
     return () => {
       document.body.removeChild(script2);
     };

@@ -1,5 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
+import { isEmptyBindingElement } from "typescript";
 
 interface IAction {
   type: string;
@@ -280,24 +281,37 @@ const translationMatches = (state: IAppState, action: IAction) => {
 };
 const concordanceSearch = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    let text = "";
-    state.data.forEach((row: any) => {
-      if (row.id === focus) {
-        text = row.t;
+    const text = action.payload.text;
+    const resp = state.data.filter((row: any) => row.id === focus);
+    if (resp.length > 0) {
+      if (resp[0].t.includes(text) || resp[0].s.includes(text)) {
+        if (state.concordSearch.expanded === false) {
+          state.concordSearch.expanded = true;
+        }
+        if (text !== "") {
+          state.concordSearch.flag = action.payload.flag;
+          state.concordSearch.text = text;
+        } else {
+          state.concordSearch.flag = "";
+        }
       }
-    });
-    if (state.concordSearch.expanded === false) {
-      state.concordSearch.expanded = true;
-      state.concordSearch.flag = action.payload.flag;
-      state.concordSearch.text = window.getSelection();
-    } else {
-      state.concordSearch.expanded = false;
-      state.concordSearch.flag = "s";
-      state.concordSearch.text = "";
     }
   }
   return { ...state };
 };
+
+const concordanceReplace = (state: IAppState, action: IAction) => {
+  if (focus !== "") {
+    const textToReplace = action.payload.text.toString();
+    const replaceWith = action.payload.row.target.toString();
+
+    let doc: any = document.getElementById("custom-editor" + focus);
+    doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+  }
+
+  return { ...state };
+};
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -341,6 +355,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return translationMatches(state, action);
     case "CONCORDANCE_SEARCH":
       return concordanceSearch(state, action);
+    case "CONCORDANCE_REPLACE":
+      return concordanceReplace(state, action);
     default:
       return state;
   }

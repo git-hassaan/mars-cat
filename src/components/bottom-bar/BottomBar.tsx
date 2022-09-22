@@ -33,8 +33,6 @@ const BottomBar = ({
 }: IProps) => {
   const classes = useStyles();
   const [value, setValue] = React.useState("history");
-  const [flag, setFlag] = React.useState("");
-  const [text, setText] = React.useState("");
 
   const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
     if (!expanded) {
@@ -46,12 +44,8 @@ const BottomBar = ({
   };
 
   useEffect(() => {
-    console.log("expanded: ", expanded);
-    console.log("concord: ", appState.concordSearch.expanded);
     const temp = appState.concordSearch;
     setExpanded(temp.expanded);
-    setFlag(temp.flag);
-    setText(temp.text);
     setValue("search");
   }, [appState.concordSearch.expanded]);
 
@@ -127,11 +121,8 @@ const BottomBar = ({
           <Box width="100%" height={250} overflow="auto" p={2} pt={0}>
             <SearchTab
               value={value}
-              flag={flag}
-              text={text}
-              setFlag={setFlag}
-              setText={setText}
               appState={appState}
+              appDispatch={appDispatch}
             />
             <HistoryTab value={value} />
             <QATab value={value} />

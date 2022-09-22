@@ -24,9 +24,10 @@ const TargetKeyDown = (
   }
   if (code == 114) {
     event.preventDefault();
+    const text: any = window.getSelection()?.toString();
     appDispatch({
       type: "CONCORDANCE_SEARCH",
-      payload: { appState, flag },
+      payload: { flag, text },
     });
   }
 };
