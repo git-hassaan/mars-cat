@@ -26,14 +26,20 @@ import { IAppState, } from "src/interfaces";
 interface IProps {
     appState: IAppState;
     appDispatch: Function;
+    toggle: any;
+    setToggle: Function;
 }
-const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
+const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("tm");
     const [input, setInput] = useState("");
     const [machineData, setMachineData]: any = useState([]);
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
+
+    useEffect(() => {
+        setValue(toggle);
+    }, [toggle]);
 
     useEffect(() => {
         let temp = [
@@ -79,23 +85,21 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                 ],
             },
             {
-
-
                 link: "Translator's name",
                 data: [
                     {
                         id: 0,
-                        message: "凝心聚力，继往开来 携手共谱合作新篇章",
-                        date: "100%",
-                        user_type:
-                            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+                        message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+                        date: "2021.07.13 11:20:43",
+                        user:
+                            "自己的用户名",
                     },
                     {
                         id: 1,
-                        message: "凝心聚力，继往开来 携手共谱合作新篇章",
-                        date: "100%",
-                        user_type:
-                            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+                        message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+                        date: "2021.07.13 11:20:43",
+                        user:
+                            "自己的用户名",
                     },
                 ],
             },
@@ -125,8 +129,15 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
     /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    const handleInputChange = (e: any) => {
+        setInput(e.target.value);
+        console.log(input, "Query Log Input Change")
+    };
+
+
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         setValue(newValue);
+        setToggle(newValue);
     };
 
     const addRow = () => {
@@ -154,9 +165,27 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
             console.log("Not Fatal Error");
         }
     };
+
+    const handleAdd = () => {
+        const newData = input;
+        setInput(newData);
+        console.log(newData, "New DATA");
+
+        const temp = machineData[2].data;
+
+        temp.push({
+            id: "",
+            date: "80%",
+            message: input,
+            user: "Hamid"
+        });
+        machineData[2].data = temp;
+        setInput("");
+    }
+
     return (
         <Box height="100%">
-            <Paper className={classes.boxWrap} elevation={1}>
+            <Paper id="parent" className={classes.boxWrap} elevation={1}>
                 <Box p={3}>
                     <AppBar
                         className={classes.segmentTabBar}
@@ -388,6 +417,8 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                                     rows={6}
                                     fullWidth
                                     variant="outlined"
+                                    onChange={(e) => handleInputChange(e)}
+                                    value={input}
                                 />
                                 <Button
                                     size="small"
@@ -395,6 +426,7 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                                     color="primary"
                                     className={classes.addQueryBtn}
                                     disableElevation
+                                    onClick={handleAdd}
                                 >
                                     Add
                                 </Button>
@@ -402,9 +434,10 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                             <Box py={4}>
                                 <Divider />
                             </Box>
-                            {[0, 1].map((val, index) => (
-                                <MessageBox />
-                            ))}
+                            {machineData.length > 0 &&
+                                machineData[2].data.map((val: any, index: number) => (
+                                    <MessageBox id={val.id} date={val.date} message={val.message} user={val.user} />
+                                ))}
                         </>
                     </TabPanel>
                 </Box>

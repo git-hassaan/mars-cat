@@ -16,6 +16,7 @@ const Home = () => {
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
+    const [toggle, setToggle]: any = useState("tm");
 
     const { data, loading, error } = useQuery(
         PROJECT_DETAIL("202209161663324236")
@@ -63,7 +64,6 @@ const Home = () => {
         </div>
     }
 
-
     return (
         <div className="App">
             <ThemeProvider
@@ -90,7 +90,7 @@ const Home = () => {
                     pb={expanded ? "320px" : 8}
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout appState={state} appDispatch={dispatch} />
+                    <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} />
                 </Box>
                 <BottomBar setExpanded={setExpanded} expanded={expanded} />
             </ThemeProvider>
