@@ -17,8 +17,10 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
 
+    let projectId = "202209231663918116";
+
     const { data, loading, error } = useQuery(
-        PROJECT_DETAIL("202209161663324236")
+        PROJECT_DETAIL(projectId)
     );
 
     // let loading = false;
@@ -63,7 +65,6 @@ const Home = () => {
         </div>
     }
 
-
     return (
         <div className="App">
             <ThemeProvider
@@ -81,6 +82,7 @@ const Home = () => {
                     themeType={themeType}
                     appDispatch={dispatch}
                     headerData={data?.getProjectDetailById}
+                    projectId={projectId}
                 />}
 
                 <Box
@@ -92,7 +94,11 @@ const Home = () => {
                     <EditorMenu appState={state} appDispatch={dispatch} />
                     <Layout appState={state} appDispatch={dispatch} />
                 </Box>
-                <BottomBar setExpanded={setExpanded} expanded={expanded} />
+                <BottomBar
+                    appState={state}
+                    appDispatch={dispatch}
+                    setExpanded={setExpanded}
+                    expanded={expanded} />
             </ThemeProvider>
         </div>
     );

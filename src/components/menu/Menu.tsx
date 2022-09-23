@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, { useState, useEffect } from "react";
 import useStyles from "./MenuStyle";
 import ShuffleIcon from "@material-ui/icons/Shuffle";
 import FileCopyIcon from "@material-ui/icons/FileCopy";
@@ -19,7 +19,7 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 
 
-const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: any) => {
+const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) => {
   const classes = useStyles({});
   const style = (): any => {
     return {
@@ -39,8 +39,14 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: a
     };
   };
 
-  const [checkOs, setCheckOs] = React.useState(true);
+  const [checkOs, setCheckOs] = useState(true);
   // const onClick = () => alert('hi');
+
+  const [selection, setSelection] = useState("");
+  useEffect(() => {
+    const selectedText: any = window.getSelection()?.toString();
+    setSelection(selectedText);
+  }, []);
 
   const onCut = (e: any) => {
     menuData("cut");
@@ -61,13 +67,12 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: a
 
   const onUnLock = (e: any) => {
     menuData("unlock");
-    let temp= menuItem;
-
-    temp.forEach((item:any)=>{
-      if(item.id ===11){
+    let temp = menuItem;
+    temp.forEach((item: any) => {
+      if (item.id === 11) {
         item.enable = 0
       }
-      else{
+      else {
         item.enable = 1
       }
     })
@@ -95,8 +100,14 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: a
   };
 
   const onConcordanceSearch = (e: any) => {
-    console.log("onConcordanceSearch ", e);
-    menuData("concordanceSearch");
+
+    // menuData("concordanceSearch");
+    const text = selection;
+    console.log(" onConcordanceSearch ", selection);
+    appDispatch({
+      type: "CONCORDANCE_SEARCH",
+      payload: { flag, selection },
+    });
   };
 
   const onTranslationRejected = (e: any) => {
@@ -151,77 +162,77 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, state }: any, props: a
   })
 
 
-  const [menuItem, setMenuItem]:any = useState([ 
-    { 'id': 0, 'title': 'Cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
-    { 'id': 1, 'title': 'Copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy },
-    { 'id': 2, 'title': 'Paste', 'icon':  <FileCopyIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + V" : "Cmd + V", 'enable': 1,'function': onPaste },
-    { 'id': 3, 'title': 'Apply Machine Translation', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F1', 'enable': 1,'function': onApplyMachineTranslation },
-    { 'id': 4, 'title': 'Apply Machine Translation (Without Tags)', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl+X" : "Cmd+X", 'enable': 1,'function': onApplyMachineTranslationWithoutTags },
-    { 'id': 5, 'title': 'Multi-Engine Machine Translation', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F2', 'enable': 1,'function': onMultiEngineMachineTranslation },
-    { 'id': 6, 'title': 'Merge Segments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + M" : "Cmd + M", 'enable': 1,'function': onMergeSegments },
-    { 'id': 7, 'title': 'Extend Selection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Q" : "Cmd + Q", 'enable': 1,'function': onExtendSelection },
-    { 'id': 8, 'title': 'Next Text Range', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + R" : "Cmd + R", 'enable': 1 ,'function': onNextTextRange },
-    { 'id': 9, 'title': 'Copy Source to Target', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1 ,'function': onCopySourcetoTarget },
-    { 'id': 10, 'title': 'Clear Translation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1,'function': onClearTranslation },
-    { 'id': 11, 'title': 'Lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1 ,'function': onLock },
-    { 'id': 12, 'title': 'Unlock', 'icon':  <LockOpenIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1 ,'function': onUnLock },
-    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onDraft },
-    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1 ,'function': onTranslated },
-    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1 ,'function': onReviewed },
-    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small"/>, 'key': '', 'enable': 1 ,'function': onTranslationRejected },
-    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1 ,'function': onTranslationApproved },
-    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small"/>, 'key': checkOs ? "ALT+A" : "Option + A", 'enable': 1 ,'function': onConcordanceSearch },
-    { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small"/>, 'key': 'F4', 'enable': 1 ,'function': onAddNewTerm },
+  const [menuItem, setMenuItem]: any = useState([
+    { 'id': 0, 'title': 'Cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
+    { 'id': 1, 'title': 'Copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy },
+    { 'id': 2, 'title': 'Paste', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + V" : "Cmd + V", 'enable': 1, 'function': onPaste },
+    { 'id': 3, 'title': 'Apply Machine Translation', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F1', 'enable': 1, 'function': onApplyMachineTranslation },
+    { 'id': 4, 'title': 'Apply Machine Translation (Without Tags)', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl+X" : "Cmd+X", 'enable': 1, 'function': onApplyMachineTranslationWithoutTags },
+    { 'id': 5, 'title': 'Multi-Engine Machine Translation', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F2', 'enable': 1, 'function': onMultiEngineMachineTranslation },
+    { 'id': 6, 'title': 'Merge Segments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + M" : "Cmd + M", 'enable': 1, 'function': onMergeSegments },
+    { 'id': 7, 'title': 'Extend Selection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + Q" : "Cmd + Q", 'enable': 1, 'function': onExtendSelection },
+    { 'id': 8, 'title': 'Next Text Range', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + R" : "Cmd + R", 'enable': 1, 'function': onNextTextRange },
+    { 'id': 9, 'title': 'Copy Source to Target', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1, 'function': onCopySourcetoTarget },
+    { 'id': 10, 'title': 'Clear Translation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1, 'function': onClearTranslation },
+    { 'id': 11, 'title': 'Lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1, 'function': onLock },
+    { 'id': 12, 'title': 'Unlock', 'icon': <LockOpenIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1, 'function': onUnLock },
+    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={classes.iconStyle} fontSize="small" />, 'key': '', 'enable': 1, 'function': onDraft },
+    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1, 'function': onTranslated },
+    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1, 'function': onReviewed },
+    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small" />, 'key': '', 'enable': 1, 'function': onTranslationRejected },
+    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1, 'function': onTranslationApproved },
+    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+A" : "Option + A", 'enable': 1, 'function': onConcordanceSearch },
+    { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F4', 'enable': 1, 'function': onAddNewTerm },
   ]);
 
 
-  React.useEffect(()=>{
-    
+  React.useEffect(() => {
+
     let temp = menuItem;
 
-    let tempArr:any = [];
-    if(temp.length > 0) {
-      temp.forEach((item:any) => {
-    
-          if(isLocked == false || item.id === 1 || item.id === 12) {
-            item.enable = 1 
-          } else {
-            item.enable = 0 
-          }
+    let tempArr: any = [];
+    if (temp.length > 0) {
+      temp.forEach((item: any) => {
 
-          tempArr.push(item);  
+        if (isLocked == false || item.id === 1 || item.id === 12) {
+          item.enable = 1
+        } else {
+          item.enable = 0
+        }
+
+        tempArr.push(item);
       });
     }
 
     setMenuItem(tempArr);
-  
-  },[isLocked]);
+
+  }, [isLocked]);
 
 
   return (
     <div style={style()} className="customMenu">
-      {menuItem.map((item:any, index:any) =>    
-      item.enable === 1 ?
-       <div className={flag==='t' ? `${classes.menuDiv} menuItem`:  (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem`: `${classes.menuDiv} menuItem` )
-       } onClick={item.function}>
-        <div className={classes.menuItems}>
-          <div className={classes.menuIcon}>
-            {item.icon}
-          </div>
+      {menuItem.map((item: any, index: any) =>
+        item.enable === 1 ?
+          <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
+          } onClick={item.function}>
+            <div className={classes.menuItems}>
+              <div className={classes.menuIcon}>
+                {item.icon}
+              </div>
 
-          <div className={classes.menuTitle}>
-            {item.title}
-          </div>
-        </div>
+              <div className={classes.menuTitle}>
+                {item.title}
+              </div>
+            </div>
 
-        <div className={classes.menuInfo}>
-          {item.key}
-        </div>
-      </div>
-      :
-      <></>
+            <div className={classes.menuInfo}>
+              {item.key}
+            </div>
+          </div>
+          :
+          <></>
       )}
-  
+
 
     </div>
   );

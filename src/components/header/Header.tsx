@@ -11,8 +11,8 @@ import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 
 import { IGetProjectDetailById } from 'src/interfaces';
-import { useMutation } from '@apollo/client';
-import FILE_SEGMENTS from 'src/helpers/mutations/getFileSegments';
+import { useQuery } from '@apollo/client';
+import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
 
 
 interface IProps {
@@ -20,10 +20,11 @@ interface IProps {
     themeType: string,
     appDispatch: Function,
     headerData: IGetProjectDetailById,
+    projectId: string
 }
 
 
-const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }: IProps) => {
 
     const classes = useStyles();
     const [openSetting, setOpenSetting] = useState(false);
@@ -31,38 +32,24 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
 
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
     let projectDetailById = headerData?.id;
-    let scrLang1 = headerData?.sl?.code;
+    let [scrLang1, setSrcLang1] = useState(headerData?.sl?.code);
     let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
-    const [GetFileSegments, { data, error }] = useMutation(FILE_SEGMENTS, { errorPolicy: 'all' }); // none
+    let [fileId, setFileId] = useState(headerData?.files[0]?.id);
+    // console.log(fileId, ' ', projectId, ' ', scrLang1);
+
+
+    const { data, error } = useQuery(GET_FILESEGMENTS_BY_LANGUAGE(fileId, projectId, scrLang1)); // none
 
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-        if (file1)
-            getSegments(file1);
+
     }, []);
 
     // none all
 
-    const getSegments = (file: any) => {
-        // console.log('file -=-=>', file);
-        if (file) {
-            // console.log('id: ', file?.id, ' file1.url: ', file?.url, ' filename: ', file?.filename, ' projectDetailById: ', projectDetailById, 'scrLang', scrLang1)
-            if (projectDetailById && file1?.id && file?.filename && file?.url && scrLang1) {
-                GetFileSegments({
-                    variables: {
-                        projectId: projectDetailById,
-                        fileId: file?.id,
-                        uri: file?.url,
-                        filename: file?.filename,
-                        srcLang: scrLang1,
-                    }
-                });
-            }
-        }
-    }
 
     const handleToggle = () => {
         setOpen((prevOpen) => !prevOpen);
@@ -83,7 +70,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData }: IProps) =>
         setOpen(false);
         setFileName(name);
         setFile1(item);
-        getSegments(item);
+        setFileId(item.id);
+
     };
 
     const handleListKeyDown = (event: React.KeyboardEvent) => {

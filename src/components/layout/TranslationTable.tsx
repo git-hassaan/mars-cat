@@ -26,7 +26,7 @@ import {
   HandleReplaceAll,
   ClickPropagationFlow,
   RightClickFunction,
-  TargetKeyUp,
+  TargetKeyDown,
   MakePropArray,
   GetIcon,
   ReplaceSearch,
@@ -264,7 +264,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    
+
 
     if (findRow === undefined) {
       appDispatch({
@@ -418,15 +418,19 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     </div>
   }
 
+
+
   return (
     <Box>
       {showMenu ? (
-        
-        <Menu x={x} y={y}
+
+        <Menu
+          x={x} y={y}
           showMenu={showMenu}
           menuData={menuData}
           flag={flag}
           isLocked={isLocked}
+          appDispatch={appDispatch}
         />
       ) : (
         ""
@@ -453,7 +457,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
         <Box p={3}>
           <TableContainer
           //  onBlur={()=>appState.selected = 0}
-           >
+          >
 
             <Table
               className={`${classes.translationTable} custom-table`}
@@ -526,12 +530,12 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag)
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => appState.selected = row.id}
-                        // onBlur = {()=> appState.selected = 0}
+                      // onBlur = {()=> appState.selected = 0}
                       >
                         <div
                           style={style()}
@@ -565,12 +569,12 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         // @ts-ignore
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag)
                         }
                         onClick={() => appState.selected = row.id}
-                        // onBlur = {()=> appState.selected = 0}
-                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
+                      // onBlur = {()=> appState.selected = 0}
+                      // onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
                           className="editorjs"

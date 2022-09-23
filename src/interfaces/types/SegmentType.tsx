@@ -1,4 +1,6 @@
 export interface ISegment {
+  t: string;
+  s: string;
   target: string;
   source: any;
   id: string | number;
@@ -31,4 +33,5 @@ export interface IAppState {
   filters: any;
   selected: string | number;
   segmentData: ISegment[];
+  concordSearch: any,
 }

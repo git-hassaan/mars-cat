@@ -44,48 +44,45 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     useEffect(() => {
         setSegmentsDispatch();
 
- 
+
 
 
     }, [data1, fileName]);
 
     const setSegmentsDispatch = () => {
         let temp: any = [];
-        let files = data1?.getFileSegments?.files;
+        let files = data1?.getFileSegmentsByLanguage;
         if (files) {
-            files.forEach((element: any) => {
-                if (element?.name === fileName) {
-                    let units = element?.units;
-                    if (units)
-                        units.forEach((element2: any) => {
-                            let segments = element2.segments[0];
-                            let segments_data = {
-                                id: segments?.sSegmentId,
-                                source: segments.source,
-                                target: segments.target,
-                                state: segments.state,
-                                //  words: segments.words,
-                                isLocked: segments.isLocked,
-                                tSegmentId: segments.tSegmentId,
-                                sSegmentId: segments.sSegmentId,
-                                tl: language?.code,
-                                // __typename: segments.__typename
-                            }
-                            temp.push(segments_data)
-                        });
+            files.forEach((segments: any) => {
+
+
+                let segments_data = {
+                    id: segments?.sSegmentId,
+                    source: segments.source,
+                    target: segments.target,
+                    state: segments.state,
+                    //  words: segments.words,
+                    isLocked: segments.isLocked,
+                    tSegmentId: segments.tSegmentId,
+                    sSegmentId: segments.sSegmentId,
+                    tl: language?.code,
+                    // __typename: segments.__typename
                 }
+                temp.push(segments_data)
+
+
             });
             // console.log('temp ==> ', JSON.stringify(temp, null, 4));
             setSegmentsData(temp);
-     
-        }else{
+
+        } else {
             axios.get(`/assets/json/english.json`)
-            .then((res: any) => {
-                appDispatch({
-                    type: 'CONVERT_DATA',
-                    payload: res.data.segments
+                .then((res: any) => {
+                    appDispatch({
+                        type: 'CONVERT_DATA',
+                        payload: res.data.segments
+                    })
                 })
-            })
         }
     }
 
@@ -94,12 +91,12 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     useEffect(() => {
 
         if (segmentsData)
-        appDispatch({
-            type: 'CONVERT_DATA',
-            payload: segmentsData
-        })
+            appDispatch({
+                type: 'CONVERT_DATA',
+                payload: segmentsData
+            })
 
-  
+
 
     }, [language, appDispatch, segmentsData]);
 
