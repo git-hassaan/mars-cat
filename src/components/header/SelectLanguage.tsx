@@ -44,7 +44,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     useEffect(() => {
         setSegmentsDispatch();
 
- 
+
 
 
     }, [data1, fileName]);
@@ -52,7 +52,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     const setSegmentsDispatch = () => {
         let temp: any = [];
         let files = data1?.getFileSegments?.files;
-        if (files) {
+        if (false) {
             files.forEach((element: any) => {
                 if (element?.name === fileName) {
                     let units = element?.units;
@@ -77,15 +77,15 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
             });
             // console.log('temp ==> ', JSON.stringify(temp, null, 4));
             setSegmentsData(temp);
-     
-        }else{
+
+        } else {
             axios.get(`/assets/json/english.json`)
-            .then((res: any) => {
-                appDispatch({
-                    type: 'CONVERT_DATA',
-                    payload: res.data.segments
+                .then((res: any) => {
+                    appDispatch({
+                        type: 'CONVERT_DATA',
+                        payload: res.data.segments
+                    })
                 })
-            })
         }
     }
 
@@ -94,12 +94,12 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName }: IProps)
     useEffect(() => {
 
         if (segmentsData)
-        appDispatch({
-            type: 'CONVERT_DATA',
-            payload: segmentsData
-        })
+            appDispatch({
+                type: 'CONVERT_DATA',
+                payload: segmentsData
+            })
 
-  
+
 
     }, [language, appDispatch, segmentsData]);
 

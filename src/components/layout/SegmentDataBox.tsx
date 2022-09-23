@@ -36,6 +36,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const [machineData, setMachineData]: any = useState([]);
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
+    const [isEdit, setEdit] = React.useState(false);
+    const [editId, setEditId] = React.useState();
 
     useEffect(() => {
         setValue(toggle);
@@ -134,7 +136,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         console.log(input, "Query Log Input Change")
     };
 
-
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         setValue(newValue);
         setToggle(newValue);
@@ -173,14 +174,63 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
 
         const temp = machineData[2].data;
 
-        temp.push({
-            id: "",
-            date: "80%",
-            message: input,
-            user: "Hamid"
+        let id = machineData[2].data.length;
+
+        if (isEdit) {
+            let temp1 = machineData;
+            temp1[2].data.forEach((element: any) => {
+                if (element.id === editId) {
+                    element.message = input;
+                    setEdit(false)
+                }
+            });
+            setMachineData(temp1);
+            setInput("");
+        } else {
+            temp.push({
+                id: id,
+                date: "80%",
+                message: input,
+                user: "Hamid"
+            });
+            machineData[2].data = temp;
+            setInput("");
+        }
+    }
+
+    const handleEdit = (i: any) => {
+        let temp = machineData;
+
+        temp[2].data.forEach((element: any) => {
+            if (element.id === i) {
+                setInput(element.message);
+                setEdit(true);
+                setEditId(i);
+            }
         });
-        machineData[2].data = temp;
-        setInput("");
+    };
+
+    const handleDelete = (i: any) => {
+        const temp = machineData;
+        temp[2].data.forEach((element: any) => {
+            if (element.id === i) {
+                temp[2].data.splice(i, 1);
+                setMachineData(temp[2]);
+            }
+        });
+
+
+        // var myNewArray = temp[2].data.filter(function (item: any) { return item.id !== id });
+        // setMachineData(myNewArray);
+        // console.log("myNewArray ===> ", myNewArray);
+
+        // setMachineData((element: any) => {
+        //     let newState = element[2].data.filter((item: any) => item.id !== id);
+        //     element[2].data = newState;
+        //     return element;
+        // })
+        // console.log(machineData, 'elllll');
+
     }
 
     return (
@@ -410,6 +460,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                 </Tooltip>
                             </Box>
                             <Box>
+
                                 <TextField
                                     className={classes.queryField}
                                     label="Enter query log"
@@ -420,6 +471,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     onChange={(e) => handleInputChange(e)}
                                     value={input}
                                 />
+
                                 <Button
                                     size="small"
                                     variant="contained"
@@ -436,7 +488,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             </Box>
                             {machineData.length > 0 &&
                                 machineData[2].data.map((val: any, index: number) => (
-                                    <MessageBox id={val.id} date={val.date} message={val.message} user={val.user} />
+                                    <MessageBox id={val.id} date={val.date} message={val.message} user={val.user} handleEdit={handleEdit} handleDelete={handleDelete} />
                                 ))}
                         </>
                     </TabPanel>

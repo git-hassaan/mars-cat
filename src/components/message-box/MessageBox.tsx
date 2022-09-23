@@ -3,15 +3,7 @@ import { Box, Typography } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
 
-
-
-const msgData = [
-    { 'id': 0, 'title': 'Cut', 'enable': 1, },
-]
-
-// id={val.id} date={val.date} message={val.message} user={val.user}
-
-const MessageBox = ({ id, date, message, user }: any) => {
+const MessageBox = ({ id, date, message, user, handleEdit, handleDelete }: any) => {
     const classes = useStyles();
 
     return (
@@ -23,8 +15,8 @@ const MessageBox = ({ id, date, message, user }: any) => {
                     <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{user}</Box>
                 </Box>
                 <Box height={18}>
-                    <Icons.CreateIcon className={`${classes.editIcon} clickable_icon`} />
-                    <Icons.DeleteIcon className={`${classes.deleteIcon} clickable_icon`} />
+                    <Icons.CreateIcon onClick={() => handleEdit(id)} className={`${classes.editIcon} clickable_icon`} />
+                    <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
                 </Box>
             </Box>
         </Box>
