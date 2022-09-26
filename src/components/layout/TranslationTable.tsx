@@ -169,7 +169,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       let editorHTML = document.getElementById("custom-editor" + idArray[i]);
       if (editorHTML) {
         editorHTML.innerHTML =
-          '<span contenteditable class="editorjs">' + rowHtml + "</span>";
+          //  '<span contenteditable class="editorjs">' +
+          rowHtml
+        //   + "</span>";
       }
     }
     for (let i = 0; i < temp.length; i++) {
@@ -230,7 +232,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    console.log(isLocked, 'isLockeddddd')
+    // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -477,7 +479,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           justifyContent="space-between"
                           alignItems="baseline"
                         >
-                          <Box width={"15px"}>{row.id}</Box>
+                          <Box width={"28px"}>{row.id}</Box>
 
                           {propagaionData &&
                             propagaionData.map(
@@ -573,8 +575,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           TargetKeyDown(e, appDispatch, appState, flag)
                         }
                         onClick={() => appState.selected = row.id}
-                      // onBlur = {()=> appState.selected = 0}
-                      // onBlur={(e) => onSaveSegments(e, translationData[ind])}
+                        // onBlur = {()=> appState.selected = 0}
+                        onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       >
                         <Markup
                           className="editorjs"

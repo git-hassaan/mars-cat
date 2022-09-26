@@ -21,18 +21,12 @@ import { IAppState } from "src/interfaces";
 interface IProps {
     appState: IAppState;
     appDispatch: Function;
-    expanded: boolean;
-    setExpanded: Function;
 }
 
-const BottomBar = ({
-    appState,
-    appDispatch,
-    expanded,
-    setExpanded,
-}: IProps) => {
+const BottomBar = ({ appState, appDispatch }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = React.useState("history");
+    const [expanded, setExpanded] = React.useState(false);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
@@ -47,7 +41,7 @@ const BottomBar = ({
         const temp = appState.concordSearch;
         setExpanded(temp.expanded);
         setValue("search");
-    }, [appState.concordSearch.expanded]);
+    }, [appState.concordSearch.text, appState.concordSearch.expanded]);
 
     return (
         <Box
@@ -57,7 +51,13 @@ const BottomBar = ({
             left={0}
             right={0}
         >
-            <Accordion expanded={expanded} onChange={() => setExpanded(!expanded)}>
+            <Accordion
+                expanded={expanded}
+                onChange={() => {
+                    appState.concordSearch.expanded = !appState.concordSearch.expanded;
+                    return setExpanded(!expanded);
+                }}
+            >
                 <AccordionSummary
                     aria-controls="panel1a-content"
                     id="panel1a-header"

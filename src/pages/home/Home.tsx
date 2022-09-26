@@ -97,8 +97,7 @@ const Home = () => {
                 <BottomBar
                     appState={state}
                     appDispatch={dispatch}
-                    setExpanded={setExpanded}
-                    expanded={expanded} />
+                />
             </ThemeProvider>
         </div>
     );

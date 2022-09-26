@@ -31,25 +31,15 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }:
     const [openShortcut, setOpenShortcut] = useState(false);
 
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
-    let projectDetailById = headerData?.id;
-    let [scrLang1, setSrcLang1] = useState(headerData?.sl?.code);
-    let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
+
+    let [targetLang, setTargetLang] = useState(headerData?.tl[0]?.code);
+    // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
-    // console.log(fileId, ' ', projectId, ' ', scrLang1);
-
-
-    const { data, error } = useQuery(GET_FILESEGMENTS_BY_LANGUAGE(fileId, projectId, scrLang1)); // none
-
+    console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
+    const { data, error } = useQuery(GET_FILESEGMENTS_BY_LANGUAGE(fileId, projectId, targetLang)); // none
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-
-    }, []);
-
-    // none all
-
 
     const handleToggle = () => {
         setOpen((prevOpen) => !prevOpen);
@@ -69,7 +59,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }:
         }
         setOpen(false);
         setFileName(name);
-        setFile1(item);
+        //   setFile1(item);
         setFileId(item.id);
 
     };
@@ -127,8 +117,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }:
         </Box>;
     };
 
-    if (data)
-        console.log('convertdata ===> ', JSON.stringify(data, null, 4));
+    // if (data)
+    //     console.log('convertdata ===> ', JSON.stringify(data, null, 4));
 
     if (error) {
 
@@ -140,8 +130,6 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }:
 
 
     }
-
-
 
 
     return (
@@ -156,6 +144,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }:
                             languageArray={headerData?.tl}
                             data1={data}
                             fileName={fileName}
+                            setTargetLang={setTargetLang}
                         />
 
                         {/* <Box ml={4}>

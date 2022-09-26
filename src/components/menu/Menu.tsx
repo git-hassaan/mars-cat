@@ -39,14 +39,14 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) =>
     };
   };
 
-  const [checkOs, setCheckOs] = useState(true);
+  const [checkOs, setCheckOs] = useState(
+    window?.navigator?.userAgent?.indexOf("Mac") !== -1
+      ? false
+      : true
+  );
   // const onClick = () => alert('hi');
+  let text = window?.getSelection()?.toString();
 
-  const [selection, setSelection] = useState("");
-  useEffect(() => {
-    const selectedText: any = window.getSelection()?.toString();
-    setSelection(selectedText);
-  }, []);
 
   const onCut = (e: any) => {
     menuData("cut");
@@ -99,16 +99,6 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) =>
     menuData("translationApproved");
   };
 
-  const onConcordanceSearch = (e: any) => {
-
-    // menuData("concordanceSearch");
-    const text = selection;
-    console.log(" onConcordanceSearch ", selection);
-    appDispatch({
-      type: "CONCORDANCE_SEARCH",
-      payload: { flag, selection },
-    });
-  };
 
   const onTranslationRejected = (e: any) => {
     console.log("onTranslationRejected ", e);
@@ -152,14 +142,30 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) =>
     console.log("onClearTranslation ", e);
   };
 
-  const windowOrMac = () => {
-    window.navigator.userAgent.indexOf("Mac") != -1
-      ? setCheckOs(false)
-      : setCheckOs(true);
+  const onConcordanceSearch = (e: any) => {
+
+    // menuData("concordanceSearch");
+
+    //  alert(text);
+    // console.log(" onConcordanceSearch ", text);
+    // if (text)
+    appDispatch({
+      type: "CONCORDANCE_SEARCH",
+      payload: { flag, text },
+    });
   };
-  React.useEffect(() => {
-    windowOrMac();
-  })
+
+  // const windowOrMac = () => {
+
+
+  //   window.navigator.userAgent.indexOf("Mac") !== -1
+  //     ? setCheckOs(false)
+  //     : setCheckOs(true);
+  // };
+  // React.useEffect(() => {
+  //   windowOrMac();
+
+  // }, []);
 
 
   const [menuItem, setMenuItem]: any = useState([
@@ -181,7 +187,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) =>
     { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1, 'function': onReviewed },
     { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small" />, 'key': '', 'enable': 1, 'function': onTranslationRejected },
     { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1, 'function': onTranslationApproved },
-    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+A" : "Option + A", 'enable': 1, 'function': onConcordanceSearch },
+    { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "F3" : "fn + F3", 'enable': 1, 'function': onConcordanceSearch },
     { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F4', 'enable': 1, 'function': onAddNewTerm },
   ]);
 
