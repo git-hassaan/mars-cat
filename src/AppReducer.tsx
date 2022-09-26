@@ -25,11 +25,11 @@ const setSelected = (state: IAppState, action: IAction) => {
   return state;
 };
 
-const appendTargetChild = (t: string, id: string | number) => {
+const appendTargetChild = (target: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
     editor.innerHTML = "";
-    editor.appendChild(stringToHTML(t));
+    editor.appendChild(stringToHTML(target));
   }
 };
 
@@ -139,7 +139,10 @@ const applyFilters = (state: IAppState, action: IAction) => {
   if (filters[0] != "All Segments") {
     if (filters.some((elem: any) => elem === "Empty")) {
       dataArray.forEach((row: ISegment) => {
-        if (row.t === "" && !idArray.find((item: any) => item === row.id)) {
+        if (
+          row.target === "" &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
           idArray.push(row.id);
         }
       });
@@ -147,7 +150,10 @@ const applyFilters = (state: IAppState, action: IAction) => {
 
     if (filters.some((elem: any) => elem === "Target Same as Source")) {
       dataArray.forEach((row: ISegment) => {
-        if (row.t === row.s && !idArray.find((item: any) => item === row.id)) {
+        if (
+          row.target === row.source &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
           idArray.push(row.id);
         }
       });
@@ -156,7 +162,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
     if (filters.some((elem: any) => elem === "Contains Tags")) {
       dataArray.forEach((row: ISegment) => {
         if (
-          row.t.includes("{") &&
+          row.target.includes("{") &&
           !idArray.find((item: any) => item === row.id)
         ) {
           idArray.push(row.id);
@@ -188,9 +194,9 @@ const copySourceToTarget = (state: IAppState) => {
       if (editorHTML) {
         editorHTML.innerHTML =
           '<span contenteditable class="editorjs">' +
-          renderTags(row.s) +
+          renderTags(row.source) +
           "</span>";
-        row.t = row.s;
+        row.target = row.source;
       }
     }
   });
@@ -203,9 +209,9 @@ const copyAllSourceToTarget = (state: IAppState) => {
     if (editorHTML) {
       editorHTML.innerHTML =
         '<span contenteditable class="editorjs">' +
-        renderTags(row.s) +
+        renderTags(row.source) +
         "</span>";
-      row.t = row.s;
+      row.target = row.source;
     }
   });
   return { ...state };
@@ -217,7 +223,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML)
         editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-      // row.t = "";
+      // row.target = "";
     }
   });
   return { ...state };
@@ -228,7 +234,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML)
       editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-    // row.t = "";
+    // row.target = "";
   });
   return { ...state };
 };
@@ -237,10 +243,10 @@ const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: any, index: number) => {
     if (element.id === focus) {
       if (index + 1 < state.data?.length) {
-        let next_t = element.t + " " + state.data[index + 1]?.t;
-        let next_s = element.s + " " + state.data[index + 1]?.s;
-        element.t = next_t;
-        element.s = next_s;
+        let next_t = element.target + " " + state.data[index + 1]?.target;
+        let next_s = element.source + " " + state.data[index + 1]?.source;
+        element.target = next_t;
+        element.source = next_s;
         state.data = state.data.filter(
           (item: any) => item.id !== state.data[index + 1].id
         );
@@ -272,7 +278,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
             '<span contenteditable class="editorjs"> ' +
             renderTags(text) +
             " </span>";
-          // row.t = text;
+          // row.target = text;
         }
       }
     });
@@ -284,15 +290,14 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
     const text = action.payload.text;
     const resp = state.data.filter((row: any) => row.id === focus);
     if (resp.length > 0) {
-      if (resp[0].t.includes(text) || resp[0].s.includes(text)) {
-        if (state.concordSearch.expanded === false) {
-          state.concordSearch.expanded = true;
-        }
+      if (resp[0].target.includes(text) || resp[0].source.includes(text)) {
+        state.concordSearch.expanded = true;
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
           state.concordSearch.text = text;
         } else {
-          state.concordSearch.flag = "";
+          state.concordSearch.flag = "s";
+          state.concordSearch.text = "";
         }
       }
     }

@@ -54,7 +54,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const temp = appState.concordSearch;
     setFlag(temp.flag);
     setText(temp.text);
-  }, [appState.concordSearch.text]);
+  }, [appState.concordSearch.text, appState.concordSearch.flag]);
 
   const [concordanceData, setConcordanceData] = useState([]);
   useEffect(() => {

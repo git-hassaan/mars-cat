@@ -2,8 +2,8 @@ export interface ISegment {
   id: string | number;
   sl: string;
   tl: string;
-  s: string;
-  t: string;
+  source: string;
+  target: string;
   propagation: boolean;
   propagationId: number;
   name: string;

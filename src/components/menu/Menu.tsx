@@ -41,11 +41,8 @@ const Menu = (
   };
 
   const classes = useStyles({});
-  const [selection, setSelection] = React.useState("");
-  React.useEffect(() => {
-    const selectedText: any = window.getSelection()?.toString();
-    setSelection(selectedText);
-  }, []);
+
+  const text = window?.getSelection()?.toString();
 
   const [checkOs, setCheckOs] = React.useState(true);
   // const onClick = () => alert('hi');
@@ -93,8 +90,6 @@ const Menu = (
   };
 
   const onConcordanceSearch = (e: any) => {
-    // alert(selection);
-    const text = selection;
     appDispatch({
       type: "CONCORDANCE_SEARCH",
       payload: { flag, text },

@@ -97,8 +97,8 @@ const Home = () => {
         <BottomBar
           appState={state}
           appDispatch={dispatch}
-          setExpanded={setExpanded}
-          expanded={expanded}
+          // setExpanded={setExpanded}
+          // expanded={state.concordSearch.expanded}
         />
       </ThemeProvider>
     </div>

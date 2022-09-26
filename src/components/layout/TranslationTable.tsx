@@ -91,10 +91,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       const element = appState.data[index];
       let propFlag = 0;
       appState.data.forEach((element2: any) => {
-        if (element.s === element2.s) propFlag++;
+        if (element.source === element2.source) propFlag++;
       });
       if (propFlag > 1) {
-        temp2.push({ propagation: true, id: element.id, s: element.s });
+        temp2.push({ propagation: true, id: element.id, s: element.source });
       }
     }
     let res = MakePropArray(temp2);
@@ -121,7 +121,8 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     propagaionData.map((elem: any) => {
       elem.map((el: any) => {
         if (el.id != row.id)
-          if (el.s === row.s && el.propagation === true) idArray.push(el.id);
+          if (el.source === row.source && el.propagation === true)
+            idArray.push(el.id);
       });
     });
     propagaionData.map((elem: any) => {
@@ -181,7 +182,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     row: ISegment
   ) => {
     setSelected(row.id);
-    setOnRightClickData(row.t);
+    setOnRightClickData(row.target);
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -211,7 +212,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   ) => {
     setFlag("s");
     setSelected(row.id);
-    // setOnSourceClickData(row.s);
+    // setOnSourceClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     element?.addEventListener("paste", function (e: any) {
@@ -296,7 +297,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       let filteredData: any = [];
       for (let i = 0; i < translationData.length; i++) {
         let searchVal = e.target.value;
-        let searchString = translationData[i].s;
+        let searchString = translationData[i].source;
         // if (searchString.includes(searchVal))
         //   highlightSearch(searchVal, translationData[i].id);
         if (!caseSensitive) {
@@ -507,7 +508,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         <div
                           style={style()}
                           dangerouslySetInnerHTML={{
-                            __html: renderTags(row.s),
+                            __html: renderTags(row.source),
                           }}
                         />
                         <Icons.LogoutIcon
@@ -540,7 +541,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       >
                         <Markup
                           className="editorjs"
-                          content={renderTags(row.t)}
+                          content={renderTags(row.target)}
                         />
                       </TableCell>
                       <TableCell>
