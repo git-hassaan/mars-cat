@@ -17,6 +17,7 @@ import {
   Tooltip,
   Typography,
 } from "@material-ui/core";
+import { withStyles, Theme } from "@material-ui/core/styles";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
@@ -35,6 +36,15 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
   const [tbSource, setTbSource]: any = useState("");
   const [tbTarget, setTbTarget]: any = useState("");
 
+  const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: "#494949",
+      border: "1px solid #E0E0E0",
+      fontSize: 15,
+      margin: "2px 0",
+    },
+  }))(Tooltip);
   useEffect(() => {
     let temp: any = [
       {
@@ -100,9 +110,7 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
       payload: temp,
     });
   }, []);
-  // useEffect(() => {
-  //   setValue(machineData[4].val);
-  // }, [appState.segmentData[4].val]);
+
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -223,7 +231,13 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                           <TableCell align="center" style={{ minWidth: 60 }}>
                             {row.status}
                           </TableCell>
-                          <TableCell>{row.target}</TableCell>
+                          <LightTooltip
+                            title="Paste matches: Double Click"
+                            placement="bottom"
+                            arrow
+                          >
+                            <TableCell>{row.target}</TableCell>
+                          </LightTooltip>
                         </TableRow>
                       ))}
                   </TableBody>
@@ -296,7 +310,13 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                           <TableCell align="center" style={{ minWidth: 60 }}>
                             {row.status}
                           </TableCell>
-                          <TableCell>{row.target}</TableCell>
+                          <LightTooltip
+                            title="Paste matches: Double Click"
+                            placement="bottom"
+                            arrow
+                          >
+                            <TableCell>{row.target}</TableCell>
+                          </LightTooltip>
                         </TableRow>
                       ))}
                   </TableBody>
@@ -332,7 +352,13 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                           <TableCell align="center" style={{ minWidth: 60 }}>
                             {row.status}
                           </TableCell>
-                          <TableCell>{row.target}</TableCell>
+                          <LightTooltip
+                            title="Paste matches: Double Click"
+                            placement="bottom"
+                            arrow
+                          >
+                            <TableCell>{row.target}</TableCell>
+                          </LightTooltip>
                         </TableRow>
                       ))}
                   </TableBody>

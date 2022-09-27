@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -13,7 +13,9 @@ import {
   Modal,
   FormControlLabel,
   Checkbox,
+  Tooltip,
 } from "@material-ui/core";
+import { withStyles, Theme } from "@material-ui/core/styles";
 import { ArrowDropDownIcon } from "src/material-ui";
 import { IButton, Options } from "./Interfaces";
 import { IAppState } from "src/interfaces";
@@ -57,7 +59,7 @@ const ActionWraper = ({
   const handleModalClose = () => {
     setOpen(false);
   };
-
+  const [isHover, setIsHover] = useState(false);
   useEffect(() => {
     // require('../../components/marsEditor/editorCode');
   }, []);
@@ -76,6 +78,16 @@ const ActionWraper = ({
   const handleClose = (index: number) => {
     setAnchorEl({ ...anchorEl, [index]: null });
   };
+
+  const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: "#494949",
+      border: "1px solid #E0E0E0",
+      fontSize: 15,
+      margin: "2px 0",
+    },
+  }))(Tooltip);
 
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
@@ -159,55 +171,114 @@ const ActionWraper = ({
     applyFilters(filters);
   }, [state]);
 
+  // MERGE
+  // SPLIT
+  // SHOW_CODE
+  // UNDO
+  // REDO
+  // WHITE_SPACES
+  // VERIFY
+  const tooltipTitle = (itemType: any) => {
+    let title;
+    switch (itemType) {
+      case "MERGE":
+        title = "Merge Segments";
+        break;
+      case "SPLIT":
+        title = "Split Segment";
+        break;
+      case "SHOW_CODE":
+        title = "Insert a tag (F8)";
+        break;
+      case "UNDO":
+        title = "Undo the last action";
+        break;
+      case "REDO":
+        title = "Redo the last action";
+        break;
+      case "WHITE_SPACES":
+        title = "Show Whitespace Characters";
+        break;
+      case "VERIFY":
+        title = "Verify Document";
+        break;
+      default:
+        title = "";
+    }
+    return title;
+  };
   return (
     <Card className={classes.actionWrap}>
       <CardContent>
         <ButtonGroup variant="outlined" color="default">
-          {actionButtons.map((item: IButton, index) => (
+          {actionButtons.map((item: IButton, index: number) => (
             <Box key={index}>
-              <Button
-                id={
-                  item.type === "WHITE_SPACES"
-                    ? "toggleSpace"
-                    : "actionWraper-" + index.toString()
-                }
-                disableTouchRipple
-                className={`
-                                    ${actionButtons.length > 1
-                    ? index === 0
-                      ? classes.firstBtn
-                      : classes.secondBtn
-                    : classes.singleBtn
-                  }
-                                    ${item.type === "WHITE_SPACES" &&
-                    appState.showWhiteSpace
-                    ? classes.activeBtn
-                    : ""
-                  }
-                                    ${item.type === "SHOW_CODE" &&
-                    appState.showCode
-                    ? classes.activeBtn
-                    : ""
-                  }
-                                    ${item.type === "TRACK_CHANGES" &&
-                    actionState.trackChanges
-                    ? classes.activeBtn
-                    : ""
-                  }
-                                `}
-                onClick={(e: React.MouseEvent<HTMLElement>) =>
-                  handleClick(e, index, item.type)
+              <LightTooltip
+                title={tooltipTitle(item.type)}
+                placement="bottom-start"
+                open={
+                  isHover &&
+                  // item.type === "MERGE" ||
+                  // item.type === "SPLIT" ||
+                  (item.type === "SHOW_CODE" ||
+                    // item.type === "UNDO" ||
+                    // item.type === "REDO" ||
+                    item.type === "WHITE_SPACES" ||
+                    item.type === "VERIFY")
+                    ? true
+                    : false
                 }
               >
-                {item.icon}
-                <Typography variant="body2">
-                  {" "}
-                  {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
-                </Typography>
-                {item.options && (
-                  <ArrowDropDownIcon className={classes.actionIcon} />
-                )}
-              </Button>
+                <Button
+                  onMouseOver={() => setIsHover(true)}
+                  onMouseLeave={() => setIsHover(false)}
+                  id={
+                    item.type === "WHITE_SPACES"
+                      ? "toggleSpace"
+                      : "actionWraper-" + index.toString()
+                  }
+                  disableTouchRipple
+                  className={`
+                                    ${
+                                      actionButtons.length > 1
+                                        ? index === 0
+                                          ? classes.firstBtn
+                                          : classes.secondBtn
+                                        : classes.singleBtn
+                                    }
+                                    ${
+                                      item.type === "WHITE_SPACES" &&
+                                      appState.showWhiteSpace
+                                        ? classes.activeBtn
+                                        : ""
+                                    }
+                                    ${
+                                      item.type === "SHOW_CODE" &&
+                                      appState.showCode
+                                        ? classes.activeBtn
+                                        : ""
+                                    }
+                                    ${
+                                      item.type === "TRACK_CHANGES" &&
+                                      actionState.trackChanges
+                                        ? classes.activeBtn
+                                        : ""
+                                    }
+                                `}
+                  onClick={(e: React.MouseEvent<HTMLElement>) =>
+                    handleClick(e, index, item.type)
+                  }
+                >
+                  {item.icon}
+                  <Typography variant="body2">
+                    {" "}
+                    {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
+                  </Typography>
+                  {item.options && (
+                    <ArrowDropDownIcon className={classes.actionIcon} />
+                  )}
+                </Button>
+              </LightTooltip>
 
               {item.type === "WHITE_SPACES" && (
                 <>
@@ -244,7 +315,10 @@ const ActionWraper = ({
                   </Box>
                   <Box className={classes.modalBody} key={1}>
                     <Box
-                      sx={{ display: "flex", justifyContent: "space-between" }}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                      }}
                     >
                       <CheckBoxBasic />
                       <CheckBoxCommon />
@@ -275,41 +349,41 @@ const ActionWraper = ({
                   anchorOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                        vertical: "bottom",
-                        horizontal: "left",
-                      }
+                          vertical: "bottom",
+                          horizontal: "left",
+                        }
                       : {
-                        vertical: "bottom",
-                        horizontal: "right",
-                      }
+                          vertical: "bottom",
+                          horizontal: "right",
+                        }
                   }
                   transformOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                        vertical: "top",
-                        horizontal: "left",
-                      }
+                          vertical: "top",
+                          horizontal: "left",
+                        }
                       : {
-                        vertical: "top",
-                        horizontal: "right",
-                      }
+                          vertical: "top",
+                          horizontal: "right",
+                        }
                   }
                   PaperProps={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                        style: {
-                          minWidth: 200,
-                        },
-                      }
+                          style: {
+                            minWidth: 200,
+                          },
+                        }
                       : {
-                        style: {
-                          minWidth: 200,
-                          height: "305px",
-                          overflowY: "scroll",
-                          paddingLeft: "15px",
-                          top: "86px !important",
-                        },
-                      }
+                          style: {
+                            minWidth: 200,
+                            height: "305px",
+                            overflowY: "scroll",
+                            paddingLeft: "15px",
+                            top: "86px !important",
+                          },
+                        }
                   }
                 >
                   {item.options.map((option: any) => (
