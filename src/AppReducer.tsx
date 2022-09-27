@@ -290,8 +290,8 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
     // alert(text)
     const resp = state.data.filter((row: any) => row.id === state.selected);
     if (resp.length > 0) {
-      console.log(' =tt=> ', resp[0]?.target);
-      console.log(' =tt=> ', resp[0]?.source);
+      // console.log(' =tt=> ', resp[0]?.target);
+      // console.log(' =tt=> ', resp[0]?.source);
       if (resp[0].target?.includes(text) || resp[0].source?.includes(text)) {
         if (state.concordSearch.expanded === false) {
           state.concordSearch.expanded = true;
@@ -320,6 +320,47 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+function escapeRegExp(string: string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
+}
+
+const boldText = (state: IAppState) => {
+  if (focus !== "") {
+    state.data.forEach(element => {
+
+      if (element?.id === focus) {
+        let text = window?.getSelection()?.toString();
+        let target = element.target;
+        if (text) {
+
+          if (text.includes('<b>')) {
+            let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
+            let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
+            element.target = xyz;
+            alert(xyz)
+          } else {
+            element.target = target.replace(text, '<b>' + text + '</b>');
+          }
+
+
+        }
+        // else {
+
+        //   element.target = '<b>' + target + '</b>';
+        // }
+
+      }
+    });
+
+
+
+
+  }
+
+
+  return { ...state };
+}
+
 
 
 const AppReducer = (state: IAppState, action: IAction) => {
@@ -344,6 +385,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return state;
     case "APPLY_FILTERS":
       return applyFilters(state, action);
+    case "BOLD":
+      return boldText(state);
     case "COPY":
       return copySourceToTarget(state, action);
     case "COPY_ALL":

@@ -330,20 +330,20 @@ const ActionWraper = ({
                         </Box>
                       ) : (
 
-                   
+
                         <MenuItem
                           onClick={() => handleMenuClick(index, option.type)}
-                          disabled = {option.type === "CONFIRM" && appState.selected === 0 ? true : false}
+                          disabled={option.type === "CONFIRM" && appState.selected === 0 ? true : false}
                         >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
                             ? option.name.replace("Ctrl", "Cmd")
                             : option.name}
                         </MenuItem>
-                       
-                        
 
 
-                        
+
+
+
                       )}
                     </Box>
                   ))}
