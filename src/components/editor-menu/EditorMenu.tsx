@@ -25,8 +25,8 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
     ) {
       appDispatch({ type: type });
     }
-    else if(type === "CONFIRM" && appState.selected === 0){
-       
+    else if (type === "CONFIRM" && appState.selected === 0) {
+
     }
     else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });

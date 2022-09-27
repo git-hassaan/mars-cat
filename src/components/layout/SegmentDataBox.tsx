@@ -33,7 +33,87 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const classes = useStyles();
     const [value, setValue] = useState("tm");
     const [input, setInput] = useState("");
-    const [machineData, setMachineData]: any = useState([]);
+    const [machineData, setMachineData]: any = useState([
+        {
+            from: "TM name",
+            contributer: "Translator's name",
+            lastModified: "2021-06-17 10:23:20",
+            data: [
+                {
+                    id: "0",
+                    source: "往开来 携手共谱合作新篇章",
+                    status: "100%",
+                    target: "New Chapter in China-CEEC Cooperation",
+                },
+                {
+                    id: "1",
+                    source: "凝心力 携手共谱合作新篇章",
+                    status: "101%",
+                    target:
+                        "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
+                },
+                {
+                    id: "2",
+                    source: "凝心聚力，继往开来 携手共谱合",
+                    status: "80%",
+                    target:
+                        "Keeping up the Momentum and Working Together for a New Chapter in China",
+                },
+            ],
+        },
+        {
+            from: "TM name",
+            contributer: "Translator's name",
+            lastModified: "2021-06-17 10:23:20",
+            data: [
+                {
+                    id: "0",
+                    source: "凝心聚力，继往开来 携手共谱合作新篇章",
+                    status: "100%",
+                    target:
+                        "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+                },
+            ],
+        },
+        {
+            link: "Translator's name",
+            data: [
+                {
+                    id: 0,
+                    message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+                    date: "2021.07.13 11:20:43",
+                    user:
+                        "自己的用户名",
+                },
+                {
+                    id: 1,
+                    message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+                    date: "2021.07.13 11:20:43",
+                    user:
+                        "自己的用户名",
+                },
+            ],
+        },
+        {
+            id: "0",
+            from: "TM name",
+            contributer: "Translator's name",
+            lastModified: "2021-06-17 10:23:20",
+            data: [
+                {
+                    source: "凝心聚力，继往开来 携手共谱合作新篇章",
+                    status: "100%",
+                    target:
+                        "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+                },
+            ],
+        },
+    ]
+    );
+
+
+
+
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
     const [isEdit, setEdit] = React.useState(false);
@@ -43,89 +123,89 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         setValue(toggle);
     }, [toggle]);
 
-    useEffect(() => {
-        let temp = [
-            {
-                from: "TM name",
-                contributer: "Translator's name",
-                lastModified: "2021-06-17 10:23:20",
-                data: [
-                    {
-                        id: "0",
-                        source: "往开来 携手共谱合作新篇章",
-                        status: "100%",
-                        target: "New Chapter in China-CEEC Cooperation",
-                    },
-                    {
-                        id: "1",
-                        source: "凝心力 携手共谱合作新篇章",
-                        status: "101%",
-                        target:
-                            "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
-                    },
-                    {
-                        id: "2",
-                        source: "凝心聚力，继往开来 携手共谱合",
-                        status: "80%",
-                        target:
-                            "Keeping up the Momentum and Working Together for a New Chapter in China",
-                    },
-                ],
-            },
-            {
-                from: "TM name",
-                contributer: "Translator's name",
-                lastModified: "2021-06-17 10:23:20",
-                data: [
-                    {
-                        id: "0",
-                        source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                        status: "100%",
-                        target:
-                            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-                    },
-                ],
-            },
-            {
-                link: "Translator's name",
-                data: [
-                    {
-                        id: 0,
-                        message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-                        date: "2021.07.13 11:20:43",
-                        user:
-                            "自己的用户名",
-                    },
-                    {
-                        id: 1,
-                        message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-                        date: "2021.07.13 11:20:43",
-                        user:
-                            "自己的用户名",
-                    },
-                ],
-            },
-            {
-                id: "0",
-                from: "TM name",
-                contributer: "Translator's name",
-                lastModified: "2021-06-17 10:23:20",
-                data: [
-                    {
-                        source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                        status: "100%",
-                        target:
-                            "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-                    },
-                ],
-            },
-        ];
-        setMachineData(temp);
-        appDispatch({
-            type: "TM_TB_MACHINE_DATA",
-            payload: temp,
-        });
-    }, []);
+    // useEffect(() => {
+    //     let temp = [
+    //         {
+    //             from: "TM name",
+    //             contributer: "Translator's name",
+    //             lastModified: "2021-06-17 10:23:20",
+    //             data: [
+    //                 {
+    //                     id: "0",
+    //                     source: "往开来 携手共谱合作新篇章",
+    //                     status: "100%",
+    //                     target: "New Chapter in China-CEEC Cooperation",
+    //                 },
+    //                 {
+    //                     id: "1",
+    //                     source: "凝心力 携手共谱合作新篇章",
+    //                     status: "101%",
+    //                     target:
+    //                         "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
+    //                 },
+    //                 {
+    //                     id: "2",
+    //                     source: "凝心聚力，继往开来 携手共谱合",
+    //                     status: "80%",
+    //                     target:
+    //                         "Keeping up the Momentum and Working Together for a New Chapter in China",
+    //                 },
+    //             ],
+    //         },
+    //         {
+    //             from: "TM name",
+    //             contributer: "Translator's name",
+    //             lastModified: "2021-06-17 10:23:20",
+    //             data: [
+    //                 {
+    //                     id: "0",
+    //                     source: "凝心聚力，继往开来 携手共谱合作新篇章",
+    //                     status: "100%",
+    //                     target:
+    //                         "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+    //                 },
+    //             ],
+    //         },
+    //         {
+    //             link: "Translator's name",
+    //             data: [
+    //                 {
+    //                     id: 0,
+    //                     message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+    //                     date: "2021.07.13 11:20:43",
+    //                     user:
+    //                         "自己的用户名",
+    //                 },
+    //                 {
+    //                     id: 1,
+    //                     message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+    //                     date: "2021.07.13 11:20:43",
+    //                     user:
+    //                         "自己的用户名",
+    //                 },
+    //             ],
+    //         },
+    //         {
+    //             id: "0",
+    //             from: "TM name",
+    //             contributer: "Translator's name",
+    //             lastModified: "2021-06-17 10:23:20",
+    //             data: [
+    //                 {
+    //                     source: "凝心聚力，继往开来 携手共谱合作新篇章",
+    //                     status: "100%",
+    //                     target:
+    //                         "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+    //                 },
+    //             ],
+    //         },
+    //     ];
+    //     setMachineData(temp);
+    //     appDispatch({
+    //         type: "TM_TB_MACHINE_DATA",
+    //         payload: temp,
+    //     });
+    // }, []);
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
@@ -210,14 +290,17 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         });
     };
 
-    const handleDelete = (i: any) => {
+    const handleDelete = (id: any) => {
         const temp = machineData;
-        temp[2].data.forEach((element: any) => {
-            if (element.id === i) {
-                temp[2].data.splice(i, 1);
-                setMachineData(temp[2]);
-            }
-        });
+        let temp1: any = [];
+        // temp[2].data.forEach((element: any) => {
+
+        temp1 = temp[2].data.filter((item: any) => item.id !== id);
+
+
+        setMachineData(...machineData, machineData[2] = temp1);
+        console.log(temp, 'temmpp')
+        // });
 
 
         // var myNewArray = temp[2].data.filter(function (item: any) { return item.id !== id });
