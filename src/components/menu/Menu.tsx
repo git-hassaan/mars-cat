@@ -131,7 +131,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
   };
 
   const onNextTextRange = (e: any) => {
-    console.log("onNextTextRange ", e);
+    menuData("next_text_range");
   };
 
   const onCopySourcetoTarget = (e: any) => {

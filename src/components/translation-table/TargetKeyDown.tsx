@@ -2,7 +2,9 @@ const TargetKeyDown = (
   event: any,
   appDispatch: any,
   appState: any,
-  flag: any
+  flag: any,
+  handleFocus: Function
+
 ) => {
   var code = event?.keyCode;
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
@@ -30,6 +32,23 @@ const TargetKeyDown = (
       type: "CONCORDANCE_SEARCH",
       payload: { flag, text },
     });
+  }
+  if (code === 81 && (event?.ctrlKey || event.metaKey)) {
+    event?.preventDefault();
+    appState.data.forEach((element: any, index: number) => {
+      if (element.id === appState.selected) {
+        if (index + 1 < appState.data?.length) {
+          //  handleFocus(event, appState.data[index + 1]);
+          //  alert(appState.data[index + 1].id);
+          let ele: any = document.getElementById('custom-editor' + appState.data[index + 1]?.id);
+          ele.focus();
+        }
+
+      }
+    })
+
+
+    //  appState.selected   // appState.data
   }
 };
 
