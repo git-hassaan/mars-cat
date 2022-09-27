@@ -19,7 +19,7 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 
 
-const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) => {
+const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState }: any) => {
   const classes = useStyles({});
   const style = (): any => {
     return {
@@ -135,11 +135,20 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch }: any) =>
   };
 
   const onCopySourcetoTarget = (e: any) => {
+    appDispatch({
+      type: "COPY",
+      payload: appState,
+    });
     console.log("onCopySourcetoTarget ", e);
   };
 
   const onClearTranslation = (e: any) => {
     console.log("onClearTranslation ", e);
+    appDispatch({
+      type: "CLEAR",
+      payload: appState,
+    });
+
   };
 
   const onConcordanceSearch = (e: any) => {

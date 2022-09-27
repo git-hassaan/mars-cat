@@ -13,11 +13,14 @@ import {
     Typography,
     TextField,
     Button,
+    Tooltip,
 } from "@material-ui/core";
+import { withStyles, Theme } from "@material-ui/core/styles";
 import { TabPanel } from "src/material-ui";
-import * as Icons from "src/material-ui";
+import * as Icons from "src/material-ui";
 import useStyles from "./BottomBarStyles";
 import { IAppState } from "src/interfaces";
+import { title } from "process";
 
 interface IProps {
     value: string;
@@ -30,6 +33,8 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const [type, setType] = React.useState("1");
     const [flag, setFlag] = React.useState("");
     const [text, setText] = React.useState("");
+    const [concordanceData, setConcordanceData] = useState([]);
+    const [toolData, setToolData] = useState([]);
 
     const handleChange = (event: any) => {
         setText(event.target.value);
@@ -50,36 +55,71 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
         setText(text);
         setType(event.target.value);
     };
+    const LightTooltip = withStyles((theme: Theme) => ({
+        tooltip: {
+            backgroundColor: theme.palette.common.white,
+            color: "#494949",
+            border: "1px solid #E0E0E0",
+            fontSize: 15,
+            margin: "2px 0",
+        },
+    }))(Tooltip);
+    const title = (id: any) => {
+        let text = "";
+        concordanceData.map((el: any) => {
+            if (el.id === id)
+                text =
+                    "Origin: " +
+                    el.origin +
+                    "\nUpdated on: " +
+                    el.updated_on +
+                    "\nUpdated by: " +
+                    el.updated_by +
+                    "\nCreated on: " +
+                    el.created_on +
+                    "\nCreated by: " +
+                    el.created_by;
+        });
+        const newText = text
+            .split("\n")
+            .map((str) => <p style={{ margin: 0 }}>{str}</p>);
+        return newText;
+    };
+
     useEffect(() => {
         const temp = appState.concordSearch;
         setFlag(temp.flag);
         setText(temp.text);
     }, [appState.concordSearch.text, appState.concordSearch.flag]);
 
-    const [concordanceData, setConcordanceData] = useState([]);
     useEffect(() => {
         const temp: any = [
             {
                 id: "1",
-                user: "自己的用户名",
-                date: "2021.07.13 11:20:43",
+                origin: "6.5EN-CN alibaba",
+                updated_on: "2021.07.13 11:20:43",
+                updated_by: "自己的用户名",
+                created_on: "2020.07.13 12:20:43",
+                created_by: "Jack.Ma",
                 source:
-                    "Ken Schwaber Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
+                    "Ken Schwaber Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
                 target:
-                    "肯·施瓦伯和杰夫·萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
+                    "肯·施瓦伯和杰夫·萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
             },
             {
                 id: "2",
-                user: "自己的用户名",
-                date: "2021.07.13 11:20:43",
+                origin: "6.5EN-CN alibaba",
+                updated_on: "2021.07.13 11:20:43",
+                updated_by: "自己的用户名",
+                created_on: "2004.07.13 12:20:23",
+                created_by: "Jack Ma",
                 source:
-                    "There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
-                target: "萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
+                    "There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
+                target: "萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
             },
         ];
         setConcordanceData(temp);
     }, []);
-
     return (
         <TabPanel value={value} index="search">
             <>
@@ -128,31 +168,48 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                                     <TableCell>
                                         <Typography>{row.source}</Typography>
                                         <Box mt={0.5}>
-                                            <Box
-                                                display="inline-block"
-                                                fontSize={11}
-                                                mr={2}
-                                                color="#858585"
+                                            <LightTooltip
+                                                title={title(row.id)}
+                                                placement="bottom-start"
                                             >
-                                                <Icons.PersonIcon className={classes.infoSmIcon} />{" "}
-                                                {row.user}
-                                            </Box>
-                                            <Box
-                                                display="inline-block"
-                                                fontSize={11}
-                                                mr={2}
-                                                color="#858585"
+                                                <Box
+                                                    display="inline-block"
+                                                    fontSize={11}
+                                                    mr={2}
+                                                    color="#858585"
+                                                >
+                                                    <Icons.PersonIcon className={classes.infoSmIcon} />{" "}
+                                                    {row.updated_by}
+                                                </Box>
+                                            </LightTooltip>
+                                            <LightTooltip
+                                                title={title(row.id)}
+                                                placement="bottom-start"
                                             >
-                                                <Icons.CalendarTodayIcon
-                                                    className={classes.infoSmIcon}
-                                                />{" "}
-                                                {row.date}
-                                            </Box>
+                                                <Box
+                                                    display="inline-block"
+                                                    fontSize={11}
+                                                    mr={2}
+                                                    color="#858585"
+                                                >
+                                                    <Icons.CalendarTodayIcon
+                                                        className={classes.infoSmIcon}
+                                                    />{" "}
+                                                    {row.updated_on}
+                                                </Box>
+                                            </LightTooltip>
                                         </Box>
                                     </TableCell>
-                                    <TableCell onClick={(e) => handleClick(e, row)}>
-                                        {row.target}
-                                    </TableCell>
+
+                                    <LightTooltip
+                                        title="Paste matches: Double Click"
+                                        placement="bottom"
+                                        arrow
+                                    >
+                                        <TableCell onClick={(e) => handleClick(e, row)}>
+                                            {row.target}
+                                        </TableCell>
+                                    </LightTooltip>
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -164,3 +221,5 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
 };
 
 export default React.memo(SearchTab);
+
+
