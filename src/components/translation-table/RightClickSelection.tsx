@@ -133,7 +133,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             temp = temp.filter((item: any) => item.id !== temp[index + 1].id);
 
             if (targetDivContent?.innerHTML) {
-              targetDivContent.innerHTML = '<span contenteditable class="editorjs"> ' + renderTags(next_t) + ' </span>';
+              targetDivContent.innerHTML =
+                // '<span contenteditable class="editorjs"> ' + 
+                renderTags(next_t)
+              // + ' </span>';
 
             }
             console.log(temp[index].target, ' <--pp');

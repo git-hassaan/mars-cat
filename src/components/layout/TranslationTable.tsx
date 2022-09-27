@@ -26,7 +26,7 @@ import {
   HandleReplaceAll,
   ClickPropagationFlow,
   RightClickFunction,
-  TargetKeyUp,
+  TargetKeyDown,
   MakePropArray,
   GetIcon,
   ReplaceSearch,
@@ -108,30 +108,36 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   }, [appState.data]);
-
+  const [blurFlag, setBlurFlag] = useState(false);
 
   const onSaveSegments = (e: any, row: any) => {
     //  console.log('row.target ', row.target);
+    e?.preventDefault();
 
     let target1 = row.target === "<br>" ? "" : row.target;
-    console.log('after check target1 ', target1);
+    console.log('Blur calling');
 
-    // console.log('target1:',
     //   target1, ' tSegmentId: ',
     //   row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
     //   ' state: ', row.state,
     //   ' isLocked: ', row.isLocked);
+    if (blurFlag) {
+      setBlurFlag(false);
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: row.isLocked
+        }
+      });
 
-    SaveSegments({
-      variables: {
-        target: target1,
-        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-        sSegmentId: row.sSegmentId,
-        tl: row.tl,
-        state: row.state,
-        isLocked: row.isLocked
-      }
-    });
+    }
+
+
+
 
   }
 
@@ -185,7 +191,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       let editorHTML = document.getElementById("custom-editor" + idArray[i]);
       if (editorHTML) {
         editorHTML.innerHTML =
-          '<span contenteditable class="editorjs">' + rowHtml + "</span>";
+          //  '<span contenteditable class="editorjs">' +
+          rowHtml
+        //   + "</span>";
       }
     }
     for (let i = 0; i < temp.length; i++) {
@@ -221,7 +229,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     );
     if (res && res.length > 0) {
       setTranslationData(res);
-      let result = res.filter((row: any) => row.id === selected)
+      let result = res.filter((row: any) => row.id === selected);
+
       if (result[0]) {
         onSaveSegments(null, result[0]);
       }
@@ -234,6 +243,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
+
     setSelected(row.id);
     setOnRightClickData(row.target);
     setIsLocked(row.isLocked)
@@ -246,7 +256,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    console.log(isLocked, 'isLockeddddd')
+    // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -439,11 +449,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     <Box>
       {showMenu ? (
 
-        <Menu x={x} y={y}
+        <Menu
+          x={x} y={y}
           showMenu={showMenu}
           menuData={menuData}
           flag={flag}
           isLocked={isLocked}
+          appDispatch={appDispatch}
+          appState={appState}
         />
       ) : (
         ""
@@ -490,7 +503,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           justifyContent="space-between"
                           alignItems="baseline"
                         >
-                          <Box width={"15px"}>{row.id}</Box>
+                          <Box width={"28px"}>{row.id}</Box>
 
                           {propagaionData &&
                             propagaionData.map(
@@ -543,8 +556,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         suppressContentEditableWarning={false}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag)
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => appState.selected = row.id}
@@ -556,11 +569,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                             __html: renderTags(row.source),
                           }}
                         />
-
-                        <Icons.LogoutIcon
-                          className={`${classes.sourceIcon} custom_icon`}
-                        />
-
+                        <a onClick={() => appDispatch({ type: 'COPY', payload: appState })}>
+                          <Icons.LogoutIcon
+                            className={`${classes.sourceIcon} custom_icon`}
+                          />
+                        </a>
                       </TableCell>
                       <TableCell>
                         <Box
@@ -582,12 +595,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         // @ts-ignore
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag)
                         }
-                        onClick={() => appState.selected = row.id}
-                        // onBlur = {()=> appState.selected = 0}
+                        onClick={(e) => { appState.selected = row.id; setBlurFlag(true) }}
                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
+                      // onBlur = {()=> appState.selected = 0}
+
                       >
                         <Markup
                           className="editorjs"
