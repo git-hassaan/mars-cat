@@ -33,87 +33,82 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const classes = useStyles();
     const [value, setValue] = useState("tm");
     const [input, setInput] = useState("");
-    const [machineData, setMachineData]: any = useState([
-        {
-            from: "TM name",
-            contributer: "Translator's name",
-            lastModified: "2021-06-17 10:23:20",
-            data: [
-                {
-                    id: "0",
-                    source: "往开来 携手共谱合作新篇章",
-                    status: "100%",
-                    target: "New Chapter in China-CEEC Cooperation",
-                },
-                {
-                    id: "1",
-                    source: "凝心力 携手共谱合作新篇章",
-                    status: "101%",
-                    target:
-                        "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
-                },
-                {
-                    id: "2",
-                    source: "凝心聚力，继往开来 携手共谱合",
-                    status: "80%",
-                    target:
-                        "Keeping up the Momentum and Working Together for a New Chapter in China",
-                },
-            ],
-        },
-        {
-            from: "TM name",
-            contributer: "Translator's name",
-            lastModified: "2021-06-17 10:23:20",
-            data: [
-                {
-                    id: "0",
-                    source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                    status: "100%",
-                    target:
-                        "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-                },
-            ],
-        },
-        {
-            link: "Translator's name",
-            data: [
-                {
-                    id: 0,
-                    message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-                    date: "2021.07.13 11:20:43",
-                    user:
-                        "自己的用户名",
-                },
-                {
-                    id: 1,
-                    message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-                    date: "2021.07.13 11:20:43",
-                    user:
-                        "自己的用户名",
-                },
-            ],
-        },
-        {
-            id: "0",
-            from: "TM name",
-            contributer: "Translator's name",
-            lastModified: "2021-06-17 10:23:20",
-            data: [
-                {
-                    source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                    status: "100%",
-                    target:
-                        "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-                },
-            ],
-        },
-    ]
+    const [tmData, setTmData]: any = useState({
+        from: "TM name",
+        contributer: "Translator's name",
+        lastModified: "2021-06-17 10:23:20",
+        data: [
+            {
+                id: "0",
+                source: "往开来 携手共谱合作新篇章",
+                status: "100%",
+                target: "New Chapter in China-CEEC Cooperation",
+            },
+            {
+                id: "1",
+                source: "凝心力 携手共谱合作新篇章",
+                status: "101%",
+                target:
+                    "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
+            },
+            {
+                id: "2",
+                source: "凝心聚力，继往开来 携手共谱合",
+                status: "80%",
+                target:
+                    "Keeping up the Momentum and Working Together for a New Chapter in China",
+            }
+        ]
+    });
+    const [tbData, setTbData]: any = useState({
+        from: "TM name",
+        contributer: "Translator's name",
+        lastModified: "2021-06-17 10:23:20",
+        data: [
+            {
+                id: "0",
+                source: "凝心聚力，继往开来 携手共谱合作新篇章",
+                status: "100%",
+                target:
+                    "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+            }
+        ]
+    });
+    const [qlData, setQlData]: any = useState(
+
+        [
+            {
+                id: 0,
+                link: "Translator's name",
+                message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+                date: "2021.07.13 11:20:43",
+                user:
+                    "自己的用户名",
+            },
+            {
+                id: 1,
+                link: "Translator's name",
+                message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+                date: "2021.07.13 11:20:43",
+                user:
+                    "自己的用户名",
+            }
+        ]
     );
-
-
-
-
+    const [mtData, setMtData]: any = useState({
+        id: "0",
+        from: "TM name",
+        contributer: "Translator's name",
+        lastModified: "2021-06-17 10:23:20",
+        data: [
+            {
+                source: "凝心聚力，继往开来 携手共谱合作新篇章",
+                status: "100%",
+                target:
+                    "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+            }
+        ]
+    });
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
     const [isEdit, setEdit] = React.useState(false);
@@ -123,89 +118,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         setValue(toggle);
     }, [toggle]);
 
-    // useEffect(() => {
-    //     let temp = [
-    //         {
-    //             from: "TM name",
-    //             contributer: "Translator's name",
-    //             lastModified: "2021-06-17 10:23:20",
-    //             data: [
-    //                 {
-    //                     id: "0",
-    //                     source: "往开来 携手共谱合作新篇章",
-    //                     status: "100%",
-    //                     target: "New Chapter in China-CEEC Cooperation",
-    //                 },
-    //                 {
-    //                     id: "1",
-    //                     source: "凝心力 携手共谱合作新篇章",
-    //                     status: "101%",
-    //                     target:
-    //                         "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
-    //                 },
-    //                 {
-    //                     id: "2",
-    //                     source: "凝心聚力，继往开来 携手共谱合",
-    //                     status: "80%",
-    //                     target:
-    //                         "Keeping up the Momentum and Working Together for a New Chapter in China",
-    //                 },
-    //             ],
-    //         },
-    //         {
-    //             from: "TM name",
-    //             contributer: "Translator's name",
-    //             lastModified: "2021-06-17 10:23:20",
-    //             data: [
-    //                 {
-    //                     id: "0",
-    //                     source: "凝心聚力，继往开来 携手共谱合作新篇章",
-    //                     status: "100%",
-    //                     target:
-    //                         "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-    //                 },
-    //             ],
-    //         },
-    //         {
-    //             link: "Translator's name",
-    //             data: [
-    //                 {
-    //                     id: 0,
-    //                     message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-    //                     date: "2021.07.13 11:20:43",
-    //                     user:
-    //                         "自己的用户名",
-    //                 },
-    //                 {
-    //                     id: 1,
-    //                     message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-    //                     date: "2021.07.13 11:20:43",
-    //                     user:
-    //                         "自己的用户名",
-    //                 },
-    //             ],
-    //         },
-    //         {
-    //             id: "0",
-    //             from: "TM name",
-    //             contributer: "Translator's name",
-    //             lastModified: "2021-06-17 10:23:20",
-    //             data: [
-    //                 {
-    //                     source: "凝心聚力，继往开来 携手共谱合作新篇章",
-    //                     status: "100%",
-    //                     target:
-    //                         "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-    //                 },
-    //             ],
-    //         },
-    //     ];
-    //     setMachineData(temp);
-    //     appDispatch({
-    //         type: "TM_TB_MACHINE_DATA",
-    //         payload: temp,
-    //     });
-    // }, []);
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
@@ -224,14 +136,14 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const addRow = () => {
         const table: any = document?.getElementById("tb");
         if (table && tbSource !== "" && tbTarget !== "") {
-            const temp = machineData[1].data;
+            const temp = tbData.data;
 
             temp.push({
                 source: tbSource,
                 status: "80%",
                 target: tbTarget,
             });
-            machineData[1].data = temp;
+            tbData.data = temp;
             setTbSource("");
             setTbTarget("");
         }
@@ -252,19 +164,19 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         setInput(newData);
         console.log(newData, "New DATA");
 
-        const temp = machineData[2].data;
+        const temp = qlData;
 
-        let id = machineData[2].data.length;
+        let id = qlData;
 
         if (isEdit) {
-            let temp1 = machineData;
-            temp1[2].data.forEach((element: any) => {
+            let temp1 = qlData;
+            temp1.data.forEach((element: any) => {
                 if (element.id === editId) {
                     element.message = input;
                     setEdit(false)
                 }
             });
-            setMachineData(temp1);
+            setQlData(temp1);
             setInput("");
         } else {
             temp.push({
@@ -273,15 +185,15 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                 message: input,
                 user: "Hamid"
             });
-            machineData[2].data = temp;
+            qlData.data = temp;
             setInput("");
         }
     }
 
     const handleEdit = (i: any) => {
-        let temp = machineData;
+        let temp = qlData;
 
-        temp[2].data.forEach((element: any) => {
+        temp.data.forEach((element: any) => {
             if (element.id === i) {
                 setInput(element.message);
                 setEdit(true);
@@ -291,21 +203,21 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     };
 
     const handleDelete = (id: any) => {
-        const temp = machineData;
-        let temp1: any = [];
+        // const temp = machineData;
+        // let temp1: any = [];
         // temp[2].data.forEach((element: any) => {
 
-        temp1 = temp[2].data.filter((item: any) => item.id !== id);
+        //     temp1 = temp[2].data.filter((item: any) => item.id !== id);
 
 
-        setMachineData(...machineData, machineData[2] = temp1);
-        console.log(temp, 'temmpp')
+        //     setMachineData(...machineData, machineData[2] = temp1);
+        //     console.log(temp, 'temmpp')
         // });
 
 
-        // var myNewArray = temp[2].data.filter(function (item: any) { return item.id !== id });
-        // setMachineData(myNewArray);
-        // console.log("myNewArray ===> ", myNewArray);
+        var myNewArray = qlData.filter((item: any) => item.id !== id);
+        setQlData(myNewArray);
+        console.log("myNewArray ===> ", myNewArray);
 
         // setMachineData((element: any) => {
         //     let newState = element[2].data.filter((item: any) => item.id !== id);
@@ -391,8 +303,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             <TableContainer>
                                 <Table>
                                     <TableBody>
-                                        {machineData.length > 0 &&
-                                            machineData[0].data.map((row: any, index: number) => (
+                                        {
+                                            tmData.data.map((row: any, index: number) => (
                                                 <TableRow
                                                     key={index}
                                                     onClick={(e) => handleClick(e, row)}
@@ -410,14 +322,14 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                 </Table>
                             </TableContainer>
                             <Box fontSize={12} mt={1.5}>
-                                <Box>From: {machineData.length > 0 && machineData[0].from}</Box>
+                                <Box>From: {tmData.from}</Box>
                                 <Box mt={0.5}>
                                     Contributor:{" "}
-                                    {machineData.length > 0 && machineData[0].contributer}
+                                    {tmData.contributer}
                                 </Box>
                                 <Box mt={0.5}>
                                     Last Modified:{" "}
-                                    {machineData.length > 0 && machineData[0].lastModified}
+                                    {tmData.lastModified}
                                 </Box>
                             </Box>
                         </>
@@ -464,33 +376,32 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             <TableContainer>
                                 <Table id="tb">
                                     <TableBody>
-                                        {machineData.length > 0 &&
-                                            machineData[1].data.map((row: any, index: number) => (
-                                                <TableRow
-                                                    key={index}
-                                                    onClick={(e) => handleClick(e, row)}
-                                                >
-                                                    <TableCell style={{ width: "42%" }}>
-                                                        {row.source}
-                                                    </TableCell>
-                                                    <TableCell align="center" style={{ minWidth: 60 }}>
-                                                        {row.status}
-                                                    </TableCell>
-                                                    <TableCell>{row.target}</TableCell>
-                                                </TableRow>
-                                            ))}
+                                        {tbData.data.map((row: any, index: number) => (
+                                            <TableRow
+                                                key={index}
+                                                onClick={(e) => handleClick(e, row)}
+                                            >
+                                                <TableCell style={{ width: "42%" }}>
+                                                    {row.source}
+                                                </TableCell>
+                                                <TableCell align="center" style={{ minWidth: 60 }}>
+                                                    {row.status}
+                                                </TableCell>
+                                                <TableCell>{row.target}</TableCell>
+                                            </TableRow>
+                                        ))}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
                             <Box fontSize={12} mt={1.5}>
-                                <Box>From: {machineData.length > 0 && machineData[1].from}</Box>
+                                <Box>From: {tbData.from}</Box>
                                 <Box mt={0.5}>
                                     Contributor:{" "}
-                                    {machineData.length > 0 && machineData[1].contributer}
+                                    {tbData.contributer}
                                 </Box>
                                 <Box mt={0.5}>
                                     Last Modified:{" "}
-                                    {machineData.length > 0 && machineData[1].lastModified}
+                                    {tbData.lastModified}
                                 </Box>
                             </Box>
                         </>
@@ -500,8 +411,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             <TableContainer>
                                 <Table>
                                     <TableBody>
-                                        {machineData.length > 0 &&
-                                            machineData[3].data.map((row: any, index: number) => (
+                                        {
+                                            mtData.data.map((row: any, index: number) => (
                                                 <TableRow
                                                     key={index}
                                                     onClick={(e) => handleClick(e, row)}
@@ -519,14 +430,14 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                 </Table>
                             </TableContainer>
                             <Box fontSize={12} mt={1.5}>
-                                <Box>From: {machineData.length > 0 && machineData[3].from}</Box>
+                                <Box>From: {mtData.from}</Box>
                                 <Box mt={0.5}>
                                     Contributor:{" "}
-                                    {machineData.length > 0 && machineData[3].contributer}
+                                    {mtData.contributer}
                                 </Box>
                                 <Box mt={0.5}>
                                     Last Modified:{" "}
-                                    {machineData.length > 0 && machineData[3].lastModified}
+                                    {mtData.lastModified}
                                 </Box>
                             </Box>
                         </>
@@ -569,8 +480,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             <Box py={4}>
                                 <Divider />
                             </Box>
-                            {machineData.length > 0 &&
-                                machineData[2].data.map((val: any, index: number) => (
+                            {
+                                qlData.map((val: any, index: number) => (
                                     <MessageBox id={val.id} date={val.date} message={val.message} user={val.user} handleEdit={handleEdit} handleDelete={handleDelete} />
                                 ))}
                         </>
