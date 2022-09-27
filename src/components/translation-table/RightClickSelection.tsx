@@ -2,7 +2,7 @@ import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 
 async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
   //  let targetDivContent:any = document?.getElementById('custom-editor'+selected);
-  let sourceDivContent: any = document?.getElementById('source-td' + selected);
+  //  let sourceDivContent: any = document?.getElementById('source-td' + selected);
   //  let temp= translationData;
   let ret: any = [];
   const { renderTags } = useRenderTags();
@@ -51,7 +51,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           let t = element.target;
           element.target = t + ' ' + text;
           if (targetDivContent?.innerHTML) {
-            targetDivContent.innerHTML = '<span contenteditable class="editorjs">' + renderTags(t) + ' ' + renderTags(text) + '</span>';
+            targetDivContent.innerHTML =
+              // '<span contenteditable class="editorjs">' + 
+              renderTags(t) + ' ' + renderTags(text)
+            // + '</span>';
             console.log('paste ==> ', element.target);
           }
         }
@@ -83,17 +86,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         temp.forEach((element: any) => {
           if (element.id === selected) {
             element.isLocked = false;
-          }
-        });
-        ret = temp;
-      }
-      break;
-
-    case 'translated':
-      if (onRightClickData) {
-        temp.forEach((element: any) => {
-          if (element.id === selected) {
-            element.state = 'translated';
           }
         });
         ret = temp;
@@ -149,7 +141,18 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         clearTimeout(time_go);
       }, 800);
       break;
+    case 'next_text_range':
 
+      temp.forEach((element: any, index: number) => {
+        if (element.id === selected) {
+          if (index + 1 < temp?.length) {
+            let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+            ele.focus();
+          }
+
+        }
+      });
+      break;
     default:
 
       break;

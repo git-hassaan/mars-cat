@@ -319,6 +319,9 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
 
   return { ...state };
 };
+
+
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":

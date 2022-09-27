@@ -99,7 +99,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     e?.preventDefault();
 
     let target1 = row.target === "<br>" ? "" : row.target;
-    console.log('Blur calling');
+    console.log('saving ', row.target);
 
     //   target1, ' tSegmentId: ',
     //   row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
@@ -542,7 +542,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag)
+                          TargetKeyDown(e, appDispatch, appState, flag, handleFocus)
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => appState.selected = row.id}
@@ -582,7 +582,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag)
+                          TargetKeyDown(e, appDispatch, appState, flag, handleFocus)
                         }
                         onClick={(e) => { appState.selected = row.id; setBlurFlag(true) }}
                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
@@ -590,7 +590,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
                       >
                         <Markup
-                          className="editorjs"
+                          //  className="editorjs"
                           content={renderTags(row.target)}
                         />
                       </TableCell>
