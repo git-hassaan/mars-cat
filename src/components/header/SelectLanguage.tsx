@@ -49,9 +49,9 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
     const setSegmentsDispatch = () => {
 
         let temp: any = [];
-        let files = data1?.getFileSegmentsByLanguage;
-        if (files) {
-            files.forEach((segments: any) => {
+        let segments = data1?.getFileSegmentsByLanguage.segments;
+        if (segments) {
+            segments.forEach((segments: any) => {
                 let segments_data = {
                     id: segments?.sSegmentId,
                     source: segments.source,

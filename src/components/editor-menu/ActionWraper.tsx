@@ -331,7 +331,7 @@ const ActionWraper = ({
                       ) : (
                         <MenuItem
                           onClick={() => handleMenuClick(index, option.type)}
-                          disabled = {(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES")  && appState.selected === 0 ? true : false}
+                          disabled={(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES") && appState.selected === 0 ? true : false}
                         >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
                             ? option.name.replace("Ctrl", "Cmd")

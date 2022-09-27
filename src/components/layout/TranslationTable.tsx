@@ -557,7 +557,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, handleFocus)
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => appState.selected = row.id}
@@ -596,7 +596,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onFocus={(e) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, handleFocus)
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onClick={(e) => { appState.selected = row.id; setBlurFlag(true) }}
                         onBlur={(e) => onSaveSegments(e, translationData[ind])}

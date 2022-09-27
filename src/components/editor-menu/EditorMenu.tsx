@@ -6,7 +6,6 @@ import ActionReducer, { intialState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
 import ButtonsList from "./ButtonsList";
 import useStyles from "./EditorMenuStyles";
-import menuData from "../../components/menu/Menu";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -15,8 +14,7 @@ interface IProps {
 const EditorMenu = ({ appState, appDispatch }: IProps) => {
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
-
-  const handleClick = (type: string) => {
+  const handleClick = (e: any, type: string) => {
     if (
       type === "UNDO" ||
       type === "REDO" ||
@@ -30,7 +28,16 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
     }
     else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
-    } else {
+
+    }
+    else if (type === "BOLD") {
+
+      e?.preventDefault();
+      appDispatch({ type: type });
+
+    }
+
+    else {
       dispatch({ type: type, payload: appState.data });
     }
 
@@ -49,7 +56,7 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
                   color="default"
                 >
                   {item.map((btn: IButton, idx2: number) => (
-                    <Button onClick={() => handleClick(btn.type)} key={idx2}>
+                    <Button onClick={(e) => handleClick(e, btn.type)} key={idx2}>
                       {btn.icon}
                     </Button>
                   ))}
