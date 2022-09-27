@@ -22,11 +22,13 @@ import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
 import { IAppState, } from "src/interfaces";
+import { withStyles, Theme } from "@material-ui/core/styles";
 
 interface IProps {
     appState: IAppState;
     appDispatch: Function;
 }
+
 const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("tm");
@@ -34,6 +36,16 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
     const [machineData, setMachineData]: any = useState([]);
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
+
+    const LightTooltip = withStyles((theme: Theme) => ({
+        tooltip: {
+            backgroundColor: theme.palette.common.white,
+            color: "#494949",
+            border: "1px solid #E0E0E0",
+            fontSize: 15,
+            margin: "2px 0",
+        },
+    }))(Tooltip);
 
     useEffect(() => {
         let temp = [
@@ -241,7 +253,13 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                                                     <TableCell align="center" style={{ minWidth: 60 }}>
                                                         {row.status}
                                                     </TableCell>
-                                                    <TableCell>{row.target}</TableCell>
+                                                    <LightTooltip
+                                                        title="Paste matches: Double Click"
+                                                        placement="bottom"
+                                                        arrow
+                                                    >
+                                                        <TableCell>{row.target}</TableCell>
+                                                    </LightTooltip>
                                                 </TableRow>
                                             ))}
                                     </TableBody>
@@ -314,7 +332,13 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                                                     <TableCell align="center" style={{ minWidth: 60 }}>
                                                         {row.status}
                                                     </TableCell>
-                                                    <TableCell>{row.target}</TableCell>
+                                                    <LightTooltip
+                                                        title="Paste matches: Double Click"
+                                                        placement="bottom"
+                                                        arrow
+                                                    >
+                                                        <TableCell>{row.target}</TableCell>
+                                                    </LightTooltip>
                                                 </TableRow>
                                             ))}
                                     </TableBody>
@@ -350,7 +374,13 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
                                                     <TableCell align="center" style={{ minWidth: 60 }}>
                                                         {row.status}
                                                     </TableCell>
-                                                    <TableCell>{row.target}</TableCell>
+                                                    <LightTooltip
+                                                        title="Paste matches: Double Click"
+                                                        placement="bottom"
+                                                        arrow
+                                                    >
+                                                        <TableCell>{row.target}</TableCell>
+                                                    </LightTooltip>
                                                 </TableRow>
                                             ))}
                                     </TableBody>

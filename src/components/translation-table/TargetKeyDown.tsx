@@ -3,8 +3,7 @@ const TargetKeyDown = (
   appDispatch: any,
   appState: any,
   flag: any,
-  handleFocus: Function
-
+  menuData: Function,
 ) => {
   var code = event?.keyCode;
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
@@ -38,18 +37,26 @@ const TargetKeyDown = (
     appState.data.forEach((element: any, index: number) => {
       if (element.id === appState.selected) {
         if (index + 1 < appState.data?.length) {
-          //  handleFocus(event, appState.data[index + 1]);
-          //  alert(appState.data[index + 1].id);
           let ele: any = document.getElementById('custom-editor' + appState.data[index + 1]?.id);
           ele.focus();
         }
 
       }
     })
-
-
-    //  appState.selected   // appState.data
   }
+
+  if (code === 76 && (event?.ctrlKey || event.metaKey)) { // lock
+    event?.preventDefault();
+    menuData("lock");
+  }
+
+  if (code === 75 && (event?.ctrlKey || event.metaKey)) { // unlock
+    event?.preventDefault();
+    menuData("unlock");
+  }
+
+
+
 };
 
 export default TargetKeyDown;

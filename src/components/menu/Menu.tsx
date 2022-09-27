@@ -153,11 +153,6 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
 
   const onConcordanceSearch = (e: any) => {
 
-    // menuData("concordanceSearch");
-
-    //  alert(text);
-    // console.log(" onConcordanceSearch ", text);
-    // if (text)
     appDispatch({
       type: "CONCORDANCE_SEARCH",
       payload: { flag, text },
@@ -202,9 +197,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
 
 
   React.useEffect(() => {
-
     let temp = menuItem;
-
     let tempArr: any = [];
     if (temp.length > 0) {
       temp.forEach((item: any) => {
