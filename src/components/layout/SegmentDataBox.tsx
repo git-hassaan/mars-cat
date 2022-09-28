@@ -204,7 +204,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const handleEdit = (i: any) => {
         let temp = qlData;
 
-        temp.data.forEach((element: any) => {
+        temp.forEach((element: any) => {
             if (element.id === i) {
                 setInput(element.message);
                 setEdit(true);
