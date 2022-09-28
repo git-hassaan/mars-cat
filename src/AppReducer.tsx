@@ -332,22 +332,31 @@ const boldText = (state: IAppState) => {
         let text = window?.getSelection()?.toString();
         let target = element.target;
         if (text) {
-
-          if (text.includes('<b>')) {
-            let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
-            let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
-            element.target = xyz;
-            alert(xyz)
+          //  alert(' text ' + text);
+          if (target.includes('<b>')) {
+            let abc = text.split('<b>').join('');
+            let xyz = abc.split('</b>').join('');
+            let t = target.replace(text, xyz);
+            element.target = t;
+            // alert(' xyz ' + t);
           } else {
             element.target = target.replace(text, '<b>' + text + '</b>');
           }
 
+        }
+        else {
+
+          if (target.includes('<b>')) {
+            let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
+            let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
+            element.target = xyz;
+
+          } else {
+            element.target = '<b>' + target + '</b>';
+          }
+
 
         }
-        // else {
-
-        //   element.target = '<b>' + target + '</b>';
-        // }
 
       }
     });

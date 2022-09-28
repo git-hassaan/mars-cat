@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from "react";
+import React, { useEffect, } from "react";
 import {
   Card,
   CardContent,
@@ -24,7 +24,7 @@ import LaunchIcon from "@material-ui/icons/Launch";
 import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
-import AppReducer, { initialState } from "../../AppReducer";
+// import AppReducer, { initialState } from "../../AppReducer";
 
 interface IProps {
   actionButtons: IButton[];
@@ -49,7 +49,7 @@ const ActionWraper = ({
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
   const [anchorEl, setAnchorEl]: any = React.useState<IAnchor>();
-  const [state1, dispatch] = useReducer(AppReducer, initialState);
+  // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = React.useState(false);
   const handleModalOpen = () => {
     setOpen(true);
@@ -100,11 +100,12 @@ const ActionWraper = ({
       alert("Translate all Segments");
     } else {
       console.log("click");
+      appDispatch({
+        type: type,
+        payload: appState,
+      });
     }
-    dispatch({
-      type: type,
-      payload: appState,
-    });
+
   };
 
 
@@ -142,7 +143,7 @@ const ActionWraper = ({
   };
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
-    dispatch({
+    appDispatch({
       type: "APPLY_FILTERS",
       payload: [appState, filters],
     });
