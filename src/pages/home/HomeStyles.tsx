@@ -319,6 +319,20 @@ export const useStyles = makeStyles((theme: Theme) =>
         qaIcons: {
             cursor: 'pointer'
         },
+        qlBox: {
+            maxHeight: '355px',
+            overflow: 'auto'
+        },
+        radioWrapper: {
+            display: 'flex',
+            flexDirection: 'row'
+        },
+        radioLabel: {
+            '& .MuiFormControlLabel-label': {
+                fontSize: '14px',
+                marginRight: '20px'
+            }
+        },
     }),
 );
 

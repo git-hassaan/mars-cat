@@ -16,7 +16,7 @@ const Home = () => {
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
-    const [toggle, setToggle]: any = useState("tm");
+    const [toggle, setToggle]: any = useState({ seg: "tm", id: 0 });
 
     let projectId = "202209231663918116";
 
