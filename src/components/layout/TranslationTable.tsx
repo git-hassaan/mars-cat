@@ -9,7 +9,7 @@ import {
   TableCell,
   TableContainer,
   TableRow,
-  //  Tooltip
+  Tooltip
 } from "@material-ui/core";
 import * as Icons from "src/material-ui";
 import { useRenderTags } from "src/helpers";
@@ -17,7 +17,7 @@ import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
 import { Markup } from "interweave";
-
+import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 
@@ -31,13 +31,16 @@ import {
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
+import { ClassSharp } from "@material-ui/icons";
 
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
+  toggle: any;
+  setToggle: Function;
 }
 
-const TranslationTable = ({ appState, appDispatch }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
   const classes = useStyles();
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -57,6 +60,19 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
+  const changeTab: any = () => {
+    setToggle("query");
+  }
+
+  const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: '#494949',
+      border: '1px solid #E0E0E0',
+      fontSize: 12,
+      margin: '2px 0'
+    },
+  }))(Tooltip);
 
   const handleContextMenu = (e: any) => {
     e.preventDefault();
@@ -429,7 +445,6 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   }
 
 
-
   return (
     <Box>
       {showMenu ? (
@@ -546,7 +561,6 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => appState.selected = row.id}
-
                       // onBlur = {()=> appState.selected = 0}
                       >
                         <div
@@ -599,8 +613,11 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           display="flex"
                           justifyContent="space-between"
                           alignItems="center"
+                          className={classes.qaIcons}
                         >
-                          <Icons.HelpOutlineRoundedIcon />
+                          <LightTooltip placement="bottom-end" title="Ask questions" interactive>
+                            <Icons.HelpOutlineRoundedIcon onClick={() => changeTab()} />
+                          </LightTooltip>
                           <Icons.WarningIcon color="primary" />
                         </Box>
                       </TableCell>

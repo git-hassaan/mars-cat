@@ -16,6 +16,7 @@ const Home = () => {
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
+    const [toggle, setToggle]: any = useState("tm");
 
     let projectId = "202209231663918116";
 
@@ -92,7 +93,7 @@ const Home = () => {
                     pb={expanded ? "320px" : 8}
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout appState={state} appDispatch={dispatch} />
+                    <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} />
                 </Box>
                 <BottomBar
                     appState={state}
