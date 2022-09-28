@@ -91,26 +91,17 @@ const ActionWraper = ({
 
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
+
     if (type === "CONFIRM") {
       alert("Confirm Segment (Ctrl+Enter)");
     } else if (type === "CONFIRM_CURRENT") {
       alert("Confirm Segments of Current Page");
-    } else if (type === "COPY") {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    } else if (type === "COPY_ALL") {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    } else if (type === "CLEAR") {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    } else if (type === "CLEAR_ALL") {
+    } else if (
+      type === "COPY" ||
+      type === "COPY_ALL" ||
+      type === "CLEAR" ||
+      type === "CLEAR_ALL"
+    ) {
       appDispatch({
         type: type,
         payload: appState,
@@ -121,11 +112,11 @@ const ActionWraper = ({
       alert("Translate all Segments");
     } else {
       console.log("click");
+      appDispatch({
+        type: type,
+        payload: appState,
+      });
     }
-    appDispatch({
-      type: type,
-      payload: appState,
-    });
   };
 
   const applyFilters = (filters: any) => {
@@ -171,13 +162,9 @@ const ActionWraper = ({
     applyFilters(filters);
   }, [state]);
 
-  // MERGE
-  // SPLIT
-  // SHOW_CODE
-  // UNDO
-  // REDO
-  // WHITE_SPACES
-  // VERIFY
+  const handleTooltip = (item: any) => {
+    if (isHover && item.length === 1) return true;
+  };
   const tooltipTitle = (itemType: any) => {
     let title;
     switch (itemType) {
@@ -211,23 +198,12 @@ const ActionWraper = ({
     <Card className={classes.actionWrap}>
       <CardContent>
         <ButtonGroup variant="outlined" color="default">
-          {actionButtons.map((item: IButton, index: number) => (
+          {actionButtons.map((item: any, index: number) => (
             <Box key={index}>
               <LightTooltip
                 title={tooltipTitle(item.type)}
                 placement="bottom-start"
-                open={
-                  isHover &&
-                  // item.type === "MERGE" ||
-                  // item.type === "SPLIT" ||
-                  (item.type === "SHOW_CODE" ||
-                    // item.type === "UNDO" ||
-                    // item.type === "REDO" ||
-                    item.type === "WHITE_SPACES" ||
-                    item.type === "VERIFY")
-                    ? true
-                    : false
-                }
+                open={handleTooltip(item)}
               >
                 <Button
                   onMouseOver={() => setIsHover(true)}
