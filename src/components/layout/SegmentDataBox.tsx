@@ -190,11 +190,12 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
             setInput("");
         } else {
             temp.push({
-                id: id,
+                id: qlData.length + 1,
                 date: "80%",
                 message: input,
                 user: "Hamid"
             });
+            console.log(id, "add id")
             qlData.data = temp;
             setInput("");
         }
@@ -226,6 +227,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
 
 
         var myNewArray = qlData.filter((item: any) => item.id !== id);
+        console.log(id, "delete id")
         setQlData(myNewArray);
         console.log("myNewArray ===> ", myNewArray);
 
