@@ -319,6 +319,14 @@ export const useStyles = makeStyles((theme: Theme) =>
         qaIcons: {
             cursor: 'pointer'
         },
+        root: {
+            '& > *': {
+                marginTop: theme.spacing(2),
+                marginLeft: theme.spacing(32),
+            },
+
+        }
+
     }),
 );
 

@@ -9,8 +9,11 @@ import {
   TableCell,
   TableContainer,
   TableRow,
-  Tooltip
+  Tooltip,
+
+
 } from "@material-ui/core";
+
 import * as Icons from "src/material-ui";
 import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
@@ -93,9 +96,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setShowMenu(true);
   };
 
+
+
   useEffect(() => {
-    //  console.log('=-=-=> ', appState.data);
+
     setTranslationData(appState.data);
+
     checkPropagation();
     const handleClick = () => {
       setShowMenu(false);
@@ -108,6 +114,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   }, [appState.data]);
+
   const [blurFlag, setBlurFlag] = useState(false);
 
   const onSaveSegments = (e: any, row: any) => {

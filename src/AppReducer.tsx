@@ -1,17 +1,18 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
-import React from "react";
-import { TableRow } from "@material-ui/core";
+// import $ from 'jquery';
 
 interface IAction {
   type: string;
   payload: any;
+  pagination: any;
 }
 
 export const initialState: IAppState = {
   undoHistory: [],
   redoHistory: [],
   data: [],
+  pagination: [],
   showCode: false,
   showWhiteSpace: false,
   filters: [],
@@ -327,17 +328,19 @@ function escapeRegExp(string: string) {
 const boldText = (state: IAppState) => {
   if (focus !== "") {
     state.data.forEach(element => {
-
+      let target = element.target;
       if (element?.id === focus) {
         let text = window?.getSelection()?.toString();
-        let target = element.target;
+
         if (text) {
-          //  alert(' text ' + text);
+
+          // span = '<span class="bold">' + text + '</span>';
+          //  $('.textEditor').html(text.replace(highlight, span));
+
           if (target.includes('<b>')) {
-            let abc = text.split('<b>').join('');
+            let abc = target.split('<b>').join('');
             let xyz = abc.split('</b>').join('');
-            let t = target.replace(text, xyz);
-            element.target = t;
+            element.target = xyz;
             // alert(' xyz ' + t);
           } else {
             element.target = target.replace(text, '<b>' + text + '</b>');
@@ -378,6 +381,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
+        pagination: action.pagination
       };
     case "ADD_HISTORY":
       return addHisotry(state, action);
