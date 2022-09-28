@@ -310,9 +310,10 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const textToReplace = action.payload.text.toString();
     const replaceWith = action.payload.row.target.toString();
-
-    let doc: any = document.getElementById("custom-editor" + focus);
-    doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+    if (textToReplace !== "") {
+      let doc: any = document.getElementById("custom-editor" + focus);
+      doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+    }
   }
 
   return { ...state };

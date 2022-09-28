@@ -111,7 +111,6 @@ const ActionWraper = ({
     } else if (type === "TRANSLATE_ALL") {
       alert("Translate all Segments");
     } else {
-      console.log("click");
       appDispatch({
         type: type,
         payload: appState,
