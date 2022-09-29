@@ -179,7 +179,12 @@ export const useStyles = makeStyles((theme: Theme) =>
         copyLink: {
             fontSize: 12,
             display: 'flex',
-            alignItems: 'center'
+            alignItems: 'center',
+            color: '#7f7f7f',
+            '&:hover': {
+                color: 'F77D3D',
+                textDecoration: 'none'
+            }
         },
         pdfWraper: {
             filter: 'drop-shadow(0px 0px 3px rgba(0, 0, 0, 0.1))'
@@ -320,8 +325,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             cursor: 'pointer'
         },
         qlBox: {
-            maxHeight: '355px',
-            overflow: 'auto'
+            maxHeight: '600px',
+            overflow: 'auto',
+            display: 'flex',
+            alignItems: 'flex-end',
+            flexDirection: 'column'
         },
         radioWrapper: {
             display: 'flex',
@@ -333,6 +341,11 @@ export const useStyles = makeStyles((theme: Theme) =>
                 marginRight: '20px'
             }
         },
+        alertIcon: {
+            '& .MuiSvgIcon-root': {
+                color: '#ffffff !important'
+            }
+        }
     }),
 );
 

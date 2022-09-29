@@ -19,7 +19,7 @@ import {
     FormControlLabel,
     Radio,
     RadioGroup,
-    FormControl
+    Link
 } from "@material-ui/core";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
@@ -27,6 +27,8 @@ import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
 import { IAppState, } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
+import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
+import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
 
 interface IProps {
     appState: IAppState;
@@ -34,6 +36,11 @@ interface IProps {
     toggle: any;
     setToggle: Function;
 }
+
+function Alert(props: AlertProps) {
+    return <MuiAlert elevation={6} variant="filled" {...props} />;
+}
+
 const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("tm");
@@ -90,6 +97,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                 date: "2021.07.13 11:20:43",
                 user:
                     "自己的用户名",
+                isReply: 0,
+                reply: []
             },
             {
                 id: 1,
@@ -99,7 +108,10 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                 date: "2021.07.13 11:20:43",
                 user:
                     "自己的用户名",
+                isReply: 1,
+                reply: []
             }
+
         ]
     );
     const [mtData, setMtData]: any = useState({
@@ -118,8 +130,33 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     });
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
-    const [isEdit, setEdit] = React.useState(false);
-    const [editId, setEditId] = React.useState();
+    const [selectedValue, setselectedValue] = React.useState('all');
+    const [isEdit, setEdit] = React.useState(0);
+    const [commentId, setCommentId] = React.useState();
+
+
+    const [open, setOpen] = React.useState(false);
+
+    const handleAlertClick = (newState: SnackbarOrigin) => {
+        setOpen(true);
+        setState({ ...newState })
+    };
+
+    const handleClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+
+        setOpen(false);
+    };
+
+    const [state, setState]: any = useState({
+        vertical: 'top',
+        horizontal: 'center',
+    });
+
+    const { vertical, horizontal }: any = state;
+
 
     useEffect(() => {
         setValue(toggle.seg);
@@ -134,10 +171,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
             margin: '2px 0'
         },
     }))(Tooltip);
-
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     const ref: any = useRef(null);
 
@@ -179,47 +212,67 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     };
 
     const handleAdd = () => {
-
         const newData = input;
         setInput(newData);
-        console.log(newData, "New DATA");
-
         const temp = qlData;
-
         let id = qlData;
 
-        if (isEdit) {
+        if (isEdit === 1) {
             let temp1 = qlData;
             temp1.forEach((element: any) => {
-                if (element.id === editId) {
+                if (element.id === commentId) {
                     element.message = input;
-                    setEdit(false)
+                    setEdit(0)
                 }
             });
             setQlData(temp1);
             setInput("");
-        } else {
+        }
+        else if (isEdit === 0) {
             if (toggle?.id !== 0) {
                 temp.push({
                     id: qlData.length + 1,
                     segId: toggle.id,
-                    date: "80%",
+                    date: "2021.07.13 11:20:43",
                     message: input,
-                    user: "Hamid"
+                    user: "Hamid",
+                    isReply: 0,
+                    reply: []
                 });
             }
             else {
                 temp.push({
                     id: qlData.length + 1,
-                    date: "80%",
+                    date: "2021.07.13 11:20:43",
                     message: input,
-                    user: "Hamid"
+                    user: "Hamid",
+                    isReply: 0,
+                    reply: []
                 });
             }
 
             console.log(id, "add id")
-            qlData.data = temp;
+            setQlData(temp);
             setInput("");
+        }
+        else if (isEdit === 2) {
+            let temp1 = qlData;
+            temp1.forEach((element: any) => {
+                if (element.id === commentId) {
+                    element.reply.push({
+                        id: element.reply + 1,
+                        date: "2021.07.13 11:20:43",
+                        message: input,
+                        user: "Hamid",
+                        parentId: element.id,
+                        isReply: 0,
+
+                    })
+                }
+            });
+            setQlData(temp1);
+            setInput("");
+            setEdit(0);
         }
     }
 
@@ -228,8 +281,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         temp.forEach((element: any) => {
             if (element.id === i) {
                 setInput(element.message);
-                setEdit(true);
-                setEditId(i);
+                setEdit(1);
+                setCommentId(i);
             }
         });
     };
@@ -240,15 +293,24 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         setQlData(myNewArray);
     }
 
-    const executeScroll = () => ref.current.scrollIntoView();
+    const handleReply = (id: any) => {
+        setCommentId(id);
+        setEdit(2);
+    }
 
-    const [selectedValue, setselectedValue] = React.useState('all');
+    const executeScroll = () => ref.current.scrollIntoView();
 
     const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setselectedValue((event.target as HTMLInputElement).value);
     };
 
-
+    const copyLink = () => {
+        navigator?.clipboard?.writeText("https://www.marscat.ai/project/questions?id=20210712103").then(function () {
+            console.log('Async: Copying to clipboard was successful!');
+        }, function (err) {
+            console.error('Async: Could not copy text: ', err);
+        })
+    }
 
     return (
         <Box height="100%">
@@ -487,14 +549,18 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             <Box mb={1} display="flex" justifyContent="space-between">
                                 <Typography className={classes.boxTitle}>Query Log</Typography>
                                 <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
-                                    <Typography className={`${classes.copyLink} clickable_icon`}>
+                                    <Link onClick={() => { copyLink(); handleAlertClick({ vertical: 'bottom', horizontal: 'right' }) }} className={`${classes.copyLink} clickable_icon`}>
                                         Copy Link{" "}
                                         <Icons.LinkOutlinedIcon style={{ marginLeft: 7 }} />
-                                    </Typography>
+                                    </Link>
                                 </Tooltip>
+                                <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open} autoHideDuration={2000} onClose={handleClose}>
+                                    <Alert className={classes.alertIcon} onClose={handleClose} severity="success" style={{ backgroundColor: "#F77D3D" }}>
+                                        Shared link copied successfully!
+                                    </Alert>
+                                </Snackbar>
                             </Box>
                             <Box>
-
                                 <TextField
                                     className={classes.queryField}
                                     label="Enter query log"
@@ -516,7 +582,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     onClick={handleAdd}
                                     disabled={input === "" ? true : false}
                                 >
-                                    {!isEdit ? "Add" : "Update"}
+                                    {isEdit === 0 ? "Add" : (isEdit === 1) ? "Update" : "Reply"}
                                 </Button>
                             </Box>
                             <Box py={4}>
@@ -540,6 +606,9 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                             handleEdit={handleEdit}
                                             handleDelete={handleDelete}
                                             executeScroll={executeScroll}
+                                            handleReply={handleReply}
+                                            isReply={val.isReply}
+                                            reply={val.reply}
                                         />
                                         :
                                         val.segId ?
@@ -552,6 +621,9 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                                 handleEdit={handleEdit}
                                                 handleDelete={handleDelete}
                                                 executeScroll={executeScroll}
+                                                handleReply={handleReply}
+                                                isReply={val.isReply}
+                                                reply={val.reply}
                                             /> : ''
                                 ))
                                 }
