@@ -9,8 +9,11 @@ import {
   TableCell,
   TableContainer,
   TableRow,
-  Tooltip
+  Tooltip,
+
+
 } from "@material-ui/core";
+
 import * as Icons from "src/material-ui";
 import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
@@ -93,10 +96,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setShowMenu(true);
   };
 
+
+
   useEffect(() => {
-    //  console.log('=-=-=> ', appState.data);
+
     setTranslationData(appState.data);
+
     checkPropagation();
+
     const handleClick = () => {
       setShowMenu(false);
     };
@@ -108,19 +115,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   }, [appState.data]);
+
   const [blurFlag, setBlurFlag] = useState(false);
 
   const onSaveSegments = (e: any, row: any) => {
-    //  console.log('row.target ', row.target);
     e?.preventDefault();
-
     let target1 = row.target === "<br>" ? "" : row.target;
+
     console.log('saving ', row.target);
 
-    //   target1, ' tSegmentId: ',
-    //   row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
-    //   ' state: ', row.state,
-    //   ' isLocked: ', row.isLocked);
     if (blurFlag) {
       setBlurFlag(false);
       SaveSegments({
@@ -135,10 +138,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       });
 
     }
-
-
-
-
   }
 
   const checkPropagation = () => {
@@ -150,7 +149,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
         if (element.source === element2.source) propFlag++;
       });
       if (propFlag > 1) {
-        temp2.push({ propagation: true, id: element.id, s: element.source });
+        temp2.push({ propagation: true, id: element.id, source: element.source });
       }
     }
     let res = MakePropArray(temp2);
@@ -554,7 +553,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                       <TableCell
                         id={"source-td" + row.id}
                         contentEditable
-                        suppressContentEditableWarning={false}
+                        suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
@@ -591,10 +590,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
-                        // @ts-ignore
-                        onInput={(e) => handleInput(e, row)}
-                        // @ts-ignore
-                        onFocus={(e) => handleFocus(e, row)}
+                        onInput={(e: any) => handleInput(e, row)}
+                        onFocus={(e: any) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)

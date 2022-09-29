@@ -28,6 +28,7 @@ export interface IAppState {
   undoHistory: IHistory[];
   redoHistory: IHistory[];
   data: ISegment[];
+  pagination: any;
   showCode: boolean;
   showWhiteSpace: boolean;
   filters: any;

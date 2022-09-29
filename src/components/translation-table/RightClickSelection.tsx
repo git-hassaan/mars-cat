@@ -1,8 +1,8 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 
 async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
-  //  let targetDivContent:any = document?.getElementById('custom-editor'+selected);
-  //  let sourceDivContent: any = document?.getElementById('source-td' + selected);
+  let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
+
   //  let temp= translationData;
   let ret: any = [];
   const { renderTags } = useRenderTags();
@@ -64,10 +64,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'lock':
 
-      let editorJS = targetDivContent?.querySelector('.editorjs');
-      if (onRightClickData && editorJS?.contentEditable) {
 
-        editorJS.contentEditable = false;
+      if (onRightClickData) {
+        targetDivContent1?.removeAttribute("contenteditable");
         temp.forEach((element: any) => {
           if (element.id === selected) {
             element.isLocked = true;
@@ -78,11 +77,11 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'unlock':
-      let editorJS2 = targetDivContent?.querySelector('.editorjs');
-      // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
-      if (onRightClickData && editorJS2?.contentEditable) {
 
-        editorJS2.contentEditable = true;
+      // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
+      if (onRightClickData) {
+        targetDivContent1?.setAttribute("contentEditable", true);
+
         temp.forEach((element: any) => {
           if (element.id === selected) {
             element.isLocked = false;

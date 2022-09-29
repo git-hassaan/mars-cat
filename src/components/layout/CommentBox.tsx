@@ -19,7 +19,8 @@ const CommentBox = () => {
                             className={classes.queryField}
                             label="Enter your comments"
                             multiline
-                            rows={6}
+                            minRows={6}
+
                             style={{ width: '100%' }}
                             //  
                             variant="outlined"

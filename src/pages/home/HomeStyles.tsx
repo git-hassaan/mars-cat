@@ -153,6 +153,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         queryField: {
+            width: '100%',
             '& fieldset': {
                 border: '1px solid #E5E5E5',
                 filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
@@ -345,7 +346,15 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .MuiSvgIcon-root': {
                 color: '#ffffff !important'
             }
+        },
+        root: {
+            '& > *': {
+                marginTop: theme.spacing(2),
+                marginLeft: theme.spacing(32),
+            },
+
         }
+
     }),
 );
 

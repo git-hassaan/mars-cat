@@ -163,7 +163,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                     <Table className={classes.searchTable}>
                         <TableBody>
                             {concordanceData.map((row: any, index: number) => (
-                                <TableRow>
+                                <TableRow key={index}>
                                     <TableCell>{row.id}</TableCell>
                                     <TableCell>
                                         <Typography>{row.source}</Typography>

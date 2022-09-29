@@ -565,8 +565,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     className={classes.queryField}
                                     label="Enter query log"
                                     multiline
-                                    rows={6}
-                                    fullWidth
+                                    minRows={6}
+                                    // rows={6}
                                     variant="outlined"
                                     onChange={(e) => handleInputChange(e)}
                                     value={input}

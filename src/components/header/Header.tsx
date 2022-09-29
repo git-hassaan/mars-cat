@@ -21,10 +21,11 @@ interface IProps {
     appDispatch: Function,
     headerData: IGetProjectDetailById,
     projectId: string
+    currentPage: number,
 }
 
 
-const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage }: IProps) => {
 
     const classes = useStyles();
     const [openSetting, setOpenSetting] = useState(false);
@@ -33,7 +34,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId }:
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
 
     let [targetLang, setTargetLang] = useState(headerData?.tl[0]?.code);
-    const [currentPage, setCurrentPage] = useState(1);
+
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);

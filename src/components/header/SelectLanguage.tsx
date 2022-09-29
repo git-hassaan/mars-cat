@@ -49,7 +49,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
     const setSegmentsDispatch = () => {
 
         let temp: any = [];
-        let segments = data1?.getFileSegmentsByLanguage.segments;
+        let segments = data1?.getFileSegmentsByLanguage?.segments;
+        let pagination = data1?.getFileSegmentsByLanguage?.pagination;
         if (segments) {
             segments.forEach((segments: any) => {
                 let segments_data = {
@@ -69,7 +70,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
             // console.log('temp ==> ', JSON.stringify(temp, null, 4));
             appDispatch({
                 type: 'CONVERT_DATA',
-                payload: temp
+                payload: temp,
+                pagination: [pagination]
             })
 
 

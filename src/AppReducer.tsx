@@ -1,23 +1,25 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
-import React from "react";
-import { TableRow } from "@material-ui/core";
+// import $ from 'jquery';
 
 interface IAction {
   type: string;
   payload: any;
+  pagination: any;
 }
 
 export const initialState: IAppState = {
   undoHistory: [],
   redoHistory: [],
   data: [],
+  pagination: [],
   showCode: false,
   showWhiteSpace: false,
   filters: [],
   selected: 0,
   segmentData: [],
-  concordSearch: { expanded: false, flag: "s", text: "" },
+  concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
+
 };
 let focus = "";
 const appendTargetChild = (t: string, id: string | number) => {
@@ -265,7 +267,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
     const text = action.payload.target;
 
     //  If propagation then what ???
-
     state.data.forEach((row: any) => {
       if (row.id === focus) {
         let editorHTML = document.getElementById("custom-editor" + row.id);
@@ -274,7 +275,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
             // '<span contenteditable class="editorjs"> ' +
             renderTags(text)
           //  +'</span>';
-          // row.t = text;
+          row.target = text;
         }
       }
     });
@@ -284,23 +285,20 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
 
 const concordanceSearch = (state: IAppState, action: IAction) => {
-
-  if (state.selected !== "") {
+  if (focus !== "") {
     const text = action.payload.text;
-    // alert(text)
-    const resp = state.data.filter((row: any) => row.id === state.selected);
+    const resp = state.data.filter((row: any) => row.id === focus);
     if (resp.length > 0) {
-      // console.log(' =tt=> ', resp[0]?.target);
-      // console.log(' =tt=> ', resp[0]?.source);
-      if (resp[0].target?.includes(text) || resp[0].source?.includes(text)) {
-        if (state.concordSearch.expanded === false) {
-          state.concordSearch.expanded = true;
-        }
+      if (resp[0].target.includes(text) || resp[0].source.includes(text)) {
+        state.concordSearch.expanded = true;
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
           state.concordSearch.text = text;
+          state.concordSearch.nav = 1;
         } else {
-          state.concordSearch.flag = "";
+          state.concordSearch.flag = "s";
+          state.concordSearch.text = "";
+          state.concordSearch.nav = 0;
         }
       }
     }
@@ -312,9 +310,10 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const textToReplace = action.payload.text.toString();
     const replaceWith = action.payload.row.target.toString();
-
-    let doc: any = document.getElementById("custom-editor" + focus);
-    doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+    if (textToReplace !== "") {
+      let doc: any = document.getElementById("custom-editor" + focus);
+      doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+    }
   }
 
   return { ...state };
@@ -327,17 +326,19 @@ function escapeRegExp(string: string) {
 const boldText = (state: IAppState) => {
   if (focus !== "") {
     state.data.forEach(element => {
-
+      let target = element.target;
       if (element?.id === focus) {
         let text = window?.getSelection()?.toString();
-        let target = element.target;
+
         if (text) {
-          //  alert(' text ' + text);
+
+          // span = '<span class="bold">' + text + '</span>';
+          //  $('.textEditor').html(text.replace(highlight, span));
+
           if (target.includes('<b>')) {
-            let abc = text.split('<b>').join('');
+            let abc = target.split('<b>').join('');
             let xyz = abc.split('</b>').join('');
-            let t = target.replace(text, xyz);
-            element.target = t;
+            element.target = xyz;
             // alert(' xyz ' + t);
           } else {
             element.target = target.replace(text, '<b>' + text + '</b>');
@@ -378,6 +379,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
+        pagination: action.pagination
       };
     case "ADD_HISTORY":
       return addHisotry(state, action);

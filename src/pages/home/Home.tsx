@@ -6,17 +6,25 @@ import {
     ThemeConfigDark,
     ThemeConfigGreen,
 } from "src/material-ui";
+
+import Pagination from '@material-ui/lab/Pagination';
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
 import { useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
+import useStyles from "../../pages/home/HomeStyles";
+
 
 const Home = () => {
+    const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0 });
+    const [totalPages, settotalPages] = useState(6);
+
+    const [currentPage, setcurretPage] = useState(1);
 
     let projectId = "202209231663918116";
 
@@ -28,8 +36,17 @@ const Home = () => {
     // let data: any = null;
 
     useEffect(() => {
-        //  console.log("state==> ", state);
-    }, [state]);
+        //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
+
+        if (state?.pagination && state?.pagination[0]) {
+            let totalP = state?.pagination[0]?.totalPages;
+            let currentP = state.pagination[0].currentPage;
+            settotalPages(parseInt(totalP));
+            setcurretPage(currentP);
+        }
+
+
+    }, [state.pagination]);
 
     // useEffect(() => {
     //     const script2 = document.createElement("script");
@@ -66,6 +83,13 @@ const Home = () => {
         </div>
     }
 
+    const handleChangePagination = (e: any, value: number) => {
+
+
+        setcurretPage(value);
+
+    }
+
     return (
         <div className="App">
             <ThemeProvider
@@ -84,6 +108,7 @@ const Home = () => {
                     appDispatch={dispatch}
                     headerData={data?.getProjectDetailById}
                     projectId={projectId}
+                    currentPage={currentPage}
                 />}
 
                 <Box
@@ -94,6 +119,16 @@ const Home = () => {
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
                     <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} />
+
+                    <div className={classes.root}>
+                        <Pagination
+                            count={totalPages}
+                            page={currentPage}
+                            onChange={handleChangePagination}
+                            shape="rounded" />
+
+                    </div>
+
                 </Box>
                 <BottomBar
                     appState={state}
