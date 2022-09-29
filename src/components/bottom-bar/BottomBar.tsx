@@ -25,11 +25,12 @@ interface IProps {
 
 const BottomBar = ({ appState, appDispatch }: IProps) => {
     const classes = useStyles();
-    const [value, setValue] = React.useState("history");
+    const [value, setValue] = React.useState("search");
     const [expanded, setExpanded] = React.useState(false);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
+            appState.concordSearch.nav = 0;
             setExpanded(true);
         } else {
             event.stopPropagation();

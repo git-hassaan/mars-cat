@@ -18,7 +18,8 @@ export const initialState: IAppState = {
   filters: [],
   selected: 0,
   segmentData: [],
-  concordSearch: { expanded: false, flag: "s", text: "" },
+  concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
+
 };
 let focus = "";
 const appendTargetChild = (t: string, id: string | number) => {
@@ -294,11 +295,12 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
           state.concordSearch.text = text;
+          state.concordSearch.nav = 1;
         } else {
           state.concordSearch.flag = "s";
           state.concordSearch.text = "";
+          state.concordSearch.nav = 0;
         }
-        state.concordSearch.nav = 1;
       }
     }
   }
