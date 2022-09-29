@@ -103,6 +103,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setTranslationData(appState.data);
 
     checkPropagation();
+
     const handleClick = () => {
       setShowMenu(false);
     };
@@ -118,16 +119,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   const [blurFlag, setBlurFlag] = useState(false);
 
   const onSaveSegments = (e: any, row: any) => {
-    //  console.log('row.target ', row.target);
     e?.preventDefault();
-
     let target1 = row.target === "<br>" ? "" : row.target;
+
     console.log('saving ', row.target);
 
-    //   target1, ' tSegmentId: ',
-    //   row.tSegmentId, ' sSegmentId: ', row.sSegmentId, ' tl: ', row.tl,
-    //   ' state: ', row.state,
-    //   ' isLocked: ', row.isLocked);
     if (blurFlag) {
       setBlurFlag(false);
       SaveSegments({
@@ -142,10 +138,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       });
 
     }
-
-
-
-
   }
 
   const checkPropagation = () => {

@@ -267,7 +267,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
     const text = action.payload.target;
 
     //  If propagation then what ???
-
     state.data.forEach((row: any) => {
       if (row.id === focus) {
         let editorHTML = document.getElementById("custom-editor" + row.id);
@@ -276,7 +275,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
             // '<span contenteditable class="editorjs"> ' +
             renderTags(text)
           //  +'</span>';
-          // row.t = text;
+          row.target = text;
         }
       }
     });
