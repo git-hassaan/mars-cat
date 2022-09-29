@@ -36,7 +36,7 @@ const Home = () => {
     // let data: any = null;
 
     useEffect(() => {
-        console.log("state==> ", JSON.stringify(state.pagination, null, 4));
+        //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
 
         if (state?.pagination && state?.pagination[0]) {
             let totalP = state?.pagination[0]?.totalPages;

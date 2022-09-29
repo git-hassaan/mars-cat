@@ -229,6 +229,7 @@ const ActionWraper = ({
                 aria-labelledby="parent-modal-title"
                 aria-describedby="parent-modal-description"
                 className="MuiModal-root"
+
               >
                 <Box className={classes.parentModalStyles}>
                   <Box className={classes.modalTitle} key={0}>
