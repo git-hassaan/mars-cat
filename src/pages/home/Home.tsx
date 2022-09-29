@@ -21,7 +21,7 @@ const Home = () => {
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
-    const [toggle, setToggle] = useState("tm");
+    const [toggle, setToggle]: any = useState({ seg: "tm", id: 0 });
     const [totalPages, settotalPages] = useState(6);
 
     const [currentPage, setcurretPage] = useState(1);

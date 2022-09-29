@@ -63,8 +63,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
-  const changeTab: any = () => {
-    setToggle("query");
+  const changeTab = (id: any) => {
+    setToggle({ seg: "query", id: id });
   }
 
   const LightTooltip = withStyles((theme: Theme) => ({
@@ -495,6 +495,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                       key={row.id}
                       className={`${selected === row.id ? "active" : ""}`}
                       id={"row" + row?.id}
+                    // onClick={() => appState.selected = row.id}
                     >
                       <TableCell>
                         <Box
@@ -613,7 +614,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           className={classes.qaIcons}
                         >
                           <LightTooltip placement="bottom-end" title="Ask questions" interactive>
-                            <Icons.HelpOutlineRoundedIcon onClick={() => changeTab()} />
+                            <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
                           </LightTooltip>
                           <Icons.WarningIcon color="primary" />
                         </Box>

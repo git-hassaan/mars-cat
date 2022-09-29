@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 import {
     AppBar,
@@ -16,6 +16,10 @@ import {
     TextField,
     Tooltip,
     Typography,
+    FormControlLabel,
+    Radio,
+    RadioGroup,
+    Link
 } from "@material-ui/core";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
@@ -23,6 +27,8 @@ import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
 import { IAppState, } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
+import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
+import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
 
 interface IProps {
     appState: IAppState;
@@ -30,6 +36,11 @@ interface IProps {
     toggle: any;
     setToggle: Function;
 }
+
+function Alert(props: AlertProps) {
+    return <MuiAlert elevation={6} variant="filled" {...props} />;
+}
+
 const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("tm");
@@ -80,20 +91,27 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         [
             {
                 id: 0,
+                // segId: 1,
                 link: "Translator's name",
                 message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
                 date: "2021.07.13 11:20:43",
                 user:
                     "自己的用户名",
+                isReply: 0,
+                reply: []
             },
             {
                 id: 1,
+                // segId: 2,
                 link: "Translator's name",
                 message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
                 date: "2021.07.13 11:20:43",
                 user:
                     "自己的用户名",
+                isReply: 1,
+                reply: []
             }
+
         ]
     );
     const [mtData, setMtData]: any = useState({
@@ -112,12 +130,37 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     });
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
-    const [isEdit, setEdit] = React.useState(false);
-    const [editId, setEditId] = React.useState();
+    const [selectedValue, setselectedValue] = React.useState('all');
+    const [isEdit, setEdit] = React.useState(0);
+    const [commentId, setCommentId] = React.useState();
+
+
+    const [open, setOpen] = React.useState(false);
+
+    const handleAlertClick = (newState: SnackbarOrigin) => {
+        setOpen(true);
+        setState({ ...newState })
+    };
+
+    const handleClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+
+        setOpen(false);
+    };
+
+    const [state, setState]: any = useState({
+        vertical: 'top',
+        horizontal: 'center',
+    });
+
+    const { vertical, horizontal }: any = state;
+
 
     useEffect(() => {
-        setValue(toggle);
-    }, [toggle]);
+        setValue(toggle.seg);
+    }, [toggle.seg]);
 
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
@@ -129,9 +172,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         },
     }))(Tooltip);
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    const ref: any = useRef(null);
 
     const handleInputChange = (e: any) => {
         setInput(e.target.value);
@@ -140,7 +181,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         setValue(newValue);
-        setToggle(newValue);
+        setToggle({ seg: newValue, id: 0 });
     };
 
     const addRow = () => {
@@ -158,6 +199,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
             setTbTarget("");
         }
     };
+
     const handleClick = (e: any, row: any) => {
         if (row && e.detail === 2) {
             appDispatch({
@@ -172,72 +214,102 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const handleAdd = () => {
         const newData = input;
         setInput(newData);
-        console.log(newData, "New DATA");
-
         const temp = qlData;
-
         let id = qlData;
 
-        if (isEdit) {
+        if (isEdit === 1) {
             let temp1 = qlData;
-            temp1.data.forEach((element: any) => {
-                if (element.id === editId) {
+            temp1.forEach((element: any) => {
+                if (element.id === commentId) {
                     element.message = input;
-                    setEdit(false)
+                    setEdit(0)
                 }
             });
             setQlData(temp1);
             setInput("");
-        } else {
-            temp.push({
-                id: qlData.length + 1,
-                date: "80%",
-                message: input,
-                user: "Hamid"
-            });
+        }
+        else if (isEdit === 0) {
+            if (toggle?.id !== 0) {
+                temp.push({
+                    id: qlData.length + 1,
+                    segId: toggle.id,
+                    date: "2021.07.13 11:20:43",
+                    message: input,
+                    user: "Hamid",
+                    isReply: 0,
+                    reply: []
+                });
+            }
+            else {
+                temp.push({
+                    id: qlData.length + 1,
+                    date: "2021.07.13 11:20:43",
+                    message: input,
+                    user: "Hamid",
+                    isReply: 0,
+                    reply: []
+                });
+            }
+
             console.log(id, "add id")
-            qlData.data = temp;
+            setQlData(temp);
             setInput("");
+        }
+        else if (isEdit === 2) {
+            let temp1 = qlData;
+            temp1.forEach((element: any) => {
+                if (element.id === commentId) {
+                    element.reply.push({
+                        id: element.reply + 1,
+                        date: "2021.07.13 11:20:43",
+                        message: input,
+                        user: "Hamid",
+                        parentId: element.id,
+                        isReply: 0,
+
+                    })
+                }
+            });
+            setQlData(temp1);
+            setInput("");
+            setEdit(0);
         }
     }
 
     const handleEdit = (i: any) => {
         let temp = qlData;
-
         temp.forEach((element: any) => {
             if (element.id === i) {
                 setInput(element.message);
-                setEdit(true);
-                setEditId(i);
+                setEdit(1);
+                setCommentId(i);
             }
         });
     };
 
     const handleDelete = (id: any) => {
-        // const temp = machineData;
-        // let temp1: any = [];
-        // temp[2].data.forEach((element: any) => {
-
-        //     temp1 = temp[2].data.filter((item: any) => item.id !== id);
-
-
-        //     setMachineData(...machineData, machineData[2] = temp1);
-        //     console.log(temp, 'temmpp')
-        // });
-
-
         var myNewArray = qlData.filter((item: any) => item.id !== id);
         console.log(id, "delete id")
         setQlData(myNewArray);
-        console.log("myNewArray ===> ", myNewArray);
+    }
 
-        // setMachineData((element: any) => {
-        //     let newState = element[2].data.filter((item: any) => item.id !== id);
-        //     element[2].data = newState;
-        //     return element;
-        // })
-        // console.log(machineData, 'elllll');
+    const handleReply = (id: any) => {
+        setCommentId(id);
+        setEdit(2);
+    }
 
+    const executeScroll = () => ref.current.scrollIntoView();
+
+    const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setselectedValue((event.target as HTMLInputElement).value);
+    };
+
+    const copyLink = () => {
+        navigator?.clipboard?.writeText("https://www.marscat.ai/project/questions?id=20210712103").then(function () {
+            console.log('Async: Copying to clipboard was successful!');
+        }, function (err) {
+            console.error('Async: Could not copy text: ', err);
+        })
     }
 
     return (
@@ -477,24 +549,28 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             <Box mb={1} display="flex" justifyContent="space-between">
                                 <Typography className={classes.boxTitle}>Query Log</Typography>
                                 <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
-                                    <Typography className={`${classes.copyLink} clickable_icon`}>
+                                    <Link onClick={() => { copyLink(); handleAlertClick({ vertical: 'bottom', horizontal: 'right' }) }} className={`${classes.copyLink} clickable_icon`}>
                                         Copy Link{" "}
                                         <Icons.LinkOutlinedIcon style={{ marginLeft: 7 }} />
-                                    </Typography>
+                                    </Link>
                                 </Tooltip>
+                                <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open} autoHideDuration={2000} onClose={handleClose}>
+                                    <Alert className={classes.alertIcon} onClose={handleClose} severity="success" style={{ backgroundColor: "#F77D3D" }}>
+                                        Shared link copied successfully!
+                                    </Alert>
+                                </Snackbar>
                             </Box>
                             <Box>
-
                                 <TextField
                                     className={classes.queryField}
                                     label="Enter query log"
                                     multiline
                                     minRows={6}
                                     // rows={6}
-                                    fullWidth
                                     variant="outlined"
                                     onChange={(e) => handleInputChange(e)}
                                     value={input}
+                                    ref={ref}
                                 />
 
                                 <Button
@@ -504,23 +580,59 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     className={classes.addQueryBtn}
                                     disableElevation
                                     onClick={handleAdd}
+                                    disabled={input === "" ? true : false}
                                 >
-                                    Add
+                                    {isEdit === 0 ? "Add" : (isEdit === 1) ? "Update" : "Reply"}
                                 </Button>
                             </Box>
                             <Box py={4}>
                                 <Divider />
                             </Box>
-                            {
-                                qlData.map((val: any, idx: number) => (
-                                    <MessageBox key={idx}
-                                        id={val.id} date={val.date} message={val.message} user={val.user} handleEdit={handleEdit} handleDelete={handleDelete} />
-                                ))}
+                            <Box marginBottom={'6px'}>
+                                <RadioGroup className={classes.radioWrapper} aria-label="gender" name="gender1" value={selectedValue} onChange={handleRadioChange}>
+                                    <FormControlLabel className={classes.radioLabel} value="all" control={<Radio size="small" />} label="All" />
+                                    <FormControlLabel className={classes.radioLabel} value="segments" control={<Radio size="small" />} label="Segments" />
+                                </RadioGroup>
+                            </Box>
+                            <Box className={classes.qlBox}>
+                                {qlData.map((val: any, index: number) => (
+                                    selectedValue === "all" ?
+                                        <MessageBox
+                                            segId={val?.segId}
+                                            id={val.id}
+                                            date={val.date}
+                                            message={val.message}
+                                            user={val.user}
+                                            handleEdit={handleEdit}
+                                            handleDelete={handleDelete}
+                                            executeScroll={executeScroll}
+                                            handleReply={handleReply}
+                                            isReply={val.isReply}
+                                            reply={val.reply}
+                                        />
+                                        :
+                                        val.segId ?
+                                            <MessageBox
+                                                segId={val?.segId}
+                                                id={val.id}
+                                                date={val.date}
+                                                message={val.message}
+                                                user={val.user}
+                                                handleEdit={handleEdit}
+                                                handleDelete={handleDelete}
+                                                executeScroll={executeScroll}
+                                                handleReply={handleReply}
+                                                isReply={val.isReply}
+                                                reply={val.reply}
+                                            /> : ''
+                                ))
+                                }
+                            </Box>
                         </>
                     </TabPanel>
                 </Box>
-            </Paper>
-        </Box>
+            </Paper >
+        </Box >
     );
 };
 

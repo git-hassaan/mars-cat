@@ -153,6 +153,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         queryField: {
+            width: '100%',
             '& fieldset': {
                 border: '1px solid #E5E5E5',
                 filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
@@ -179,7 +180,12 @@ export const useStyles = makeStyles((theme: Theme) =>
         copyLink: {
             fontSize: 12,
             display: 'flex',
-            alignItems: 'center'
+            alignItems: 'center',
+            color: '#7f7f7f',
+            '&:hover': {
+                color: 'F77D3D',
+                textDecoration: 'none'
+            }
         },
         pdfWraper: {
             filter: 'drop-shadow(0px 0px 3px rgba(0, 0, 0, 0.1))'
@@ -318,6 +324,28 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         qaIcons: {
             cursor: 'pointer'
+        },
+        qlBox: {
+            maxHeight: '600px',
+            overflow: 'auto',
+            display: 'flex',
+            alignItems: 'flex-end',
+            flexDirection: 'column'
+        },
+        radioWrapper: {
+            display: 'flex',
+            flexDirection: 'row'
+        },
+        radioLabel: {
+            '& .MuiFormControlLabel-label': {
+                fontSize: '14px',
+                marginRight: '20px'
+            }
+        },
+        alertIcon: {
+            '& .MuiSvgIcon-root': {
+                color: '#ffffff !important'
+            }
         },
         root: {
             '& > *': {

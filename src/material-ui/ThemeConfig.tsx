@@ -1,7 +1,6 @@
-import { createTheme, responsiveFontSizes, unstable_createMuiStrictModeTheme } from '@material-ui/core/styles';
-const createTheme1 = process?.env?.NODE_ENV === 'production' ? createTheme : unstable_createMuiStrictModeTheme;
+import { createTheme, responsiveFontSizes } from '@material-ui/core/styles';
 
-let ThemeConfig = createTheme1({
+let ThemeConfig = createTheme({
 
   palette: {
     type: "light",

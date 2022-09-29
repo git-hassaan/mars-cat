@@ -7,6 +7,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
+            width: '100%',
             borderRadius: 4,
             '& .content': {
                 fontSize: 13,
@@ -44,6 +45,50 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#ffffff',
                 border: '1px solid #C4C4C4'
             },
+        },
+        replyLink: {
+            fontSize: '12px',
+            marginLeft: '6px',
+            cursor: 'pointer',
+            color: '#7d7d7d',
+            display: 'flex',
+            alignItems: 'center',
+            '&:hover': {
+                color: '#F77D3D',
+                textDecoration: 'none',
+            }
+        },
+        transformIcon: {
+            transform: "rotate(270deg)",
+            "&:hover": {
+                color: "#F77D3D"
+            }
+        },
+        replyBoxWrap: {
+            border: '1px solid #E5E5E5',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            borderRadius: 4,
+            width: '80%',
+            backgroundColor: '#f4f4f4',
+            '& .content': {
+                fontSize: 13,
+                lineHeight: '22px',
+                padding: '13px 16px',
+            },
+            '& .boxFooter': {
+                borderTop: '1px solid #E5E5E5',
+                backgroundColor: '#ffffff',
+                borderRadius: '0 0 4px 4px'
+            }
+        },
+        boxWrap: {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+            alignItems: 'flex-end',
+            width: '100%'
         }
     }),
 );
