@@ -1,4 +1,4 @@
-import React, { useEffect, } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -13,6 +13,7 @@ import {
   Modal,
   FormControlLabel,
   Checkbox,
+  Tooltip
 } from "@material-ui/core";
 import { ArrowDropDownIcon } from "src/material-ui";
 import { IButton, Options } from "./Interfaces";
@@ -25,7 +26,7 @@ import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 // import AppReducer, { initialState } from "../../AppReducer";
-
+import { withStyles, Theme } from "@material-ui/core/styles";
 interface IProps {
   actionButtons: IButton[];
   appState: IAppState;
@@ -48,15 +49,28 @@ const ActionWraper = ({
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
-  const [anchorEl, setAnchorEl]: any = React.useState<IAnchor>();
+  const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
+
+  const [isHover, setIsHover] = useState(false);
+
   const handleModalOpen = () => {
     setOpen(true);
   };
   const handleModalClose = () => {
     setOpen(false);
   };
+
+  const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: "#494949",
+      border: "1px solid #E0E0E0",
+      fontSize: 15,
+      margin: "2px 0",
+    },
+  }))(Tooltip);
 
   useEffect(() => {
     // require('../../components/marsEditor/editorCode');
@@ -110,7 +124,7 @@ const ActionWraper = ({
 
 
 
-  const [state, setState] = React.useState([
+  const [state, setState] = useState([
     {
       name: "All Segments",
       status: true,
@@ -141,6 +155,8 @@ const ActionWraper = ({
         setState([{ name: "All Segments", status: true }]);
     }
   };
+
+
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
     appDispatch({
@@ -149,55 +165,96 @@ const ActionWraper = ({
     });
   }, [state]);
 
+  const handleTooltip = (item: any) => {
+    if (isHover && item.length === 1) return true;
+  };
+  const tooltipTitle = (itemType: any) => {
+    let title;
+    switch (itemType) {
+      case "MERGE":
+        title = "Merge Segments";
+        break;
+      case "SPLIT":
+        title = "Split Segment";
+        break;
+      case "SHOW_CODE":
+        title = "Insert a tag (F8)";
+        break;
+      case "UNDO":
+        title = "Undo the last action";
+        break;
+      case "REDO":
+        title = "Redo the last action";
+        break;
+      case "WHITE_SPACES":
+        title = "Show Whitespace Characters";
+        break;
+      case "VERIFY":
+        title = "Verify Document";
+        break;
+      default:
+        title = "";
+    }
+    return title;
+  };
+
   return (
     <Card className={classes.actionWrap}>
       <CardContent>
         <ButtonGroup variant="outlined" color="default">
           {actionButtons.map((item: IButton, index) => (
             <Box key={index}>
-              <Button
-                id={
-                  item.type === "WHITE_SPACES"
-                    ? "toggleSpace"
-                    : "actionWraper-" + index.toString()
-                }
-                disableTouchRipple
-                className={`
-                                    ${actionButtons.length > 1
-                    ? index === 0
-                      ? classes.firstBtn
-                      : classes.secondBtn
-                    : classes.singleBtn
-                  }
-                                    ${item.type === "WHITE_SPACES" &&
-                    appState.showWhiteSpace
-                    ? classes.activeBtn
-                    : ""
-                  }
-                                    ${item.type === "SHOW_CODE" &&
-                    appState.showCode
-                    ? classes.activeBtn
-                    : ""
-                  }
-                                    ${item.type === "TRACK_CHANGES" &&
-                    actionState.trackChanges
-                    ? classes.activeBtn
-                    : ""
-                  }
-                                `}
-                onClick={(e: React.MouseEvent<HTMLElement>) =>
-                  handleClick(e, index, item.type)
-                }
+              <LightTooltip
+                title={tooltipTitle(item.type)}
+                placement="bottom-start"
+                open={handleTooltip(item)}
               >
-                {item.icon}
-                <Typography variant="body2">
-                  {" "}
-                  {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
-                </Typography>
-                {item.options && (
-                  <ArrowDropDownIcon className={classes.actionIcon} />
-                )}
-              </Button>
+                <Button
+                  onMouseOver={() => setIsHover(true)}
+                  onMouseLeave={() => setIsHover(false)}
+                  id={
+                    item.type === "WHITE_SPACES"
+                      ? "toggleSpace"
+                      : "actionWraper-" + index.toString()
+                  }
+                  disableTouchRipple
+                  className={`
+                                    ${actionButtons.length > 1
+                      ? index === 0
+                        ? classes.firstBtn
+                        : classes.secondBtn
+                      : classes.singleBtn
+                    }
+                                    ${item.type === "WHITE_SPACES" &&
+                      appState.showWhiteSpace
+                      ? classes.activeBtn
+                      : ""
+                    }
+                                    ${item.type === "SHOW_CODE" &&
+                      appState.showCode
+                      ? classes.activeBtn
+                      : ""
+                    }
+                                    ${item.type === "TRACK_CHANGES" &&
+                      actionState.trackChanges
+                      ? classes.activeBtn
+                      : ""
+                    }
+                                `}
+                  onClick={(e: React.MouseEvent<HTMLElement>) =>
+                    handleClick(e, index, item.type)
+                  }
+                >
+                  {item.icon}
+                  <Typography variant="body2">
+                    {" "}
+                    {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
+                  </Typography>
+                  {item.options && (
+                    <ArrowDropDownIcon className={classes.actionIcon} />
+                  )}
+                </Button>
+              </LightTooltip>
 
               {
                 // item.type === "WHITE_SPACES" && (

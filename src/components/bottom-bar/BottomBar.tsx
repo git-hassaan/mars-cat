@@ -40,7 +40,8 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
     useEffect(() => {
         const temp = appState.concordSearch;
         setExpanded(temp.expanded);
-        setValue("search");
+        if (temp.nav === 1) setValue("search");
+        else setValue(value);
     }, [appState.concordSearch.text, appState.concordSearch.expanded]);
 
     return (

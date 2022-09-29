@@ -285,24 +285,20 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
 
 const concordanceSearch = (state: IAppState, action: IAction) => {
-
-  if (state.selected !== "") {
+  if (focus !== "") {
     const text = action.payload.text;
-    // alert(text)
-    const resp = state.data.filter((row: any) => row.id === state.selected);
+    const resp = state.data.filter((row: any) => row.id === focus);
     if (resp.length > 0) {
-      // console.log(' =tt=> ', resp[0]?.target);
-      // console.log(' =tt=> ', resp[0]?.source);
-      if (resp[0].target?.includes(text) || resp[0].source?.includes(text)) {
-        if (state.concordSearch.expanded === false) {
-          state.concordSearch.expanded = true;
-        }
+      if (resp[0].target.includes(text) || resp[0].source.includes(text)) {
+        state.concordSearch.expanded = true;
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
           state.concordSearch.text = text;
         } else {
-          state.concordSearch.flag = "";
+          state.concordSearch.flag = "s";
+          state.concordSearch.text = "";
         }
+        state.concordSearch.nav = 1;
       }
     }
   }
@@ -313,9 +309,10 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const textToReplace = action.payload.text.toString();
     const replaceWith = action.payload.row.target.toString();
-
-    let doc: any = document.getElementById("custom-editor" + focus);
-    doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+    if (textToReplace !== "") {
+      let doc: any = document.getElementById("custom-editor" + focus);
+      doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+    }
   }
 
   return { ...state };
