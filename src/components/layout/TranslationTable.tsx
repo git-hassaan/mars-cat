@@ -149,7 +149,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
         if (element.source === element2.source) propFlag++;
       });
       if (propFlag > 1) {
-        temp2.push({ propagation: true, id: element.id, s: element.source });
+        temp2.push({ propagation: true, id: element.id, source: element.source });
       }
     }
     let res = MakePropArray(temp2);
