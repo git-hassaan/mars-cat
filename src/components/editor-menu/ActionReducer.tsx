@@ -1,34 +1,37 @@
 import { trackChanges } from "src/helpers";
 import { ISegment } from "src/interfaces";
 
-export interface IState{
+export interface IState {
     trackChanges: boolean,
 }
-interface IAction{
+interface IAction {
     type: string,
-    payload?:any
+    payload?: any
 }
 
-export const intialState:IState = {
+export const intialState: IState = {
     trackChanges: false
 }
 
-const executeCommand = (value:string, state:IState) => {
-    document.execCommand(value);
-    return state;
+const executeCommand = (commandId: string, state: IState) => {
+    if (document)
+        document.execCommand(commandId);
+
+    return { ...state };
+
 }
 
-const toggleTrackChanges = (state:IState, action:IAction) => {
+const toggleTrackChanges = (state: IState, action: IAction) => {
     let track = !state.trackChanges;
-    if(action.payload){
-        if(track){
-            action.payload.forEach((el:ISegment) => {
-                let row = document.getElementById('custom-editor'+el.id);
+    if (action.payload) {
+        if (track) {
+            action.payload.forEach((el: ISegment) => {
+                let row = document.getElementById('custom-editor' + el.id);
                 row?.addEventListener('beforeinput', trackChanges);
             });
-        }else{
-            action.payload.forEach((el:ISegment) => {
-                let row = document.getElementById('custom-editor'+el.id);
+        } else {
+            action.payload.forEach((el: ISegment) => {
+                let row = document.getElementById('custom-editor' + el.id);
                 row?.removeEventListener('beforeinput', trackChanges);
             });
         }
@@ -36,45 +39,45 @@ const toggleTrackChanges = (state:IState, action:IAction) => {
     return track;
 };
 
-const insTagAction = (parent:any, act:IAction) => {
-    let rowIns:any = parent.querySelectorAll('ins,u');
-    let {type} = act;
-    if(rowIns){
+const insTagAction = (parent: any, act: IAction) => {
+    let rowIns: any = parent.querySelectorAll('ins,u');
+    let { type } = act;
+    if (rowIns) {
         let insArr = [...rowIns];
         insArr.forEach(item => {
-            if(type==="ACCEPT_CHANGES" || type==="ACCEPT_ALL_CHANGES"){
+            if (type === "ACCEPT_CHANGES" || type === "ACCEPT_ALL_CHANGES") {
                 item.outerHTML = item.innerHTML;
-            }else{
+            } else {
                 item.remove()
             }
         });
     }
 }
 
-const acceptReject = (state:IState, action:IAction) => {
+const acceptReject = (state: IState, action: IAction) => {
     let row = document.querySelectorAll<HTMLElement>('.MuiTableRow-root.active td:nth-child(4)')[0];
     insTagAction(row, action)
     return state;
 }
 
-const acceptRejectAll = (state:IState, action:IAction) => {
+const acceptRejectAll = (state: IState, action: IAction) => {
     const { payload } = action;
-    if(payload){
+    if (payload) {
         const { data } = payload;
-        data.forEach((el:ISegment) => {
-            let row = document.getElementById('custom-editor'+el.id);
+        data.forEach((el: ISegment) => {
+            let row = document.getElementById('custom-editor' + el.id);
             insTagAction(row, action)
         });
     }
     return state;
 }
 
-const ActionReducer = (state:IState, action:IAction) => {
+const ActionReducer = (state: IState, action: IAction) => {
     switch (action.type) {
         case 'TRACK_CHANGES':
             return {
                 ...state,
-                trackChanges: toggleTrackChanges(state ,action)
+                trackChanges: toggleTrackChanges(state, action)
             };
         case 'ACCEPT_CHANGES':
             return acceptReject(state, action);
@@ -96,8 +99,8 @@ const ActionReducer = (state:IState, action:IAction) => {
             return executeCommand('superscript', state)
         case 'SUBSCRIPT':
             return executeCommand('subscript', state)
-       
-            
+
+
         default:
             return state;
     }

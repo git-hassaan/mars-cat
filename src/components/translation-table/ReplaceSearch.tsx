@@ -114,9 +114,11 @@ const ReplaceBody = (
                     </LightTooltip>
                 ) : (
                     <LightTooltip title="Refresh segments" placement="bottom-start">
-                        <IconButton disabled>
-                            <Icons.CachedRoundedIcon />
-                        </IconButton>
+                        <span>
+                            <IconButton disabled>
+                                <Icons.CachedRoundedIcon />
+                            </IconButton>
+                        </span>
                     </LightTooltip>
                 )}
                 <LightTooltip title="Remove all filters" placement="bottom-start">

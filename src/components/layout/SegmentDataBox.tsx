@@ -511,8 +511,9 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                 <Divider />
                             </Box>
                             {
-                                qlData.map((val: any, index: number) => (
-                                    <MessageBox id={val.id} date={val.date} message={val.message} user={val.user} handleEdit={handleEdit} handleDelete={handleDelete} />
+                                qlData.map((val: any, idx: number) => (
+                                    <MessageBox key={idx}
+                                        id={val.id} date={val.date} message={val.message} user={val.user} handleEdit={handleEdit} handleDelete={handleDelete} />
                                 ))}
                         </>
                     </TabPanel>

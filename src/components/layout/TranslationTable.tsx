@@ -560,7 +560,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                       <TableCell
                         id={"source-td" + row.id}
                         contentEditable
-                        suppressContentEditableWarning={false}
+                        suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
@@ -597,10 +597,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
-                        // @ts-ignore
-                        onInput={(e) => handleInput(e, row)}
-                        // @ts-ignore
-                        onFocus={(e) => handleFocus(e, row)}
+                        onInput={(e: any) => handleInput(e, row)}
+                        onFocus={(e: any) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
