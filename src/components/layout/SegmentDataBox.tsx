@@ -595,9 +595,10 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                 </RadioGroup>
                             </Box>
                             <Box className={classes.qlBox}>
-                                {qlData.map((val: any, index: number) => (
+                                {qlData.map((val: any, idx: number) => (
                                     selectedValue === "all" ?
                                         <MessageBox
+                                            key={idx}
                                             segId={val?.segId}
                                             id={val.id}
                                             date={val.date}
@@ -613,6 +614,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                         :
                                         val.segId ?
                                             <MessageBox
+                                                key={idx}
                                                 segId={val?.segId}
                                                 id={val.id}
                                                 date={val.date}

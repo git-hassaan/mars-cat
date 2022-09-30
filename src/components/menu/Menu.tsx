@@ -53,6 +53,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
   };
 
   const onCopy = (e: any) => {
+    // e.preventDefault();
     menuData("copy");
   };
 
