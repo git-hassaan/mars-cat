@@ -67,7 +67,7 @@ const ActionWraper = ({
       backgroundColor: theme.palette.common.white,
       color: "#494949",
       border: "1px solid #E0E0E0",
-      fontSize: 15,
+      fontSize: 12,
       margin: "2px 0",
     },
   }))(Tooltip);
@@ -204,57 +204,61 @@ const ActionWraper = ({
         <ButtonGroup variant="outlined" color="default">
           {actionButtons.map((item: IButton, index) => (
             <Box key={index}>
-              <LightTooltip
-                title={tooltipTitle(item.type)}
-                placement="bottom-start"
-                open={handleTooltip(item)}
-              >
-                <Button
-                  onMouseOver={() => setIsHover(true)}
-                  onMouseLeave={() => setIsHover(false)}
-                  id={
-                    item.type === "WHITE_SPACES"
-                      ? "toggleSpace"
-                      : "actionWraper-" + index.toString()
-                  }
-                  disableTouchRipple
-                  className={`
+
+              <Button
+                onMouseOver={() => setIsHover(true)}
+                onMouseLeave={() => setIsHover(false)}
+                id={
+                  item.type === "WHITE_SPACES"
+                    ? "toggleSpace"
+                    : "actionWraper-" + index.toString()
+                }
+                disableTouchRipple
+                className={`
                                     ${actionButtons.length > 1
-                      ? index === 0
-                        ? classes.firstBtn
-                        : classes.secondBtn
-                      : classes.singleBtn
-                    }
-                                    ${item.type === "WHITE_SPACES" &&
-                      appState.showWhiteSpace
-                      ? classes.activeBtn
-                      : ""
-                    }
-                                    ${item.type === "SHOW_CODE" &&
-                      appState.showCode
-                      ? classes.activeBtn
-                      : ""
-                    }
-                                    ${item.type === "TRACK_CHANGES" &&
-                      actionState.trackChanges
-                      ? classes.activeBtn
-                      : ""
-                    }
-                                `}
-                  onClick={(e: React.MouseEvent<HTMLElement>) =>
-                    handleClick(e, index, item.type)
+                    ? index === 0
+                      ? classes.firstBtn
+                      : classes.secondBtn
+                    : classes.singleBtn
                   }
+                                    ${item.type === "WHITE_SPACES" &&
+                    appState.showWhiteSpace
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "SHOW_CODE" &&
+                    appState.showCode
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "TRACK_CHANGES" &&
+                    actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                `}
+                onClick={(e: React.MouseEvent<HTMLElement>) =>
+                  handleClick(e, index, item.type)
+                }
+              >
+                <LightTooltip
+                  title={tooltipTitle(item.type)}
+                  placement="bottom-start"
+                  open={handleTooltip(item)}
                 >
-                  {item.icon}
-                  <Typography variant="body2">
-                    {" "}
-                    {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
-                  </Typography>
-                  {item.options && (
-                    <ArrowDropDownIcon className={classes.actionIcon} />
-                  )}
-                </Button>
-              </LightTooltip>
+                  <Box display={'flex'} flexDirection={'column'} alignItems={'center'}>
+                    {item.icon}
+                    <Typography variant="body2">
+                      {" "}
+                      {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
+                    </Typography>
+                    {item.options && (
+                      <ArrowDropDownIcon className={classes.actionIcon} />
+                    )}
+                  </Box>
+                </LightTooltip>
+              </Button>
+
 
               {
                 // item.type === "WHITE_SPACES" && (
