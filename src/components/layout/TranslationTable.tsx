@@ -217,6 +217,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
+
+    let selected_data = translationData.filter((element: any) => element.id === selected);
+    let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
+
+    const text: any = window.getSelection()?.toString();
+
+    console.log(' text', text);
+
+
+    let onRightClickData = text ? text : para;
+
     let res: any = await RightClickFunction(
       exec,
       translationData,
@@ -236,7 +247,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     }
   };
 
-  const [onRightClickData, setOnRightClickData]: any = useState();
+
 
   const handleFocus = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -244,15 +255,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   ) => {
 
     setSelected(row.id);
-    setOnRightClickData(row.target);
+    //  alert(abc)
+    // setOnRightClickData(row.target);
     setIsLocked(row.isLocked)
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-    element?.addEventListener("paste", function (e: any) {
-      var text = e.clipboardData.getData("text/plain");
-      document.execCommand("insertHTML", false, renderTags(text));
-      e.preventDefault();
-    });
+    // element?.addEventListener("paste", function (e: any) {
+    //   var text = e.clipboardData.getData("text/plain");
+    //   document.execCommand("insertHTML", false, renderTags(text));
+    //   e.preventDefault();
+    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
@@ -279,14 +291,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setSelected(row.id);
     console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked)
-    setOnRightClickData(row.source);
+    // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-    element?.addEventListener("paste", function (e: any) {
-      var text = e.clipboardData.getData("text/plain");
-      document.execCommand("insertHTML", false, renderTags(text));
-      e.preventDefault();
-    });
+    // element?.addEventListener("paste", function (e: any) {
+    //   var text = e.clipboardData.getData("text/plain");
+    //   document.execCommand("insertHTML", false, renderTags(text));
+    //   e.preventDefault();
+    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
 

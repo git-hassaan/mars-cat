@@ -3,6 +3,8 @@ import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
   let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
 
+  // alert(onRightClickData)
+
   //  let temp= translationData;
   let ret: any = [];
   const { renderTags } = useRenderTags();
@@ -10,38 +12,36 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     case 'copy':
       // console.log('copy ',selected);
       {
-        onRightClickData && flag === 't' ?
+        if (onRightClickData)
           navigator?.clipboard?.writeText(onRightClickData).then(function () {
             console.log('Async: Copying to clipboard was successful!');
           }, function (err) {
             console.error('Async: Could not copy text: ', err);
-          }) :
-          navigator?.clipboard?.writeText(flag).then(function () {
-            console.log('Async: Copying to Source');
-          }, function (err) {
-            console.error('Async: Source error: ', err);
           })
       }
       break;
 
     case 'cut':
       // console.log('cut ',selected);
-      navigator?.clipboard?.writeText(onRightClickData).then(function () {
-        temp.forEach((element: any) => {
-          if (element.id === selected) {
-            element.target = ' ';
-            //  console.log('cut ==> ',element.target);
-            if (targetDivContent?.innerHTML) {
-              targetDivContent.innerHTML = ' ';
-              console.log('cut ==> ', element.target);
+      if (flag === 't') {
+        navigator?.clipboard?.writeText(onRightClickData).then(function () {
+          temp.forEach((element: any) => {
+            if (element.id === selected) {
+              element.target = ' ';
+              //  console.log('cut ==> ',element.target);
+              if (targetDivContent?.innerHTML) {
+                targetDivContent.innerHTML = ' ';
+                console.log('cut ==> ', element.target);
+              }
             }
-          }
+          });
+          // setTranslationData(temp);
+          ret = temp;
+        }, function (err) {
+          console.error('Async: Could not copy text: ', err);
         });
-        // setTranslationData(temp);
-        ret = temp;
-      }, function (err) {
-        console.error('Async: Could not copy text: ', err);
-      });
+      }
+
       break;
 
     case 'paste':

@@ -350,7 +350,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         root: {
             '& > *': {
                 marginTop: theme.spacing(2),
-                marginLeft: theme.spacing(32),
+                marginLeft: '20%',
+
+
             },
 
         }
