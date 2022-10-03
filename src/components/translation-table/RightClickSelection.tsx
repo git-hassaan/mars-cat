@@ -1,7 +1,7 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 
 async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
-  let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
+  //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
 
   // alert(onRightClickData)
 
@@ -66,7 +66,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
 
       if (onRightClickData) {
-        targetDivContent1?.removeAttribute("contenteditable");
+
         temp.forEach((element: any) => {
           if (element.id === selected) {
             element.isLocked = true;
@@ -80,7 +80,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
       // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
       if (onRightClickData) {
-        targetDivContent1?.setAttribute("contentEditable", true);
+
 
         temp.forEach((element: any) => {
           if (element.id === selected) {
