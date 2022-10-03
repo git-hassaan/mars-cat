@@ -34,7 +34,7 @@ import {
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
-
+import { ClassSharp } from "@material-ui/icons";
 
 interface IProps {
   appState: IAppState;
@@ -515,7 +515,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           justifyContent="space-between"
                           alignItems="baseline"
                         >
-                          <Box width={"22px"}>{row?.segmentCount}</Box>
+                          <Box width={"28px"}>{row.id}</Box>
 
                           {propagaionData &&
                             propagaionData.map(
