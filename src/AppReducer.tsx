@@ -133,7 +133,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
   const filters = action.payload[1];
   const idArray: any = [];
 
-  if (filters[0] != "All Segments") {
+  if (filters[0] !== "All Segments") {
     if (filters.some((elem: any) => elem === "Empty")) {
       dataArray.forEach((row: ISegment) => {
         if (row.target === "" && !idArray.find((item: any) => item === row.id)) {

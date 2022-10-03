@@ -140,15 +140,15 @@ const ActionWraper = ({
 
     if (name === "All Segments") {
       setState([{ name: "All Segments", status: true }]);
-    } else if (name != "All Segments" && event.target.checked === true) {
+    } else if (name !== "All Segments" && event.target.checked === true) {
       state.push(data);
       setState((prev) => {
-        const newState = prev.filter((prev) => prev.name != "All Segments");
+        const newState = prev.filter((prev) => prev.name !== "All Segments");
         return newState;
       });
     } else if (event.target.checked === false) {
       setState((prev) => {
-        const newState = prev.filter((prev) => prev.name != data.name);
+        const newState = prev.filter((prev) => prev.name !== data.name);
         return newState;
       });
       if (state.length === 1)

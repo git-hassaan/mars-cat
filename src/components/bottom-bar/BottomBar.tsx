@@ -25,8 +25,8 @@ interface IProps {
 
 const BottomBar = ({ appState, appDispatch }: IProps) => {
     const classes = useStyles();
-    const [value, setValue] = React.useState("search");
-    const [expanded, setExpanded] = React.useState(false);
+    const [value, setValue] = useState("search");
+    const [expanded, setExpanded] = useState(false);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {

@@ -51,10 +51,21 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
         let temp: any = [];
         let segments = data1?.getFileSegmentsByLanguage?.segments;
         let pagination = data1?.getFileSegmentsByLanguage?.pagination;
+        let currentPage = pagination?.currentPage;
+
         if (segments) {
-            segments.forEach((segments: any) => {
+            segments.forEach((segments: any, idx: number) => {
+                let segmentCount = 1;
+                if (currentPage === 1) {
+                    segmentCount = currentPage * (idx + 1);
+                } else {
+                    segmentCount = ((currentPage - 1) * 10) + (idx + 1);
+                }
+
+
                 let segments_data = {
                     id: segments?.sSegmentId,
+                    segmentCount: segmentCount,
                     source: segments.source,
                     target: segments.target,
                     state: segments.state,

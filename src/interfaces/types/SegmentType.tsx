@@ -1,4 +1,5 @@
 export interface ISegment {
+  segmentCount: number;
   t: string;
   s: string;
   target: string;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import useStyles from "./MenuStyle";
 import ShuffleIcon from "@material-ui/icons/Shuffle";
 import FileCopyIcon from "@material-ui/icons/FileCopy";
@@ -39,11 +39,11 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
     };
   };
 
-  const [checkOs, setCheckOs] = useState(
+  const checkOs =
     window?.navigator?.userAgent?.indexOf("Mac") !== -1
       ? false
-      : true
-  );
+      : true;
+
   // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
 
@@ -203,7 +203,7 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
     if (temp.length > 0) {
       temp.forEach((item: any) => {
 
-        if (isLocked == false || item.id === 1 || item.id === 12) {
+        if (isLocked === false || item.id === 1 || item.id === 12) {
           item.enable = 1
         } else {
           item.enable = 0

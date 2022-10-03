@@ -27,37 +27,7 @@ const GetIconRandom = (index: number, classes: any, state: string) => {
 
     return res[0]?.icon;
 
-    const iconArr = [
-        // <Icons.EditIcon className="custom_icon" />,
-        <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar>,
-        <Icons.CheckCircleIcon className="color_success" />,
-        <Icons.ErrorIcon color="secondary" />,
-        <Icons.LockIcon />,
-        <Icons.CheckCircleIcon color="primary" />,
-        <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar>,
-        <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar>,
-        <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar>,
-        <Avatar className={`${classes.textStatus} bg_success`} variant="square">CM</Avatar>
-    ];
-    let ind = index >= 9 ? index % 9 : index;
-    let ramdomNo = Math.floor(ind);
-    return iconArr[ramdomNo];
 
-    const state_icons = [
-        { 'state': 'initial' },
-        { 'state': 'draft' },
-        { 'state': 'match100' },
-        { 'state': 'match92' },
-        { 'state': 'AT' },
-        { 'state': 'CM' },
-        { 'state': 'AP' },
-        { 'state': 'check_success' },
-        { 'state': 'check_primery' },
-        { 'state': 'lock' },
-        { 'state': 'unlock' },
-        { 'state': 'error_secondary' },
-        { 'state': 'translated' },
-    ];
 };
 
 
