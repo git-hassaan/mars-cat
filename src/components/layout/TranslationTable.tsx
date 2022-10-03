@@ -34,6 +34,7 @@ import {
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
+import { TocTwoTone } from "@material-ui/icons";
 
 
 interface IProps {
@@ -116,28 +117,24 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     };
   }, [appState.data]);
 
-  const [blurFlag, setBlurFlag] = useState(false);
+
 
   const onSaveSegments = (e: any, row: any) => {
     e?.preventDefault();
     let target1 = row.target === "<br>" ? "" : row.target;
-
     console.log('saving ', row.target);
+    SaveSegments({
+      variables: {
+        target: target1,
+        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+        sSegmentId: row.sSegmentId,
+        tl: row.tl,
+        state: row.state,
+        isLocked: row.isLocked
+      }
+    });
 
-    if (blurFlag) {
-      setBlurFlag(false);
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: row.isLocked
-        }
-      });
 
-    }
   }
 
   const checkPropagation = () => {
@@ -242,7 +239,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       let result = res.filter((row: any) => row.id === selected);
 
       if (result[0]) {
-        onSaveSegments(null, result[0]);
+
+        let tt = setTimeout(() => {
+          onSaveSegments(null, result[0]);
+          clearTimeout(tt);
+        }, 600);
+
+
+
+
       }
     }
   };
@@ -257,7 +262,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setSelected(row.id);
     //  alert(abc)
     // setOnRightClickData(row.target);
-    setIsLocked(row.isLocked)
+    setIsLocked(row.isLocked);
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     // element?.addEventListener("paste", function (e: any) {
@@ -608,15 +614,26 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
-                        onClick={(e) => { appState.selected = row.id; setBlurFlag(true) }}
+                        onClick={(e) => { appState.selected = row.id; }}
+
                         onBlur={(e) => onSaveSegments(e, translationData[ind])}
                       // onBlur = {()=> appState.selected = 0}
 
                       >
-                        <Markup
-                          //  className="editorjs"
-                          content={renderTags(row.target)}
-                        />
+
+                        {row.isLocked ?
+                          <div
+                            style={style()}
+                            dangerouslySetInnerHTML={{
+                              __html: renderTags(row.target),
+                            }}
+                          /> :
+                          <Markup
+
+                            //  className="editorjs"
+                            content={renderTags(row.target)}
+                          />}
+
                       </TableCell>
                       <TableCell>
                         <Box
