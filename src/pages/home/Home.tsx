@@ -35,7 +35,8 @@ const Home = () => {
 
   // console.log( typeof(data),"graphql data ", data);
   useEffect(() => {
-    console.log("state==> ", state);
+    state.data.map((el: any) => console.log(" ==> ", el.target));
+    // console.log("state==> ", state);
   }, [state]);
 
   useEffect(() => {

@@ -115,39 +115,54 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    let rowHtml = e.target.innerHTML;
+    let rowHTML: any;
+
+    if (e) {
+      rowHTML = e.target.innerHTML;
+    } else {
+      rowHTML = row.target;
+    }
+
     let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
     let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-    let redoFound = lastRedoH && lastRedoH.history === rowHtml;
-    let undoFound = lastUndoH && lastUndoH.history === rowHtml;
+    let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+    let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
 
-    propagaionData.map((elem: any) => {
-      elem.map((el: any) => {
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
         if (el.id != row.id)
           if (el.source === row.source && el.propagation === true)
             idArray.push(el.id);
       });
     });
-    propagaionData.map((elem: any) => {
-      elem.map((el: any) => {
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
         if (el.id === row.id && el.propagation === true) {
           let i = 0;
           for (i = 0; i < idArray.length; i++) {
             if (idArray[i] != row.id) {
-              let editorHTML = document.getElementById(
-                "custom-editor" + idArray[i]
-              );
-              if (editorHTML) {
-                editorHTML.innerHTML =
-                  '<span contenteditable class="editorjs">' +
-                  rowHtml +
-                  "</span>";
-              }
+              appState.data.forEach((item: any) => {
+                if (item.id === idArray[i]) {
+                  let editorHTML = document.getElementById(
+                    "custom-editor" + idArray[i]
+                  );
+                  if (editorHTML) {
+                    editorHTML.innerHTML = rowHTML;
+                    item.target = rowHTML;
+                  }
+                }
+              });
             }
           }
         }
       });
+    });
+
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.target = rowHTML;
+      }
     });
 
     if (!redoFound && !undoFound) {
@@ -155,7 +170,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: rowHtml,
+          history: rowHTML,
         },
       });
     }
@@ -376,10 +391,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     }
   };
 
-  const handleClick = (row: ISegment) => {
+  const handleClick = (row: ISegment, handlePropagation: any) => {
     appDispatch({
       type: "SELECTED",
-      payload: row.id,
+      payload: { id: row.id, function: handlePropagation },
     });
   };
 
@@ -506,7 +521,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag)
                         }
-                        onClick={() => handleClick(row)}
+                        onClick={() => handleClick(row, handleInput)}
                         onInput={(e: any) => handleInput(e, row)}
                       >
                         <div
@@ -541,10 +556,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag)
                         }
-                        onClick={() => handleClick(row)}
+                        onClick={() => handleClick(row, handleInput)}
                       >
                         <Markup
-                          className="editorjs"
+                          // className="editorjs"
                           content={renderTags(row.target)}
                         />
                       </TableCell>

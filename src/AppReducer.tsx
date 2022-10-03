@@ -1,6 +1,5 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
-import { isEmptyBindingElement } from "typescript";
 
 interface IAction {
   type: string;
@@ -19,8 +18,11 @@ export const initialState: IAppState = {
   selected: 0,
 };
 let focus = "";
+let handlePropagation: Function;
+
 const setSelected = (state: IAppState, action: IAction) => {
-  focus = action?.payload;
+  focus = action?.payload.id;
+  handlePropagation = action?.payload.function;
   state.selected = focus;
   return state;
 };
@@ -193,10 +195,11 @@ const copySourceToTarget = (state: IAppState) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         editorHTML.innerHTML =
-          '<span contenteditable class="editorjs">' +
-          renderTags(row.source) +
-          "</span>";
+          // '<span contenteditable class="editorjs">' +
+          renderTags(row.source);
+        // +"</span>";
         row.target = row.source;
+        handlePropagation("", row);
       }
     }
   });
@@ -208,9 +211,9 @@ const copyAllSourceToTarget = (state: IAppState) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML) {
       editorHTML.innerHTML =
-        '<span contenteditable class="editorjs">' +
-        renderTags(row.source) +
-        "</span>";
+        // '<span contenteditable class="editorjs">' +
+        renderTags(row.source);
+      // +"</span>";
       row.target = row.source;
     }
   });
@@ -221,9 +224,10 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   data.forEach((row: any) => {
     if (row.id === focus) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML)
-        editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-      // row.target = "";
+      if (editorHTML) editorHTML.innerHTML = "";
+      // +'<span contenteditable class="editorjs"></span>';
+      row.target = "";
+      handlePropagation("", row);
     }
   });
   return { ...state };
@@ -232,9 +236,9 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   data.forEach((row: any) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
-    if (editorHTML)
-      editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-    // row.target = "";
+    if (editorHTML) editorHTML.innerHTML = "";
+    // +'<span contenteditable class="editorjs"></span>';
+    row.target = "";
   });
   return { ...state };
 };
@@ -243,10 +247,10 @@ const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: any, index: number) => {
     if (element.id === focus) {
       if (index + 1 < state.data?.length) {
-        let next_t = element.target + " " + state.data[index + 1]?.target;
         let next_s = element.source + " " + state.data[index + 1]?.source;
-        element.target = next_t;
+        let next_t = element.target + " " + state.data[index + 1]?.target;
         element.source = next_s;
+        element.target = next_t;
         state.data = state.data.filter(
           (item: any) => item.id !== state.data[index + 1].id
         );
@@ -254,9 +258,9 @@ const mergeSegments = (state: IAppState, action: IAction) => {
         let editorHTML = document.getElementById("custom-editor" + focus);
         if (editorHTML?.innerHTML) {
           editorHTML.innerHTML =
-            '<span contenteditable class="editorjs"> ' +
-            renderTags(next_t) +
-            " </span>";
+            // '<span contenteditable class="editorjs"> ' +
+            renderTags(next_t);
+          // +" </span>";
         }
       }
     }
@@ -274,26 +278,14 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML) {
           editorHTML.innerHTML =
-            '<span contenteditable class="editorjs"> ' +
-            renderTags(text) +
-            " </span>";
-          // row.target = text;
+            // '<span contenteditable class="editorjs"> ' +
+            renderTags(text);
+          // +" </span>";
+          row.target = text;
+          handlePropagation("", row);
         }
       }
     });
-
-    // state.data.forEach((row: any) => {
-    //   if (row.id === focus) {
-    //     let editorHTML = document.getElementById("custom-editor" + row.id);
-    //     if (editorHTML) {
-    //       editorHTML.innerHTML =
-    //         '<span contenteditable class="editorjs"> ' +
-    //         renderTags(text) +
-    //         " </span>";
-    //       // row.target = text;
-    //     }
-    //   }
-    // });
   }
   return { ...state };
 };
@@ -326,6 +318,12 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
     if (textToReplace !== "") {
       let doc: any = document.getElementById("custom-editor" + focus);
       doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+      state.data.forEach((el: any) => {
+        if (el.id === focus) {
+          el.target = doc?.textContent;
+          handlePropagation("", el);
+        }
+      });
     }
   }
 
