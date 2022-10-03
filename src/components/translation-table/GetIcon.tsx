@@ -4,7 +4,7 @@ import * as Icons from 'src/material-ui';
 import EditIcon from '@material-ui/icons/Edit';
 import LockOpenIcon from '@material-ui/icons/LockOpen';
 
-const GetIconRandom = (index: number, classes: any, state: string) => {
+const GetIconRandom = (classes: any, state: string) => {
 
     const icons = [ // Translated
         { 'state': 'initial', 'icon': <></> },
@@ -24,7 +24,6 @@ const GetIconRandom = (index: number, classes: any, state: string) => {
 
     let res = icons.filter(item => item.state === state)
     // console.log(' icon ==> ', res[0]?.icon);
-
     return res[0]?.icon;
 
 

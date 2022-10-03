@@ -10,8 +10,6 @@ import {
   TableContainer,
   TableRow,
   Tooltip,
-
-
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -34,8 +32,6 @@ import {
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
-
-
 
 interface IProps {
   appState: IAppState;
@@ -119,21 +115,64 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
 
 
-  const onSaveSegments = (e: any, row: any) => {
-    e?.preventDefault();
+  const onSaveSegments = (flag: any, row: ISegment) => {
     let target1 = row.target === "<br>" ? "" : row.target;
-    console.log('saving ', row.target);
-    SaveSegments({
-      variables: {
-        target: target1,
-        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-        sSegmentId: row.sSegmentId,
-        tl: row.tl,
-        state: row.state,
-        isLocked: row.isLocked
-      }
-    });
+    if (flag === 'lock') {
+      console.log('saving lok ', row.target);
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: flag
+        }
+      });
 
+    } else if (flag === 'unlock') {
+
+      console.log('saving unlok ', row.target);
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: flag
+        }
+      });
+
+    } else if (flag === 'target') {
+
+      console.log('saving target ', row.target);
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: row.isLocked
+        }
+      });
+
+    } else {
+
+      console.log('saving state ', row.target);
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: flag,
+          isLocked: row.isLocked
+        }
+      });
+
+    }
 
   }
 
@@ -217,14 +256,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
     let selected_data = translationData.filter((element: any) => element.id === selected);
     let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
-
     const text: any = window.getSelection()?.toString();
-
     console.log(' text', text);
-
-
     let onRightClickData = text ? text : para;
-
     let res: any = await RightClickFunction(
       exec,
       translationData,
@@ -239,15 +273,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       let result = res.filter((row: any) => row.id === selected);
 
       if (result[0]) {
-
-        let tt = setTimeout(() => {
-          onSaveSegments(null, result[0]);
-          clearTimeout(tt);
-        }, 600);
-
-
-
-
+        onSaveSegments(exec, result[0]);
       }
     }
   };
@@ -601,7 +627,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         >
                           {/* <Icons.CheckRoundedIcon color="primary" /> */}
 
-                          {row.isLocked === true ? GetIcon(ind, classes, 'lock') : GetIcon(ind, classes, row?.state)}
+                          {row.isLocked === true ? GetIcon(classes, 'lock') : GetIcon(classes, row?.state)}
                         </Box>
                       </TableCell>
                       <TableCell
@@ -616,7 +642,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         }
                         onClick={(e) => { appState.selected = row.id; }}
 
-                        onBlur={(e) => onSaveSegments(e, translationData[ind])}
+                        onBlur={(e) => { e?.preventDefault(); onSaveSegments('target', translationData[ind]); }}
                       // onBlur = {()=> appState.selected = 0}
 
                       >
@@ -629,7 +655,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                             }}
                           /> :
                           <Markup
-
                             //  className="editorjs"
                             content={renderTags(row.target)}
                           />}
