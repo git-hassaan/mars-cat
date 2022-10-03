@@ -267,7 +267,6 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.target;
-
     //  If propagation then what ???
 
     state.data.forEach((row: any) => {
@@ -282,6 +281,19 @@ const translationMatches = (state: IAppState, action: IAction) => {
         }
       }
     });
+
+    // state.data.forEach((row: any) => {
+    //   if (row.id === focus) {
+    //     let editorHTML = document.getElementById("custom-editor" + row.id);
+    //     if (editorHTML) {
+    //       editorHTML.innerHTML =
+    //         '<span contenteditable class="editorjs"> ' +
+    //         renderTags(text) +
+    //         " </span>";
+    //       // row.target = text;
+    //     }
+    //   }
+    // });
   }
   return { ...state };
 };
@@ -295,11 +307,12 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
           state.concordSearch.text = text;
+          state.concordSearch.nav = 1;
         } else {
           state.concordSearch.flag = "s";
           state.concordSearch.text = "";
+          state.concordSearch.nav = 0;
         }
-        state.concordSearch.nav = 1;
       }
     }
   }

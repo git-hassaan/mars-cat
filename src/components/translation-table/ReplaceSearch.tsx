@@ -31,7 +31,7 @@ const ReplaceBody = (
       backgroundColor: theme.palette.common.white,
       color: "#494949",
       border: "1px solid #E0E0E0",
-      fontSize: 15,
+      fontSize: 12,
       margin: "2px 0",
     },
   }))(Tooltip);
@@ -88,18 +88,18 @@ const ReplaceBody = (
         </Box>
       </Box>
       <Box height={48} ml={3} mt={-1} display="flex">
-        <LightTooltip title="Case-sensitive" placement="bottom-start">
-          <FormControlLabel
-            control={
+        <FormControlLabel
+          control={
+            <LightTooltip title="Case-sensitive" placement="bottom-start">
               <Checkbox
                 checked={caseSensitive}
                 onChange={handleCaseCheck}
                 name="caseSensitive"
               />
-            }
-            label="Aa"
-          />
-        </LightTooltip>
+            </LightTooltip>
+          }
+          label="Aa"
+        />
         {value ? (
           <LightTooltip title="Refresh segments" placement="bottom-start">
             <IconButton onClick={searchSourceText}>
