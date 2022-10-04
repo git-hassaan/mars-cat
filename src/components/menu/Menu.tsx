@@ -17,7 +17,7 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
-import useContextMenu from "../../../src/components/layout/TranslationTable";
+
 
 const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
   const classes = useStyles({});
@@ -141,6 +141,7 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
   };
 
   const onMergeSegments = (e: any) => {
+    e?.preventDefault();
     menuData("merge");
   };
 
@@ -149,6 +150,7 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
   };
 
   const onNextTextRange = (e: any) => {
+    e?.preventDefault();
     menuData("next_text_range");
   };
 

@@ -48,6 +48,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 110,
+      "sSegmentId": 110,
       "mts": [
         {
           "engine": "Google Translate",
@@ -80,7 +82,9 @@
       "percent": 100,
       "comments": [],
       "isLocked": false,
-      "state": "initial",
+      "state": "draft",
+      "tSegmentId": 111,
+      "sSegmentId": 111,
       "mts": [],
       "qa": []
     },
@@ -95,6 +99,8 @@
       "target": "Other brand names, software and hardware names referred to in this quick guide are subject to trademark or patent protection.",
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 112,
+      "sSegmentId": 112,
       "p": "draft",
       "cb": "testtranslator",
       "ub": "testtranslator",
@@ -121,8 +127,10 @@
       "id": "48",
       "source": "The mentioning of product names is for information purposes only and does not constitute misuse of a trademark.",
       "target": "The mentioning of product names is for information purposes only and does not constitute misuse of a trademark.",
-      "isLocked": false,
+      "isLocked": true,
       "state": "initial",
+      "tSegmentId": 113,
+      "sSegmentId": 113,
       "p": "draft",
       "l": false,
       "wc": 18,
@@ -159,9 +167,11 @@
       "originSystem": "Zeiss_ENus-ZHcn",
       "originChanged": false,
       "percent": 100,
-      "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 114,
+      "sSegmentId": 114,
+      "comments": [],
       "mts": [],
       "qa": []
     },
@@ -190,6 +200,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 115,
+      "sSegmentId": 115,
       "mts": [],
       "qa": []
     },
@@ -218,6 +230,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 116,
+      "sSegmentId": 116,
       "mts": [],
       "qa": []
     },
@@ -245,6 +259,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 117,
+      "sSegmentId": 117,
       "mts": [],
       "qa": []
     },
@@ -269,6 +285,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 118,
+      "sSegmentId": 118,
       "mts": [],
       "qa": [
         {
@@ -298,6 +316,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 119,
+      "sSegmentId": 119,
       "mts": [],
       "qa": [
         {
@@ -334,6 +354,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 120,
+      "sSegmentId": 120,
       "mts": [],
       "qa": [
         {
@@ -366,6 +388,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 121,
+      "sSegmentId": 121,
       "mts": [],
       "qa": []
     },
@@ -393,6 +417,8 @@
       "comments": [],
       "isLocked": false,
       "state": "initial",
+      "tSegmentId": 122,
+      "sSegmentId": 122,
       "mts": [],
       "qa": []
     }

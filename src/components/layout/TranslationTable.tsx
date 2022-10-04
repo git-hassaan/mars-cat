@@ -109,7 +109,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       else if (window.scrollY && lock) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
-      else if (window.scrollY && window.scrollY > 320 && !lock) {
+      else if (window.scrollY && window.scrollY < 400 && !lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+      else if (window.scrollY && window.scrollY > 400 && !lock) {
         setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
       }
       setShow(true);
