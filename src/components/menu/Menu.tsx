@@ -17,10 +17,12 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
+import useContextMenu from "../../../src/components/layout/TranslationTable";
 
-
-const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState }: any) => {
+const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
   const classes = useStyles({});
+
+
   const style = (): any => {
     return {
       width: "347px",
@@ -31,10 +33,10 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
       color: "#353535",
       flexDirection: "column",
       padding: "0 10px",
-      top: y,
-      left: x,
+      top: anchorPoint.y,
+      left: anchorPoint.x,
       position: "absolute",
-      display: showMenu ? "flex" : "none",
+      display: show ? "flex" : "none",
       border: "1px solid #c5c5c5",
     };
   };
@@ -187,11 +189,11 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
     { 'id': 10, 'title': 'Clear Translation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1, 'function': onClearTranslation },
     { 'id': 11, 'title': 'Lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1, 'function': onLock },
     { 'id': 12, 'title': 'Unlock', 'icon': <LockOpenIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1, 'function': onUnLock },
-    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={classes.iconStyle} fontSize="small" />, 'key': '', 'enable': 1, 'function': onDraft },
-    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1, 'function': onTranslated },
-    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1, 'function': onReviewed },
-    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={classes.iconStyle} fontSize="small" />, 'key': '', 'enable': 1, 'function': onTranslationRejected },
-    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1, 'function': onTranslationApproved },
+    { 'id': 13, 'title': 'Draft', 'icon': <EditIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': '', 'enable': 1, 'function': onDraft },
+    { 'id': 14, 'title': 'Translated', 'icon': <CheckIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1, 'function': onTranslated },
+    { 'id': 15, 'title': 'Reviewed', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1, 'function': onReviewed },
+    { 'id': 16, 'title': 'Translation Rejected', 'icon': <ErrorIcon className={`${classes.iconStyle} ${classes.iconWarning}`} fontSize="small" />, 'key': '', 'enable': 1, 'function': onTranslationRejected },
+    { 'id': 17, 'title': 'Translation Approved', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconSuccess}`} fontSize="small" />, 'key': checkOs ? "ALT+P" : "Option + P", 'enable': 1, 'function': onTranslationApproved },
     { 'id': 18, 'title': 'Concordance Search', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "F3" : "fn + F3", 'enable': 1, 'function': onConcordanceSearch },
     { 'id': 19, 'title': 'Add New Term', 'icon': <AddIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F4', 'enable': 1, 'function': onAddNewTerm },
   ]);
@@ -219,31 +221,33 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
 
 
   return (
-    <div style={style()} className="customMenu">
-      {menuItem.map((item: any, index: any) =>
-        item.enable === 1 ?
-          <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
-          } onClick={item.function}>
-            <div className={classes.menuItems}>
-              <div className={classes.menuIcon}>
-                {item.icon}
+
+    <>
+      {show ?
+
+        <div style={style()}>
+          {menuItem.map((item: any, index: any) =>
+            item.enable === 1 ?
+              <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
+              } onClick={item.function}>
+                <div className={classes.menuItems}>
+                  <div className={classes.menuIcon}>
+                    {item.icon}
+                  </div>
+
+                  <div className={classes.menuTitle}>
+                    {item.title}
+                  </div>
+                </div>
+
+                <div className={classes.menuInfo}>
+                  {item.key}
+                </div>
               </div>
-
-              <div className={classes.menuTitle}>
-                {item.title}
-              </div>
-            </div>
-
-            <div className={classes.menuInfo}>
-              {item.key}
-            </div>
-          </div>
-          :
-          <></>
-      )}
-
-
-    </div>
+              :
+              <></>
+          )}
+        </div> : ''}</>
   );
 };
 
