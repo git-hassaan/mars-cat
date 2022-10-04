@@ -6,55 +6,58 @@ import {
   ThemeConfigDark,
   ThemeConfigGreen,
 } from "src/material-ui";
+
+import Pagination from "@material-ui/lab/Pagination";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
-import { useQuery, useLazyQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
-
-// import GetSegments from '../../helpers/custom-hooks/ReturnSegments';
-
 import "../../App.css";
+import useStyles from "../../pages/home/HomeStyles";
 
 const Home = () => {
+  const classes = useStyles();
   const [themeType, setThemeType] = useState("light");
   const [expanded, setExpanded] = useState(false);
   const [state, dispatch] = useReducer(AppReducer, initialState);
-  // const [getProjectDetailById, { data, loading, error }] = useLazyQuery(
-  //   PROJECT_DETAIL("202208181660800028")
-  // );
+  const [toggle, setToggle]: any = useState({ seg: "tm", id: 0 });
+  const [totalPages, settotalPages] = useState(6);
 
-  const { data, loading, error } = useQuery(
-    PROJECT_DETAIL("202208181660800028")
-  );
+  const [currentPage, setcurretPage] = useState(1);
 
-  // let getSegmentData = GetSegments(data?.getProjectDetailById);
+  let projectId = "202209231663918116";
 
-  // if (getSegmentData && getSegmentData?.getFileSegments) { // use segments from backend
-  //   console.log('getFileSegments ==> ', getSegmentData?.getFileSegments);
-  // }
+  const { data, loading, error } = useQuery(PROJECT_DETAIL(projectId));
 
-  // console.log( typeof(data),"graphql data ", data);
-  useEffect(() => {
-    state.data.map((el: any) => console.log(" ==> ", el.target));
-    // console.log("state==> ", state);
-  }, [state]);
+  // let loading = false;
+  // let data: any = null;
 
   useEffect(() => {
-    // getProjectDetailById();
-    const script2 = document.createElement("script");
-    script2.src = "assets/js/marsEditor.js";
-    script2.async = true;
-    script2.onload = () => scriptLoaded2();
-    document.body.appendChild(script2);
+    //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
 
-    return () => {
-      document.body.removeChild(script2);
-    };
-  }, []);
+    if (state?.pagination && state?.pagination[0]) {
+      let totalP = state?.pagination[0]?.totalPages;
+      let currentP = state.pagination[0].currentPage;
+      settotalPages(parseInt(totalP));
+      setcurretPage(currentP);
+    }
+  }, [state.pagination]);
 
-  const scriptLoaded2 = () => {
-    console.log("marsEditor.js is loaded");
-  };
+  // useEffect(() => {
+  //     const script2 = document.createElement("script");
+  //     script2.src = "assets/js/marsEditor.js";
+  //     script2.async = true;
+  //     script2.onload = () => scriptLoaded2();
+  //     document.body.appendChild(script2);
+  //     return () => {
+  //         document.body.removeChild(script2);
+  //     };
+  // }, []);
+
+  // const scriptLoaded2 = () => {
+  //     console.log("marsEditor.js is loaded");
+  // };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "z" && e.ctrlKey) {
       // @ts-ignore
@@ -63,6 +66,17 @@ const Home = () => {
       // @ts-ignore
       dispatch({ type: "REDO" });
     }
+  };
+
+  if (error) {
+    console.log("error mes: ", error?.message);
+    console.log("error nt: ", error?.networkError);
+    console.log("error gr: ", error?.graphQLErrors);
+    return <div>Error {error?.message}</div>;
+  }
+
+  const handleChangePagination = (e: any, value: number) => {
+    setcurretPage(value);
   };
 
   return (
@@ -83,6 +97,8 @@ const Home = () => {
             themeType={themeType}
             appDispatch={dispatch}
             headerData={data?.getProjectDetailById}
+            projectId={projectId}
+            currentPage={currentPage}
           />
         )}
 
@@ -93,14 +109,23 @@ const Home = () => {
           pb={expanded ? "320px" : 8}
         >
           <EditorMenu appState={state} appDispatch={dispatch} />
-          <Layout appState={state} appDispatch={dispatch} />
+          <Layout
+            toggle={toggle}
+            setToggle={setToggle}
+            appState={state}
+            appDispatch={dispatch}
+          />
+
+          <div className={classes.root}>
+            <Pagination
+              count={totalPages}
+              page={currentPage}
+              onChange={handleChangePagination}
+              shape="rounded"
+            />
+          </div>
         </Box>
-        <BottomBar
-          appState={state}
-          appDispatch={dispatch}
-          // setExpanded={setExpanded}
-          // expanded={state.concordSearch.expanded}
-        />
+        <BottomBar appState={state} appDispatch={dispatch} />
       </ThemeProvider>
     </div>
   );

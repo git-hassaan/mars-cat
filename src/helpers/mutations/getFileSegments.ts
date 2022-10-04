@@ -7,14 +7,14 @@ import { gql } from '@apollo/client';
 //     }
 //   }
 // `;
-const FILE_SEGMENTS= gql `mutation GetFileSegments($projectId:String!,$fileId:Int!,$uri:String!,$filename:String!){
+const FILE_SEGMENTS = gql`mutation GetFileSegments($projectId:String!,$fileId:Int!,$uri:String!,$filename:String!,$srcLang:String!){
 
     getFileSegments(data: {
       projectId: $projectId,
       fileId:$fileId,  
       uri: $uri,
       filename: $filename,
-      srcLang: "en-US",
+      srcLang: $srcLang,
       filter: "",
         options: []
     }){
@@ -32,10 +32,13 @@ const FILE_SEGMENTS= gql `mutation GetFileSegments($projectId:String!,$fileId:In
             target
             state
             words
+            tSegmentId
+            sSegmentId
+            isLocked
+            __typename
           }
           tags{
             id
-            tagType
             tagType
           }
         }

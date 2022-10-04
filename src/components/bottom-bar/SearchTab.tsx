@@ -59,9 +59,9 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     tooltip: {
       backgroundColor: theme.palette.common.white,
       color: "#494949",
-      border: "1px solid #E0E0E0",
+      border: "1px solid #E0E0E0",
       fontSize: 15,
-      margin: "2px 0",
+      margin: "2px 0",
     },
   }))(Tooltip);
   const title = (id: any) => {
@@ -69,15 +69,15 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     concordanceData.map((el: any) => {
       if (el.id === id)
         text =
-          "Origin: " +
+          "Origin: " +
           el.origin +
-          "\nUpdated on: " +
+          "\nUpdated on: " +
           el.updated_on +
-          "\nUpdated by: " +
+          "\nUpdated by: " +
           el.updated_by +
-          "\nCreated on: " +
+          "\nCreated on: " +
           el.created_on +
-          "\nCreated by: " +
+          "\nCreated by: " +
           el.created_by;
     });
     const newText = text
@@ -96,26 +96,26 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const temp: any = [
       {
         id: "1",
-        origin: "6.5EN-CN alibaba",
-        updated_on: "2021.07.13 11:20:43",
+        origin: "6.5EN-CN alibaba",
+        updated_on: "2021.07.13 11:20:43",
         updated_by: "自己的用户名",
-        created_on: "2020.07.13 12:20:43",
+        created_on: "2020.07.13 12:20:43",
         created_by: "Jack.Ma",
         source:
-          "Ken Schwaber Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
+          "Ken Schwaber Jeff Sutherland There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
         target:
-          "肯·施瓦伯和杰夫·萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
+          "肯·施瓦伯和杰夫·萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
       },
       {
         id: "2",
-        origin: "6.5EN-CN alibaba",
-        updated_on: "2021.07.13 11:20:43",
+        origin: "6.5EN-CN alibaba",
+        updated_on: "2021.07.13 11:20:43",
         updated_by: "自己的用户名",
-        created_on: "2004.07.13 12:20:23",
-        created_by: "Jack Ma",
+        created_on: "2004.07.13 12:20:23",
+        created_by: "Jack Ma",
         source:
-          "There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
-        target: "萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
+          "There is a righteous me in the five regular meetings, and the material is better than caring for a garden.",
+        target: "萨瑟肯·施瓦伯和杰夫·萨瑟 時五常會居有義我，物底比護愛一園",
       },
     ];
     setConcordanceData(temp);
@@ -163,7 +163,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
           <Table className={classes.searchTable}>
             <TableBody>
               {concordanceData.map((row: any, index: number) => (
-                <TableRow>
+                <TableRow key={index}>
                   <TableCell>{row.id}</TableCell>
                   <TableCell>
                     <Typography>{row.source}</Typography>
@@ -178,7 +178,8 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                           mr={2}
                           color="#858585"
                         >
-                          <Icons.PersonIcon className={classes.infoSmIcon} />{" "}
+                          <Icons.PersonIcon className={classes.infoSmIcon} />
+                          {" "}
                           {row.updated_by}
                         </Box>
                       </LightTooltip>
@@ -194,7 +195,8 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                         >
                           <Icons.CalendarTodayIcon
                             className={classes.infoSmIcon}
-                          />{" "}
+                          />
+                          {" "}
                           {row.updated_on}
                         </Box>
                       </LightTooltip>
@@ -202,7 +204,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                   </TableCell>
 
                   <LightTooltip
-                    title="Paste matches: Double Click"
+                    title="Paste matches: Double Click"
                     placement="bottom"
                     arrow
                   >

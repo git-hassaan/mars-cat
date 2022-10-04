@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 import {
   AppBar,
@@ -16,124 +16,189 @@ import {
   TextField,
   Tooltip,
   Typography,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+  Link,
 } from "@material-ui/core";
-import { withStyles, Theme } from "@material-ui/core/styles";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { IAppState, ISegment } from "src/interfaces";
+import { IAppState } from "src/interfaces";
+import { withStyles, Theme } from "@material-ui/core/styles";
+import Snackbar, { SnackbarOrigin } from "@material-ui/core/Snackbar";
+import MuiAlert, { AlertProps } from "@material-ui/lab/Alert";
 
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
+  toggle: any;
+  setToggle: Function;
 }
-const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
+
+function Alert(props: AlertProps) {
+  return <MuiAlert elevation={6} variant="filled" {...props} />;
+}
+
+const SegmentDataBox = ({
+  appState,
+  appDispatch,
+  toggle,
+  setToggle,
+}: IProps) => {
   const classes = useStyles();
   const [value, setValue] = useState("tm");
   const [input, setInput] = useState("");
-  const [machineData, setMachineData]: any = useState([]);
+  const [tmData, setTmData]: any = useState({
+    from: "TM name",
+    contributer: "Translator's name",
+    lastModified: "2021-06-17 10:23:20",
+    data: [
+      {
+        id: "0",
+        source: "往开来 携手共谱合作新篇章",
+        status: "100%",
+        target: "New Chapter in China-CEEC Cooperation",
+      },
+      {
+        id: "1",
+        source: "凝心力 携手共谱合作新篇章",
+        status: "101%",
+        target:
+          "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
+      },
+      {
+        id: "2",
+        source: "凝心聚力，继往开来 携手共谱合",
+        status: "80%",
+        target:
+          "Keeping up the Momentum and Working Together for a New Chapter in China",
+      },
+    ],
+  });
+  const [tbData, setTbData]: any = useState({
+    from: "TM name",
+    contributer: "Translator's name",
+    lastModified: "2021-06-17 10:23:20",
+    data: [
+      {
+        id: "0",
+        source: "凝心聚力，继往开来 携手共谱合作新篇章",
+        status: "100%",
+        target:
+          "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+      },
+    ],
+  });
+  const [qlData, setQlData]: any = useState([
+    {
+      id: 0,
+      // segId: 1,
+      link: "Translator's name",
+      message:
+        "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+      date: "2021.07.13 11:20:43",
+      user: "自己的用户名",
+      isReply: 0,
+      reply: [],
+    },
+    {
+      id: 1,
+      // segId: 2,
+      link: "Translator's name",
+      message:
+        "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
+      date: "2021.07.13 11:20:43",
+      user: "自己的用户名",
+      isReply: 1,
+      reply: [],
+    },
+  ]);
+  const [mtData, setMtData]: any = useState({
+    id: "0",
+    from: "TM name",
+    contributer: "Translator's name",
+    lastModified: "2021-06-17 10:23:20",
+    data: [
+      {
+        source: "凝心聚力，继往开来 携手共谱合作新篇章",
+        status: "100%",
+        target:
+          "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+      },
+    ],
+  });
   const [tbSource, setTbSource]: any = useState("");
   const [tbTarget, setTbTarget]: any = useState("");
+  const [selectedValue, setselectedValue] = React.useState("all");
+  const [isEdit, setEdit] = React.useState(0);
+  const [commentId, setCommentId] = React.useState();
+
+  const [open, setOpen] = React.useState(false);
+
+  const handleAlertClick = (newState: SnackbarOrigin) => {
+    setOpen(true);
+    setState({ ...newState });
+  };
+
+  const handleClose = (event?: React.SyntheticEvent, reason?: string) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setOpen(false);
+  };
+
+  const [state, setState]: any = useState({
+    vertical: "top",
+    horizontal: "center",
+  });
+
+  const { vertical, horizontal }: any = state;
+
+  useEffect(() => {
+    setValue(toggle.seg);
+  }, [toggle.seg]);
 
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
       backgroundColor: theme.palette.common.white,
       color: "#494949",
       border: "1px solid #E0E0E0",
-      fontSize: 15,
+      fontSize: 12,
       margin: "2px 0",
     },
   }))(Tooltip);
-  useEffect(() => {
-    let temp: any = [
-      {
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-          {
-            id: "0",
-            source: "往开来 携手共谱合作新篇章",
-            status: "100%",
-            target: "New Chapter in China-CEEC Cooperation",
-          },
-          {
-            id: "1",
-            source: "凝心力 携手共谱合作新篇章",
-            status: "101%",
-            target:
-              "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
-          },
-          {
-            id: "2",
-            source: "凝心聚力，继往开来 携手共谱合",
-            status: "80%",
-            target:
-              "Keeping up the Momentum and Working Together for a New Chapter in China",
-          },
-        ],
-      },
-      {
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-          {
-            id: "0",
-            source: "凝心聚力，继往开来 携手共谱合作新篇章",
-            status: "100%",
-            target:
-              "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-          },
-        ],
-      },
-      {
-        id: "0",
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-          {
-            source: "凝心聚力，继往开来 携手共谱合作新篇章",
-            status: "100%",
-            target:
-              "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-          },
-        ],
-      },
-      { val: "" },
-    ];
-    setMachineData(temp);
-    appDispatch({
-      type: "TM_TB_MACHINE_DATA",
-      payload: temp,
-    });
-  }, []);
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////          MAIN WORK           ///////////////////////////////////////////
-  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  const ref: any = useRef(null);
+
+  const handleInputChange = (e: any) => {
+    setInput(e.target.value);
+    console.log(input, "Query Log Input Change");
+  };
 
   const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
     setValue(newValue);
+    setToggle({ seg: newValue, id: 0 });
   };
 
   const addRow = () => {
     const table: any = document?.getElementById("tb");
     if (table && tbSource !== "" && tbTarget !== "") {
-      const temp = machineData[1].data;
+      const temp = tbData.data;
 
       temp.push({
         source: tbSource,
         status: "80%",
         target: tbTarget,
       });
-      machineData[1].data = temp;
+      tbData.data = temp;
       setTbSource("");
       setTbTarget("");
     }
   };
+
   const handleClick = (e: any, row: any) => {
     if (row && e.detail === 2) {
       appDispatch({
@@ -144,9 +209,112 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
       console.log("Not Fatal Error");
     }
   };
+
+  const handleAdd = () => {
+    const newData = input;
+    setInput(newData);
+    const temp = qlData;
+    let id = qlData;
+
+    if (isEdit === 1) {
+      let temp1 = qlData;
+      temp1.forEach((element: any) => {
+        if (element.id === commentId) {
+          element.message = input;
+          setEdit(0);
+        }
+      });
+      setQlData(temp1);
+      setInput("");
+    } else if (isEdit === 0) {
+      if (toggle?.id !== 0) {
+        temp.push({
+          id: qlData.length + 1,
+          segId: toggle.id,
+          date: "2021.07.13 11:20:43",
+          message: input,
+          user: "Hamid",
+          isReply: 0,
+          reply: [],
+        });
+      } else {
+        temp.push({
+          id: qlData.length + 1,
+          date: "2021.07.13 11:20:43",
+          message: input,
+          user: "Hamid",
+          isReply: 0,
+          reply: [],
+        });
+      }
+
+      console.log(id, "add id");
+      setQlData(temp);
+      setInput("");
+    } else if (isEdit === 2) {
+      let temp1 = qlData;
+      temp1.forEach((element: any) => {
+        if (element.id === commentId) {
+          element.reply.push({
+            id: element.reply + 1,
+            date: "2021.07.13 11:20:43",
+            message: input,
+            user: "Hamid",
+            parentId: element.id,
+            isReply: 0,
+          });
+        }
+      });
+      setQlData(temp1);
+      setInput("");
+      setEdit(0);
+    }
+  };
+
+  const handleEdit = (i: any) => {
+    let temp = qlData;
+    temp.forEach((element: any) => {
+      if (element.id === i) {
+        setInput(element.message);
+        setEdit(1);
+        setCommentId(i);
+      }
+    });
+  };
+
+  const handleDelete = (id: any) => {
+    var myNewArray = qlData.filter((item: any) => item.id !== id);
+    console.log(id, "delete id");
+    setQlData(myNewArray);
+  };
+
+  const handleReply = (id: any) => {
+    setCommentId(id);
+    setEdit(2);
+  };
+
+  const executeScroll = () => ref.current.scrollIntoView();
+
+  const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setselectedValue((event.target as HTMLInputElement).value);
+  };
+
+  const copyLink = () => {
+    navigator?.clipboard
+      ?.writeText("https://www.marscat.ai/project/questions?id=20210712103")
+      .then(
+        function () {
+          console.log("Async: Copying to clipboard was successful!");
+        },
+        function (err) {
+          console.error("Async: Could not copy text: ", err);
+        }
+      );
+  };
+
   return (
     <Box height="100%">
-      <Paper className={classes.boxWrap} elevation={1}>
+      <Paper id="parent" className={classes.boxWrap} elevation={1}>
         <Box p={3}>
           <AppBar
             className={classes.segmentTabBar}
@@ -219,40 +387,33 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <TableContainer>
                 <Table>
                   <TableBody>
-                    {machineData.length > 0 &&
-                      machineData[0].data.map((row: any, index: number) => (
-                        <TableRow
-                          key={index}
-                          onClick={(e) => handleClick(e, row)}
+                    {tmData.data.map((row: any, index: number) => (
+                      <TableRow
+                        key={index}
+                        onClick={(e) => handleClick(e, row)}
+                      >
+                        <TableCell style={{ width: "42%" }}>
+                          {row.source}
+                        </TableCell>
+                        <TableCell align="center" style={{ minWidth: 60 }}>
+                          {row.status}
+                        </TableCell>
+                        <LightTooltip
+                          title="Paste matches: Double Click"
+                          placement="bottom"
+                          arrow
                         >
-                          <TableCell style={{ width: "42%" }}>
-                            {row.source}
-                          </TableCell>
-                          <TableCell align="center" style={{ minWidth: 60 }}>
-                            {row.status}
-                          </TableCell>
-                          <LightTooltip
-                            title="Paste matches: Double Click"
-                            placement="bottom"
-                            arrow
-                          >
-                            <TableCell>{row.target}</TableCell>
-                          </LightTooltip>
-                        </TableRow>
-                      ))}
+                          <TableCell>{row.target}</TableCell>
+                        </LightTooltip>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               </TableContainer>
               <Box fontSize={12} mt={1.5}>
-                <Box>From: {machineData.length > 0 && machineData[0].from}</Box>
-                <Box mt={0.5}>
-                  Contributor:{" "}
-                  {machineData.length > 0 && machineData[0].contributer}
-                </Box>
-                <Box mt={0.5}>
-                  Last Modified:{" "}
-                  {machineData.length > 0 && machineData[0].lastModified}
-                </Box>
+                <Box>From: {tmData.from}</Box>
+                <Box mt={0.5}>Contributor: {tmData.contributer}</Box>
+                <Box mt={0.5}>Last Modified: {tmData.lastModified}</Box>
               </Box>
             </>
           </TabPanel>
@@ -298,40 +459,33 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <TableContainer>
                 <Table id="tb">
                   <TableBody>
-                    {machineData.length > 0 &&
-                      machineData[1].data.map((row: any, index: number) => (
-                        <TableRow
-                          key={index}
-                          onClick={(e) => handleClick(e, row)}
+                    {tbData.data.map((row: any, index: number) => (
+                      <TableRow
+                        key={index}
+                        onClick={(e) => handleClick(e, row)}
+                      >
+                        <TableCell style={{ width: "42%" }}>
+                          {row.source}
+                        </TableCell>
+                        <TableCell align="center" style={{ minWidth: 60 }}>
+                          {row.status}
+                        </TableCell>
+                        <LightTooltip
+                          title="Paste matches: Double Click"
+                          placement="bottom"
+                          arrow
                         >
-                          <TableCell style={{ width: "42%" }}>
-                            {row.source}
-                          </TableCell>
-                          <TableCell align="center" style={{ minWidth: 60 }}>
-                            {row.status}
-                          </TableCell>
-                          <LightTooltip
-                            title="Paste matches: Double Click"
-                            placement="bottom"
-                            arrow
-                          >
-                            <TableCell>{row.target}</TableCell>
-                          </LightTooltip>
-                        </TableRow>
-                      ))}
+                          <TableCell>{row.target}</TableCell>
+                        </LightTooltip>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               </TableContainer>
               <Box fontSize={12} mt={1.5}>
-                <Box>From: {machineData.length > 0 && machineData[1].from}</Box>
-                <Box mt={0.5}>
-                  Contributor:{" "}
-                  {machineData.length > 0 && machineData[1].contributer}
-                </Box>
-                <Box mt={0.5}>
-                  Last Modified:{" "}
-                  {machineData.length > 0 && machineData[1].lastModified}
-                </Box>
+                <Box>From: {tbData.from}</Box>
+                <Box mt={0.5}>Contributor: {tbData.contributer}</Box>
+                <Box mt={0.5}>Last Modified: {tbData.lastModified}</Box>
               </Box>
             </>
           </TabPanel>
@@ -340,40 +494,33 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <TableContainer>
                 <Table>
                   <TableBody>
-                    {machineData.length > 0 &&
-                      machineData[2].data.map((row: any, index: number) => (
-                        <TableRow
-                          key={index}
-                          onClick={(e) => handleClick(e, row)}
+                    {mtData.data.map((row: any, index: number) => (
+                      <TableRow
+                        key={index}
+                        onClick={(e) => handleClick(e, row)}
+                      >
+                        <TableCell style={{ width: "42%" }}>
+                          {row.source}
+                        </TableCell>
+                        <TableCell align="center" style={{ minWidth: 60 }}>
+                          {row.status}
+                        </TableCell>
+                        <LightTooltip
+                          title="Paste matches: Double Click"
+                          placement="bottom"
+                          arrow
                         >
-                          <TableCell style={{ width: "42%" }}>
-                            {row.source}
-                          </TableCell>
-                          <TableCell align="center" style={{ minWidth: 60 }}>
-                            {row.status}
-                          </TableCell>
-                          <LightTooltip
-                            title="Paste matches: Double Click"
-                            placement="bottom"
-                            arrow
-                          >
-                            <TableCell>{row.target}</TableCell>
-                          </LightTooltip>
-                        </TableRow>
-                      ))}
+                          <TableCell>{row.target}</TableCell>
+                        </LightTooltip>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               </TableContainer>
               <Box fontSize={12} mt={1.5}>
-                <Box>From: {machineData.length > 0 && machineData[2].from}</Box>
-                <Box mt={0.5}>
-                  Contributor:{" "}
-                  {machineData.length > 0 && machineData[2].contributer}
-                </Box>
-                <Box mt={0.5}>
-                  Last Modified:{" "}
-                  {machineData.length > 0 && machineData[2].lastModified}
-                </Box>
+                <Box>From: {mtData.from}</Box>
+                <Box mt={0.5}>Contributor: {mtData.contributer}</Box>
+                <Box mt={0.5}>Last Modified: {mtData.lastModified}</Box>
               </Box>
             </>
           </TabPanel>
@@ -382,37 +529,124 @@ const SegmentDataBox = ({ appState, appDispatch }: IProps) => {
               <Box mb={1} display="flex" justifyContent="space-between">
                 <Typography className={classes.boxTitle}>Query Log</Typography>
                 <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
-                  <Typography className={`${classes.copyLink} clickable_icon`}>
+                  <Link
+                    onClick={() => {
+                      copyLink();
+                      handleAlertClick({
+                        vertical: "bottom",
+                        horizontal: "right",
+                      });
+                    }}
+                    className={`${classes.copyLink} clickable_icon`}
+                  >
                     Copy Link{" "}
                     <Icons.LinkOutlinedIcon style={{ marginLeft: 7 }} />
-                  </Typography>
+                  </Link>
                 </Tooltip>
+                <Snackbar
+                  key={vertical + horizontal}
+                  anchorOrigin={{ vertical, horizontal }}
+                  open={open}
+                  autoHideDuration={2000}
+                  onClose={handleClose}
+                >
+                  <Alert
+                    className={classes.alertIcon}
+                    onClose={handleClose}
+                    severity="success"
+                    style={{ backgroundColor: "#F77D3D" }}
+                  >
+                    Shared link copied successfully!
+                  </Alert>
+                </Snackbar>
               </Box>
               <Box>
                 <TextField
                   className={classes.queryField}
                   label="Enter query log"
                   multiline
-                  rows={6}
-                  fullWidth
+                  minRows={6}
+                  // rows={6}
                   variant="outlined"
+                  onChange={(e) => handleInputChange(e)}
+                  value={input}
+                  ref={ref}
                 />
+
                 <Button
                   size="small"
                   variant="contained"
                   color="primary"
                   className={classes.addQueryBtn}
                   disableElevation
+                  onClick={handleAdd}
+                  disabled={input === "" ? true : false}
                 >
-                  Add
+                  {isEdit === 0 ? "Add" : isEdit === 1 ? "Update" : "Reply"}
                 </Button>
               </Box>
               <Box py={4}>
                 <Divider />
               </Box>
-              {[0, 1].map((val, index) => (
-                <MessageBox />
-              ))}
+              <Box marginBottom={"6px"}>
+                <RadioGroup
+                  className={classes.radioWrapper}
+                  aria-label="gender"
+                  name="gender1"
+                  value={selectedValue}
+                  onChange={handleRadioChange}
+                >
+                  <FormControlLabel
+                    className={classes.radioLabel}
+                    value="all"
+                    control={<Radio size="small" />}
+                    label="All"
+                  />
+                  <FormControlLabel
+                    className={classes.radioLabel}
+                    value="segments"
+                    control={<Radio size="small" />}
+                    label="Segments"
+                  />
+                </RadioGroup>
+              </Box>
+              <Box className={classes.qlBox}>
+                {qlData.map((val: any, idx: number) =>
+                  selectedValue === "all" ? (
+                    <MessageBox
+                      key={idx}
+                      segId={val?.segId}
+                      id={val.id}
+                      date={val.date}
+                      message={val.message}
+                      user={val.user}
+                      handleEdit={handleEdit}
+                      handleDelete={handleDelete}
+                      executeScroll={executeScroll}
+                      handleReply={handleReply}
+                      isReply={val.isReply}
+                      reply={val.reply}
+                    />
+                  ) : val.segId ? (
+                    <MessageBox
+                      key={idx}
+                      segId={val?.segId}
+                      id={val.id}
+                      date={val.date}
+                      message={val.message}
+                      user={val.user}
+                      handleEdit={handleEdit}
+                      handleDelete={handleDelete}
+                      executeScroll={executeScroll}
+                      handleReply={handleReply}
+                      isReply={val.isReply}
+                      reply={val.reply}
+                    />
+                  ) : (
+                    ""
+                  )
+                )}
+              </Box>
             </>
           </TabPanel>
         </Box>

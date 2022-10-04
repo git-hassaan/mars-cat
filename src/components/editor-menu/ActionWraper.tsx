@@ -27,7 +27,6 @@ import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 // import AppReducer, { initialState } from "../../AppReducer";
-
 interface IProps {
   actionButtons: IButton[];
   appState: IAppState;
@@ -50,19 +49,21 @@ const ActionWraper = ({
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
-  const [anchorEl, setAnchorEl]: any = React.useState<IAnchor>();
+  const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
+
+  const [isHover, setIsHover] = useState(false);
+
   const handleModalOpen = () => {
     setOpen(true);
   };
   const handleModalClose = () => {
     setOpen(false);
   };
-  const [isHover, setIsHover] = useState(false);
   useEffect(() => {
     // require('../../components/marsEditor/editorCode');
-  }, []);
+  }, [appState]);
 
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
@@ -111,6 +112,7 @@ const ActionWraper = ({
     } else if (type === "TRANSLATE_ALL") {
       alert("Translate all Segments");
     } else {
+      console.log("click");
       appDispatch({
         type: type,
         payload: appState,
@@ -118,14 +120,7 @@ const ActionWraper = ({
     }
   };
 
-  const applyFilters = (filters: any) => {
-    appDispatch({
-      type: "APPLY_FILTERS",
-      payload: [appState, filters],
-    });
-  };
-
-  const [state, setState] = React.useState([
+  const [state, setState] = useState([
     {
       name: "All Segments",
       status: true,
@@ -141,24 +136,28 @@ const ActionWraper = ({
 
     if (name === "All Segments") {
       setState([{ name: "All Segments", status: true }]);
-    } else if (name != "All Segments" && event.target.checked === true) {
+    } else if (name !== "All Segments" && event.target.checked === true) {
       state.push(data);
       setState((prev) => {
-        const newState = prev.filter((prev) => prev.name != "All Segments");
+        const newState = prev.filter((prev) => prev.name !== "All Segments");
         return newState;
       });
     } else if (event.target.checked === false) {
       setState((prev) => {
-        const newState = prev.filter((prev) => prev.name != data.name);
+        const newState = prev.filter((prev) => prev.name !== data.name);
         return newState;
       });
       if (state.length === 1)
         setState([{ name: "All Segments", status: true }]);
     }
   };
+
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
-    applyFilters(filters);
+    appDispatch({
+      type: "APPLY_FILTERS",
+      payload: [appState, filters],
+    });
   }, [state]);
 
   const handleTooltip = (item: any) => {
@@ -199,21 +198,16 @@ const ActionWraper = ({
         <ButtonGroup variant="outlined" color="default">
           {actionButtons.map((item: any, index: number) => (
             <Box key={index}>
-              <LightTooltip
-                title={tooltipTitle(item.type)}
-                placement="bottom-start"
-                open={handleTooltip(item)}
-              >
-                <Button
-                  onMouseOver={() => setIsHover(true)}
-                  onMouseLeave={() => setIsHover(false)}
-                  id={
-                    item.type === "WHITE_SPACES"
-                      ? "toggleSpace"
-                      : "actionWraper-" + index.toString()
-                  }
-                  disableTouchRipple
-                  className={`
+              <Button
+                onMouseOver={() => setIsHover(true)}
+                onMouseLeave={() => setIsHover(false)}
+                id={
+                  item.type === "WHITE_SPACES"
+                    ? "toggleSpace"
+                    : "actionWraper-" + index.toString()
+                }
+                disableTouchRipple
+                className={`
                                     ${
                                       actionButtons.length > 1
                                         ? index === 0
@@ -240,30 +234,43 @@ const ActionWraper = ({
                                         : ""
                                     }
                                 `}
-                  onClick={(e: React.MouseEvent<HTMLElement>) =>
-                    handleClick(e, index, item.type)
-                  }
+                onClick={(e: React.MouseEvent<HTMLElement>) =>
+                  handleClick(e, index, item.type)
+                }
+              >
+                <LightTooltip
+                  title={tooltipTitle(item.type)}
+                  placement="bottom-start"
+                  open={handleTooltip(item)}
                 >
-                  {item.icon}
-                  <Typography variant="body2">
-                    {" "}
-                    {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
-                  </Typography>
-                  {item.options && (
-                    <ArrowDropDownIcon className={classes.actionIcon} />
-                  )}
-                </Button>
-              </LightTooltip>
+                  <Box
+                    display={"flex"}
+                    flexDirection={"column"}
+                    alignItems={"center"}
+                  >
+                    {item.icon}
+                    <Typography variant="body2">
+                      {" "}
+                      {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
+                    </Typography>
+                    {item.options && (
+                      <ArrowDropDownIcon className={classes.actionIcon} />
+                    )}
+                  </Box>
+                </LightTooltip>
+              </Button>
 
-              {item.type === "WHITE_SPACES" && (
-                <>
-                  {/* <Button id='toggleSpace'
-                               // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
-                                >toggleSpace</Button> */}
-                  <Button id="parseTagBtn">Pars Tag</Button>
-                  <Button id="convertTagBtn">Convert Tag</Button>
-                </>
-              )}
+              {
+                // item.type === "WHITE_SPACES" && (
+                //   <>
+                //     {/* <Button id='toggleSpace'
+                //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} //
+                //                   >toggleSpace</Button> */}
+                //     <Button id="parseTagBtn">Pars Tag</Button>
+                //     <Button id="convertTagBtn">Convert Tag</Button>
+                //   </>
+                // )
+              }
 
               {item.type === "VERIFY" && (
                 <>
@@ -389,6 +396,17 @@ const ActionWraper = ({
                       ) : (
                         <MenuItem
                           onClick={() => handleMenuClick(index, option.type)}
+                          disabled={
+                            (option.type === "CONFIRM" ||
+                              option.type === "COPY" ||
+                              option.type === "CLEAR" ||
+                              option.type === "TRANSLATE_SEGMENT" ||
+                              option.type === "ACCEPT_CHANGES" ||
+                              option.type === "REJECT_CHANGES") &&
+                            appState.selected === 0
+                              ? true
+                              : false
+                          }
                         >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
                             ? option.name.replace("Ctrl", "Cmd")

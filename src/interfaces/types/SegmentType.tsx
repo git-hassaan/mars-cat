@@ -1,9 +1,16 @@
 export interface ISegment {
+  segmentCount: number;
+  target: string;
+  source: any;
   id: string | number;
   sl: string;
   tl: string;
-  source: string;
-  target: string;
+  state: string;
+  words: string;
+  tSegmentId: string | number;
+  sSegmentId: string | number;
+  isLocked: boolean;
+  __typename: string;
   propagation: boolean;
   propagationId: number;
   name: string;
@@ -19,10 +26,11 @@ export interface IAppState {
   undoHistory: IHistory[];
   redoHistory: IHistory[];
   data: ISegment[];
+  pagination: any;
   showCode: boolean;
   showWhiteSpace: boolean;
-  filters: ISegment[];
+  filters: any;
+  selected: string | number;
   segmentData: ISegment[];
   concordSearch: any;
-  selected: string | number;
 }

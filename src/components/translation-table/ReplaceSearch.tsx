@@ -30,9 +30,9 @@ const ReplaceBody = (
     tooltip: {
       backgroundColor: theme.palette.common.white,
       color: "#494949",
-      border: "1px solid #E0E0E0",
-      fontSize: 12,
-      margin: "2px 0",
+      border: "1px solid #E0E0E0",
+      fontSize: 15,
+      margin: "2px 0",
     },
   }))(Tooltip);
 
@@ -59,7 +59,7 @@ const ReplaceBody = (
         <TextField
           variant="outlined"
           size="small"
-          placeholder="Replace with"
+          placeholder="Replace with"
           className={classes.replaceWithField}
           onChange={replaceText}
         />
@@ -83,43 +83,45 @@ const ReplaceBody = (
             disabled={disableReplaceAll}
             onClick={handleReplaceAll}
           >
-            Replace All
+            Replace All
           </Button>
         </Box>
       </Box>
       <Box height={48} ml={3} mt={-1} display="flex">
-        <FormControlLabel
-          control={
-            <LightTooltip title="Case-sensitive" placement="bottom-start">
+        <LightTooltip title="Case-sensitive" placement="bottom-start">
+          <FormControlLabel
+            control={
               <Checkbox
                 checked={caseSensitive}
                 onChange={handleCaseCheck}
                 name="caseSensitive"
               />
-            </LightTooltip>
-          }
-          label="Aa"
-        />
+            }
+            label="Aa"
+          />
+        </LightTooltip>
         {value ? (
-          <LightTooltip title="Refresh segments" placement="bottom-start">
+          <LightTooltip title="Refresh segments" placement="bottom-start">
             <IconButton onClick={searchSourceText}>
               <Icons.CachedRoundedIcon />
             </IconButton>
           </LightTooltip>
         ) : targetValue ? (
-          <LightTooltip title="Refresh segments" placement="bottom-start">
+          <LightTooltip title="Refresh segments" placement="bottom-start">
             <IconButton onClick={searchTargetText}>
               <Icons.CachedRoundedIcon />
             </IconButton>
           </LightTooltip>
         ) : (
-          <LightTooltip title="Refresh segments" placement="bottom-start">
-            <IconButton disabled>
-              <Icons.CachedRoundedIcon />
-            </IconButton>
+          <LightTooltip title="Refresh segments" placement="bottom-start">
+            <span>
+              <IconButton disabled>
+                <Icons.CachedRoundedIcon />
+              </IconButton>
+            </span>
           </LightTooltip>
         )}
-        <LightTooltip title="Remove all filters" placement="bottom-start">
+        <LightTooltip title="Remove all filters" placement="bottom-start">
           <IconButton onClick={handleClearFilters} style={{ width: 48 }}>
             <Icons.CleanIcon className="custom_icon" />
           </IconButton>

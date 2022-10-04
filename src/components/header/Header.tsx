@@ -1,6 +1,8 @@
-import React,{useState,useRef} from 'react';
-import { AppBar, Toolbar, Typography, Box, Button, LinearProgress, 
- MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList} from "@material-ui/core";
+import React, { useState, useRef, useEffect } from 'react';
+import {
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress,
+    MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList
+} from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
@@ -9,63 +11,77 @@ import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 
 import { IGetProjectDetailById } from 'src/interfaces';
+import { useQuery } from '@apollo/client';
+import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
 
-interface IProps{
+
+interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
-    headerData:IGetProjectDetailById,
+    headerData: IGetProjectDetailById,
+    projectId: string
+    currentPage: number,
 }
 
 
-const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage }: IProps) => {
+
     const classes = useStyles();
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
-    const data1:IGetProjectDetailById =headerData;
 
-     //  console.log( typeof(data)," data ", data?.getProjectDetailById);
-    const [fileName, setFileName] = useState((data1?.files && data1?.files.length>0)?data1?.files[0]?.filename:'');
+    const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
+
+    let [targetLang, setTargetLang] = useState(headerData?.tl[0]?.code);
+
+    // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
+    let [fileId, setFileId] = useState(headerData?.files[0]?.id);
+    // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
+    const { data, error } = useQuery(GET_FILESEGMENTS_BY_LANGUAGE(fileId, projectId, targetLang, currentPage)); // none
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
-    const anchorRef = useRef<HTMLButtonElement>(null);
-  
-    const handleToggle = () => {
-      setOpen((prevOpen) => !prevOpen);
-    };
-  
-    const handleClose = (event: React.MouseEvent<EventTarget>) => {
-      if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
-        return;
-      }
-  
-      setOpen(false);
-    };
-    const handleCloseFile = (event: React.MouseEvent<EventTarget>,name:string) => {
-        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
-          return;
-        }
-    
-        setOpen(false);
-        setFileName(name);   
+    const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
 
-       };
-  
-    function handleListKeyDown(event: React.KeyboardEvent) {
-      if (event.key === 'Tab') {
-        event.preventDefault();
+
+    const handleToggle = () => {
+        setOpen((prevOpen) => !prevOpen);
+    };
+
+    const handleClose = (event: React.MouseEvent<EventTarget>) => {
+        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+            return;
+        }
+
         setOpen(false);
-      }
+    };
+
+    const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
+        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
+            return;
+        }
+        setOpen(false);
+        setFileName(name);
+        //   setFile1(item);
+        setFileId(item.id);
+
+    };
+
+    const handleListKeyDown = (event: React.KeyboardEvent) => {
+        if (event.key === 'Tab') {
+            event.preventDefault();
+            setOpen(false);
+        }
     }
-  
+
     // return focus to the button when we transitioned from !open -> open
-    const prevOpen = React.useRef(open);
-    React.useEffect(() => {
-      if (prevOpen.current === true && open === false) {
-        anchorRef.current!.focus();
-      }
-  
-      prevOpen.current = open;
+    const prevOpen = useRef(open);
+    useEffect(() => {
+        if (prevOpen.current === true && open === false) {
+            anchorRef.current!.focus();
+        }
+
+        prevOpen.current = open;
     }, [open]);
 
     const status = [
@@ -87,68 +103,89 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
     ];
 
     const showProgressBar = () => {
-        
-        let index = status.findIndex((x:any) => x.name === currentStatus);
+        let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-        let segmentPercentage = (segmentValue/273)*100;
+        let segmentPercentage = (segmentValue / 273) * 100;
 
         return <Box width={250} ml={8.5}>
-        <Box className={classes.progressStatus}>
-            <Typography variant="body2" className={classes.progressTextStyle}>{currentStatus}</Typography>
-            <Typography variant="body2" className={classes.progressTextStyle}>{segmentValue}/273 Segments</Typography>
-        </Box>
-        
-        <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
-    </Box>;
+            <Box className={classes.progressStatus}>
+                <Typography component={'span'} variant="body2"
+                    className={classes.progressTextStyle}>{currentStatus}</Typography>
+                <Typography component={'span'} variant="body2"
+                    className={classes.progressTextStyle}>{segmentValue}/273 Segments</Typography>
+            </Box>
+
+            <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
+        </Box>;
     };
-     
-    return(
+
+    // if (data)
+    //     console.log('convertdata ===> ', JSON.stringify(data, null, 4));
+
+    if (error) {
+
+        console.log('Header error ==> \n ', error);
+
+        return <div>
+            <h1 style={{ color: 'red' }} >Error {error?.message}</h1>
+        </div>
+
+
+    }
+
+
+    return (
         <>
             <AppBar className={classes.header} color="default" position="static">
                 <Toolbar>
                     <Box display="flex" alignItems="center">
                         <SelectDocument />
-                        <SelectLanguage 
-                         appDispatch={appDispatch}
-                         languageArray={data1?.tl}
+
+                        <SelectLanguage
+                            appDispatch={appDispatch}
+                            languageArray={headerData?.tl}
+                            data1={data}
+                            fileName={fileName}
+                            setTargetLang={setTargetLang}
                         />
+
                         {/* <Box ml={4}>
-                            <Typography variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
+                            <Typography  component={'span'} variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
                         </Box> */}
 
                         <Box ml={4}>
                             <Button
-                            ref={anchorRef}
-                            aria-controls={open ? 'menu-list-grow' : undefined}
-                            aria-haspopup="true"
-                            onClick={handleToggle}
+                                ref={anchorRef}
+                                aria-controls={open ? 'menu-list-grow' : undefined}
+                                aria-haspopup="true"
+                                onClick={handleToggle}
                             >
-                            {fileName}
+                                {fileName}
                             </Button>
                             <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
-                            {({ TransitionProps, placement }) => (
-                                <Grow
-                                {...TransitionProps}
-                                style={{ transformOrigin: placement === 'bottom' ? 'left top' : 'left bottom' }}
-                                >
-                                <Paper>
-                                    <ClickAwayListener onClickAway={handleClose}>
-                                    <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
-                                 
-                                       {(data1?.files && data1?.files.length>0) ? data1?.files.map((item:any,index:number)=>
-                                          <MenuItem key={index} className={classes.item} onClick={(e)=>handleCloseFile(e,item?.filename)}>{item?.filename}</MenuItem>
-                                        ):<div></div>}
-                                    </MenuList>
-                                    </ClickAwayListener>
-                                </Paper>
-                                </Grow>
-                            )}
+                                {({ TransitionProps, placement }) => (
+                                    <Grow
+                                        {...TransitionProps}
+                                        style={{ transformOrigin: placement === 'bottom' ? 'left top' : 'left bottom' }}
+                                    >
+                                        <Paper>
+                                            <ClickAwayListener onClickAway={handleClose}>
+                                                <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
+
+                                                    {(headerData?.files && headerData?.files?.length > 0) ? headerData?.files.map((item: any, index: number) =>
+                                                        <MenuItem key={index} className={classes.item} onClick={(e) => handleCloseFile(e, item?.filename, item)}>{item?.filename}</MenuItem>
+                                                    ) : <div></div>}
+                                                </MenuList>
+                                            </ClickAwayListener>
+                                        </Paper>
+                                    </Grow>
+                                )}
                             </Popper>
                         </Box>
 
                         {/* <Box width={250} ml={8.5}>
-                            <Typography variant="body2" className={classes.progressTextStyle}>Files: 20/100</Typography>
+                            <Typography  component={'span'} variant="body2" className={classes.progressTextStyle}>Files: 20/100</Typography>
                             <LinearProgress color="secondary" variant="determinate" value={30} />
                         </Box> */}
 
@@ -159,25 +196,25 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
                         <Button color="inherit">
                             <Icons.PublishIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography variant="body2">Submit</Typography>
+                                <Typography component={'span'} variant="body2">Submit</Typography>
                             </Box>
                         </Button>
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>
                             <Icons.SettingsIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography variant="body2">Settings</Typography>
+                                <Typography component={'span'} variant="body2">Settings</Typography>
                             </Box>
                         </Button>
                         <Button color="inherit" onClick={() => setOpenShortcut(true)}>
                             <Icons.LayersIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography variant="body2">Shortcut</Typography>
+                                <Typography component={'span'} variant="body2">Shortcut</Typography>
                             </Box>
                         </Button>
                         <Button color="inherit">
                             <Icons.LiveHelpIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography variant="body2">Help Center</Typography>
+                                <Typography component={'span'} variant="body2">Help Center</Typography>
                             </Box>
                         </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
@@ -190,6 +227,9 @@ const Header = ({setThemeType, themeType, appDispatch,headerData}:IProps) => {
             <ShortcutModal setOpen={setOpenShortcut} open={openShortcut} />
         </>
     )
+
+
+
 }
 
 export default React.memo(Header);

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Box, Grid } from "@material-ui/core";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
@@ -10,16 +10,29 @@ import { IAppState } from "src/interfaces";
 interface IProps {
   appDispatch: Function;
   appState: IAppState;
+  toggle: any;
+  setToggle: Function;
 }
-const HomeLayout = ({ appDispatch, appState }: IProps) => {
+
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle }: IProps) => {
   return (
     <Box mt={1.5}>
       <Grid container spacing={4}>
         <Grid item xs={8}>
-          <TranslationTable appState={appState} appDispatch={appDispatch} />
+          <TranslationTable
+            appState={appState}
+            appDispatch={appDispatch}
+            toggle={toggle}
+            setToggle={setToggle}
+          />
         </Grid>
         <Grid item xs={4}>
-          <SegmentDataBox appState={appState} appDispatch={appDispatch} />
+          <SegmentDataBox
+            appState={appState}
+            appDispatch={appDispatch}
+            toggle={toggle}
+            setToggle={setToggle}
+          />
           {/* <CommentBox /> */}
           {/* <StyleGuideBox /> */}
           {/* <QAReport /> */}

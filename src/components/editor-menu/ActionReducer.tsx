@@ -13,9 +13,10 @@ export const intialState: IState = {
   trackChanges: false,
 };
 
-const executeCommand = (value: string, state: IState) => {
-  document.execCommand(value);
-  return state;
+const executeCommand = (commandId: string, state: IState) => {
+  if (document) document.execCommand(commandId);
+
+  return { ...state };
 };
 
 const toggleTrackChanges = (state: IState, action: IAction) => {

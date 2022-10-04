@@ -1,37 +1,40 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
+// import $ from 'jquery';
 
 interface IAction {
   type: string;
   payload: any;
+  pagination: any;
 }
 
 export const initialState: IAppState = {
   undoHistory: [],
   redoHistory: [],
   data: [],
+  pagination: [],
   showCode: false,
   showWhiteSpace: false,
   filters: [],
+  selected: 0,
   segmentData: [],
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  selected: 0,
 };
-let focus = "";
+let focus: any;
+
 let handlePropagation: Function;
 
 const setSelected = (state: IAppState, action: IAction) => {
-  focus = action?.payload.id;
-  handlePropagation = action?.payload.function;
-  state.selected = focus;
+  handlePropagation = action?.payload;
+  focus = state.selected;
   return state;
 };
 
-const appendTargetChild = (target: string, id: string | number) => {
+const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
     editor.innerHTML = "";
-    editor.appendChild(stringToHTML(target));
+    editor.appendChild(stringToHTML(t));
   }
 };
 
@@ -138,7 +141,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
   const filters = action.payload[1];
   const idArray: any = [];
 
-  if (filters[0] != "All Segments") {
+  if (filters[0] !== "All Segments") {
     if (filters.some((elem: any) => elem === "Empty")) {
       dataArray.forEach((row: ISegment) => {
         if (
@@ -189,31 +192,34 @@ const applyFilters = (state: IAppState, action: IAction) => {
   }
   return { ...state };
 };
-const copySourceToTarget = (state: IAppState) => {
-  state.data.forEach((row: any) => {
-    if (focus && row.id === focus) {
-      let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML) {
-        editorHTML.innerHTML =
-          // '<span contenteditable class="editorjs">' +
-          renderTags(row.source);
-        // +"</span>";
+const copySourceToTarget = (state: IAppState, action: IAction) => {
+  const data = action.payload?.data;
+
+  if (data)
+    data.forEach((row: any) => {
+      if (row.id === focus) {
+        let editorHTML = document.getElementById("custom-editor" + row.id);
+        if (editorHTML)
+          editorHTML.innerHTML =
+            // '<span contenteditable class="editorjs">' +
+            renderTags(row.source);
+        //  + '</span>';
         row.target = row.source;
         handlePropagation("", row);
       }
-    }
-  });
+    });
   return { ...state };
 };
 
-const copyAllSourceToTarget = (state: IAppState) => {
-  state.data.forEach((row: any) => {
+const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
+  let temp = action.payload;
+  temp.forEach((row: any) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML) {
       editorHTML.innerHTML =
-        // '<span contenteditable class="editorjs">' +
+        //  '<span contenteditable class="editorjs">' +
         renderTags(row.source);
-      // +"</span>";
+      // +  '</span>';
       row.target = row.source;
     }
   });
@@ -224,10 +230,12 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   data.forEach((row: any) => {
     if (row.id === focus) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML) editorHTML.innerHTML = "";
-      // +'<span contenteditable class="editorjs"></span>';
-      row.target = "";
-      handlePropagation("", row);
+      if (editorHTML) {
+        //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+        editorHTML.innerHTML = "";
+        row.target = "";
+        handlePropagation("", row);
+      }
     }
   });
   return { ...state };
@@ -236,9 +244,11 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   data.forEach((row: any) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
-    if (editorHTML) editorHTML.innerHTML = "";
-    // +'<span contenteditable class="editorjs"></span>';
-    row.target = "";
+    if (editorHTML) {
+      // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+      editorHTML.innerHTML = "";
+      row.target = "";
+    }
   });
   return { ...state };
 };
@@ -247,10 +257,10 @@ const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: any, index: number) => {
     if (element.id === focus) {
       if (index + 1 < state.data?.length) {
-        let next_s = element.source + " " + state.data[index + 1]?.source;
         let next_t = element.target + " " + state.data[index + 1]?.target;
-        element.source = next_s;
+        let next_s = element.source + " " + state.data[index + 1]?.source;
         element.target = next_t;
+        element.source = next_s;
         state.data = state.data.filter(
           (item: any) => item.id !== state.data[index + 1].id
         );
@@ -258,9 +268,9 @@ const mergeSegments = (state: IAppState, action: IAction) => {
         let editorHTML = document.getElementById("custom-editor" + focus);
         if (editorHTML?.innerHTML) {
           editorHTML.innerHTML =
-            // '<span contenteditable class="editorjs"> ' +
+            //  '<span contenteditable class="editorjs"> ' +
             renderTags(next_t);
-          // +" </span>";
+          // + '</span>';
         }
       }
     }
@@ -330,12 +340,52 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+function escapeRegExp(string: string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+}
+
+const boldText = (state: IAppState) => {
+  if (focus !== "") {
+    state.data.forEach((element) => {
+      let target = element.target;
+      if (element?.id === focus) {
+        let text = window?.getSelection()?.toString();
+
+        if (text) {
+          // span = '<span class="bold">' + text + '</span>';
+          //  $('.textEditor').html(text.replace(highlight, span));
+
+          if (target.includes("<b>")) {
+            let abc = target.split("<b>").join("");
+            let xyz = abc.split("</b>").join("");
+            element.target = xyz;
+            // alert(' xyz ' + t);
+          } else {
+            element.target = target.replace(text, "<b>" + text + "</b>");
+          }
+        } else {
+          if (target.includes("<b>")) {
+            let abc = target.replace(new RegExp(escapeRegExp("<b>"), "g"), "");
+            let xyz = abc.replace(new RegExp(escapeRegExp("</b>"), "g"), "");
+            element.target = xyz;
+          } else {
+            element.target = "<b>" + target + "</b>";
+          }
+        }
+      }
+    });
+  }
+
+  return { ...state };
+};
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
       return {
         ...state,
         data: action.payload,
+        pagination: action.pagination,
       };
     case "TM_TB_MACHINE_DATA":
       return {
@@ -359,10 +409,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return state;
     case "APPLY_FILTERS":
       return applyFilters(state, action);
+    case "BOLD":
+      return boldText(state);
     case "COPY":
-      return copySourceToTarget(state);
+      return copySourceToTarget(state, action);
     case "COPY_ALL":
-      return copyAllSourceToTarget(state);
+      return copyAllSourceToTarget(state, action);
     case "CLEAR":
       return clearTranslation(state, action);
     case "CLEAR_ALL":
@@ -375,6 +427,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return concordanceSearch(state, action);
     case "CONCORDANCE_REPLACE":
       return concordanceReplace(state, action);
+
     default:
       return state;
   }
