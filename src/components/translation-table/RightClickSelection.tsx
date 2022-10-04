@@ -9,17 +9,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   let ret: any = [];
   const { renderTags } = useRenderTags();
   switch (exec) {
-    case 'copy':
-      // console.log('copy ',selected);
-      {
-        if (onRightClickData)
-          navigator?.clipboard?.writeText(onRightClickData).then(function () {
-            console.log('Async: Copying to clipboard was successful!');
-          }, function (err) {
-            console.error('Async: Could not copy text: ', err);
-          })
-      }
-      break;
 
     case 'cut':
       // console.log('cut ',selected);
@@ -55,7 +44,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               // '<span contenteditable class="editorjs">' + 
               renderTags(t) + ' ' + renderTags(text)
             // + '</span>';
-            console.log('paste ==> ', element.target);
+            // console.log('paste ==> ', element.target);
           }
         }
       });

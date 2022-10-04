@@ -21,7 +21,16 @@ export const initialState: IAppState = {
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
 
 };
-let focus = "";
+let focus: any;
+
+let handlePropagation: Function;
+
+const setSelected = (state: IAppState, action: IAction) => {
+  handlePropagation = action?.payload;
+  focus = state.selected;
+  return state;
+};
+
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
@@ -180,17 +189,19 @@ const applyFilters = (state: IAppState, action: IAction) => {
 };
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
-  let source;
+
   if (data)
     data.forEach((row: any) => {
       if (row.id === focus) {
-        source = row;
-        let editorHTML = document.getElementById("custom-editor" + source.id);
+
+        let editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML)
           editorHTML.innerHTML =
             // '<span contenteditable class="editorjs">' +
-            renderTags(source.source)
+            renderTags(row.source);
         //  + '</span>';
+        row.target = row.source;
+        handlePropagation("", row);
       }
     });
   return { ...state };
@@ -204,6 +215,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
         //  '<span contenteditable class="editorjs">' +
         renderTags(row.source)
     // +  '</span>';
+    row.target = row.source;
   });
   return { ...state };
 };
@@ -215,6 +227,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
         editorHTML.innerHTML = '';
+        row.target = '';
+        handlePropagation("", row);
       }
     }
   });
@@ -227,6 +241,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     if (editorHTML) {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
       editorHTML.innerHTML = '';
+      row.target = '';
 
     }
   });
@@ -276,10 +291,12 @@ const translationMatches = (state: IAppState, action: IAction) => {
             renderTags(text)
           //  +'</span>';
           row.target = text;
+          handlePropagation("", row);
         }
       }
     });
   }
+
   return { ...state };
 };
 
@@ -313,6 +330,12 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
     if (textToReplace !== "") {
       let doc: any = document.getElementById("custom-editor" + focus);
       doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+      state.data.forEach((el: any) => {
+        if (el.id === focus) {
+          el.target = doc?.textContent;
+          handlePropagation("", el);
+        }
+      });
     }
   }
 
@@ -414,6 +437,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return concordanceSearch(state, action);
     case "CONCORDANCE_REPLACE":
       return concordanceReplace(state, action);
+    case "SELECTED":
+      return setSelected(state, action);
     default:
       return state;
   }
