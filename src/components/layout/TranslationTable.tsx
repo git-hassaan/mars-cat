@@ -117,8 +117,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
   const onSaveSegments = (flag: any, row: ISegment) => {
     let target1 = row.target === "<br>" ? "" : row.target;
+    console.log(row.target, ' :target sSegmentId:', row.sSegmentId, ' tl: ', row.tl, ' \n state: ', row.state, ' isLocked: ', row.isLocked);
+
     if (flag === 'lock') {
-      console.log('saving lok ', row.target);
+      console.log('saving lock');
       SaveSegments({
         variables: {
           target: target1,
@@ -126,13 +128,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           sSegmentId: row.sSegmentId,
           tl: row.tl,
           state: row.state,
-          isLocked: flag
+          isLocked: true
         }
       });
 
     } else if (flag === 'unlock') {
-
-      console.log('saving unlok ', row.target);
+      console.log('saving unlock');
       SaveSegments({
         variables: {
           target: target1,
@@ -140,13 +141,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           sSegmentId: row.sSegmentId,
           tl: row.tl,
           state: row.state,
-          isLocked: flag
+          isLocked: false
         }
       });
-
     } else if (flag === 'target') {
-
-      console.log('saving target ', row.target);
+      console.log('saving target');
       SaveSegments({
         variables: {
           target: target1,
@@ -159,8 +158,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       });
 
     } else {
-
-      console.log('saving state ', row.target);
+      console.log('saving state');
       SaveSegments({
         variables: {
           target: target1,
@@ -171,7 +169,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           isLocked: row.isLocked
         }
       });
-
     }
 
   }
@@ -202,48 +199,62 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    let rowHtml = e.target.innerHTML;
+    let rowHTML: any;
+
+    if (e) {
+      rowHTML = e.target.innerHTML;
+    } else {
+      rowHTML = row.target;
+    }
+
     let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
     let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-    let redoFound = lastRedoH && lastRedoH.history === rowHtml;
-    let undoFound = lastUndoH && lastUndoH.history === rowHtml;
+    let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+    let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
 
-    propagaionData.map((elem: any) => {
-      elem.map((el: any) => {
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
         if (el.id != row.id)
-          if (el.source === row.source && el.propagation === true) idArray.push(el.id);
+          if (el.source === row.source && el.propagation === true)
+            idArray.push(el.id);
+      });
+    });
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
+        if (el.id === row.id && el.propagation === true) {
+          let i = 0;
+          for (i = 0; i < idArray.length; i++) {
+            if (idArray[i] != row.id) {
+              appState.data.forEach((item: any) => {
+                if (item.id === idArray[i]) {
+                  let editorHTML = document.getElementById(
+                    "custom-editor" + idArray[i]
+                  );
+                  if (editorHTML) {
+                    editorHTML.innerHTML = rowHTML;
+                    item.target = rowHTML;
+                  }
+                }
+              });
+            }
+          }
+        }
       });
     });
 
-    let temp = appState.data;
-    for (let i = 0; i < idArray.length; i++) {
-      for (let j = 0; j < temp.length; j++) {
-        if (temp[j].id === idArray[i]) {
-          temp[j].target = rowHtml;
-        }
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.target = rowHTML;
       }
-      let editorHTML = document.getElementById("custom-editor" + idArray[i]);
-      if (editorHTML) {
-        editorHTML.innerHTML =
-          //  '<span contenteditable class="editorjs">' +
-          rowHtml
-        //   + "</span>";
-      }
-    }
-    for (let i = 0; i < temp.length; i++) {
-      if (temp[i].id === row.id) {
-        temp[i].target = rowHtml;
-      }
-    }
+    });
 
-    appState.data = temp;
     if (!redoFound && !undoFound) {
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: rowHtml,
+          history: rowHTML,
         },
       });
     }
@@ -285,6 +296,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     row: ISegment
   ) => {
 
+    handleClick(handleInput);
+
+    appState.selected = row.id;
+
     setSelected(row.id);
     //  alert(abc)
     // setOnRightClickData(row.target);
@@ -320,9 +335,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     row: ISegment
   ) => {
     setFlag("s");
+    appState.selected = row.id;
+
     setSelected(row.id);
     console.log(row.isLocked, "RoW.islOckedddd")
-    setIsLocked(row.isLocked)
+    setIsLocked(row.isLocked);
+    handleClick(handleInput);
     // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
@@ -468,11 +486,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setTargetValue("");
   };
 
+  const handleClick = (handlePropagation: Function) => {
+    appDispatch({
+      type: "SELECTED",
+      payload: handlePropagation,
+    });
+  };
+
   const style = (): any => {
     return {
       WebkitUserModify: "read-only",
     };
   };
+
   useEffect(() => {
     // console.log("-->", appState.filters);
   }, [appState.filters]);
@@ -604,7 +630,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onInput={(e: any) => handleInput(e, row)}
-                        onClick={() => appState.selected = row.id}
+                        onClick={() => { appState.selected = row.id; handleClick(handleInput) }}
                       // onBlur = {()=> appState.selected = 0}
                       >
                         <div
@@ -613,7 +639,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                             __html: renderTags(row.source),
                           }}
                         />
-                        <a onClick={() => appDispatch({ type: 'COPY', payload: appState })}>
+                        <a onClick={() => { if (!row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
                           <Icons.LogoutIcon
                             className={`${classes.sourceIcon} custom_icon`}
                           />
@@ -640,8 +666,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
-                        onClick={(e) => { appState.selected = row.id; }}
-
+                        onClick={() => { appState.selected = row.id; handleClick(handleInput) }}
                         onBlur={(e) => { e?.preventDefault(); onSaveSegments('target', translationData[ind]); }}
                       // onBlur = {()=> appState.selected = 0}
 

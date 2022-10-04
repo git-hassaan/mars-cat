@@ -54,11 +54,26 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
 
   const onCopy = (e: any) => {
     // e.preventDefault();
-    menuData("copy");
+    // menuData("copy");
+    let temp = appState.data.filter((item: any) => item.id === appState.selected);
+
+    let onRightClickData = text ? text : temp[0]?.target;
+
+    if (onRightClickData)
+      navigator?.clipboard?.writeText(onRightClickData)
+        .then(function () {
+          alert(onRightClickData)
+          console.log('Async: Copying to clipboard was successful!');
+        }, function (err) {
+          console.error('Async: Could not copy text: ', err);
+        })
+
+
   };
 
   const onPaste = (e: any) => {
     menuData("paste");
+
   };
 
   const onLock = (e: any) => {
@@ -144,7 +159,8 @@ const Menu = ({ x, y, showMenu, menuData, flag, isLocked, appDispatch, appState 
   };
 
   const onClearTranslation = (e: any) => {
-    console.log("onClearTranslation ", e);
+
+    e?.preventDefault();
     appDispatch({
       type: "CLEAR",
       payload: appState,
