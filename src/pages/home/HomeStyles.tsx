@@ -124,7 +124,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             right: 9,
             bottom: 0,
             top: 0,
-            margin: 'auto'
+            margin: 'auto',
+            cursor: 'pointer'
         },
         tbFields: {
             '& .MuiFormControl-root': {

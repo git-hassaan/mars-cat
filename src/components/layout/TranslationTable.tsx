@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Divider,
@@ -48,15 +48,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const { renderTags } = useRenderTags();
-  /* ContextMenu code */
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
-  const [showMenu, setShowMenu] = useState(false);
-  // const [sourceSearch, setSourceSearch] = useState(false);
   const [disableReplace, setDisableReplace] = useState(true);
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
+  const [flag, setFlag]: any = useState();
+  const [isLocked, setIsLocked]: any = useState(false);
 
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
@@ -74,46 +73,67 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     },
   }))(Tooltip);
 
-  const handleContextMenu = (e: any) => {
-    e.preventDefault();
-    e.clientX + 347 > window.innerWidth
-      ? setX(`${window.innerWidth - 377}px`)
-      : setX(e.clientX);
-    if (e.clientY < 350) {
-      if (window.scrollY > 320 && window.scrollY < 360) {
-        setY(`${e.clientY + 250}px`);
-      } else {
-        setY(`${e.clientY + 0}px`);
+  // const handleContextMenu = (e: any) => {
+  //   e.preventDefault();
+  //   e.clientX + 347 > window.innerWidth
+  //     ? setX(`${window.innerWidth - 377}px`)
+  //     : setX(e.clientX);
+  //   if (e.clientY < 350) {
+  //     if (window.scrollY > 320 && window.scrollY < 360) {
+  //       setY(`${e.clientY + 250}px`);
+  //     } else {
+  //       setY(`${e.clientY + 0}px`);
+  //     }
+  //   } else if (e.clientY > 650 && window.scrollY > 360) {
+  //     setY(`${e.clientY - 10}px`);
+  //   } else {
+  //     setY(`${e.clientY - 50}px`);
+  //   }
+  //   setShowMenu(true);
+  // };
+
+  const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
+  const [show, setShow] = useState(false);
+
+
+  const handleContextMenu = useCallback(
+    (event) => {
+      event.preventDefault();
+      let temp: any = appState.data.filter((item: any) =>
+        item.id === appState.selected
+      );
+      let lock = temp[0]?.isLocked;
+      if (!window.scrollY) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
-    } else if (e.clientY > 650 && window.scrollY > 360) {
-      setY(`${e.clientY - 10}px`);
-    } else {
-      setY(`${e.clientY - 50}px`);
-    }
-    setShowMenu(true);
-  };
+      else if (window.scrollY && lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+      else if (window.scrollY && window.scrollY > 320 && !lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
+      }
+      setShow(true);
+    },
+    [setAnchorPoint, appState.selected]
+  );
 
-
+  const handleClick = useCallback(() => (show ? setShow(false) : null), [show]);
 
   useEffect(() => {
-
-    setTranslationData(appState.data);
-
-    checkPropagation();
-
-    const handleClick = () => {
-      setShowMenu(false);
-    };
     document.addEventListener("click", handleClick);
-    // document.addEventListener("contextmenu", handleContextMenu);
-
+    //document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
     };
+  });
+
+  /* End ContextMenu */
+
+  useEffect(() => {
+    setTranslationData(appState.data);
+    checkPropagation();
   }, [appState.data]);
-
-
 
   const onSaveSegments = (flag: any, row: ISegment) => {
     let target1 = row.target === "<br>" ? "" : row.target;
@@ -188,8 +208,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let res = MakePropArray(temp2);
     setPropagaionData(res);
   };
-
-  /* End ContextMenu */
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setCaseSensitive(event.target.checked);
@@ -296,7 +314,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     row: ISegment
   ) => {
 
-    handleClick(handleInput);
+    handlePropagation(handleInput);
 
     appState.selected = row.id;
 
@@ -307,6 +325,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
+
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
     //   document.execCommand("insertHTML", false, renderTags(text));
@@ -327,23 +346,24 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setFlag("t");
   };
 
-  const [flag, setFlag]: any = useState();
-  const [isLocked, setIsLocked]: any = useState(false);
+
 
   const handleFocusSource = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
+    appState.selected = row.id;
     setFlag("s");
     appState.selected = row.id;
 
     setSelected(row.id);
     console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
-    handleClick(handleInput);
+    handlePropagation(handleInput);
     // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
+
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
     //   document.execCommand("insertHTML", false, renderTags(text));
@@ -486,7 +506,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setTargetValue("");
   };
 
-  const handleClick = (handlePropagation: Function) => {
+  const handlePropagation = (handlePropagation: Function) => {
     appDispatch({
       type: "SELECTED",
       payload: handlePropagation,
@@ -516,16 +536,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
   return (
     <Box>
-      {showMenu ? (
+      {show ? (
 
         <Menu
           x={x} y={y}
-          showMenu={showMenu}
           menuData={menuData}
           flag={flag}
           isLocked={isLocked}
           appDispatch={appDispatch}
           appState={appState}
+          anchorPoint={anchorPoint}
+          show={show}
         />
       ) : (
         ""
@@ -573,7 +594,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           justifyContent="space-between"
                           alignItems="baseline"
                         >
-                          <Box width={"22px"}>{row?.segmentCount}</Box>
+                          <Box textAlign={'center'} width={"28px"}>{row.segmentCount}</Box>
 
                           {propagaionData &&
                             propagaionData.map(
@@ -630,7 +651,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onInput={(e: any) => handleInput(e, row)}
-                        onClick={() => { appState.selected = row.id; handleClick(handleInput) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
                       // onBlur = {()=> appState.selected = 0}
                       >
                         <div
@@ -666,7 +687,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
-                        onClick={() => { appState.selected = row.id; handleClick(handleInput) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
                         onBlur={(e) => { e?.preventDefault(); onSaveSegments('target', translationData[ind]); }}
                       // onBlur = {()=> appState.selected = 0}
 
