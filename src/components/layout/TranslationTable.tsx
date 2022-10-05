@@ -94,8 +94,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
-
-
   const handleContextMenu = useCallback(
     (event) => {
       event.preventDefault();
@@ -289,7 +287,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let selected_data = translationData.filter((element: any) => element.id === selected);
     let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
     const text: any = window.getSelection()?.toString();
-    console.log(' text', text);
+
     let onRightClickData = text ? text : para;
     let res: any = await RightClickFunction(
       exec,
@@ -310,17 +308,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     }
   };
 
-
-
   const handleFocus = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
 
     handlePropagation(handleInput);
-
     appState.selected = row.id;
-
     setSelected(row.id);
     //  alert(abc)
     // setOnRightClickData(row.target);
@@ -366,7 +360,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
     //   document.execCommand("insertHTML", false, renderTags(text));
@@ -374,8 +367,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-
-
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
