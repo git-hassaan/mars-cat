@@ -41,7 +41,7 @@ interface IProps {
 }
 
 const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
-  const classes = useStyles();
+  const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
@@ -72,7 +72,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       margin: '2px 0'
     },
   }))(Tooltip);
-
   // const handleContextMenu = (e: any) => {
   //   e.preventDefault();
   //   e.clientX + 347 > window.innerWidth
@@ -91,7 +90,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   //   }
   //   setShowMenu(true);
   // };
-
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
   const handleContextMenu = useCallback(
@@ -118,11 +116,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     [setAnchorPoint, appState.selected]
   );
 
-  const handleClick = useCallback(() => (show ? setShow(false) : null), [show]);
+
 
   useEffect(() => {
+    const handleClick = () => (show ? setShow(false) : null);
     document.addEventListener("click", handleClick);
-    //document.addEventListener("contextmenu", handleContextMenu);
+    document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -136,20 +135,25 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     checkPropagation();
   }, [appState.data]);
 
-  const onSaveSegments = (flag: any, row: ISegment) => {
-    let target1 = row.target === "<br>" ? "" : row.target;
-    console.log(row.target, ' :target sSegmentId:', row.sSegmentId, ' tl: ', row.tl, ' \n state: ', row.state, ' isLocked: ', row.isLocked);
 
+  const onSaveSegments = (flag: any, row: ISegment) => {
+    let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
+    let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
+    let target1 = xyz;
+    console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+      row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
+    let lock = flag === 'lock' ? true : false;
     if (flag === 'lock') {
-      console.log('saving lock');
+
+      console.log('saving lock ', row.isLocked);
       SaveSegments({
         variables: {
           target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          tSegmentId: row?.tSegmentId !== null ? row.tSegmentId : 0,
           sSegmentId: row.sSegmentId,
-          tl: row.tl,
+          tl: row?.tl,
           state: row.state,
-          isLocked: true
+          isLocked: lock
         }
       });
 
@@ -162,7 +166,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           sSegmentId: row.sSegmentId,
           tl: row.tl,
           state: row.state,
-          isLocked: false
+          isLocked: lock
         }
       });
     } else if (flag === 'target') {
@@ -186,7 +190,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
           sSegmentId: row.sSegmentId,
           tl: row.tl,
-          state: flag,
+          state: flag === 'lock' ? 'initial' : flag,
           isLocked: row.isLocked
         }
       });
@@ -287,7 +291,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let selected_data = translationData.filter((element: any) => element.id === selected);
     let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
     const text: any = window.getSelection()?.toString();
-
     let onRightClickData = text ? text : para;
     let res: any = await RightClickFunction(
       exec,
@@ -299,10 +302,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       checkPropagation,
     );
     if (res && res.length > 0) {
+
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
 
-      if (result[0]) {
+      if (result[0] && result[0]?.target) {
+
         onSaveSegments(exec, result[0]);
       }
     }
@@ -352,7 +357,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     appState.selected = row.id;
     setFlag("s");
     appState.selected = row.id;
-
     setSelected(row.id);
     console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
@@ -449,7 +453,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   };
 
   const [replaceValue, setReplaceValue] = useState("");
-
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
     setReplaceValue(newValue);
@@ -516,8 +519,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   useEffect(() => {
     // console.log("-->", appState.filters);
   }, [appState.filters]);
-
-
 
   if (error) {
     console.log('error ==>', error?.message);
@@ -666,9 +667,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           justifyContent="space-between"
                           alignItems="center"
                         >
-                          {/* <Icons.CheckRoundedIcon color="primary" /> */}
-
-                          {row.isLocked === true ? GetIcon(classes, 'lock') : GetIcon(classes, row?.state)}
+                          {(
+                            row.state == 'CM' || row.state == 'AT' || row.state == 'lock' || (row.state == 'draft' && row.isLocked) ||
+                            row.state == 'AP' || row.state == 'reviewed' || row.state == 'rejected' || row.state == 'accepted') ?
+                            GetIcon(classes, 'initial')
+                            : GetIcon(classes, row.state)}
+                          {row.isLocked === true ? GetIcon(classes, 'lock') : (row.state == 'CM' || row.state == 'AT' ||
+                            row.state == 'AP' || row.state == 'reviewed' || row.state == 'rejected' || row.state == 'accepted') ?
+                            GetIcon(classes, row.state) : GetIcon(classes, 'initial')}
                         </Box>
                       </TableCell>
                       <TableCell

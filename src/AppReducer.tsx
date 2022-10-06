@@ -42,7 +42,6 @@ const appendTargetChild = (t: string, id: string | number) => {
 const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-
   undoHistory.forEach((element: IHistory, index: number) => {
     if (index === undoHistory.length - 1) {
       redoHistory = [...redoHistory, { id: element.id, history: element.history }];
@@ -50,7 +49,6 @@ const undo = (state: IAppState) => {
       appendTargetChild(element.history, element.id);
     }
   });
-
   return {
     ...state,
     undoHistory: undoHistory,
@@ -61,7 +59,6 @@ const undo = (state: IAppState) => {
 const redo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-
   redoHistory.forEach((element: IHistory, index: number) => {
     if (index === redoHistory.length - 1) {
       undoHistory = [...undoHistory, { id: element.id, history: element.history }];
@@ -99,7 +96,6 @@ const showCode = (state: IAppState) => {
       let imgTag = [...editor?.querySelectorAll("img")];
       let insTag = [...editor?.querySelectorAll("ins")];
       let delTag = [...editor?.querySelectorAll("del")];
-
       imgTag.forEach((element) => {
         element.outerHTML = element.getAttribute("alt");
       });
@@ -110,7 +106,8 @@ const showCode = (state: IAppState) => {
         element.outerHTML = `[del:]${element.innerHTML}[:del]`;
       });
     });
-  } else {
+  }
+  else {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
@@ -225,7 +222,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = '';
+        editorHTML.innerHTML = ' ';
         row.target = '';
         handlePropagation("", row);
       }
@@ -239,7 +236,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML) {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-      editorHTML.innerHTML = '';
+      editorHTML.innerHTML = ' ';
       row.target = '';
 
     }
@@ -379,9 +376,6 @@ const boldText = (state: IAppState) => {
 
       }
     });
-
-
-
 
   }
 

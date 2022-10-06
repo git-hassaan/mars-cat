@@ -22,7 +22,6 @@ import AddIcon from "@material-ui/icons/Add";
 const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
   const classes = useStyles({});
 
-
   const style = (): any => {
     return {
       width: "347px",
@@ -45,7 +44,6 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
     window?.navigator?.userAgent?.indexOf("Mac") !== -1
       ? false
       : true;
-
   // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
 
@@ -114,6 +112,7 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
 
   const onTranslationApproved = (e: any) => {
     console.log("onTranslationApproved ", e);
+
     menuData("approved");
   };
 
