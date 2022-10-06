@@ -274,7 +274,9 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
             setQlData(temp1);
             setQlInput("");
             setEdit(0);
+
         }
+        setToggle({ seg: "query", id: 0 });
     }
 
     const handleEdit = (i: any) => {
@@ -627,7 +629,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                             user={val.user}
                                             handleEdit={handleEdit}
                                             handleDelete={handleDelete}
-                                            // executeScroll={executeScroll}
                                             handleReply={handleReply}
                                             isReply={val.isReply}
                                             reply={val.reply}
@@ -643,7 +644,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                                 user={val.user}
                                                 handleEdit={handleEdit}
                                                 handleDelete={handleDelete}
-                                                // executeScroll={executeScroll}
                                                 handleReply={handleReply}
                                                 isReply={val.isReply}
                                                 reply={val.reply}

@@ -4,8 +4,8 @@ import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
 import ReplyIcon from '@material-ui/icons/Reply';
 
-const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, executeScroll, handleReply, isReply, reply }: any) => {
-    console.log(reply, "reply array")
+const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, handleReply, isReply, reply }: any) => {
+
     const classes = useStyles();
 
     return (
