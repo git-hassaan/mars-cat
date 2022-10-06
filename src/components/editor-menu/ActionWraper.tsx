@@ -21,12 +21,10 @@ import { IButton, Options } from "./Interfaces";
 import { IAppState } from "src/interfaces";
 import useStyles from "./EditorMenuStyles";
 import { IState } from "./ActionReducer";
-// import { isTemplateExpression } from 'typescript';
 import LaunchIcon from "@material-ui/icons/Launch";
 import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
-// import AppReducer, { initialState } from "../../AppReducer";
 interface IProps {
   actionButtons: IButton[];
   appState: IAppState;
@@ -47,23 +45,45 @@ const ActionWraper = ({
   actionState,
   appDispatch,
 }: IProps) => {
-  // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
-  // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
-
   const [isHover, setIsHover] = useState(false);
+  const [checked, setChecked] = useState([]);
+  const [childChecked, setChildChecked] = useState([]);
+  const [state, setState] = useState([
+    {
+      name: "All Segments",
+      status: true,
+    },
+  ]);
+  // const [basicActions, setBasicActions] = useState([);
 
-  const handleModalOpen = () => {
-    setOpen(true);
-  };
-  const handleModalClose = () => {
-    setOpen(false);
-  };
+  useEffect(() => {
+    const filters = state.map((item: any) => item.name);
+    appDispatch({
+      type: "APPLY_FILTERS",
+      payload: [appState, filters],
+    });
+  }, [state]);
+
   useEffect(() => {
     // require('../../components/marsEditor/editorCode');
   }, [appState]);
+
+  const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: "#494949",
+      border: "1px solid #E0E0E0",
+      fontSize: 15,
+      margin: "2px 0",
+    },
+  }))(Tooltip);
+
+  const handleModal = () => {
+    setOpen(!open);
+  };
 
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
@@ -79,16 +99,6 @@ const ActionWraper = ({
   const handleClose = (index: number) => {
     setAnchorEl({ ...anchorEl, [index]: null });
   };
-
-  const LightTooltip = withStyles((theme: Theme) => ({
-    tooltip: {
-      backgroundColor: theme.palette.common.white,
-      color: "#494949",
-      border: "1px solid #E0E0E0",
-      fontSize: 15,
-      margin: "2px 0",
-    },
-  }))(Tooltip);
 
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
@@ -120,13 +130,6 @@ const ActionWraper = ({
     }
   };
 
-  const [state, setState] = useState([
-    {
-      name: "All Segments",
-      status: true,
-    },
-  ]);
-
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>,
     name: string
@@ -152,14 +155,6 @@ const ActionWraper = ({
     }
   };
 
-  useEffect(() => {
-    const filters = state.map((item: any) => item.name);
-    appDispatch({
-      type: "APPLY_FILTERS",
-      payload: [appState, filters],
-    });
-  }, [state]);
-
   const handleTooltip = (item: any) => {
     if (isHover && item.length === 1) return true;
   };
@@ -167,6 +162,7 @@ const ActionWraper = ({
     let title;
     switch (itemType) {
       case "MERGE":
+        console.log(actionState);
         title = "Merge Segments";
         break;
       case "SPLIT":
@@ -275,7 +271,7 @@ const ActionWraper = ({
               {item.type === "VERIFY" && (
                 <>
                   <IconButton
-                    onClick={handleModalOpen}
+                    onClick={handleModal}
                     size={"small"}
                     style={{ position: "absolute", bottom: "0", right: "0" }}
                   >
@@ -286,7 +282,7 @@ const ActionWraper = ({
 
               <Modal
                 open={open}
-                onClose={handleModalClose}
+                onClose={handleModal}
                 aria-labelledby="parent-modal-title"
                 aria-describedby="parent-modal-description"
                 className="MuiModal-root"
@@ -302,7 +298,14 @@ const ActionWraper = ({
                         justifyContent: "space-between",
                       }}
                     >
-                      <CheckBoxBasic />
+                      <CheckBoxBasic
+                        actionState={actionState}
+                        actionDispatch={actionDispatch}
+                        checked={checked}
+                        setChecked={setChecked}
+                        childChecked={childChecked}
+                        setChildChecked={setChildChecked}
+                      />
                       <CheckBoxCommon />
                       <CheckBoxAdvance />
                     </Box>
@@ -311,7 +314,7 @@ const ActionWraper = ({
                     <Button
                       variant="contained"
                       color="primary"
-                      onClick={handleModalClose}
+                      onClick={handleModal}
                     >
                       Close
                     </Button>
