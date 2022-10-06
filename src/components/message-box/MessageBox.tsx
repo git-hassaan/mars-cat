@@ -27,10 +27,10 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
                     </Box>
                     <Box height={18} display={'flex'} alignItems={'center'}>
 
-                        <Icons.CreateIcon onClick={() => { handleEdit(id); executeScroll() }} className={`${classes.editIcon} clickable_icon`} />
+                        <Icons.CreateIcon onClick={() => handleEdit(id)} className={`${classes.editIcon} clickable_icon`} />
                         <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
                         {isReply === 1 &&
-                            <Link className={classes.replyLink} onClick={() => { handleReply(id); executeScroll() }}>
+                            <Link className={classes.replyLink} onClick={() => handleReply(id)}>
                                 <ReplyIcon className={classes.transformIcon} fontSize="small" />
                                 Reply
                             </Link>
