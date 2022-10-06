@@ -42,15 +42,13 @@ const appendTargetChild = (t: string, id: string | number) => {
 const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-
-  undoHistory.forEach((el: IHistory, index: number) => {
+  undoHistory.forEach((element: IHistory, index: number) => {
     if (index === undoHistory.length - 1) {
-      redoHistory = [...redoHistory, { id: el.id, history: el.history }];
+      redoHistory = [...redoHistory, { id: element.id, history: element.history }];
       undoHistory = undoHistory.filter((u: IHistory, i: number) => i !== index);
-      appendTargetChild(el.history, el.id);
+      appendTargetChild(element.history, element.id);
     }
   });
-
   return {
     ...state,
     undoHistory: undoHistory,
@@ -61,11 +59,10 @@ const undo = (state: IAppState) => {
 const redo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-
-  redoHistory.forEach((el: IHistory, index: number) => {
+  redoHistory.forEach((element: IHistory, index: number) => {
     if (index === redoHistory.length - 1) {
-      undoHistory = [...undoHistory, { id: el.id, history: el.history }];
-      appendTargetChild(el.history, el.id);
+      undoHistory = [...undoHistory, { id: element.id, history: element.history }];
+      appendTargetChild(element.history, element.id);
       redoHistory = redoHistory.filter((u: IHistory, i: number) => i !== index);
     }
   });
@@ -99,18 +96,18 @@ const showCode = (state: IAppState) => {
       let imgTag = [...editor?.querySelectorAll("img")];
       let insTag = [...editor?.querySelectorAll("ins")];
       let delTag = [...editor?.querySelectorAll("del")];
-
-      imgTag.forEach((el) => {
-        el.outerHTML = el.getAttribute("alt");
+      imgTag.forEach((element) => {
+        element.outerHTML = element.getAttribute("alt");
       });
-      insTag.forEach((el) => {
-        el.outerHTML = `[ins:]${el.innerHTML}[:ins]`;
+      insTag.forEach((element) => {
+        element.outerHTML = `[ins:]${element.innerHTML}[:ins]`;
       });
-      delTag.forEach((el) => {
-        el.outerHTML = `[del:]${el.innerHTML}[:del]`;
+      delTag.forEach((element) => {
+        element.outerHTML = `[del:]${element.innerHTML}[:del]`;
       });
     });
-  } else {
+  }
+  else {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
@@ -191,9 +188,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
 
   if (data)
-    data.forEach((row: any) => {
-      if (row.id === focus) {
-
+    data.forEach((row: ISegment) => {
+      if (row.id === focus && row.isLocked === false) {
         let editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML)
           editorHTML.innerHTML =
@@ -221,12 +217,12 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
 };
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
-  data.forEach((row: any) => {
-    if (row.id === focus) {
+  data.forEach((row: ISegment) => {
+    if (row.id === focus && row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = '';
+        editorHTML.innerHTML = ' ';
         row.target = '';
         handlePropagation("", row);
       }
@@ -240,7 +236,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML) {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-      editorHTML.innerHTML = '';
+      editorHTML.innerHTML = ' ';
       row.target = '';
 
     }
@@ -248,8 +244,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 const mergeSegments = (state: IAppState, action: IAction) => {
-  state.data.forEach((element: any, index: number) => {
-    if (element.id === focus) {
+  state.data.forEach((element: ISegment, index: number) => {
+    if (element.id === focus && element.isLocked === false) {
 
       if (index + 1 < state.data?.length) {
         let next_t = element.target + " " + state.data[index + 1]?.target;
@@ -282,8 +278,8 @@ const translationMatches = (state: IAppState, action: IAction) => {
     const text = action.payload.target;
 
     //  If propagation then what ???
-    state.data.forEach((row: any) => {
-      if (row.id === focus) {
+    state.data.forEach((row: ISegment) => {
+      if (row.id === focus && row.isLocked === false) {
         let editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML) {
           editorHTML.innerHTML =
@@ -306,7 +302,7 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
     const text = action.payload.text;
     const resp = state.data.filter((row: any) => row.id === focus);
     if (resp.length > 0) {
-      if (resp[0].target.includes(text) || resp[0].source.includes(text)) {
+      if (resp[0].target.includes(text) || resp[0].source.includes(text) && resp[0].isLocked === false) {
         state.concordSearch.expanded = true;
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
@@ -330,10 +326,10 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
     if (textToReplace !== "") {
       let doc: any = document.getElementById("custom-editor" + focus);
       doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
-      state.data.forEach((el: any) => {
-        if (el.id === focus) {
-          el.target = doc?.textContent;
-          handlePropagation("", el);
+      state.data.forEach((element: ISegment) => {
+        if (element.id === focus && element.isLocked === false) {
+          element.target = doc?.textContent;
+          handlePropagation("", element);
         }
       });
     }
@@ -350,33 +346,29 @@ const boldText = (state: IAppState) => {
   if (focus !== "") {
     state.data.forEach(element => {
       let target = element.target;
-      if (element?.id === focus) {
+      if (element?.id === focus && element.isLocked === false) {
         let text = window?.getSelection()?.toString();
-
         if (text) {
-
-          // span = '<span class="bold">' + text + '</span>';
-          //  $('.textEditor').html(text.replace(highlight, span));
-
           if (target.includes('<b>')) {
             let abc = target.split('<b>').join('');
             let xyz = abc.split('</b>').join('');
             element.target = xyz;
             // alert(' xyz ' + t);
           } else {
-            element.target = target.replace(text, '<b>' + text + '</b>');
+            let replaceText = '<b>' + text + '</b>';
+            element.target = target.replace(text, replaceText);
           }
 
         }
         else {
-
           if (target.includes('<b>')) {
             let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
             let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
             element.target = xyz;
 
           } else {
-            element.target = '<b>' + target + '</b>';
+            let replaceText = '<b>' + target + '</b>';
+            element.target = replaceText;
           }
 
 
@@ -384,9 +376,6 @@ const boldText = (state: IAppState) => {
 
       }
     });
-
-
-
 
   }
 
