@@ -4,8 +4,8 @@ import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
 import ReplyIcon from '@material-ui/icons/Reply';
 
-const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, executeScroll, handleReply, isReply, reply }: any) => {
-    console.log(reply, "reply array")
+const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, handleReply, isReply, reply }: any) => {
+
     const classes = useStyles();
 
     return (
@@ -27,10 +27,10 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
                     </Box>
                     <Box height={18} display={'flex'} alignItems={'center'}>
 
-                        <Icons.CreateIcon onClick={() => { handleEdit(id); executeScroll() }} className={`${classes.editIcon} clickable_icon`} />
+                        <Icons.CreateIcon onClick={() => handleEdit(id)} className={`${classes.editIcon} clickable_icon`} />
                         <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
                         {isReply === 1 &&
-                            <Link className={classes.replyLink} onClick={() => { handleReply(id); executeScroll() }}>
+                            <Link className={classes.replyLink} onClick={() => handleReply(id)}>
                                 <ReplyIcon className={classes.transformIcon} fontSize="small" />
                                 Reply
                             </Link>

@@ -44,7 +44,7 @@ function Alert(props: AlertProps) {
 const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("tm");
-    const [input, setInput] = useState("");
+    const [qlInput, setQlInput] = useState("");
     const [tmData, setTmData]: any = useState({
         from: "TM name",
         contributer: "Translator's name",
@@ -137,6 +137,9 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
 
     const [open, setOpen] = React.useState(false);
 
+
+    // const textInput: any = useRef(null);
+
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
         setState({ ...newState })
@@ -157,9 +160,10 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
 
     const { vertical, horizontal }: any = state;
 
-
     useEffect(() => {
         setValue(toggle.seg);
+        setQlInput("");
+        setEdit(0);
     }, [toggle.seg]);
 
     const LightTooltip = withStyles((theme: Theme) => ({
@@ -172,16 +176,13 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         },
     }))(Tooltip);
 
-    const ref: any = useRef(null);
-
     const handleInputChange = (e: any) => {
-        setInput(e.target.value);
-        console.log(input, "Query Log Input Change")
+        setQlInput(e.target.value);
+        console.log(qlInput, "Query Log Input Change")
     };
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         setValue(newValue);
-        setToggle({ seg: newValue, id: 0 });
     };
 
     const addRow = () => {
@@ -212,8 +213,8 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     };
 
     const handleAdd = () => {
-        const newData = input;
-        setInput(newData);
+        const newData = qlInput;
+        setQlInput(newData);
         const temp = qlData;
         let id = qlData;
 
@@ -221,12 +222,12 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
             let temp1 = qlData;
             temp1.forEach((element: any) => {
                 if (element.id === commentId) {
-                    element.message = input;
+                    element.message = qlInput;
                     setEdit(0)
                 }
             });
             setQlData(temp1);
-            setInput("");
+            setQlInput("");
         }
         else if (isEdit === 0) {
             if (toggle?.id !== 0) {
@@ -234,7 +235,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                     id: qlData.length + 1,
                     segId: toggle.id,
                     date: "2021.07.13 11:20:43",
-                    message: input,
+                    message: qlInput,
                     user: "Hamid",
                     isReply: 0,
                     reply: []
@@ -244,7 +245,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                 temp.push({
                     id: qlData.length + 1,
                     date: "2021.07.13 11:20:43",
-                    message: input,
+                    message: qlInput,
                     user: "Hamid",
                     isReply: 0,
                     reply: []
@@ -253,7 +254,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
 
             console.log(id, "add id")
             setQlData(temp);
-            setInput("");
+            setQlInput("");
         }
         else if (isEdit === 2) {
             let temp1 = qlData;
@@ -262,7 +263,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                     element.reply.push({
                         id: element.reply + 1,
                         date: "2021.07.13 11:20:43",
-                        message: input,
+                        message: qlInput,
                         user: "Hamid",
                         parentId: element.id,
                         isReply: 0,
@@ -271,16 +272,29 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                 }
             });
             setQlData(temp1);
-            setInput("");
+            setQlInput("");
             setEdit(0);
+
         }
+        setToggle({ seg: "query", id: 0 });
     }
 
     const handleEdit = (i: any) => {
+        if (toggle.id !== 1) {
+            setToggle({ seg: "query", id: toggle.id });
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        let temp2 =
+            setTimeout(() => {
+                document.getElementById("qlText")?.focus();
+                clearTimeout(temp2);
+
+            }, 500);
+
         let temp = qlData;
         temp.forEach((element: any) => {
             if (element.id === i) {
-                setInput(element.message);
+                setQlInput(element.message);
                 setEdit(1);
                 setCommentId(i);
             }
@@ -294,11 +308,18 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     }
 
     const handleReply = (id: any) => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        let temp =
+            setTimeout(() => {
+
+                document.getElementById("qlText")?.focus();
+                clearTimeout(temp);
+            }, 500);
+
         setCommentId(id);
         setEdit(2);
+        setQlInput("");
     }
-
-    const executeScroll = () => ref.current.scrollIntoView();
 
     const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setselectedValue((event.target as HTMLInputElement).value);
@@ -562,6 +583,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                             </Box>
                             <Box>
                                 <TextField
+                                    id="qlText"
                                     className={classes.queryField}
                                     label="Enter query log"
                                     multiline
@@ -569,8 +591,9 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     // rows={6}
                                     variant="outlined"
                                     onChange={(e) => handleInputChange(e)}
-                                    value={input}
-                                    ref={ref}
+                                    value={qlInput}
+                                    inputRef={toggle.textInput}
+                                // ref={ref}
                                 />
 
                                 <Button
@@ -580,7 +603,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     className={classes.addQueryBtn}
                                     disableElevation
                                     onClick={handleAdd}
-                                    disabled={input === "" ? true : false}
+                                    disabled={qlInput === "" ? true : false}
                                 >
                                     {isEdit === 0 ? "Add" : (isEdit === 1) ? "Update" : "Reply"}
                                 </Button>
@@ -606,7 +629,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                             user={val.user}
                                             handleEdit={handleEdit}
                                             handleDelete={handleDelete}
-                                            executeScroll={executeScroll}
                                             handleReply={handleReply}
                                             isReply={val.isReply}
                                             reply={val.reply}
@@ -622,7 +644,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                                 user={val.user}
                                                 handleEdit={handleEdit}
                                                 handleDelete={handleDelete}
-                                                executeScroll={executeScroll}
                                                 handleReply={handleReply}
                                                 isReply={val.isReply}
                                                 reply={val.reply}

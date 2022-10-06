@@ -60,7 +60,20 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
   const changeTab = (id: any) => {
-    setToggle({ seg: "query", id: id });
+    let temp =
+      setTimeout(() => {
+        const input1: any = document.getElementById('qlText');
+        if (input1) {
+          input1.value = '';
+          input1.innerHTML = '';
+          setToggle({ textInput: toggle.textInput });
+        }
+        setToggle({ seg: "query", id: id, textInput: toggle.textInput });
+        input1?.focus();
+        clearTimeout(temp);
+      }, 400);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   const LightTooltip = withStyles((theme: Theme) => ({
@@ -99,6 +112,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
         item.id === appState.selected
       );
       let lock = temp[0]?.isLocked;
+      console.log(temp[0], "temp 0 000 00 0 0")
+
+      console.log(window.scrollY, "scroll")
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
@@ -116,10 +132,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     [setAnchorPoint, appState.selected]
   );
 
-
-
   useEffect(() => {
     const handleClick = () => (show ? setShow(false) : null);
+
     document.addEventListener("click", handleClick);
     document.addEventListener("contextmenu", handleContextMenu);
     return () => {
@@ -326,7 +341,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setIsLocked(row.isLocked);
 
     let element = document.getElementById("custom-editor" + row.id);
-    element?.addEventListener("contextmenu", handleContextMenu);
+    // element?.addEventListener("contextmenu", handleContextMenu);
 
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");

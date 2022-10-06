@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useReducer, useState, useRef } from "react";
 import { ThemeProvider } from "@material-ui/core/styles";
 import { Box, CssBaseline } from "@material-ui/core";
 import {
@@ -21,7 +21,8 @@ const Home = () => {
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
-    const [toggle, setToggle]: any = useState({ seg: "tm", id: 0 });
+    const textInput: any = useRef(null);
+    const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
 
     const [currentPage, setcurretPage] = useState(1);
