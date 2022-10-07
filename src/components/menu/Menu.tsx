@@ -77,11 +77,13 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
   };
 
   const onLock = (e: any) => {
+    e?.preventDefault();
     menuData("lock");
     // console.log(isLocked, "isLockedddddddd")
   };
 
   const onUnLock = (e: any) => {
+    e?.preventDefault();
     menuData("unlock");
     let temp = menuItem;
     temp.forEach((item: any) => {

@@ -136,7 +136,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     const handleClick = () => (show ? setShow(false) : null);
 
     document.addEventListener("click", handleClick);
-    document.addEventListener("contextmenu", handleContextMenu);
+    // document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -157,7 +157,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let target1 = xyz;
     console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
       row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
-    let lock = flag === 'lock' ? true : false;
+    //   let lock = flag === 'lock' ? true : false;
     if (flag === 'lock') {
 
       console.log('saving lock ', row.isLocked);
@@ -168,7 +168,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           sSegmentId: row.sSegmentId,
           tl: row?.tl,
           state: row.state,
-          isLocked: lock
+          isLocked: true
         }
       });
 
@@ -181,7 +181,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           sSegmentId: row.sSegmentId,
           tl: row.tl,
           state: row.state,
-          isLocked: lock
+          isLocked: false
         }
       });
     } else if (flag === 'target') {
@@ -322,8 +322,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       let result = res.filter((row: any) => row.id === selected);
 
       if (result[0] && result[0]?.target) {
-
         onSaveSegments(exec, result[0]);
+
       }
     }
   };
@@ -341,7 +341,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setIsLocked(row.isLocked);
 
     let element = document.getElementById("custom-editor" + row.id);
-    // element?.addEventListener("contextmenu", handleContextMenu);
+    element?.addEventListener("contextmenu", handleContextMenu);
 
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
