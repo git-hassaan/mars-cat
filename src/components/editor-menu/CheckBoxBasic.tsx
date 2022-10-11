@@ -14,23 +14,33 @@ import { IState } from "./ActionReducer";
 interface IProps {
   actionState: IState;
   actionDispatch: Function;
-  checked: any;
-  setChecked: Function;
-  childChecked: any;
-  setChildChecked: Function;
 }
-export default function CheckBoxBasic({
-  actionState,
-  actionDispatch,
-  checked,
-  setChecked,
-  childChecked,
-  setChildChecked,
-}: IProps) {
+export default function CheckBoxBasic({ actionState, actionDispatch }: IProps) {
   const classes = useStyles();
-  const [isAllchecked, setIsAllChecked]: any = useState(0);
+  const [isAllChecked, setIsAllChecked]: any = useState(0);
   const [sourceCheck, setSourceCheck] = useState(false);
   const [open, setOpen] = useState(false);
+  const [checked, setChecked]: any = useState([]);
+  const [childChecked, setChildChecked]: any = useState([]);
+
+  useEffect(() => {
+    let temp: any = [];
+    let tempChild: any = [];
+    actionState.basic.forEach((parent: any) => {
+      if (parent.check === true) {
+        temp.push(parent.name);
+      }
+      if (parent.expand) {
+        parent.expand.forEach((child: any) => {
+          if (child.check === true) {
+            tempChild.push(child.name);
+          }
+        });
+      }
+    });
+    setChecked(temp);
+    setChildChecked(tempChild);
+  }, []);
 
   useEffect(() => {
     if (checked.length < 1) setIsAllChecked(0);
@@ -238,7 +248,10 @@ export default function CheckBoxBasic({
           control={
             <Checkbox
               className={classes.checkboxColor}
-              checked={isAllchecked ? true : false}
+              checked={isAllChecked ? true : false}
+              indeterminate={
+                checked.length !== 4 && isAllChecked ? true : false
+              }
               onChange={handleChangeAll}
             />
           }

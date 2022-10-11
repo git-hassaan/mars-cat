@@ -49,15 +49,13 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   const [open, setOpen] = useState(false);
   const [isHover, setIsHover] = useState(false);
-  const [checked, setChecked] = useState([]);
-  const [childChecked, setChildChecked] = useState([]);
+
   const [state, setState] = useState([
     {
       name: "All Segments",
       status: true,
     },
   ]);
-  // const [basicActions, setBasicActions] = useState([);
 
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
@@ -301,13 +299,9 @@ const ActionWraper = ({
                       <CheckBoxBasic
                         actionState={actionState}
                         actionDispatch={actionDispatch}
-                        checked={checked}
-                        setChecked={setChecked}
-                        childChecked={childChecked}
-                        setChildChecked={setChildChecked}
                       />
                       <CheckBoxCommon />
-                      <CheckBoxAdvance />
+                      <CheckBoxAdvance actionState={actionState} />
                     </Box>
                   </Box>
                   <Box className={classes.modalFooter} key={2}>

@@ -168,20 +168,20 @@ export const intialState: IState = {
       check: false,
     },
     {
-      name: "machine_translation",
+      name: "translation",
       check: false,
       expand: [
         {
           name: "engine",
-          value: "",
+          value: "Google Translate",
         },
         {
           name: "similarity",
-          value: "",
+          value: "50",
         },
         {
-          name: "sample_percentage",
-          value: "",
+          name: "percentage",
+          value: "1",
         },
       ],
     },
