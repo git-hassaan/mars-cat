@@ -128,7 +128,7 @@ export const intialState: IState = {
     {
       name: "keyterm_missmatch",
       check: false,
-      expand: [{ term: "", translation: "" }],
+      expand: [{ term: "Hello", translation: "你好" }],
     },
     {
       name: "spaces_check",
@@ -151,7 +151,7 @@ export const intialState: IState = {
     {
       name: "forbidden_words",
       check: false,
-      value: "",
+      value: "alpha beta gemma mega gega",
     },
     {
       name: "not_confirmed",

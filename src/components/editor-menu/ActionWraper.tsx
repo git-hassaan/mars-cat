@@ -300,7 +300,7 @@ const ActionWraper = ({
                         actionState={actionState}
                         actionDispatch={actionDispatch}
                       />
-                      <CheckBoxCommon />
+                      <CheckBoxCommon actionState={actionState} />
                       <CheckBoxAdvance actionState={actionState} />
                     </Box>
                   </Box>
