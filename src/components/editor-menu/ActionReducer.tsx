@@ -2,7 +2,11 @@ import { trackChanges } from "src/helpers";
 import { ISegment } from "src/interfaces";
 
 export interface IState {
-    trackChanges: boolean,
+    trackChanges: boolean;
+    basic: any;
+    common: any;
+    advance: any;
+    excludeSegments: any;
 }
 interface IAction {
     type: string,
@@ -10,8 +14,197 @@ interface IAction {
 }
 
 export const intialState: IState = {
-    trackChanges: false
-}
+    trackChanges: false,
+    basic: [
+        {
+            name: "inconsistency_target",
+            check: false,
+            expand: [
+                {
+                    name: "ignore_case_t",
+                    check: false,
+                },
+                {
+                    name: "ignore_tags_t",
+                    check: false,
+                },
+                {
+                    name: "ignore_punctuation_t",
+                    check: false,
+                },
+            ],
+        },
+        {
+            name: "inconsistency_source",
+            check: false,
+            expand: [
+                {
+                    name: "ignore_case",
+                    check: false,
+                },
+                {
+                    name: "ignore_tags",
+                    check: false,
+                },
+                {
+                    name: "ignore_punctuation",
+                    check: false,
+                },
+            ],
+        },
+        {
+            name: "empty_translation",
+            check: false,
+        },
+        {
+            name: "target_same_source",
+            check: false,
+        },
+    ],
+    common: [
+        {
+            name: "punctuation_mismatch",
+            check: false,
+            expand: [
+                {
+                    name: "incorrect_punctuation",
+                    check: false,
+                },
+                {
+                    name: "multiple_punctuation",
+                    check: false,
+                },
+                {
+                    name: "extra_spaces_punctuation",
+                    check: false,
+                },
+                {
+                    name: "missing_spaces_punctuation",
+                    check: false,
+                },
+                {
+                    name: "trailing_space",
+                    check: false,
+                },
+                {
+                    name: "bracket_mismatch",
+                    check: false,
+                },
+                {
+                    name: "source_target_mismatch",
+                    check: false,
+                },
+            ],
+        },
+        {
+            name: "tag_mismatch",
+            check: false,
+        },
+        {
+            name: "url_missmatch",
+            check: false,
+        },
+        {
+            name: "camel_missmatch",
+            check: false,
+        },
+        {
+            name: "uppercase_missmatch",
+            check: false,
+        },
+        {
+            name: "alphanumeric_missmatch",
+            check: false,
+        },
+        {
+            name: "numeric_missmatch",
+            check: false,
+        },
+        {
+            name: "variable_missmatch",
+            check: false,
+            value: "\\{\\d+}",
+        },
+        {
+            name: "keyterm_missmatch",
+            check: false,
+            expand: [{ term: "Hello", translation: "你好" }],
+        },
+        {
+            name: "spaces_check",
+            check: false,
+            expand: [
+                {
+                    name: "multiple_spaces",
+                    check: false,
+                },
+                {
+                    name: "zero_spaces",
+                    check: false,
+                },
+            ],
+        },
+        {
+            name: "repeated_words",
+            check: false,
+        },
+        {
+            name: "forbidden_words",
+            check: false,
+            value: "alpha beta gemma mega gega",
+        },
+        {
+            name: "not_confirmed",
+            check: false,
+        },
+        {
+            name: "fuzzy_match",
+            check: false,
+        },
+    ],
+    advance: [
+        {
+            name: "spell_check",
+            check: false,
+        },
+        {
+            name: "translation",
+            check: false,
+            expand: [
+                {
+                    name: "engine",
+                    value: "Google",
+                },
+                {
+                    name: "similarity",
+                    value: "50",
+                },
+                {
+                    name: "percentage",
+                    value: "1",
+                },
+            ],
+        },
+    ],
+    excludeSegments: [
+        {
+            name: "locked",
+            check: false,
+        },
+        {
+            name: "100_matched",
+            check: false,
+        },
+        {
+            name: "context_match",
+            check: false,
+        },
+        {
+            name: "reviewed",
+            check: false,
+        },
+    ],
+};
 
 const executeCommand = (commandId: string, state: IState) => {
     if (document)

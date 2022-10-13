@@ -300,9 +300,10 @@ const ActionWraper = ({
                     <Box
                       sx={{ display: "flex", justifyContent: "space-between" }}
                     >
-                      <CheckBoxBasic />
-                      <CheckBoxCommon />
-                      <CheckBoxAdvance />
+                      <CheckBoxBasic actionState={actionState} />
+                      <CheckBoxCommon actionState={actionState} />
+                      <CheckBoxAdvance actionState={actionState} />
+
                     </Box>
                   </Box>
                   <Box className={classes.modalFooter} key={2}>
