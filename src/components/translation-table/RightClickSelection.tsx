@@ -1,6 +1,14 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 
-async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
+async function MenuData(
+  exec: string,
+  temp: any,
+  targetDivContent: any,
+  onRightClickData: string,
+  selected: string | number,
+  flag: any,
+  checkPropagation: Function
+) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
 
   // alert(onRightClickData)
@@ -9,40 +17,41 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   let ret: any = [];
   const { renderTags } = useRenderTags();
   switch (exec) {
-
-    case 'cut':
+    case "cut":
       // console.log('cut ',selected);
-      if (flag === 't') {
-        navigator?.clipboard?.writeText(onRightClickData).then(function () {
-          temp.forEach((element: any) => {
-            if (element.id === selected) {
-              element.target = ' ';
-              //  console.log('cut ==> ',element.target);
-              if (targetDivContent?.innerHTML) {
-                targetDivContent.innerHTML = ' ';
-                console.log('cut ==> ', element.target);
+      if (flag === "t") {
+        navigator?.clipboard?.writeText(onRightClickData).then(
+          function () {
+            temp.forEach((element: any) => {
+              if (element.id === selected) {
+                element.target = " ";
+                //  console.log('cut ==> ',element.target);
+                if (targetDivContent?.innerHTML) {
+                  targetDivContent.innerHTML = " ";
+                  console.log("cut ==> ", element.target);
+                }
               }
-            }
-          });
-          // setTranslationData(temp);
-          ret = temp;
-        }, function (err) {
-          console.error('Async: Could not copy text: ', err);
-        });
+            });
+            // setTranslationData(temp);
+            ret = temp;
+          },
+          function (err) {
+            console.error("Async: Could not copy text: ", err);
+          }
+        );
       }
 
       break;
-
-    case 'paste':
+    case "paste":
       const text = await navigator?.clipboard?.readText();
       temp.forEach((element: any) => {
         if (element.id === selected) {
           let t = element.target;
-          element.target = t + ' ' + text;
+          element.target = t + " " + text;
           if (targetDivContent?.innerHTML) {
             targetDivContent.innerHTML =
-              // '<span contenteditable class="editorjs">' + 
-              renderTags(t) + ' ' + renderTags(text)
+              // '<span contenteditable class="editorjs">' +
+              renderTags(t) + " " + renderTags(text);
             // + '</span>';
             // console.log('paste ==> ', element.target);
           }
@@ -50,12 +59,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       });
       ret = temp;
       break;
-
-    case 'lock':
-
-
+    case "lock":
       if (onRightClickData) {
-
         temp.forEach((element: any) => {
           if (element.id === selected) {
             element.isLocked = true;
@@ -64,13 +69,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         ret = temp;
       }
       break;
-
-    case 'unlock':
-
+    case "unlock":
       // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
       if (onRightClickData) {
-
-
         temp.forEach((element: any) => {
           if (element.id === selected) {
             element.isLocked = false;
@@ -79,47 +80,43 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         ret = temp;
       }
       break;
-
-    case 'translated':
+    case "translated":
       if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected) {
-            element.state = 'translated';
+            element.state = "translated";
           }
         });
         ret = temp;
       }
       break;
-
-    case 'draft':
+    case "draft":
       if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected) {
-            element.state = 'draft';
+            element.state = "draft";
           }
         });
         ret = temp;
       }
       break;
-
-    case 'merge':
+    case "merge":
       temp.forEach((element: any, index: number) => {
         if (element.id === selected) {
           if (index + 1 < temp?.length) {
-            let next_t = element.target + ' ' + temp[index + 1].target;
-            let next_s = element.source + ' ' + temp[index + 1].source;
+            let next_t = element.target + " " + temp[index + 1].target;
+            let next_s = element.source + " " + temp[index + 1].source;
             element.target = next_t;
             element.source = next_s;
             temp = temp.filter((item: any) => item.id !== temp[index + 1].id);
 
             if (targetDivContent?.innerHTML) {
               targetDivContent.innerHTML =
-                // '<span contenteditable class="editorjs"> ' + 
-                renderTags(next_t)
+                // '<span contenteditable class="editorjs"> ' +
+                renderTags(next_t);
               // + ' </span>';
-
             }
-            console.log(temp[index].target, ' <--pp');
+            console.log(temp[index].target, " <--pp");
             ret = temp;
           }
         }
@@ -129,20 +126,49 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         clearTimeout(time_go);
       }, 800);
       break;
-    case 'next_text_range':
-
+    case "next_text_range":
       temp.forEach((element: any, index: number) => {
         if (element.id === selected) {
           if (index + 1 < temp?.length) {
-            let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+            let ele: any = document.getElementById(
+              "custom-editor" + temp[index + 1]?.id
+            );
             ele.focus();
           }
-
         }
       });
       break;
+    case "approved":
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = "approved";
+          }
+        });
+        ret = temp;
+      }
+      break;
+    case "rejected":
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = "rejected";
+          }
+        });
+        ret = temp;
+      }
+      break;
+    case "reviewed":
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = "reviewed";
+          }
+        });
+        ret = temp;
+      }
+      break;
     default:
-
       break;
   }
   return ret;

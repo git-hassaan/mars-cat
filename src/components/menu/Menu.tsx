@@ -344,7 +344,7 @@ const Menu = ({
           fontSize="small"
         />
       ),
-      key: checkOs ? "ALT+Enter" : "Option + Enter",
+      key: checkOs ? "ALT + Enter" : "Option + Enter",
       enable: 1,
       function: onReviewed,
     },
@@ -357,7 +357,7 @@ const Menu = ({
           fontSize="small"
         />
       ),
-      key: "",
+      key: checkOs ? "ALT + P" : "Option + P",
       enable: 1,
       function: onTranslationRejected,
     },
@@ -370,7 +370,7 @@ const Menu = ({
           fontSize="small"
         />
       ),
-      key: checkOs ? "ALT+P" : "Option + P",
+      key: checkOs ? "ALT + A" : "Option + A",
       enable: 1,
       function: onTranslationApproved,
     },

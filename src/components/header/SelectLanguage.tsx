@@ -64,7 +64,7 @@ const SelectLanguage = ({
     let pagination = data1?.getFileSegmentsByLanguage?.pagination;
     let currentPage = pagination?.currentPage;
 
-    if (false) {
+    if (segments) {
       segments.forEach((segments: any, idx: number) => {
         let segmentCount = 1;
         if (currentPage === 1) {

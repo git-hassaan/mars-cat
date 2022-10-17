@@ -57,6 +57,22 @@ const TargetKeyDown = (
     event?.preventDefault();
     menuData("unlock");
   }
+  if (code === 13 && (event?.ctrlKey || event.metaKey)) {
+    event?.preventDefault();
+    menuData("translated");
+  }
+  if (code === 13 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    menuData("reviewed");
+  }
+  if (code === 80 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    menuData("rejected");
+  }
+  if (code === 65 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    menuData("approved");
+  }
 };
 
 export default TargetKeyDown;

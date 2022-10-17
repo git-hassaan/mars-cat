@@ -232,6 +232,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     let forbid: any;
     let vMissmatch: any;
     if (event.target.checked) {
+      alert("eeeeeeeeeeeeeeeee");
       actionState.common.forEach((parent: any) => {
         parent.check = true;
         temp.push(parent.name);
@@ -320,8 +321,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
       setSpacesChild(space);
       setForbidden(forbid);
       setVariable(vMissmatch);
-      setIsAllChecked(1);
       setKeyTermChild(keyTerm);
+      setIsAllChecked(1);
     } else {
       actionState.common.forEach((parent: any) => {
         if (parent.name === name) {
@@ -560,7 +561,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
           }
           control={
             <Checkbox
-              checked={checked.length === 14 ? true : false}
+              checked={isAllChecked ? true : false}
               indeterminate={
                 checked.length !== 14 && isAllChecked ? true : false
               }
