@@ -133,10 +133,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   );
 
   useEffect(() => {
-    const handleClick = () => (show ? setShow(false) : null);
+    const handleClick = () => {
+      setShow(false);
+    };
 
     document.addEventListener("click", handleClick);
-    document.addEventListener("contextmenu", handleContextMenu);
+    // document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -157,59 +159,20 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let target1 = xyz;
     console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
       row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
-    let lock = flag === 'lock' ? true : false;
-    if (flag === 'lock') {
 
-      console.log('saving lock ', row.isLocked);
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row?.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row?.tl,
-          state: row.state,
-          isLocked: lock
-        }
-      });
 
-    } else if (flag === 'unlock') {
-      console.log('saving unlock');
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: lock
-        }
-      });
-    } else if (flag === 'target') {
-      console.log('saving target');
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: row.isLocked
-        }
-      });
+    console.log('saving state');
+    SaveSegments({
+      variables: {
+        target: target1,
+        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+        sSegmentId: row.sSegmentId,
+        tl: row.tl,
+        state: row.state,
+        isLocked: row.isLocked
+      }
+    });
 
-    } else {
-      console.log('saving state');
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: flag === 'lock' ? 'initial' : flag,
-          isLocked: row.isLocked
-        }
-      });
-    }
 
   }
 
@@ -317,10 +280,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       checkPropagation,
     );
     if (res && res.length > 0) {
-
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
-
       if (result[0] && result[0]?.target) {
 
         onSaveSegments(exec, result[0]);
@@ -341,7 +302,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     setIsLocked(row.isLocked);
 
     let element = document.getElementById("custom-editor" + row.id);
-    // element?.addEventListener("contextmenu", handleContextMenu);
+    element?.addEventListener("contextmenu", handleContextMenu);
 
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
@@ -676,6 +637,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           />
                         </a>
                       </TableCell>
+
                       <TableCell>
                         <Box
                           display="flex"
@@ -692,6 +654,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                             GetIcon(classes, row.state) : GetIcon(classes, 'initial')}
                         </Box>
                       </TableCell>
+
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
@@ -705,22 +668,22 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
                         onBlur={(e) => { e?.preventDefault(); onSaveSegments('target', translationData[ind]); }}
                       // onBlur = {()=> appState.selected = 0}
-
                       >
-
                         {row.isLocked ?
                           <div
-                            style={style()}
+                            className={'disableInput'}
                             dangerouslySetInnerHTML={{
                               __html: renderTags(row.target),
                             }}
                           /> :
-                          <Markup
-                            //  className="editorjs"
-                            content={renderTags(row.target)}
-                          />}
-
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: renderTags(row.target),
+                            }}
+                          />
+                        }
                       </TableCell>
+
                       <TableCell>
                         <Box
                           display="flex"

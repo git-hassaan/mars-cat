@@ -376,7 +376,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             color: '#008000',
             fontSize: '18px',
         },
+        disableInput: {
+            WebkitUserModify: "read-only",
 
+        },
     }),
 );
 
