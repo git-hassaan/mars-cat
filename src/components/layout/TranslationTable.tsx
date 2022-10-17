@@ -160,7 +160,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
       row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
 
-
     console.log('saving state');
     SaveSegments({
       variables: {
@@ -283,8 +282,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
       if (result[0] && result[0]?.target) {
-
         onSaveSegments(exec, result[0]);
+
       }
     }
   };
@@ -639,19 +638,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                       </TableCell>
 
                       <TableCell>
-                        <Box
-                          display="flex"
-                          justifyContent="space-between"
-                          alignItems="center"
-                        >
-                          {(
-                            row.state == 'CM' || row.state == 'AT' || row.state == 'lock' || (row.state == 'draft' && row.isLocked) ||
-                            row.state == 'AP' || row.state == 'reviewed' || row.state == 'rejected' || row.state == 'accepted') ?
-                            GetIcon(classes, 'initial')
-                            : GetIcon(classes, row.state)}
-                          {row.isLocked === true ? GetIcon(classes, 'lock') : (row.state == 'CM' || row.state == 'AT' ||
-                            row.state == 'AP' || row.state == 'reviewed' || row.state == 'rejected' || row.state == 'accepted') ?
-                            GetIcon(classes, row.state) : GetIcon(classes, 'initial')}
+                        <Box>
+                          <Box style={{ float: "left" }}>
+                            {row.isLocked === true
+                              ? GetIcon(classes, "lock")
+                              : (row.state === "draft" ||
+                                row.state === "translated") &&
+                              GetIcon(classes, row.state)}
+                          </Box>
+                          <Box style={{ float: "right" }}>
+                            {row.state !== "draft" && row.state !== "translated"
+                              ? GetIcon(classes, row.state)
+                              : GetIcon(classes, "initial")}
+                          </Box>
                         </Box>
                       </TableCell>
 

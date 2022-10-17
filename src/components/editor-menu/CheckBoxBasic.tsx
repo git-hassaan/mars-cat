@@ -1,171 +1,262 @@
-import React from 'react';
-import { Box, FormControlLabel, Checkbox, IconButton, Button, Modal } from '@material-ui/core';
-import SettingsIcon from '@material-ui/icons/Settings';
-import useStyles from './CheckBoxStyles';
+import React, { useEffect, useState } from "react";
+import {
+    Box,
+    FormControlLabel,
+    Checkbox,
+    IconButton,
+    Button,
+    Modal,
+} from "@material-ui/core";
+import SettingsIcon from "@material-ui/icons/Settings";
+import useStyles from "./CheckBoxStyles";
+import { IState } from "./ActionReducer";
 
-export default function CheckBoxBasic() {
+interface IProps {
+    actionState: IState;
+}
+export default function CheckBoxBasic({ actionState }: IProps) {
     const classes = useStyles();
-    const [checked, setChecked]:any = React.useState([]);
-    const [isAllchecked, setIsAllChecked]:any = React.useState(0);
+    const [isAllChecked, setIsAllChecked]: any = useState(0);
+    const [sourceCheck, setSourceCheck] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [checked, setChecked]: any = useState([]);
+    const [childChecked, setChildChecked]: any = useState([]);
 
-    const [sourceCheck, setSourceCheck] = React.useState(false);
+    useEffect(() => {
+        let temp: any = [];
+        let tempChild: any = [];
+        actionState.basic.forEach((parent: any) => {
+            if (parent.check === true) {
+                temp.push(parent.name);
+            }
+            if (parent.expand) {
+                parent.expand.forEach((child: any) => {
+                    if (child.check === true) {
+                        tempChild.push(child.name);
+                    }
+                });
+            }
+        });
+        setChecked(temp);
+        setChildChecked(tempChild);
+    }, []);
 
-    const [open, setOpen] = React.useState(false);
-    const handleOpen = () => {
-      setOpen(true);
-      setSourceCheck(false);
+    useEffect(() => {
+        if (checked.length < 1) setIsAllChecked(0);
+        else setIsAllChecked(1);
+    }, [checked, childChecked]);
+
+    const handleTargetExpand = () => {
+        setOpen(!open);
+        setSourceCheck(false);
     };
     const handleClose = () => {
-      setOpen(false);
+        setOpen(!open);
     };
-
-    const handleSourceOpen = () =>{
+    const handleSourceExpand = () => {
         setSourceCheck(true);
-        setOpen(true);
-    }
-
-    // Child Modal Checkbox States
-
-    const [state, setState] = React.useState({
-        checkedCase: true,
-        checkedTags: true,
-        checkedPunctuation: true,
-        checkedCaseSource: true,
-        checkedTagsSource: true,
-        checkedPunctuationSource: true,
-    });
-
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setState({ ...state, [event.target.name]: event.target.checked });
+        setOpen(!open);
     };
-
-    // Parent Modal
+    const handleChange = (
+        event: React.ChangeEvent<HTMLInputElement>,
+        name: any
+    ) => {
+        if (event.target.checked) {
+            actionState.basic.forEach((parent: any) => {
+                if (parent.expand) {
+                    parent.expand.forEach((child: any) => {
+                        if (child.name === name) {
+                            if (parent.check === false) {
+                                parent.check = true;
+                                setChecked([...checked, parent.name]);
+                            }
+                            child.check = true;
+                            setChildChecked([...childChecked, child.name]);
+                        }
+                    });
+                }
+            });
+        } else {
+            actionState.basic.forEach((parent: any) => {
+                if (parent.expand) {
+                    parent.expand.forEach((child: any) => {
+                        if (child.name === name) {
+                            child.check = false;
+                            setChildChecked((childChecked: any) =>
+                                childChecked.filter((checkedItem: any) => {
+                                    return checkedItem !== name;
+                                })
+                            );
+                        }
+                    });
+                }
+            });
+        }
+    };
 
     const handleChangeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
-        if(event.target.checked) {
-            setChecked([
-                'target','source','emptyTrans','inconsistency'
-            ]);
+        let tempCheck = checked;
+        let tempChild = childChecked;
+        if (event.target.checked) {
+            actionState.basic.forEach((item: any) => {
+                item.check = true;
+                tempCheck.push(item.name);
+                if (item.expand) {
+                    item.expand.forEach((child: any) => {
+                        child.check = true;
+                        tempChild.push(child.name);
+                    });
+                }
+            });
+            setChecked(tempCheck);
+            setChildChecked(tempChild);
             setIsAllChecked(1);
         } else {
+            actionState.basic.forEach((item: any) => {
+                item.check = false;
+                if (item.expand) {
+                    item.expand.forEach((el: any) => (el.check = false));
+                }
+            });
             setChecked([]);
             setIsAllChecked(0);
+            setChildChecked([]);
         }
     };
 
-    const handleTarget = (event: React.ChangeEvent<HTMLInputElement>) => {
-        let index = checked.findIndex((item:any) => item === 'target');
-
-        if(event.target.checked && index < 0) {
-            setChecked([...checked,'target']);
+    const handleCheck = (
+        event: React.ChangeEvent<HTMLInputElement>,
+        name: any
+    ) => {
+        let temp = childChecked;
+        if (event.target.checked) {
+            actionState.basic.forEach((parent: any) => {
+                if (parent.name === name) {
+                    parent.check = true;
+                    if (parent.expand) {
+                        parent.expand.forEach((child: any) => {
+                            child.check = true;
+                            temp.push(child.name);
+                        });
+                    }
+                }
+            });
+            setIsAllChecked(1);
+            setChecked([...checked, name]);
+            setChildChecked(temp);
         } else {
-            setChecked((checked:any) =>
-                checked.filter((checkedItem:any) => {
-                  return checkedItem !== 'target';
-                }),
+            actionState.basic.forEach((parent: any) => {
+                if (parent.name === name) {
+                    parent.check = false;
+                    if (parent.expand) {
+                        parent.expand.forEach((child: any) => {
+                            child.check = false;
+                            setChildChecked((childChecked: any) =>
+                                childChecked.filter((checkedItem: any) => {
+                                    return checkedItem !== child.name;
+                                })
+                            );
+                        });
+                    }
+                }
+            });
+            setChecked((checked: any) =>
+                checked.filter((checkedItem: any) => {
+                    return checkedItem !== name;
+                })
             );
         }
-    };
-
-    const handleSource = (event: React.ChangeEvent<HTMLInputElement>) => {
-
-        let index = checked.findIndex((item:any) => item === 'source');
-
-        if(event.target.checked && index < 0) {
-            setChecked([...checked,'source']);
-        } else {
-            setChecked((checked:any) =>
-                checked.filter((checkedItem:any) => {
-                  return checkedItem !== 'source';
-                }),
-            );
-        }
-
-        // setChecked([checked[0], event.target.checked, checked[2], checked[3]]);
-    };
-
-    const handleEmptyTranslation = (event: React.ChangeEvent<HTMLInputElement>) => {
-
-        let index = checked.findIndex((item:any) => item === 'emptyTrans');
-
-        if(event.target.checked && index < 0) {
-            setChecked([...checked,'emptyTrans']);
-        } else {
-            setChecked((checked:any) =>
-                checked.filter((checkedItem:any) => {
-                  return checkedItem !== 'emptyTrans';
-                }),
-            );
-        }
-
-        // setChecked([checked[0], checked[1], event.target.checked, checked[3]]);
-    };
-
-    const handleInconsistency = (event: React.ChangeEvent<HTMLInputElement>) => {
-
-        let index = checked.findIndex((item:any) => item === 'inconsistency');
-
-        if(event.target.checked && index < 0) {
-            setChecked([...checked,'inconsistency']);
-        } else {
-            setChecked((checked:any) =>
-                checked.filter((checkedItem:any) => {
-                  return checkedItem !== 'inconsistency';
-                }),
-            );
-        }
-        
-        // setChecked([checked[0], checked[1], checked[2], event.target.checked]);
     };
 
     const basic = (
-        <Box sx={{ display: 'flex', flexDirection: 'column', ml: 3 }}>
-            <Box display={'flex'}>
+        <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
+            <Box display={"flex"}>
                 <FormControlLabel
-                    label={<span className={classes.checkboxLabel}>Inconsistency in Target</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'target') >= 0 ?true : false} onChange={handleTarget} />}
+                    label={
+                        <span className={classes.checkboxLabel}>
+                            Inconsistency in Target
+                        </span>
+                    }
+                    control={
+                        <Checkbox
+                            className={classes.checkboxColor}
+                            checked={checked.includes("inconsistency_target") ? true : false}
+                            onChange={(e) => handleCheck(e, "inconsistency_target")}
+                        />
+                    }
                 />
-                <IconButton className={classes.iconStyles} onClick={handleOpen}>
+                <IconButton className={classes.iconStyles} onClick={handleTargetExpand}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
-            <Box display={'flex'}>
+
+            <Box display={"flex"}>
                 <FormControlLabel
-                    label={<span className={classes.checkboxLabel}>Inconsistency in Source</span>}
-                    control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'source') >= 0 ? true : false} onChange={handleSource} />}
+                    label={
+                        <span className={classes.checkboxLabel}>
+                            Inconsistency in Source
+                        </span>
+                    }
+                    control={
+                        <Checkbox
+                            className={classes.checkboxColor}
+                            checked={checked.includes("inconsistency_source") ? true : false}
+                            onChange={(e) => handleCheck(e, "inconsistency_source")}
+                        />
+                    }
                 />
-                <IconButton className={classes.iconStyles} onClick={handleSourceOpen}>
+                <IconButton className={classes.iconStyles} onClick={handleSourceExpand}>
                     <SettingsIcon />
                 </IconButton>
             </Box>
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Empty Translation</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'emptyTrans') >= 0 ? true : false} onChange={handleEmptyTranslation} />}
+                label={<span className={classes.checkboxLabel}>Empty Translation</span>}
+                control={
+                    <Checkbox
+                        className={classes.checkboxColor}
+                        checked={checked.includes("empty_translation") ? true : false}
+                        onChange={(e) => handleCheck(e, "empty_translation")}
+                    />
+                }
             />
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Inconsistency in Source</span>}
-                control={<Checkbox className={classes.checkboxColor} checked={checked.findIndex((item:any) => item === 'inconsistency') >=0 ? true : false} onChange={handleInconsistency} />}
+                label={
+                    <span className={classes.checkboxLabel}>Target Same as Source</span>
+                }
+                control={
+                    <Checkbox
+                        className={classes.checkboxColor}
+                        checked={checked.includes("target_same_source") ? true : false}
+                        onChange={(e) => handleCheck(e, "target_same_source")}
+                    />
+                }
             />
         </Box>
     );
 
     return (
-        <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
+        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
             <Box>
                 <FormControlLabel
                     className={classes.checkboxLabel}
-                    label={<span className={classes.checkboxLabel}><b>Basic</b></span>}
+                    label={
+                        <span className={classes.checkboxLabel}>
+                            <b>Basic</b>
+                        </span>
+                    }
                     control={
                         <Checkbox
                             className={classes.checkboxColor}
-                            checked={checked.length === 4 ? true : false}
-                            indeterminate={checked.length !== 4 && isAllchecked ? true : false}
+                            checked={isAllChecked ? true : false}
+                            indeterminate={
+                                checked.length !== 4 && isAllChecked ? true : false
+                            }
                             onChange={handleChangeAll}
                         />
                     }
                 />
                 {basic}
-            </Box> 
+            </Box>
 
             <Modal
                 hideBackdrop={false}
@@ -176,101 +267,133 @@ export default function CheckBoxBasic() {
                 className="MuiModal-root"
             >
                 <Box className={classes.modalStyles}>
-                    {!sourceCheck ?
+                    {!sourceCheck ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Inconsistency Target Options
-                        </Box>:
-                        <Box className={classes.childTitle} id="child-modal-title">
-                            Inconsistency Source Options
+                            Inconsistency Target Options
                         </Box>
-                    } 
+                    ) : (
+                        <Box className={classes.childTitle} id="child-modal-title">
+                            Inconsistency Source Options
+                        </Box>
+                    )}
 
-                    {!sourceCheck ?
+                    {!sourceCheck ? (
                         <Box className={classes.modalBody}>
-                            <Box sx={{ display: 'flex', flexDirection: 'column'}}>
+                            <Box sx={{ display: "flex", flexDirection: "column" }}>
                                 <FormControlLabel
                                     control={
-                                    <Checkbox
-                                        checked={state.checkedCase}
-                                        onChange={handleChange}
-                                        name="checkedCase"
-                                        className={classes.checkboxColor}
-                                    />
+                                        <Checkbox
+                                            checked={
+                                                childChecked.includes("ignore_case_t") ? true : false
+                                            }
+                                            onChange={(e) => handleChange(e, "ignore_case_t")}
+                                            className={classes.checkboxColor}
+                                        />
                                     }
-                                    label={<span className={classes.checkboxLabel}>Ignore case</span>}
+                                    label={
+                                        <span className={classes.checkboxLabel}>Ignore case</span>
+                                    }
                                 />
 
                                 <FormControlLabel
                                     control={
-                                    <Checkbox
-                                        checked={state.checkedTags}
-                                        onChange={handleChange}
-                                        name="checkedTags"
-                                        className={classes.checkboxColor}
-                                    />
+                                        <Checkbox
+                                            checked={
+                                                childChecked.includes("ignore_tags_t") ? true : false
+                                            }
+                                            onChange={(e) => handleChange(e, "ignore_tags_t")}
+                                            className={classes.checkboxColor}
+                                        />
                                     }
-                                    label={<span className={classes.checkboxLabel}>Ignore tags</span>}
+                                    label={
+                                        <span className={classes.checkboxLabel}>Ignore tags</span>
+                                    }
                                 />
 
                                 <FormControlLabel
                                     control={
-                                    <Checkbox
-                                        checked={state.checkedPunctuation}
-                                        onChange={handleChange}
-                                        name="checkedPunctuation"
-                                        className={classes.checkboxColor}
-                                    />
+                                        <Checkbox
+                                            checked={
+                                                childChecked.includes("ignore_punctuation_t")
+                                                    ? true
+                                                    : false
+                                            }
+                                            onChange={(e) => handleChange(e, "ignore_punctuation_t")}
+                                            className={classes.checkboxColor}
+                                        />
                                     }
-                                    label={<span className={classes.checkboxLabel}>Ignore and punctuation</span>}
-                                />
-                            </Box>
-                        </Box> : 
-                        <Box className={classes.modalBody}>
-                            <Box sx={{ display: 'flex', flexDirection: 'column'}}>
-                                <FormControlLabel
-                                    control={
-                                    <Checkbox
-                                        checked={state.checkedCaseSource}
-                                        onChange={handleChange}
-                                        name="checkedCaseSource"
-                                        className={classes.checkboxColor}
-                                    />
+                                    label={
+                                        <span className={classes.checkboxLabel}>
+                                            Ignore and punctuation
+                                        </span>
                                     }
-                                    label={<span className={classes.checkboxLabel}>Ignore case</span>}
-                                />
-
-                                <FormControlLabel
-                                    control={
-                                    <Checkbox
-                                        checked={state.checkedTagsSource}
-                                        onChange={handleChange}
-                                        name="checkedTagsSource"
-                                        className={classes.checkboxColor}
-                                    />
-                                    }
-                                    label={<span className={classes.checkboxLabel}>Ignore tags</span>}
-                                />
-
-                                <FormControlLabel
-                                    control={
-                                    <Checkbox
-                                        checked={state.checkedPunctuationSource}
-                                        onChange={handleChange}
-                                        name="checkedPunctuationSource"
-                                        className={classes.checkboxColor}
-                                    />
-                                    }
-                                    label={<span className={classes.checkboxLabel}>Ignore and punctuation</span>}
                                 />
                             </Box>
                         </Box>
-                    }
-                    
+                    ) : (
+                        <Box className={classes.modalBody}>
+                            <Box sx={{ display: "flex", flexDirection: "column" }}>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={
+                                                childChecked.includes("ignore_case") ? true : false
+                                            }
+                                            onChange={(e) => handleChange(e, "ignore_case")}
+                                            className={classes.checkboxColor}
+                                        />
+                                    }
+                                    label={
+                                        <span className={classes.checkboxLabel}>Ignore case</span>
+                                    }
+                                />
+
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={
+                                                childChecked.includes("ignore_tags") ? true : false
+                                            }
+                                            onChange={(e) => handleChange(e, "ignore_tags")}
+                                            className={classes.checkboxColor}
+                                        />
+                                    }
+                                    label={
+                                        <span className={classes.checkboxLabel}>Ignore tags</span>
+                                    }
+                                />
+
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={
+                                                childChecked.includes("ignore_punctuation")
+                                                    ? true
+                                                    : false
+                                            }
+                                            onChange={(e) => handleChange(e, "ignore_punctuation")}
+                                            className={classes.checkboxColor}
+                                        />
+                                    }
+                                    label={
+                                        <span className={classes.checkboxLabel}>
+                                            Ignore and punctuation
+                                        </span>
+                                    }
+                                />
+                            </Box>
+                        </Box>
+                    )}
+
                     <Box className={classes.childFooter}>
-                        <Button variant="contained" color="primary" onClick={handleClose}>Close</Button>
+                        <Button variant="contained" color="primary" onClick={handleClose}>
+                            Close
+                        </Button>
                     </Box>
                 </Box>
-            </Modal>     
+            </Modal>
         </Box>
-    )
+    );
 }
+
+
