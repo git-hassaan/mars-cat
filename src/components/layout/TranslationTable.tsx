@@ -133,7 +133,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   );
 
   useEffect(() => {
-    const handleClick = () => (show ? setShow(false) : null);
+    const handleClick = () => {
+      setShow(false);
+    };
 
     document.addEventListener("click", handleClick);
     // document.addEventListener("contextmenu", handleContextMenu);
@@ -157,59 +159,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let target1 = xyz;
     console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
       row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
-    //   let lock = flag === 'lock' ? true : false;
-    if (flag === 'lock') {
 
-      console.log('saving lock ', row.isLocked);
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row?.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row?.tl,
-          state: row.state,
-          isLocked: true
-        }
-      });
+    console.log('saving state');
+    SaveSegments({
+      variables: {
+        target: target1,
+        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+        sSegmentId: row.sSegmentId,
+        tl: row.tl,
+        state: row.state,
+        isLocked: row.isLocked
+      }
+    });
 
-    } else if (flag === 'unlock') {
-      console.log('saving unlock');
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: false
-        }
-      });
-    } else if (flag === 'target') {
-      console.log('saving target');
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: row.isLocked
-        }
-      });
-
-    } else {
-      console.log('saving state');
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: flag === 'lock' ? 'initial' : flag,
-          isLocked: row.isLocked
-        }
-      });
-    }
 
   }
 
@@ -317,10 +279,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       checkPropagation,
     );
     if (res && res.length > 0) {
-
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
-
       if (result[0] && result[0]?.target) {
         onSaveSegments(exec, result[0]);
 
@@ -676,22 +636,24 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           />
                         </a>
                       </TableCell>
+
                       <TableCell>
-                        <Box
-                          display="flex"
-                          justifyContent="space-between"
-                          alignItems="center"
-                        >
-                          {(
-                            row.state == 'CM' || row.state == 'AT' || row.state == 'lock' || (row.state == 'draft' && row.isLocked) ||
-                            row.state == 'AP' || row.state == 'reviewed' || row.state == 'rejected' || row.state == 'accepted') ?
-                            GetIcon(classes, 'initial')
-                            : GetIcon(classes, row.state)}
-                          {row.isLocked === true ? GetIcon(classes, 'lock') : (row.state == 'CM' || row.state == 'AT' ||
-                            row.state == 'AP' || row.state == 'reviewed' || row.state == 'rejected' || row.state == 'accepted') ?
-                            GetIcon(classes, row.state) : GetIcon(classes, 'initial')}
+                        <Box>
+                          <Box style={{ float: "left" }}>
+                            {row.isLocked === true
+                              ? GetIcon(classes, "lock")
+                              : (row.state === "draft" ||
+                                row.state === "translated") &&
+                              GetIcon(classes, row.state)}
+                          </Box>
+                          <Box style={{ float: "right" }}>
+                            {row.state !== "draft" && row.state !== "translated"
+                              ? GetIcon(classes, row.state)
+                              : GetIcon(classes, "initial")}
+                          </Box>
                         </Box>
                       </TableCell>
+
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
@@ -705,22 +667,22 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
                         onBlur={(e) => { e?.preventDefault(); onSaveSegments('target', translationData[ind]); }}
                       // onBlur = {()=> appState.selected = 0}
-
                       >
-
                         {row.isLocked ?
                           <div
-                            style={style()}
+                            className={'disableInput'}
                             dangerouslySetInnerHTML={{
                               __html: renderTags(row.target),
                             }}
                           /> :
-                          <Markup
-                            //  className="editorjs"
-                            content={renderTags(row.target)}
-                          />}
-
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: renderTags(row.target),
+                            }}
+                          />
+                        }
                       </TableCell>
+
                       <TableCell>
                         <Box
                           display="flex"

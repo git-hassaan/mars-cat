@@ -55,6 +55,17 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       if (onRightClickData) {
         temp.forEach((element: ISegment) => {
           if (element.id === selected) {
+
+            // let name:any = document.getElementById("custom-editor" + element.id).parentNode.nodeName;
+
+            let editor: any = document.getElementById("custom-editor" + element.id);
+            let name = editor?.childNodes;
+
+            // console.log(name, "nameeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", name[0])
+
+            if (!editor.innerHTML.includes('<div class="disableInput">')) {
+              editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
+            }
             element.isLocked = true;
           }
         });
@@ -68,6 +79,13 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         temp.forEach((element: ISegment) => {
           if (element.id === selected) {
             element.isLocked = false;
+
+            let editor: any = document.getElementById("custom-editor" + element.id);
+            if (editor.innerHTML.includes('<div class="disableInput">')) {
+              let str = editor.innerHTML;
+              let output = str.replace('<div class="disableInput">', '<div>');
+              editor.innerHTML = output;
+            }
           }
         });
         ret = temp;
