@@ -560,7 +560,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                     }
                     control={
                         <Checkbox
-                            checked={checked.length === 14 ? true : false}
+                            checked={isAllChecked ? true : false}
                             indeterminate={
                                 checked.length !== 14 && isAllChecked ? true : false
                             }
