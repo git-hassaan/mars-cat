@@ -10,7 +10,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   switch (exec) {
 
     case 'cut':
-      // console.log('cut ',selected);
+      // console.log('cut ',selected); //   
       if (flag === 't') {
         navigator?.clipboard?.writeText(onRightClickData).then(function () {
           temp.forEach((element: ISegment) => {
@@ -54,20 +54,24 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     case 'lock':
       if (onRightClickData) {
         temp.forEach((element: ISegment) => {
+
           if (element.id === selected) {
 
-            // let name:any = document.getElementById("custom-editor" + element.id).parentNode.nodeName;
-
+            element.isLocked = true;
             let editor: any = document.getElementById("custom-editor" + element.id);
             let name = editor?.childNodes;
+            console.log(name, " nameeeeeeeeeee ", name[0]);
+            if (!editor.innerHTML.includes('<div class="disableInput">') && editor.innerHTML.includes('div')) {
+              let str = editor.innerHTML;
+              let output = str.replace('<div>', '<div class="disableInput">');
+              editor.innerHTML = output;
 
-            // console.log(name, "nameeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", name[0])
-
-            if (!editor.innerHTML.includes('<div class="disableInput">')) {
+            } else if (!editor.innerHTML.includes('div') === true) {
               editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
             }
-            element.isLocked = true;
+
           }
+
         });
         ret = temp;
       }
@@ -83,9 +87,11 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             let editor: any = document.getElementById("custom-editor" + element.id);
             if (editor.innerHTML.includes('<div class="disableInput">')) {
               let str = editor.innerHTML;
-              let output = str.replace('<div class="disableInput">', '<div>');
+              let output1 = str.replace('<div class="disableInput">', '');
+              let output = output1.replace('</div>', '');
               editor.innerHTML = output;
             }
+
           }
         });
         ret = temp;

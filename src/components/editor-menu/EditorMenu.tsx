@@ -24,20 +24,16 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
       appDispatch({ type: type });
     }
     else if (type === "CONFIRM" && appState.selected === 0) {
+      // appState.selected === 0
 
     }
     else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
-
     }
     else if (type === "BOLD") {
-
       appDispatch({ type: type });
-
     }
-
     else {
-
       dispatch({ type: type, payload: appState.data });
     }
 
@@ -55,13 +51,12 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
                 className={classes.buttonGroup}
                 variant="outlined"
                 color="default"
-
               >
-                {item.map((btn: IButton, idx2: number) => (
+                {item.map((btn: IButton, idx2: number) =>
                   <Button onClick={(e) => handleClick(btn.type)} key={idx2}>
                     {btn.icon}
                   </Button>
-                ))}
+                )}
               </ButtonGroup>
             </CardContent>
           </Card>

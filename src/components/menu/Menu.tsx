@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import useStyles from "./MenuStyle";
 import ShuffleIcon from "@material-ui/icons/Shuffle";
 import FileCopyIcon from "@material-ui/icons/FileCopy";
@@ -21,7 +21,7 @@ import AddIcon from "@material-ui/icons/Add";
 
 const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
   const classes = useStyles({});
-
+  const user_type = appState?.user_type?.translate;
   const style = (): any => {
     return {
       width: "347px",
@@ -46,8 +46,6 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
       : true;
   // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
-
-
   const onCut = (e: any) => {
     menuData("cut");
   };
@@ -67,7 +65,6 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
         }, function (err) {
           console.error('Async: Could not copy text: ', err);
         })
-
 
   };
 
@@ -218,15 +215,22 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
   ]);
 
 
-  React.useEffect(() => {
-    let temp = menuItem;
+  useEffect(() => {
+    // let temp = menuItem;
     let tempArr: any = [];
-    if (temp.length > 0) {
-      temp.forEach((item: any) => {
+    if (menuItem && menuItem.length > 0) {
+      menuItem.forEach((item: any) => {
 
         if (isLocked === false || item.id === 1 || item.id === 12) {
           item.enable = 1
         } else {
+          item.enable = 0
+        }
+
+        if ((item.id === 15 || item.id === 17) && user_type === true) {
+          item.enable = 0
+        }
+        if (item.id === 14 && user_type === false) {
           item.enable = 0
         }
 
@@ -253,12 +257,10 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
                   <div className={classes.menuIcon}>
                     {item.icon}
                   </div>
-
                   <div className={classes.menuTitle}>
                     {item.title}
                   </div>
                 </div>
-
                 <div className={classes.menuInfo}>
                   {item.key}
                 </div>

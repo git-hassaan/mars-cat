@@ -27,6 +27,10 @@ import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 // import AppReducer, { initialState } from "../../AppReducer";
 import { withStyles, Theme } from "@material-ui/core/styles";
+import { useMutation } from '@apollo/client';
+import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+
+
 interface IProps {
   actionButtons: IButton[];
   appState: IAppState;
@@ -52,9 +56,8 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
-
   const [isHover, setIsHover] = useState(false);
-
+  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
   const handleModalOpen = () => {
     setOpen(true);
   };
@@ -73,7 +76,7 @@ const ActionWraper = ({
   }))(Tooltip);
 
   useEffect(() => {
-    // require('../../components/marsEditor/editorCode');
+
   }, [appState]);
 
   const handleClick = (
@@ -94,9 +97,14 @@ const ActionWraper = ({
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
     if (type === "CONFIRM") {
+
+
       alert("Confirm Segment (Ctrl+Enter)");
+
     } else if (type === "CONFIRM_CURRENT") {
-      alert("Confirm Segments of Current Page");
+      onSaveConfirmSegment();
+      //  alert("Confirm Segments of Current Page");
+
     } else if (
       type === "COPY" ||
       type === "COPY_ALL" ||
@@ -121,6 +129,36 @@ const ActionWraper = ({
     }
 
   };
+
+
+  const onSaveConfirmSegment = () => {
+    let selected = appState.selected;
+    let data = appState.data;
+    let filterData = data.filter((item: any) => item.id === selected);
+    if (filterData[0]) {
+      let row = filterData[0];
+      let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
+      let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
+      let target1 = xyz;
+
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: row.isLocked
+        }
+      });
+    }
+
+
+  }
+
+  function escapeRegExp(string: any) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+  }
 
 
 

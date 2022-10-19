@@ -24,9 +24,7 @@ const Home = () => {
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
-
     const [currentPage, setcurretPage] = useState(1);
-
     let projectId = "202209231663918116";
 
     const { data, loading, error } = useQuery(
@@ -85,10 +83,7 @@ const Home = () => {
     }
 
     const handleChangePagination = (e: any, value: number) => {
-
-
         setcurretPage(value);
-
     }
 
     return (

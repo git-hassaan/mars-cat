@@ -17,7 +17,7 @@ import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
-import { Markup } from "interweave";
+// import { Markup } from "interweave";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
@@ -153,14 +153,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   }, [appState.data]);
 
 
-  const onSaveSegments = (flag: any, row: ISegment) => {
+  const onSaveSegments = (row: ISegment) => {
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
-    console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-      row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
 
-    console.log('saving state');
+    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
+    // console.log('saving state');
+
     SaveSegments({
       variables: {
         target: target1,
@@ -282,7 +283,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
       if (result[0] && result[0]?.target) {
-        onSaveSegments(exec, result[0]);
+        onSaveSegments(result[0]);
 
       }
     }
@@ -665,7 +666,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
-                        onBlur={(e) => { e?.preventDefault(); onSaveSegments('target', translationData[ind]); }}
+                        onBlur={(e) => { e?.preventDefault(); onSaveSegments(translationData[ind]); }}
                       // onBlur = {()=> appState.selected = 0}
                       >
                         {row.isLocked ?

@@ -33,5 +33,6 @@ export interface IAppState {
   filters: any;
   selected: string | number;
   segmentData: ISegment[];
-  concordSearch: any,
+  concordSearch: any;
+  user_type: any;
 }
