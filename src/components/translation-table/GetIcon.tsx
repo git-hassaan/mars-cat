@@ -3,11 +3,15 @@ import { Avatar } from "@material-ui/core";
 import * as Icons from "src/material-ui";
 import EditIcon from "@material-ui/icons/Edit";
 import LockOpenIcon from "@material-ui/icons/LockOpen";
+import LockIcon from "@material-ui/icons/Lock";
+import CheckIcon from "@material-ui/icons/Check";
+import CheckCircleIcon from "@material-ui/icons/CheckCircle";
+import ErrorIcon from "@material-ui/icons/Error";
 
 const GetIconRandom = (classes: any, state: string) => {
   const icons = [
     // Translated
-    { state: "initial", icon: <></> },
+    { state: "initial", icon: <div className={classes.statusIcon}></div> },
     { state: "draft", icon: <EditIcon className={classes.statusIcon} /> },
     {
       state: "match100",
@@ -59,16 +63,51 @@ const GetIconRandom = (classes: any, state: string) => {
       ),
     },
     {
-      state: "approved",
+      state: "check_success",
       icon: <Icons.CheckCircleIcon className="color_success" />,
     },
-    { state: "reviewed", icon: <Icons.CheckCircleIcon color="primary" /> },
-    { state: "lock", icon: <Icons.LockIcon className={classes.statusIcon} /> },
+    { state: "check_primery", icon: <Icons.CheckCircleIcon color="primary" /> },
+    //   { 'state': 'lock', 'icon': <Icons.LockIcon className={classes.statusIcon} />, },
     { state: "unlock", icon: <LockOpenIcon className={classes.statusIcon} /> },
-    { state: "rejected", icon: <Icons.ErrorIcon color="secondary" /> },
-    { state: "translated", icon: <Icons.CheckRoundedIcon color="primary" /> },
+    { state: "error_secondary", icon: <Icons.ErrorIcon color="secondary" /> },
+    {
+      state: "lock",
+      icon: <LockIcon className={classes.iconStyle} fontSize="small" />,
+    },
+    {
+      state: "translated",
+      icon: (
+        <CheckIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} />
+      ),
+    },
+    {
+      state: "reviewed",
+      icon: (
+        <CheckCircleIcon
+          className={`${classes.iconStyle} ${classes.iconPrimary}`}
+          fontSize="small"
+        />
+      ),
+    },
+    {
+      state: "rejected",
+      icon: (
+        <ErrorIcon
+          className={`${classes.iconStyle} ${classes.iconWarning}`}
+          fontSize="small"
+        />
+      ),
+    },
+    {
+      state: "approved",
+      icon: (
+        <CheckCircleIcon
+          className={`${classes.iconStyle} ${classes.iconSuccess}`}
+          fontSize="small"
+        />
+      ),
+    },
   ];
-
   let res = icons.filter((item) => item.state === state);
   // console.log(' icon ==> ', res[0]?.icon);
   return res[0]?.icon;

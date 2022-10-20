@@ -84,7 +84,7 @@ const SelectLanguage = ({
           tSegmentId: segments.tSegmentId,
           sSegmentId: segments.sSegmentId,
           tl: language?.code,
-          // __typename: segments.__typename
+          autoTranslationStatus: "CM",
         };
         temp.push(segments_data);
       });

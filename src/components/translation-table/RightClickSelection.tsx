@@ -1,4 +1,5 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
+import { ISegment } from "src/interfaces";
 
 async function MenuData(
   exec: string,
@@ -10,9 +11,7 @@ async function MenuData(
   checkPropagation: Function
 ) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
-
   // alert(onRightClickData)
-
   //  let temp= translationData;
   let ret: any = [];
   const { renderTags } = useRenderTags();
@@ -22,8 +21,8 @@ async function MenuData(
       if (flag === "t") {
         navigator?.clipboard?.writeText(onRightClickData).then(
           function () {
-            temp.forEach((element: any) => {
-              if (element.id === selected) {
+            temp.forEach((element: ISegment) => {
+              if (element.id === selected && element.isLocked === false) {
                 element.target = " ";
                 //  console.log('cut ==> ',element.target);
                 if (targetDivContent?.innerHTML) {
@@ -44,14 +43,15 @@ async function MenuData(
       break;
     case "paste":
       const text = await navigator?.clipboard?.readText();
-      temp.forEach((element: any) => {
-        if (element.id === selected) {
+      temp.forEach((element: ISegment) => {
+        if (element.id === selected && element.isLocked === false) {
           let t = element.target;
           element.target = t + " " + text;
           if (targetDivContent?.innerHTML) {
+            let t1 = t + " " + text;
             targetDivContent.innerHTML =
               // '<span contenteditable class="editorjs">' +
-              renderTags(t) + " " + renderTags(text);
+              renderTags(t1);
             // + '</span>';
             // console.log('paste ==> ', element.target);
           }
@@ -59,22 +59,46 @@ async function MenuData(
       });
       ret = temp;
       break;
+
     case "lock":
       if (onRightClickData) {
-        temp.forEach((element: any) => {
+        temp.forEach((element: ISegment) => {
           if (element.id === selected) {
+            // let name:any = document.getElementById("custom-editor" + element.id).parentNode.nodeName;
+
+            let editor: any = document.getElementById(
+              "custom-editor" + element.id
+            );
+            let name = editor?.childNodes;
+
+            // console.log(name, "nameeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", name[0])
+
+            if (!editor.innerHTML.includes('<div class="disableInput">')) {
+              editor.innerHTML =
+                '<div class="disableInput">' + editor.innerHTML + "</div>";
+            }
             element.isLocked = true;
           }
         });
         ret = temp;
       }
       break;
+
     case "unlock":
       // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
       if (onRightClickData) {
-        temp.forEach((element: any) => {
+        temp.forEach((element: ISegment) => {
           if (element.id === selected) {
             element.isLocked = false;
+
+            let editor: any = document.getElementById(
+              "custom-editor" + element.id
+            );
+            if (editor.innerHTML.includes('<div class="disableInput">')) {
+              let str = editor.innerHTML;
+              let output = str.replace('<div class="disableInput">', "<div>");
+              editor.innerHTML = output;
+            }
           }
         });
         ret = temp;
@@ -82,8 +106,8 @@ async function MenuData(
       break;
     case "translated":
       if (onRightClickData) {
-        temp.forEach((element: any) => {
-          if (element.id === selected) {
+        temp.forEach((element: ISegment) => {
+          if (element.id === selected && element.isLocked === false) {
             element.state = "translated";
           }
         });
@@ -93,16 +117,17 @@ async function MenuData(
     case "draft":
       if (onRightClickData) {
         temp.forEach((element: any) => {
-          if (element.id === selected) {
+          if (element.id === selected && element.isLocked === false) {
             element.state = "draft";
           }
         });
         ret = temp;
       }
       break;
+
     case "merge":
-      temp.forEach((element: any, index: number) => {
-        if (element.id === selected) {
+      temp.forEach((element: ISegment, index: number) => {
+        if (element.id === selected && element.isLocked === false) {
           if (index + 1 < temp?.length) {
             let next_t = element.target + " " + temp[index + 1].target;
             let next_s = element.source + " " + temp[index + 1].source;
@@ -158,6 +183,7 @@ async function MenuData(
         ret = temp;
       }
       break;
+
     case "reviewed":
       if (onRightClickData) {
         temp.forEach((element: any) => {

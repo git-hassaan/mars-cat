@@ -51,7 +51,6 @@ const Menu = ({
 
   const checkOs =
     window?.navigator?.userAgent?.indexOf("Mac") !== -1 ? false : true;
-
   // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
 
@@ -85,11 +84,13 @@ const Menu = ({
   };
 
   const onLock = (e: any) => {
+    e?.preventDefault();
     menuData("lock");
     // console.log(isLocked, "isLockedddddddd")
   };
 
   const onUnLock = (e: any) => {
+    e?.preventDefault();
     menuData("unlock");
     let temp = menuItem;
     temp.forEach((item: any) => {
@@ -119,6 +120,7 @@ const Menu = ({
 
   const onTranslationApproved = (e: any) => {
     console.log("onTranslationApproved ", e);
+
     menuData("approved");
   };
 
@@ -344,7 +346,7 @@ const Menu = ({
           fontSize="small"
         />
       ),
-      key: checkOs ? "ALT + Enter" : "Option + Enter",
+      key: checkOs ? "ALT+Enter" : "Option + Enter",
       enable: 1,
       function: onReviewed,
     },

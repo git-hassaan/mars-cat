@@ -15,16 +15,22 @@ import {
   Checkbox,
   Tooltip,
 } from "@material-ui/core";
-import { withStyles, Theme } from "@material-ui/core/styles";
 import { ArrowDropDownIcon } from "src/material-ui";
 import { IButton, Options } from "./Interfaces";
 import { IAppState } from "src/interfaces";
 import useStyles from "./EditorMenuStyles";
 import { IState } from "./ActionReducer";
+// import { isTemplateExpression } from 'typescript';
 import LaunchIcon from "@material-ui/icons/Launch";
 import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
+// import AppReducer, { initialState } from "../../AppReducer";
+import { withStyles, Theme } from "@material-ui/core/styles";
+import { useMutation, gql } from "@apollo/client";
+import SAVE_SEGMENTS from "src/helpers/mutations/saveSegmentTranslation";
+import axios from "axios";
+
 interface IProps {
   actionButtons: IButton[];
   appState: IAppState;
@@ -45,43 +51,34 @@ const ActionWraper = ({
   actionState,
   appDispatch,
 }: IProps) => {
+  // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
+  // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
+  const [openAlert, setOpenAlert] = useState(false);
   const [isHover, setIsHover] = useState(false);
-
-  const [state, setState] = useState([
-    {
-      name: "All Segments",
-      status: true,
-    },
-  ]);
-
-  useEffect(() => {
-    const filters = state.map((item: any) => item.name);
-    appDispatch({
-      type: "APPLY_FILTERS",
-      payload: [appState, filters],
-    });
-  }, [state]);
-
-  useEffect(() => {
-    // require('../../components/marsEditor/editorCode');
-  }, [appState]);
+  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, {
+    errorPolicy: "all",
+  });
+  const handleModalOpen = () => {
+    setOpen(true);
+  };
+  const handleModalClose = () => {
+    setOpen(false);
+  };
 
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
       backgroundColor: theme.palette.common.white,
       color: "#494949",
       border: "1px solid #E0E0E0",
-      fontSize: 15,
+      fontSize: 12,
       margin: "2px 0",
     },
   }))(Tooltip);
 
-  const handleModal = () => {
-    setOpen(!open);
-  };
+  useEffect(() => {}, [appState]);
 
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
@@ -100,11 +97,12 @@ const ActionWraper = ({
 
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
-
     if (type === "CONFIRM") {
-      alert("Confirm Segment (Ctrl+Enter)");
+      //  alert("Confirm Segment (Ctrl+Enter)");
+      onConfirmSegment();
     } else if (type === "CONFIRM_CURRENT") {
-      alert("Confirm Segments of Current Page");
+      confirmAllSegments();
+      //  alert("Confirm Segments of Current Page");
     } else if (
       type === "COPY" ||
       type === "COPY_ALL" ||
@@ -127,6 +125,109 @@ const ActionWraper = ({
       });
     }
   };
+
+  const onConfirmSegment = () => {
+    let selected = appState.selected;
+    let data = appState.data;
+    let filterData = data.filter((item: any) => item.id === selected);
+    if (filterData[0]) {
+      let row = filterData[0];
+      let abc = row?.target?.replace(new RegExp(escapeRegExp("<br>"), "g"), "");
+      let xyz = abc?.replace(new RegExp(escapeRegExp("</br>"), "g"), "");
+      let target1 = xyz;
+      SaveSegments({
+        variables: {
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: row.isLocked,
+        },
+      });
+      setOpenAlert(true);
+    }
+  };
+
+  const confirmAllSegments = () => {
+    let d = appState.data;
+    const data = d.map(
+      ({
+        segmentCount,
+        source,
+        id,
+        sl,
+        words,
+        __typename,
+        propagation,
+        propagationId,
+        name,
+        code,
+        autoTranslationStatus,
+        ...rest
+      }) => ({ ...rest })
+    );
+    if (data && data.length > 0) {
+      console.log(data);
+      console.log(" .............. ");
+
+      // console.log(JSON.parse(JSON.stringify(data)));
+      console.log(" .........nnn..... ");
+
+      // console.log(JSON.stringify(data, null, 4));
+      const SAVE_ALL_SEGMENTS = gql`mutation{
+        saveSegmentTranslation(data:${data} ){
+            status
+            error
+          }
+        }
+      `;
+
+      let data1 = JSON.stringify({
+        query: SAVE_ALL_SEGMENTS,
+        variables: {},
+      });
+      console.log(data1);
+
+      // const config: any = {
+      //   method: 'get',
+      //   url: 'https://mebackend.marshub.com/',
+      //   headers: {
+      //     'Content-Type': 'application/json'
+      //   },
+      //   data: data1
+      // };
+      // axios(config)
+      //   .then(function (response) {
+      //     console.log('All segment save response ..... ', response);
+
+      //     if (response?.data)
+      //       console.log(JSON.stringify(response.data));
+      //   })
+      //   .catch(function (error) {
+      //     console.log(error);
+      //   });
+    }
+  };
+
+  if (data?.saveSegmentTranslation?.status) {
+    if (data.saveSegmentTranslation.status === "ok" && openAlert === true) {
+      alert("Segment is saved.");
+      setOpenAlert(false);
+    }
+    // console.log('on save data ========>', data.saveSegmentTranslation.status);
+  }
+
+  function escapeRegExp(string: any) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+  }
+
+  const [state, setState] = useState([
+    {
+      name: "All Segments",
+      status: true,
+    },
+  ]);
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -153,6 +254,14 @@ const ActionWraper = ({
     }
   };
 
+  useEffect(() => {
+    const filters = state.map((item: any) => item.name);
+    appDispatch({
+      type: "APPLY_FILTERS",
+      payload: [appState, filters],
+    });
+  }, [state]);
+
   const handleTooltip = (item: any) => {
     if (isHover && item.length === 1) return true;
   };
@@ -160,7 +269,6 @@ const ActionWraper = ({
     let title;
     switch (itemType) {
       case "MERGE":
-        console.log(actionState);
         title = "Merge Segments";
         break;
       case "SPLIT":
@@ -186,11 +294,12 @@ const ActionWraper = ({
     }
     return title;
   };
+
   return (
     <Card className={classes.actionWrap}>
       <CardContent>
         <ButtonGroup variant="outlined" color="default">
-          {actionButtons.map((item: any, index: number) => (
+          {actionButtons.map((item: IButton, index) => (
             <Box key={index}>
               <Button
                 onMouseOver={() => setIsHover(true)}
@@ -269,7 +378,7 @@ const ActionWraper = ({
               {item.type === "VERIFY" && (
                 <>
                   <IconButton
-                    onClick={handleModal}
+                    onClick={handleModalOpen}
                     size={"small"}
                     style={{ position: "absolute", bottom: "0", right: "0" }}
                   >
@@ -280,7 +389,7 @@ const ActionWraper = ({
 
               <Modal
                 open={open}
-                onClose={handleModal}
+                onClose={handleModalClose}
                 aria-labelledby="parent-modal-title"
                 aria-describedby="parent-modal-description"
                 className="MuiModal-root"
@@ -291,15 +400,9 @@ const ActionWraper = ({
                   </Box>
                   <Box className={classes.modalBody} key={1}>
                     <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                      }}
+                      sx={{ display: "flex", justifyContent: "space-between" }}
                     >
-                      <CheckBoxBasic
-                        actionState={actionState}
-                        actionDispatch={actionDispatch}
-                      />
+                      <CheckBoxBasic actionState={actionState} />
                       <CheckBoxCommon actionState={actionState} />
                       <CheckBoxAdvance actionState={actionState} />
                     </Box>
@@ -308,7 +411,7 @@ const ActionWraper = ({
                     <Button
                       variant="contained"
                       color="primary"
-                      onClick={handleModal}
+                      onClick={handleModalClose}
                     >
                       Close
                     </Button>

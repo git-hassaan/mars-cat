@@ -46,7 +46,7 @@ const TranslationTable = ({
   toggle,
   setToggle,
 }: IProps) => {
-  const classes = useStyles();
+  const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
@@ -67,7 +67,19 @@ const TranslationTable = ({
   });
 
   const changeTab = (id: any) => {
-    setToggle({ seg: "query", id: id });
+    let temp = setTimeout(() => {
+      const input1: any = document.getElementById("qlText");
+      if (input1) {
+        input1.value = "";
+        input1.innerHTML = "";
+        setToggle({ textInput: toggle.textInput });
+      }
+      setToggle({ seg: "query", id: id, textInput: toggle.textInput });
+      input1?.focus();
+      clearTimeout(temp);
+    }, 400);
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const LightTooltip = withStyles((theme: Theme) => ({
@@ -79,7 +91,6 @@ const TranslationTable = ({
       margin: "2px 0",
     },
   }))(Tooltip);
-
   // const handleContextMenu = (e: any) => {
   //   e.preventDefault();
   //   e.clientX + 347 > window.innerWidth
@@ -98,10 +109,8 @@ const TranslationTable = ({
   //   }
   //   setShowMenu(true);
   // };
-
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
-
   const handleContextMenu = useCallback(
     (event) => {
       event.preventDefault();
@@ -109,6 +118,9 @@ const TranslationTable = ({
         (item: any) => item.id === appState.selected
       );
       let lock = temp[0]?.isLocked;
+      console.log(temp[0], "temp 0 000 00 0 0");
+
+      console.log(window.scrollY, "scroll");
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       } else if (window.scrollY && lock) {
@@ -123,11 +135,13 @@ const TranslationTable = ({
     [setAnchorPoint, appState.selected]
   );
 
-  const handleClick = useCallback(() => (show ? setShow(false) : null), [show]);
-
   useEffect(() => {
+    const handleClick = () => {
+      setShow(false);
+    };
+
     document.addEventListener("click", handleClick);
-    //document.addEventListener("contextmenu", handleContextMenu);
+    // document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -142,68 +156,34 @@ const TranslationTable = ({
   }, [appState.data]);
 
   const onSaveSegments = (flag: any, row: ISegment) => {
-    let target1 = row.target === "<br>" ? "" : row.target;
+    let abc = row?.target?.replace(new RegExp(escapeRegExp("<br>"), "g"), "");
+    let xyz = abc?.replace(new RegExp(escapeRegExp("</br>"), "g"), "");
+    let target1 = xyz;
     console.log(
-      row.target,
+      target1,
       " :target sSegmentId:",
-      row.sSegmentId,
+      row?.sSegmentId,
       " tl: ",
-      row.tl,
+      row?.tl,
       " \n state: ",
-      row.state,
+      row?.state,
       " isLocked: ",
-      row.isLocked
+      row.isLocked,
+      " tSegmentId: ",
+      row?.tSegmentId
     );
 
-    if (flag === "lock") {
-      console.log("saving lock");
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: true,
-        },
-      });
-    } else if (flag === "unlock") {
-      console.log("saving unlock");
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: false,
-        },
-      });
-    } else if (flag === "target") {
-      console.log("saving target");
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: row.isLocked,
-        },
-      });
-    } else {
-      console.log("saving state");
-      SaveSegments({
-        variables: {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: flag,
-          isLocked: row.isLocked,
-        },
-      });
-    }
+    console.log("saving state");
+    SaveSegments({
+      variables: {
+        target: target1,
+        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+        sSegmentId: row.sSegmentId,
+        tl: row.tl,
+        state: row.state,
+        isLocked: row.isLocked,
+      },
+    });
   };
 
   const checkPropagation = () => {
@@ -306,7 +286,6 @@ const TranslationTable = ({
     let para =
       flag === "t" ? selected_data[0]?.target : selected_data[0]?.source;
     const text: any = window.getSelection()?.toString();
-    console.log(" text", text);
     let onRightClickData = text ? text : para;
     let res: any = await RightClickFunction(
       exec,
@@ -320,8 +299,7 @@ const TranslationTable = ({
     if (res && res.length > 0) {
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
-
-      if (result[0]) {
+      if (result[0] && result[0]?.target) {
         onSaveSegments(exec, result[0]);
       }
     }
@@ -332,9 +310,7 @@ const TranslationTable = ({
     row: ISegment
   ) => {
     handlePropagation(handleInput);
-
     appState.selected = row.id;
-
     setSelected(row.id);
     //  alert(abc)
     // setOnRightClickData(row.target);
@@ -370,7 +346,6 @@ const TranslationTable = ({
     appState.selected = row.id;
     setFlag("s");
     appState.selected = row.id;
-
     setSelected(row.id);
     console.log(row.isLocked, "RoW.islOckedddd");
     setIsLocked(row.isLocked);
@@ -378,7 +353,6 @@ const TranslationTable = ({
     // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
     //   document.execCommand("insertHTML", false, renderTags(text));
@@ -386,7 +360,6 @@ const TranslationTable = ({
     // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -489,7 +462,6 @@ const TranslationTable = ({
   };
 
   const [replaceValue, setReplaceValue] = useState("");
-
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
     setReplaceValue(newValue);
@@ -726,6 +698,7 @@ const TranslationTable = ({
                           </Box>
                         </Box>
                       </TableCell>
+
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
@@ -746,7 +719,7 @@ const TranslationTable = ({
                           appState.selected = row.id;
                           handlePropagation(handleInput);
                         }}
-                        onBlur={(e: any) => {
+                        onBlur={(e) => {
                           e?.preventDefault();
                           onSaveSegments("target", translationData[ind]);
                         }}
@@ -754,18 +727,20 @@ const TranslationTable = ({
                       >
                         {row.isLocked ? (
                           <div
-                            style={style()}
+                            className={"disableInput"}
                             dangerouslySetInnerHTML={{
                               __html: renderTags(row.target),
                             }}
                           />
                         ) : (
-                          <Markup
-                            //  className="editorjs"
-                            content={renderTags(row.target)}
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: renderTags(row.target),
+                            }}
                           />
                         )}
                       </TableCell>
+
                       <TableCell>
                         <Box
                           display="flex"

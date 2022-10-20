@@ -22,51 +22,57 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
       type === "WHITE_SPACES"
     ) {
       appDispatch({ type: type });
-    } else if (type === "CONFIRM" && appState.selected === 0) {
-    } else if (type === "MERGE") {
+    }
+    else if (type === "CONFIRM" && appState.selected === 0) {
+      // appState.selected === 0
+
+    }
+    else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
-    } else if (type === "BOLD") {
+    }
+    else if (type === "BOLD") {
       appDispatch({ type: type });
-    } else {
+    }
+    else {
       dispatch({ type: type, payload: appState.data });
     }
+
   };
 
   return (
     <Box>
       {ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
-          return (
-            <Card className={classes.actionWrap} key={idx1}>
-              <CardContent>
-                <ButtonGroup
-                  className={classes.buttonGroup}
-                  variant="outlined"
-                  color="default"
-                >
-                  {item.map((btn: IButton, idx2: number) => (
-                    <Button onClick={(e) => handleClick(btn.type)} key={idx2}>
-                      {btn.icon}
-                    </Button>
-                  ))}
-                </ButtonGroup>
-              </CardContent>
-            </Card>
-          );
+          return <Card className={classes.actionWrap}
+            key={idx1}
+          >
+            <CardContent>
+              <ButtonGroup
+                className={classes.buttonGroup}
+                variant="outlined"
+                color="default"
+              >
+                {item.map((btn: IButton, idx2: number) =>
+                  <Button onClick={(e) => handleClick(btn.type)} key={idx2}>
+                    {btn.icon}
+                  </Button>
+                )}
+              </ButtonGroup>
+            </CardContent>
+          </Card>
         } else {
-          return (
-            <ActionWraper
-              actionState={state}
-              appState={appState}
-              actionDispatch={dispatch}
-              appDispatch={appDispatch}
-              actionButtons={item}
-              btnClick={handleClick}
-              key={idx1}
-            />
-          );
+          return <ActionWraper
+            actionState={state}
+            appState={appState}
+            actionDispatch={dispatch}
+            appDispatch={appDispatch}
+            actionButtons={item}
+            btnClick={handleClick}
+            key={idx1}
+          />
         }
-      })}
+      }
+      )}
     </Box>
   );
 };

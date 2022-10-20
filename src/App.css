@@ -1,0 +1,3 @@
+.disableInput{
+    -webkit-user-modify: read-only;
+}

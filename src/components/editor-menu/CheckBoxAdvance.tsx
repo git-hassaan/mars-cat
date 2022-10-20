@@ -178,19 +178,19 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
   const translationEngine = [
     {
       value: "Google",
-      label: "Google Translate",
+      label: "Google Translate",
     },
     {
       value: "Microsoft",
-      label: "Microsoft Translate",
+      label: "Microsoft Translate",
     },
     {
       value: "Baidu",
-      label: "Baidu Translate",
+      label: "Baidu Translate",
     },
     {
       value: "Pseudo",
-      label: "Pseudo Translate",
+      label: "Pseudo Translate",
     },
   ];
 
@@ -210,7 +210,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
   const advance = (
     <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
       <FormControlLabel
-        label={<span className={classes.checkboxLabel}>Spell Check</span>}
+        label={<span className={classes.checkboxLabel}>Spell Check</span>}
         control={
           <Checkbox
             className={classes.checkboxColor}
@@ -223,7 +223,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         <FormControlLabel
           label={
             <span className={classes.checkboxLabel}>
-              Machine Translation Check
+              Machine Translation Check
             </span>
           }
           control={
@@ -272,7 +272,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         <FormControlLabel
           label={
             <span className={classes.checkboxLabel}>
-              <b>Exclude Segments</b>
+              <b>Exclude Segments</b>
             </span>
           }
           control={
@@ -307,7 +307,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                 className={classes.checkboxColor}
               />
             }
-            label={<span className={classes.checkboxLabel}>100% Match</span>}
+            label={<span className={classes.checkboxLabel}>100% Match</span>}
           />
 
           <FormControlLabel
@@ -318,7 +318,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                 className={classes.checkboxColor}
               />
             }
-            label={<span className={classes.checkboxLabel}>Context Match</span>}
+            label={<span className={classes.checkboxLabel}>Context Match</span>}
           />
 
           <FormControlLabel
@@ -344,7 +344,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
       >
         <Box className={classes.modalStyles}>
           <Box className={classes.childTitle} id="child-modal-title">
-            Machine Translation Options
+            Machine Translation Options
           </Box>
 
           <Box className={classes.modalBody}>
@@ -371,7 +371,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
 
               <Box mb={0.5} mt={3}>
                 <InputLabel shrink>
-                  <b>Similarity threshold (%, 50% ~ 100%)</b>
+                  <b>Similarity threshold (%, 50% ~ 100%)</b>
                 </InputLabel>
               </Box>
               <TextField
@@ -389,7 +389,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
 
               <Box mb={0.5} mt={3}>
                 <InputLabel shrink>
-                  <b>Sample percentage (%, 1% ~ 100%)</b>
+                  <b>Sample percentage (%, 1% ~ 100%)</b>
                 </InputLabel>
               </Box>
               <TextField

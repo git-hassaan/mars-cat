@@ -352,6 +352,28 @@ export const useStyles = makeStyles((theme: Theme) =>
         marginLeft: "20%",
       },
     },
+    iconStyle: {
+      color: "#4d82b8",
+      fontSize: "18px",
+    },
+
+    iconPrimary: {
+      color: "#ee662c",
+      fontSize: "18px",
+    },
+
+    iconWarning: {
+      color: "#ffa500",
+      fontSize: "18px",
+    },
+
+    iconSuccess: {
+      color: "#008000",
+      fontSize: "18px",
+    },
+    disableInput: {
+      WebkitUserModify: "read-only",
+    },
   })
 );
 
