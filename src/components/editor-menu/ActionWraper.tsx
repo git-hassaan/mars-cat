@@ -159,7 +159,7 @@ const ActionWraper = ({
 
     let d = appState.data;
     const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
-    if (data && data.length > 0) {
+    if (data && data.length > 0 && false) {
       console.log(data);
       console.log(' .............. ');
 
