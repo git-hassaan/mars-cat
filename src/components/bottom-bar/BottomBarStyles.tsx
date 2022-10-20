@@ -1,160 +1,159 @@
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
+import { createStyles, makeStyles, Theme } from "@material-ui/core/styles";
 
 export const useStyles = makeStyles((theme: Theme) =>
-    createStyles({
-        footerWrap:{
-            '& .MuiAccordionSummary-root':{
-                backgroundColor: 'rgb(166, 166, 166)',
-                minHeight:'auto'
-            },
-            '& .MuiAccordionSummary-content':{
-                margin: 0
-            },
-            '& .MuiAppBar-root':{
-                backgroundColor: 'transparent',
-                boxShadow: 'none !important'
-            },
-            '& .MuiTab-root':{
-                color:'#fff'
-            },
-            '& .MuiTabs-indicator':{
-                backgroundColor:'#fff'
-            }
+  createStyles({
+    footerWrap: {
+      "& .MuiAccordionSummary-root": {
+        backgroundColor: "rgb(166, 166, 166)",
+        minHeight: "auto",
+      },
+      "& .MuiAccordionSummary-content": {
+        margin: 0,
+      },
+      "& .MuiAppBar-root": {
+        backgroundColor: "transparent",
+        boxShadow: "none !important",
+      },
+      "& .MuiTab-root": {
+        color: "#fff",
+      },
+      "& .MuiTabs-indicator": {
+        backgroundColor: "#fff",
+      },
+    },
+    accordionSummary: {
+      backgroundColor: "#A6A6A6",
+      color: "#fff",
+    },
+    accordionDetails: {
+      padding: 0,
+    },
+    historyTable: {
+      "& thead tr th": {
+        "&:nth-child(1)": {
+          width: "13%",
         },
-        accordionSummary:{
-            backgroundColor:'#A6A6A6',
-            color:'#fff'
+        "&:nth-child(2)": {
+          width: "30.5%",
         },
-        accordionDetails:{
-            padding:0
+        "&:nth-child(3)": {
+          width: "30.5%",
         },
-        historyTable:{
-            '& thead tr th':{
-                '&:nth-child(1)':{
-                    width:'13%'
-                },
-                '&:nth-child(2)':{
-                    width:'30.5%'
-                },
-                '&:nth-child(3)':{
-                    width:'30.5%'
-                },
-                '&:nth-child(4)':{
-                    width:'13%'
-                },
-                '&:nth-child(5)':{
-                    width:'13%'
-                },
-            },
-            '& .MuiSvgIcon-root':{
-                fontSize: 20
-            },
-            '& del':{
-                color: '#f24822',
-                textDecoration: 'line-through'
-            },
-            ' & ins':{
-                color: '#43a047'
-            }
+        "&:nth-child(4)": {
+          width: "13%",
         },
-        QATable:{
-            '& thead tr th':{
-                '&:nth-child(1)':{
-                    width:'15%'
-                },
-                '&:nth-child(2)':{
-                    width:'35%'
-                },
-                '&:nth-child(3)':{
-                    width:'35%'
-                },
-                '&:nth-child(4)':{
-                    width:'15%'
-                },
-            },
-            '& .MuiSvgIcon-root':{
-                fontSize: 20
-            },
-            '& del':{
-                color: '#f24822',
-                textDecoration: 'line-through'
-            },
-            ' & ins':{
-                color: '#43a047'
-            }
+        "&:nth-child(5)": {
+          width: "13%",
         },
-        searchTable:{
-            '& p':{
-                fontSize: 13
-            },
-            '& .MuiSvgIcon-root':{
-                fontSize: 20
-            },
-            '& del':{
-                color: '#f24822',
-                textDecoration: 'line-through'
-            },
-            ' & ins':{
-                color: '#43a047'
-            }
+      },
+      "& .MuiSvgIcon-root": {
+        fontSize: 20,
+      },
+      "& del": {
+        color: "#f24822",
+        textDecoration: "line-through",
+      },
+      " & ins": {
+        color: "#43a047",
+      },
+    },
+    VerifyTable: {
+      "& thead tr th": {
+        "&:nth-child(1)": {
+          width: "15%",
         },
-        infoSmIcon:{
-            fontSize: '16px !important',
-            color: theme.palette.grey[400],
-            marginBottom: -3,
-            marginRight: 2
+        "&:nth-child(2)": {
+          width: "35%",
         },
-        typeRadioWrap:{
-            '& .MuiFormGroup-root':{
-                flexDirection: 'row',
-                '& .MuiSvgIcon-root':{
-                    fontSize: 18
-                },
-                '& .MuiTypography-root':{
-                    fontSize: 13
-                },
-                '& .Mui-checked':{
-                    '& .MuiSvgIcon-root':{
-                        color: theme.palette.primary.main
-                    },
-                }
-            },
-            '& .MuiFormControl-root':{
-                '&:nth-child(2)':{
-                    width: 440,
-                    marginLeft:16
-                },
-                '& .MuiOutlinedInput-inputMarginDense':{
-                    paddingTop: 5.5,
-                    paddingBottom: 9.5,
-                    backgroundColor: 'rgba(232,232,232,0.5)',
-                    borderRadius: 2,
-                    '&::placeholder':{
-                        color: '#0000008A',
-                        fontSize: 13,
-                        opacity:1
-                    }
-                },
-                '& fieldset':{
-                    border: '1px solid rgba(232,232,232,0.5)',
-                    '&.':{
-                    }
-                },
-                '& .MuiOutlinedInput-root.Mui-focused':{
-                    '& fieldset':{
-                        border: '1px solid #f77d3d'
-                    }
-                }
-            }
+        "&:nth-child(3)": {
+          width: "35%",
         },
-        searchBtn:{
-            height: 34,
-            minWidth: 90,
-            marginLeft: 24,
-            fontSize: 14,
-            fontFamily: 'Roboto Medium'
-        }
-    }),
+        "&:nth-child(4)": {
+          width: "15%",
+        },
+      },
+      "& .MuiSvgIcon-root": {
+        fontSize: 20,
+      },
+      "& del": {
+        color: "#f24822",
+        textDecoration: "line-through",
+      },
+      " & ins": {
+        color: "#43a047",
+      },
+    },
+    searchTable: {
+      "& p": {
+        fontSize: 13,
+      },
+      "& .MuiSvgIcon-root": {
+        fontSize: 20,
+      },
+      "& del": {
+        color: "#f24822",
+        textDecoration: "line-through",
+      },
+      " & ins": {
+        color: "#43a047",
+      },
+    },
+    infoSmIcon: {
+      fontSize: "16px !important",
+      color: theme.palette.grey[400],
+      marginBottom: -3,
+      marginRight: 2,
+    },
+    typeRadioWrap: {
+      "& .MuiFormGroup-root": {
+        flexDirection: "row",
+        "& .MuiSvgIcon-root": {
+          fontSize: 18,
+        },
+        "& .MuiTypography-root": {
+          fontSize: 13,
+        },
+        "& .Mui-checked": {
+          "& .MuiSvgIcon-root": {
+            color: theme.palette.primary.main,
+          },
+        },
+      },
+      "& .MuiFormControl-root": {
+        "&:nth-child(2)": {
+          width: 440,
+          marginLeft: 16,
+        },
+        "& .MuiOutlinedInput-inputMarginDense": {
+          paddingTop: 5.5,
+          paddingBottom: 9.5,
+          backgroundColor: "rgba(232,232,232,0.5)",
+          borderRadius: 2,
+          "&::placeholder": {
+            color: "#0000008A",
+            fontSize: 13,
+            opacity: 1,
+          },
+        },
+        "& fieldset": {
+          border: "1px solid rgba(232,232,232,0.5)",
+          "&.": {},
+        },
+        "& .MuiOutlinedInput-root.Mui-focused": {
+          "& fieldset": {
+            border: "1px solid #f77d3d",
+          },
+        },
+      },
+    },
+    searchBtn: {
+      height: 34,
+      minWidth: 90,
+      marginLeft: 24,
+      fontSize: 14,
+      fontFamily: "Roboto Medium",
+    },
+  })
 );
 
 export default useStyles;

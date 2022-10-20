@@ -12,7 +12,7 @@ import {
 import { a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import HistoryTab from "./HistoryTab";
-import QATab from "./QATab";
+import VerifyTab from "./VerifyTab";
 import SearchTab from "./SearchTab";
 import useStyles from "./BottomBarStyles";
 import QAReport from "./QAReport";
@@ -99,23 +99,25 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                 {...a11yProps("history")}
               />
               <Tab
-                value="qa"
+                value="verify"
                 label={
                   <Box fontSize="14px" fontFamily="Roboto Medium">
                     VERIFY RESULT
                   </Box>
                 }
-                {...a11yProps("qa")}
+                {...a11yProps("verify")}
               />
-              <Tab
-                value="qaReport"
-                label={
-                  <Box fontSize="14px" fontFamily="Roboto Medium">
-                    QA
-                  </Box>
-                }
-                {...a11yProps("qa_report")}
-              />
+              {!appState.user_type.translate && (
+                <Tab
+                  value="qaReport"
+                  label={
+                    <Box fontSize="14px" fontFamily="Roboto Medium">
+                      QA
+                    </Box>
+                  }
+                  {...a11yProps("qa_report")}
+                />
+              )}
             </Tabs>
           </AppBar>
         </AccordionSummary>
@@ -127,8 +129,12 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
               appDispatch={appDispatch}
             />
             <HistoryTab value={value} />
-            <QATab value={value} />
-            <QAReport value={value} />
+            <VerifyTab value={value} />
+            <QAReport
+              value={value}
+              appState={appState}
+              appDispatch={appDispatch}
+            />
           </Box>
         </AccordionDetails>
       </Accordion>

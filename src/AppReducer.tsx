@@ -19,7 +19,7 @@ export const initialState: IAppState = {
   selected: 0,
   segmentData: [],
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  user_type: { translate: true },
+  user_type: { translate: false },
 };
 let focus: any;
 
