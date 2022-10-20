@@ -57,9 +57,11 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
-  const [openAlert, setOpenAlert] = useState(false);
+  const [SaveSegments, { data, error, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+
+  const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
-  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+
   const handleModalOpen = () => {
     setOpen(true);
   };
@@ -76,10 +78,6 @@ const ActionWraper = ({
       margin: "2px 0",
     },
   }))(Tooltip);
-
-  useEffect(() => {
-
-  }, [appState]);
 
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
@@ -132,16 +130,17 @@ const ActionWraper = ({
 
 
   const onConfirmSegment = () => {
+    setSaveAlert('');
     let selected = appState.selected;
-    let data = appState.data;
-    let filterData = data.filter((item: any) => item.id === selected);
+    let data1 = appState.data;
+    let filterData = data1.filter((item: any) => item.id === selected);
     if (filterData[0]) {
       let row = filterData[0];
       let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
       let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
       let target1 = xyz;
-      SaveSegments({
-        variables: {
+      let data = [
+        {
           target: target1,
           tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
           sSegmentId: row.sSegmentId,
@@ -149,57 +148,28 @@ const ActionWraper = ({
           state: row.state,
           isLocked: row.isLocked
         }
+      ];
+      SaveSegments({
+        variables: {
+          data: data
+        }
       });
-      setOpenAlert(true);
+
     }
 
   }
 
   const confirmAllSegments = () => {
-
+    setSaveAlert('');
     let d = appState.data;
     const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
-    if (data && data.length > 0 && false) {
+    if (data && data.length) {
       console.log(data);
-      console.log(' .............. ');
-
-      // console.log(JSON.parse(JSON.stringify(data)));
-      console.log(' .........nnn..... ');
-
-      // console.log(JSON.stringify(data, null, 4));
-      const SAVE_ALL_SEGMENTS = gql`mutation{
-        saveSegmentTranslation(data:${data} ){
-            status
-            error
-          }
+      SaveSegments({
+        variables: {
+          data: data
         }
-      `;
-
-
-      let data1 = JSON.stringify({
-        query: SAVE_ALL_SEGMENTS,
-        variables: {}
       });
-      console.log(data1);
-
-      // const config: any = {
-      //   method: 'get',
-      //   url: 'https://mebackend.marshub.com/',
-      //   headers: {
-      //     'Content-Type': 'application/json'
-      //   },
-      //   data: data1
-      // };
-      // axios(config)
-      //   .then(function (response) {
-      //     console.log('All segment save response ..... ', response);
-
-      //     if (response?.data)
-      //       console.log(JSON.stringify(response.data));
-      //   })
-      //   .catch(function (error) {
-      //     console.log(error);
-      //   });
 
     }
 
@@ -208,13 +178,18 @@ const ActionWraper = ({
 
   }
 
-  if (data?.saveSegmentTranslation?.status) {
-    if (data.saveSegmentTranslation.status === 'ok' && openAlert === true) {
-      alert('Segment is saved.');
-      setOpenAlert(false);
-    }
-    // console.log('on save data ========>', data.saveSegmentTranslation.status);
+  useEffect(() => {
+    if (saveAlert !== '')
+      alert(saveAlert)
+  }, [saveAlert]);
+
+
+  if (data?.saveSegmentTranslation?.status === 'ok' && !loading) {
+    if (saveAlert === '')
+      setSaveAlert(data?.saveSegmentTranslation?.status);
+
   }
+
 
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string

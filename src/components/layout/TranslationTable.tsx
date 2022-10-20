@@ -161,15 +161,20 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
     //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
     // console.log('saving state');
-
-    SaveSegments({
-      variables: {
+    let data = [
+      {
         target: target1,
         tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
         sSegmentId: row.sSegmentId,
         tl: row.tl,
         state: row.state,
         isLocked: row.isLocked
+      }
+    ];
+
+    SaveSegments({
+      variables: {
+        data: data
       }
     });
 
