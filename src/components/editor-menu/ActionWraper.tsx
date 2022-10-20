@@ -27,8 +27,9 @@ import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 // import AppReducer, { initialState } from "../../AppReducer";
 import { withStyles, Theme } from "@material-ui/core/styles";
-import { useMutation } from '@apollo/client';
+import { useMutation, gql } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+import axios from "axios";
 
 
 interface IProps {
@@ -56,6 +57,7 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
+  const [openAlert, setOpenAlert] = useState(false);
   const [isHover, setIsHover] = useState(false);
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
   const handleModalOpen = () => {
@@ -97,12 +99,10 @@ const ActionWraper = ({
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
     if (type === "CONFIRM") {
-
-
-      alert("Confirm Segment (Ctrl+Enter)");
-
+      //  alert("Confirm Segment (Ctrl+Enter)");
+      onConfirmSegment();
     } else if (type === "CONFIRM_CURRENT") {
-      onSaveConfirmSegment();
+      confirmAllSegments();
       //  alert("Confirm Segments of Current Page");
 
     } else if (
@@ -131,7 +131,7 @@ const ActionWraper = ({
   };
 
 
-  const onSaveConfirmSegment = () => {
+  const onConfirmSegment = () => {
     let selected = appState.selected;
     let data = appState.data;
     let filterData = data.filter((item: any) => item.id === selected);
@@ -140,7 +140,6 @@ const ActionWraper = ({
       let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
       let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
       let target1 = xyz;
-
       SaveSegments({
         variables: {
           target: target1,
@@ -151,9 +150,70 @@ const ActionWraper = ({
           isLocked: row.isLocked
         }
       });
+      setOpenAlert(true);
+    }
+
+  }
+
+  const confirmAllSegments = () => {
+
+    let d = appState.data;
+    const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
+    if (data && data.length > 0) {
+      console.log(data);
+      console.log(' .............. ');
+
+      // console.log(JSON.parse(JSON.stringify(data)));
+      console.log(' .........nnn..... ');
+
+      // console.log(JSON.stringify(data, null, 4));
+      const SAVE_ALL_SEGMENTS = gql`mutation{
+        saveSegmentTranslation(data:${data} ){
+            status
+            error
+          }
+        }
+      `;
+
+
+      let data1 = JSON.stringify({
+        query: SAVE_ALL_SEGMENTS,
+        variables: {}
+      });
+      console.log(data1);
+
+      // const config: any = {
+      //   method: 'get',
+      //   url: 'https://mebackend.marshub.com/',
+      //   headers: {
+      //     'Content-Type': 'application/json'
+      //   },
+      //   data: data1
+      // };
+      // axios(config)
+      //   .then(function (response) {
+      //     console.log('All segment save response ..... ', response);
+
+      //     if (response?.data)
+      //       console.log(JSON.stringify(response.data));
+      //   })
+      //   .catch(function (error) {
+      //     console.log(error);
+      //   });
+
     }
 
 
+
+
+  }
+
+  if (data?.saveSegmentTranslation?.status) {
+    if (data.saveSegmentTranslation.status === 'ok' && openAlert === true) {
+      alert('Segment is saved.');
+      setOpenAlert(false);
+    }
+    // console.log('on save data ========>', data.saveSegmentTranslation.status);
   }
 
   function escapeRegExp(string: any) {
