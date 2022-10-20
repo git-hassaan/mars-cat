@@ -2,13 +2,13 @@ export interface ISegment {
   segmentCount: number;
   target: string;
   source: any;
-  id: string | number;
+  id: number;
   sl: string;
   tl: string;
   state: string;
   words: string;
-  tSegmentId: string | number;
-  sSegmentId: string | number;
+  tSegmentId: number;
+  sSegmentId: number;
   isLocked: boolean;
   __typename: string;
   propagation: boolean;
@@ -34,4 +34,5 @@ export interface IAppState {
   selected: string | number;
   segmentData: ISegment[];
   concordSearch: any;
+  user_type: any;
 }

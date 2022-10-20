@@ -70,14 +70,22 @@ async function MenuData(
               "custom-editor" + element.id
             );
             let name = editor?.childNodes;
+            console.log(name, " nameeeeeeeeeee ", name[0]);
+            if (
+              !editor.innerHTML.includes('<div class="disableInput">') &&
+              editor.innerHTML.includes("div")
+            ) {
+              let str = editor.innerHTML;
+              let output = str.replace("<div>", '<div class="disableInput">');
+              editor.innerHTML = output;
 
-            // console.log(name, "nameeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", name[0])
+              // console.log(name, "nameeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", name[0])
 
-            if (!editor.innerHTML.includes('<div class="disableInput">')) {
-              editor.innerHTML =
-                '<div class="disableInput">' + editor.innerHTML + "</div>";
+              if (!editor.innerHTML.includes('<div class="disableInput">')) {
+                editor.innerHTML =
+                  '<div class="disableInput">' + editor.innerHTML + "</div>";
+              }
             }
-            element.isLocked = true;
           }
         });
         ret = temp;

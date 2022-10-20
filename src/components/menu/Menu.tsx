@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import useStyles from "./MenuStyle";
 import ShuffleIcon from "@material-ui/icons/Shuffle";
 import FileCopyIcon from "@material-ui/icons/FileCopy";
@@ -30,7 +30,7 @@ const Menu = ({
   show,
 }: any) => {
   const classes = useStyles({});
-
+  const user_type = appState?.user_type?.translate;
   const style = (): any => {
     return {
       width: "347px",
@@ -53,7 +53,6 @@ const Menu = ({
     window?.navigator?.userAgent?.indexOf("Mac") !== -1 ? false : true;
   // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
-
   const onCut = (e: any) => {
     menuData("cut");
   };
@@ -402,6 +401,13 @@ const Menu = ({
         if (isLocked === false || item.id === 1 || item.id === 12) {
           item.enable = 1;
         } else {
+          item.enable = 0;
+        }
+
+        if ((item.id === 15 || item.id === 17) && user_type === true) {
+          item.enable = 0;
+        }
+        if (item.id === 14 && user_type === false) {
           item.enable = 0;
         }
 

@@ -30,11 +30,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     const classes = useStyles();
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
-
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
-
     let [targetLang, setTargetLang] = useState(headerData?.tl[0]?.code);
-
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
@@ -42,38 +39,18 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
-
-
     const handleToggle = () => {
         setOpen((prevOpen) => !prevOpen);
     };
-
-    const handleClose = (event: React.MouseEvent<EventTarget>) => {
-        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
-            return;
-        }
-
-        setOpen(false);
-    };
-
     const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
         }
-        setOpen(false);
+
         setFileName(name);
-        //   setFile1(item);
         setFileId(item.id);
 
     };
-
-    const handleListKeyDown = (event: React.KeyboardEvent) => {
-        if (event.key === 'Tab') {
-            event.preventDefault();
-            setOpen(false);
-        }
-    }
-
     // return focus to the button when we transitioned from !open -> open
     const prevOpen = useRef(open);
     useEffect(() => {
@@ -124,23 +101,22 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     //     console.log('convertdata ===> ', JSON.stringify(data, null, 4));
 
     if (error) {
-
-        console.log('Header error ==> \n ', error);
+        //  console.log('Header error ==> \n ', error);
 
         return <div>
             <h1 style={{ color: 'red' }} >Error {error?.message}</h1>
         </div>
-
-
     }
-
 
     return (
         <>
             <AppBar className={classes.header} color="default" position="static">
                 <Toolbar>
                     <Box display="flex" alignItems="center">
-                        <SelectDocument />
+                        <SelectDocument
+                            data={headerData?.files}
+                            chooseFile={handleCloseFile}
+                        />
 
                         <SelectLanguage
                             appDispatch={appDispatch}
@@ -149,10 +125,6 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                             fileName={fileName}
                             setTargetLang={setTargetLang}
                         />
-
-                        {/* <Box ml={4}>
-                            <Typography  component={'span'} variant="body2">反对不正当竞争 推动高质量发展1.docx</Typography>
-                        </Box> */}
 
                         <Box ml={4}>
                             <Button
@@ -163,32 +135,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                             >
                                 {fileName}
                             </Button>
-                            <Popper className={classes.paper} open={open} anchorEl={anchorRef.current} role={undefined} transition disablePortal>
-                                {({ TransitionProps, placement }) => (
-                                    <Grow
-                                        {...TransitionProps}
-                                        style={{ transformOrigin: placement === 'bottom' ? 'left top' : 'left bottom' }}
-                                    >
-                                        <Paper>
-                                            <ClickAwayListener onClickAway={handleClose}>
-                                                <MenuList autoFocusItem={open} id="menu-list-grow" onKeyDown={handleListKeyDown}>
 
-                                                    {(headerData?.files && headerData?.files?.length > 0) ? headerData?.files.map((item: any, index: number) =>
-                                                        <MenuItem key={index} className={classes.item} onClick={(e) => handleCloseFile(e, item?.filename, item)}>{item?.filename}</MenuItem>
-                                                    ) : <div></div>}
-                                                </MenuList>
-                                            </ClickAwayListener>
-                                        </Paper>
-                                    </Grow>
-                                )}
-                            </Popper>
                         </Box>
-
-                        {/* <Box width={250} ml={8.5}>
-                            <Typography  component={'span'} variant="body2" className={classes.progressTextStyle}>Files: 20/100</Typography>
-                            <LinearProgress color="secondary" variant="determinate" value={30} />
-                        </Box> */}
-
                         {showProgressBar()}
                     </Box>
 
@@ -223,8 +171,17 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                     </Box>
                 </Toolbar>
             </AppBar>
-            <SettingModal appDispatch={appDispatch} setThemeType={setThemeType} themeType={themeType} setOpen={setOpenSetting} open={openSetting} />
-            <ShortcutModal setOpen={setOpenShortcut} open={openShortcut} />
+            <SettingModal
+                appDispatch={appDispatch}
+                setThemeType={setThemeType}
+                themeType={themeType}
+                setOpen={setOpenSetting}
+                open={openSetting}
+            />
+            <ShortcutModal
+                setOpen={setOpenShortcut}
+                open={openShortcut}
+            />
         </>
     )
 
