@@ -164,18 +164,12 @@ const ActionWraper = ({
     let d = appState.data;
     const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
     if (data && data.length) {
-      console.log(data);
       SaveSegments({
         variables: {
           data: data
         }
       });
-
     }
-
-
-
-
   }
 
   useEffect(() => {
