@@ -643,14 +643,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
                           <Box style={{ float: "left" }}>
                             {row.isLocked === true
                               ? GetIcon(classes, "lock")
-                              : (row.state === "draft" ||
-                                row.state === "translated") &&
+                              :
                               GetIcon(classes, row.state)}
                           </Box>
                           <Box style={{ float: "right" }}>
-                            {row.state !== "draft" && row.state !== "translated"
-                              ? GetIcon(classes, row.state)
-                              : GetIcon(classes, "initial")}
+                            {GetIcon(classes, row.autoTranslationStatus)}
                           </Box>
                         </Box>
                       </TableCell>
