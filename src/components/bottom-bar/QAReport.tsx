@@ -36,10 +36,7 @@ interface IProps {
 
 const QAReport = ({ value, appState }: IProps) => {
   const classes = useStyles();
-  //   const [isEdit, setEdit] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
-  const [disable, setDisable] = React.useState(true);
-  const [openRow, setOpenRow] = React.useState(false);
 
   const [category, setCategory] = useState({
     Accuracy: false,
@@ -94,7 +91,6 @@ const QAReport = ({ value, appState }: IProps) => {
       (item: any) => item.id === target
     )?.target;
 
-    // rows.forEach((row:any)=>if(row.id === ))
     if (
       !rows.some(
         (row: any) =>
@@ -114,17 +110,13 @@ const QAReport = ({ value, appState }: IProps) => {
           isSaved: false,
         },
       ]);
-    // setEdit(true);
     setShowConfirm(false);
   };
 
   const handleSave = (index: any) => {
-    // setEdit(!isEdit);
     const list = [...rows];
     list[index].isSaved = true;
     setRows(list);
-    // setDisable(true);
-    // setOpenRow(true);
   };
 
   return (
