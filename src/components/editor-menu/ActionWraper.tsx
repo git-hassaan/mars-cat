@@ -27,7 +27,7 @@ import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 // import AppReducer, { initialState } from "../../AppReducer";
 import { withStyles, Theme } from "@material-ui/core/styles";
-import { useMutation } from '@apollo/client';
+import { useMutation, gql } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import { isTemplateExpression } from "typescript";
 
@@ -57,11 +57,13 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
+  const [SaveSegments, { data, error, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+
+  const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
 
   const [isActive, setIsActive] = useState(0.5);
 
-  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
   const handleModalOpen = () => {
     setOpen(true);
   };
@@ -78,10 +80,6 @@ const ActionWraper = ({
       margin: "2px 0",
     },
   }))(Tooltip);
-
-  useEffect(() => {
-
-  }, [appState]);
 
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
@@ -106,12 +104,10 @@ const ActionWraper = ({
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
     if (type === "CONFIRM") {
-
-
-      alert("Confirm Segment (Ctrl+Enter)");
-
+      //  alert("Confirm Segment (Ctrl+Enter)");
+      onConfirmSegment();
     } else if (type === "CONFIRM_CURRENT") {
-      onSaveConfirmSegment();
+      confirmAllSegments();
       //  alert("Confirm Segments of Current Page");
 
     } else if (
@@ -140,18 +136,18 @@ const ActionWraper = ({
   };
 
 
-  const onSaveConfirmSegment = () => {
+  const onConfirmSegment = () => {
+    setSaveAlert('');
     let selected = appState.selected;
-    let data = appState.data;
-    let filterData = data.filter((item: any) => item.id === selected);
+    let data1 = appState.data;
+    let filterData = data1.filter((item: any) => item.id === selected);
     if (filterData[0]) {
       let row = filterData[0];
       let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
       let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
       let target1 = xyz;
-
-      SaveSegments({
-        variables: {
+      let data = [
+        {
           target: target1,
           tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
           sSegmentId: row.sSegmentId,
@@ -159,11 +155,42 @@ const ActionWraper = ({
           state: row.state,
           isLocked: row.isLocked
         }
+      ];
+      SaveSegments({
+        variables: {
+          data: data
+        }
       });
+
     }
 
+  }
+
+  const confirmAllSegments = () => {
+    setSaveAlert('');
+    let d = appState.data;
+    const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
+    if (data && data.length) {
+      SaveSegments({
+        variables: {
+          data: data
+        }
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (saveAlert !== '')
+      alert(saveAlert)
+  }, [saveAlert]);
+
+
+  if (data?.saveSegmentTranslation?.status === 'ok' && !loading) {
+    if (saveAlert === '')
+      setSaveAlert(data?.saveSegmentTranslation?.status);
 
   }
+
 
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string

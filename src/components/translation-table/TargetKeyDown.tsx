@@ -1,7 +1,8 @@
+import { IAppState } from "src/interfaces";
 const TargetKeyDown = (
   event: any,
   appDispatch: any,
-  appState: any,
+  appState: IAppState,
   flag: any,
   menuData: Function,
 ) => {
@@ -54,11 +55,13 @@ const TargetKeyDown = (
     event?.preventDefault();
     menuData("unlock");
   }
-  if (code === 13 && (event?.ctrlKey || event.metaKey)) {
+  if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === true) {
+
     event?.preventDefault();
     menuData("translated");
   }
-  if (code === 13 && (event?.altKey || event.metaKey)) {
+
+  if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     menuData("reviewed");
   }
@@ -66,7 +69,7 @@ const TargetKeyDown = (
     event?.preventDefault();
     menuData("rejected");
   }
-  if (code === 65 && (event?.altKey || event.metaKey)) {
+  if (code === 65 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     menuData("approved");
   }
