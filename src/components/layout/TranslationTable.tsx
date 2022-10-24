@@ -21,6 +21,7 @@ import Menu from "../../components/menu/Menu";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+import Pagination from '@material-ui/lab/Pagination';
 
 import {
   HandleReplaceWith,
@@ -38,9 +39,12 @@ interface IProps {
   appDispatch: Function;
   toggle: any;
   setToggle: Function;
+  count: any,
+  page: any,
+  handlePage: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, page, handlePage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -56,7 +60,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
   const [isLocked, setIsLocked]: any = useState(false);
-
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
   const changeTab = (id: any) => {
@@ -85,26 +88,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
       margin: '2px 0'
     },
   }))(Tooltip);
-  // const handleContextMenu = (e: any) => {
-  //   e.preventDefault();
-  //   e.clientX + 347 > window.innerWidth
-  //     ? setX(`${window.innerWidth - 377}px`)
-  //     : setX(e.clientX);
-  //   if (e.clientY < 350) {
-  //     if (window.scrollY > 320 && window.scrollY < 360) {
-  //       setY(`${e.clientY + 250}px`);
-  //     } else {
-  //       setY(`${e.clientY + 0}px`);
-  //     }
-  //   } else if (e.clientY > 650 && window.scrollY > 360) {
-  //     setY(`${e.clientY - 10}px`);
-  //   } else {
-  //     setY(`${e.clientY - 50}px`);
-  //   }
-  //   setShowMenu(true);
-  // };
+
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
+
   const handleContextMenu = useCallback(
     (event) => {
       event.preventDefault();
@@ -152,7 +139,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     checkPropagation();
   }, [appState.data]);
 
-
   const onSaveSegments = (row: ISegment) => {
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
@@ -172,8 +158,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
         isLocked: row.isLocked
       }
     });
-
-
   }
 
   const checkPropagation = () => {
@@ -265,7 +249,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
-
     let selected_data = translationData.filter((element: any) => element.id === selected);
     let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
     const text: any = window.getSelection()?.toString();
@@ -323,8 +306,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     }
     setFlag("t");
   };
-
-
 
   const handleFocusSource = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -504,11 +485,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
     </div>
   }
 
-
   return (
     <Box>
       {show ? (
-
         <Menu
           x={x} y={y}
           menuData={menuData}
@@ -545,7 +524,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
           <TableContainer
           //  onBlur={()=>appState.selected = 0}
           >
-
             <Table
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
@@ -699,6 +677,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle }: IProps) 
               </TableBody>
             </Table>
           </TableContainer>
+
+          <div className={classes.root}>
+            <Pagination
+              count={count}
+              page={page}
+              onChange={handlePage}
+              shape="rounded" />
+          </div>
         </Box>
       </Paper>
     </Box>

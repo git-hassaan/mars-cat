@@ -60,7 +60,7 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
     if (onRightClickData)
       navigator?.clipboard?.writeText(onRightClickData)
         .then(function () {
-          alert(onRightClickData)
+          // alert(onRightClickData)
           console.log('Async: Copying to clipboard was successful!');
         }, function (err) {
           console.error('Async: Could not copy text: ', err);

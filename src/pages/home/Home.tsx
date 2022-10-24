@@ -6,8 +6,6 @@ import {
     ThemeConfigDark,
     ThemeConfigGreen,
 } from "src/material-ui";
-
-import Pagination from '@material-ui/lab/Pagination';
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
 import { useQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
@@ -36,15 +34,12 @@ const Home = () => {
 
     useEffect(() => {
         //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
-
         if (state?.pagination && state?.pagination[0]) {
             let totalP = state?.pagination[0]?.totalPages;
             let currentP = state.pagination[0].currentPage;
             settotalPages(parseInt(totalP));
             setcurretPage(currentP);
         }
-
-
     }, [state.pagination]);
 
     // useEffect(() => {
@@ -114,17 +109,7 @@ const Home = () => {
                     pb={expanded ? "320px" : 8}
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} />
-
-                    <div className={classes.root}>
-                        <Pagination
-                            count={totalPages}
-                            page={currentPage}
-                            onChange={handleChangePagination}
-                            shape="rounded" />
-
-                    </div>
-
+                    <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} count={totalPages} page={currentPage} handlePage={handleChangePagination} />
                 </Box>
                 <BottomBar
                     appState={state}

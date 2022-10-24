@@ -12,9 +12,12 @@ interface IProps {
 	appState: IAppState,
 	toggle: any,
 	setToggle: Function,
+	count: any,
+	page: any,
+	handlePage: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle }: IProps) => {
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle, count, page, handlePage }: IProps) => {
 
 	return (
 		<Box mt={1.5}>
@@ -25,6 +28,9 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle }: IProps) => {
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
+						count={count}
+						page={page}
+						handlePage={handlePage}
 					/>
 				</Grid>
 				<Grid item xs={4}>
