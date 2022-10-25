@@ -7,7 +7,7 @@ import {
     ThemeConfigGreen,
 } from "src/material-ui";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
-import { useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
@@ -25,14 +25,19 @@ const Home = () => {
     const [currentPage, setcurretPage] = useState(1);
     let projectId = "202209231663918116";
 
-    const { data, loading, error } = useQuery(
-        PROJECT_DETAIL(projectId)
+    const [GetProjectDetailById, { data, loading, error }] = useLazyQuery(
+        PROJECT_DETAIL
     );
-
     // let loading = false;
     // let data: any = null;
 
     useEffect(() => {
+        GetProjectDetailById({
+            variables: {
+                id: projectId
+            }
+        });
+
         //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
         if (state?.pagination && state?.pagination[0]) {
             let totalP = state?.pagination[0]?.totalPages;
