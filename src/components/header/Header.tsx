@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
     AppBar, Toolbar, Typography, Box, Button, LinearProgress,
-    MenuItem, Popper, Grow, Paper, ClickAwayListener, MenuList
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import SelectLanguage from './SelectLanguage';
@@ -13,6 +12,8 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
+
+// import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 
 
 interface IProps {
@@ -36,6 +37,8 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
     const { data, error } = useQuery(GET_FILESEGMENTS_BY_LANGUAGE(fileId, projectId, targetLang, currentPage)); // none
+
+
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
@@ -97,8 +100,10 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
         </Box>;
     };
 
-    // if (data)
-    //     console.log('convertdata ===> ', JSON.stringify(data, null, 4));
+    // if (data && data?.getFileProgress) {
+    //     //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
+    //     console.log('convertdata ===> ', data.getFileProgress);
+    // }
 
     if (error) {
         //  console.log('Header error ==> \n ', error);
