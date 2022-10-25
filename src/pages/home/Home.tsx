@@ -25,6 +25,8 @@ const Home = () => {
     const [currentPage, setcurretPage] = useState(1);
     let projectId = "202209231663918116";
 
+    let userType = state.user_type;
+
     const { data, loading, error } = useQuery(
         PROJECT_DETAIL(projectId)
     );
@@ -100,6 +102,7 @@ const Home = () => {
                     headerData={data?.getProjectDetailById}
                     projectId={projectId}
                     currentPage={currentPage}
+                    userType={userType}
                 />}
 
                 <Box
