@@ -96,7 +96,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
     else setIsAllChecked(1);
     if (excluded.length < 1) setIsAllExcluded(0);
     else setIsAllExcluded(1);
-  }, [checked, excluded]);
+  }, [checked, excluded, childValue]);
 
   const handleOpen = () => {
     setOpen(true);

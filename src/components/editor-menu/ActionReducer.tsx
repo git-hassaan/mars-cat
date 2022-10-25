@@ -151,7 +151,7 @@ export const intialState: IState = {
     {
       name: "forbidden_words",
       check: false,
-      value: "alpha beta gemma mega gega",
+      value: "",
     },
     {
       name: "not_confirmed",

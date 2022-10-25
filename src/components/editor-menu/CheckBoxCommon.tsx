@@ -122,7 +122,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
       localStorage.setItem("common", JSON.stringify(actionState.common));
     if (checked.length < 1) setIsAllChecked(0);
     else setIsAllChecked(1);
-  }, [checked, punctuationChild]);
+  }, [checked, punctuationChild, variable, forbidden]);
 
   const handleNo = () => {
     setShowConfirm(false);
@@ -202,16 +202,9 @@ export default function CheckBoxCommon({ actionState }: IProps) {
   const handleSave = () => {
     setEdit(!isEdit);
     setRows(rows);
-    // console.log(openRow, " :openRow saved : ", rows);
     setDisable(true);
     setOpenRow(true);
   };
-
-  // const handleEdit = (i:any) => {
-  //     // If edit mode is true setEdit will
-  //     // set it to false and vice versa
-  //     setEdit(!isEdit);
-  // };
 
   const handleAdd = () => {
     setRows([
@@ -234,7 +227,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
   const handleClose = () => {
     setOpen(false);
   };
-
+  const handleVariable = (event: any) => {
+    actionState.common[7].value = event.target.value;
+    setVariable(event.target.value);
+  }; const handleForbidden = (event: any) => {
+    actionState.common[11].value = event.target.value;
+    setForbidden(event.target.value);
+  };
   const handleChangeAll = (event: any) => {
     let temp = checked;
     let punctuation = punctuationChild;
@@ -807,6 +806,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                   variant="outlined"
                   size="small"
                   defaultValue="\{\d+}"
+                  onChange={handleVariable}
                 />
                 <Box mt={1}>
                   <li>
@@ -825,6 +825,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                   maxRows={10}
                   value={forbidden}
                   className={classes.textArea}
+                  onChange={handleForbidden}
                 />
               </Box>
             </Box>
