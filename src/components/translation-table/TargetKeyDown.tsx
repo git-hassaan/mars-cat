@@ -1,9 +1,10 @@
+import { IAppState } from "src/interfaces";
 const TargetKeyDown = (
   event: any,
   appDispatch: any,
-  appState: any,
+  appState: IAppState,
   flag: any,
-  menuData: Function
+  menuData: Function,
 ) => {
   var code = event?.keyCode;
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
@@ -37,31 +38,30 @@ const TargetKeyDown = (
     appState.data.forEach((element: any, index: number) => {
       if (element.id === appState.selected) {
         if (index + 1 < appState.data?.length) {
-          let ele: any = document.getElementById(
-            "custom-editor" + appState.data[index + 1]?.id
-          );
+          let ele: any = document.getElementById('custom-editor' + appState.data[index + 1]?.id);
           ele.focus();
         }
+
       }
-    });
+    })
   }
 
-  if (code === 76 && (event?.ctrlKey || event.metaKey)) {
-    // lock
+  if (code === 76 && (event?.ctrlKey || event.metaKey)) { // lock
     event?.preventDefault();
     menuData("lock");
   }
 
-  if (code === 75 && (event?.ctrlKey || event.metaKey)) {
-    // unlock
+  if (code === 75 && (event?.ctrlKey || event.metaKey)) { // unlock
     event?.preventDefault();
     menuData("unlock");
   }
-  if (code === 13 && (event?.ctrlKey || event.metaKey)) {
+  if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === true) {
+
     event?.preventDefault();
     menuData("translated");
   }
-  if (code === 13 && (event?.altKey || event.metaKey)) {
+
+  if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     menuData("reviewed");
   }
@@ -69,13 +69,17 @@ const TargetKeyDown = (
     event?.preventDefault();
     menuData("rejected");
   }
-  if (code === 65 && (event?.altKey || event.metaKey)) {
+  if (code === 65 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     menuData("approved");
   }
+
+
+
 };
 
 export default TargetKeyDown;
+
 
 // const TargetKeyUp = (
 //   event: any,

@@ -1,145 +1,139 @@
 import React, { useEffect, useState } from "react";
 import { IconButton } from "@material-ui/core";
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  AppBar,
-  Box,
-  Tab,
-  Tabs,
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    AppBar,
+    Box,
+    Tab,
+    Tabs,
 } from "@material-ui/core";
 import { a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import HistoryTab from "./HistoryTab";
-import VerifyTab from "./VerifyTab";
+import QATab from "./QATab";
 import SearchTab from "./SearchTab";
 import useStyles from "./BottomBarStyles";
 import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
 
 interface IProps {
-  appState: IAppState;
-  appDispatch: Function;
+    appState: IAppState;
+    appDispatch: Function;
 }
 
 const BottomBar = ({ appState, appDispatch }: IProps) => {
-  const classes = useStyles();
-  const [value, setValue] = useState("search");
-  const [expanded, setExpanded] = useState(false);
+    const classes = useStyles();
+    const [value, setValue] = useState("search");
+    const [expanded, setExpanded] = useState(false);
 
-  const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
-    if (!expanded) {
-      appState.concordSearch.nav = 0;
-      setExpanded(true);
-    } else {
-      event.stopPropagation();
-    }
-    setValue(newValue);
-  };
+    const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
+        if (!expanded) {
+            appState.concordSearch.nav = 0;
+            setExpanded(true);
+        } else {
+            event.stopPropagation();
+        }
+        setValue(newValue);
+    };
 
-  useEffect(() => {
-    const temp = appState.concordSearch;
-    setExpanded(temp.expanded);
-    if (temp.nav === 1) setValue("search");
-    else setValue(value);
-  }, [appState.concordSearch.text, appState.concordSearch.expanded]);
+    useEffect(() => {
+        const temp = appState.concordSearch;
+        setExpanded(temp.expanded);
+        if (temp.nav === 1) setValue("search");
+        else setValue(value);
+    }, [appState.concordSearch.text, appState.concordSearch.expanded]);
 
-  return (
-    <Box
-      className={classes.footerWrap}
-      position="fixed"
-      bottom={0}
-      left={0}
-      right={0}
-    >
-      <Accordion
-        expanded={expanded}
-        onChange={() => {
-          appState.concordSearch.expanded = !appState.concordSearch.expanded;
-          return setExpanded(!expanded);
-        }}
-      >
-        <AccordionSummary
-          aria-controls="panel1a-content"
-          id="panel1a-header"
-          className={classes.accordionSummary}
+    return (
+        <Box
+            className={classes.footerWrap}
+            position="fixed"
+            bottom={0}
+            left={0}
+            right={0}
         >
-          <IconButton>
-            {expanded ? (
-              <Icons.ExpandMoreIcon className="color_white" />
-            ) : (
-              <Icons.ExpandLessIcon className="color_white" />
-            )}
-          </IconButton>
-          <AppBar position="static" color="default">
-            <Tabs
-              indicatorColor="primary"
-              textColor="primary"
-              value={value}
-              onChange={handleChange}
+            <Accordion
+                expanded={expanded}
+                onChange={() => {
+                    appState.concordSearch.expanded = !appState.concordSearch.expanded;
+                    return setExpanded(!expanded);
+                }}
             >
-              <Tab
-                value="search"
-                label={
-                  <Box fontSize="14px" fontFamily="Roboto Medium">
-                    CONCORDANCE SEARCH
-                  </Box>
-                }
-                {...a11yProps("search")}
-              />
-              <Tab
-                value="history"
-                label={
-                  <Box fontSize="14px" fontFamily="Roboto Medium">
-                    HISTORY
-                  </Box>
-                }
-                wrapped
-                {...a11yProps("history")}
-              />
-              <Tab
-                value="verify"
-                label={
-                  <Box fontSize="14px" fontFamily="Roboto Medium">
-                    VERIFY RESULT
-                  </Box>
-                }
-                {...a11yProps("verify")}
-              />
-              {!appState.user_type.translate && (
-                <Tab
-                  value="qaReport"
-                  label={
-                    <Box fontSize="14px" fontFamily="Roboto Medium">
-                      QA
+                <AccordionSummary
+                    aria-controls="panel1a-content"
+                    id="panel1a-header"
+                    className={classes.accordionSummary}
+                >
+                    <IconButton>
+                        {expanded ? (
+                            <Icons.ExpandMoreIcon className="color_white" />
+                        ) : (
+                            <Icons.ExpandLessIcon className="color_white" />
+                        )}
+                    </IconButton>
+                    <AppBar position="static" color="default">
+                        <Tabs
+                            indicatorColor="primary"
+                            textColor="primary"
+                            value={value}
+                            onChange={handleChange}
+                        >
+                            <Tab
+                                value="search"
+                                label={
+                                    <Box fontSize="14px" fontFamily="Roboto Medium">
+                                        CONCORDANCE SEARCH
+                                    </Box>
+                                }
+                                {...a11yProps("search")}
+                            />
+                            <Tab
+                                value="history"
+                                label={
+                                    <Box fontSize="14px" fontFamily="Roboto Medium">
+                                        HISTORY
+                                    </Box>
+                                }
+                                wrapped
+                                {...a11yProps("history")}
+                            />
+                            <Tab
+                                value="qa"
+                                label={
+                                    <Box fontSize="14px" fontFamily="Roboto Medium">
+                                        VERIFY RESULT
+                                    </Box>
+                                }
+                                {...a11yProps("qa")}
+                            />
+                            <Tab
+                                value="qaReport"
+                                label={
+                                    <Box fontSize="14px" fontFamily="Roboto Medium">
+                                        QA
+                                    </Box>
+                                }
+                                {...a11yProps("qa_report")}
+                            />
+                        </Tabs>
+                    </AppBar>
+                </AccordionSummary>
+                <AccordionDetails className={classes.accordionDetails}>
+                    <Box width="100%" height={250} overflow="auto" p={2} pt={0}>
+                        <SearchTab
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                        />
+                        <HistoryTab value={value} />
+                        <QATab value={value} />
+                        <QAReport value={value} />
                     </Box>
-                  }
-                  {...a11yProps("qa_report")}
-                />
-              )}
-            </Tabs>
-          </AppBar>
-        </AccordionSummary>
-        <AccordionDetails className={classes.accordionDetails}>
-          <Box width="100%" height={250} overflow="auto" p={2} pt={0}>
-            <SearchTab
-              value={value}
-              appState={appState}
-              appDispatch={appDispatch}
-            />
-            <HistoryTab value={value} />
-            <VerifyTab value={value} />
-            <QAReport
-              value={value}
-              appState={appState}
-              appDispatch={appDispatch}
-            />
-          </Box>
-        </AccordionDetails>
-      </Accordion>
-    </Box>
-  );
+                </AccordionDetails>
+            </Accordion>
+        </Box>
+    );
 };
 
 export default React.memo(BottomBar);

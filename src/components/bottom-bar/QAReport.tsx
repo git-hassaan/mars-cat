@@ -1,389 +1,370 @@
 import React, { useState } from "react";
 import {
-  Box,
-  Paper,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
-  TextField,
-  Button,
-  FormControl,
-  Select,
-  MenuItem,
-  IconButton,
+    Box,
+    Paper,
+    Table,
+    TableHead,
+    TableRow,
+    TableCell,
+    TableBody,
+    TextField,
+    Button,
+    FormControl,
+    Select,
+    MenuItem,
+    IconButton,
 } from "@material-ui/core";
 import useStyles from "../../pages/home/HomeStyles";
-import { TabPanel } from "src/material-ui";
-import {
-  Dialog,
-  DialogTitle,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-} from "@material-ui/core";
-import AddIcon from "@material-ui/icons/Add";
-import SaveIcon from "@material-ui/icons/Save";
-import DeleteIcon from "@material-ui/icons/Delete";
-import { IAppState } from "src/interfaces";
+import { TabPanel } from 'src/material-ui';
+import { Dialog, DialogTitle, DialogActions, DialogContent, DialogContentText } from '@material-ui/core';
+import AddIcon from '@material-ui/icons/Add';
+import SaveIcon from '@material-ui/icons/Save';
+import DeleteIcon from '@material-ui/icons/Delete';
 
 interface IProps {
-  value: string;
-  appState: IAppState;
-  appDispatch: Function;
+    value: string
 }
 
-const QAReport = ({ value, appState }: IProps) => {
-  const classes = useStyles();
-  const [showConfirm, setShowConfirm] = React.useState(false);
+const QAReport = ({ value }: IProps) => {
+    const classes = useStyles();
 
-  const [category, setCategory] = useState({
-    Accuracy: false,
-    Language: false,
-    Instruction: false,
-  });
+    const [isEdit, setEdit] = React.useState(false);
+    const [showConfirm, setShowConfirm] = React.useState(false);
+    const [disable, setDisable] = React.useState(true);
+    const [openRow, setOpenRow] = React.useState(false);
 
-  const [severity, setSeverity] = useState({
-    Minor: false,
-    Major: false,
-    Critical: false,
-  });
-
-  const [rows, setRows]: any = useState([]);
-
-  const handleInputChange = (e: any, index: any) => {
-    // setDisable(false);
-    const { name, value }: any = e.target;
-    const list: any = [...rows];
-    list[index][name] = value;
-    setCategory({
-      ...category,
-      Language: e.target.value === "Language",
-      Instruction: e.target.value === "Instruction",
+    const [category, setCategory] = useState({
+        Accuracy: false,
+        Language: false,
+        Instruction: false,
     });
-    setSeverity({
-      ...severity,
-      Major: e.target.value === "Major",
-      Critical: e.target.value === "Critical",
+
+    const [severity, setSeverity] = useState({
+        Minor: false,
+        Major: false,
+        Critical: false,
     });
-    setRows(list);
-  };
 
-  const handleConfirm = () => {
-    setShowConfirm(true);
-  };
+    const [rows, setRows]: any = useState([]);
 
-  const handleNo = () => {
-    setShowConfirm(false);
-  };
+    const handleInputChange = (e: any, index: any) => {
+        setDisable(false);
+        const { name, value }: any = e.target;
+        const list: any = [...rows];
+        list[index][name] = value;
+        setCategory({
+            ...category,
+            Language: e.target.value === 'Language',
+            Instruction: e.target.value === 'Instruction',
+        });
+        setSeverity({
+            ...severity,
+            Major: e.target.value === 'Major',
+            Critical: e.target.value === 'Critical',
+        });
+        setRows(list);
+    };
 
-  const handleRemoveClick = (i: any) => {
-    const list = [...rows];
-    list.splice(i, 1);
-    setRows(list);
-    setShowConfirm(false);
-  };
+    const handleConfirm = () => {
+        setShowConfirm(true);
+    };
 
-  const handleAdd = () => {
-    let target = appState.selected;
-    let targetText = appState.data.find(
-      (item: any) => item.id === target
-    )?.target;
+    const handleNo = () => {
+        setShowConfirm(false);
+    };
 
-    if (
-      !rows.some(
-        (row: any) =>
-          row.id ===
-          appState?.data?.find((item: any) => item.id === target)?.segmentCount
-      )
-    )
-      setRows([
-        ...rows,
-        {
-          id: appState.data.find((item: any) => item.id === target)
-            ?.segmentCount,
-          translation: targetText,
-          revision: targetText,
-          category: "Accuracy",
-          severity: "Minor",
-          isSaved: false,
-        },
-      ]);
-    setShowConfirm(false);
-  };
+    const handleRemoveClick = (i: any) => {
+        const list = [...rows];
+        list.splice(i, 1);
+        setRows(list);
+        setShowConfirm(false);
+    };
 
-  const handleSave = (index: any) => {
-    const list = [...rows];
-    list[index].isSaved = true;
-    setRows(list);
-  };
+    const handleAdd = () => {
+        setRows([
+            ...rows,
+            {
+                id: rows.length + 1, firstname: "",
+                lastname: "", category: "", severity: "", action: ""
+            },
+        ]);
+        setEdit(true);
+        setShowConfirm(false);
+    };
 
-  return (
-    <TabPanel value={value} index="qaReport">
-      <>
-        <Box height="100%">
-          <Paper className={classes.boxWrap} elevation={1}>
-            <Box px={3} py={2.25}>
-              <Box className={classes.qaFields} mb={4}>
-                <Table>
-                  <TableBody>
-                    <Box>
-                      <Table
-                        className={`${classes.table} innerTable`}
-                        size="small"
-                        aria-label="a dense table"
-                      >
-                        <TableHead>
-                          <TableRow>
-                            <TableCell className={classes.cellStyles}>
-                              No
-                            </TableCell>
-                            <TableCell className={classes.cellStyles}>
-                              Translation
-                            </TableCell>
-                            <TableCell className={classes.cellStyles}>
-                              Suggested Revision
-                            </TableCell>
-                            <TableCell className={classes.cellStyles}>
-                              Error Category
-                            </TableCell>
-                            <TableCell className={classes.cellStyles}>
-                              Error Severity
-                            </TableCell>
-                            <TableCell className={classes.cellStyles}>
-                              Actions
-                            </TableCell>
-                          </TableRow>
-                        </TableHead>
+    const handleSave = () => {
+        setEdit(!isEdit);
+        setRows(rows);
+        console.log(openRow, " :openRow saved : ", rows);
+        setDisable(true);
+        setOpenRow(true);
+    };
 
-                        <TableBody>
-                          {rows.map((row: any, i: any) => {
-                            return (
-                              <TableRow className="tableRow">
-                                <>
-                                  <TableCell className={classes.cellStyles}>
-                                    <Box>{row.id}</Box>
-                                  </TableCell>
-                                  {/* Translation */}
-                                  <TableCell className={classes.cellStyles}>
-                                    {row.isSaved === false ? (
-                                      <TextField
-                                        variant="outlined"
-                                        size="small"
-                                        style={{ width: "100%" }}
-                                        value={row.translation}
-                                        name="translation"
-                                        onChange={(e) =>
-                                          handleInputChange(e, i)
-                                        }
-                                      />
-                                    ) : (
-                                      <Box maxWidth={"440px"}>
-                                        {row.translation}
-                                      </Box>
-                                    )}
-                                  </TableCell>
-                                  {/* Rivision */}
-                                  <TableCell className={classes.cellStyles}>
-                                    {row.isSaved === false ? (
-                                      <TextField
-                                        variant="outlined"
-                                        size="small"
-                                        style={{ width: "100%" }}
-                                        //
-                                        value={row.revision}
-                                        name="revision"
-                                        onChange={(e) =>
-                                          handleInputChange(e, i)
-                                        }
-                                      />
-                                    ) : (
-                                      <Box maxWidth={"440px"}>
-                                        {row.revision}
-                                      </Box>
-                                    )}
-                                  </TableCell>
 
-                                  {/* Category */}
-                                  <TableCell className={classes.cellStyles}>
-                                    {row.isSaved === false ? (
-                                      <FormControl
-                                        className={classes.qaSelect}
-                                        variant="outlined"
-                                      >
-                                        <Select
-                                          name="category"
-                                          onChange={(e) =>
-                                            handleInputChange(e, i)
-                                          }
-                                          value={row.category}
-                                          className="selectInput"
-                                        >
-                                          <MenuItem value="Accuracy" selected>
-                                            Accuracy
-                                          </MenuItem>
-                                          <MenuItem value="Language">
-                                            Language
-                                          </MenuItem>
-                                          <MenuItem value="Instruction">
-                                            Instruction
-                                          </MenuItem>
-                                        </Select>
-                                      </FormControl>
-                                    ) : (
-                                      row.category
-                                    )}
-                                  </TableCell>
+    return (
+        <TabPanel value={value} index="qaReport">
+            <>
+                <Box height="100%">
+                    <Paper className={classes.boxWrap} elevation={1}>
+                        <Box px={3} py={2.25}>
+                            <Box className={classes.qaFields} mb={4}>
+                                <Table>
+                                    <TableBody>
+                                        <Box>
+                                            <Table
+                                                className={`${classes.table} innerTable`}
+                                                size="small"
+                                                aria-label="a dense table"
+                                            >
+                                                <TableHead>
+                                                    <TableRow>
+                                                        <TableCell className={classes.cellStyles}>No</TableCell>
+                                                        <TableCell className={classes.cellStyles}>Translation</TableCell>
+                                                        <TableCell className={classes.cellStyles}>Suggested Revision</TableCell>
+                                                        <TableCell className={classes.cellStyles}>Error Category</TableCell>
+                                                        <TableCell className={classes.cellStyles}>Error Severity</TableCell>
+                                                        <TableCell className={classes.cellStyles}>Actions</TableCell>
+                                                    </TableRow>
+                                                </TableHead>
 
-                                  {/* Error severity*/}
-                                  <TableCell className={classes.cellStyles}>
-                                    {row.isSaved === false ? (
-                                      <FormControl
-                                        className={classes.qaSelect}
-                                        variant="outlined"
-                                      >
-                                        <Select
-                                          name="severity"
-                                          onChange={(e) =>
-                                            handleInputChange(e, i)
-                                          }
-                                          value={row.severity}
-                                          className="selectInput"
-                                        >
-                                          <MenuItem value="Minor">
-                                            Minor
-                                          </MenuItem>
-                                          <MenuItem value="Major">
-                                            Major
-                                          </MenuItem>
-                                          <MenuItem value="Critical">
-                                            Critical
-                                          </MenuItem>
-                                        </Select>
-                                      </FormControl>
-                                    ) : row.severity === "Minor" ? (
-                                      <Box className={classes.minorSeverity}>
-                                        {row.severity}
-                                      </Box>
-                                    ) : row.severity === "Major" ? (
-                                      <Box className={classes.majorSeverity}>
-                                        {row.severity}
-                                      </Box>
-                                    ) : row.severity === "Critical" ? (
-                                      <Box className={classes.criticalSeverity}>
-                                        {row.severity}
-                                      </Box>
-                                    ) : (
-                                      ""
-                                    )}
-                                  </TableCell>
+                                                <TableBody>
+                                                    {rows.map((row: any, i: any) => {
+                                                        return (
+                                                            <TableRow className="tableRow">
+                                                                {isEdit ?
+                                                                    (
+                                                                        <>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <Box>{row.id}</Box>
+                                                                            </TableCell>
 
-                                  {/* Icon save or delete */}
-                                  <TableCell
-                                    align="center"
-                                    className={classes.cellStyles}
-                                  >
-                                    {row.isSaved === false ? (
-                                      <Box mr={1}>
-                                        <IconButton
-                                          size="medium"
-                                          onClick={() => handleSave(i)}
-                                        >
-                                          <SaveIcon
-                                            fontSize="small"
-                                            style={{ color: "#212121" }}
-                                          />
-                                        </IconButton>
-                                      </Box>
-                                    ) : (
-                                      // delete icon
-                                      <IconButton
-                                        size="medium"
-                                        onClick={handleConfirm}
-                                      >
-                                        <DeleteIcon
-                                          fontSize="small"
-                                          style={{ color: "#212121" }}
-                                        />
-                                      </IconButton>
-                                    )}
-                                  </TableCell>
-                                </>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <TextField
+                                                                                    variant='outlined'
+                                                                                    size="small"
+                                                                                    style={{ width: '100%' }}
+                                                                                    // 
+                                                                                    value={row.firstname}
+                                                                                    name="firstname"
+                                                                                    onChange={(e) => handleInputChange(e, i)}
+                                                                                />
+                                                                            </TableCell>
 
-                                {showConfirm && (
-                                  <Box>
-                                    <Dialog
-                                      open={showConfirm}
-                                      onClose={handleNo}
-                                      aria-labelledby="alert-dialog-title"
-                                      aria-describedby="alert-dialog-description"
-                                      classes={{ paper: classes.paper }}
-                                    >
-                                      <DialogTitle
-                                        className={classes.dialogTitle}
-                                        id="alert-dialog-title"
-                                      >
-                                        {"Confirm Delete"}
-                                      </DialogTitle>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <TextField
+                                                                                    variant='outlined'
+                                                                                    size="small"
+                                                                                    style={{ width: '100%' }}
+                                                                                    //  
+                                                                                    value={row.lastname}
+                                                                                    name="lastname"
+                                                                                    onChange={(e) => handleInputChange(e, i)}
+                                                                                />
+                                                                            </TableCell>
 
-                                      <DialogContent
-                                        className={classes.dialogContent}
-                                      >
-                                        <DialogContentText id="alert-dialog-description">
-                                          Are you sure to delete it?
-                                        </DialogContentText>
-                                      </DialogContent>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <FormControl className={classes.qaSelect} variant="outlined">
+                                                                                    <Select
+                                                                                        name="category"
+                                                                                        onChange={(e) => handleInputChange(e, i)}
+                                                                                        value={row.category}
+                                                                                        className='selectInput'
+                                                                                    >
+                                                                                        <MenuItem value="Accuracy" selected>Accuracy</MenuItem>
+                                                                                        <MenuItem value="Language">Language</MenuItem>
+                                                                                        <MenuItem value="Instruction">Instruction</MenuItem>
 
-                                      <DialogActions
-                                        className={classes.dialogActions}
-                                      >
-                                        <Button
-                                          onClick={() => handleRemoveClick(i)}
-                                          color="primary"
-                                          variant="contained"
-                                          autoFocus
-                                        >
-                                          Yes
-                                        </Button>
-                                        <Button onClick={handleNo} autoFocus>
-                                          No
-                                        </Button>
-                                      </DialogActions>
-                                    </Dialog>
-                                  </Box>
-                                )}
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
+                                                                                    </Select>
+                                                                                </FormControl>
+                                                                            </TableCell>
 
-                        <Box
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                          }}
-                        >
-                          <Box display="flex">
-                            <IconButton onClick={handleAdd}>
-                              <AddIcon
-                                style={{ color: "#4b8ac7" }}
-                                fontSize={"medium"}
-                              />
-                            </IconButton>
-                          </Box>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <FormControl className={classes.qaSelect} variant="outlined">
+                                                                                    <Select
+                                                                                        name="severity"
+                                                                                        onChange={(e) => handleInputChange(e, i)}
+                                                                                        value={row.severity}
+                                                                                        className='selectInput'
+                                                                                    >
+                                                                                        <MenuItem value="Minor">Minor</MenuItem>
+                                                                                        <MenuItem value="Major">Major</MenuItem>
+                                                                                        <MenuItem value="Critical">Critical</MenuItem>
+                                                                                    </Select>
+                                                                                </FormControl>
+                                                                            </TableCell>
+
+                                                                            <TableCell align="center" className={classes.cellStyles}>
+                                                                                {isEdit ? (
+                                                                                    <>
+                                                                                        {rows.length !== 0 && (
+                                                                                            <Box mr={1}>
+                                                                                                {disable ? (
+                                                                                                    <IconButton disabled size='medium' onClick={handleSave}>
+                                                                                                        <SaveIcon fontSize="small" style={{ color: "#212121" }} />
+                                                                                                    </IconButton>
+                                                                                                ) : (
+                                                                                                    <IconButton size='medium' onClick={handleSave}>
+                                                                                                        <SaveIcon fontSize="small" style={{ color: "#212121" }} />
+                                                                                                    </IconButton>
+                                                                                                )}
+                                                                                            </Box>
+                                                                                        )}
+                                                                                    </>
+                                                                                ) : (
+                                                                                    <IconButton size='medium' onClick={handleConfirm}>
+                                                                                        <DeleteIcon fontSize="small" style={{ color: "#212121" }} />
+                                                                                    </IconButton>
+                                                                                )}
+                                                                            </TableCell>
+                                                                        </>
+                                                                    ) :
+                                                                    !isEdit ? (
+                                                                        <>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <Box>{row.id}</Box>
+                                                                            </TableCell>
+
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <Box maxWidth={'440px'}>
+                                                                                    {row.firstname}
+                                                                                </Box>
+                                                                            </TableCell>
+
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <Box maxWidth={'440px'}>
+                                                                                    {row.lastname}
+                                                                                </Box>
+                                                                            </TableCell>
+
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                {row.category}
+                                                                            </TableCell>
+
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                {(row.severity === "Minor") ?
+                                                                                    <Box className={classes.minorSeverity}>
+                                                                                        {row.severity}
+                                                                                    </Box>
+                                                                                    :
+                                                                                    (row.severity === "Major") ?
+                                                                                        <Box className={classes.majorSeverity}>
+                                                                                            {row.severity}
+                                                                                        </Box>
+                                                                                        :
+                                                                                        (row.severity === "Critical") ?
+                                                                                            <Box className={classes.criticalSeverity}>
+                                                                                                {row.severity}
+                                                                                            </Box>
+                                                                                            : ''
+                                                                                }
+                                                                            </TableCell>
+
+                                                                            <TableCell className={classes.cellStyles} component="th" scope="row">
+                                                                                {isEdit ? (
+                                                                                    <>
+                                                                                        {rows.length !== 0 && (
+                                                                                            <Box mr={1}>
+                                                                                                {disable ? (
+                                                                                                    <IconButton disabled size='medium' onClick={handleSave}>
+                                                                                                        <SaveIcon fontSize="small" style={{ color: "#212121" }} />
+                                                                                                    </IconButton>
+                                                                                                ) : (
+                                                                                                    <IconButton size='medium' onClick={handleSave}>
+                                                                                                        <SaveIcon fontSize="small" style={{ color: "#212121" }} />
+                                                                                                    </IconButton>
+                                                                                                )}
+                                                                                            </Box>
+                                                                                        )}
+                                                                                    </>
+                                                                                ) : (
+                                                                                    <IconButton size='medium' onClick={handleConfirm}>
+                                                                                        <DeleteIcon fontSize="small" style={{ color: "#212121" }} />
+                                                                                    </IconButton>
+                                                                                )}
+                                                                            </TableCell>
+                                                                        </>
+                                                                    ) : ''
+                                                                }
+
+                                                                {showConfirm && (
+                                                                    <Box>
+                                                                        <Dialog
+                                                                            open={showConfirm}
+                                                                            onClose={handleNo}
+                                                                            aria-labelledby="alert-dialog-title"
+                                                                            aria-describedby="alert-dialog-description"
+                                                                            classes={{ paper: classes.paper }}
+                                                                        >
+                                                                            <DialogTitle className={classes.dialogTitle} id="alert-dialog-title">
+                                                                                {"Confirm Delete"}
+                                                                            </DialogTitle>
+
+                                                                            <DialogContent className={classes.dialogContent}>
+                                                                                <DialogContentText id="alert-dialog-description">
+                                                                                    Are you sure to delete it?
+                                                                                </DialogContentText>
+                                                                            </DialogContent>
+
+                                                                            <DialogActions className={classes.dialogActions}>
+                                                                                <Button
+                                                                                    onClick={() => handleRemoveClick(i)}
+                                                                                    color="primary"
+                                                                                    variant='contained'
+                                                                                    autoFocus
+                                                                                >
+                                                                                    Yes
+                                                                                </Button>
+                                                                                <Button
+                                                                                    onClick={handleNo}
+                                                                                    autoFocus
+                                                                                >
+                                                                                    No
+                                                                                </Button>
+                                                                            </DialogActions>
+
+                                                                        </Dialog>
+                                                                    </Box>
+                                                                )}
+                                                            </TableRow>
+                                                        );
+                                                    })}
+                                                </TableBody>
+
+                                                <Box>
+                                                    {isEdit ? (
+                                                        <Box style={{ display: "flex", justifyContent: "space-between" }}>
+                                                            <Box display="flex">
+                                                                <IconButton onClick={handleAdd}>
+                                                                    <AddIcon style={{ color: "#4b8ac7" }} fontSize={'medium'} />
+                                                                </IconButton>
+                                                            </Box>
+
+                                                            <Box display="flex">
+
+                                                            </Box>
+                                                        </Box>
+                                                    ) : (
+                                                        <Box style={{ display: "flex", justifyContent: "space-between" }}>
+                                                            <Box>
+                                                                <IconButton onClick={handleAdd}>
+                                                                    <AddIcon style={{ color: "#4b8ac7" }} fontSize={'medium'} />
+                                                                </IconButton>
+
+                                                            </Box>
+                                                        </Box>
+                                                    )}
+                                                </Box>
+                                            </Table>
+                                        </Box>
+                                    </TableBody>
+                                </Table>
+                            </Box>
                         </Box>
-                      </Table>
-                    </Box>
-                  </TableBody>
-                </Table>
-              </Box>
-            </Box>
-          </Paper>
-        </Box>
-      </>
-    </TabPanel>
-  );
-};
+                    </Paper>
+                </Box>
+            </>
+        </TabPanel>
+    );
+}
 
 export default React.memo(QAReport);

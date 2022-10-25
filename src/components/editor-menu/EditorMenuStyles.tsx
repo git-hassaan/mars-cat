@@ -2,103 +2,103 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
-        actionWrap:{
+        actionWrap: {
             minWidth: 70,
             height: 70,
             display: 'inline-block',
             marginRight: 16,
-            '& .MuiButtonGroup-grouped':{
+            '& .MuiButtonGroup-grouped': {
                 display: 'flex'
             },
-            '& .MuiButtonGroup-root':{
+            '& .MuiButtonGroup-root': {
                 height: '70px !important',
             },
-            '& .MuiCardContent-root':{
+            '& .MuiCardContent-root': {
                 padding: '0 !important',
                 display: 'flex',
-                justifyContent:'center',
-                '& .MuiButton-root':{
+                justifyContent: 'center',
+                '& .MuiButton-root': {
                     border: 'none',
                     minWidth: 'auto',
-                    '& .MuiButton-label':{
+                    '& .MuiButton-label': {
                         display: 'flex',
                         flexDirection: 'column',
-                        '& p':{
+                        '& p': {
                             fontSize: 12,
                             minWidth: 36,
                             maxWidth: 71,
                             marginTop: 5,
                             lineHeight: '13px'
                         },
-                        '& svg':{
+                        '& svg': {
                             fontSize: 20,
                         }
                     }
                 }
             },
         },
-        actionIcon:{
+        actionIcon: {
             fontSize: '14px !important',
-            color:'#323232',
+            color: '#323232',
             marginTop: -1,
         },
-        headerMenu:{
+        headerMenu: {
             marginTop: 63,
             marginLeft: 40,
-            '& .MuiPaper-root':{
+            '& .MuiPaper-root': {
                 filter: 'drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.2))',
-                boxShadow:'none'
+                boxShadow: 'none'
             },
-            '& .MuiListItem-root':{
+            '& .MuiListItem-root': {
                 fontSize: '13px !important',
                 padding: '10px 16px',
-                '& svg':{
+                '& svg': {
                     fontSize: 15,
                     marginRight: 4
                 }
             },
-            '& .MuiPaper-root.MuiMenu-paper.MuiPopover-paper.MuiPaper-elevation8.MuiPaper-rounded':{
+            '& .MuiPaper-root.MuiMenu-paper.MuiPopover-paper.MuiPaper-elevation8.MuiPaper-rounded': {
                 top: '86px !important',
             }
         },
-        buttonGroup:{
+        buttonGroup: {
             display: 'flex !important',
             flexWrap: 'wrap',
             width: 95,
             padding: 10,
             alignContent: 'center',
             justifyContent: 'center',
-            '&>button':{
+            '&>button': {
                 flex: '0 0 33.33%',
                 padding: 3,
                 minWidth: 'auto',
                 height: 25
             }
         },
-        singleBtn:{
+        singleBtn: {
             minWidth: '70px !important',
             padding: '8px 12px 10px',
         },
-        firstBtn:{
+        firstBtn: {
             padding: '10px 0px 10px 10px'
         },
-        secondBtn:{
+        secondBtn: {
             padding: '10px 10px 10px 0px'
         },
-        activeBtn:{
-            color:'#f77d3d',
-            '& svg':{
-                color:'#f77d3d',
+        activeBtn: {
+            color: '#f77d3d',
+            '& svg': {
+                color: '#f77d3d',
             },
-            '& path':{
-                color:'#f77d3d',
-                fill:'#f77d3d',
+            '& path': {
+                color: '#f77d3d',
+                fill: '#f77d3d',
             }
         },
-        iconBtn:{
+        iconBtn: {
             fontSize: '12px',
         },
-        parentModalStyles:{
+        parentModalStyles: {
             position: 'absolute' as 'absolute',
             top: '50%',
             left: '50%',
@@ -109,43 +109,49 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderRadius: '4px',
             boxShadow: '24',
         },
-        modalTitle:{
+        modalTitle: {
             padding: '16px 20px 16px 20px',
             borderBottom: '1px solid #dedede',
             fontSize: '20px',
             fontWeight: 'bold'
         },
-        modalBody:{
+        modalBody: {
             padding: '20px',
         },
-        modalFooter:{
+        modalFooter: {
             padding: '16px 20px 16px 20px',
             borderTop: '1px solid #dedede',
             display: 'flex',
             justifyContent: 'right'
         },
-        labelStyle:{
-            '& .MuiFormControlLabel-label':{
+        labelStyle: {
+            '& .MuiFormControlLabel-label': {
                 fontSize: '13px',
             }
         },
-        checkboxColor:{
+        checkboxColor: {
             color: '#f77d3d',
             padding: '8px !important',
             '&.Mui-checked svg': {
                 color: '#f77d3d !important',
                 width: '18px !important',
                 height: '18px !important',
-            }, 
-            '&.MuiIconButton-colorSecondary svg':{
+            },
+            '&.MuiIconButton-colorSecondary svg': {
                 width: '18px !important',
                 height: '18px !important',
-     
+
             },
-            '&.MuiCheckbox-indeterminate svg':{
+            '&.MuiCheckbox-indeterminate svg': {
                 color: '#f77d3d !important',
             }
-        }, 
+        },
+        disableBtn: {
+            opacity: 0.5
+        },
+        enableBtn: {
+            opacity: '1 !important',
+        }
     }),
 );
 

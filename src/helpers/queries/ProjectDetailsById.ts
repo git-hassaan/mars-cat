@@ -1,8 +1,6 @@
 import { gql } from '@apollo/client';
-const PROJECT_DETAIL=(id:number | string)=>{  // 202208181660800028
-
-   return gql `query{
-    getProjectDetailById(id: "${id}"){
+const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!) {
+    getProjectDetailById(id: $id){
       id
       sl {
         code
@@ -18,8 +16,8 @@ const PROJECT_DETAIL=(id:number | string)=>{  // 202208181660800028
         id
       }
     }
-  }`
-}
+  }`;
+
 
 
 export default PROJECT_DETAIL;

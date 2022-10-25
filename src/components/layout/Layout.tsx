@@ -8,38 +8,45 @@ import SegmentDataBox from "./SegmentDataBox";
 import { IAppState } from "src/interfaces";
 
 interface IProps {
-  appDispatch: Function;
-  appState: IAppState;
-  toggle: any;
-  setToggle: Function;
+	appDispatch: Function,
+	appState: IAppState,
+	toggle: any,
+	setToggle: Function,
+	count: any,
+	page: any,
+	handlePage: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle }: IProps) => {
-  return (
-    <Box mt={1.5}>
-      <Grid container spacing={4}>
-        <Grid item xs={8}>
-          <TranslationTable
-            appState={appState}
-            appDispatch={appDispatch}
-            toggle={toggle}
-            setToggle={setToggle}
-          />
-        </Grid>
-        <Grid item xs={4}>
-          <SegmentDataBox
-            appState={appState}
-            appDispatch={appDispatch}
-            toggle={toggle}
-            setToggle={setToggle}
-          />
-          {/* <CommentBox /> */}
-          {/* <StyleGuideBox /> */}
-          {/* <QAReport /> */}
-        </Grid>
-      </Grid>
-    </Box>
-  );
-};
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle, count, page, handlePage }: IProps) => {
+
+	return (
+		<Box mt={1.5}>
+			<Grid container spacing={4}>
+				<Grid item xs={8}>
+					<TranslationTable
+						appState={appState}
+						appDispatch={appDispatch}
+						toggle={toggle}
+						setToggle={setToggle}
+						count={count}
+						page={page}
+						handlePage={handlePage}
+					/>
+				</Grid>
+				<Grid item xs={4}>
+					<SegmentDataBox
+						appState={appState}
+						appDispatch={appDispatch}
+						toggle={toggle}
+						setToggle={setToggle}
+					/>
+					{/* <CommentBox /> */}
+					{/* <StyleGuideBox /> */}
+					{/* <QAReport /> */}
+				</Grid>
+			</Grid>
+		</Box>
+	);
+}
 
 export default React.memo(HomeLayout);

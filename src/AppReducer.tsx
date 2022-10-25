@@ -19,7 +19,8 @@ export const initialState: IAppState = {
   selected: 0,
   segmentData: [],
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  user_type: { translate: false },
+  user_type: { translate: true }
+
 };
 let focus: any;
 
@@ -44,10 +45,7 @@ const undo = (state: IAppState) => {
   let redoHistory: IHistory[] = [...state.redoHistory];
   undoHistory.forEach((element: IHistory, index: number) => {
     if (index === undoHistory.length - 1) {
-      redoHistory = [
-        ...redoHistory,
-        { id: element.id, history: element.history },
-      ];
+      redoHistory = [...redoHistory, { id: element.id, history: element.history }];
       undoHistory = undoHistory.filter((u: IHistory, i: number) => i !== index);
       appendTargetChild(element.history, element.id);
     }
@@ -64,10 +62,7 @@ const redo = (state: IAppState) => {
   let redoHistory: IHistory[] = [...state.redoHistory];
   redoHistory.forEach((element: IHistory, index: number) => {
     if (index === redoHistory.length - 1) {
-      undoHistory = [
-        ...undoHistory,
-        { id: element.id, history: element.history },
-      ];
+      undoHistory = [...undoHistory, { id: element.id, history: element.history }];
       appendTargetChild(element.history, element.id);
       redoHistory = redoHistory.filter((u: IHistory, i: number) => i !== index);
     }
@@ -112,7 +107,8 @@ const showCode = (state: IAppState) => {
         element.outerHTML = `[del:]${element.innerHTML}[:del]`;
       });
     });
-  } else {
+  }
+  else {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
@@ -147,10 +143,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
   if (filters[0] !== "All Segments") {
     if (filters.some((elem: any) => elem === "Empty")) {
       dataArray.forEach((row: ISegment) => {
-        if (
-          row.target === "" &&
-          !idArray.find((item: any) => item === row.id)
-        ) {
+        if (row.target === "" && !idArray.find((item: any) => item === row.id)) {
           idArray.push(row.id);
         }
       });
@@ -158,10 +151,7 @@ const applyFilters = (state: IAppState, action: IAction) => {
 
     if (filters.some((elem: any) => elem === "Target Same as Source")) {
       dataArray.forEach((row: ISegment) => {
-        if (
-          row.target === row.source &&
-          !idArray.find((item: any) => item === row.id)
-        ) {
+        if (row.target === row.source && !idArray.find((item: any) => item === row.id)) {
           idArray.push(row.id);
         }
       });
@@ -213,18 +203,16 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
     });
   return { ...state };
 };
-
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
-  let temp = action.payload;
-  temp.forEach((row: any) => {
+  const data = action.payload.data;
+  data.forEach((row: any) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
-    if (editorHTML) {
+    if (editorHTML)
       editorHTML.innerHTML =
         //  '<span contenteditable class="editorjs">' +
-        renderTags(row.source);
-      // +  '</span>';
-      row.target = row.source;
-    }
+        renderTags(row.source)
+    // +  '</span>';
+    row.target = row.source;
   });
   return { ...state };
 };
@@ -235,8 +223,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = " ";
-        row.target = "";
+        editorHTML.innerHTML = ' ';
+        row.target = '';
         handlePropagation("", row);
       }
     }
@@ -249,13 +237,13 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     let editorHTML = document.getElementById("custom-editor" + row.id);
     if (editorHTML) {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-      editorHTML.innerHTML = " ";
-      row.target = "";
+      editorHTML.innerHTML = ' ';
+      row.target = '';
+
     }
   });
   return { ...state };
 };
-
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: ISegment, index: number) => {
     if (element.id === focus && element.isLocked === false) {
@@ -272,7 +260,7 @@ const mergeSegments = (state: IAppState, action: IAction) => {
         if (editorHTML?.innerHTML) {
           editorHTML.innerHTML =
             //  '<span contenteditable class="editorjs"> ' +
-            renderTags(next_t);
+            renderTags(next_t)
           // + '</span>';
         }
       }
@@ -280,10 +268,15 @@ const mergeSegments = (state: IAppState, action: IAction) => {
   });
   return { ...state };
 };
+// let editorHTML = document.getElementById("row" + row.id);
+// if (editorHTML) {
+//   editorHTML.style.display = "none";
+// }
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.target;
+
     //  If propagation then what ???
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
@@ -291,25 +284,25 @@ const translationMatches = (state: IAppState, action: IAction) => {
         if (editorHTML) {
           editorHTML.innerHTML =
             // '<span contenteditable class="editorjs"> ' +
-            renderTags(text);
-          // +" </span>";
+            renderTags(text)
+          //  +'</span>';
           row.target = text;
           handlePropagation("", row);
         }
       }
     });
   }
+
   return { ...state };
 };
+
+
 const concordanceSearch = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.text;
     const resp = state.data.filter((row: any) => row.id === focus);
     if (resp.length > 0) {
-      if (
-        resp[0].target.includes(text) ||
-        (resp[0].source.includes(text) && resp[0].isLocked === false)
-      ) {
+      if (resp[0].target.includes(text) || resp[0].source.includes(text) && resp[0].isLocked === false) {
         state.concordSearch.expanded = true;
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
@@ -346,41 +339,49 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
 };
 
 function escapeRegExp(string: string) {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
 }
 
 const boldText = (state: IAppState) => {
   if (focus !== "") {
-    state.data.forEach((element) => {
+    state.data.forEach(element => {
       let target = element.target;
       if (element?.id === focus && element.isLocked === false) {
         let text = window?.getSelection()?.toString();
         if (text) {
-          if (target.includes("<b>")) {
-            let abc = target.split("<b>").join("");
-            let xyz = abc.split("</b>").join("");
+          if (target.includes('<b>')) {
+            let abc = target.split('<b>').join('');
+            let xyz = abc.split('</b>').join('');
             element.target = xyz;
             // alert(' xyz ' + t);
           } else {
-            let replaceText = "<b>" + text + "</b>";
+            let replaceText = '<b>' + text + '</b>';
             element.target = target.replace(text, replaceText);
           }
-        } else {
-          if (target.includes("<b>")) {
-            let abc = target.replace(new RegExp(escapeRegExp("<b>"), "g"), "");
-            let xyz = abc.replace(new RegExp(escapeRegExp("</b>"), "g"), "");
+
+        }
+        else {
+          if (target.includes('<b>')) {
+            let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
+            let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
             element.target = xyz;
+
           } else {
-            let replaceText = "<b>" + target + "</b>";
+            let replaceText = '<b>' + target + '</b>';
             element.target = replaceText;
           }
+
+
         }
+
       }
     });
+
   }
 
+
   return { ...state };
-};
+}
 
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
@@ -388,15 +389,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
-        pagination: action.pagination,
+        pagination: action.pagination
       };
-    case "TM_TB_MACHINE_DATA":
-      return {
-        ...state,
-        segmentData: action.payload,
-      };
-    case "SELECTED":
-      return setSelected(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
     case "SET_FONT_SIZE":
@@ -430,7 +424,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return concordanceSearch(state, action);
     case "CONCORDANCE_REPLACE":
       return concordanceReplace(state, action);
-
+    case "SELECTED":
+      return setSelected(state, action);
     default:
       return state;
   }

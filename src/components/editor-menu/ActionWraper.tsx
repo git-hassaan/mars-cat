@@ -13,7 +13,7 @@ import {
   Modal,
   FormControlLabel,
   Checkbox,
-  Tooltip,
+  Tooltip
 } from "@material-ui/core";
 import { ArrowDropDownIcon } from "src/material-ui";
 import { IButton, Options } from "./Interfaces";
@@ -27,9 +27,10 @@ import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 // import AppReducer, { initialState } from "../../AppReducer";
 import { withStyles, Theme } from "@material-ui/core/styles";
-import { useMutation, gql } from "@apollo/client";
-import SAVE_SEGMENTS from "src/helpers/mutations/saveSegmentTranslation";
-import axios from "axios";
+import { useMutation, gql } from '@apollo/client';
+import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+import { isTemplateExpression } from "typescript";
+
 
 interface IProps {
   actionButtons: IButton[];
@@ -56,11 +57,13 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
-  const [openAlert, setOpenAlert] = useState(false);
+  const [SaveSegments, { data, error, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+
+  const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
-  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, {
-    errorPolicy: "all",
-  });
+
+  const [isActive, setIsActive] = useState(0.5);
+
   const handleModalOpen = () => {
     setOpen(true);
   };
@@ -78,13 +81,16 @@ const ActionWraper = ({
     },
   }))(Tooltip);
 
-  useEffect(() => {}, [appState]);
-
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
     index: number,
     val: string | undefined
   ) => {
+
+    if (val === "MACHINE_TRANSLATION") {
+      setIsActive(1);
+    }
+
     if (val) {
       btnClick(val);
     }
@@ -103,6 +109,7 @@ const ActionWraper = ({
     } else if (type === "CONFIRM_CURRENT") {
       confirmAllSegments();
       //  alert("Confirm Segments of Current Page");
+
     } else if (
       type === "COPY" ||
       type === "COPY_ALL" ||
@@ -113,7 +120,8 @@ const ActionWraper = ({
         type: type,
         payload: appState,
       });
-    } else if (type === "TRANSLATE_SEGMENT") {
+    }
+    else if (type === "TRANSLATE_SEGMENT") {
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
       alert("Translate all Segments");
@@ -124,103 +132,71 @@ const ActionWraper = ({
         payload: appState,
       });
     }
+
   };
 
+
   const onConfirmSegment = () => {
+    setSaveAlert('');
     let selected = appState.selected;
-    let data = appState.data;
-    let filterData = data.filter((item: any) => item.id === selected);
+    let data1 = appState.data;
+    let filterData = data1.filter((item: any) => item.id === selected);
     if (filterData[0]) {
       let row = filterData[0];
-      let abc = row?.target?.replace(new RegExp(escapeRegExp("<br>"), "g"), "");
-      let xyz = abc?.replace(new RegExp(escapeRegExp("</br>"), "g"), "");
+      let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
+      let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
       let target1 = xyz;
-      SaveSegments({
-        variables: {
+      let data = [
+        {
           target: target1,
           tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
           sSegmentId: row.sSegmentId,
           tl: row.tl,
           state: row.state,
-          isLocked: row.isLocked,
-        },
+          isLocked: row.isLocked
+        }
+      ];
+      SaveSegments({
+        variables: {
+          data: data
+        }
       });
-      setOpenAlert(true);
+
     }
-  };
+
+  }
 
   const confirmAllSegments = () => {
+    setSaveAlert('');
     let d = appState.data;
-    const data = d.map(
-      ({
-        segmentCount,
-        source,
-        id,
-        sl,
-        words,
-        __typename,
-        propagation,
-        propagationId,
-        name,
-        code,
-        autoTranslationStatus,
-        ...rest
-      }) => ({ ...rest })
-    );
-    if (data && data.length > 0) {
-      console.log(data);
-      console.log(" .............. ");
-
-      // console.log(JSON.parse(JSON.stringify(data)));
-      console.log(" .........nnn..... ");
-
-      // console.log(JSON.stringify(data, null, 4));
-      const SAVE_ALL_SEGMENTS = gql`mutation{
-        saveSegmentTranslation(data:${data} ){
-            status
-            error
-          }
+    const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
+    if (data && data.length) {
+      SaveSegments({
+        variables: {
+          data: data
         }
-      `;
-
-      let data1 = JSON.stringify({
-        query: SAVE_ALL_SEGMENTS,
-        variables: {},
       });
-      console.log(data1);
-
-      // const config: any = {
-      //   method: 'get',
-      //   url: 'https://mebackend.marshub.com/',
-      //   headers: {
-      //     'Content-Type': 'application/json'
-      //   },
-      //   data: data1
-      // };
-      // axios(config)
-      //   .then(function (response) {
-      //     console.log('All segment save response ..... ', response);
-
-      //     if (response?.data)
-      //       console.log(JSON.stringify(response.data));
-      //   })
-      //   .catch(function (error) {
-      //     console.log(error);
-      //   });
     }
-  };
-
-  if (data?.saveSegmentTranslation?.status) {
-    if (data.saveSegmentTranslation.status === "ok" && openAlert === true) {
-      alert("Segment is saved.");
-      setOpenAlert(false);
-    }
-    // console.log('on save data ========>', data.saveSegmentTranslation.status);
   }
+
+  useEffect(() => {
+    if (saveAlert !== '')
+      alert(saveAlert)
+  }, [saveAlert]);
+
+
+  if (data?.saveSegmentTranslation?.status === 'ok' && !loading) {
+    if (saveAlert === '')
+      setSaveAlert(data?.saveSegmentTranslation?.status);
+
+  }
+
 
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
   }
+
+
 
   const [state, setState] = useState([
     {
@@ -253,6 +229,7 @@ const ActionWraper = ({
         setState([{ name: "All Segments", status: true }]);
     }
   };
+
 
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
@@ -301,42 +278,42 @@ const ActionWraper = ({
         <ButtonGroup variant="outlined" color="default">
           {actionButtons.map((item: IButton, index) => (
             <Box key={index}>
+
               <Button
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
+                style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
                 id={
                   item.type === "WHITE_SPACES"
                     ? "toggleSpace"
                     : "actionWraper-" + index.toString()
                 }
                 disableTouchRipple
+
                 className={`
-                                    ${
-                                      actionButtons.length > 1
-                                        ? index === 0
-                                          ? classes.firstBtn
-                                          : classes.secondBtn
-                                        : classes.singleBtn
-                                    }
-                                    ${
-                                      item.type === "WHITE_SPACES" &&
-                                      appState.showWhiteSpace
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                    ${
-                                      item.type === "SHOW_CODE" &&
-                                      appState.showCode
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                    ${
-                                      item.type === "TRACK_CHANGES" &&
-                                      actionState.trackChanges
-                                        ? classes.activeBtn
-                                        : ""
-                                    }
-                                `}
+                                    ${actionButtons.length > 1
+                    ? index === 0
+                      ? classes.firstBtn
+                      : classes.secondBtn
+                    : classes.singleBtn
+                  }
+                                    ${item.type === "WHITE_SPACES" &&
+                    appState.showWhiteSpace
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "SHOW_CODE" &&
+                    appState.showCode
+                    ? classes.activeBtn
+                    : ""
+                  }
+                                    ${item.type === "TRACK_CHANGES" &&
+                    actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+                  }
+
+                    `}
                 onClick={(e: React.MouseEvent<HTMLElement>) =>
                   handleClick(e, index, item.type)
                 }
@@ -346,11 +323,7 @@ const ActionWraper = ({
                   placement="bottom-start"
                   open={handleTooltip(item)}
                 >
-                  <Box
-                    display={"flex"}
-                    flexDirection={"column"}
-                    alignItems={"center"}
-                  >
+                  <Box display={'flex'} flexDirection={'column'} alignItems={'center'}>
                     {item.icon}
                     <Typography variant="body2">
                       {" "}
@@ -363,11 +336,12 @@ const ActionWraper = ({
                 </LightTooltip>
               </Button>
 
+
               {
                 // item.type === "WHITE_SPACES" && (
                 //   <>
                 //     {/* <Button id='toggleSpace'
-                //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} //
+                //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
                 //                   >toggleSpace</Button> */}
                 //     <Button id="parseTagBtn">Pars Tag</Button>
                 //     <Button id="convertTagBtn">Convert Tag</Button>
@@ -393,6 +367,7 @@ const ActionWraper = ({
                 aria-labelledby="parent-modal-title"
                 aria-describedby="parent-modal-description"
                 className="MuiModal-root"
+
               >
                 <Box className={classes.parentModalStyles}>
                   <Box className={classes.modalTitle} key={0}>
@@ -405,6 +380,7 @@ const ActionWraper = ({
                       <CheckBoxBasic actionState={actionState} />
                       <CheckBoxCommon actionState={actionState} />
                       <CheckBoxAdvance actionState={actionState} />
+
                     </Box>
                   </Box>
                   <Box className={classes.modalFooter} key={2}>
@@ -431,41 +407,41 @@ const ActionWraper = ({
                   anchorOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          vertical: "bottom",
-                          horizontal: "left",
-                        }
+                        vertical: "bottom",
+                        horizontal: "left",
+                      }
                       : {
-                          vertical: "bottom",
-                          horizontal: "right",
-                        }
+                        vertical: "bottom",
+                        horizontal: "right",
+                      }
                   }
                   transformOrigin={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          vertical: "top",
-                          horizontal: "left",
-                        }
+                        vertical: "top",
+                        horizontal: "left",
+                      }
                       : {
-                          vertical: "top",
-                          horizontal: "right",
-                        }
+                        vertical: "top",
+                        horizontal: "right",
+                      }
                   }
                   PaperProps={
                     item.type !== "ALL_SEGMENTS"
                       ? {
-                          style: {
-                            minWidth: 200,
-                          },
-                        }
+                        style: {
+                          minWidth: 200,
+                        },
+                      }
                       : {
-                          style: {
-                            minWidth: 200,
-                            height: "305px",
-                            overflowY: "scroll",
-                            paddingLeft: "15px",
-                            top: "86px !important",
-                          },
-                        }
+                        style: {
+                          minWidth: 200,
+                          height: "305px",
+                          overflowY: "scroll",
+                          paddingLeft: "15px",
+                          top: "86px !important",
+                        },
+                      }
                   }
                 >
                   {item.options.map((option: any) => (
@@ -496,17 +472,7 @@ const ActionWraper = ({
                       ) : (
                         <MenuItem
                           onClick={() => handleMenuClick(index, option.type)}
-                          disabled={
-                            (option.type === "CONFIRM" ||
-                              option.type === "COPY" ||
-                              option.type === "CLEAR" ||
-                              option.type === "TRANSLATE_SEGMENT" ||
-                              option.type === "ACCEPT_CHANGES" ||
-                              option.type === "REJECT_CHANGES") &&
-                            appState.selected === 0
-                              ? true
-                              : false
-                          }
+                          disabled={(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES") && appState.selected === 0 ? true : false}
                         >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
                             ? option.name.replace("Ctrl", "Cmd")
