@@ -29,7 +29,7 @@ import CheckBoxAdvance from "./CheckBoxAdvance";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import { useMutation, gql } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
-import axios from "axios";
+import { isTemplateExpression } from "typescript";
 
 
 interface IProps {
@@ -62,6 +62,8 @@ const ActionWraper = ({
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
 
+  const [isActive, setIsActive] = useState(0.5);
+
   const handleModalOpen = () => {
     setOpen(true);
   };
@@ -84,6 +86,11 @@ const ActionWraper = ({
     index: number,
     val: string | undefined
   ) => {
+
+    if (val === "MACHINE_TRANSLATION") {
+      setIsActive(1);
+    }
+
     if (val) {
       btnClick(val);
     }
@@ -275,12 +282,14 @@ const ActionWraper = ({
               <Button
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
+                style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
                 id={
                   item.type === "WHITE_SPACES"
                     ? "toggleSpace"
                     : "actionWraper-" + index.toString()
                 }
                 disableTouchRipple
+
                 className={`
                                     ${actionButtons.length > 1
                     ? index === 0
@@ -303,7 +312,8 @@ const ActionWraper = ({
                     ? classes.activeBtn
                     : ""
                   }
-                                `}
+
+                    `}
                 onClick={(e: React.MouseEvent<HTMLElement>) =>
                   handleClick(e, index, item.type)
                 }

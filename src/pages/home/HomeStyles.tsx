@@ -350,12 +350,10 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         root: {
             '& > *': {
-                marginTop: theme.spacing(2),
-                marginLeft: '20%',
-
-
+                marginTop: '24px',
+                display: 'flex',
+                justifyContent: 'center'
             },
-
         },
         iconStyle: {
             color: '#4d82b8',

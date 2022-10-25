@@ -130,6 +130,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     });
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
+    const [tbComment, setTbComment]: any = useState("");
     const [selectedValue, setselectedValue] = React.useState('all');
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
@@ -198,6 +199,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
             tbData.data = temp;
             setTbSource("");
             setTbTarget("");
+            setTbComment("");
         }
     };
 
@@ -452,10 +454,10 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                 display="flex"
                                 justifyContent="space-between"
                                 position="relative"
-                                mb={2}
+                                mb={1}
                             >
                                 <Box
-                                    width="calc(100% - 72px)"
+                                    width="100%"
                                     display="flex"
                                     justifyContent="space-between"
                                 >
@@ -469,21 +471,55 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                                     <TextField
                                         variant="outlined"
                                         size="small"
-                                        placeholder="Source Term"
+                                        placeholder="Target Term"
                                         value={tbTarget}
                                         onChange={(e) => setTbTarget(e.target.value)}
                                     />
                                 </Box>
+
+                            </Box>
+
+                            <Box
+                                className={classes.tbFields}
+                                display="flex"
+                                position="relative"
+                                mb={2}
+                            >
+                                <Box
+                                    width="100%"
+                                    display="flex"
+                                    justifyContent="space-between"
+                                >
+                                    <TextField
+                                        variant="outlined"
+                                        size="small"
+                                        placeholder="Comment"
+                                        value={tbComment}
+                                        onChange={(e) => setTbComment(e.target.value)}
+                                        style={{ width: "100%" }}
+                                    />
+                                </Box>
+
                                 <Button
                                     size="small"
                                     variant="contained"
                                     color="primary"
                                     onClick={() => addRow()}
                                     disableElevation
+                                    style={{ marginLeft: '8px' }}
                                 >
                                     Add
                                 </Button>
+
+
                             </Box>
+
+
+
+
+
+
+
                             <TableContainer>
                                 <Table id="tb">
                                     <TableBody>
