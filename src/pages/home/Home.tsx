@@ -23,7 +23,7 @@ const Home = () => {
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    const [GetProjectDetailById, { data, loading, error }] = useLazyQuery(
+    const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
     // let loading = false;
