@@ -205,7 +205,6 @@ export const intialState: IState = {
     },
   ],
 };
-
 const executeCommand = (commandId: string, state: IState) => {
   if (document) document.execCommand(commandId);
 
