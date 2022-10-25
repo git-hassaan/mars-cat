@@ -72,7 +72,15 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let keyTerm = keyTermChild;
         let forbid = "";
         let vMissmatch = "";
-        actionState.common.forEach((parent: any) => {
+        let commonArray: any = actionState.common;
+        const commonFound: any = localStorage.getItem("common");
+        if (commonFound) {
+            let common: any = JSON.parse(commonFound);
+            commonArray = common;
+            actionState.common = commonArray;
+        } else localStorage.setItem("common", JSON.stringify(actionState.common));
+
+        commonArray.forEach((parent: any) => {
             if (parent.check === true) {
                 temp.push(parent.name);
                 if (parent.name === "forbidden_words") forbid = parent.value;
@@ -109,6 +117,9 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     }, []);
 
     useEffect(() => {
+        let check: any = localStorage.getItem("common");
+        if (check)
+            localStorage.setItem("common", JSON.stringify(actionState.common));
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
     }, [checked, punctuationChild]);
@@ -799,7 +810,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                 />
                                 <Box mt={1}>
                                     <li>
-                                        <b>\{`{\\d+}`}</b> match example: {"{0}"}, {"{1}"}, {"{2}"}{" "}
+                                        <b>\{`{\\d+}`}</b> match example: {"{0}"}, {"{1}"}, {"{2}"}
+                                        {" "}
                                         ...
                                     </li>
                                 </Box>
@@ -1140,6 +1152,5 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         </Box>
     );
 }
-
 
 

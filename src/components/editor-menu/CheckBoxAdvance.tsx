@@ -34,7 +34,29 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         let temp: any = [];
         let tempChild = childValue;
         let exclude = excluded;
-        actionState.advance.forEach((parent: any) => {
+
+        let advanceArray: any = actionState.advance;
+        let excludeArray: any = actionState.excludeSegments;
+
+        const advanceFound: any = localStorage.getItem("advance");
+        const excludeFound: any = localStorage.getItem("exclude");
+        if (advanceFound) {
+            const advance: any = JSON.parse(advanceFound);
+            advanceArray = advance;
+            actionState.advance = advance;
+        } else localStorage.setItem("advance", JSON.stringify(actionState.advance));
+
+        if (excludeFound) {
+            const excludeSeg: any = JSON.parse(excludeFound);
+            excludeArray = excludeSeg;
+            actionState.excludeSegments = excludeSeg;
+        } else
+            localStorage.setItem(
+                "exclude",
+                JSON.stringify(actionState.excludeSegments)
+            );
+
+        advanceArray.forEach((parent: any) => {
             if (parent.check === true) {
                 temp.push(parent.name);
             }
@@ -50,16 +72,26 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                 });
             }
         });
-        actionState.excludeSegments.forEach((item: any) => {
-            if (item.check === true) {
-                exclude.push(item.name);
-            }
+        excludeArray.forEach((item: any) => {
+            if (item.check === true) exclude.push(item.name);
         });
+
         setChecked(temp);
         setChildValue(tempChild);
         setExcluded(exclude);
     }, []);
+
     useEffect(() => {
+        const check = localStorage.getItem("advance");
+        const check1 = localStorage.getItem("exclude");
+        if (check)
+            localStorage.setItem("advance", JSON.stringify(actionState.advance));
+        if (check1)
+            localStorage.setItem(
+                "exclude",
+                JSON.stringify(actionState.excludeSegments)
+            );
+
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
         if (excluded.length < 1) setIsAllExcluded(0);

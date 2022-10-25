@@ -18,15 +18,15 @@ export const intialState: IState = {
     basic: [
         {
             name: "inconsistency_target",
-            check: false,
+            check: true,
             expand: [
                 {
                     name: "ignore_case_t",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "ignore_tags_t",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "ignore_punctuation_t",
@@ -36,15 +36,15 @@ export const intialState: IState = {
         },
         {
             name: "inconsistency_source",
-            check: false,
+            check: true,
             expand: [
                 {
                     name: "ignore_case",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "ignore_tags",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "ignore_punctuation",
@@ -54,17 +54,17 @@ export const intialState: IState = {
         },
         {
             name: "empty_translation",
-            check: false,
+            check: true,
         },
         {
             name: "target_same_source",
-            check: false,
+            check: true,
         },
     ],
     common: [
         {
             name: "punctuation_mismatch",
-            check: false,
+            check: true,
             expand: [
                 {
                     name: "incorrect_punctuation",
@@ -72,41 +72,41 @@ export const intialState: IState = {
                 },
                 {
                     name: "multiple_punctuation",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "extra_spaces_punctuation",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "missing_spaces_punctuation",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "trailing_space",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "bracket_mismatch",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "source_target_mismatch",
-                    check: false,
+                    check: true,
                 },
             ],
         },
         {
             name: "tag_mismatch",
-            check: false,
+            check: true,
         },
         {
             name: "url_missmatch",
-            check: false,
+            check: true,
         },
         {
             name: "camel_missmatch",
-            check: false,
+            check: true,
         },
         {
             name: "uppercase_missmatch",
@@ -114,15 +114,15 @@ export const intialState: IState = {
         },
         {
             name: "alphanumeric_missmatch",
-            check: false,
+            check: true,
         },
         {
             name: "numeric_missmatch",
-            check: false,
+            check: true,
         },
         {
             name: "variable_missmatch",
-            check: false,
+            check: true,
             value: "\\{\\d+}",
         },
         {
@@ -132,21 +132,21 @@ export const intialState: IState = {
         },
         {
             name: "spaces_check",
-            check: false,
+            check: true,
             expand: [
                 {
                     name: "multiple_spaces",
-                    check: false,
+                    check: true,
                 },
                 {
                     name: "zero_spaces",
-                    check: false,
+                    check: true,
                 },
             ],
         },
         {
             name: "repeated_words",
-            check: false,
+            check: true,
         },
         {
             name: "forbidden_words",
@@ -155,11 +155,11 @@ export const intialState: IState = {
         },
         {
             name: "not_confirmed",
-            check: false,
+            check: true,
         },
         {
             name: "fuzzy_match",
-            check: false,
+            check: true,
         },
     ],
     advance: [
@@ -181,7 +181,7 @@ export const intialState: IState = {
                 },
                 {
                     name: "percentage",
-                    value: "1",
+                    value: "10",
                 },
             ],
         },
@@ -189,15 +189,15 @@ export const intialState: IState = {
     excludeSegments: [
         {
             name: "locked",
-            check: false,
+            check: true,
         },
         {
             name: "100_matched",
-            check: false,
+            check: true,
         },
         {
             name: "context_match",
-            check: false,
+            check: true,
         },
         {
             name: "reviewed",
@@ -205,6 +205,7 @@ export const intialState: IState = {
         },
     ],
 };
+
 const executeCommand = (commandId: string, state: IState) => {
     if (document)
         document.execCommand(commandId);

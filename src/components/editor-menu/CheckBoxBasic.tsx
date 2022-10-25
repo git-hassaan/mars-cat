@@ -25,23 +25,28 @@ export default function CheckBoxBasic({ actionState }: IProps) {
     useEffect(() => {
         let temp: any = [];
         let tempChild: any = [];
-        actionState.basic.forEach((parent: any) => {
-            if (parent.check === true) {
-                temp.push(parent.name);
-            }
-            if (parent.expand) {
+        let basicArray: any = actionState.basic;
+        const basicFound: any = localStorage.getItem("basic");
+        if (basicFound) {
+            let basic: any = JSON.parse(basicFound);
+            basicArray = basic;
+            actionState.basic = basicArray;
+        } else localStorage.setItem("basic", JSON.stringify(actionState.basic));
+
+        basicArray.forEach((parent: any) => {
+            if (parent.check === true) temp.push(parent.name);
+            if (parent.expand)
                 parent.expand.forEach((child: any) => {
-                    if (child.check === true) {
-                        tempChild.push(child.name);
-                    }
+                    if (child.check === true) tempChild.push(child.name);
                 });
-            }
         });
         setChecked(temp);
         setChildChecked(tempChild);
     }, []);
 
     useEffect(() => {
+        let check: any = localStorage.getItem("basic");
+        if (check) localStorage.setItem("basic", JSON.stringify(actionState.basic));
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
     }, [checked, childChecked]);
