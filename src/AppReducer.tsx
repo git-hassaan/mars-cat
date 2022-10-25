@@ -247,7 +247,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: ISegment, index: number) => {
     if (element.id === focus && element.isLocked === false) {
-
       if (index + 1 < state.data?.length) {
         let next_t = element.target + " " + state.data[index + 1]?.target;
         let next_s = element.source + " " + state.data[index + 1]?.source;
