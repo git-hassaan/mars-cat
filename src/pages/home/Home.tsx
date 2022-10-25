@@ -7,15 +7,15 @@ import {
     ThemeConfigGreen,
 } from "src/material-ui";
 import { Header, EditorMenu, BottomBar, Layout } from "src/components";
-import { useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
-import useStyles from "../../pages/home/HomeStyles";
+// import useStyles from "../../pages/home/HomeStyles";
 
 
 const Home = () => {
-    const classes = useStyles();
+    // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
@@ -27,10 +27,9 @@ const Home = () => {
 
     let userType = state.user_type;
 
-    const { data, loading, error } = useQuery(
-        PROJECT_DETAIL(projectId)
+    const [GetProjectDetailById, { data, error }] = useLazyQuery(
+        PROJECT_DETAIL
     );
-
     // let loading = false;
     // let data: any = null;
 
@@ -44,16 +43,22 @@ const Home = () => {
         }
     }, [state.pagination]);
 
-    // useEffect(() => {
-    //     const script2 = document.createElement("script");
-    //     script2.src = "assets/js/marsEditor.js";
-    //     script2.async = true;
-    //     script2.onload = () => scriptLoaded2();
-    //     document.body.appendChild(script2);
-    //     return () => {
-    //         document.body.removeChild(script2);
-    //     };
-    // }, []);
+    useEffect(() => {
+        GetProjectDetailById({
+            variables: {
+                id: projectId
+            }
+        });
+        // const script2 = document.createElement("script");
+        // script2.src = "assets/js/marsEditor.js";
+        // script2.async = true;
+        // script2.onload = () => scriptLoaded2();
+        // document.body.appendChild(script2);
+        // return () => {
+        //     document.body.removeChild(script2);
+        // };
+
+    }, []);
 
     // const scriptLoaded2 = () => {
     //     console.log("marsEditor.js is loaded");
@@ -69,11 +74,11 @@ const Home = () => {
         }
     };
 
-    if (error) {
+    if (error && error?.message) {
 
-        console.log('error mes: ', error?.message);
-        console.log('error nt: ', error?.networkError);
-        console.log('error gr: ', error?.graphQLErrors);
+        // console.log('error mes: ', error?.message);
+        // console.log('error nt: ', error?.networkError);
+        // console.log('error gr: ', error?.graphQLErrors);
         return <div>
             Error {error?.message}
         </div>
@@ -95,7 +100,7 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {(!loading) && <Header
+                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files) ? <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}
@@ -103,7 +108,7 @@ const Home = () => {
                     projectId={projectId}
                     currentPage={currentPage}
                     userType={userType}
-                />}
+                /> : <div></div>}
 
                 <Box
                     onKeyDown={handleKeyDown}
