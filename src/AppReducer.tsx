@@ -19,7 +19,7 @@ export const initialState: IAppState = {
   selected: 0,
   segmentData: [],
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  user_type: { translate: true }
+  user_type: { translate: false }
 
 };
 let focus: any;
@@ -167,14 +167,74 @@ const applyFilters = (state: IAppState, action: IAction) => {
         }
       });
     }
+    if (filters.some((elem: any) => elem === "Locked")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          row.isLocked &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    }
+    if (filters.some((elem: any) => elem === "Unlocked")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          !row.isLocked &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    }
+    if (filters.some((elem: any) => elem === "Translated")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          row.state === 'Translated' &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    }
+    if (filters.some((elem: any) => elem === "Reviewed")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          row.state === 'Reviewed' &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    }
+    if (filters.some((elem: any) => elem === "Rejected")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          row.state === 'Rejected' &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    } if (filters.some((elem: any) => elem === "Approved")) {
+      dataArray.forEach((row: ISegment) => {
+        if (
+          row.state === 'Approved' &&
+          !idArray.find((item: any) => item === row.id)
+        ) {
+          idArray.push(row.id);
+        }
+      });
+    }
 
     dataArray.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("row" + row.id);
-
-      if (idArray.some((elem: any) => elem === row.id)) {
-        if (editorHTML) editorHTML.style.display = "table-row";
-      } else {
-        if (editorHTML) editorHTML.style.display = "none";
+      if (editorHTML) {
+        if (idArray.some((elem: any) => elem === row.id)) {
+          editorHTML.style.display = "table-row";
+        } else {
+          editorHTML.style.display = "none";
+        }
       }
     });
   } else {
