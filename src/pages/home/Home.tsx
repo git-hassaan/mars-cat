@@ -23,8 +23,6 @@ const Home = () => {
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    let projectId = "202209231663918116";
-
     const [GetProjectDetailById, { data, loading, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
@@ -32,12 +30,6 @@ const Home = () => {
     // let data: any = null;
 
     useEffect(() => {
-        GetProjectDetailById({
-            variables: {
-                id: projectId
-            }
-        });
-
         //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
         if (state?.pagination && state?.pagination[0]) {
             let totalP = state?.pagination[0]?.totalPages;
@@ -46,17 +38,24 @@ const Home = () => {
             setcurretPage(currentP);
         }
     }, [state.pagination]);
+    let projectId = "202209231663918116";
+    useEffect(() => {
 
-    // useEffect(() => {
-    //     const script2 = document.createElement("script");
-    //     script2.src = "assets/js/marsEditor.js";
-    //     script2.async = true;
-    //     script2.onload = () => scriptLoaded2();
-    //     document.body.appendChild(script2);
-    //     return () => {
-    //         document.body.removeChild(script2);
-    //     };
-    // }, []);
+        GetProjectDetailById({
+            variables: {
+                id: projectId
+            }
+        });
+        // const script2 = document.createElement("script");
+        // script2.src = "assets/js/marsEditor.js";
+        // script2.async = true;
+        // script2.onload = () => scriptLoaded2();
+        // document.body.appendChild(script2);
+        // return () => {
+        //     document.body.removeChild(script2);
+        // };
+
+    }, []);
 
     // const scriptLoaded2 = () => {
     //     console.log("marsEditor.js is loaded");
