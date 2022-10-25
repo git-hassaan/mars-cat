@@ -97,7 +97,7 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {(!loading) && <Header
+                {(data?.getProjectDetailById) && <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}
