@@ -128,7 +128,10 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                             appState={appState}
                             appDispatch={appDispatch}
                         />
-                        <HistoryTab value={value} />
+                        <HistoryTab
+                            value={value}
+                            selectedRow={appState.selectedRow}
+                        />
                         <VerifyTab value={value} />
                         <QAReport
                             value={value}

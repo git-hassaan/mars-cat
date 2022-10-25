@@ -35,4 +35,5 @@ export interface IAppState {
   segmentData: ISegment[];
   concordSearch: any;
   user_type: any;
+  selectedRow: any;
 }
