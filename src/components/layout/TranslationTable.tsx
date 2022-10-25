@@ -118,9 +118,9 @@ const TranslationTable = ({
         (item: any) => item.id === appState.selected
       );
       let lock = temp[0]?.isLocked;
-      console.log(temp[0], "temp 0 000 00 0 0");
+      //  console.log(temp[0], "temp 0 000 00 0 0")
 
-      console.log(window.scrollY, "scroll");
+      // console.log(window.scrollY, "scroll")
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       } else if (window.scrollY && lock) {
