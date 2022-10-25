@@ -1,9 +1,9 @@
 import React from 'react';
 import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel } from '@material-ui/core';
 import { ScrollDialog } from 'src/material-ui';
-import useStyles, {PrettoSlider} from './HeaderStyles';
+import useStyles, { PrettoSlider } from './HeaderStyles';
 
-interface IProps{
+interface IProps {
     open: boolean,
     themeType: string,
     setOpen: Function,
@@ -11,12 +11,12 @@ interface IProps{
     appDispatch: Function
 }
 
-const SettingModal = ({open, setOpen, themeType, setThemeType, appDispatch}:IProps) => {
+const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: IProps) => {
     const classes = useStyles();
     const [size, setSize] = React.useState<number | number[]>(13);
     const [mode, setMode] = React.useState(themeType);
 
-    const handleSizeChange = (e: React.ChangeEvent<{}>, newValue:number | number[]) => {
+    const handleSizeChange = (e: React.ChangeEvent<{}>, newValue: number | number[]) => {
         setSize(newValue)
     }
 
@@ -33,11 +33,11 @@ const SettingModal = ({open, setOpen, themeType, setThemeType, appDispatch}:IPro
         })
     }
 
-    return(
+    return (
         <ScrollDialog title="Settings" open={open} setOpen={setOpen} handleSubmit={handleSubmit}>
             <Box minWidth={450} px={2.5} pt={3} pb={.75}>
                 <Box maxWidth={250} mb={2}>
-                    <Typography className={classes.modalContentTitle}>Font size</Typography>
+                    <Typography component={'span'} className={classes.modalContentTitle}>Font size</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <PrettoSlider
                             value={size}
@@ -50,7 +50,7 @@ const SettingModal = ({open, setOpen, themeType, setThemeType, appDispatch}:IPro
                     </Box>
                 </Box>
                 <Box>
-                    <Typography className={classes.modalContentTitle}>Editor Mode</Typography>
+                    <Typography component={'span'} className={classes.modalContentTitle}>Editor Mode</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <FormControl>
                             <RadioGroup name="mode" value={mode} onChange={handleModeChange}>

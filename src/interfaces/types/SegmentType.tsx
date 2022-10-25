@@ -1,26 +1,38 @@
 export interface ISegment {
-    id: string | number;
-    sl: string;
-    tl: string;
-    s: string;
-    t: string;
-    propagation: boolean;
-    propagationId: number;
-    name: string;
-    code: string;
-  }
-  
-  export interface IHistory {
-    id: string | number;
-    history: string;
-  }
-  
-  export interface IAppState {
-    undoHistory: IHistory[];
-    redoHistory: IHistory[];
-    data: ISegment[];
-    showCode: boolean;
-    showWhiteSpace: boolean;
-    filters: any;
-  }
-  
+  segmentCount: number;
+  target: string;
+  source: any;
+  id: number;
+  sl: string;
+  tl: string;
+  state: string;
+  words: string;
+  tSegmentId: number;
+  sSegmentId: number;
+  isLocked: boolean;
+  __typename: string;
+  propagation: boolean;
+  propagationId: number;
+  name: string;
+  code: string;
+  autoTranslationStatus: string
+}
+
+export interface IHistory {
+  id: string | number;
+  history: string;
+}
+
+export interface IAppState {
+  undoHistory: IHistory[];
+  redoHistory: IHistory[];
+  data: ISegment[];
+  pagination: any;
+  showCode: boolean;
+  showWhiteSpace: boolean;
+  filters: any;
+  selected: string | number;
+  segmentData: ISegment[];
+  concordSearch: any;
+  user_type: any;
+}

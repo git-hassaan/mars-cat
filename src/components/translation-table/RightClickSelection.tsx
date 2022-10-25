@@ -1,111 +1,203 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
+import { ISegment } from "src/interfaces";
 
-async function MenuData(exec:string,temp:any,targetDivContent:any,onRightClickData:string,selected:string | number,flag:any,checkPropagation:Function){
-  //  let targetDivContent:any = document?.getElementById('custom-editor'+selected);
-    let sourceDivContent:any = document?.getElementById('source-td'+selected);
+async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
+  //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
+  // alert(onRightClickData)
   //  let temp= translationData;
-   let ret:any =[];
-  const {renderTags} = useRenderTags();
+  let ret: any = [];
+  const { renderTags } = useRenderTags();
   switch (exec) {
-    case 'copy':
-       // console.log('copy ',selected);
-       {onRightClickData && flag==='t' ? 
-        navigator?.clipboard?.writeText(onRightClickData).then(function() {
-          console.log('Async: Copying to clipboard was successful!');
-        }, function(err) {
-          console.error('Async: Could not copy text: ', err);
-        }):
-        navigator?.clipboard?.writeText(flag).then(function() {
-          console.log('Async: Copying to Source');
-        }, function(err) {
-          console.error('Async: Source error: ', err);
-        })
-      }
-        break;
+
     case 'cut':
-       // console.log('cut ',selected);
-        navigator?.clipboard?.writeText(onRightClickData).then(function() {
-            temp.forEach((element:any) => {
-                if(element.id===selected){
-                    element.t=' ';
-                  //  console.log('cut ==> ',element.t);
-                    if(targetDivContent?.innerHTML){
-                        targetDivContent.innerHTML =' ';
-                        console.log('cut ==> ',element.t);            
-                    }
-                }
-               
-            });
-          // setTranslationData(temp);
-            ret = temp;
-          }, function(err) {
-            console.error('Async: Could not copy text: ', err);
+      // console.log('cut ',selected); //   
+      if (flag === 't') {
+        navigator?.clipboard?.writeText(onRightClickData).then(function () {
+          temp.forEach((element: ISegment) => {
+            if (element.id === selected && element.isLocked === false) {
+              element.target = ' ';
+              //  console.log('cut ==> ',element.target);
+              if (targetDivContent?.innerHTML) {
+                targetDivContent.innerHTML = ' ';
+                console.log('cut ==> ', element.target);
+              }
+            }
           });
-        break; 
-      
-    case 'paste':  
-            const text = await navigator?.clipboard?.readText();
-        
-            temp.forEach((element:any) => {
-                if(element.id===selected){
-                    let t=element.t;
-                    element.t=t+' '+text;
-                if(targetDivContent?.innerHTML){
-                    targetDivContent.innerHTML = '<span contenteditable class="editorjs">' + renderTags(t)+' '+ renderTags(text)+'</span>';
-                    console.log('paste ==> ',element.t);            
-                }
-                }
-            });
-            ret = temp;
-         break;
-    case 'lock':
-          if(targetDivContent){
-            let editorJS = targetDivContent?.querySelector('.editorjs');
-             editorJS.contentEditable = false;
+          // setTranslationData(temp);
+          ret = temp;
+        }, function (err) {
+          console.error('Async: Could not copy text: ', err);
+        });
+      }
+
+      break;
+
+    case 'paste':
+      const text = await navigator?.clipboard?.readText();
+      temp.forEach((element: ISegment) => {
+        if (element.id === selected && element.isLocked === false) {
+          let t = element.target;
+          element.target = t + ' ' + text;
+          if (targetDivContent?.innerHTML) {
+            let t1 = t + ' ' + text
+            targetDivContent.innerHTML =
+              // '<span contenteditable class="editorjs">' + 
+              renderTags(t1)
+            // + '</span>';
+            // console.log('paste ==> ', element.target);
           }
-    
-         break;
-    case 'unlock':
-            let editorJS = targetDivContent?.querySelector('.editorjs');
-            editorJS.contentEditable = true;
-        // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
-        
-            break;     
-    case 'merge':
-            temp.forEach((element:any,index:number) => {
-            if(element.id===selected){
-                if(index+1 < temp?.length){
-                    let next_t= element.t+ ' '+temp[index+1].t;
-                    let next_s= element.s+ ' '+ temp[index+1].s;
-                    element.t=  next_t;
-                    element.s=  next_s;
-                     temp = temp.filter((item:any)=>item.id !== temp[index+1].id );
-                 
-                    if(targetDivContent?.innerHTML){
-                        targetDivContent.innerHTML = '<span contenteditable class="editorjs"> ' + renderTags(next_t)+' </span>';
-                            
-                    }
-                    console.log(temp[index].t ,' <--pp');
-                   ret = temp;
-                }             
-          
+        }
+      });
+      ret = temp;
+      break;
+
+    case 'lock':
+      if (onRightClickData) {
+        temp.forEach((element: ISegment) => {
+
+          if (element.id === selected) {
+
+            element.isLocked = true;
+            let editor: any = document.getElementById("custom-editor" + element.id);
+            let name = editor?.childNodes;
+            console.log(name, " nameeeeeeeeeee ", name[0]);
+            if (!editor.innerHTML.includes('<div class="disableInput">') && editor.innerHTML.includes('div')) {
+              let str = editor.innerHTML;
+              let output = str.replace('<div>', '<div class="disableInput">');
+              editor.innerHTML = output;
+
+            } else if (!editor.innerHTML.includes('div') === true) {
+              editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
             }
 
-            });
+          }
 
-            let time_go = setTimeout(() => {
-              checkPropagation();
-              clearTimeout(time_go);
-            }, 800);
+        });
+        ret = temp;
+      }
+      break;
 
+    case 'unlock':
+      // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
+      if (onRightClickData) {
+        temp.forEach((element: ISegment) => {
+          if (element.id === selected) {
+            element.isLocked = false;
 
-        break;
+            let editor: any = document.getElementById("custom-editor" + element.id);
+            if (editor.innerHTML.includes('<div class="disableInput">')) {
+              let str = editor.innerHTML;
+              let output1 = str.replace('<div class="disableInput">', '');
+              let output = output1.replace('</div>', '');
+              editor.innerHTML = output;
+            }
+
+          }
+        });
+        ret = temp;
+      }
+      break;
+
+    case 'translated':
+      if (onRightClickData) {
+        temp.forEach((element: ISegment) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = 'translated';
+          }
+        });
+        ret = temp;
+      }
+      break;
+
+    case 'draft':
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = 'draft';
+          }
+        });
+        ret = temp;
+      }
+      break;
+
+    case 'merge':
+      temp.forEach((element: ISegment, index: number) => {
+        if (element.id === selected && element.isLocked === false) {
+          if (index + 1 < temp?.length) {
+            let next_t = element.target + ' ' + temp[index + 1].target;
+            let next_s = element.source + ' ' + temp[index + 1].source;
+            element.target = next_t;
+            element.source = next_s;
+            temp = temp.filter((item: any) => item.id !== temp[index + 1].id);
+
+            if (targetDivContent?.innerHTML) {
+              targetDivContent.innerHTML =
+                // '<span contenteditable class="editorjs"> ' + 
+                renderTags(next_t)
+              // + ' </span>';
+
+            }
+            console.log(temp[index].target, ' <--pp');
+            ret = temp;
+          }
+        }
+      });
+      let time_go = setTimeout(() => {
+        checkPropagation();
+        clearTimeout(time_go);
+      }, 800);
+      break;
+    case 'next_text_range':
+
+      temp.forEach((element: any, index: number) => {
+        if (element.id === selected) {
+          if (index + 1 < temp?.length) {
+            let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+            ele.focus();
+          }
+
+        }
+      });
+      break;
+    case 'approved':
+
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = 'approved';
+          }
+        });
+        ret = temp;
+      }
+      break;
+    case 'rejected':
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = 'rejected';
+          }
+        });
+        ret = temp;
+      }
+      break;
+
+    case 'reviewed':
+
+      if (onRightClickData) {
+        temp.forEach((element: any) => {
+          if (element.id === selected && element.isLocked === false) {
+            element.state = 'reviewed';
+          }
+        });
+        ret = temp;
+      }
+      break;
+
     default:
-        break;
-  }
 
+      break;
+  }
   return ret;
-         
 }
 
 export default MenuData;

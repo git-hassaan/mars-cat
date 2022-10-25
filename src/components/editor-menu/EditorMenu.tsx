@@ -6,7 +6,6 @@ import ActionReducer, { intialState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
 import ButtonsList from "./ButtonsList";
 import useStyles from "./EditorMenuStyles";
-import menuData from "../../components/menu/Menu";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -15,7 +14,6 @@ interface IProps {
 const EditorMenu = ({ appState, appDispatch }: IProps) => {
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
-
   const handleClick = (type: string) => {
     if (
       type === "UNDO" ||
@@ -24,46 +22,57 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
       type === "WHITE_SPACES"
     ) {
       appDispatch({ type: type });
-    } else if (type === "MERGE") {
+    }
+    else if (type === "CONFIRM" && appState.selected === 0) {
+      // appState.selected === 0
+
+    }
+    else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
-    } else {
+    }
+    else if (type === "BOLD") {
+      appDispatch({ type: type });
+    }
+    else {
       dispatch({ type: type, payload: appState.data });
     }
+
   };
 
   return (
     <Box>
-      {ButtonsList.map((item: any, idx1: number) => (
-        <>
-          {item.length > 3 ? (
-            <Card className={classes.actionWrap} key={idx1}>
-              <CardContent>
-                <ButtonGroup
-                  className={classes.buttonGroup}
-                  variant="outlined"
-                  color="default"
-                >
-                  {item.map((btn: IButton, idx2: number) => (
-                    <Button onClick={() => handleClick(btn.type)} key={idx2}>
-                      {btn.icon}
-                    </Button>
-                  ))}
-                </ButtonGroup>
-              </CardContent>
-            </Card>
-          ) : (
-            <ActionWraper
-              actionState={state}
-              appState={appState}
-              actionDispatch={dispatch}
-              appDispatch={dispatch}
-              actionButtons={item}
-              btnClick={handleClick}
-              key={idx1}
-            />
-          )}
-        </>
-      ))}
+      {ButtonsList.map((item: any, idx1: number) => {
+        if (item.length > 3) {
+          return <Card className={classes.actionWrap}
+            key={idx1}
+          >
+            <CardContent>
+              <ButtonGroup
+                className={classes.buttonGroup}
+                variant="outlined"
+                color="default"
+              >
+                {item.map((btn: IButton, idx2: number) =>
+                  <Button onClick={(e) => handleClick(btn.type)} key={idx2}>
+                    {btn.icon}
+                  </Button>
+                )}
+              </ButtonGroup>
+            </CardContent>
+          </Card>
+        } else {
+          return <ActionWraper
+            actionState={state}
+            appState={appState}
+            actionDispatch={dispatch}
+            appDispatch={appDispatch}
+            actionButtons={item}
+            btnClick={handleClick}
+            key={idx1}
+          />
+        }
+      }
+      )}
     </Box>
   );
 };

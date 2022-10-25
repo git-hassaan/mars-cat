@@ -3,269 +3,276 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         boxWrap: {
-            borderRadius:8,
+            borderRadius: 8,
             boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
-            height:"100%"
+            height: "100%"
         },
-        translationTable:{
-            '& tr.active':{
-                backgroundColor:'#FCF5ED'
+        translationTable: {
+            '& tr.active': {
+                backgroundColor: '#FCF5ED'
             },
-            '& tr td':{
-                '&:nth-child(1)':{
-                    minWidth:50
+            '& tr td': {
+                '&:nth-child(1)': {
+                    minWidth: 50
                 },
-                '&:nth-child(2)':{
-                    width:'40%',
-                    position:'relative',
+                '&:nth-child(2)': {
+                    width: '40%',
+                    position: 'relative',
                     paddingRight: 30
                 },
-                '&:nth-child(3)':{
-                    minWidth:70
+                '&:nth-child(3)': {
+                    minWidth: 70
                 },
-                '&:nth-child(4)':{
-                    width:'47%'
+                '&:nth-child(4)': {
+                    width: '47%'
                 },
-                '&:nth-child(5)':{
-                    minWidth:65
+                '&:nth-child(5)': {
+                    minWidth: 65
                 },
             },
-            '& .MuiSvgIcon-root':{
+            '& .MuiSvgIcon-root': {
                 fontSize: 20
             },
-            '& del':{
+            '& del': {
                 color: '#f24822',
                 textDecoration: 'line-through'
             },
-            ' & ins':{
+            ' & ins': {
                 color: '#43a047'
             },
-            '& img':{
+            '& img': {
                 height: '1em',
                 cursor: 'pointer',
                 margin: '0 0.1em',
                 verticalAlign: 'middle',
-                border:'none'
+                border: 'none'
             },
-            '& table':{
-                width:'100% !important'
+            '& table': {
+                width: '100% !important'
             }
         },
-        fieldWrap:{
+        fieldWrap: {
             width: '72%',
             display: 'flex',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            '& .MuiFormControl-root':{
-                width:'calc(50% - 12px)',
-                '& .MuiOutlinedInput-inputMarginDense':{
+            '& .MuiFormControl-root': {
+                width: 'calc(50% - 12px)',
+                '& .MuiOutlinedInput-inputMarginDense': {
                     paddingTop: 5.5,
                     paddingBottom: 9.5,
                     backgroundColor: 'rgba(232,232,232,0.5)',
                     borderRadius: 2,
-                    '&::placeholder':{
+                    '&::placeholder': {
                         color: '#0000008A',
                         fontSize: 13,
-                        opacity:1
+                        opacity: 1
                     }
                 },
-                '& fieldset':{
+                '& fieldset': {
                     border: '1px solid rgba(232,232,232,0.5)',
-                    '&.':{
+                    '&.': {
                     }
                 },
-                '& .MuiOutlinedInput-root.Mui-focused':{
-                    '& fieldset':{
+                '& .MuiOutlinedInput-root.Mui-focused': {
+                    '& fieldset': {
                         border: '1px solid #f77d3d'
                     }
                 }
             }
         },
-        replaceBtn:{
+        replaceBtn: {
             height: 34,
             minWidth: 90,
             marginLeft: 16
         },
-        textStatus:{
+        textStatus: {
             fontSize: '12px !important',
             width: 'auto !important',
             height: 'auto !important',
             display: 'inline-block !important',
             padding: '3px 5px',
             borderRadius: '2px !important',
-            '&.transparent':{
-                backgroundColor:'transparent !important',
+            '&.transparent': {
+                backgroundColor: 'transparent !important',
                 color: '#C4C4C4',
-                border:'1px solid #C4C4C4'
+                border: '1px solid #C4C4C4'
             },
         },
-        segmentTabBar:{
+        segmentTabBar: {
             boxShadow: 'none !important',
             borderBottom: '2px solid #E5E5E5',
-            '& .MuiTab-root':{
+            '& .MuiTab-root': {
                 minWidth: 80
             }
         },
-        searchIcon:{
-            '& svg':{
+        searchIcon: {
+            '& svg': {
                 width: 21,
                 height: 'auto'
             }
         },
-        infoIconBlue:{
-            color:"#3D5882"
+        infoIconBlue: {
+            color: "#3D5882"
         },
-        replaceWithField:{
+        replaceWithField: {
             width: '100% !important',
-            marginTop:'16px !important'
+            marginTop: '16px !important'
         },
-        sourceIcon:{
+        sourceIcon: {
             position: 'absolute',
             right: 9,
-            bottom:0,
-            top:0,
-            margin: 'auto'
+            bottom: 0,
+            top: 0,
+            margin: 'auto',
+            cursor: 'pointer'
         },
-        tbFields:{
-            '& .MuiFormControl-root':{
-                width:'calc(50% - 4px)',
-                '& .MuiOutlinedInput-inputMarginDense':{
+        tbFields: {
+            '& .MuiFormControl-root': {
+                width: 'calc(50% - 4px)',
+                '& .MuiOutlinedInput-inputMarginDense': {
                     paddingTop: 5.5,
                     paddingBottom: 9.5,
                     backgroundColor: 'rgba(232,232,232,0.5)',
                     borderRadius: 2,
-                    '&::placeholder':{
+                    '&::placeholder': {
                         color: '#0000008A',
                         fontSize: 13,
-                        opacity:1
+                        opacity: 1
                     }
                 },
-                '& fieldset':{
+                '& fieldset': {
                     border: '1px solid rgba(232,232,232,0.5)',
-                    '&.':{
+                    '&.': {
                     }
                 },
-                '& .MuiOutlinedInput-root.Mui-focused':{
-                    '& fieldset':{
+                '& .MuiOutlinedInput-root.Mui-focused': {
+                    '& fieldset': {
                         border: '1px solid #f77d3d'
                     }
                 }
             }
         },
-        queryField:{
-            '& fieldset':{
+        queryField: {
+            width: '100%',
+            '& fieldset': {
                 border: '1px solid #E5E5E5',
                 filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
             },
-            '& .MuiInputBase-root':{
+            '& .MuiInputBase-root': {
                 padding: '13px 16px'
             },
-            '& .MuiInputLabel-outlined':{
-                transform:'translate(16px, 13px) scale(1)',
-                fontSize:12,
+            '& .MuiInputLabel-outlined': {
+                transform: 'translate(16px, 13px) scale(1)',
+                fontSize: 12,
             },
-            '& .MuiInputLabel-outlined.MuiInputLabel-shrink':{
+            '& .MuiInputLabel-outlined.MuiInputLabel-shrink': {
                 transform: 'translate(14px, -4px) scale(0.9) !important'
             },
-            '& textarea':{
+            '& textarea': {
                 fontSize: 13
             }
         },
-        addQueryBtn:{
+        addQueryBtn: {
             height: 34,
             minWidth: 90,
-            marginTop:16
+            marginTop: 16
         },
-        copyLink:{
-            fontSize:12,
+        copyLink: {
+            fontSize: 12,
             display: 'flex',
-            alignItems: 'center'
+            alignItems: 'center',
+            color: '#7f7f7f',
+            '&:hover': {
+                color: 'F77D3D',
+                textDecoration: 'none'
+            }
         },
-        pdfWraper:{
+        pdfWraper: {
             filter: 'drop-shadow(0px 0px 3px rgba(0, 0, 0, 0.1))'
         },
-        pdfListWrap:{
-            '& p':{
-                fontSize:13,
+        pdfListWrap: {
+            '& p': {
+                fontSize: 13,
                 display: 'flex',
                 justifyContent: 'space-between',
                 marginBottom: -16,
-                '&:last-child':{
+                '&:last-child': {
                     marginBottom: 0,
                 }
             }
         },
-        qaReportTable:{
-            '& thead tr th':{
+        qaReportTable: {
+            '& thead tr th': {
                 width: '33.33%'
             },
-            '& .MuiSvgIcon-root':{
+            '& .MuiSvgIcon-root': {
                 fontSize: 20
             },
-            '& del':{
+            '& del': {
                 color: '#f24822',
                 textDecoration: 'line-through'
             },
-            ' & ins':{
+            ' & ins': {
                 color: '#43a047'
             }
         },
-        qaFields:{
-            '& .MuiFormControl-root':{
-                width:'100%',
-                '& .MuiOutlinedInput-inputMarginDense':{
+        qaFields: {
+            '& .MuiFormControl-root': {
+                width: '100%',
+                '& .MuiOutlinedInput-inputMarginDense': {
                     paddingTop: 5.5,
                     paddingBottom: 9.5,
                     backgroundColor: 'rgba(232,232,232,0.5)',
                     borderRadius: 2,
-                    '&::placeholder':{
+                    '&::placeholder': {
                         color: '#0000008A',
                         fontSize: 13,
-                        opacity:1
+                        opacity: 1
                     }
                 },
-                '& fieldset':{
+                '& fieldset': {
                     border: '1px solid rgba(232,232,232,0.5)',
-                    '&.':{
+                    '&.': {
                     }
                 },
-                '& .MuiOutlinedInput-root.Mui-focused':{
-                    '& fieldset':{
+                '& .MuiOutlinedInput-root.Mui-focused': {
+                    '& fieldset': {
                         border: '1px solid #f77d3d'
                     }
                 }
             }
         },
-        qaSelect:{
-            '& .MuiSelect-root':{
+        qaSelect: {
+            '& .MuiSelect-root': {
                 padding: '7.5px 12px',
                 zIndex: 9,
                 fontSize: 12
             },
-            '& .MuiInputLabel-outlined.MuiInputLabel-shrink':{
+            '& .MuiInputLabel-outlined.MuiInputLabel-shrink': {
                 transform: 'translate(14px, -3px) scale(0.75) !important'
             },
-            '& fieldset':{
+            '& fieldset': {
                 backgroundColor: '#f3f3f3'
             },
-            '& .MuiInputLabel-outlined':{
+            '& .MuiInputLabel-outlined': {
                 fontSize: 12,
                 transform: 'translate(12px, 12px) scale(1)'
             },
-            '& .MuiSelect-iconOutlined':{
+            '& .MuiSelect-iconOutlined': {
                 fontSize: 18,
                 top: 8,
                 right: 2,
                 zIndex: 9
             }
         },
-        boxTitle:{
-            fontSize:15,
-            fontFamily:'Roboto Medium'
+        boxTitle: {
+            fontSize: 15,
+            fontFamily: 'Roboto Medium'
         },
-        formDesc:{
-            fontSize:13,
-            margin:'8px 0 16px'
+        formDesc: {
+            fontSize: 13,
+            margin: '8px 0 16px'
         },
 
         table: {
@@ -276,43 +283,101 @@ export const useStyles = makeStyles((theme: Theme) =>
                 borderBottom: '0 !important',
             },
         },
-        cellStyles:{
+        cellStyles: {
             padding: '11px !important',
             borderLeft: 'none !important',
             borderRight: 'none !important',
             borderTop: 'none !important',
             borderBottom: '1px solid #e4e4e4',
         },
-        dialogTitle:{
+        dialogTitle: {
             padding: '0',
-            '& h2':{
-            fontSize: '20px',
-            fontWeight: 'bold',
-            marginBottom: '15px'
+            '& h2': {
+                fontSize: '20px',
+                fontWeight: 'bold',
+                marginBottom: '15px'
             }
         },
-        dialogContent:{
+        dialogContent: {
             padding: '0'
         },
-        dialogActions:{
+        dialogActions: {
             padding: '0'
         },
-        paper:{ 
-            minWidth: "500px", 
-            padding: "20px" 
+        paper: {
+            minWidth: "500px",
+            padding: "20px"
         },
-        addRow:{
+        addRow: {
             border: '1px solid #e4e4e4',
         },
-        minorSeverity:{
+        minorSeverity: {
             color: '#a2e841 !important',
         },
-        majorSeverity:{
+        majorSeverity: {
             color: '#ffb124 !important',
         },
-        criticalSeverity:{
+        criticalSeverity: {
             color: '#f24444 !important'
-        }
+        },
+        statusIcon: {
+            color: '#F77D3D',
+        },
+        qaIcons: {
+            cursor: 'pointer'
+        },
+        qlBox: {
+            maxHeight: '600px',
+            overflow: 'auto',
+            display: 'flex',
+            alignItems: 'flex-end',
+            flexDirection: 'column'
+        },
+        radioWrapper: {
+            display: 'flex',
+            flexDirection: 'row'
+        },
+        radioLabel: {
+            '& .MuiFormControlLabel-label': {
+                fontSize: '14px',
+                marginRight: '20px'
+            }
+        },
+        alertIcon: {
+            '& .MuiSvgIcon-root': {
+                color: '#ffffff !important'
+            }
+        },
+        root: {
+            '& > *': {
+                marginTop: '24px',
+                display: 'flex',
+                justifyContent: 'center'
+            },
+        },
+        iconStyle: {
+            color: '#4d82b8',
+            fontSize: '18px',
+        },
+
+        iconPrimary: {
+            color: '#ee662c',
+            fontSize: '18px',
+        },
+
+        iconWarning: {
+            color: '#ffa500',
+            fontSize: '18px',
+        },
+
+        iconSuccess: {
+            color: '#008000',
+            fontSize: '18px',
+        },
+        disableInput: {
+            WebkitUserModify: "read-only",
+
+        },
     }),
 );
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Divider,
@@ -9,80 +9,161 @@ import {
   TableCell,
   TableContainer,
   TableRow,
-  //  Tooltip
+  Tooltip,
 } from "@material-ui/core";
+
 import * as Icons from "src/material-ui";
 import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
-import { Markup } from "interweave";
+// import { Markup } from "interweave";
+import { withStyles, Theme } from '@material-ui/core/styles';
+import { useMutation } from '@apollo/client';
+import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+import Pagination from '@material-ui/lab/Pagination';
+
 import {
   HandleReplaceWith,
   HandleReplaceAll,
   ClickPropagationFlow,
   RightClickFunction,
-  TargetKeyUp,
+  TargetKeyDown,
   MakePropArray,
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
+
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
+  toggle: any;
+  setToggle: Function;
+  count: any,
+  page: any,
+  handlePage: any,
 }
 
-const TranslationTable = ({ appState, appDispatch }: IProps) => {
-  const classes = useStyles();
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, page, handlePage }: IProps) => {
+  const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const { renderTags } = useRenderTags();
-  /* ContextMenu code */
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
-  const [showMenu, setShowMenu] = useState(false);
-  // const [sourceSearch, setSourceSearch] = useState(false);
   const [disableReplace, setDisableReplace] = useState(true);
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
+  const [flag, setFlag]: any = useState();
+  const [isLocked, setIsLocked]: any = useState(false);
+  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
-  const handleContextMenu = (e: any) => {
-    e.preventDefault();
-    e.clientX + 347 > window.innerWidth
-      ? setX(`${window.innerWidth - 377}px`)
-      : setX(e.clientX);
-    if (e.clientY < 350) {
-      if (window.scrollY > 320 && window.scrollY < 360) {
-        setY(`${e.clientY + 250}px`);
-      } else {
-        setY(`${e.clientY + 0}px`);
+  const changeTab = (id: any) => {
+    let temp =
+      setTimeout(() => {
+        const input1: any = document.getElementById('qlText');
+        if (input1) {
+          input1.value = '';
+          input1.innerHTML = '';
+          setToggle({ textInput: toggle.textInput });
+        }
+        setToggle({ seg: "query", id: id, textInput: toggle.textInput });
+        input1?.focus();
+        clearTimeout(temp);
+      }, 400);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: '#494949',
+      border: '1px solid #E0E0E0',
+      fontSize: 12,
+      margin: '2px 0'
+    },
+  }))(Tooltip);
+
+  const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
+  const [show, setShow] = useState(false);
+
+  const handleContextMenu = useCallback(
+    (event) => {
+      event.preventDefault();
+      let temp: any = appState.data.filter((item: any) =>
+        item.id === appState.selected
+      );
+      let lock = temp[0]?.isLocked;
+      //  console.log(temp[0], "temp 0 000 00 0 0")
+
+      // console.log(window.scrollY, "scroll")
+      if (!window.scrollY) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
-    } else if (e.clientY > 650 && window.scrollY > 360) {
-      setY(`${e.clientY - 10}px`);
-    } else {
-      setY(`${e.clientY - 50}px`);
-    }
-    setShowMenu(true);
-  };
+      else if (window.scrollY && lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+      else if (window.scrollY && window.scrollY < 400 && !lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+      else if (window.scrollY && window.scrollY > 400 && !lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
+      }
+      setShow(true);
+    },
+    [setAnchorPoint, appState.selected]
+  );
 
   useEffect(() => {
-    setTranslationData(appState.data);
-    checkPropagation();
     const handleClick = () => {
-      setShowMenu(false);
+      setShow(false);
     };
+
     document.addEventListener("click", handleClick);
     // document.addEventListener("contextmenu", handleContextMenu);
-
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
     };
+  });
+
+  /* End ContextMenu */
+
+  useEffect(() => {
+    setTranslationData(appState.data);
+    checkPropagation();
   }, [appState.data]);
+
+  const onSaveSegments = (row: ISegment) => {
+    let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
+    let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
+    let target1 = xyz;
+
+    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
+    // console.log('saving state');
+    let data = [
+      {
+        target: target1,
+        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+        sSegmentId: row.sSegmentId,
+        tl: row.tl,
+        state: row.state,
+        isLocked: row.isLocked
+      }
+    ];
+
+    SaveSegments({
+      variables: {
+        data: data
+      }
+    });
+  }
 
   const checkPropagation = () => {
     let temp2: any = [];
@@ -90,17 +171,15 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       const element = appState.data[index];
       let propFlag = 0;
       appState.data.forEach((element2: any) => {
-        if (element.s === element2.s) propFlag++;
+        if (element.source === element2.source) propFlag++;
       });
       if (propFlag > 1) {
-        temp2.push({ propagation: true, id: element.id, s: element.s });
+        temp2.push({ propagation: true, id: element.id, source: element.source });
       }
     }
     let res = MakePropArray(temp2);
     setPropagaionData(res);
   };
-
-  /* End ContextMenu */
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setCaseSensitive(event.target.checked);
@@ -110,45 +189,62 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    let rowHtml = e.target.innerHTML;
+    let rowHTML: any;
+
+    if (e) {
+      rowHTML = e.target.innerHTML;
+    } else {
+      rowHTML = row.target;
+    }
+
     let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
     let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-    let redoFound = lastRedoH && lastRedoH.history === rowHtml;
-    let undoFound = lastUndoH && lastUndoH.history === rowHtml;
+    let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+    let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
 
-    propagaionData.map((elem: any) => {
-      elem.map((el: any) => {
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
         if (el.id != row.id)
-          if (el.s === row.s && el.propagation === true) idArray.push(el.id);
+          if (el.source === row.source && el.propagation === true)
+            idArray.push(el.id);
+      });
+    });
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
+        if (el.id === row.id && el.propagation === true) {
+          let i = 0;
+          for (i = 0; i < idArray.length; i++) {
+            if (idArray[i] != row.id) {
+              appState.data.forEach((item: any) => {
+                if (item.id === idArray[i]) {
+                  let editorHTML = document.getElementById(
+                    "custom-editor" + idArray[i]
+                  );
+                  if (editorHTML) {
+                    editorHTML.innerHTML = rowHTML;
+                    item.target = rowHTML;
+                  }
+                }
+              });
+            }
+          }
+        }
       });
     });
 
-    let temp = appState.data;
-    for (let i = 0; i < idArray.length; i++) {
-      for (let j = 0; j < temp.length; j++) {
-        if (temp[j].id === idArray[i]) {
-          temp[j].t = rowHtml;
-        }
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.target = rowHTML;
       }
-      let editorHTML = document.getElementById("custom-editor" + idArray[i]);
-      if (editorHTML) {
-        editorHTML.innerHTML =
-          '<span contenteditable class="editorjs">' + rowHtml + "</span>";
-      }
-    }
-    for (let i = 0; i < temp.length; i++) {
-      if (temp[i].id === row.id) {
-        temp[i].t = rowHtml;
-      }
-    }
-    appState.data = temp;
+    });
+
     if (!redoFound && !undoFound) {
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: rowHtml,
+          history: rowHTML,
         },
       });
     }
@@ -158,6 +254,10 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
+    let selected_data = translationData.filter((element: any) => element.id === selected);
+    let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
+    const text: any = window.getSelection()?.toString();
+    let onRightClickData = text ? text : para;
     let res: any = await RightClickFunction(
       exec,
       translationData,
@@ -165,30 +265,41 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       onRightClickData,
       selected,
       flag,
-      checkPropagation
+      checkPropagation,
     );
     if (res && res.length > 0) {
       setTranslationData(res);
+      let result = res.filter((row: any) => row.id === selected);
+      if (result[0] && result[0]?.target) {
+        onSaveSegments(result[0]);
+
+      }
     }
   };
-
-  const [onRightClickData, setOnRightClickData]: any = useState();
 
   const handleFocus = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
+
+    handlePropagation(handleInput);
+    appState.selected = row.id;
     setSelected(row.id);
-    setOnRightClickData(row.t);
+    //  alert(abc)
+    // setOnRightClickData(row.target);
+    setIsLocked(row.isLocked);
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-    element?.addEventListener("paste", function (e: any) {
-      var text = e.clipboardData.getData("text/plain");
-      document.execCommand("insertHTML", false, renderTags(text));
-      e.preventDefault();
-    });
+
+    // element?.addEventListener("paste", function (e: any) {
+    //   var text = e.clipboardData.getData("text/plain");
+    //   document.execCommand("insertHTML", false, renderTags(text));
+    //   e.preventDefault();
+    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       appDispatch({
         type: "ADD_HISTORY",
@@ -201,22 +312,25 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     setFlag("t");
   };
 
-  const [flag, setFlag]: any = useState();
-
   const handleFocusSource = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
+    appState.selected = row.id;
     setFlag("s");
+    appState.selected = row.id;
     setSelected(row.id);
-    // setOnSourceClickData(row.s);
+    console.log(row.isLocked, "RoW.islOckedddd")
+    setIsLocked(row.isLocked);
+    handlePropagation(handleInput);
+    // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-    element?.addEventListener("paste", function (e: any) {
-      var text = e.clipboardData.getData("text/plain");
-      document.execCommand("insertHTML", false, renderTags(text));
-      e.preventDefault();
-    });
+    // element?.addEventListener("paste", function (e: any) {
+    //   var text = e.clipboardData.getData("text/plain");
+    //   document.execCommand("insertHTML", false, renderTags(text));
+    //   e.preventDefault();
+    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
@@ -235,13 +349,13 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       setTargetValue(e.target.value);
       let filteredData: any = [];
       // for(let i = 0; i < translationData.length; i++) {
-      //     if(translationData[i].t.toLowerCase().includes(e.target.value.toLowerCase())) {
+      //     if(translationData[i].target.toLowerCase().includes(e.target.value.toLowerCase())) {
       //         filteredData.push(translationData[i]);
       //     }
       // }
       for (let i = 0; i < translationData.length; i++) {
         let searchVal = e.target.value;
-        let searchString = translationData[i].t;
+        let searchString = translationData[i].target;
         if (!caseSensitive) {
           searchVal = searchVal?.toLowerCase();
           searchString = searchString?.toLowerCase();
@@ -273,7 +387,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
       let filteredData: any = [];
       for (let i = 0; i < translationData.length; i++) {
         let searchVal = e.target.value;
-        let searchString = translationData[i].s;
+        let searchString = translationData[i].source;
 
         if (!caseSensitive) {
           searchVal = searchVal?.toLowerCase();
@@ -301,7 +415,6 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
   };
 
   const [replaceValue, setReplaceValue] = useState("");
-
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
     setReplaceValue(newValue);
@@ -352,19 +465,44 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
     setTargetValue("");
   };
 
+  const handlePropagation = (handlePropagation: Function) => {
+    appDispatch({
+      type: "SELECTED",
+      payload: handlePropagation,
+    });
+  };
+
   const style = (): any => {
     return {
-      webkitUserModify: "read-only",
+      WebkitUserModify: "read-only",
     };
   };
+
   useEffect(() => {
-    console.log("-->", appState.filters);
+    // console.log("-->", appState.filters);
   }, [appState.filters]);
+
+  if (error) {
+    console.log('error ==>', error?.message);
+
+    return <div>
+      Error {error?.message}
+    </div>
+  }
 
   return (
     <Box>
-      {showMenu ? (
-        <Menu x={x} y={y} showMenu={showMenu} menuData={menuData} flag={flag} />
+      {show ? (
+        <Menu
+          x={x} y={y}
+          menuData={menuData}
+          flag={flag}
+          isLocked={isLocked}
+          appDispatch={appDispatch}
+          appState={appState}
+          anchorPoint={anchorPoint}
+          show={show}
+        />
       ) : (
         ""
       )}
@@ -388,7 +526,9 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
 
         <Divider />
         <Box p={3}>
-          <TableContainer>
+          <TableContainer
+          //  onBlur={()=>appState.selected = 0}
+          >
             <Table
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
@@ -400,6 +540,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       key={row.id}
                       className={`${selected === row.id ? "active" : ""}`}
                       id={"row" + row?.id}
+                    // onClick={() => appState.selected = row.id}
                     >
                       <TableCell>
                         <Box
@@ -407,7 +548,7 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                           justifyContent="space-between"
                           alignItems="baseline"
                         >
-                          <Box width={"15px"}>{row.id}</Box>
+                          <Box textAlign={'center'} width={"28px"}>{row.segmentCount}</Box>
 
                           {propagaionData &&
                             propagaionData.map(
@@ -416,14 +557,14 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                                   if (item2.id === row.id) {
                                     if (
                                       propagaionData[propIndex][i][
-                                        "propagation"
+                                      "propagation"
                                       ] === true ||
                                       propagaionData[propIndex][i][
-                                        "propagation"
+                                      "propagation"
                                       ] === false
                                     ) {
                                       return (
-                                        <Box marginLeft={"4px"}>
+                                        <Box marginLeft={"4px"} key={i}>
                                           <IconButton
                                             style={{ padding: "8px" }}
                                             onClick={(e) =>
@@ -457,59 +598,82 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
                       <TableCell
                         id={"source-td" + row.id}
                         contentEditable
-                        suppressContentEditableWarning={false}
+                        suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onInput={(e: any) => handleInput(e, row)}
+                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
+                      // onBlur = {()=> appState.selected = 0}
                       >
                         <div
                           style={style()}
                           dangerouslySetInnerHTML={{
-                            __html: renderTags(row.s),
+                            __html: renderTags(row.source),
                           }}
                         />
-                        <Icons.LogoutIcon
-                          className={`${classes.sourceIcon} custom_icon`}
-                        />
+                        <a onClick={() => { if (!row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
+                          <Icons.LogoutIcon
+                            className={`${classes.sourceIcon} custom_icon`}
+                          />
+                        </a>
                       </TableCell>
+
                       <TableCell>
-                        <Box
-                          display="flex"
-                          justifyContent="space-between"
-                          alignItems="center"
-                        >
-                          <Icons.CheckRoundedIcon color="primary" />
-                          {GetIcon(ind, classes)}
+                        <Box>
+                          <Box style={{ float: "left" }}>
+                            {row.isLocked === true
+                              ? GetIcon(classes, "lock")
+                              :
+                              GetIcon(classes, row.state)}
+                          </Box>
+                          <Box style={{ float: "right" }}>
+                            {GetIcon(classes, row.autoTranslationStatus)}
+                          </Box>
                         </Box>
                       </TableCell>
+
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        // contentEditable
-                        // @ts-ignore
-                        onInput={(e) => handleInput(e, row)}
-                        // @ts-ignore
-                        onFocus={(e) => handleFocus(e, row)}
+                        contentEditable
+                        onInput={(e: any) => handleInput(e, row)}
+                        onFocus={(e: any) => handleFocus(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyUp={(e) =>
-                          TargetKeyUp(e, menuData, row, appDispatch, appState)
+                        onKeyDown={(e) =>
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
+                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
+                        onBlur={(e) => { e?.preventDefault(); onSaveSegments(translationData[ind]); }}
+                      // onBlur = {()=> appState.selected = 0}
                       >
-                        <Markup
-                          className="editorjs"
-                          content={renderTags(row.t)}
-                        />
+                        {row.isLocked ?
+                          <div
+                            className={'disableInput'}
+                            dangerouslySetInnerHTML={{
+                              __html: renderTags(row.target),
+                            }}
+                          /> :
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: renderTags(row.target),
+                            }}
+                          />
+                        }
                       </TableCell>
+
                       <TableCell>
                         <Box
                           display="flex"
                           justifyContent="space-between"
                           alignItems="center"
+                          className={classes.qaIcons}
                         >
-                          <Icons.HelpOutlineRoundedIcon />
+                          <LightTooltip placement="bottom-end" title="Ask questions" interactive>
+                            <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
+                          </LightTooltip>
                           <Icons.WarningIcon color="primary" />
                         </Box>
                       </TableCell>
@@ -518,6 +682,14 @@ const TranslationTable = ({ appState, appDispatch }: IProps) => {
               </TableBody>
             </Table>
           </TableContainer>
+
+          <div className={classes.root}>
+            <Pagination
+              count={count}
+              page={page}
+              onChange={handlePage}
+              shape="rounded" />
+          </div>
         </Box>
       </Paper>
     </Box>

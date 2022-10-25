@@ -1,15 +1,15 @@
 import React from 'react';
 import { Box, Typography } from "@material-ui/core";
 
-interface IProps{
-    value:string,
-    index:string,
+interface IProps {
+    value: string,
+    index: string,
     children: JSX.Element
 }
 
-export function TabPanel(props:IProps) {
+export function TabPanel(props: IProps) {
     const { children, value, index, ...other } = props;
-  
+
     return (
         <div
             role="tabpanel"
@@ -20,14 +20,14 @@ export function TabPanel(props:IProps) {
         >
             {value === index && (
                 <Box pt={2}>
-                    <Typography>{children}</Typography>
+                    <Typography component={'span'}>{children}</Typography>
                 </Box>
             )}
         </div>
     );
 }
-  
-export function a11yProps(index:string) {
+
+export function a11yProps(index: string) {
     return {
         id: `wrapped-tab-${index}`,
         'aria-controls': `wrapped-tabpanel-${index}`,

@@ -1,27 +1,80 @@
 import React from "react";
-import { Box, Typography } from "@material-ui/core";
+import { Box, Typography, Avatar, Link } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
+import ReplyIcon from '@material-ui/icons/Reply';
 
-  
-const MessageBox = () => {
-	const classes = useStyles();
+const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, handleReply, isReply, reply }: any) => {
 
-	return (
-        <Box className={classes.commentBoxWrap} minHeight={125} mb={3}>
-            <Typography className="content">这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。</Typography>
-            <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between"  p={1}>
-                <Box>
-                    <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} /> 2021.07.13 11:20:43</Box>
-                    <Box display="inline-block" fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} /> 自己的用户名</Box>
-                </Box>
-                <Box height={18}>
-                    <Icons.CreateIcon className={`${classes.editIcon} clickable_icon`} />
-                    <Icons.DeleteIcon className={`${classes.deleteIcon} clickable_icon`} />
+    const classes = useStyles();
+
+    return (
+        <Box className={classes.boxWrap}>
+            <Box className={classes.commentBoxWrap} height={'auto'} mb={3}>
+                <Typography className="content" component={'span'}>{message}</Typography>
+                <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                    <Box display={'flex'} alignItems={'center'}>
+                        <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
+                        <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{user}</Box>
+                        <Box display={'flex'}>
+                            {segId ?
+                                <>
+                                    <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
+                                    <Box ml={1} fontSize={'12px'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segId}</Box>
+                                </>
+                                : ''}
+                        </Box>
+                    </Box>
+                    <Box height={18} display={'flex'} alignItems={'center'}>
+
+                        <Icons.CreateIcon onClick={() => handleEdit(id)} className={`${classes.editIcon} clickable_icon`} />
+                        <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
+                        {isReply === 1 &&
+                            <Link className={classes.replyLink} onClick={() => handleReply(id)}>
+                                <ReplyIcon className={classes.transformIcon} fontSize="small" />
+                                Reply
+                            </Link>
+                        }
+                    </Box>
                 </Box>
             </Box>
+
+
+            {isReply === 1 && reply.length ?
+                reply.map((item: any) =>
+                    <Box className={classes.replyBoxWrap} height={'auto'} mb={3}>
+                        <Typography className="content" component={'span'}>{item.message}</Typography>
+                        <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                            <Box display={'flex'} alignItems={'center'}>
+                                <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
+                                <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{item.user}</Box>
+                                {/* <Box display={'flex'}>
+                                    {segId &&
+                                        <>
+                                            <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
+                                            <Box ml={1} fontSize={'12px'} display={'flex'} alignSelf={'center'} color={'#979797'}>{item.segId}</Box>
+                                        </>
+                                    }
+                                </Box> */}
+                            </Box>
+                            {/* <Box height={18} display={'flex'} alignItems={'center'}>
+                            <Icons.CreateIcon onClick={() => { handleEdit(id); executeScroll() }} className={`${classes.editIcon} clickable_icon`} />
+                            <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
+                            {isReply === 1 &&
+                                <Link className={classes.replyLink} onClick={() => { handleReply(id); executeScroll() }}>
+                                    <ReplyIcon className={classes.transformIcon} fontSize="small" />
+                                    Reply
+                                </Link>
+                            }
+                        </Box> */}
+                        </Box>
+                    </Box>
+
+                )
+
+                : ''}
         </Box>
-	);
+    );
 }
 
-export default  React.memo(MessageBox);
+export default React.memo(MessageBox);
