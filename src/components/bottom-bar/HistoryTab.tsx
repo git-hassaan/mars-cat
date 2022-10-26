@@ -15,6 +15,13 @@ const HistoryTab = ({ value, data, source }: IProps) => {
 
 
 
+    const historyRecord = [{
+        date: "2021-06-16 10:45:44",
+        translation: "111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation",
+        state: "Translaion",
+        user: "用户名"
+    }]
+
     return (
         <TabPanel value={value} index="history">
             <>
@@ -39,14 +46,6 @@ const HistoryTab = ({ value, data, source }: IProps) => {
                                     <TableCell>{val.user}</TableCell>
                                 </TableRow>
                             ))}
-                            {/* <TableRow>
-                                <TableCell>2021-06-16 10:45:44</TableCell>
-                                <TableCell>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                <TableCell>111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation</TableCell>
-                                <TableCell>Translaion</TableCell>
-                                <TableCell>用户名</TableCell>
-                            </TableRow> */}
-
                         </TableBody>
                     </Table>
                 </TableContainer>

@@ -23,10 +23,11 @@ interface IProps {
     headerData: IGetProjectDetailById,
     projectId: string
     currentPage: number,
+    userType: any,
 }
 
 
-const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
 
     const classes = useStyles();
 
@@ -56,7 +57,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
             })
     }, [])
 
-    const currentStatus = 'Reviewed';
+    const currentStatus = userType?.translate ? 'Translated' : 'Reviewed';
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
@@ -88,12 +89,12 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     const status = [
         {
             name: 'Translated',
-            value: 61,
+            value: data?.getFileProgress?.totalTranslated,
             class: `${classes.translatedProgress}`
         },
         {
             name: 'Reviewed',
-            value: 130,
+            value: data?.getFileProgress?.totalReviewed,
             class: `${classes.reviewProgress} ${classes.root}`
         },
         {
@@ -107,24 +108,24 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
         let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-        let segmentPercentage = (segmentValue / 273) * 100;
+        let segmentPercentage = userType?.translate ? data?.getFileProgress?.percentTranslated : data?.getFileProgress?.percentReviewed;
 
         return <Box width={250} ml={8.5}>
             <Box className={classes.progressStatus}>
                 <Typography component={'span'} variant="body2"
                     className={classes.progressTextStyle}>{currentStatus}</Typography>
                 <Typography component={'span'} variant="body2"
-                    className={classes.progressTextStyle}>{segmentValue}/273 Segments</Typography>
+                    className={classes.progressTextStyle}>{segmentValue}/{data?.getFileProgress?.totalSegments} Segments</Typography>
             </Box>
 
             <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
         </Box>;
     };
 
-    // if (data && data?.getFileProgress) {
-    //     //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
-    //     console.log('convertdata ===> ', data.getFileProgress);
-    // }
+    if (data && data?.getFileProgress) {
+        //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
+        console.log('convertdata ===> ', data.getFileProgress);
+    }
 
     if (error) {
         //  console.log('Header error ==> \n ', error);
