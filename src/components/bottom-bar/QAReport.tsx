@@ -36,7 +36,7 @@ interface IProps {
 
 const QAReport = ({ value, appState }: IProps) => {
     const classes = useStyles();
-    //   const [isEdit, setEdit] = React.useState(false);
+    //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [disable, setDisable] = React.useState(true);
     const [openRow, setOpenRow] = React.useState(false);
@@ -56,7 +56,7 @@ const QAReport = ({ value, appState }: IProps) => {
     const [rows, setRows]: any = useState([]);
 
     const handleInputChange = (e: any, index: any) => {
-        // setDisable(false);
+        // setDisable(false);
         const { name, value }: any = e.target;
         const list: any = [...rows];
         list[index][name] = value;
@@ -94,7 +94,7 @@ const QAReport = ({ value, appState }: IProps) => {
             (item: any) => item.id === target
         )?.target;
 
-        // rows.forEach((row:any)=>if(row.id === ))
+        // rows.forEach((row:any)=>if(row.id === ))
         if (
             !rows.some(
                 (row: any) =>
@@ -114,17 +114,17 @@ const QAReport = ({ value, appState }: IProps) => {
                     isSaved: false,
                 },
             ]);
-        // setEdit(true);
+        // setEdit(true);
         setShowConfirm(false);
     };
 
     const handleSave = (index: any) => {
-        // setEdit(!isEdit);
+        // setEdit(!isEdit);
         const list = [...rows];
         list[index].isSaved = true;
         setRows(list);
-        // setDisable(true);
-        // setOpenRow(true);
+        // setDisable(true);
+        // setOpenRow(true);
     };
 
     return (
@@ -138,9 +138,9 @@ const QAReport = ({ value, appState }: IProps) => {
                                     <TableBody>
                                         <Box>
                                             <Table
-                                                className={`${classes.table} innerTable`}
+                                                className={`${classes.table} innerTable`}
                                                 size="small"
-                                                aria-label="a dense table"
+                                                aria-label="a dense table"
                                             >
                                                 <TableHead>
                                                     <TableRow>
@@ -151,13 +151,13 @@ const QAReport = ({ value, appState }: IProps) => {
                                                             Translation
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Suggested Revision
+                                                            Suggested Revision
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Error Category
+                                                            Error Category
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Error Severity
+                                                            Error Severity
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
                                                             Actions
@@ -173,7 +173,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                     <TableCell className={classes.cellStyles}>
                                                                         <Box>{row.id}</Box>
                                                                     </TableCell>
-                                                                    {/* Translation */}
+                                                                    {/* Translation */}
                                                                     <TableCell className={classes.cellStyles}>
                                                                         {row.isSaved === false ? (
                                                                             <TextField
@@ -192,7 +192,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                             </Box>
                                                                         )}
                                                                     </TableCell>
-                                                                    {/* Rivision */}
+                                                                    {/* Rivision */}
                                                                     <TableCell className={classes.cellStyles}>
                                                                         {row.isSaved === false ? (
                                                                             <TextField
@@ -213,7 +213,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                         )}
                                                                     </TableCell>
 
-                                                                    {/* Category */}
+                                                                    {/* Category */}
                                                                     <TableCell className={classes.cellStyles}>
                                                                         {row.isSaved === false ? (
                                                                             <FormControl
@@ -244,7 +244,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                         )}
                                                                     </TableCell>
 
-                                                                    {/* Error severity*/}
+                                                                    {/* Error severity*/}
                                                                     <TableCell className={classes.cellStyles}>
                                                                         {row.isSaved === false ? (
                                                                             <FormControl
@@ -287,7 +287,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                         )}
                                                                     </TableCell>
 
-                                                                    {/* Icon save or delete */}
+                                                                    {/* Icon save or delete */}
                                                                     <TableCell
                                                                         align="center"
                                                                         className={classes.cellStyles}
@@ -305,7 +305,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                                 </IconButton>
                                                                             </Box>
                                                                         ) : (
-                                                                            // delete icon
+                                                                            // delete icon
                                                                             <IconButton
                                                                                 size="medium"
                                                                                 onClick={handleConfirm}
@@ -332,14 +332,14 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                                 className={classes.dialogTitle}
                                                                                 id="alert-dialog-title"
                                                                             >
-                                                                                {"Confirm Delete"}
+                                                                                {"Confirm Delete"}
                                                                             </DialogTitle>
 
                                                                             <DialogContent
                                                                                 className={classes.dialogContent}
                                                                             >
                                                                                 <DialogContentText id="alert-dialog-description">
-                                                                                    Are you sure to delete it?
+                                                                                    Are you sure to delete it?
                                                                                 </DialogContentText>
                                                                             </DialogContent>
 
@@ -395,3 +395,5 @@ const QAReport = ({ value, appState }: IProps) => {
 };
 
 export default React.memo(QAReport);
+
+

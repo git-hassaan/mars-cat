@@ -1,5 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
+import { stat } from "fs/promises";
 // import $ from 'jquery';
 
 interface IAction {
@@ -19,7 +20,8 @@ export const initialState: IAppState = {
   selected: 0,
   segmentData: [],
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  user_type: { translate: false }
+  user_type: { translate: false },
+  selectedRow: {}
 
 };
 let focus: any;
@@ -29,6 +31,10 @@ let handlePropagation: Function;
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload;
   focus = state.selected;
+  let r: any = state.data.find((item: any) => item.id === focus);
+  if (r) {
+    state.selectedRow = r;
+  }
   return state;
 };
 
