@@ -25,7 +25,7 @@ import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { ISegment, } from "src/interfaces";
+import { IAppState, ISegment, } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
@@ -55,17 +55,18 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
 
     useEffect(() => {
-
+        console.log('appState?.selectedRow ', selectedRow);
         if (selectedRow) {
             let tl = selectedRow?.tl;
             let source = selectedRow?.source;
-            if (tl && source)
-                GetSegmentTranslations({
-                    variables: {
-                        sourceText: source,
-                        tl: tl
-                    }
-                });
+            if (tl && source) {
+                // GetSegmentTranslations({
+                //     variables: {
+                //         sourceText: source,
+                //         tl: tl
+                //     }
+                // });
+            }
         }
     }, [selectedRow]);
 
@@ -160,8 +161,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [selectedValue, setselectedValue] = React.useState('all');
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
-
-
     const [open, setOpen] = React.useState(false);
 
 

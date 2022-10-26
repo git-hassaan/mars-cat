@@ -22,8 +22,10 @@ export const initialState: IAppState = {
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   user_type: { translate: false },
   selectedRow: {}
-
 };
+
+
+
 let focus: any;
 
 let handlePropagation: Function;
@@ -35,8 +37,11 @@ const setSelected = (state: IAppState, action: IAction) => {
   if (r) {
     state.selectedRow = r;
   }
+
   return { ...state };
 };
+
+
 
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
@@ -253,7 +258,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: ISegment, index: number) => {
     if (element.id === focus && element.isLocked === false) {
-
       if (index + 1 < state.data?.length) {
         let next_t = element.target + " " + state.data[index + 1]?.target;
         let next_s = element.source + " " + state.data[index + 1]?.source;

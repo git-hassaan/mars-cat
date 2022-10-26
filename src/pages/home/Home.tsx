@@ -40,11 +40,16 @@ const Home = () => {
     }, [state.pagination]);
     let projectId = "202209231663918116"; // 202209231663918116
     useEffect(() => {
+
+        //    let timeGO = setTimeout(() => {
         GetProjectDetailById({
             variables: {
                 id: projectId
             }
         });
+        //     clearTimeout(timeGO);
+        // }, 3000);
+
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;

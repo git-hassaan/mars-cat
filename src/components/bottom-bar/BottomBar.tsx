@@ -18,6 +18,9 @@ import useStyles from "./BottomBarStyles";
 import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
 
+import { useLazyQuery } from "@apollo/client";
+import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
+
 interface IProps {
     appState: IAppState;
     appDispatch: Function;
@@ -27,6 +30,23 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const [expanded, setExpanded] = useState(false);
+
+
+    const [GetSegmentHistory, { data, error }] = useLazyQuery(
+        SEGMENT_HISTORY
+    );
+
+
+    useEffect(() => {
+
+        let tSegmentId = appState.selectedRow?.tSegmentId;
+        if (tSegmentId && expanded === true)
+            GetSegmentHistory({
+                variables: {
+                    tSegmentId: tSegmentId
+                }
+            });
+    }, [expanded, appState.selectedRow]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
@@ -44,6 +64,10 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
         if (temp.nav === 1) setValue("search");
         else setValue(value);
     }, [appState.concordSearch.text, appState.concordSearch.expanded]);
+
+    if (error) {
+        return <div>Error in History {error?.message}</div>
+    }
 
     return (
         <Box
@@ -130,7 +154,9 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                         />
                         <HistoryTab
                             value={value}
-                            selectedRow={appState.selectedRow}
+                            data={data}
+                            source={appState?.selectedRow?.source}
+
                         />
                         <VerifyTab value={value} />
                         <QAReport

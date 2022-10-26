@@ -10,7 +10,7 @@ import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 
 import { IGetProjectDetailById } from 'src/interfaces';
-import { useQuery } from '@apollo/client';
+import { useQuery, useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
 
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
@@ -42,8 +42,19 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
-    const { data, error } = useQuery(GET_FILESEGMENTS_BY_LANGUAGE(fileId, projectId, targetLang, currentPage)); // none
-
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE); // none
+    useEffect(() => {
+        //fileId, projectId, targetLang, currentPage
+        if (fileId && targetLang)
+            GetFileSegmentsByLanguage({
+                variables: {
+                    fileId: fileId,
+                    projectId: projectId,
+                    tl: targetLang,
+                    currentPage: currentPage
+                }
+            })
+    }, [])
 
     const currentStatus = 'Reviewed';
     const [open, setOpen] = useState(false);
@@ -61,6 +72,9 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
     };
     // return focus to the button when we transitioned from !open -> open
+
+
+
     const prevOpen = useRef(open);
     useEffect(() => {
         if (prevOpen.current === true && open === false) {
@@ -69,6 +83,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
         prevOpen.current = open;
     }, [open]);
+
 
     const status = [
         {
