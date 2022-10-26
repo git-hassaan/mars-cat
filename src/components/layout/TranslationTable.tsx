@@ -161,7 +161,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
         isLocked: row.isLocked
       }
     ];
-    console.log(target1, ' target1 : previousTarget ', previousTarget, '   ==> ', target1 !== previousTarget);
 
     if (target1 !== previousTarget || flag === 1)
       SaveSegments({
@@ -208,7 +207,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     let redoFound = lastRedoH && lastRedoH.history === rowHTML;
     let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
-
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
         if (el.id != row.id)
@@ -287,17 +285,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-
     handlePropagation(handleInput);
     appState.selected = row.id;
     setSelected(row.id);
     //  alert(abc)
     // setOnRightClickData(row.target);
     setIsLocked(row.isLocked);
-
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
     //   document.execCommand("insertHTML", false, renderTags(text));
@@ -637,7 +632,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                           </Box>
                         </Box>
                       </TableCell>
-
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
@@ -651,15 +645,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
-                          // let rowText = e?.target?.innerText;
-                          // let rowHtml = e?.target?.innerHTML;
-                          // console.log(row.target, ' == == ', rowText);
-                          // console.log('==--==> ', rowText !== row.target && rowHtml !== row.target);
-
-                          // if (rowText !== row.target && rowHtml !== row.target)
                           onSaveSegments(translationData[ind], 0);
                         }}
-
                       >
                         {row.isLocked ?
                           <div
