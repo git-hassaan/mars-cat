@@ -4,39 +4,16 @@ import { Table, TableBody, TableCell, TableContainer, TableRow } from "@material
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 
-import { useLazyQuery } from "@apollo/client";
-import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
-import { ISegment } from 'src/interfaces';
-
 interface IProps {
     value: string;
-    selectedRow: ISegment;
+    data: any;
+    source: string;
 }
 
-const HistoryTab = ({ value, selectedRow }: IProps) => {
+const HistoryTab = ({ value, data, source }: IProps) => {
     const classes: any = useStyles();
 
-    const [GetSegmentHistory, { data, error }] = useLazyQuery(
-        SEGMENT_HISTORY
-    );
 
-    useEffect(() => {
-        let tSegmentId = selectedRow?.tSegmentId;
-        if (tSegmentId)
-            GetSegmentHistory({
-                variables: {
-                    tSegmentId: tSegmentId
-                }
-            });
-    }, [selectedRow]);
-
-    if (data) {
-        console.log('GetSegmentHistory ==> ', data?.getSegmentHistory);
-    }
-
-    if (error) {
-        return <div>Error in GetSegmentHistory</div>
-    }
 
     const historyRecord = [{
         date: "2021-06-16 10:45:44",
@@ -63,7 +40,7 @@ const HistoryTab = ({ value, selectedRow }: IProps) => {
                             {data?.getSegmentHistory && data?.getSegmentHistory.map((val: any) => (
                                 <TableRow>
                                     <TableCell>{val.date}</TableCell>
-                                    <TableCell>{selectedRow?.source}</TableCell>
+                                    <TableCell>{source}</TableCell>
                                     <TableCell>{val.translation}</TableCell>
                                     <TableCell>{val.state}</TableCell>
                                     <TableCell>{val.user}</TableCell>
