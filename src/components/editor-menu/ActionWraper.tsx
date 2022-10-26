@@ -233,10 +233,37 @@ const ActionWraper = ({
 
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
-    appDispatch({
-      type: "APPLY_FILTERS",
-      payload: [appState, filters],
-    });
+    const dataArray = appState.data;
+    const idArray: any = [];
+    if (filters[0] !== "All Segments") {
+      dataArray.forEach((row: any) => {
+        if ((filters.some((name: any) => name.toLowerCase() === row.state)
+          || (filters.some((name: any) => name === 'Not Translated') && row.state === 'initial')
+          || (filters.some((elem: any) => elem === "Locked") && row.isLocked)
+          || (filters.some((elem: any) => elem === "Unlocked") && !row.isLocked)
+          || (filters.some((elem: any) => elem === "Contains Tags") && row.target.includes("{"))
+          || (filters.some((elem: any) => elem === "Target Same as Source") && row.target === row.source)
+          || (filters.some((elem: any) => elem === "Empty") && row.target === ""))
+          && !idArray.find((item: any) => item === row.id)
+        ) { idArray.push(row.id); }
+      })
+
+      dataArray.forEach((row: any) => {
+        let editorHTML = document.getElementById("row" + row.id);
+        if (editorHTML) {
+          if (idArray.some((elem: any) => elem === row.id)) {
+            editorHTML.style.display = "table-row";
+          } else {
+            editorHTML.style.display = "none";
+          }
+        }
+      });
+    } else {
+      dataArray.forEach((row: any) => {
+        let editorHTML = document.getElementById("row" + row.id);
+        if (editorHTML) editorHTML.style.display = "table-row";
+      });
+    }
   }, [state]);
 
   const handleTooltip = (item: any) => {
