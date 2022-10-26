@@ -23,6 +23,10 @@ const Home = () => {
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
+    let projectId = "202209231663918116";
+
+    let userType = state.user_type;
+
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
@@ -38,13 +42,18 @@ const Home = () => {
             setcurretPage(currentP);
         }
     }, [state.pagination]);
-    let projectId = "202209231663918116"; // 202209231663918116
+
     useEffect(() => {
+
+        //    let timeGO = setTimeout(() => {
         GetProjectDetailById({
             variables: {
                 id: projectId
             }
         });
+        //     clearTimeout(timeGO);
+        // }, 3000);
+
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;
@@ -55,6 +64,8 @@ const Home = () => {
         // };
 
     }, []);
+
+    // let selectedRow: any;
 
     // const scriptLoaded2 = () => {
     //     console.log("marsEditor.js is loaded");
@@ -71,7 +82,6 @@ const Home = () => {
     };
 
     if (error && error?.message) {
-
         // console.log('error mes: ', error?.message);
         // console.log('error nt: ', error?.networkError);
         // console.log('error gr: ', error?.graphQLErrors);
@@ -103,6 +113,7 @@ const Home = () => {
                     headerData={data?.getProjectDetailById}
                     projectId={projectId}
                     currentPage={currentPage}
+                    userType={userType}
                 /> : <div></div>}
 
                 <Box
@@ -112,7 +123,15 @@ const Home = () => {
                     pb={expanded ? "320px" : 8}
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} count={totalPages} page={currentPage} handlePage={handleChangePagination} />
+                    <Layout
+                        toggle={toggle}
+                        setToggle={setToggle}
+                        appState={state}
+                        appDispatch={dispatch}
+                        count={totalPages}
+                        page={currentPage}
+                        handlePage={handleChangePagination}
+                    />
                 </Box>
                 <BottomBar
                     appState={state}

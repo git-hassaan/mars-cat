@@ -1,10 +1,7 @@
 import { gql } from '@apollo/client';
 
-const GET_FILESEGMENTS_BY_LANGUAGE = (id: string, projectId: string, tl: string, page: number) => {  // 202208181660800028
-  let currentPage = parseInt(page.toString());
-  let fileId = parseInt(id);
-  return gql`query{
-   getFileSegmentsByLanguage(fileId:${fileId}, projectId: "${projectId}", tl: "${tl}" , currentPage : ${currentPage}){
+const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId:Int!,$projectId:String!,$tl:String!,$currentPage:Int!){
+   getFileSegmentsByLanguage(fileId:$fileId, projectId: $projectId, tl: $tl , currentPage : $currentPage){
     pagination{    
       totalPages
       currentPage
@@ -19,7 +16,7 @@ const GET_FILESEGMENTS_BY_LANGUAGE = (id: string, projectId: string, tl: string,
         isLocked
   }
 }
-  getFileProgress(projectId: "${projectId}", fileId: ${fileId}, tl: "${tl}"){
+  getFileProgress(projectId: $projectId, fileId: $fileId, tl: $tl){
     totalSegments
     totalTranslated
     totalReviewed
@@ -27,8 +24,6 @@ const GET_FILESEGMENTS_BY_LANGUAGE = (id: string, projectId: string, tl: string,
     percentReviewed
   }
 }`;
-
-}
 
 
 export default GET_FILESEGMENTS_BY_LANGUAGE;

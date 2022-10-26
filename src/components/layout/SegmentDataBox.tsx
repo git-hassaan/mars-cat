@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 
 import {
     AppBar,
@@ -25,13 +25,16 @@ import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { IAppState, } from "src/interfaces";
+import { IAppState, ISegment, } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
 
+import { useLazyQuery } from "@apollo/client";
+import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
+
 interface IProps {
-    appState: IAppState;
+    selectedRow: ISegment;
     appDispatch: Function;
     toggle: any;
     setToggle: Function;
@@ -41,10 +44,34 @@ function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) => {
-    const classes = useStyles();
+const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps) => {
+    const [GetSegmentTranslations, { data, error }] = useLazyQuery(
+        SEGMENT_TRANSLATIONS
+    );
+    const classes: any = useStyles();
     const [value, setValue] = useState("tm");
     const [qlInput, setQlInput] = useState("");
+
+
+
+    useEffect(() => {
+        console.log('appState?.selectedRow ', selectedRow);
+        if (selectedRow) {
+            let tl = selectedRow?.tl;
+            let source = selectedRow?.source;
+            if (tl && source) {
+                // GetSegmentTranslations({
+                //     variables: {
+                //         sourceText: source,
+                //         tl: tl
+                //     }
+                // });
+            }
+        }
+    }, [selectedRow]);
+
+
+
     const [tmData, setTmData]: any = useState({
         from: "TM name",
         contributer: "Translator's name",
@@ -134,8 +161,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     const [selectedValue, setselectedValue] = React.useState('all');
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
-
-
     const [open, setOpen] = React.useState(false);
 
 
@@ -160,6 +185,7 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
     });
 
     const { vertical, horizontal }: any = state;
+
 
     useEffect(() => {
         setValue(toggle.seg);
@@ -209,8 +235,6 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
                 type: "TM",
                 payload: row,
             });
-        } else {
-            console.log("Not Fatal Error");
         }
     };
 
@@ -333,6 +357,16 @@ const SegmentDataBox = ({ appState, appDispatch, toggle, setToggle }: IProps) =>
         }, function (err) {
             console.error('Async: Could not copy text: ', err);
         })
+    }
+
+    if (data) {
+        console.log('getSegmentTranslations data ', data);
+    }
+
+    if (error && error?.message) {
+        return <div>Error in segment Translation
+            {error?.message}
+        </div>
     }
 
     return (

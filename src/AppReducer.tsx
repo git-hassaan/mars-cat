@@ -22,8 +22,10 @@ export const initialState: IAppState = {
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   user_type: { translate: false },
   selectedRow: {}
-
 };
+
+
+
 let focus: any;
 
 let handlePropagation: Function;
@@ -35,8 +37,11 @@ const setSelected = (state: IAppState, action: IAction) => {
   if (r) {
     state.selectedRow = r;
   }
-  return state;
+
+  return { ...state };
 };
+
+
 
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
