@@ -11,11 +11,11 @@ import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
-import useStyles from "../../pages/home/HomeStyles";
+// import useStyles from "../../pages/home/HomeStyles";
 
 
 const Home = () => {
-    const classes = useStyles();
+    // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
@@ -38,9 +38,8 @@ const Home = () => {
             setcurretPage(currentP);
         }
     }, [state.pagination]);
-    let projectId = "202209231663918116";
+    let projectId = "202209231663918116"; // 202209231663918116
     useEffect(() => {
-
         GetProjectDetailById({
             variables: {
                 id: projectId
@@ -71,11 +70,11 @@ const Home = () => {
         }
     };
 
-    if (error) {
+    if (error && error?.message) {
 
-        console.log('error mes: ', error?.message);
-        console.log('error nt: ', error?.networkError);
-        console.log('error gr: ', error?.graphQLErrors);
+        // console.log('error mes: ', error?.message);
+        // console.log('error nt: ', error?.networkError);
+        // console.log('error gr: ', error?.graphQLErrors);
         return <div>
             Error {error?.message}
         </div>
@@ -97,14 +96,14 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {(data?.getProjectDetailById) && <Header
+                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files) ? <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}
                     headerData={data?.getProjectDetailById}
                     projectId={projectId}
                     currentPage={currentPage}
-                />}
+                /> : <div></div>}
 
                 <Box
                     onKeyDown={handleKeyDown}

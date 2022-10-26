@@ -51,6 +51,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
   const [translationData, setTranslationData]: any = useState([]);
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
+  const [previousTarget, setPreviusTarget] = useState("");
+
   const { renderTags } = useRenderTags();
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -139,7 +141,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     checkPropagation();
   }, [appState.data]);
 
-  const onSaveSegments = (row: ISegment) => {
+
+
+  const onSaveSegments = (row: ISegment, flag: number) => {
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
@@ -158,11 +162,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
       }
     ];
 
-    SaveSegments({
-      variables: {
-        data: data
-      }
-    });
+    if (target1 !== previousTarget || flag === 1)
+      SaveSegments({
+        variables: {
+          data: data
+        }
+      });
   }
 
   const checkPropagation = () => {
@@ -202,7 +207,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     let redoFound = lastRedoH && lastRedoH.history === rowHTML;
     let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
-
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
         if (el.id != row.id)
@@ -271,7 +275,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
       setTranslationData(res);
       let result = res.filter((row: any) => row.id === selected);
       if (result[0] && result[0]?.target) {
-        onSaveSegments(result[0]);
+        onSaveSegments(result[0], 1);
 
       }
     }
@@ -281,17 +285,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-
     handlePropagation(handleInput);
     appState.selected = row.id;
     setSelected(row.id);
     //  alert(abc)
     // setOnRightClickData(row.target);
     setIsLocked(row.isLocked);
-
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-
     // element?.addEventListener("paste", function (e: any) {
     //   var text = e.clipboardData.getData("text/plain");
     //   document.execCommand("insertHTML", false, renderTags(text));
@@ -526,9 +527,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
 
         <Divider />
         <Box p={3}>
-          <TableContainer
-          //  onBlur={()=>appState.selected = 0}
-          >
+          <TableContainer>
             <Table
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
@@ -606,7 +605,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
-                      // onBlur = {()=> appState.selected = 0}
                       >
                         <div
                           style={style()}
@@ -634,20 +632,21 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                           </Box>
                         </Box>
                       </TableCell>
-
                       <TableCell
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
                         onInput={(e: any) => handleInput(e, row)}
-                        onFocus={(e: any) => handleFocus(e, row)}
+                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
-                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
-                        onBlur={(e) => { e?.preventDefault(); onSaveSegments(translationData[ind]); }}
-                      // onBlur = {()=> appState.selected = 0}
+                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
+                        onBlur={(e) => {
+                          e?.preventDefault();
+                          onSaveSegments(translationData[ind], 0);
+                        }}
                       >
                         {row.isLocked ?
                           <div

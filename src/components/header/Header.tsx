@@ -29,6 +29,12 @@ interface IProps {
 const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage }: IProps) => {
 
     const classes = useStyles();
+
+    // if (headerData === undefined || headerData === null) {
+    //     return <div>Error no data</div>
+    // }
+
+
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
