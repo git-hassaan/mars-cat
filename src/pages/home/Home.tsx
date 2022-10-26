@@ -56,6 +56,8 @@ const Home = () => {
 
     }, []);
 
+    // let selectedRow: any;
+
     // const scriptLoaded2 = () => {
     //     console.log("marsEditor.js is loaded");
     // };
@@ -71,7 +73,6 @@ const Home = () => {
     };
 
     if (error && error?.message) {
-
         // console.log('error mes: ', error?.message);
         // console.log('error nt: ', error?.networkError);
         // console.log('error gr: ', error?.graphQLErrors);
@@ -112,7 +113,15 @@ const Home = () => {
                     pb={expanded ? "320px" : 8}
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout toggle={toggle} setToggle={setToggle} appState={state} appDispatch={dispatch} count={totalPages} page={currentPage} handlePage={handleChangePagination} />
+                    <Layout
+                        toggle={toggle}
+                        setToggle={setToggle}
+                        appState={state}
+                        appDispatch={dispatch}
+                        count={totalPages}
+                        page={currentPage}
+                        handlePage={handleChangePagination}
+                    />
                 </Box>
                 <BottomBar
                     appState={state}
