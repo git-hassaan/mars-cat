@@ -19,6 +19,8 @@ interface IProps {
 
 const HomeLayout = ({ appDispatch, appState, toggle, setToggle, count, page, handlePage }: IProps) => {
 
+
+
 	return (
 		<Box mt={1.5}>
 			<Grid container spacing={4}>
@@ -35,7 +37,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, count, page, han
 				</Grid>
 				<Grid item xs={4}>
 					<SegmentDataBox
-						appState={appState}
+						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
