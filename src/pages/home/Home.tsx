@@ -23,7 +23,7 @@ const Home = () => {
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    let projectId = "202209231663918116";
+    let [projectId, setProjectId] = useState("");
 
     let userType = state.user_type;
 
@@ -47,8 +47,9 @@ const Home = () => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
         let id = window.location.search?.split('id=')[1];
-        console.log(' id is ', id);
+        console.log('id is ', id);
         if (id) {
+            setProjectId(id);
             //  let timeGO = setTimeout(() => {
             GetProjectDetailById({
                 variables: {
@@ -110,7 +111,7 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files) ? <Header
+                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}
