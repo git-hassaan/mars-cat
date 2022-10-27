@@ -400,6 +400,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
+        selectedRow: action.payload[0],
         pagination: action.pagination
       };
     case "ADD_HISTORY":
