@@ -19,7 +19,8 @@ import {
     FormControlLabel,
     Radio,
     RadioGroup,
-    Link
+    Link,
+    Avatar
 } from "@material-ui/core";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
@@ -200,6 +201,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
             border: '1px solid #E0E0E0',
             fontSize: 12,
             margin: '2px 0'
+        },
+        arrow: {
+            "&::before": {
+                backgroundColor: theme.palette.common.white,
+                border: '1px solid #E0E0E0',
+            }
         },
     }))(Tooltip);
 
@@ -442,33 +449,61 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                     <TabPanel value={value} index="tm">
                         <>
                             <TableContainer>
-                                <Table>
-                                    <TableBody>
+                                <Table className={classes.tableStyles}>
+                                    <TableBody className={classes.tableBody}>
                                         {
                                             tmData.data.map((row: any, index: number) => (
-                                                <TableRow
-                                                    key={index}
-                                                    onClick={(e) => handleClick(e, row)}
-                                                >
-                                                    <TableCell style={{ width: "42%" }}>
-                                                        {row.source}
-                                                    </TableCell>
-                                                    <TableCell align="center" style={{ minWidth: 60 }}>
-                                                        {row.status}
-                                                    </TableCell>
-                                                    <LightTooltip
-                                                        title="Paste matches: Double Click"
-                                                        placement="bottom"
-                                                        arrow
+                                                <>
+                                                    <TableRow
+                                                        key={index}
+                                                        onClick={(e) => handleClick(e, row)}
                                                     >
-                                                        <TableCell>{row.target}</TableCell>
-                                                    </LightTooltip>
-                                                </TableRow>
+                                                        <TableCell style={{ width: "42%" }}>
+                                                            {row.source}
+                                                        </TableCell>
+                                                        <TableCell align="center" style={{ minWidth: 60 }}>
+                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                {row.status}
+                                                            </Avatar>
+                                                        </TableCell>
+                                                        <LightTooltip
+                                                            title="Paste matches: Double Click"
+                                                            placement="bottom"
+                                                            arrow
+                                                        >
+                                                            <TableCell>{row.target}</TableCell>
+                                                        </LightTooltip>
+                                                    </TableRow>
+                                                    <TableRow className={classes.metaData}>
+                                                        <TableCell className={classes.metaWrapper}>
+                                                            <span className={classes.metaText}>
+                                                                6/7/2021 18:30:32
+                                                            </span>
+                                                            <LightTooltip
+                                                                title={
+                                                                    <React.Fragment>
+                                                                        <Typography className={classes.tooltipStyles}>Origin: 6.5EN-CN Alibaba</Typography>
+                                                                        <Typography className={classes.tooltipStyles}>Updated on: 6/7/2021 18:30:32</Typography>
+                                                                        <Typography className={classes.tooltipStyles}>Updated by: Amber.Lliuon</Typography>
+                                                                        <Typography className={classes.tooltipStyles}>Created on: 8/12/2020 18:30:32</Typography>
+                                                                        <Typography className={classes.tooltipStyles}>Created by: Jack.Ma</Typography>
+                                                                    </React.Fragment>
+                                                                }
+                                                                placement="bottom-end"
+                                                                arrow
+                                                            >
+                                                                <span className={classes.metaText}>
+                                                                    Amber.Liu
+                                                                </span>
+                                                            </LightTooltip>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                </>
                                             ))}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            <Box fontSize={12} mt={1.5}>
+                            {/* <Box fontSize={12} mt={1.5}>
                                 <Box>From: {tmData.from}</Box>
                                 <Box mt={0.5}>
                                     Contributor:{" "}
@@ -478,7 +513,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     Last Modified:{" "}
                                     {tmData.lastModified}
                                 </Box>
-                            </Box>
+                            </Box> */}
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="tb">

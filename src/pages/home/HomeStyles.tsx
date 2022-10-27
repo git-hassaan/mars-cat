@@ -376,8 +376,33 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         disableInput: {
             WebkitUserModify: "read-only",
-
         },
+        metaData: {
+            // borderLeft: '1px solid #e0e0e0',
+            border: 'none',
+        },
+        metaWrapper: {
+            display: 'flex',
+            justifyContent: 'flex-end',
+            padding: 0,
+            borderTop: 'none !important',
+            borderBottom: 'none !important',
+            backgroundColor: '#f2f2f2'
+        },
+        metaText: {
+            fontSize: '12px',
+            padding: '2px 12px 2px 12px'
+        },
+        tableBody: {
+            display: 'grid'
+        },
+        tableStyles: {
+            borderBottom: "1px solid #e0e0e0 !important",
+        },
+        tooltipStyles: {
+            fontSize: '12px',
+            color: 'aeaeae'
+        }
     }),
 );
 
