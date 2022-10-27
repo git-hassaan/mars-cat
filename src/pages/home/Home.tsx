@@ -1,6 +1,6 @@
 import React, { useEffect, useReducer, useState, useRef } from "react";
 import { ThemeProvider } from "@material-ui/core/styles";
-import { Box, CssBaseline } from "@material-ui/core";
+import { Box, CircularProgress, CssBaseline } from "@material-ui/core";
 import {
     ThemeConfig,
     ThemeConfigDark,
@@ -54,7 +54,7 @@ const Home = () => {
         //     document.body.removeChild(script2);
         // };
 
-    }, []);
+    }, [error]);
 
     // const scriptLoaded2 = () => {
     //     console.log("marsEditor.js is loaded");
@@ -75,9 +75,13 @@ const Home = () => {
         // console.log('error mes: ', error?.message);
         // console.log('error nt: ', error?.networkError);
         // console.log('error gr: ', error?.graphQLErrors);
-        return <div>
-            Error {error?.message}
-        </div>
+        // return <div>
+        //     Error {error?.message}
+        // </div>
+        return <Box sx={{ display: 'flex', marginTop: '20%', marginLeft: '45%' }
+        }>
+            <CircularProgress />
+        </Box >
     }
 
     const handleChangePagination = (e: any, value: number) => {
@@ -103,7 +107,8 @@ const Home = () => {
                     headerData={data?.getProjectDetailById}
                     projectId={projectId}
                     currentPage={currentPage}
-                /> : <div></div>}
+                /> : ''
+                }
 
                 <Box
                     onKeyDown={handleKeyDown}

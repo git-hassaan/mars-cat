@@ -230,40 +230,42 @@ const ActionWraper = ({
     }
   };
 
-
+  const isTag = (text: string) => {
+    return /^(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})$/ig.test(text);
+  }
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
     if (filters[0] !== "All Segments") {
       dataArray.forEach((row: any) => {
-        if ((filters.some((name: any) => name.toLowerCase() === row.state)
+        if (((filters.some((elem: any) => elem === "Empty") && row.target === "")
+          || (filters.some((elem: any) => elem === "Target Same as Source") && row.target === row.source)
+          || (filters.some((elem: any) => elem === "Contains Tags") && (isTag(row.source) || isTag(row.target)))
+          //  100% matches, Fuzzy Matches, Context Matches, Auto translation 
+          || (filters.some((name: any) => name.toLowerCase() === row.state))
           || (filters.some((name: any) => name === 'Not Translated') && row.state === 'initial')
+          || (filters.some((name: any) => name === 'Unconfirmed') && (row.state === 'initial' || row.state === 'draft'))
+          //  Track changes
           || (filters.some((elem: any) => elem === "Locked") && row.isLocked)
           || (filters.some((elem: any) => elem === "Unlocked") && !row.isLocked)
-          || (filters.some((elem: any) => elem === "Contains Tags") && row.target.includes("{"))
-          || (filters.some((elem: any) => elem === "Target Same as Source") && row.target === row.source)
-          || (filters.some((elem: any) => elem === "Empty") && row.target === ""))
+          //  Error/Warning
+        )
           && !idArray.find((item: any) => item === row.id)
-        ) { idArray.push(row.id); }
+        ) idArray.push(row.id);
       })
-
       dataArray.forEach((row: any) => {
         let editorHTML = document.getElementById("row" + row.id);
-        if (editorHTML) {
-          if (idArray.some((elem: any) => elem === row.id)) {
+        if (editorHTML)
+          if (idArray.some((elem: any) => elem === row.id))
             editorHTML.style.display = "table-row";
-          } else {
+          else
             editorHTML.style.display = "none";
-          }
-        }
       });
-    } else {
-      dataArray.forEach((row: any) => {
-        let editorHTML = document.getElementById("row" + row.id);
-        if (editorHTML) editorHTML.style.display = "table-row";
-      });
-    }
+    } else dataArray.forEach((row: any) => {
+      let editorHTML = document.getElementById("row" + row.id);
+      if (editorHTML) editorHTML.style.display = "table-row";
+    });
   }, [state]);
 
   const handleTooltip = (item: any) => {
