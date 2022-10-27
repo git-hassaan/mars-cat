@@ -75,7 +75,6 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
         prevOpen.current = open;
     }, [open]);
 
-
     const status = [
         {
             name: 'Translated',
