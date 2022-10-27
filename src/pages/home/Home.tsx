@@ -44,16 +44,20 @@ const Home = () => {
     }, [state.pagination]);
 
     useEffect(() => {
-
-        //    let timeGO = setTimeout(() => {
-        GetProjectDetailById({
-            variables: {
-                id: projectId
-            }
-        });
-        //     clearTimeout(timeGO);
-        // }, 3000);
-
+        // ?id=202209231663918116
+        // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
+        let id = window.location.search?.split('id=')[1];
+        console.log(' id is ', id);
+        if (id) {
+            //  let timeGO = setTimeout(() => {
+            GetProjectDetailById({
+                variables: {
+                    id: id
+                }
+            });
+            //     clearTimeout(timeGO);
+            // }, 3000);
+        }
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;
