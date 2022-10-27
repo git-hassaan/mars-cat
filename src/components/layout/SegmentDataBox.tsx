@@ -56,7 +56,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
 
     useEffect(() => {
-        console.log('appState?.selectedRow ', selectedRow);
+        // console.log('appState?.selectedRow ', selectedRow);
         if (selectedRow) {
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
             if (res && res[0]) {
