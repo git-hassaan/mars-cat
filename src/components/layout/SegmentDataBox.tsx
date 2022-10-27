@@ -52,8 +52,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [value, setValue] = useState("tm");
     const [qlInput, setQlInput] = useState("");
 
-
-
     useEffect(() => {
         console.log('appState?.selectedRow ', selectedRow);
         if (selectedRow) {

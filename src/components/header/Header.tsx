@@ -55,7 +55,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                     currentPage: currentPage
                 }
             })
-    }, [])
+    }, [currentPage])
 
     const currentStatus = userType?.translate ? 'Translated' : 'Reviewed';
     const [open, setOpen] = useState(false);
