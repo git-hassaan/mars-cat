@@ -133,8 +133,8 @@ const Home = () => {
                         setToggle={setToggle}
                         appState={state}
                         appDispatch={dispatch}
-                        count={totalPages}
-                        page={currentPage}
+                        totalPages={totalPages}
+                        currentPage={currentPage}
                         handlePage={handleChangePagination}
                     />
                 </Box>

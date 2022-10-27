@@ -10,7 +10,7 @@ import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 
 import { IGetProjectDetailById } from 'src/interfaces';
-import { useQuery, useLazyQuery } from '@apollo/client';
+import { useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
 
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
@@ -30,12 +30,6 @@ interface IProps {
 const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
 
     const classes = useStyles();
-
-    // if (headerData === undefined || headerData === null) {
-    //     return <div>Error no data</div>
-    // }
-
-
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
@@ -73,15 +67,11 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
     };
     // return focus to the button when we transitioned from !open -> open
-
-
-
     const prevOpen = useRef(open);
     useEffect(() => {
         if (prevOpen.current === true && open === false) {
             anchorRef.current!.focus();
         }
-
         prevOpen.current = open;
     }, [open]);
 
