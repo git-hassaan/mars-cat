@@ -54,26 +54,51 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const classes: any = useStyles();
     const [value, setValue] = useState("tm");
     const [qlInput, setQlInput] = useState("");
-
-
+    const [translationData, setTranslationData]: any = useState([]);
+    const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
 
     useEffect(() => {
-        console.log('appState?.selectedRow ', selectedRow);
         if (selectedRow) {
-            let tl = selectedRow?.tl;
-            let source = selectedRow?.source;
-            if (tl && source) {
-                // GetSegmentTranslations({
-                //     variables: {
-                //         sourceText: source,
-                //         tl: tl
-                //     }
-                // });
+            let res = translationData.filter((item: any) => item.id === selectedRow.id);
+            console.log('res ', res);
+            if (res && res[0]) {
+
+            } else {
+                let tl = selectedRow?.tl;
+                let source = selectedRow?.source;
+                setTranslationDataFlag(true);
+                if (tl && source) {
+                    GetSegmentTranslations({
+                        variables: {
+                            sourceText: source,
+                            tl: tl
+                        }
+                    });
+                }
+
+
+            }
+
+
+        }
+    }, [selectedRow,]);
+
+    if (data) {
+        console.log('getSegmentTranslations data ', data);
+        let temp = translationData;
+        let id = selectedRow.id;
+        let d = data?.getSegmentTranslations;
+
+        if (d && translationDataFlag === true) {
+            setTranslationDataFlag(false);
+            let res = translationData.filter((item: any) => item.id === selectedRow.id);
+            console.log('res is ', res);
+            if (res === undefined || res.length === 0) {
+                temp.push({ id: id, data: d });
+                setTranslationData(temp);
             }
         }
-    }, [selectedRow]);
-
-
+    }
 
     const [tmData, setTmData]: any = useState({
         from: "TM name",
@@ -370,9 +395,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         })
     }
 
-    if (data) {
-        console.log('getSegmentTranslations data ', data);
-    }
+
 
     if (error && error?.message) {
         return <div>Error in segment Translation

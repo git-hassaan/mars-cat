@@ -145,57 +145,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
   state.undoHistory = [...state.undoHistory, action.payload];
   return state;
 };
-
-const applyFilters = (state: IAppState, action: IAction) => {
-  const dataArray = action.payload[0].data;
-  const filters = action.payload[1];
-  const idArray: any = [];
-
-  if (filters[0] !== "All Segments") {
-    if (filters.some((elem: any) => elem === "Empty")) {
-      dataArray.forEach((row: ISegment) => {
-        if (row.target === "" && !idArray.find((item: any) => item === row.id)) {
-          idArray.push(row.id);
-        }
-      });
-    }
-
-    if (filters.some((elem: any) => elem === "Target Same as Source")) {
-      dataArray.forEach((row: ISegment) => {
-        if (row.target === row.source && !idArray.find((item: any) => item === row.id)) {
-          idArray.push(row.id);
-        }
-      });
-    }
-
-    if (filters.some((elem: any) => elem === "Contains Tags")) {
-      dataArray.forEach((row: ISegment) => {
-        if (
-          row.target.includes("{") &&
-          !idArray.find((item: any) => item === row.id)
-        ) {
-          idArray.push(row.id);
-        }
-      });
-    }
-
-    dataArray.forEach((row: ISegment) => {
-      let editorHTML = document.getElementById("row" + row.id);
-
-      if (idArray.some((elem: any) => elem === row.id)) {
-        if (editorHTML) editorHTML.style.display = "table-row";
-      } else {
-        if (editorHTML) editorHTML.style.display = "none";
-      }
-    });
-  } else {
-    dataArray.forEach((row: ISegment) => {
-      let editorHTML = document.getElementById("row" + row.id);
-      if (editorHTML) editorHTML.style.display = "table-row";
-    });
-  }
-  return { ...state };
-};
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
 
@@ -400,6 +349,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
+        selectedRow: action.payload[0],
         pagination: action.pagination
       };
     case "ADD_HISTORY":
@@ -415,8 +365,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "WHITE_SPACES":
       // return showWhiteSpace(state);
       return state;
-    case "APPLY_FILTERS":
-      return applyFilters(state, action);
+
     case "BOLD":
       return boldText(state);
     case "COPY":

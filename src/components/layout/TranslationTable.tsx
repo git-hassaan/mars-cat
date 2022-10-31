@@ -39,12 +39,12 @@ interface IProps {
   appDispatch: Function;
   toggle: any;
   setToggle: Function;
-  count: any,
-  page: any,
+  totalPages: any,
+  currentPage: any,
   handlePage: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, page, handlePage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -52,7 +52,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
-
   const { renderTags } = useRenderTags();
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -683,13 +682,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
               </TableBody>
             </Table>
           </TableContainer>
-
           <div className={classes.root}>
-            <Pagination
-              count={count}
-              page={page}
+            {(totalPages && totalPages > 1) ? <Pagination
+              count={totalPages}
+              page={currentPage}
               onChange={handlePage}
-              shape="rounded" />
+              shape="rounded" /> : <></>}
           </div>
         </Box>
       </Paper>

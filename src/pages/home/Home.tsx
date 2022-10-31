@@ -23,7 +23,7 @@ const Home = () => {
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    let projectId = "202209231663918116";
+    let [projectId, setProjectId] = useState("202209231663918116");
 
     let userType = state.user_type;
 
@@ -44,15 +44,27 @@ const Home = () => {
     }, [state.pagination]);
 
     useEffect(() => {
+        // ?id=202209231663918116
+        // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
+        let id = window.location.search?.split('id=')[1];
+        console.log('link id is ', id);
+        if (id) {
+            setProjectId(id);
+            GetProjectDetailById({
+                variables: {
+                    id: id
+                }
+            });
 
-        //    let timeGO = setTimeout(() => {
-        GetProjectDetailById({
-            variables: {
-                id: projectId
-            }
-        });
-        //     clearTimeout(timeGO);
-        // }, 3000);
+        } else if (projectId !== "") {
+            GetProjectDetailById({
+                variables: {
+                    id: projectId
+                }
+            });
+        }
+        const script1 = document.createElement("script");
+        script1.src = "assets/js/searchTextFunction.js";
 
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
@@ -106,7 +118,7 @@ const Home = () => {
                 }
             >
                 <CssBaseline />
-                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files) ? <Header
+                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
                     setThemeType={setThemeType}
                     themeType={themeType}
                     appDispatch={dispatch}
@@ -128,8 +140,8 @@ const Home = () => {
                         setToggle={setToggle}
                         appState={state}
                         appDispatch={dispatch}
-                        count={totalPages}
-                        page={currentPage}
+                        totalPages={totalPages}
+                        currentPage={currentPage}
                         handlePage={handleChangePagination}
                     />
                 </Box>
