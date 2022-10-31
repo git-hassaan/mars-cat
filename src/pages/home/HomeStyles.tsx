@@ -420,9 +420,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             margin: '0px 8px'
         },
         tblRow: {
-            display: 'flex',
+            display: 'grid',
             alignItems: 'center',
-            height: '100%',
+            gridTemplateColumns: '43% 14% 43%',
+            //  height: '100%',
         },
         tblCell: {
             display: 'flex',

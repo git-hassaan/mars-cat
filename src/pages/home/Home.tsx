@@ -65,7 +65,7 @@ const Home = () => {
         }
         const script1 = document.createElement("script");
         script1.src = "assets/js/searchTextFunction.js";
-
+        script1.async = true;
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;
@@ -74,6 +74,11 @@ const Home = () => {
         // return () => {
         //     document.body.removeChild(script2);
         // };
+
+        //         You may find that it works just fine, or you may not.
+        // SUPPORTED TYPESCRIPT VERSIONS: >= 3.3.1 < 4.2.0
+        // YOUR TYPESCRIPT VERSION: 4.3.5
+
 
     }, []);
 
