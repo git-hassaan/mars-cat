@@ -381,17 +381,28 @@ export const useStyles = makeStyles((theme: Theme) =>
             // borderLeft: '1px solid #e0e0e0',
             border: 'none',
         },
+        // metaWrapper: {
+        //     display: 'flex',
+        //     justifyContent: 'flex-start',
+        //     padding: 0,
+        //     borderTop: 'none !important',
+        //     borderBottom: 'none !important',
+        //     backgroundColor: '#f4f4f4'
+        // },
         metaWrapper: {
             display: 'flex',
-            justifyContent: 'flex-end',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             padding: 0,
             borderTop: 'none !important',
             borderBottom: 'none !important',
-            backgroundColor: '#f2f2f2'
+            backgroundColor: '#f4f4f4'
         },
         metaText: {
-            fontSize: '12px',
-            padding: '2px 12px 2px 12px'
+            fontSize: '11px',
+            padding: '2px 12px 2px 12px',
+            fontWeight: 600,
+            color: '#6f6767'
         },
         tableBody: {
             display: 'grid'
@@ -402,6 +413,38 @@ export const useStyles = makeStyles((theme: Theme) =>
         tooltipStyles: {
             fontSize: '12px',
             color: 'aeaeae'
+        },
+        commentIcon: {
+            fontSize: '16px',
+            margin: '0px 8px'
+        },
+        tblRow: {
+            display: 'flex',
+            alignItems: 'center',
+            height: '100%',
+        },
+        tblCell: {
+            display: 'flex',
+            alignItems: 'center',
+            height: '100%',
+            minWidth: "43%",
+            borderBottom: 'none !important',
+            padding: '14px 8px !important',
+        },
+        tblStatusCell: {
+            minWidth: "14%",
+            display: 'flex',
+            alignItems: 'center',
+            height: '100%',
+            justifyContent: 'center',
+            borderLeft: 'none !important',
+            borderRight: 'none !important',
+            borderBottom: 'none !important',
+            padding: '14px 8px !important',
+        },
+        deleteIconButton: {
+            width: '22px',
+            height: '22px'
         }
     }),
 );

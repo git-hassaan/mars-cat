@@ -595,6 +595,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                         </Box>
                       </TableCell>
                       <TableCell
+                        className="sourceText"
                         id={"source-td" + row.id}
                         contentEditable
                         suppressContentEditableWarning={true}
@@ -633,6 +634,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                         </Box>
                       </TableCell>
                       <TableCell
+                        className="targetText"
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable

@@ -20,7 +20,8 @@ import {
     Radio,
     RadioGroup,
     Link,
-    Avatar
+    Avatar,
+    IconButton
 } from "@material-ui/core";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
@@ -30,7 +31,8 @@ import { IAppState, ISegment, } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
-
+import MessageIcon from '@material-ui/icons/Message';
+import DeleteIcon from '@material-ui/icons/Delete';
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 
@@ -81,20 +83,20 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
             {
                 id: "0",
                 source: "往开来 携手共谱合作新篇章",
-                status: "100%",
+                status: 100,
                 target: "New Chapter in China-CEEC Cooperation",
             },
             {
                 id: "1",
                 source: "凝心力 携手共谱合作新篇章",
-                status: "101%",
+                status: 101,
                 target:
                     "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
             },
             {
                 id: "2",
                 source: "凝心聚力，继往开来 携手共谱合",
-                status: "80%",
+                status: 80,
                 target:
                     "Keeping up the Momentum and Working Together for a New Chapter in China",
             }
@@ -108,9 +110,10 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
             {
                 id: "0",
                 source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                status: "100%",
+                status: 100,
                 target:
                     "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
+                comment: "Comment Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation"
             }
         ]
     });
@@ -150,7 +153,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         data: [
             {
                 source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                status: "100%",
+                status: 100,
                 target:
                     "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
             }
@@ -226,8 +229,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
             temp.push({
                 source: tbSource,
-                status: "80%",
+                status: "80",
                 target: tbTarget,
+                comment: tbComment,
             });
             tbData.data = temp;
             setTbSource("");
@@ -457,45 +461,54 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                     <TableRow
                                                         key={index}
                                                         onClick={(e) => handleClick(e, row)}
+                                                        className={classes.tblRow}
                                                     >
-                                                        <TableCell style={{ width: "42%" }}>
+                                                        <TableCell className={classes.tblCell}>
                                                             {row.source}
                                                         </TableCell>
-                                                        <TableCell align="center" style={{ minWidth: 60 }}>
-                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
-                                                                {row.status}
-                                                            </Avatar>
+                                                        <TableCell className={classes.tblStatusCell}>
+                                                            {row.status >= 95 ?
+                                                                <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                    {row.status}%
+                                                                </Avatar>
+                                                                :
+                                                                <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
+                                                                    {row.status}%
+                                                                </Avatar>
+                                                            }
                                                         </TableCell>
                                                         <LightTooltip
                                                             title="Paste matches: Double Click"
                                                             placement="bottom"
                                                             arrow
                                                         >
-                                                            <TableCell>{row.target}</TableCell>
+                                                            <TableCell className={classes.tblCell}>{row.target}</TableCell>
                                                         </LightTooltip>
                                                     </TableRow>
                                                     <TableRow className={classes.metaData}>
                                                         <TableCell className={classes.metaWrapper}>
-                                                            <span className={classes.metaText}>
-                                                                6/7/2021 18:30:32
-                                                            </span>
                                                             <LightTooltip
                                                                 title={
                                                                     <React.Fragment>
-                                                                        <Typography className={classes.tooltipStyles}>Origin: 6.5EN-CN Alibaba</Typography>
-                                                                        <Typography className={classes.tooltipStyles}>Updated on: 6/7/2021 18:30:32</Typography>
-                                                                        <Typography className={classes.tooltipStyles}>Updated by: Amber.Lliuon</Typography>
-                                                                        <Typography className={classes.tooltipStyles}>Created on: 8/12/2020 18:30:32</Typography>
-                                                                        <Typography className={classes.tooltipStyles}>Created by: Jack.Ma</Typography>
+                                                                        <Typography className={classes.tooltipStyles}><b>Origin:</b> 6.5EN-CN Alibaba</Typography>
+                                                                        <Typography className={classes.tooltipStyles}><b>Updated on:</b> 6/7/2021 18:30:32</Typography>
+                                                                        <Typography className={classes.tooltipStyles}><b>Updated by:</b> Amber.Lliuon</Typography>
+                                                                        <Typography className={classes.tooltipStyles}><b>Created on:</b> 8/12/2020 18:30:32</Typography>
+                                                                        <Typography className={classes.tooltipStyles}><b>Created by:</b> Jack.Ma</Typography>
                                                                     </React.Fragment>
                                                                 }
-                                                                placement="bottom-end"
+                                                                placement="bottom-start"
                                                                 arrow
                                                             >
-                                                                <span className={classes.metaText}>
+
+                                                                <Box className={classes.metaText}>
                                                                     Amber.Liu
-                                                                </span>
+                                                                </Box>
                                                             </LightTooltip>
+
+                                                            <Box className={classes.metaText}>
+                                                                6/7/2021 18:30:32
+                                                            </Box>
                                                         </TableCell>
                                                     </TableRow>
                                                 </>
@@ -579,43 +592,91 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                 >
                                     Add
                                 </Button>
-
-
                             </Box>
 
-
-
-
-
-
-
                             <TableContainer>
-                                <Table id="tb">
-                                    <TableBody>
+                                <Table id="tb" className={classes.tableStyles}>
+                                    <TableBody className={classes.tableBody}>
                                         {tbData.data.map((row: any, index: number) => (
-                                            <TableRow
-                                                key={index}
-                                                onClick={(e) => handleClick(e, row)}
-                                            >
-                                                <TableCell style={{ width: "42%" }}>
-                                                    {row.source}
-                                                </TableCell>
-                                                <TableCell align="center" style={{ minWidth: 60 }}>
-                                                    {row.status}
-                                                </TableCell>
-                                                <LightTooltip
-                                                    title="Paste matches: Double Click"
-                                                    placement="bottom"
-                                                    arrow
+                                            <>
+                                                <TableRow
+                                                    key={index}
+                                                    onClick={(e) => handleClick(e, row)}
+                                                    className={classes.tblRow}
                                                 >
-                                                    <TableCell>{row.target}</TableCell>
-                                                </LightTooltip>
-                                            </TableRow>
+                                                    <TableCell className={classes.tblCell}>
+                                                        {row.source}
+                                                    </TableCell>
+                                                    <TableCell className={classes.tblStatusCell}>
+                                                        {console.log(row.status, "statuysssssssssss")}
+                                                        {row.status >= 95 ?
+                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                {row.status}%
+                                                            </Avatar>
+                                                            :
+                                                            <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
+                                                                {row.status}%
+                                                            </Avatar>
+                                                        }
+                                                    </TableCell>
+                                                    <LightTooltip
+                                                        title="Paste matches: Double Click"
+                                                        placement="bottom"
+                                                        arrow
+                                                    >
+                                                        <TableCell className={classes.tblCell}>{row.target}</TableCell>
+                                                    </LightTooltip>
+                                                </TableRow>
+
+                                                <TableRow className={classes.metaData}>
+                                                    <TableCell className={classes.metaWrapper}>
+
+                                                        <LightTooltip
+                                                            title={
+                                                                <React.Fragment>
+                                                                    <Typography className={classes.tooltipStyles}><b>Origin:</b> 6.5EN-CN Alibaba</Typography>
+                                                                    <Typography className={classes.tooltipStyles}><b>Updated by:</b> Amber.Lliuon</Typography>
+                                                                    <Typography className={classes.tooltipStyles}><b>Created at:</b> 8/12/2020 18:30:32</Typography>
+                                                                </React.Fragment>
+                                                            }
+                                                            placement="bottom-start"
+                                                            arrow
+                                                        >
+                                                            <Box className={classes.metaText}>
+                                                                Amber.Liu
+                                                            </Box>
+                                                        </LightTooltip>
+
+                                                        <Box display={'flex'}>
+                                                            <Box display={'flex'} justifyContent={'center'} alignItems={'center'}>
+                                                                <LightTooltip
+                                                                    title={
+                                                                        <React.Fragment>
+                                                                            <Typography className={classes.tooltipStyles}>{row.comment}</Typography>
+                                                                        </React.Fragment>
+                                                                    }
+                                                                    placement="bottom-end"
+                                                                    arrow
+                                                                >
+                                                                    <MessageIcon className={classes.commentIcon} />
+                                                                </LightTooltip>
+                                                            </Box>
+
+                                                            <Box mr={'4px'} display={'flex'} justifyContent={'center'} alignItems={'center'}>
+                                                                <IconButton className={classes.deleteIconButton} size="small">
+                                                                    <DeleteIcon className={classes.commentIcon} />
+                                                                </IconButton>
+                                                            </Box>
+                                                        </Box>
+
+                                                    </TableCell>
+                                                </TableRow>
+                                            </>
                                         ))}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            <Box fontSize={12} mt={1.5}>
+                            {/* <Box fontSize={12} mt={1.5}>
                                 <Box>From: {tbData.from}</Box>
                                 <Box mt={0.5}>
                                     Contributor:{" "}
@@ -625,7 +686,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     Last Modified:{" "}
                                     {tbData.lastModified}
                                 </Box>
-                            </Box>
+                            </Box> */}
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="mt">
