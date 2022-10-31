@@ -23,7 +23,7 @@ const Home = () => {
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    let [projectId, setProjectId] = useState("");
+    let [projectId, setProjectId] = useState("202209231663918116");
 
     let userType = state.user_type;
 
@@ -47,18 +47,25 @@ const Home = () => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
         let id = window.location.search?.split('id=')[1];
-        console.log('id is ', id);
+        console.log('link id is ', id);
         if (id) {
             setProjectId(id);
-            //  let timeGO = setTimeout(() => {
             GetProjectDetailById({
                 variables: {
                     id: id
                 }
             });
-            //     clearTimeout(timeGO);
-            // }, 3000);
+
+        } else if (projectId !== "") {
+            GetProjectDetailById({
+                variables: {
+                    id: projectId
+                }
+            });
         }
+        const script1 = document.createElement("script");
+        script1.src = "assets/js/searchTextFunction.js";
+
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;

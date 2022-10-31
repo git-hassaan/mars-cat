@@ -42,7 +42,7 @@ const ButtonsList: any = [
     ],
     [
         { name: 'Merge', icon: <Icons.MergeTypeOutlinedIcon />, type: 'MERGE' },
-        { name: 'Split', icon: <Icons.CallSplitOutlinedIcon />, type: 'NONE' }
+        { name: 'Split', icon: <Icons.CallSplitOutlinedIcon />, type: 'SPLIT' }
     ],
     [{ name: 'Insert Tag', icon: <Icons.CodeIcon />, type: 'SHOW_CODE' }],
     [
