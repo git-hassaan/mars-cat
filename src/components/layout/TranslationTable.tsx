@@ -594,9 +594,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         </Box>
                       </TableCell>
                       <TableCell
+                        className="sourceText"
                         id={"source-td" + row.id}
                         contentEditable
-                        className='sourceText'
                         suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
@@ -633,8 +633,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         </Box>
                       </TableCell>
                       <TableCell
+                        className="targetText"
                         id={"custom-editor" + row.id}
-                        className='targetText'
                         suppressContentEditableWarning={true}
                         contentEditable
                         onInput={(e: any) => handleInput(e, row)}
