@@ -235,7 +235,7 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    const text = action.payload.target;
+    const text = action.payload.translatedText;
 
     //  If propagation then what ???
     state.data.forEach((row: ISegment) => {
