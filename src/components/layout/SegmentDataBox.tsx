@@ -203,10 +203,11 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                 if (item.id === selectedRow.id) {
                     let abc: any = item?.data?.tBTranslation?.translation;
                     let temp2: any = [];
-                    console.log(typeof (abc), ' ffff \n ', abc);
+                    //  console.log(typeof (abc), ' ffff \n ', abc);
                     temp2.forEach((element: any) => {
                         temp2.push(element)
                     });
+                    console.log(' temp2 \n ', temp2);
                     let d: any = {
                         sourceText: tbSource,
                         matchRate: "80%",
@@ -217,7 +218,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                     // item.data.tBTranslation.translation = temp2;
                     Object.assign(temp2, item.data.tBTranslation.translation);
 
-                    console.log(' ==---> ', temp2, item.data.tBTranslation.translation);
+                    console.log(temp2, '  ==-- ', item.data.tBTranslation.translation);
 
                 }
 
