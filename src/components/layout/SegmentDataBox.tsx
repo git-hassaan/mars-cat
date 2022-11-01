@@ -217,7 +217,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                     // item.data.tBTranslation.translation = temp2;
                     Object.assign(temp2, item.data.tBTranslation.translation);
 
-                    console.log(' ==---> ', temp2, item.data.tBTranslation.translation);
+                    console.log(temp2, '  ==-- ', item.data.tBTranslation.translation);
 
                 }
 
