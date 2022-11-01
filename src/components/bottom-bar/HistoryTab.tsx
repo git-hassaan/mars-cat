@@ -4,38 +4,23 @@ import { Table, TableBody, TableCell, TableContainer, TableRow } from "@material
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 
-import { useLazyQuery } from "@apollo/client";
-import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
-
 interface IProps {
     value: string;
-    selectedRow: any;
+    data: any;
+    source: string;
 }
 
-const HistoryTab = ({ value, selectedRow }: IProps) => {
+const HistoryTab = ({ value, data, source }: IProps) => {
     const classes: any = useStyles();
 
-    const [GetSegmentHistory, { data, error }] = useLazyQuery(
-        SEGMENT_HISTORY
-    );
 
-    useEffect(() => {
-        let tSegmentId = selectedRow?.tSegmentId;
-        if (tSegmentId)
-            GetSegmentHistory({
-                variables: {
-                    tSegmentId: tSegmentId
-                }
-            });
-    }, [selectedRow]);
 
-    if (data) {
-        console.log('GetSegmentHistory ==> ', data);
-    }
-
-    if (error) {
-        return <div>Error in GetSegmentHistory</div>
-    }
+    const historyRecord = [{
+        date: "2021-06-16 10:45:44",
+        translation: "111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation",
+        state: "Translaion",
+        user: "用户名"
+    }]
 
     return (
         <TabPanel value={value} index="history">
@@ -52,30 +37,15 @@ const HistoryTab = ({ value, selectedRow }: IProps) => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            <TableRow>
-                                <TableCell>2021-06-16 10:45:44</TableCell>
-                                <TableCell>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                <TableCell>111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation</TableCell>
-                                <TableCell>Translaion</TableCell>
-                                <TableCell>用户名</TableCell>
-
-                            </TableRow>
-                            <TableRow>
-                                <TableCell>2021-06-16 10:45:44</TableCell>
-                                <TableCell>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                <TableCell>111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation</TableCell>
-                                <TableCell>Translaion</TableCell>
-                                <TableCell>用户名</TableCell>
-
-                            </TableRow>
-                            <TableRow>
-                                <TableCell>2021-06-16 10:45:44</TableCell>
-                                <TableCell>凝心聚力，继往开来 携手共谱合作新篇章</TableCell>
-                                <TableCell>111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation</TableCell>
-                                <TableCell>Translaion</TableCell>
-                                <TableCell>用户名</TableCell>
-
-                            </TableRow>
+                            {data?.getSegmentHistory && data?.getSegmentHistory.map((val: any) => (
+                                <TableRow>
+                                    <TableCell>{val.date}</TableCell>
+                                    <TableCell>{source}</TableCell>
+                                    <TableCell>{val.translation}</TableCell>
+                                    <TableCell>{val.state}</TableCell>
+                                    <TableCell>{val.user}</TableCell>
+                                </TableRow>
+                            ))}
                         </TableBody>
                     </Table>
                 </TableContainer>

@@ -43,6 +43,7 @@ const ReplaceBody = (
             </Box>
             <Box className={classes.fieldWrap} position="relative">
                 <TextField
+                    id='searchSourceText'
                     variant="outlined"
                     size="small"
                     placeholder="Original"
@@ -51,6 +52,7 @@ const ReplaceBody = (
                     id='searchSourceText'
                 />
                 <TextField
+                    id='searchTargetText'
                     variant="outlined"
                     size="small"
                     onChange={searchTargetText}

@@ -12,12 +12,14 @@ interface IProps {
 	appState: IAppState,
 	toggle: any,
 	setToggle: Function,
-	count: any,
-	page: any,
+	totalPages: any,
+	currentPage: any,
 	handlePage: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle, count, page, handlePage }: IProps) => {
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
+
+
 
 	return (
 		<Box mt={1.5}>
@@ -28,14 +30,14 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, count, page, han
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
-						count={count}
-						page={page}
+						totalPages={totalPages}
+						currentPage={currentPage}
 						handlePage={handlePage}
 					/>
 				</Grid>
 				<Grid item xs={4}>
 					<SegmentDataBox
-						appState={appState}
+						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}

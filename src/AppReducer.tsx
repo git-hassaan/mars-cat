@@ -22,8 +22,10 @@ export const initialState: IAppState = {
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   user_type: { translate: false },
   selectedRow: {}
-
 };
+
+
+
 let focus: any;
 
 let handlePropagation: Function;
@@ -35,8 +37,11 @@ const setSelected = (state: IAppState, action: IAction) => {
   if (r) {
     state.selectedRow = r;
   }
-  return state;
+
+  return { ...state };
 };
+
+
 
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
@@ -230,7 +235,7 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    const text = action.payload.target;
+    const text = action.payload.translatedText;
 
     //  If propagation then what ???
     state.data.forEach((row: ISegment) => {
@@ -343,6 +348,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
+        selectedRow: action.payload[0],
         pagination: action.pagination
       };
     case "ADD_HISTORY":

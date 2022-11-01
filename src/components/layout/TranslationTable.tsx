@@ -23,6 +23,9 @@ import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
 
+// @ts-ignore
+import Mark from 'mark.js';
+
 import {
   HandleReplaceWith,
   HandleReplaceAll,
@@ -39,12 +42,12 @@ interface IProps {
   appDispatch: Function;
   toggle: any;
   setToggle: Function;
-  count: any,
-  page: any,
+  totalPages: any,
+  currentPage: any,
   handlePage: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, page, handlePage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -52,7 +55,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
-
   const { renderTags } = useRenderTags();
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -62,6 +64,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
   const [isLocked, setIsLocked]: any = useState(false);
+  const [markOption, setMarkOption]: any = useState({
+    'separateWordSearch': false,
+    diacritics: true,
+    accuracy: "complementary",
+    debug: false,
+    caseSensitive: false,
+  });
+
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
   const changeTab = (id: any) => {
@@ -111,6 +121,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
         item.id === appState.selected
       );
       let lock = temp[0]?.isLocked;
+      //  console.log(temp[0], "temp 0 000 00 0 0")
+      // console.log(window.scrollY, "scroll")
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
@@ -163,7 +175,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
         isLocked: row.isLocked
       }
     ];
-    console.log(target1, ' target1 : previousTarget ', previousTarget, '   ==> ', target1 !== previousTarget);
 
     if (target1 !== previousTarget || flag === 1)
       SaveSegments({
@@ -211,7 +222,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     let redoFound = lastRedoH && lastRedoH.history === rowHTML;
     let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
-
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
         if (el.id != row.id)
@@ -290,14 +300,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-
     handlePropagation(handleInput);
     appState.selected = row.id;
     setSelected(row.id);
     setIsLocked(row.isLocked);
-
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
+    // element?.addEventListener("paste", function (e: any) {
+    //   var text = e.clipboardData.getData("text/plain");
+    //   document.execCommand("insertHTML", false, renderTags(text));
+    //   e.preventDefault();
+    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
@@ -342,6 +355,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
 
   const searchTargetText = (e: any) => {
     if (e.target.value !== "") {
+
+      var context = document.querySelectorAll(".targetText");
+      var instance = new Mark(context);
+      instance.unmark({
+        done: function () {
+          instance.mark(e.target.value, markOption);
+        }
+      })
+
       setTargetValue(e.target.value);
       let filteredData: any = [];
       // for(let i = 0; i < translationData.length; i++) {
@@ -373,12 +395,23 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     } else {
       setTargetValue(e.target.value);
       setTranslationDataCount(0);
+      var context = document.querySelectorAll(".targetText");
+      var instance = new Mark(context);
+      instance.unmark(markOption);
+
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
 
   const searchSourceText = (e: any) => {
     if (e.target.value !== "") {
+      var context = document.querySelectorAll(".sourceText");
+      var instance = new Mark(context);
+      instance.unmark({
+        done: function () {
+          instance.mark(e.target.value, markOption);
+        }
+      })
       setValue(e.target.value);
       let filteredData: any = [];
       for (let i = 0; i < translationData.length; i++) {
@@ -406,6 +439,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     } else {
       setValue(e.target.value);
       setTranslationDataCount(0);
+      var context = document.querySelectorAll(".sourceText");
+      var instance = new Mark(context);
+      instance.unmark(markOption);
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
@@ -607,8 +643,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                         </Box>
                       </TableCell>
                       <TableCell
+                        className="sourceText"
                         id={"source-td" + row.id}
-                        className='sourceText'
                         contentEditable
                         suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
@@ -645,10 +681,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                           </Box>
                         </Box>
                       </TableCell>
-
                       <TableCell
+                        className="targetText"
                         id={"custom-editor" + row.id}
-                        className='targetText'
                         suppressContentEditableWarning={true}
                         contentEditable
                         onInput={(e: any) => handleInput(e, row)}
@@ -660,15 +695,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
-                          // let rowText = e?.target?.innerText;
-                          // let rowHtml = e?.target?.innerHTML;
-                          // console.log(row.target, ' == == ', rowText);
-                          // console.log('==--==> ', rowText !== row.target && rowHtml !== row.target);
-
-                          // if (rowText !== row.target && rowHtml !== row.target)
                           onSaveSegments(translationData[ind], 0);
                         }}
-
                       >
                         {row.isLocked ?
                           <div
@@ -705,13 +733,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
               </TableBody>
             </Table>
           </TableContainer>
-
           <div className={classes.root}>
-            <Pagination
-              count={count}
-              page={page}
+            {(totalPages && totalPages > 1) ? <Pagination
+              count={totalPages}
+              page={currentPage}
               onChange={handlePage}
-              shape="rounded" />
+              shape="rounded" /> : <></>}
           </div>
         </Box>
       </Paper>

@@ -63,6 +63,10 @@ code {
   background-color: #f8c567 !important;
 }
 
+.bg_status_light{
+  background-color: #b4b306 !important;
+}
+
 .clickable_icon{
   cursor: pointer;
   transition: all .3s !important;

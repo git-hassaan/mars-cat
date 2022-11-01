@@ -233,6 +233,8 @@ const ActionWraper = ({
   const isTag = (text: string) => {
     return /^(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})$/ig.test(text);
   }
+
+
   useEffect(() => {
     const filters = state.map((item: any) => item.name);
     const dataArray = appState.data;
