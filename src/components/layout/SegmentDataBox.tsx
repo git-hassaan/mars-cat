@@ -35,6 +35,7 @@ import MessageIcon from '@material-ui/icons/Message';
 import DeleteIcon from '@material-ui/icons/Delete';
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
+import { isTemplateExpression } from "typescript";
 
 interface IProps {
     selectedRow: ISegment;
@@ -60,7 +61,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     useEffect(() => {
         if (selectedRow) {
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-            console.log('res ', res);
+
             if (res && res[0]) {
 
             } else {
@@ -83,10 +84,10 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         }
     }, [selectedRow,]);
 
-    console.log(translationData, "TRANSLATION DATA")
+    //  console.log(translationData, "TRANSLATION DATA")
 
     if (data) {
-        console.log('getSegmentTranslations data ', data);
+
         let temp = translationData;
         let id = selectedRow.id;
         let d = data?.getSegmentTranslations;
@@ -94,7 +95,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         if (d && translationDataFlag === true) {
             setTranslationDataFlag(false);
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-            console.log('res is ', res);
+
             if (res === undefined || res.length === 0) {
                 temp.push({ id: id, data: d });
                 setTranslationData(temp);
@@ -102,48 +103,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         }
     }
 
-    const [tmData, setTmData]: any = useState({
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-            {
-                id: "0",
-                source: "往开来 携手共谱合作新篇章",
-                status: 100,
-                target: "New Chapter in China-CEEC Cooperation",
-            },
-            {
-                id: "1",
-                source: "凝心力 携手共谱合作新篇章",
-                status: 101,
-                target:
-                    "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
-            },
-            {
-                id: "2",
-                source: "凝心聚力，继往开来 携手共谱合",
-                status: 80,
-                target:
-                    "Keeping up the Momentum and Working Together for a New Chapter in China",
-            }
-        ]
-    });
-    const [tbData, setTbData]: any = useState({
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-            {
-                id: "0",
-                source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                status: 100,
-                target:
-                    "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-                comment: "Comment Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation"
-            }
-        ]
-    });
     const [qlData, setQlData]: any = useState(
 
         [
@@ -172,20 +131,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
         ]
     );
-    const [mtData, setMtData]: any = useState({
-        id: "0",
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-            {
-                source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                status: 100,
-                target:
-                    "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-            }
-        ]
-    });
+
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
     const [tbComment, setTbComment]: any = useState("");
@@ -242,7 +188,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
     const handleInputChange = (e: any) => {
         setQlInput(e.target.value);
-        console.log(qlInput, "Query Log Input Change")
+        //(qlInput, "Query Log Input Change")
     };
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
@@ -252,15 +198,27 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const addRow = () => {
         const table: any = document?.getElementById("tb");
         if (table && tbSource !== "" && tbTarget !== "") {
-            const temp = tbData.data;
+            let temp: any = translationData;
+            temp.forEach((item: any) => {
+                if (item.id === selectedRow.id) {
+                    // let abc: any = item?.data?.tBTranslation?.translation;
+                    // console.log(typeof (abc), ' ffff \n ', abc);
+                    // let d: any = {
+                    //     sourceText: tbSource,
+                    //     matchRate: "80%",
+                    //     translatedText: tbTarget,
+                    //     comment: tbComment,
+                    // };
 
-            temp.push({
-                source: tbSource,
-                status: "80",
-                target: tbTarget,
-                comment: tbComment,
+                    // Object.assign({}, item, d)
+
+                }
+
+
             });
-            tbData.data = temp;
+
+            // setTranslationData(temp);
+
             setTbSource("");
             setTbTarget("");
             setTbComment("");
@@ -316,7 +274,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                 });
             }
 
-            console.log(id, "add id")
+            // console.log(id, "add id")
             setQlData(temp);
             setQlInput("");
         }
@@ -367,7 +325,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
     const handleDelete = (id: any) => {
         var myNewArray = qlData.filter((item: any) => item.id !== id);
-        console.log(id, "delete id")
+        //  console.log(id, "delete id")
         setQlData(myNewArray);
     }
 
@@ -483,7 +441,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         {translationData &&
                                             translationData.map((item: any) => {
                                                 if (item.id === selectedRow.id) {
-                                                    console.log("item ==>", item.data.tMTranslation.meta)
+                                                    // console.log("item ==>", item.data.tMTranslation.meta)
                                                     return <div>
                                                         {item?.data?.tMTranslation?.translation && item?.data?.tMTranslation?.translation.map((row: any, index: any) =>
 
@@ -497,7 +455,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                         {row.sourceText}
                                                                     </TableCell>
                                                                     <TableCell className={classes.tblStatusCell}>
-                                                                        {row.status >= 95 ?
+                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
                                                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                 {row.matchRate}
                                                                             </Avatar>
@@ -543,9 +501,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                 </TableRow>
                                                             </>
 
-
-
-
                                                         )}
                                                     </div>
                                                 }
@@ -554,17 +509,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            {/* <Box fontSize={12} mt={1.5}>
-                                <Box>From: {tmData.from}</Box>
-                                <Box mt={0.5}>
-                                    Contributor:{" "}
-                                    {tmData.contributer}
-                                </Box>
-                                <Box mt={0.5}>
-                                    Last Modified:{" "}
-                                    {tmData.lastModified}
-                                </Box>
-                            </Box> */}
+
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="tb">
@@ -639,9 +584,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         {translationData &&
                                             translationData.map((item: any) => {
                                                 if (item.id === selectedRow.id) {
-                                                    console.log("item ==>", item.data.tMTranslation.meta)
+
                                                     return <div>
-                                                        {item?.data?.tMTranslation?.translation && item?.data?.tBTranslation?.translation.map((row: any, index: any) =>
+                                                        {item?.data?.tBTranslation?.translation && item?.data?.tBTranslation?.translation.map((row: any, index: any) =>
                                                             <>
                                                                 <TableRow
                                                                     key={index}
@@ -652,7 +597,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                         {row.sourceText}
                                                                     </TableCell>
                                                                     <TableCell className={classes.tblStatusCell}>
-                                                                        {console.log(row.status, "statuysssssssssss")}
+
                                                                         {parseInt(row.matchRate.replace('%', '')) >= 95 ?
                                                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                 {row.matchRate}
@@ -732,8 +677,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                             <TableContainer>
                                 <Table className={classes.tableStyles}>
                                     <TableBody className={classes.tableBody}>
-
-
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id) {
@@ -777,42 +720,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                             }
                                             )}
 
-
-                                        {/* {
-                                            mtData.data.map((row: any, index: number) => (
-                                                <TableRow
-                                                    key={index}
-                                                    onClick={(e) => handleClick(e, row)}
-                                                >
-                                                    <TableCell style={{ width: "42%" }}>
-                                                        {row.source}
-                                                    </TableCell>
-                                                    <TableCell align="center" style={{ minWidth: 60 }}>
-                                                        {row.status}
-                                                    </TableCell>
-                                                    <LightTooltip
-                                                        title="Paste matches: Double Click"
-                                                        placement="bottom"
-                                                        arrow
-                                                    >
-                                                        <TableCell>{row.target}</TableCell>
-                                                    </LightTooltip>
-                                                </TableRow>
-                                            ))} */}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            {/* <Box fontSize={12} mt={1.5}>
-                                <Box>From: {mtData.from}</Box>
-                                <Box mt={0.5}>
-                                    Contributor:{" "}
-                                    {mtData.contributer}
-                                </Box>
-                                <Box mt={0.5}>
-                                    Last Modified:{" "}
-                                    {mtData.lastModified}
-                                </Box>
-                            </Box> */}
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="query">
