@@ -74,6 +74,10 @@ const Home = () => {
         // return () => {
         //     document.body.removeChild(script2);
         // };
+        document.body.appendChild(script1);
+        return () => {
+            document.body.removeChild(script1);
+        };
 
         //         You may find that it works just fine, or you may not.
         // SUPPORTED TYPESCRIPT VERSIONS: >= 3.3.1 < 4.2.0
