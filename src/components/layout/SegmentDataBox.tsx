@@ -201,23 +201,29 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
             let temp: any = translationData;
             temp.forEach((item: any) => {
                 if (item.id === selectedRow.id) {
-                    // let abc: any = item?.data?.tBTranslation?.translation;
-                    // console.log(typeof (abc), ' ffff \n ', abc);
-                    // let d: any = {
-                    //     sourceText: tbSource,
-                    //     matchRate: "80%",
-                    //     translatedText: tbTarget,
-                    //     comment: tbComment,
-                    // };
+                    let abc: any = item?.data?.tBTranslation?.translation;
+                    let temp2: any = [];
+                    console.log(typeof (abc), ' ffff \n ', abc);
+                    temp2.forEach((element: any) => {
+                        temp2.push(element)
+                    });
+                    let d: any = {
+                        sourceText: tbSource,
+                        matchRate: "80%",
+                        translatedText: tbTarget,
+                        comment: tbComment,
+                    };
+                    temp2.push(d);
+                    // item.data.tBTranslation.translation = temp2;
+                    Object.assign(temp2, item.data.tBTranslation.translation);
 
-                    // Object.assign({}, item, d)
+                    console.log(' ==---> ', temp2, item.data.tBTranslation.translation);
 
                 }
 
-
             });
 
-            // setTranslationData(temp);
+            setTranslationData(temp);
 
             setTbSource("");
             setTbTarget("");
