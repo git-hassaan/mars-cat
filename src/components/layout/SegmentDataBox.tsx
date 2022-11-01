@@ -83,7 +83,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         }
     }, [selectedRow,]);
 
-    console.log(translationData, "TRANSLATION DATA")
+
+    useEffect(() => {
+        console.log(translationData, "TRANSLATION DATA1")
+    }, [translationData]);
+
+    // console.log(translationData, "TRANSLATION DATA")
 
     if (data) {
         console.log('getSegmentTranslations data ', data);
@@ -102,48 +107,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         }
     }
 
-    const [tmData, setTmData]: any = useState({
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-            {
-                id: "0",
-                source: "往开来 携手共谱合作新篇章",
-                status: 100,
-                target: "New Chapter in China-CEEC Cooperation",
-            },
-            {
-                id: "1",
-                source: "凝心力 携手共谱合作新篇章",
-                status: 101,
-                target:
-                    "Keeping the Momentum for a New Chapter in China-CEEC Cooperation",
-            },
-            {
-                id: "2",
-                source: "凝心聚力，继往开来 携手共谱合",
-                status: 80,
-                target:
-                    "Keeping up the Momentum and Working Together for a New Chapter in China",
-            }
-        ]
-    });
-    const [tbData, setTbData]: any = useState({
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-            {
-                id: "0",
-                source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                status: 100,
-                target:
-                    "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-                comment: "Comment Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation"
-            }
-        ]
-    });
     const [qlData, setQlData]: any = useState(
 
         [
@@ -172,20 +135,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
         ]
     );
-    const [mtData, setMtData]: any = useState({
-        id: "0",
-        from: "TM name",
-        contributer: "Translator's name",
-        lastModified: "2021-06-17 10:23:20",
-        data: [
-            {
-                source: "凝心聚力，继往开来 携手共谱合作新篇章",
-                status: 100,
-                target:
-                    "Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Cooperation",
-            }
-        ]
-    });
+
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
     const [tbComment, setTbComment]: any = useState("");
@@ -193,7 +143,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
     const [open, setOpen] = React.useState(false);
-
 
     // const textInput: any = useRef(null);
 
@@ -216,7 +165,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     });
 
     const { vertical, horizontal }: any = state;
-
 
     useEffect(() => {
         setValue(toggle.seg);
@@ -252,15 +200,48 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const addRow = () => {
         const table: any = document?.getElementById("tb");
         if (table && tbSource !== "" && tbTarget !== "") {
-            const temp = tbData.data;
+            let temp = translationData;
 
-            temp.push({
-                source: tbSource,
-                status: "80",
-                target: tbTarget,
-                comment: tbComment,
-            });
-            tbData.data = temp;
+            let tempArr: any = [];
+
+            temp.forEach((item: any) => {
+                if (item.id === selectedRow.id) {
+
+                    let data = JSON.stringify({
+                        sourceText: tbSource,
+                        matchRate: "80%",
+                        translatedText: tbTarget,
+                        comment: tbComment,
+                    });
+
+                    let tbData = JSON.stringify(item?.data?.tBTranslation?.translation);
+
+                    let addTbRow: any = tbData.replace(']', ',' + data + ']');
+
+                    let row: any = JSON.parse(addTbRow);
+
+                    let d = item;
+
+                    if (d.data.tBTranslation) {
+                        d.data = {
+                            machineTranslation: item.data.machineTranslation,
+                            tMTranslation: item.data.tMTranslation,
+                            tBTranslation: { meta: item.data.tBTranslation?.meta, translation: row }
+                        };
+                    }
+
+                    tempArr.push(d);
+
+                    // console.log(row, "ROW");
+
+                    // console.log(item?.data?.tBTranslation?.translation, "DTA")
+                }
+            })
+
+            console.log('tempArr', tempArr);
+            setTranslationData(tempArr);
+
+
             setTbSource("");
             setTbTarget("");
             setTbComment("");
@@ -397,8 +378,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         })
     }
 
-
-
     if (error && error?.message) {
         return <div>Error in segment Translation
             {error?.message}
@@ -497,7 +476,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                         {row.sourceText}
                                                                     </TableCell>
                                                                     <TableCell className={classes.tblStatusCell}>
-                                                                        {row.status >= 95 ?
+                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
                                                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                 {row.matchRate}
                                                                             </Avatar>
@@ -530,7 +509,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                             placement="bottom-start"
                                                                             arrow
                                                                         >
-
                                                                             <Box className={classes.metaText}>
                                                                                 {item?.data?.tMTranslation?.meta?.contributor}
                                                                             </Box>
@@ -542,10 +520,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                     </TableCell>
                                                                 </TableRow>
                                                             </>
-
-
-
-
                                                         )}
                                                     </div>
                                                 }
@@ -554,17 +528,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            {/* <Box fontSize={12} mt={1.5}>
-                                <Box>From: {tmData.from}</Box>
-                                <Box mt={0.5}>
-                                    Contributor:{" "}
-                                    {tmData.contributer}
-                                </Box>
-                                <Box mt={0.5}>
-                                    Last Modified:{" "}
-                                    {tmData.lastModified}
-                                </Box>
-                            </Box> */}
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="tb">
@@ -596,7 +559,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         onChange={(e) => setTbTarget(e.target.value)}
                                     />
                                 </Box>
-
                             </Box>
 
                             <Box
@@ -641,7 +603,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                 if (item.id === selectedRow.id) {
                                                     console.log("item ==>", item.data.tMTranslation.meta)
                                                     return <div>
-                                                        {item?.data?.tMTranslation?.translation && item?.data?.tBTranslation?.translation.map((row: any, index: any) =>
+                                                        {item?.data?.tBTranslation?.translation && item?.data?.tBTranslation?.translation.map((row: any, index: any) =>
                                                             <>
                                                                 <TableRow
                                                                     key={index}
