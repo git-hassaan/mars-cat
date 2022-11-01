@@ -65,7 +65,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [flag, setFlag]: any = useState();
   const [isLocked, setIsLocked]: any = useState(false);
   const [markOption, setMarkOption]: any = useState({
-    'separateWordSearch': false,
+    separateWordSearch: false,
     diacritics: true,
     accuracy: "complementary",
     debug: false,

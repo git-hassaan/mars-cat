@@ -49,7 +49,6 @@ const ReplaceBody = (
                     placeholder="Original"
                     onChange={searchSourceText}
                     value={value}
-                    id='searchSourceText'
                 />
                 <TextField
                     id='searchTargetText'
@@ -58,7 +57,6 @@ const ReplaceBody = (
                     onChange={searchTargetText}
                     placeholder="Translation"
                     value={targetValue}
-                    id='searchTargetText'
 
                 />
                 <TextField
