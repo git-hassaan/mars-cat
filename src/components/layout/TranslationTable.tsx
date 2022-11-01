@@ -23,6 +23,9 @@ import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
 
+// @ts-ignore
+import Mark from 'mark.js';
+
 import {
   HandleReplaceWith,
   HandleReplaceAll,
@@ -61,6 +64,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
   const [isLocked, setIsLocked]: any = useState(false);
+  const [markOption, setMarkOption]: any = useState({
+    'separateWordSearch': false,
+    diacritics: true,
+    accuracy: "complementary",
+    debug: false,
+    caseSensitive: false,
+  });
+
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
   const changeTab = (id: any) => {
@@ -101,7 +112,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       );
       let lock = temp[0]?.isLocked;
       //  console.log(temp[0], "temp 0 000 00 0 0")
-
       // console.log(window.scrollY, "scroll")
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
@@ -346,6 +356,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const searchTargetText = (e: any) => {
     if (e.target.value !== "") {
+
+      var context = document.querySelectorAll(".targetText");
+      var instance = new Mark(context);
+      instance.unmark({
+        done: function () {
+          instance.mark(e.target.value, markOption);
+        }
+      })
+
       setTargetValue(e.target.value);
       let filteredData: any = [];
       // for(let i = 0; i < translationData.length; i++) {
@@ -377,12 +396,23 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     } else {
       setTargetValue(e.target.value);
       setTranslationDataCount(0);
+      var context = document.querySelectorAll(".targetText");
+      var instance = new Mark(context);
+      instance.unmark(markOption);
+
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
 
   const searchSourceText = (e: any) => {
     if (e.target.value !== "") {
+      var context = document.querySelectorAll(".sourceText");
+      var instance = new Mark(context);
+      instance.unmark({
+        done: function () {
+          instance.mark(e.target.value, markOption);
+        }
+      })
       setValue(e.target.value);
       let filteredData: any = [];
       for (let i = 0; i < translationData.length; i++) {
@@ -410,6 +440,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     } else {
       setValue(e.target.value);
       setTranslationDataCount(0);
+      var context = document.querySelectorAll(".sourceText");
+      var instance = new Mark(context);
+      instance.unmark(markOption);
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
