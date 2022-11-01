@@ -47,7 +47,7 @@ const Home = () => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
         let id = window.location.search?.split('id=')[1];
-        console.log('link id is ', id);
+        // console.log('link id is ', id);
         if (id) {
             setProjectId(id);
             GetProjectDetailById({
