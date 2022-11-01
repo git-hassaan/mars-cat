@@ -1,5 +1,5 @@
 
-export const stringToHTML =  (str) => {
+export const stringToHTML = (str) => {
     var dom = document.createElement('div');
     dom.innerHTML = str;
     return dom.childNodes[0];
@@ -17,7 +17,7 @@ const copyToDelFragment = (node, fragment) => {
             }
         } else if (cn.nodeName === "INS") {
             //remove
-        } else if (cn.nodeName == '#text') {
+        } else if (cn.nodeName === '#text') {
             // document.createTextNode()
             fragment.appendChild(cn.cloneNode(true));
         } else {
@@ -40,7 +40,7 @@ const merge = (node) => {
             continue;
         }
         if (!cn.hasChildNodes()) {
-        // if ((cn.nodeName === "DEL"||cn.nodeName==="INS") && cn.textContent === '') {
+            // if ((cn.nodeName === "DEL"||cn.nodeName==="INS") && cn.textContent === '') {
             //DEL 元素直接删除
             // cn.remove();//这里移除会导致索引变化
             deleted.push(cn);
@@ -142,7 +142,7 @@ export const trackChanges = (evt) => {
                 }
             }
         } else if (evt.inputType.endsWith("Backward")) {//Back键(删除光标左边的内容)
-            if(inDelEl){
+            if (inDelEl) {
                 // console.log("删除左边的元素del")
                 range.insertNode(delFragment);
                 range.setStartBefore(currentElemnet.firstChild);
@@ -161,7 +161,7 @@ export const trackChanges = (evt) => {
             }
         } else {
             //剪切 拖拽
-            if(inDelEl){
+            if (inDelEl) {
                 console.log("拖拽元素del")
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
@@ -269,14 +269,14 @@ export const trackChanges = (evt) => {
     }
 }
 
-export default function useTrackChanges(){
+export default function useTrackChanges() {
 
     return {
         trackChanges: trackChanges,
         copyToDelFragment: copyToDelFragment,
         merge: merge,
-        appendChildNodesTo:appendChildNodesTo,
-        stringToHTML:stringToHTML
+        appendChildNodesTo: appendChildNodesTo,
+        stringToHTML: stringToHTML
     }
 
 }
