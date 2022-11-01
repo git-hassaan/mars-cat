@@ -308,7 +308,6 @@ const boldText = (state: IAppState) => {
             let abc = target.split('<b>').join('');
             let xyz = abc.split('</b>').join('');
             element.target = xyz;
-            // alert(' xyz ' + t);
           } else {
             let replaceText = '<b>' + text + '</b>';
             element.target = target.replace(text, replaceText);

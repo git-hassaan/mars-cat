@@ -91,6 +91,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     },
   }))(Tooltip);
 
+  const LightTooltipError = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: 'red',
+      border: '1px solid #E0E0E0',
+      fontSize: 12,
+      margin: '2px 0'
+    },
+  }))(Tooltip);
+
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
 
@@ -101,9 +111,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
         item.id === appState.selected
       );
       let lock = temp[0]?.isLocked;
-      //  console.log(temp[0], "temp 0 000 00 0 0")
-
-      // console.log(window.scrollY, "scroll")
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
@@ -127,7 +134,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     };
 
     document.addEventListener("click", handleClick);
-    // document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -147,10 +153,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
-
-    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId);
-    // console.log('saving state');
     let data = [
       {
         target: target1,
@@ -186,6 +188,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     let res = MakePropArray(temp2);
     setPropagaionData(res);
   };
+
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setCaseSensitive(event.target.checked);
@@ -291,18 +294,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     handlePropagation(handleInput);
     appState.selected = row.id;
     setSelected(row.id);
-    //  alert(abc)
-    // setOnRightClickData(row.target);
     setIsLocked(row.isLocked);
 
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-
-    // element?.addEventListener("paste", function (e: any) {
-    //   var text = e.clipboardData.getData("text/plain");
-    //   document.execCommand("insertHTML", false, renderTags(text));
-    //   e.preventDefault();
-    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
@@ -329,14 +324,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
     console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
     handlePropagation(handleInput);
-    // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-    // element?.addEventListener("paste", function (e: any) {
-    //   var text = e.clipboardData.getData("text/plain");
-    //   document.execCommand("insertHTML", false, renderTags(text));
-    //   e.preventDefault();
-    // });
+
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
@@ -419,6 +409,23 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
+
+
+
+
+
+  const highlightSearch = (searchText: string) => {
+
+  }
+
+
+
+
+
+
+
+
+
 
   const [replaceValue, setReplaceValue] = useState("");
   const replaceText = (e: any) => {
@@ -601,6 +608,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                       </TableCell>
                       <TableCell
                         id={"source-td" + row.id}
+                        className='sourceText'
                         contentEditable
                         suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
@@ -640,6 +648,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
 
                       <TableCell
                         id={"custom-editor" + row.id}
+                        className='targetText'
                         suppressContentEditableWarning={true}
                         contentEditable
                         onInput={(e: any) => handleInput(e, row)}
@@ -686,7 +695,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, count, pag
                           <LightTooltip placement="bottom-end" title="Ask questions" interactive>
                             <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
                           </LightTooltip>
-                          <Icons.WarningIcon color="primary" />
+                          <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
+                            <Icons.WarningIcon color="primary" />
+                          </LightTooltipError>
                         </Box>
                       </TableCell>
                     </TableRow>

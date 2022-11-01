@@ -31,7 +31,7 @@ const ReplaceBody = (
             backgroundColor: theme.palette.common.white,
             color: "#494949",
             border: "1px solid #E0E0E0",
-            fontSize: 15,
+            fontSize: 12,
             margin: "2px 0",
         },
     }))(Tooltip);
@@ -48,6 +48,7 @@ const ReplaceBody = (
                     placeholder="Original"
                     onChange={searchSourceText}
                     value={value}
+                    id='searchSourceText'
                 />
                 <TextField
                     variant="outlined"
@@ -55,6 +56,8 @@ const ReplaceBody = (
                     onChange={searchTargetText}
                     placeholder="Translation"
                     value={targetValue}
+                    id='searchTargetText'
+
                 />
                 <TextField
                     variant="outlined"
@@ -88,7 +91,7 @@ const ReplaceBody = (
                 </Box>
             </Box>
             <Box height={48} ml={3} mt={-1} display="flex">
-                <LightTooltip title="Case-sensitive" placement="bottom-start">
+                <LightTooltip title="Case-sensitive" placement="bottom">
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -101,27 +104,27 @@ const ReplaceBody = (
                     />
                 </LightTooltip>
                 {value ? (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
+                    <LightTooltip title="Refresh segments" placement="bottom">
                         <IconButton onClick={searchSourceText}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : targetValue ? (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
+                    <LightTooltip title="Refresh segments" placement="bottom">
                         <IconButton onClick={searchTargetText}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
-                        <span>
+                    <span>
+                        <LightTooltip title="Refresh segments" placement="bottom">
                             <IconButton disabled>
                                 <Icons.CachedRoundedIcon />
                             </IconButton>
-                        </span>
-                    </LightTooltip>
+                        </LightTooltip>
+                    </span>
                 )}
-                <LightTooltip title="Remove all filters" placement="bottom-start">
+                <LightTooltip title="Remove all filters" placement="bottom">
                     <IconButton onClick={handleClearFilters} style={{ width: 48 }}>
                         <Icons.CleanIcon className="custom_icon" />
                     </IconButton>
@@ -143,7 +146,7 @@ const ReplaceBody = (
                     ""
                 )}
             </Box>
-        </Box>
+        </Box >
     );
 };
 

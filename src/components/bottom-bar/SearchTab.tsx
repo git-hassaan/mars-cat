@@ -60,7 +60,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
             backgroundColor: theme.palette.common.white,
             color: "#494949",
             border: "1px solid #E0E0E0",
-            fontSize: 15,
+            fontSize: 12,
             margin: "2px 0",
         },
     }))(Tooltip);
