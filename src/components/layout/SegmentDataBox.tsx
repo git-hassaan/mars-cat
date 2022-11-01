@@ -27,7 +27,7 @@ import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { IAppState, ISegment, } from "src/interfaces";
+import { ISegment } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
@@ -60,7 +60,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     useEffect(() => {
         if (selectedRow) {
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-            console.log('res ', res);
+
             if (res && res[0]) {
 
             } else {
@@ -91,7 +91,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     // console.log(translationData, "TRANSLATION DATA")
 
     if (data) {
-        console.log('getSegmentTranslations data ', data);
+
         let temp = translationData;
         let id = selectedRow.id;
         let d = data?.getSegmentTranslations;
@@ -99,7 +99,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         if (d && translationDataFlag === true) {
             setTranslationDataFlag(false);
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-            console.log('res is ', res);
+
             if (res === undefined || res.length === 0) {
                 temp.push({ id: id, data: d });
                 setTranslationData(temp);
@@ -190,7 +190,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
     const handleInputChange = (e: any) => {
         setQlInput(e.target.value);
-        console.log(qlInput, "Query Log Input Change")
+        //(qlInput, "Query Log Input Change")
     };
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
@@ -297,7 +297,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                 });
             }
 
-            console.log(id, "add id")
+            // console.log(id, "add id")
             setQlData(temp);
             setQlInput("");
         }
@@ -348,7 +348,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
     const handleDelete = (id: any) => {
         var myNewArray = qlData.filter((item: any) => item.id !== id);
-        console.log(id, "delete id")
+        //  console.log(id, "delete id")
         setQlData(myNewArray);
     }
 
@@ -462,7 +462,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         {translationData &&
                                             translationData.map((item: any) => {
                                                 if (item.id === selectedRow.id) {
-                                                    console.log("item ==>", item.data.tMTranslation.meta)
+                                                    // console.log("item ==>", item.data.tMTranslation.meta)
                                                     return <div>
                                                         {item?.data?.tMTranslation?.translation && item?.data?.tMTranslation?.translation.map((row: any, index: any) =>
 
@@ -601,7 +601,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         {translationData &&
                                             translationData.map((item: any) => {
                                                 if (item.id === selectedRow.id) {
-                                                    console.log("item ==>", item.data.tMTranslation.meta)
+
                                                     return <div>
                                                         {item?.data?.tBTranslation?.translation && item?.data?.tBTranslation?.translation.map((row: any, index: any) =>
                                                             <>
@@ -614,7 +614,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                         {row.sourceText}
                                                                     </TableCell>
                                                                     <TableCell className={classes.tblStatusCell}>
-                                                                        {console.log(row.status, "statuysssssssssss")}
+
                                                                         {parseInt(row.matchRate.replace('%', '')) >= 95 ?
                                                                             <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                 {row.matchRate}
@@ -694,8 +694,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                             <TableContainer>
                                 <Table className={classes.tableStyles}>
                                     <TableBody className={classes.tableBody}>
-
-
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id) {
@@ -739,42 +737,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                             }
                                             )}
 
-
-                                        {/* {
-                                            mtData.data.map((row: any, index: number) => (
-                                                <TableRow
-                                                    key={index}
-                                                    onClick={(e) => handleClick(e, row)}
-                                                >
-                                                    <TableCell style={{ width: "42%" }}>
-                                                        {row.source}
-                                                    </TableCell>
-                                                    <TableCell align="center" style={{ minWidth: 60 }}>
-                                                        {row.status}
-                                                    </TableCell>
-                                                    <LightTooltip
-                                                        title="Paste matches: Double Click"
-                                                        placement="bottom"
-                                                        arrow
-                                                    >
-                                                        <TableCell>{row.target}</TableCell>
-                                                    </LightTooltip>
-                                                </TableRow>
-                                            ))} */}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            {/* <Box fontSize={12} mt={1.5}>
-                                <Box>From: {mtData.from}</Box>
-                                <Box mt={0.5}>
-                                    Contributor:{" "}
-                                    {mtData.contributer}
-                                </Box>
-                                <Box mt={0.5}>
-                                    Last Modified:{" "}
-                                    {mtData.lastModified}
-                                </Box>
-                            </Box> */}
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="query">

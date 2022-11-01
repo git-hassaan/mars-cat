@@ -63,9 +63,9 @@ const Home = () => {
                 }
             });
         }
-        const script1 = document.createElement("script");
-        script1.src = "assets/js/searchTextFunction.js";
-        script1.async = true;
+
+
+
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;
