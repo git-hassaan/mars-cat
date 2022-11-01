@@ -75,7 +75,7 @@ const Home = () => {
         //     document.body.removeChild(script2);
         // };
 
-        //         You may find that it works just fine, or you may not.
+        // You may find that it works just fine, or you may not.
         // SUPPORTED TYPESCRIPT VERSIONS: >= 3.3.1 < 4.2.0
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
