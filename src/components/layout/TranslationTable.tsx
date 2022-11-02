@@ -196,7 +196,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   useEffect(() => {
     setTranslationData(appState.data);
     checkPropagation();
-  }, [appState.data, checkPropagation]);
+  }, [appState.data]);
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setCaseSensitive(event.target.checked);
