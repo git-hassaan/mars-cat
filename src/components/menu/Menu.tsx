@@ -19,7 +19,7 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 
 
-const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
   const classes = useStyles({});
   const user_type = appState?.user_type?.translate;
   const style = (): any => {
@@ -240,7 +240,7 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
 
     setMenuItem(tempArr);
 
-  }, [isLocked]);
+  }, [isLocked, menuItem, user_type]);
 
 
   return (

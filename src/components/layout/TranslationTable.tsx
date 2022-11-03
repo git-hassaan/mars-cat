@@ -56,8 +56,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
   const { renderTags } = useRenderTags();
-  const [x, setX] = useState<any>(0);
-  const [y, setY] = useState<any>(0);
+  // const [x, setX] = useState<any>(0);
+  // const [y, setY] = useState<any>(0);
   const [disableReplace, setDisableReplace] = useState(true);
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
   const [value, setValue] = useState("");
@@ -127,7 +127,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
       setShow(true);
     },
-    [setAnchorPoint, appState.selected]
+    [setAnchorPoint, appState.selected, appState.data]
   );
 
   useEffect(() => {
@@ -145,10 +145,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   /* End ContextMenu */
 
-  useEffect(() => {
-    setTranslationData(appState.data);
-    checkPropagation();
-  }, [appState.data]);
+
 
 
 
@@ -194,6 +191,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let res = MakePropArray(temp2);
     setPropagaionData(res);
   };
+
+
+  useEffect(() => {
+    setTranslationData(appState.data);
+    checkPropagation();
+  }, [appState.data]);
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setCaseSensitive(event.target.checked);
@@ -527,7 +530,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     <Box>
       {show ? (
         <Menu
-          x={x} y={y}
           menuData={menuData}
           flag={flag}
           isLocked={isLocked}
