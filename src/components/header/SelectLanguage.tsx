@@ -74,7 +74,6 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                     tl: language?.code,
                     tStatusType: segments.tStatusType,
                     tStatusValue: segments.tStatusValue,
-                    autoTranslationStatus: "CM",
                 }
                 temp.push(segments_data)
             });
