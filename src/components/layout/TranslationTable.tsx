@@ -526,6 +526,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     </div>
   }
 
+  const checkLanguage = (str: string) => {
+    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+      'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+    const lang = str.split("-");
+    if (rightLang.find((item: any) => item === lang[0])) {
+      const styl: any = { direction: 'rtl', textAlign: 'right' };
+      return styl;
+    } else {
+      const styl: any = { direction: 'ltr', textAlign: 'left' };
+      return styl;
+    }
+  }
+
   return (
     <Box>
       {show ? (
@@ -669,6 +682,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                       </TableCell>
                       <TableCell
                         className="targetText"
+                        style={checkLanguage(row.tl)}
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
