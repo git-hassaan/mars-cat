@@ -85,11 +85,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         let temp = translationData;
         let id = selectedRow.id;
         let d = data?.getSegmentTranslations;
-
         if (d && translationDataFlag === true) {
             setTranslationDataFlag(false);
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-
             if (res === undefined || res.length === 0) {
                 temp.push({ id: id, data: d });
                 setTranslationData(temp);
@@ -444,7 +442,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                 if (item.id === selectedRow.id) {
                                                     // console.log("item ==>", item.data.tMTranslation.meta)
                                                     return <div>
-                                                        {item?.data?.tMTranslation?.translation && item?.data?.tMTranslation?.translation.map((row: any, index: any) =>
+                                                        {item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
 
                                                             <>
                                                                 <TableRow
@@ -480,10 +478,10 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                             title={
                                                                                 <React.Fragment>
                                                                                     <Typography className={classes.tooltipStyles}><b>Origin:</b> 6.5EN-CN Alibaba</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Updated on:</b> {item?.data?.tMTranslation?.meta?.lastModified}</Typography>
+                                                                                    <Typography className={classes.tooltipStyles}><b>Updated on:</b> {row.lastModified}</Typography>
                                                                                     <Typography className={classes.tooltipStyles}><b>Updated by:</b> Amber.Lliuon</Typography>
                                                                                     <Typography className={classes.tooltipStyles}><b>Created on:</b> 8/12/2020 18:30:32</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Created by:</b> {item?.data?.tMTranslation?.meta?.from}</Typography>
+                                                                                    <Typography className={classes.tooltipStyles}><b>Created by:</b> {row?.from}</Typography>
                                                                                 </React.Fragment>
                                                                             }
                                                                             placement="bottom-start"
@@ -491,12 +489,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                         >
 
                                                                             <Box className={classes.metaText}>
-                                                                                {item?.data?.tMTranslation?.meta?.contributor}
+                                                                                {row?.contributor}
                                                                             </Box>
                                                                         </LightTooltip>
 
                                                                         <Box className={classes.metaText}>
-                                                                            {item?.data?.tMTranslation?.meta?.lastModified}
+                                                                            {row.lastModified}
                                                                         </Box>
                                                                     </TableCell>
                                                                 </TableRow>
@@ -587,7 +585,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                 if (item.id === selectedRow.id) {
 
                                                     return <div>
-                                                        {item?.data?.tBTranslation?.translation && item?.data?.tBTranslation?.translation.map((row: any, index: any) =>
+                                                        {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
                                                             <>
                                                                 <TableRow
                                                                     key={index}
@@ -624,16 +622,16 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                         <LightTooltip
                                                                             title={
                                                                                 <React.Fragment>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Origin:</b> {item?.data?.tBTranslation?.meta?.from}</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Updated by:</b>  {item?.data?.tBTranslation?.meta?.contributor}</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Created at:</b>  {item?.data?.tBTranslation?.meta?.lastModified}</Typography>
+                                                                                    <Typography className={classes.tooltipStyles}><b>Origin:</b> {row?.from}</Typography>
+                                                                                    <Typography className={classes.tooltipStyles}><b>Updated by:</b>  {row?.contributor}</Typography>
+                                                                                    <Typography className={classes.tooltipStyles}><b>Created at:</b>  {row?.lastModified}</Typography>
                                                                                 </React.Fragment>
                                                                             }
                                                                             placement="bottom-start"
                                                                             arrow
                                                                         >
                                                                             <Box className={classes.metaText}>
-                                                                                {item?.data?.tBTranslation?.meta?.contributor}
+                                                                                {row?.contributor}
                                                                             </Box>
                                                                         </LightTooltip>
 

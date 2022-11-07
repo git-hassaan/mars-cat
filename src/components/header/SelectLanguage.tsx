@@ -61,8 +61,6 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 } else {
                     segmentCount = ((currentPage - 1) * 10) + (idx + 1);
                 }
-
-
                 let segments_data = {
                     id: segments?.sSegmentId,
                     segmentCount: segmentCount,
@@ -76,7 +74,6 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                     tl: language?.code,
                     tStatusType: segments.tStatusType,
                     tStatusValue: segments.tStatusValue,
-                    autoTranslationStatus: "CM",
                 }
                 temp.push(segments_data)
             });

@@ -677,7 +677,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               GetIcon(classes, row.state)}
                           </Box>
                           <Box style={{ float: "right" }}>
-                            {GetIcon(classes, row.autoTranslationStatus)}
+                            {GetIcon(classes, row.tSegmentType)}
                           </Box>
                         </Box>
                       </TableCell>
