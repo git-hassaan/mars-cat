@@ -61,9 +61,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     useEffect(() => {
         if (selectedRow) {
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-
             if (res && res[0]) {
-
             } else {
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
@@ -76,11 +74,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         }
                     });
                 }
-
-
             }
-
-
         }
     }, [selectedRow,]);
 

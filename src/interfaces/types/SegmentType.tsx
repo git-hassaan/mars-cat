@@ -10,12 +10,13 @@ export interface ISegment {
   tSegmentId: number;
   sSegmentId: number;
   isLocked: boolean;
-  __typename: string;
   propagation: boolean;
   propagationId: number;
   name: string;
   code: string;
-  autoTranslationStatus: string
+  autoTranslationStatus: string;
+  tStatusType: string;
+  tStatusValue: string;
 }
 
 export interface IHistory {

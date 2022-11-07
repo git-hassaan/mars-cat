@@ -14,6 +14,8 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
         words
         state
         isLocked
+        tStatusType
+        tStatusValue
   }
 }
   getFileProgress(projectId: $projectId, fileId: $fileId, tl: $tl){
