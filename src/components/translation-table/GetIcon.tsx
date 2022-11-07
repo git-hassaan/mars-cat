@@ -10,6 +10,7 @@ import ErrorIcon from "@material-ui/icons/Error";
 
 const GetIconRandom = (classes: any, state: string) => {
     const icons = [ // Translated
+
         { 'state': 'initial', 'icon': <div className={classes.statusIcon} ></div> },
         { 'state': 'draft', 'icon': <EditIcon className={classes.statusIcon} /> },
         { 'state': 'match100', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
