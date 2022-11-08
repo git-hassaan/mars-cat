@@ -210,17 +210,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     row: ISegment
   ) => {
     let rowHTML: any;
-
     if (e) {
       rowHTML = e.target.innerHTML;
     } else {
+
       rowHTML = row.target;
     }
 
-    let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
-    let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-    let redoFound = lastRedoH && lastRedoH.history === rowHTML;
-    let undoFound = lastUndoH && lastUndoH.history === rowHTML;
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
@@ -252,21 +248,35 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       });
     });
 
+
     appState.data.forEach((item: any) => {
       if (item.id === row.id) {
         item.target = rowHTML;
       }
     });
 
-    if (!redoFound && !undoFound) {
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: row.id,
-          history: rowHTML,
-        },
-      });
+    if (e) {
+
+      let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
+      let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
+      let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+      let undoFound = lastUndoH && lastUndoH.history === rowHTML;
+
+      if (!redoFound && !undoFound) {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: row.id,
+            history: rowHTML,
+          },
+        });
+      }
+
     }
+
+
+
+
   };
 
   const menuData = async (exec: string) => {
@@ -529,7 +539,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   useEffect(() => {
     // console.log("-->", appState.filters);
-  }, [appState.filters]);
+    // console.log(' ==-==> ', appState?.segmentData);
+
+  }, [appState.filters, appState?.segmentData?.matchRate]);
 
   if (error) {
     console.log('error ==>', error?.message);
@@ -672,12 +684,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         <Box>
                           <Box style={{ float: "left" }}>
                             {row.isLocked === true
-                              ? GetIcon(classes, "lock")
+                              ? GetIcon(classes, "lock", "")
                               :
-                              GetIcon(classes, row.state)}
+                              GetIcon(classes, row.state, row?.tStatusValue)}
                           </Box>
                           <Box style={{ float: "right" }}>
-                            {GetIcon(classes, row.tSegmentType)}
+                            {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                           </Box>
                         </Box>
                       </TableCell>

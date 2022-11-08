@@ -3,7 +3,7 @@ import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core
 import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
-import axios from 'axios';
+// import axios from 'axios';
 
 
 interface IProps {
