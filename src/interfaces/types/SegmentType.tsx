@@ -9,8 +9,9 @@ export interface ISegment {
   words: string;
   tSegmentId: number;
   sSegmentId: number;
+  tStatusType: string;
+  tStatusValue: string;
   isLocked: boolean;
-  __typename: string;
   propagation: boolean;
   propagationId: number;
   name: string;
