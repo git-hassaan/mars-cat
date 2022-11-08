@@ -199,7 +199,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }, [appState.data]);
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setCaseSensitive(event.target.checked);
+
+    let temp: any = markOption;
+    temp.caseSensitive = !temp.caseSensitive;
+    setMarkOption(temp);
+
+    console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
+
+    // setCaseSensitive(event.target.checked);
   };
 
   const handleInput = (
@@ -551,14 +558,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           replaceText,
           disableReplace,
           handleReplaceWith,
-          caseSensitive,
           handleCaseCheck,
           disableReplaceAll,
           handleReplaceAll,
           handleClearFilters,
-          translationDataCount
+          translationDataCount,
+          markOption,
         )}
-
         <Divider />
         <Box p={3}>
           <TableContainer>

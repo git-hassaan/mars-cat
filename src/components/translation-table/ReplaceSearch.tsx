@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import {
     Box,
     Button,
@@ -19,13 +20,20 @@ const ReplaceBody = (
     replaceText: any,
     disableReplace: any,
     handleReplaceWith: any,
-    caseSensitive: any,
     handleCaseCheck: any,
     disableReplaceAll: any,
     handleReplaceAll: any,
     handleClearFilters: any,
-    translationDataCount: any
+    translationDataCount: any,
+    markOption: any,
 ) => {
+
+    const [caseSensitive, setCaseSensitive]: any = useState(false);
+
+    useEffect(() => {
+        setCaseSensitive(markOption.caseSensitive)
+    }, [markOption.caseSensitive])
+
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
             backgroundColor: theme.palette.common.white,
@@ -95,7 +103,7 @@ const ReplaceBody = (
                         control={
                             <Checkbox
                                 checked={caseSensitive}
-                                onChange={handleCaseCheck}
+                                onChange={() => { handleCaseCheck(!caseSensitive); setCaseSensitive(!caseSensitive) }}
                                 name="caseSensitive"
                             />
                         }
