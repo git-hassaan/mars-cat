@@ -35,7 +35,6 @@ import MessageIcon from '@material-ui/icons/Message';
 import DeleteIcon from '@material-ui/icons/Delete';
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
-import { isTemplateExpression } from "typescript";
 
 interface IProps {
     selectedRow: ISegment;
@@ -61,9 +60,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     useEffect(() => {
         if (selectedRow) {
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-
             if (res && res[0]) {
-
             } else {
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
@@ -76,11 +73,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         }
                     });
                 }
-
-
             }
-
-
         }
     }, [selectedRow,]);
 
@@ -137,9 +130,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
     const [open, setOpen] = React.useState(false);
-
-
-    // const textInput: any = useRef(null);
 
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
@@ -199,13 +189,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
             let temp: any = translationData;
             temp.forEach((item: any) => {
                 if (item.id === selectedRow.id) {
-                    let abc: any = item?.data?.tBTranslation?.translation;
                     let temp2: any = [];
                     //  console.log(typeof (abc), ' ffff \n ', abc);
                     temp2.forEach((element: any) => {
                         temp2.push(element)
                     });
-                    console.log(' temp2 \n ', temp2);
+                    // console.log(' temp2 \n ', temp2);
                     let d: any = {
                         sourceText: tbSource,
                         matchRate: "80%",
@@ -213,17 +202,13 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         comment: tbComment,
                     };
                     temp2.push(d);
-                    // item.data.tBTranslation.translation = temp2;
-                    Object.assign(temp2, item.data.tBTranslation.translation);
 
-                    console.log(temp2, '  ==-- ', item.data.tBTranslation.translation);
 
                 }
 
             });
 
             setTranslationData(temp);
-
             setTbSource("");
             setTbTarget("");
             setTbComment("");
