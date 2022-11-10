@@ -70,6 +70,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     accuracy: "complementary",
     debug: false,
     caseSensitive: false,
+    'done': function (totalMatches: any) {
+      if (totalMatches) {
+        setTranslationDataCount(totalMatches);
+      }
+    }
   });
 
   const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
@@ -146,9 +151,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   /* End ContextMenu */
 
 
-
-
-
   const onSaveSegments = (row: ISegment, flag: number) => {
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
@@ -199,7 +201,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }, [appState.data]);
 
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-
     let temp: any = markOption;
     temp.caseSensitive = !temp.caseSensitive;
     setMarkOption(temp);
@@ -401,7 +402,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           });
         }
       }
-      setTranslationDataCount(filteredData.length);
+      if (!markOption.caseSensitive) {
+        setTranslationDataCount(filteredData.length);
+      }
+
       // setTranslationData(filteredData);
     } else {
       setTargetValue(e.target.value);
@@ -445,7 +449,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           });
         }
       }
-      setTranslationDataCount(filteredData.length);
+      if (!markOption.caseSensitive) {
+        setTranslationDataCount(filteredData.length);
+      }
       // setTranslationData(filteredData);
     } else {
       setValue(e.target.value);
@@ -533,19 +539,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     </div>
   }
 
-  const checkLanguage = (str: string) => {
-    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
-      'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
-    const lang = str.split("-");
-    if (rightLang.find((item: any) => item === lang[0])) {
-      const styl: any = { direction: 'rtl', textAlign: 'right' };
-      return styl;
-    } else {
-      const styl: any = { direction: 'ltr', textAlign: 'left' };
-      return styl;
-    }
-  }
-
   return (
     <Box>
       {show ? (
@@ -576,8 +569,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           handleReplaceAll,
           handleClearFilters,
           translationDataCount,
-          markOption,
+          markOption
         )}
+
         <Divider />
         <Box p={3}>
           <TableContainer>
@@ -688,7 +682,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                       </TableCell>
                       <TableCell
                         className="targetText"
-                        style={checkLanguage(row.tl)}
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
