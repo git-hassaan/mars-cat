@@ -290,8 +290,11 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
         if (element.id === focus && element.isLocked === false) {
           element.target = doc?.textContent;
           element.state = "draft";
+          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'AT') {
+            element.tStatusType = 'c' + element.tStatusType;
+          }
           state.segmentData = !state.segmentData;
-          handlePropagation("", element);
+          handlePropagation(undefined, element);
         }
       });
     }

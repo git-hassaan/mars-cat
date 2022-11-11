@@ -199,7 +199,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         sSegmentId: row.sSegmentId,
         tl: row.tl,
         state: row.state,
-        isLocked: row.isLocked
+        isLocked: row.isLocked,
+        tStatusType: row.tStatusType,
+        tStatusValue: row.tStatusValue
       }
     ];
 
@@ -253,9 +255,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    row.state = "draft"
+    row.state = "draft";
     let rowHTML: any;
     if (e) {
+      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
+        row.tStatusType = 'c' + row.tStatusType;
+        setDraft(!draft);
+      }
       rowHTML = e.target.innerHTML;
     } else {
       rowHTML = row.target;
