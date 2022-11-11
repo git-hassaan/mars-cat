@@ -55,6 +55,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
+
   const { renderTags } = useRenderTags();
   // const [x, setX] = useState<any>(0);
   // const [y, setY] = useState<any>(0);
@@ -63,7 +64,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
+  const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
+  const [data, setData]: any = useState(null);
+  const [error, setError]: any = useState('');
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
     diacritics: true,
@@ -77,7 +81,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   });
 
-  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+  const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
+    errorPolicy: 'all', onCompleted: (data: any) => {
+      setData(data);
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
 
   const changeTab = (id: any) => {
     let temp =
@@ -109,6 +120,35 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
 
+
+
+
+  useEffect(() => {
+    setTranslationData(appState.data);
+    checkPropagation();
+  }, [appState.data]);
+
+  // useEffect(() => {
+  //   // setTranslationData(appState.data);
+  // }, [draft]);
+
+  useEffect(() => {
+    // console.log("-->", appState.filters);
+  }, [appState.filters]);
+
+  useEffect(() => {
+    const handleClick = () => {
+      setShow(false);
+    };
+
+    document.addEventListener("click", handleClick);
+    // document.addEventListener("contextmenu", handleContextMenu);
+    return () => {
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("contextmenu", handleContextMenu);
+    };
+  });
+
   const handleContextMenu = useCallback(
     (event) => {
       event.preventDefault();
@@ -134,19 +174,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     },
     [setAnchorPoint, appState.selected, appState.data]
   );
-
-  useEffect(() => {
-    const handleClick = () => {
-      setShow(false);
-    };
-
-    document.addEventListener("click", handleClick);
-    // document.addEventListener("contextmenu", handleContextMenu);
-    return () => {
-      document.removeEventListener("click", handleClick);
-      document.removeEventListener("contextmenu", handleContextMenu);
-    };
-  });
 
   /* End ContextMenu */
 
@@ -194,12 +221,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setPropagaionData(res);
   };
 
-
-  useEffect(() => {
-    setTranslationData(appState.data);
-    checkPropagation();
-  }, [appState.data]);
-
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     let temp: any = markOption;
     temp.caseSensitive = !temp.caseSensitive;
@@ -210,6 +231,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     // setCaseSensitive(event.target.checked);
   };
 
+  const checkDraft = (row: ISegment) => {
+
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.state = "draft";
+      }
+    });
+    // setTranslationData(appState.data);
+    setDraft(!draft);
+
+  }
+
   const handleInput = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
@@ -217,6 +250,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let rowHTML: any;
 
     if (e) {
+      // if (row.state !== "draft") {
+      //   checkDraft(row);
+      // }
       rowHTML = e.target.innerHTML;
     } else {
       rowHTML = row.target;
@@ -527,9 +563,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     };
   };
 
-  useEffect(() => {
-    // console.log("-->", appState.filters);
-  }, [appState.filters]);
+
 
   if (error) {
     console.log('error ==>', error?.message);
@@ -688,8 +722,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onInput={(e: any) => handleInput(e, row)}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
+                        onKeyDown={(e) => {
+                          if (row.state !== "draft") {
+                            console.log("adssadsadsadsad" + row.state)
+                            checkDraft(row);
+                          }
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData);
+
+                        }
                         }
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
