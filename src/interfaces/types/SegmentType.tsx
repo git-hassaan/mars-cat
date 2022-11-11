@@ -33,7 +33,7 @@ export interface IAppState {
   showWhiteSpace: boolean;
   filters: any;
   selected: string | number;
-  segmentData: Boolean;
+  segmentData: any;
   concordSearch: any;
   user_type: any;
   selectedRow: any;

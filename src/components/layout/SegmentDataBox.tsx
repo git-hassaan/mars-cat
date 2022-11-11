@@ -60,9 +60,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     useEffect(() => {
         if (selectedRow) {
             let res = translationData.filter((item: any) => item.id === selectedRow.id);
-
             if (res && res[0]) {
-
             } else {
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
@@ -75,11 +73,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         }
                     });
                 }
-
-
             }
-
-
         }
     }, [selectedRow,]);
 
@@ -206,13 +200,16 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                 if (item.id === selectedRow.id) {
 
                     let data = JSON.stringify({
+                        contributor: "Azam Alvi",
+                        from: "Test TB",
+                        lastModified: "2022-11-11 10:55:09",
                         sourceText: tbSource,
                         matchRate: "80%",
                         translatedText: tbTarget,
                         comment: tbComment,
                     });
 
-                    let tbData = JSON.stringify(item?.data?.tBTranslation?.translation);
+                    let tbData = JSON.stringify(item?.data?.tBTranslation);
 
                     let addTbRow: any = tbData.replace(']', ',' + data + ']');
 
@@ -224,7 +221,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         d.data = {
                             machineTranslation: item.data.machineTranslation,
                             tMTranslation: item.data.tMTranslation,
-                            tBTranslation: { meta: item.data.tBTranslation?.meta, translation: row }
+                            tBTranslation: row
                         };
                     }
 
@@ -238,7 +235,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
             console.log('tempArr', tempArr);
             setTranslationData(tempArr);
-
 
             setTbSource("");
             setTbTarget("");

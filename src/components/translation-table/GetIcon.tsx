@@ -8,13 +8,15 @@ import CheckIcon from "@material-ui/icons/Check";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 
-const GetIconRandom = (classes: any, state: string) => {
+const GetIconRandom = (classes: any, state: string, tValue: string) => {
     const icons = [ // Translated
         { 'state': 'initial', 'icon': <div className={classes.statusIcon} ></div> },
         { 'state': 'draft', 'icon': <EditIcon className={classes.statusIcon} /> },
+        { 'state': 'TM', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">{tValue}</Avatar> },
+        { 'state': 'TB', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">{tValue}</Avatar> },
+        { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },
         { 'state': 'match100', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
         { 'state': 'match92', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar> },
-        { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },
         { 'state': 'CM', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square" >CM</Avatar > },
         { 'state': 'AP', 'icon': <Avatar className={`${classes.textStatus} bg_secondary`} variant="square">AP</Avatar> },
         { 'state': 'check_success', 'icon': <Icons.CheckCircleIcon className="color_success" /> },
@@ -28,14 +30,11 @@ const GetIconRandom = (classes: any, state: string) => {
         { 'state': 'rejected', 'icon': <ErrorIcon className={`${classes.iconStyle} ${classes.iconWarning}`} fontSize="small" />, },
         { 'state': 'approved', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconSuccess}`} fontSize="small" />, },
     ];
+    // console.log(' icon name ==> ', state);
     let res = icons.filter(item => item.state === state)
-    // console.log(' icon ==> ', res[0]?.icon);
     return res[0]?.icon;
 
 };
-
-
-
 
 export default GetIconRandom;
 
