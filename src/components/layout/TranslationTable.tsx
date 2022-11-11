@@ -63,6 +63,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
+  const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
   const [markOption, setMarkOption]: any = useState({
     separateWordSearch: false,
@@ -204,19 +205,27 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
     setCaseSensitive(event.target.checked);
   };
+  const checkDraft = (row: ISegment) => {
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.state = "draft";
+      }
+    });
+    // setTranslationData(appState.data);
+    setDraft(!draft);
 
+  }
   const handleInput = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
+    row.state = 'draft';
     let rowHTML: any;
     if (e) {
       rowHTML = e.target.innerHTML;
     } else {
-
       rowHTML = row.target;
     }
-
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
@@ -273,10 +282,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
 
     }
-
-
-
-
   };
 
   const menuData = async (exec: string) => {
@@ -456,23 +461,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   };
 
-
-
-
-
-  const highlightSearch = (searchText: string) => {
-
+  const checkLanguage = (str: any) => {
+    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+      'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+    const lang = str.split("-");
+    if (rightLang.find((item: any) => item === lang[0])) {
+      const styl: any = { direction: 'rtl', textAlign: 'right' };
+      return styl;
+    } else {
+      const styl: any = { direction: 'ltr', textAlign: 'left' };
+      return styl;
+    }
   }
-
-
-
-
-
-
-
-
-
-
   const [replaceValue, setReplaceValue] = useState("");
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
@@ -541,7 +541,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     // console.log("-->", appState.filters);
     // console.log(' ==-==> ', appState?.segmentData);
 
-  }, [appState.filters, appState?.segmentData?.matchRate]);
+  }, [appState.filters]);
 
   if (error) {
     console.log('error ==>', error?.message);
@@ -694,16 +694,20 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         </Box>
                       </TableCell>
                       <TableCell
+                        style={checkLanguage(row.tl)}
                         className="targetText"
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
-                        onInput={(e: any) => handleInput(e, row)}
+                        onInput={(e: any) => {
+                          if (row.state !== "draft") {
+                            checkDraft(row);
+                          }
+                          handleInput(e, row)
+                        }}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
-                        }
+                        onKeyDown={(e) => TargetKeyDown(e, appDispatch, appState, flag, menuData)}
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
@@ -753,8 +757,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               shape="rounded" /> : <></>}
           </div>
         </Box>
-      </Paper>
-    </Box>
+      </Paper >
+    </Box >
   );
 };
 

@@ -83,14 +83,14 @@ code {
   color: #F77D3D;
 }
 
-.bg_primary {
-  background-color: #F77D3D !important;
+.tm_primary {
+  background-color: #44b454 !important;
 }
 
-.bg_primary {
-  background-color: #F77D3D !important;
+.tm_secondary {
+  background-color: #b4b306 !important;
 }
 
-.bg_primary {
-  background-color: #F77D3D !important;
+.at_primary {
+  background-color: #FFA000 !important;
 }

@@ -80,7 +80,7 @@ const Home = () => {
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
 
-    }, []);
+    }, [error]);
 
     // let selectedRow: any;
 

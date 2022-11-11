@@ -147,6 +147,16 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         clearTimeout(time_go);
       }, 800);
       break;
+    case 'extendSelection':
+      temp.forEach((element: any) => {
+        if (element.id === selected) {
+          (document.getElementById('custom-editor' + selected) as HTMLInputElement).select();
+          // if (nod) {
+          //   nod.select();
+          // }
+        }
+      });
+      break;
     case 'next_text_range':
 
       temp.forEach((element: any, index: number) => {

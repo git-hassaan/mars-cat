@@ -218,9 +218,7 @@ const mergeSegments = (state: IAppState, action: IAction) => {
         let editorHTML = document.getElementById("custom-editor" + focus);
         if (editorHTML?.innerHTML) {
           editorHTML.innerHTML =
-            //  '<span contenteditable class="editorjs"> ' +
             renderTags(next_t)
-          // + '</span>';
         }
       }
     }
@@ -246,12 +244,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
     //  If propagation then what ???
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
-        //  let editorHTML = document.getElementById("custom-editor" + row.id);
-        //   if (editorHTML) {
-        // editorHTML.innerHTML =
-        // '<span contenteditable class="editorjs"> ' +
-        //  renderTags(text);
-        //  +'</span>';
         row.target = text;
         row.tStatusType = flag;
         row.tStatusValue = action.payload?.matchRate;
