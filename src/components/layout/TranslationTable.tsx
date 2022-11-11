@@ -134,7 +134,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   useEffect(() => {
     // console.log("-->", appState.filters);
-  }, [appState.filters]);
+  }, [appState.filters, appState.segmentData]);
 
   useEffect(() => {
     const handleClick = () => {
@@ -719,16 +719,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
-                        onInput={(e: any) => handleInput(e, row)}
+                        onInput={(e: any) => {
+                          handleInput(e, row); if (row.state !== "draft") {
+                            checkDraft(row);
+                          }
+                        }}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) => {
-                          if (row.state !== "draft") {
-                            console.log("adssadsadsadsad" + row.state)
-                            checkDraft(row);
-                          }
                           TargetKeyDown(e, appDispatch, appState, flag, menuData);
-
                         }
                         }
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}

@@ -18,7 +18,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   selected: 0,
-  segmentData: [],
+  segmentData: false,
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   user_type: { translate: false },
   selectedRow: {}
@@ -289,6 +289,8 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
       state.data.forEach((element: ISegment) => {
         if (element.id === focus && element.isLocked === false) {
           element.target = doc?.textContent;
+          element.state = "draft";
+          state.segmentData = !state.segmentData;
           handlePropagation("", element);
         }
       });
