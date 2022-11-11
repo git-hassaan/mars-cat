@@ -289,6 +289,8 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
       state.data.forEach((element: ISegment) => {
         if (element.id === focus && element.isLocked === false) {
           element.target = doc?.textContent;
+          element.state = "draft";
+          state.segmentData = !state.segmentData;
           handlePropagation("", element);
         }
       });

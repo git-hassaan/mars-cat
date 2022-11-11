@@ -27,7 +27,7 @@ import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { IAppState, ISegment, } from "src/interfaces";
+import { ISegment } from "src/interfaces";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
@@ -77,7 +77,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         }
     }, [selectedRow,]);
 
-    //  console.log(translationData, "TRANSLATION DATA")
+
+    useEffect(() => {
+        console.log(translationData, "TRANSLATION DATA1")
+    }, [translationData]);
+
+    // console.log(translationData, "TRANSLATION DATA")
 
     if (data) {
 
@@ -131,6 +136,8 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [commentId, setCommentId] = React.useState();
     const [open, setOpen] = React.useState(false);
 
+    // const textInput: any = useRef(null);
+
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
         setState({ ...newState })
@@ -150,7 +157,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     });
 
     const { vertical, horizontal }: any = state;
-
 
     useEffect(() => {
         setValue(toggle.seg);
@@ -186,29 +192,50 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const addRow = () => {
         const table: any = document?.getElementById("tb");
         if (table && tbSource !== "" && tbTarget !== "") {
-            let temp: any = translationData;
+            let temp = translationData;
+
+            let tempArr: any = [];
+
             temp.forEach((item: any) => {
                 if (item.id === selectedRow.id) {
-                    let temp2: any = [];
-                    //  console.log(typeof (abc), ' ffff \n ', abc);
-                    temp2.forEach((element: any) => {
-                        temp2.push(element)
-                    });
-                    // console.log(' temp2 \n ', temp2);
-                    let d: any = {
+
+                    let data = JSON.stringify({
+                        contributor: "Azam Alvi",
+                        from: "Test TB",
+                        lastModified: "2022-11-11 10:55:09",
                         sourceText: tbSource,
                         matchRate: "80%",
                         translatedText: tbTarget,
                         comment: tbComment,
-                    };
-                    temp2.push(d);
+                    });
 
+                    let tbData = JSON.stringify(item?.data?.tBTranslation);
 
+                    let addTbRow: any = tbData.replace(']', ',' + data + ']');
+
+                    let row: any = JSON.parse(addTbRow);
+
+                    let d = item;
+
+                    if (d.data.tBTranslation) {
+                        d.data = {
+                            machineTranslation: item.data.machineTranslation,
+                            tMTranslation: item.data.tMTranslation,
+                            tBTranslation: row
+                        };
+                    }
+
+                    tempArr.push(d);
+
+                    // console.log(row, "ROW");
+
+                    // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
+            })
 
-            });
+            console.log('tempArr', tempArr);
+            setTranslationData(tempArr);
 
-            setTranslationData(temp);
             setTbSource("");
             setTbTarget("");
             setTbComment("");
@@ -345,8 +372,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         })
     }
 
-
-
     if (error && error?.message) {
         return <div>Error in segment Translation
             {error?.message}
@@ -478,7 +503,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                             placement="bottom-start"
                                                                             arrow
                                                                         >
-
                                                                             <Box className={classes.metaText}>
                                                                                 {row?.contributor}
                                                                             </Box>
@@ -490,7 +514,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                     </TableCell>
                                                                 </TableRow>
                                                             </>
-
                                                         )}
                                                     </div>
                                                 }
@@ -499,7 +522,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-
                         </>
                     </TabPanel>
                     <TabPanel value={value} index="tb">
@@ -531,7 +553,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         onChange={(e) => setTbTarget(e.target.value)}
                                     />
                                 </Box>
-
                             </Box>
 
                             <Box
