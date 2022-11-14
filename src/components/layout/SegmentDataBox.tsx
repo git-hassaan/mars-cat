@@ -459,60 +459,63 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                     // console.log("item ==>", item.data.tMTranslation.meta)
                                                     return <div>
                                                         {item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
-
                                                             <>
-                                                                <TableRow
-                                                                    key={index}
-                                                                    onClick={(e) => handleClick(e, row)}
-                                                                    className={classes.tblRow}
-                                                                >
-                                                                    <TableCell className={classes.tblCell}>
-                                                                        {row.sourceText}
-                                                                    </TableCell>
-                                                                    <TableCell className={classes.tblStatusCell}>
-                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
-                                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
-                                                                                {row.matchRate}
-                                                                            </Avatar>
-                                                                            :
-                                                                            <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
-                                                                                {row.matchRate}
-                                                                            </Avatar>
-                                                                        }
-                                                                    </TableCell>
-                                                                    <LightTooltip
-                                                                        title="Paste matches: Double Click"
-                                                                        placement="bottom"
-                                                                        arrow
-                                                                    >
-                                                                        <TableCell className={classes.tblCell}>{row.translatedText}</TableCell>
-                                                                    </LightTooltip>
-                                                                </TableRow>
-                                                                <TableRow className={classes.metaData}>
-                                                                    <TableCell className={classes.metaWrapper}>
-                                                                        <LightTooltip
-                                                                            title={
-                                                                                <React.Fragment>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Origin:</b> 6.5EN-CN Alibaba</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Updated on:</b> {row.lastModified}</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Updated by:</b> Amber.Lliuon</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Created on:</b> 8/12/2020 18:30:32</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Created by:</b> {row?.from}</Typography>
-                                                                                </React.Fragment>
-                                                                            }
-                                                                            placement="bottom-start"
-                                                                            arrow
+                                                                {parseInt(row?.matchRate.replace('%', '')) >= 70 ?
+                                                                    <div>
+                                                                        <TableRow
+                                                                            key={index}
+                                                                            onClick={(e) => handleClick(e, row)}
+                                                                            className={classes.tblRow}
                                                                         >
-                                                                            <Box className={classes.metaText}>
-                                                                                {row?.contributor}
-                                                                            </Box>
-                                                                        </LightTooltip>
+                                                                            <TableCell className={classes.tblCell}>
+                                                                                {row.sourceText}
+                                                                            </TableCell>
+                                                                            <TableCell className={classes.tblStatusCell}>
+                                                                                {parseInt(row.matchRate.replace('%', '')) >= 95 ?
+                                                                                    <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                                        {row.matchRate}
+                                                                                    </Avatar>
+                                                                                    :
+                                                                                    <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
+                                                                                        {row.matchRate}
+                                                                                    </Avatar>
+                                                                                }
+                                                                            </TableCell>
+                                                                            <LightTooltip
+                                                                                title="Paste matches: Double Click"
+                                                                                placement="bottom"
+                                                                                arrow
+                                                                            >
+                                                                                <TableCell className={classes.tblCell}>{row.translatedText}</TableCell>
+                                                                            </LightTooltip>
+                                                                        </TableRow>
+                                                                        <TableRow className={classes.metaData}>
+                                                                            <TableCell className={classes.metaWrapper}>
+                                                                                <LightTooltip
+                                                                                    title={
+                                                                                        <React.Fragment>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Origin:</b> 6.5EN-CN Alibaba</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Updated on:</b> {row.lastModified}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Updated by:</b> Amber.Lliuon</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Created on:</b> 8/12/2020 18:30:32</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Created by:</b> {row?.from}</Typography>
+                                                                                        </React.Fragment>
+                                                                                    }
+                                                                                    placement="bottom-start"
+                                                                                    arrow
+                                                                                >
+                                                                                    <Box className={classes.metaText}>
+                                                                                        {row?.contributor}
+                                                                                    </Box>
+                                                                                </LightTooltip>
 
-                                                                        <Box className={classes.metaText}>
-                                                                            {row.lastModified}
-                                                                        </Box>
-                                                                    </TableCell>
-                                                                </TableRow>
+                                                                                <Box className={classes.metaText}>
+                                                                                    {row.lastModified}
+                                                                                </Box>
+                                                                            </TableCell>
+                                                                        </TableRow>
+                                                                    </div>
+                                                                    : ''}
                                                             </>
                                                         )}
                                                     </div>
@@ -599,78 +602,82 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                     return <div>
                                                         {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
                                                             <>
-                                                                <TableRow
-                                                                    key={index}
-                                                                    onClick={(e) => handleClick(e, row)}
-                                                                    className={classes.tblRow}
-                                                                >
-                                                                    <TableCell className={classes.tblCell}>
-                                                                        {row.sourceText}
-                                                                    </TableCell>
-                                                                    <TableCell className={classes.tblStatusCell}>
-
-                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
-                                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
-                                                                                {row.matchRate}
-                                                                            </Avatar>
-                                                                            :
-                                                                            <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
-                                                                                {row.matchRate}
-                                                                            </Avatar>
-                                                                        }
-                                                                    </TableCell>
-                                                                    <LightTooltip
-                                                                        title="Paste matches: Double Click"
-                                                                        placement="bottom"
-                                                                        arrow
-                                                                    >
-                                                                        <TableCell className={classes.tblCell}>{row.translatedText}</TableCell>
-                                                                    </LightTooltip>
-                                                                </TableRow>
-
-                                                                <TableRow className={classes.metaData}>
-                                                                    <TableCell className={classes.metaWrapper}>
-
-                                                                        <LightTooltip
-                                                                            title={
-                                                                                <React.Fragment>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Origin:</b> {row?.from}</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Updated by:</b>  {row?.contributor}</Typography>
-                                                                                    <Typography className={classes.tooltipStyles}><b>Created at:</b>  {row?.lastModified}</Typography>
-                                                                                </React.Fragment>
-                                                                            }
-                                                                            placement="bottom-start"
-                                                                            arrow
+                                                                {parseInt(row?.matchRate.replace('%', '')) >= 100 ?
+                                                                    <div>
+                                                                        <TableRow
+                                                                            key={index}
+                                                                            onClick={(e) => handleClick(e, row)}
+                                                                            className={classes.tblRow}
                                                                         >
-                                                                            <Box className={classes.metaText}>
-                                                                                {row?.contributor}
-                                                                            </Box>
-                                                                        </LightTooltip>
+                                                                            <TableCell className={classes.tblCell}>
+                                                                                {row.sourceText}
+                                                                            </TableCell>
+                                                                            <TableCell className={classes.tblStatusCell}>
 
-                                                                        <Box display={'flex'}>
-                                                                            <Box display={'flex'} justifyContent={'center'} alignItems={'center'}>
+                                                                                {parseInt(row.matchRate.replace('%', '')) >= 95 ?
+                                                                                    <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                                        {row.matchRate}
+                                                                                    </Avatar>
+                                                                                    :
+                                                                                    <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
+                                                                                        {row.matchRate}
+                                                                                    </Avatar>
+                                                                                }
+                                                                            </TableCell>
+                                                                            <LightTooltip
+                                                                                title="Paste matches: Double Click"
+                                                                                placement="bottom"
+                                                                                arrow
+                                                                            >
+                                                                                <TableCell className={classes.tblCell}>{row.translatedText}</TableCell>
+                                                                            </LightTooltip>
+                                                                        </TableRow>
+
+                                                                        <TableRow className={classes.metaData}>
+                                                                            <TableCell className={classes.metaWrapper}>
+
                                                                                 <LightTooltip
                                                                                     title={
                                                                                         <React.Fragment>
-                                                                                            <Typography className={classes.tooltipStyles}>{row.comment}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Origin:</b> {row?.from}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Updated by:</b>  {row?.contributor}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>Created at:</b>  {row?.lastModified}</Typography>
                                                                                         </React.Fragment>
                                                                                     }
-                                                                                    placement="bottom-end"
+                                                                                    placement="bottom-start"
                                                                                     arrow
                                                                                 >
-                                                                                    <MessageIcon className={classes.commentIcon} />
+                                                                                    <Box className={classes.metaText}>
+                                                                                        {row?.contributor}
+                                                                                    </Box>
                                                                                 </LightTooltip>
-                                                                            </Box>
 
-                                                                            <Box mr={'4px'} display={'flex'} justifyContent={'center'} alignItems={'center'}>
-                                                                                <IconButton className={classes.deleteIconButton} size="small">
-                                                                                    <DeleteIcon className={classes.commentIcon} />
-                                                                                </IconButton>
-                                                                            </Box>
-                                                                        </Box>
+                                                                                <Box display={'flex'}>
+                                                                                    <Box display={'flex'} justifyContent={'center'} alignItems={'center'}>
+                                                                                        <LightTooltip
+                                                                                            title={
+                                                                                                <React.Fragment>
+                                                                                                    <Typography className={classes.tooltipStyles}>{row.comment}</Typography>
+                                                                                                </React.Fragment>
+                                                                                            }
+                                                                                            placement="bottom-end"
+                                                                                            arrow
+                                                                                        >
+                                                                                            <MessageIcon className={classes.commentIcon} />
+                                                                                        </LightTooltip>
+                                                                                    </Box>
 
-                                                                    </TableCell>
-                                                                </TableRow>
+                                                                                    <Box mr={'4px'} display={'flex'} justifyContent={'center'} alignItems={'center'}>
+                                                                                        <IconButton className={classes.deleteIconButton} size="small">
+                                                                                            <DeleteIcon className={classes.commentIcon} />
+                                                                                        </IconButton>
+                                                                                    </Box>
+                                                                                </Box>
+
+                                                                            </TableCell>
+                                                                        </TableRow>
+                                                                    </div>
+                                                                    : ''}
                                                             </>
                                                         )}
                                                     </div>
@@ -694,37 +701,43 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
                                                     return <div>
                                                         {item?.data?.machineTranslation &&
-                                                            <TableRow
-                                                                key={index}
-                                                                onClick={(e) => handleClick(e, item?.data?.machineTranslation)}
-                                                                className={classes.tblRow}
-                                                            >
-                                                                <TableCell className={classes.tblCell}>
-                                                                    {item?.data?.machineTranslation.sourceText}
-                                                                </TableCell>
+                                                            <>
+                                                                {parseInt(item?.data.machineTranslation.matchRate.replace('%', '')) >= 75 ?
+                                                                    <div>
+                                                                        <TableRow
+                                                                            key={index}
+                                                                            onClick={(e) => handleClick(e, item?.data?.machineTranslation)}
+                                                                            className={classes.tblRow}
+                                                                        >
+                                                                            <TableCell className={classes.tblCell}>
+                                                                                {item?.data?.machineTranslation.sourceText}
+                                                                            </TableCell>
 
-                                                                <TableCell className={classes.tblStatusCell}>
-                                                                    {parseInt(item?.data?.machineTranslation.matchRate.replace('%', '')) >= 95 ?
-                                                                        <Avatar className={`${classes.textStatus} bg_success`} variant="square">
-                                                                            {item?.data?.machineTranslation.matchRate}
-                                                                        </Avatar>
-                                                                        :
-                                                                        <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
-                                                                            {item?.data?.machineTranslation.matchRate}
-                                                                        </Avatar>
-                                                                    }
-                                                                </TableCell>
+                                                                            <TableCell className={classes.tblStatusCell}>
+                                                                                {parseInt(item?.data?.machineTranslation.matchRate.replace('%', '')) >= 95 ?
+                                                                                    <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                                        {item?.data?.machineTranslation.matchRate}
+                                                                                    </Avatar>
+                                                                                    :
+                                                                                    <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
+                                                                                        {item?.data?.machineTranslation.matchRate}
+                                                                                    </Avatar>
+                                                                                }
+                                                                            </TableCell>
 
-                                                                <LightTooltip
-                                                                    title="Paste matches: Double Click"
-                                                                    placement="bottom"
-                                                                    arrow
-                                                                >
-                                                                    <TableCell className={classes.tblCell}>
-                                                                        {item?.data?.machineTranslation.translatedText}
-                                                                    </TableCell>
-                                                                </LightTooltip>
-                                                            </TableRow>
+                                                                            <LightTooltip
+                                                                                title="Paste matches: Double Click"
+                                                                                placement="bottom"
+                                                                                arrow
+                                                                            >
+                                                                                <TableCell className={classes.tblCell}>
+                                                                                    {item?.data?.machineTranslation.translatedText}
+                                                                                </TableCell>
+                                                                            </LightTooltip>
+                                                                        </TableRow>
+                                                                    </div>
+                                                                    : ''}
+                                                            </>
                                                         }
                                                     </div>
                                                 }
