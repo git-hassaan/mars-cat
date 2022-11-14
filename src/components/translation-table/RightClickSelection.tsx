@@ -150,10 +150,14 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     case 'extendSelection':
       temp.forEach((element: any) => {
         if (element.id === selected) {
-          (document.getElementById('custom-editor' + selected) as HTMLInputElement).select();
-          // if (nod) {
-          //   nod.select();
-          // }
+          const node = document.getElementById('custom-editor' + selected);
+          if (node) {
+            const selection: any = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
         }
       });
       break;
@@ -165,7 +169,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
             ele.focus();
           }
-
         }
       });
       break;

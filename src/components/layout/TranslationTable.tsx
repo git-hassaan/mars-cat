@@ -48,7 +48,7 @@ interface IProps {
 }
 
 const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
-  const classes = useStyles({});
+  const classes: any = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
@@ -201,7 +201,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         state: row.state,
         isLocked: row.isLocked,
         tStatusType: row.tStatusType,
-        tStatusValue: row.tStatusValue
+        tStatusValue: row.tStatusValue,
+        engine: row.engine
       }
     ];
 
@@ -734,7 +735,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               GetIcon(classes, row.state, row?.tStatusValue)}
                           </Box>
                           <Box style={{ float: "right" }}>
-                            {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                            {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
+                              <LightTooltip placement="bottom" title='Google Translation'>
+                                <div>
+                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                </div>
+                              </LightTooltip>
+                              :
+                              <LightTooltip placement="bottom" title="TM: John Silga">
+                                <div>
+                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                </div>
+                              </LightTooltip>
+                            }
                           </Box>
                         </Box>
                       </TableCell>
