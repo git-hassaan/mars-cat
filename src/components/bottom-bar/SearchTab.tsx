@@ -58,10 +58,16 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
             backgroundColor: theme.palette.common.white,
-            color: "#494949",
-            border: "1px solid #E0E0E0",
-            fontSize: 15,
-            margin: "2px 0",
+            color: '#494949',
+            border: '1px solid #E0E0E0',
+            fontSize: 12,
+            margin: '2px 0'
+        },
+        arrow: {
+            "&::before": {
+                backgroundColor: theme.palette.common.white,
+                border: '1px solid #E0E0E0',
+            }
         },
     }))(Tooltip);
     const title = (id: any) => {

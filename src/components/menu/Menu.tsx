@@ -144,7 +144,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onExtendSelection = (e: any) => {
-    console.log("onExtendSelection ", e);
+    menuData("extendSelection");
   };
 
   const onNextTextRange = (e: any) => {

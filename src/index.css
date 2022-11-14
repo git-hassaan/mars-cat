@@ -79,3 +79,15 @@ code {
 .clickable_icon:hover svg{
   color: #F77D3D;
 }
+
+.tm_primary {
+  background-color: #44b454 !important;
+}
+
+.tm_secondary {
+  background-color: #b4b306 !important;
+}
+
+.at_primary {
+  background-color: #FFA000 !important;
+}

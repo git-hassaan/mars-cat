@@ -117,6 +117,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     },
   }))(Tooltip);
 
+  const LightTooltipError = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: 'red',
+      border: '1px solid #E0E0E0',
+      fontSize: 12,
+      margin: '2px 0'
+    },
+  }))(Tooltip);
+
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
 
@@ -250,6 +260,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     row.state = "draft"
     let rowHTML: any;
     if (e) {
+      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
+        row.tStatusType = 'c' + row.tStatusType;
+        setDraft(!draft);
+      }
       rowHTML = e.target.innerHTML;
     } else {
       rowHTML = row.target;
@@ -721,7 +735,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               GetIcon(classes, row.state, row?.tStatusValue)}
                           </Box>
                           <Box style={{ float: "right" }}>
-                            {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                            {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
+                              <LightTooltip placement="bottom" title='Google Translation'>
+                                <div>
+                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                </div>
+                              </LightTooltip>
+                              :
+                              <LightTooltip placement="bottom" title="TM: John Silga">
+                                <div>
+                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                </div>
+                              </LightTooltip>
+                            }
                           </Box>
                         </Box>
                       </TableCell>
@@ -773,7 +799,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           <LightTooltip placement="bottom-end" title="Ask questions" interactive>
                             <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
                           </LightTooltip>
-                          <Icons.WarningIcon color="primary" />
+                          <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
+                            <Icons.WarningIcon color="primary" />
+                          </LightTooltipError>
                         </Box>
                       </TableCell>
                     </TableRow>
