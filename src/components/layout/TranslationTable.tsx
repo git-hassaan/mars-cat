@@ -191,8 +191,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
 
-    console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-      row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
 
     let data = [
       {
@@ -237,7 +237,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     temp.caseSensitive = !temp.caseSensitive;
     setMarkOption(temp);
 
-    console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
+    // console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
 
     // setCaseSensitive(event.target.checked);
   };
@@ -399,7 +399,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setFlag("s");
     appState.selected = row.id;
     setSelected(row.id);
-    console.log(row.isLocked, "RoW.islOckedddd")
+    // console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
     handlePropagation(handleInput);
     // setOnRightClickData(row.source);
