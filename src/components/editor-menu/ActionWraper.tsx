@@ -193,8 +193,9 @@ const ActionWraper = ({
   }
 
   useEffect(() => {
-    if (saveAlert !== '')
-      alert(saveAlert)
+    if (saveAlert !== '') {
+      // alert(saveAlert)
+    }
   }, [saveAlert]);
 
 

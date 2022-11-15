@@ -243,20 +243,13 @@ const translationMatches = (state: IAppState, action: IAction) => {
     } else if (from && from.includes("TB")) {
       flag = "TB";
     }
-    //  If propagation then what ???
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
-        //  let editorHTML = document.getElementById("custom-editor" + row.id);
-        //   if (editorHTML) {
-        // editorHTML.innerHTML =
-        // '<span contenteditable class="editorjs"> ' +
-        //  renderTags(text);
-        //  +'</span>';
         row.target = text;
         row.tStatusType = flag;
         row.tStatusValue = action.payload?.matchRate;
         handlePropagation(undefined, row);
-        // }
+
       }
     });
   }
@@ -297,7 +290,12 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
       state.data.forEach((element: ISegment) => {
         if (element.id === focus && element.isLocked === false) {
           element.target = doc?.textContent;
-          handlePropagation("", element);
+          element.state = "draft";
+          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'AT') {
+            element.tStatusType = 'c' + element.tStatusType;
+          }
+          state.segmentData = !state.segmentData;
+          handlePropagation(undefined, element);
         }
       });
     }

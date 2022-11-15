@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import {
     Box,
     Button,
@@ -19,20 +20,33 @@ const ReplaceBody = (
     replaceText: any,
     disableReplace: any,
     handleReplaceWith: any,
-    caseSensitive: any,
     handleCaseCheck: any,
     disableReplaceAll: any,
     handleReplaceAll: any,
     handleClearFilters: any,
-    translationDataCount: any
+    translationDataCount: any,
+    markOption: any,
 ) => {
+
+    const [caseSensitive, setCaseSensitive]: any = useState(false);
+
+    useEffect(() => {
+        setCaseSensitive(markOption.caseSensitive)
+    }, [markOption.caseSensitive])
+
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
             backgroundColor: theme.palette.common.white,
-            color: "#494949",
-            border: "1px solid #E0E0E0",
-            fontSize: 15,
-            margin: "2px 0",
+            color: '#494949',
+            border: '1px solid #E0E0E0',
+            fontSize: 12,
+            margin: '2px 0'
+        },
+        arrow: {
+            "&::before": {
+                backgroundColor: theme.palette.common.white,
+                border: '1px solid #E0E0E0',
+            }
         },
     }))(Tooltip);
 
@@ -95,8 +109,9 @@ const ReplaceBody = (
                         control={
                             <Checkbox
                                 checked={caseSensitive}
-                                onChange={handleCaseCheck}
+                                onChange={() => { handleCaseCheck(!caseSensitive); setCaseSensitive(!caseSensitive) }}
                                 name="caseSensitive"
+                                size="small"
                             />
                         }
                         label="Aa"
@@ -116,11 +131,9 @@ const ReplaceBody = (
                     </LightTooltip>
                 ) : (
                     <LightTooltip title="Refresh segments" placement="bottom-start">
-                        <span>
-                            <IconButton disabled>
-                                <Icons.CachedRoundedIcon />
-                            </IconButton>
-                        </span>
+                        <IconButton disabled>
+                            <Icons.CachedRoundedIcon />
+                        </IconButton>
                     </LightTooltip>
                 )}
                 <LightTooltip title="Remove all filters" placement="bottom-start">

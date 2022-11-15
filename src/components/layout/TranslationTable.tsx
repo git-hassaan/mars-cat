@@ -55,6 +55,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
+
   const { renderTags } = useRenderTags();
   // const [x, setX] = useState<any>(0);
   // const [y, setY] = useState<any>(0);
@@ -63,16 +64,31 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
+  const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
+  const [data, setData]: any = useState(null);
+  const [error, setError]: any = useState('');
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
     diacritics: true,
     accuracy: "complementary",
     debug: false,
     caseSensitive: false,
+    'done': function (totalMatches: any) {
+      if (totalMatches) {
+        setTranslationDataCount(totalMatches);
+      }
+    }
   });
 
-  const [SaveSegments, { data, error }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+  const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
+    errorPolicy: 'all', onCompleted: (data: any) => {
+      setData(data);
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
 
   const changeTab = (id: any) => {
     let temp =
@@ -101,8 +117,47 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     },
   }))(Tooltip);
 
+  const LightTooltipError = withStyles((theme: Theme) => ({
+    tooltip: {
+      backgroundColor: theme.palette.common.white,
+      color: 'red',
+      border: '1px solid #E0E0E0',
+      fontSize: 12,
+      margin: '2px 0'
+    },
+  }))(Tooltip);
+
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
+
+
+
+
+  useEffect(() => {
+    setTranslationData(appState.data);
+    checkPropagation();
+  }, [appState.data]);
+
+  // useEffect(() => {
+  //   // setTranslationData(appState.data);
+  // }, [draft]);
+
+  useEffect(() => {
+    // console.log("-->", appState.filters);
+  }, [appState.filters, appState.segmentData]);
+
+  useEffect(() => {
+    const handleClick = () => {
+      setShow(false);
+    };
+
+    document.addEventListener("click", handleClick);
+    // document.addEventListener("contextmenu", handleContextMenu);
+    return () => {
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("contextmenu", handleContextMenu);
+    };
+  });
 
   const handleContextMenu = useCallback(
     (event) => {
@@ -130,23 +185,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     [setAnchorPoint, appState.selected, appState.data]
   );
 
-  useEffect(() => {
-    const handleClick = () => {
-      setShow(false);
-    };
-
-    document.addEventListener("click", handleClick);
-    // document.addEventListener("contextmenu", handleContextMenu);
-    return () => {
-      document.removeEventListener("click", handleClick);
-      document.removeEventListener("contextmenu", handleContextMenu);
-    };
-  });
-
   /* End ContextMenu */
-
-
-
 
 
   const onSaveSegments = (row: ISegment, flag: number) => {
@@ -192,25 +231,41 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setPropagaionData(res);
   };
 
-
-  useEffect(() => {
-    setTranslationData(appState.data);
-    checkPropagation();
-  }, [appState.data]);
-
   const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setCaseSensitive(event.target.checked);
+    let temp: any = markOption;
+    temp.caseSensitive = !temp.caseSensitive;
+    setMarkOption(temp);
+
+    console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
+
+    // setCaseSensitive(event.target.checked);
   };
+
+  const checkDraft = (row: ISegment) => {
+
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.state = "draft";
+      }
+    });
+    // setTranslationData(appState.data);
+    setDraft(!draft);
+
+  }
 
   const handleInput = (
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
+    row.state = "draft"
     let rowHTML: any;
     if (e) {
+      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
+        row.tStatusType = 'c' + row.tStatusType;
+        setDraft(!draft);
+      }
       rowHTML = e.target.innerHTML;
     } else {
-
       rowHTML = row.target;
     }
 
@@ -404,7 +459,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           });
         }
       }
-      setTranslationDataCount(filteredData.length);
+      if (!markOption.caseSensitive) {
+        setTranslationDataCount(filteredData.length);
+      }
+
       // setTranslationData(filteredData);
     } else {
       setTargetValue(e.target.value);
@@ -448,7 +506,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           });
         }
       }
-      setTranslationDataCount(filteredData.length);
+      if (!markOption.caseSensitive) {
+        setTranslationDataCount(filteredData.length);
+      }
       // setTranslationData(filteredData);
     } else {
       setValue(e.target.value);
@@ -538,19 +598,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     </div>
   }
 
-  const checkLanguage = (str: string) => {
-    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
-      'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
-    const lang = str.split("-");
-    if (rightLang.find((item: any) => item === lang[0])) {
-      const styl: any = { direction: 'rtl', textAlign: 'right' };
-      return styl;
-    } else {
-      const styl: any = { direction: 'ltr', textAlign: 'left' };
-      return styl;
-    }
-  }
-
   return (
     <Box>
       {show ? (
@@ -576,12 +623,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           replaceText,
           disableReplace,
           handleReplaceWith,
-          caseSensitive,
           handleCaseCheck,
           disableReplaceAll,
           handleReplaceAll,
           handleClearFilters,
-          translationDataCount
+          translationDataCount,
+          markOption
         )}
 
         <Divider />
@@ -688,21 +735,38 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               GetIcon(classes, row.state, row?.tStatusValue)}
                           </Box>
                           <Box style={{ float: "right" }}>
-                            {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                            {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
+                              <LightTooltip placement="bottom" title='Google Translation'>
+                                <div>
+                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                </div>
+                              </LightTooltip>
+                              :
+                              <LightTooltip placement="bottom" title="TM: John Silga">
+                                <div>
+                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                </div>
+                              </LightTooltip>
+                            }
                           </Box>
                         </Box>
                       </TableCell>
                       <TableCell
                         className="targetText"
-                        style={checkLanguage(row.tl)}
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
-                        onInput={(e: any) => handleInput(e, row)}
+                        onInput={(e: any) => {
+                          if (row.state !== "draft") {
+                            checkDraft(row);
+                          }
+                          handleInput(e, row)
+                        }}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
+                        onKeyDown={(e) => {
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData);
+                        }
                         }
                         onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
@@ -735,7 +799,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           <LightTooltip placement="bottom-end" title="Ask questions" interactive>
                             <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
                           </LightTooltip>
-                          <Icons.WarningIcon color="primary" />
+                          <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
+                            <Icons.WarningIcon color="primary" />
+                          </LightTooltipError>
                         </Box>
                       </TableCell>
                     </TableRow>

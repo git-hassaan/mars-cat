@@ -9,12 +9,17 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 
 const GetIconRandom = (classes: any, state: string, tValue: string) => {
+    let value = parseInt(tValue.replace('%', ''));
     const icons = [ // Translated
+
         { 'state': 'initial', 'icon': <div className={classes.statusIcon} ></div> },
         { 'state': 'draft', 'icon': <EditIcon className={classes.statusIcon} /> },
-        { 'state': 'TM', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">{tValue}</Avatar> },
-        { 'state': 'TB', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">{tValue}</Avatar> },
-        { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },
+        { 'state': 'TM', 'icon': <Avatar className={`${classes.textStatus} ${value > 94 ? 'tm_primary' : 'tm_secondary'}`} variant="square"> {value}</Avatar> },
+        { 'state': 'cTM', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square"> {value}</Avatar> },
+        { 'state': 'TB', 'icon': <Avatar className={`${classes.textStatus} ${value > 94 ? 'tm_primary' : 'tm_secondary'}`} variant="square"> {value}</Avatar> },
+        { 'state': 'cTB', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square"> {value}</Avatar> },
+        { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} at_primary`} variant="square">AT</Avatar> },
+        { 'state': 'cAT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },
         { 'state': 'match100', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
         { 'state': 'match92', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar> },
         { 'state': 'CM', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square" >CM</Avatar > },
