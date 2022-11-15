@@ -9,7 +9,11 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 
 const GetIconRandom = (classes: any, state: string, tValue: string) => {
-    let value = parseInt(tValue.replace('%', ''));
+
+    let val = tValue ? JSON.parse(tValue) : {};
+
+    let value = parseInt(val?.matchRate?.replace('%', ''));
+
     const icons = [ // Translated
 
         { 'state': 'initial', 'icon': <div className={classes.statusIcon} ></div> },
@@ -38,6 +42,8 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
     // console.log(' icon name ==> ', state);
     let res = icons.filter(item => item.state === state)
     return res[0]?.icon;
+
+
 
 };
 

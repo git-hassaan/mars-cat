@@ -247,7 +247,11 @@ const translationMatches = (state: IAppState, action: IAction) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
         row.tStatusType = flag;
-        row.tStatusValue = action.payload?.matchRate;
+        let from = (flag === 'AT') ? action.payload.engine : action.payload.from;
+        let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
+        // console.log(' -=-=->> ', tStatusValue);
+
+        row.tStatusValue = tStatusValue;
         handlePropagation(undefined, row);
 
       }
@@ -294,7 +298,6 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
           if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'AT') {
             element.tStatusType = 'c' + element.tStatusType;
           }
-          state.segmentData = !state.segmentData;
           handlePropagation(undefined, element);
         }
       });
