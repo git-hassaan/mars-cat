@@ -204,7 +204,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         from: "Test TB",
                         lastModified: "2022-11-11 10:55:09",
                         sourceText: tbSource,
-                        matchRate: "80%",
+                        matchRate: "100%",
                         translatedText: tbTarget,
                         comment: tbComment,
                     });
