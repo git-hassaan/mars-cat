@@ -82,7 +82,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   });
 
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
-    errorPolicy: 'all', onCompleted: (data: any) => {
+    errorPolicy: 'all',
+    onCompleted: (data: any) => {
       setData(data);
     }, onError: (error: any) => {
 
@@ -138,13 +139,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     checkPropagation();
   }, [appState.data]);
 
-  // useEffect(() => {
-  //   // setTranslationData(appState.data);
-  // }, [draft]);
 
   useEffect(() => {
     // console.log("-->", appState.filters);
-  }, [appState.filters, appState.segmentData]);
+  }, [appState.filters]);
 
   useEffect(() => {
     const handleClick = () => {
@@ -192,6 +190,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
+
+    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+
     let data = [
       {
         target: target1,
@@ -201,8 +203,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         state: row.state,
         isLocked: row.isLocked,
         tStatusType: row.tStatusType,
-        tStatusValue: row.tStatusValue,
-        engine: row.engine
+        tStatusValue: row.tStatusValue
+
       }
     ];
 
@@ -735,14 +737,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               GetIcon(classes, row.state, row?.tStatusValue)}
                           </Box>
                           <Box style={{ float: "right" }}>
+
                             {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
-                              <LightTooltip placement="bottom" title='Google Translation'>
+                              <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                 <div>
                                   {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                 </div>
                               </LightTooltip>
                               :
-                              <LightTooltip placement="bottom" title="TM: John Silga">
+                              <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                 <div>
                                   {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                 </div>
@@ -750,7 +753,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             }
                           </Box>
                         </Box>
-                      </TableCell>
+                      </TableCell >
                       <TableCell
                         style={checkLanguage(row.tl)}
                         className="targetText"
@@ -802,11 +805,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           </LightTooltipError>
                         </Box>
                       </TableCell>
-                    </TableRow>
+                    </TableRow >
                   ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+              </TableBody >
+            </Table >
+          </TableContainer >
           <div className={classes.root}>
             {(totalPages && totalPages > 1) ? <Pagination
               count={totalPages}
@@ -814,7 +817,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               onChange={handlePage}
               shape="rounded" /> : <></>}
           </div>
-        </Box>
+        </Box >
       </Paper >
     </Box >
   );
