@@ -3,7 +3,7 @@ import { Typography, Box, Button, MenuItem, Menu, Fade } from "@material-ui/core
 import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
-import axios from 'axios';
+// import axios from 'axios';
 
 
 interface IProps {
@@ -61,8 +61,6 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 } else {
                     segmentCount = ((currentPage - 1) * 10) + (idx + 1);
                 }
-
-
                 let segments_data = {
                     id: segments?.sSegmentId,
                     segmentCount: segmentCount,
@@ -74,7 +72,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                     tSegmentId: segments.tSegmentId,
                     sSegmentId: segments.sSegmentId,
                     tl: language?.code,
-                    autoTranslationStatus: "CM"
+                    tStatusType: segments.tStatusType,
+                    tStatusValue: segments.tStatusValue,
                 }
                 temp.push(segments_data)
             });

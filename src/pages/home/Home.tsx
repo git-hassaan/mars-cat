@@ -12,12 +12,9 @@ import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 // import useStyles from "../../pages/home/HomeStyles";
-
-
 const Home = () => {
     // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
-    const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
@@ -63,9 +60,7 @@ const Home = () => {
                 }
             });
         }
-        const script1 = document.createElement("script");
-        script1.src = "assets/js/searchTextFunction.js";
-        script1.async = true;
+
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;
@@ -80,7 +75,7 @@ const Home = () => {
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
 
-    }, []);
+    }, [projectId, GetProjectDetailById]);
 
     // let selectedRow: any;
 
@@ -137,7 +132,7 @@ const Home = () => {
                     onKeyDown={handleKeyDown}
                     px={3}
                     pt={2}
-                    pb={expanded ? "320px" : 8}
+                    pb={8}
                 >
                     <EditorMenu appState={state} appDispatch={dispatch} />
                     <Layout

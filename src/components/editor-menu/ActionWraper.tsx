@@ -169,7 +169,20 @@ const ActionWraper = ({
   const confirmAllSegments = () => {
     setSaveAlert('');
     let d = appState.data;
-    const data = d.map(({ segmentCount, source, id, sl, words, __typename, propagation, propagationId, name, code, autoTranslationStatus, ...rest }) => ({ ...rest }));
+    const data = d.map(({
+      segmentCount,
+      source,
+      id,
+      sl,
+      words,
+      propagation,
+      propagationId,
+      name,
+      code,
+      tStatusType,
+      tStatusValue,
+      autoTranslationStatus,
+      ...rest }) => ({ ...rest }));
     if (data && data.length) {
       SaveSegments({
         variables: {
@@ -180,8 +193,9 @@ const ActionWraper = ({
   }
 
   useEffect(() => {
-    if (saveAlert !== '')
-      alert(saveAlert)
+    if (saveAlert !== '') {
+      // alert(saveAlert)
+    }
   }, [saveAlert]);
 
 

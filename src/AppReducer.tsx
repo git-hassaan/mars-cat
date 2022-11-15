@@ -1,6 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
-import { stat } from "fs/promises";
+
 // import $ from 'jquery';
 
 interface IAction {
@@ -18,7 +18,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   selected: 0,
-  segmentData: [],
+  segmentData: {},
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   user_type: { translate: false },
   selectedRow: {}
@@ -199,7 +199,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
       editorHTML.innerHTML = ' ';
       row.target = '';
-
     }
   });
   return { ...state };
@@ -235,20 +234,26 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
+    state.segmentData = action.payload;
     const text = action.payload.translatedText;
-
-    //  If propagation then what ???
+    const from = action.payload?.from;
+    let flag = "AT";
+    if (from && from.includes("TM")) {
+      flag = "TM";
+    } else if (from && from.includes("TB")) {
+      flag = "TB";
+    }
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
-        let editorHTML = document.getElementById("custom-editor" + row.id);
-        if (editorHTML) {
-          editorHTML.innerHTML =
-            // '<span contenteditable class="editorjs"> ' +
-            renderTags(text)
-          //  +'</span>';
-          row.target = text;
-          handlePropagation("", row);
-        }
+        row.target = text;
+        row.tStatusType = flag;
+        let from = (flag === 'AT') ? action.payload.engine : action.payload.from;
+        let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
+        // console.log(' -=-=->> ', tStatusValue);
+
+        row.tStatusValue = tStatusValue;
+        handlePropagation(undefined, row);
+
       }
     });
   }
@@ -262,7 +267,7 @@ const concordanceSearch = (state: IAppState, action: IAction) => {
     const text = action.payload.text;
     const resp = state.data.filter((row: any) => row.id === focus);
     if (resp.length > 0) {
-      if (resp[0].target.includes(text) || resp[0].source.includes(text) && resp[0].isLocked === false) {
+      if ((resp[0].target.includes(text)) || (resp[0].source.includes(text) && resp[0].isLocked === false)) {
         state.concordSearch.expanded = true;
         if (text !== "") {
           state.concordSearch.flag = action.payload.flag;
@@ -289,7 +294,11 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
       state.data.forEach((element: ISegment) => {
         if (element.id === focus && element.isLocked === false) {
           element.target = doc?.textContent;
-          handlePropagation("", element);
+          element.state = "draft";
+          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'AT') {
+            element.tStatusType = 'c' + element.tStatusType;
+          }
+          handlePropagation(undefined, element);
         }
       });
     }

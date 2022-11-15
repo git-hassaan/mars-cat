@@ -5,30 +5,23 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String
         sourceText
         translatedText
         matchRate
+        engine
     }
     tMTranslation{
-        translation{
             sourceText
             translatedText
             matchRate
-        }
-        meta{
             from
             contributor
             lastModified
-        }
     }
     tBTranslation{
-        translation{
             sourceText
             translatedText
             matchRate
-        }
-        meta{
             from
             contributor
             lastModified
-        }
     }
   }
   }`;

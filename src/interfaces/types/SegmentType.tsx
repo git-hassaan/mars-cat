@@ -9,8 +9,9 @@ export interface ISegment {
   words: string;
   tSegmentId: number;
   sSegmentId: number;
+  tStatusType: string;
+  tStatusValue: string;
   isLocked: boolean;
-  __typename: string;
   propagation: boolean;
   propagationId: number;
   name: string;
@@ -32,7 +33,7 @@ export interface IAppState {
   showWhiteSpace: boolean;
   filters: any;
   selected: string | number;
-  segmentData: ISegment[];
+  segmentData: any;
   concordSearch: any;
   user_type: any;
   selectedRow: any;

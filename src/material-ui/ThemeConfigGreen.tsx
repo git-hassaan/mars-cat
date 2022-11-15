@@ -1,10 +1,9 @@
-import { createTheme, responsiveFontSizes  } from '@material-ui/core/styles';
-import { PaletteType } from '@material-ui/core';
+import { createTheme, responsiveFontSizes } from '@material-ui/core/styles';
+// import { PaletteType } from '@material-ui/core';
 
 let ThemeConfig = createTheme({
-  
+
   palette: {
-    
     primary: {
       light: '#4c8c4a',
       main: '#1b5e20',
@@ -12,10 +11,10 @@ let ThemeConfig = createTheme({
       contrastText: '#fff'
     },
     secondary: {
-        light: '#4c8c4a',
-        main: '#1b5e20',
-        dark: '#003300',
-        contrastText: '#fff'
+      light: '#4c8c4a',
+      main: '#1b5e20',
+      dark: '#003300',
+      contrastText: '#fff'
     },
     error: {
       light: '#e57373',
@@ -36,9 +35,9 @@ let ThemeConfig = createTheme({
       light: '#81c784',
       main: '#4caf50',
       dark: '#388e3c'
-    }, 
-    grey:{
-      100:'#fff',
+    },
+    grey: {
+      100: '#fff',
       50: '#212121'
     },
     text: {
@@ -48,7 +47,7 @@ let ThemeConfig = createTheme({
       hint: 'rgba(0,0,0,0.38)'
     },
   },
-  
+
   typography: {
     fontSize: 14,
     button: {
@@ -57,7 +56,7 @@ let ThemeConfig = createTheme({
     },
     fontFamily: [
       '"Roboto"',
-      '"Arial"', 
+      '"Arial"',
       '"Helvetica Neue"',
       '"-apple-system"',
       '"BlinkMacSystemFont"',
@@ -65,119 +64,119 @@ let ThemeConfig = createTheme({
       '"sans-serif"',
     ].join(','),
   },
-  
+
   overrides: {
-    
+
     MuiCssBaseline: {
       '@global': {
-        body:{
-          backgroundColor:'#003300',
-          '& .MuiGrid-root .MuiPaper-root':{
+        body: {
+          backgroundColor: '#003300',
+          '& .MuiGrid-root .MuiPaper-root': {
             backgroundColor: '#4c8c4a',
           },
-          '& .MuiPopover-root .MuiMenu-paper':{
+          '& .MuiPopover-root .MuiMenu-paper': {
             backgroundColor: '#4c8c4a',
           },
-          '& .MuiDialog-container .MuiPaper-root':{
+          '& .MuiDialog-container .MuiPaper-root': {
             backgroundColor: '#4c8c4a',
           },
-          '& .MuiBox-root .MuiPaper-root':{
+          '& .MuiBox-root .MuiPaper-root': {
             backgroundColor: '#4c8c4a',
           },
-          '& .MuiAccordionSummary-content .MuiPaper-root':{
+          '& .MuiAccordionSummary-content .MuiPaper-root': {
             backgroundColor: '#1b5e20',
           },
-          '& .MuiTable-root .MuiTableHead-root .MuiTableRow-root':{
+          '& .MuiTable-root .MuiTableHead-root .MuiTableRow-root': {
             backgroundColor: '#1b5e20 !important',
           },
-          '& .MuiAccordion-root .MuiAccordionSummary-root':{
+          '& .MuiAccordion-root .MuiAccordionSummary-root': {
             backgroundColor: '#1b5e20',
           },
-          '& .MuiModal-root .MuiBox-root':{
+          '& .MuiModal-root .MuiBox-root': {
             backgroundColor: '#4c8c4a !important',
           },
-          '& .MuiModal-root .MuiOutlinedInput-inputMarginDense':{
+          '& .MuiModal-root .MuiOutlinedInput-inputMarginDense': {
             backgroundColor: '#9eba9d',
             borderRadius: '5px',
             color: '#1b5e20'
           },
-          '& .MuiModal-root .MuiButton-containedPrimary .MuiButton-label':{
+          '& .MuiModal-root .MuiButton-containedPrimary .MuiButton-label': {
             color: '#ffffff'
           },
-          '& .MuiModal-root .MuiButton-label':{
+          '& .MuiModal-root .MuiButton-label': {
             color: '#1b5e20'
           },
-          '& .MuiModal-root .MuiLink-button':{
+          '& .MuiModal-root .MuiLink-button': {
             color: '#ffffff'
           },
-          '& .MuiModal-root textarea':{
+          '& .MuiModal-root textarea': {
             backgroundColor: '#9eba9d',
             color: '#1b5e20'
           },
-          '& .MuiOutlinedInput-inputMarginDense':{
+          '& .MuiOutlinedInput-inputMarginDense': {
             backgroundColor: '#9eba9d',
             borderRadius: '2px',
             color: '#1b5e20'
           },
-          '& .MuiFormControl-root .MuiOutlinedInput-root.Mui-focused fieldset':{
+          '& .MuiFormControl-root .MuiOutlinedInput-root.Mui-focused fieldset': {
             borderColor: '#1b5e20 !important',
             borderRadius: '2px',
           },
-          '& .MuiTableRow-root':{
+          '& .MuiTableRow-root': {
             backgroundColor: '#4c8c4a !important',
           },
-          '& .MuiBox-root .boxFooter':{
+          '& .MuiBox-root .boxFooter': {
             backgroundColor: '#4c8c4a'
           },
-          '& .MuiBox-root .boxFooter .MuiBox-root':{
+          '& .MuiBox-root .boxFooter .MuiBox-root': {
             color: '#ffffff',
-            '& svg':{
+            '& svg': {
               color: '#ffffff',
             }
           },
-          '& .MuiAccordionDetails-root .MuiTableCell-root .MuiBox-root':{
+          '& .MuiAccordionDetails-root .MuiTableCell-root .MuiBox-root': {
             color: '#ffffff',
-            '& svg':{
+            '& svg': {
               color: '#ffffff',
             }
           },
-          '& .MuiTableCell-body .MuiSvgIcon-colorPrimary':{
+          '& .MuiTableCell-body .MuiSvgIcon-colorPrimary': {
             color: '#F77D3D !important',
           },
-          '& .MuiTableCell-body .MuiSvgIcon-colorSecondary':{
+          '& .MuiTableCell-body .MuiSvgIcon-colorSecondary': {
             color: '#F8C567; !important',
           },
-          '& .MuiGrid-grid-xs-8 .customMenu':{
+          '& .MuiGrid-grid-xs-8 .customMenu': {
             backgroundColor: '#66bb6a !important',
           },
-          '& .MuiGrid-grid-xs-8 .customMenu .menuItem':{
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem': {
             color: '#ffffff !important',
-          },     
-          '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover':{
+          },
+          '& .MuiGrid-grid-xs-8 .customMenu .menuItem:hover': {
             backgroundColor: '#9ab999 !important'
           },
-          '& .MuiTable-root .innerTable':{
+          '& .MuiTable-root .innerTable': {
             border: '1px solid #1b5e20',
           },
-          '& .MuiTableCell-root .selectInput .MuiSelect-root':{
+          '& .MuiTableCell-root .selectInput .MuiSelect-root': {
             backgroundColor: '#9eba9d !important',
             color: '#1b5e20'
-          }    
+          }
         },
-        '.custom_icon':{
-          color:'#fff',
-          '& path':{
-            fill:'#fff',
-            fillOpacity:1,
+        '.custom_icon': {
+          color: '#fff',
+          '& path': {
+            fill: '#fff',
+            fillOpacity: 1,
           }
         }
       },
     },
 
     MuiButton: {
-      root:{
-        '& svg':{
-          '& *':{
+      root: {
+        '& svg': {
+          '& *': {
             fill: '#fff',
             fillOpacity: 1
           }
@@ -192,70 +191,70 @@ let ThemeConfig = createTheme({
     },
 
     MuiButtonBase: {
-      root:{
-        '& *':{
-            color:'#fff'
-          }
+      root: {
+        '& *': {
+          color: '#fff'
         }
+      }
     },
 
-    MuiAppBar:{
+    MuiAppBar: {
       colorDefault: {
         color: '#fff',
         backgroundColor: '#1b5e20',
       },
-      root:{
+      root: {
         boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.15)',
       },
     },
-    MuiTableRow:{
-      root:{
+    MuiTableRow: {
+      root: {
         transition: 'all .3s',
-        '&:hover':{
+        '&:hover': {
           backgroundColor: '#66bb6a !important'
         },
-        '&.active':{
+        '&.active': {
           backgroundColor: '#66bb6a !important'
         },
       }
     },
 
-    MuiTableCell:{
-      root:{
+    MuiTableCell: {
+      root: {
         border: '1px solid #1b5e20 !important',
         fontSize: 13,
         padding: '10.5px 8px',
       }
     },
 
-    MuiLinearProgress:{
-      determinate:{
+    MuiLinearProgress: {
+      determinate: {
         backgroundColor: '#212121'
       }
     },
 
-    MuiListItem:{
-      button:{
-        '&:hover':{
+    MuiListItem: {
+      button: {
+        '&:hover': {
           backgroundColor: '#66bb6a',
           color: '#fff'
         },
       }
     },
 
-    MuiCard:{
-      root:{
+    MuiCard: {
+      root: {
         filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))',
         boxShadow: 'none',
-        '&.MuiPaper-root':{
-            backgroundColor: '#4c8c4a !important',
-            color: "#1b5e20 important"
-          },
+        '&.MuiPaper-root': {
+          backgroundColor: '#4c8c4a !important',
+          color: "#1b5e20 important"
+        },
       }
     },
 
-    MuiSvgIcon:{
-      root:{
+    MuiSvgIcon: {
+      root: {
         color: '#fff',
       }
     },
@@ -267,7 +266,7 @@ let ThemeConfig = createTheme({
     },
 
   }
-  
+
 });
 
 ThemeConfig = responsiveFontSizes(ThemeConfig);

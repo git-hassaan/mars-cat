@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { TableHead } from '@material-ui/core';
 import { Table, TableBody, TableCell, TableContainer, TableRow } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
