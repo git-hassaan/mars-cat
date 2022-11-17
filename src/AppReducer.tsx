@@ -250,8 +250,10 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let from = (flag === 'AT') ? action.payload.engine : action.payload.from;
         let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         // console.log(' -=-=->> ', tStatusValue);
-
         row.tStatusValue = tStatusValue;
+        let doc: any = document.getElementById('custom-editor' + row.id);
+        if (doc)
+          doc.innerHTML = text;
         handlePropagation(undefined, row);
 
       }
