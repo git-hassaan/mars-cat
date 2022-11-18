@@ -50,17 +50,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
 
-    const [state, setState] = useState({
-        checkedIncorrectPunct: false,
-        checkedMultiplePunc: true,
-        checkedExtraSpaces: true,
-        checkedMissingSpace: true,
-        checkedTrailingSpace: true,
-        checkedBracket: true,
-        checkedSourceToTarg: true,
-        checkedMultipleSpaces: true,
-        checkedZero: true,
-    });
     const [rows, setRows] = useState([
         { id: 1, firstname: "", lastname: "", action: "" },
     ]);

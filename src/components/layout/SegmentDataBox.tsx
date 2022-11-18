@@ -255,7 +255,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         const newData = qlInput;
         setQlInput(newData);
         const temp = qlData;
-        let id = qlData;
 
         if (isEdit === 1) {
             let temp1 = qlData;

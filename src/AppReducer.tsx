@@ -252,6 +252,12 @@ const translationMatches = (state: IAppState, action: IAction) => {
         // console.log(' -=-=->> ', tStatusValue);
 
         row.tStatusValue = tStatusValue;
+
+        let doc: any = document.getElementById('custom-editor' + row.id);
+        if (doc) {
+          doc.innerHTML = text;
+        }
+
         handlePropagation(undefined, row);
 
       }

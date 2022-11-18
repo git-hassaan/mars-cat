@@ -13,15 +13,6 @@ interface IProps {
 const HistoryTab = ({ value, data, source }: IProps) => {
     const classes: any = useStyles();
 
-
-
-    const historyRecord = [{
-        date: "2021-06-16 10:45:44",
-        translation: "111Keeping up the Momentum and Working Together for a New Chapter in China-CEEC Coperation",
-        state: "Translaion",
-        user: "用户名"
-    }]
-
     return (
         <TabPanel value={value} index="history">
             <>

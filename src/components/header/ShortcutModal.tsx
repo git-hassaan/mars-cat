@@ -4,20 +4,15 @@ import { ScrollDialog } from 'src/material-ui';
 import shortcutList from './ShortcutList';
 import useStyles from './HeaderStyles';
 
-interface IProps{
+interface IProps {
     open: boolean,
     setOpen: Function
 }
 
-interface IShortcut{
-    name:string,
-    key: string
-}
-
-const ShortcutModal = ({open, setOpen}:IProps) => {
+const ShortcutModal = ({ open, setOpen }: IProps) => {
     const classes = useStyles();
 
-    return(
+    return (
         <ScrollDialog title="Shortcut" open={open} setOpen={setOpen} hideCloseBtn>
             <Box minWidth={600} px={3} pt={3} pb={1.5}>
                 <TableContainer>
@@ -29,13 +24,13 @@ const ShortcutModal = ({open, setOpen}:IProps) => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {shortcutList.map((val:any,index:number) => (
+                            {shortcutList.map((val: any, index: number) => (
                                 <TableRow key={index}>
                                     <TableCell>{val.name}</TableCell>
                                     <TableCell>
-                                    {window?.navigator.userAgent.indexOf("Mac") !== -1
-                                    ? val.mkey
-                                    : val.wkey}
+                                        {window?.navigator.userAgent.indexOf("Mac") !== -1
+                                            ? val.mkey
+                                            : val.wkey}
                                     </TableCell>
                                 </TableRow>
                             ))}

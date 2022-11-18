@@ -16,20 +16,17 @@ import {
   Tooltip
 } from "@material-ui/core";
 import { ArrowDropDownIcon } from "src/material-ui";
-import { IButton, Options } from "./Interfaces";
+import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
 import useStyles from "./EditorMenuStyles";
 import { IState } from "./ActionReducer";
-// import { isTemplateExpression } from 'typescript';
 import LaunchIcon from "@material-ui/icons/Launch";
 import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
-// import AppReducer, { initialState } from "../../AppReducer";
 import { withStyles, Theme } from "@material-ui/core/styles";
-import { useMutation, gql } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
-import { isTemplateExpression } from "typescript";
 
 
 interface IProps {
@@ -57,7 +54,7 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
-  const [SaveSegments, { data, error, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+  const [SaveSegments, { data, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);

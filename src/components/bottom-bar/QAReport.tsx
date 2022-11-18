@@ -38,8 +38,6 @@ const QAReport = ({ value, appState }: IProps) => {
     const classes = useStyles();
     //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
-    const [disable, setDisable] = React.useState(true);
-    const [openRow, setOpenRow] = React.useState(false);
 
     const [category, setCategory] = useState({
         Accuracy: false,
