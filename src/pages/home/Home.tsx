@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState, useRef } from "react";
+import React, { useEffect, useReducer, useState, useRef, Suspense } from "react";
 import { ThemeProvider } from "@material-ui/core/styles";
 import { Box, CssBaseline } from "@material-ui/core";
 import {
@@ -107,50 +107,52 @@ const Home = () => {
     }
 
     return (
-        <div className="App">
-            <ThemeProvider
-                theme={
-                    themeType === "dark"
-                        ? ThemeConfigDark
-                        : themeType === "light"
-                            ? ThemeConfig
-                            : ThemeConfigGreen
-                }
-            >
-                <CssBaseline />
-                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
-                    setThemeType={setThemeType}
-                    themeType={themeType}
-                    appDispatch={dispatch}
-                    headerData={data?.getProjectDetailById}
-                    projectId={projectId}
-                    currentPage={currentPage}
-                    userType={userType}
-                /> : <div></div>}
-
-                <Box
-                    onKeyDown={handleKeyDown}
-                    px={3}
-                    pt={2}
-                    pb={8}
+        <Suspense fallback="loading">
+            <div className="App">
+                <ThemeProvider
+                    theme={
+                        themeType === "dark"
+                            ? ThemeConfigDark
+                            : themeType === "light"
+                                ? ThemeConfig
+                                : ThemeConfigGreen
+                    }
                 >
-                    <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout
-                        toggle={toggle}
-                        setToggle={setToggle}
+                    <CssBaseline />
+                    {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
+                        setThemeType={setThemeType}
+                        themeType={themeType}
+                        appDispatch={dispatch}
+                        headerData={data?.getProjectDetailById}
+                        projectId={projectId}
+                        currentPage={currentPage}
+                        userType={userType}
+                    /> : <div></div>}
+
+                    <Box
+                        onKeyDown={handleKeyDown}
+                        px={3}
+                        pt={2}
+                        pb={8}
+                    >
+                        <EditorMenu appState={state} appDispatch={dispatch} />
+                        <Layout
+                            toggle={toggle}
+                            setToggle={setToggle}
+                            appState={state}
+                            appDispatch={dispatch}
+                            totalPages={totalPages}
+                            currentPage={currentPage}
+                            handlePage={handleChangePagination}
+                        />
+                    </Box>
+                    <BottomBar
                         appState={state}
                         appDispatch={dispatch}
-                        totalPages={totalPages}
-                        currentPage={currentPage}
-                        handlePage={handleChangePagination}
                     />
-                </Box>
-                <BottomBar
-                    appState={state}
-                    appDispatch={dispatch}
-                />
-            </ThemeProvider>
-        </div>
+                </ThemeProvider>
+            </div>
+        </Suspense>
     );
 };
 
