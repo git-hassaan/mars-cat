@@ -237,7 +237,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     temp.caseSensitive = !temp.caseSensitive;
     setMarkOption(temp);
 
-    console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
+    // console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
 
     // setCaseSensitive(event.target.checked);
   };
@@ -392,7 +392,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setFlag("s");
     appState.selected = row.id;
     setSelected(row.id);
-    console.log(row.isLocked, "RoW.islOckedddd")
+    // console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
     handlePropagation(handleInput);
     let element = document.getElementById("source-td" + row.id);

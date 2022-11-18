@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState, useRef } from "react";
+import React, { useEffect, useReducer, useState, useRef, Suspense } from "react";
 import { ThemeProvider } from "@material-ui/core/styles";
 import { Box, CircularProgress, CssBaseline } from "@material-ui/core";
 import {
@@ -47,7 +47,7 @@ const Home = () => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
         let id = window.location.search?.split('id=')[1];
-        console.log('link id is ', id);
+        // console.log('link id is ', id);
         if (id) {
             setProjectId(id);
             GetProjectDetailById({
@@ -75,7 +75,7 @@ const Home = () => {
         //     document.body.removeChild(script2);
         // };
 
-        //         You may find that it works just fine, or you may not.
+        // You may find that it works just fine, or you may not.
         // SUPPORTED TYPESCRIPT VERSIONS: >= 3.3.1 < 4.2.0
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
@@ -116,50 +116,52 @@ const Home = () => {
     }
 
     return (
-        <div className="App">
-            <ThemeProvider
-                theme={
-                    themeType === "dark"
-                        ? ThemeConfigDark
-                        : themeType === "light"
-                            ? ThemeConfig
-                            : ThemeConfigGreen
-                }
-            >
-                <CssBaseline />
-                {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
-                    setThemeType={setThemeType}
-                    themeType={themeType}
-                    appDispatch={dispatch}
-                    headerData={data?.getProjectDetailById}
-                    projectId={projectId}
-                    currentPage={currentPage}
-                    userType={userType}
-                /> : <div></div>}
-
-                <Box
-                    onKeyDown={handleKeyDown}
-                    px={3}
-                    pt={2}
-                    pb={expanded ? "320px" : 8}
+        <Suspense fallback="loading">
+            <div className="App">
+                <ThemeProvider
+                    theme={
+                        themeType === "dark"
+                            ? ThemeConfigDark
+                            : themeType === "light"
+                                ? ThemeConfig
+                                : ThemeConfigGreen
+                    }
                 >
-                    <EditorMenu appState={state} appDispatch={dispatch} />
-                    <Layout
-                        toggle={toggle}
-                        setToggle={setToggle}
+                    <CssBaseline />
+                    {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
+                        setThemeType={setThemeType}
+                        themeType={themeType}
+                        appDispatch={dispatch}
+                        headerData={data?.getProjectDetailById}
+                        projectId={projectId}
+                        currentPage={currentPage}
+                        userType={userType}
+                    /> : <div></div>}
+
+                    <Box
+                        onKeyDown={handleKeyDown}
+                        px={3}
+                        pt={2}
+                        pb={8}
+                    >
+                        <EditorMenu appState={state} appDispatch={dispatch} />
+                        <Layout
+                            toggle={toggle}
+                            setToggle={setToggle}
+                            appState={state}
+                            appDispatch={dispatch}
+                            totalPages={totalPages}
+                            currentPage={currentPage}
+                            handlePage={handleChangePagination}
+                        />
+                    </Box>
+                    <BottomBar
                         appState={state}
                         appDispatch={dispatch}
-                        totalPages={totalPages}
-                        currentPage={currentPage}
-                        handlePage={handleChangePagination}
                     />
-                </Box>
-                <BottomBar
-                    appState={state}
-                    appDispatch={dispatch}
-                />
-            </ThemeProvider>
-        </div>
+                </ThemeProvider>
+            </div>
+        </Suspense>
     );
 };
 

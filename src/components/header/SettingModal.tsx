@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel } from '@material-ui/core';
 import { ScrollDialog } from 'src/material-ui';
 import useStyles, { PrettoSlider } from './HeaderStyles';
-
+import { useTranslation } from 'react-i18next';
 interface IProps {
     open: boolean,
     themeType: string,
@@ -15,6 +15,17 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     const classes = useStyles();
     const [size, setSize] = React.useState<number | number[]>(13);
     const [mode, setMode] = React.useState(themeType);
+    const { i18n } = useTranslation();
+    const [laguage, setLanguage] = React.useState("en");
+
+    const handleLanguageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        console.log('==>', e?.target?.value);
+
+        if (e?.target?.value) {
+            setLanguage(e?.target?.value);
+            i18n.changeLanguage(e.target.value);
+        }
+    }
 
     const handleSizeChange = (e: React.ChangeEvent<{}>, newValue: number | number[]) => {
         setSize(newValue)
@@ -57,6 +68,17 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                                 <FormControlLabel value="green" control={<Radio />} label="Green Mode" />
                                 <FormControlLabel value="light" control={<Radio />} label="Normal Mode" />
                                 <FormControlLabel value="dark" control={<Radio />} label="Dark Mode" />
+                            </RadioGroup>
+                        </FormControl>
+                    </Box>
+                </Box>
+                <Box mt={2}>
+                    <Typography component={'span'} className={classes.modalContentTitle}>Editor Language</Typography>
+                    <Box className={classes.typeRadioWrap}>
+                        <FormControl>
+                            <RadioGroup name="laguage" value={laguage} onChange={handleLanguageChange}>
+                                <FormControlLabel value="en" control={<Radio />} label="English" />
+                                <FormControlLabel value="zh" control={<Radio />} label="中国人" />
                             </RadioGroup>
                         </FormControl>
                     </Box>

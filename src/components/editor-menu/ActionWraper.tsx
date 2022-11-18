@@ -153,7 +153,9 @@ const ActionWraper = ({
           sSegmentId: row.sSegmentId,
           tl: row.tl,
           state: row.state,
-          isLocked: row.isLocked
+          isLocked: row.isLocked,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue
         }
       ];
       SaveSegments({
@@ -181,7 +183,6 @@ const ActionWraper = ({
       code,
       tStatusType,
       tStatusValue,
-      autoTranslationStatus,
       ...rest }) => ({ ...rest }));
     if (data && data.length) {
       SaveSegments({
