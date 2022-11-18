@@ -3,6 +3,9 @@ import {
     AppBar, Toolbar, Typography, Box, Button, LinearProgress,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
+
+import { useTranslation } from 'react-i18next';
+
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
@@ -28,7 +31,8 @@ interface IProps {
 
 
 const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
-
+    // i18n.changeLanguage('en-US');
+    const { t } = useTranslation();
     const classes = useStyles();
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
@@ -171,7 +175,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                         <Button color="inherit">
                             <Icons.PublishIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">Submit</Typography>
+                                <Typography component={'span'} variant="body2">{t('header.submit')}</Typography>
                             </Box>
                         </Button>
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>

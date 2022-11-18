@@ -79,7 +79,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
 
     useEffect(() => {
-        console.log(translationData, "TRANSLATION DATA1")
+        //  console.log(translationData, "TRANSLATION DATA1")
     }, [translationData]);
 
     // console.log(translationData, "TRANSLATION DATA")
@@ -233,7 +233,8 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                 }
             })
 
-            console.log('tempArr', tempArr);
+            // console.log('tempArr', tempArr);
+
             setTranslationData(tempArr);
 
             setTbSource("");

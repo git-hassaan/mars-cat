@@ -16,7 +16,6 @@ export interface ISegment {
   propagationId: number;
   name: string;
   code: string;
-  autoTranslationStatus: string
 }
 
 export interface IHistory {
