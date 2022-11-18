@@ -3,7 +3,20 @@
         "submit": "Submit"
     },
     "editorMenu": {
-        "confirm": "Confirm",
-        "copy": "Copy"
+        "copy": "Copy",
+        "confirm": "Confirm"
+    },
+    "translationTable": {
+        "translation": "Translation",
+        "replace": "Replace"
+    },
+    "segmentDataBox": {
+        "queryLog": "QUERY LOG"
+    },
+    "bottomBar": {
+        "concordanceSearch": "CONCORDANCE SEARCH"
+    },
+    "rightClickMenu": {
+        "cut": "Cut"
     }
 }
