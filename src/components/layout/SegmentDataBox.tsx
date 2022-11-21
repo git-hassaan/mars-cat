@@ -41,13 +41,14 @@ interface IProps {
     appDispatch: Function;
     toggle: any;
     setToggle: Function;
+    tbRowData: any;
 }
 
 function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps) => {
+const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData }: IProps) => {
     const [GetSegmentTranslations, { data, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS
     );
@@ -77,6 +78,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         }
     }, [selectedRow,]);
 
+    useEffect(() => {
+        addRow("");
+    }, [tbRowData]);
 
     useEffect(() => {
         //  console.log(translationData, "TRANSLATION DATA1")
@@ -147,7 +151,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         if (reason === 'clickaway') {
             return;
         }
-
         setOpen(false);
     };
 
@@ -189,9 +192,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
         setValue(newValue);
     };
 
-    const addRow = () => {
+    const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
-        if (table && tbSource !== "" && tbTarget !== "") {
+        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "")) {
             let temp = translationData;
 
             let tempArr: any = [];
@@ -203,10 +206,10 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                         contributor: "Azam Alvi",
                         from: "Test TB",
                         lastModified: "2022-11-11 10:55:09",
-                        sourceText: tbSource,
+                        sourceText: flag === "" ? tbRowData.source : tbSource,
                         matchRate: "100%",
-                        translatedText: tbTarget,
-                        comment: tbComment,
+                        translatedText: flag === "" ? tbRowData.target : tbTarget,
+                        comment: flag === "" ? tbRowData.comment : tbComment,
                     });
 
                     let tbData = JSON.stringify(item?.data?.tBTranslation);
@@ -224,19 +227,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                             tBTranslation: row
                         };
                     }
-
                     tempArr.push(d);
-
                     // console.log(row, "ROW");
-
                     // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
             })
-
-            // console.log('tempArr', tempArr);
-
             setTranslationData(tempArr);
-
             setTbSource("");
             setTbTarget("");
             setTbComment("");
@@ -290,8 +286,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                     reply: []
                 });
             }
-
-            // console.log(id, "add id")
             setQlData(temp);
             setQlInput("");
         }
@@ -313,7 +307,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
             setQlData(temp1);
             setQlInput("");
             setEdit(0);
-
         }
         setToggle({ seg: "query", id: 0 });
     }
@@ -342,7 +335,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
 
     const handleDelete = (id: any) => {
         var myNewArray = qlData.filter((item: any) => item.id !== id);
-        //  console.log(id, "delete id")
         setQlData(myNewArray);
     }
 
@@ -583,7 +575,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     size="small"
                                     variant="contained"
                                     color="primary"
-                                    onClick={() => addRow()}
+                                    onClick={() => addRow("flag")}
                                     disableElevation
                                     style={{ marginLeft: '8px' }}
                                 >

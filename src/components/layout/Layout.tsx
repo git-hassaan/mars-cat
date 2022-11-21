@@ -12,9 +12,11 @@ interface IProps {
 	totalPages: any,
 	currentPage: any,
 	handlePage: any,
+	tbRowData: any,
+	setTbRowData: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData }: IProps) => {
 
 
 
@@ -30,6 +32,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 						totalPages={totalPages}
 						currentPage={currentPage}
 						handlePage={handlePage}
+						setTbRowData={setTbRowData}
 					/>
 				</Grid>
 				<Grid item xs={4}>
@@ -38,6 +41,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
+						tbRowData={tbRowData}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

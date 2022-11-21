@@ -10,6 +10,9 @@ import {
   TableContainer,
   TableRow,
   Tooltip,
+  Modal,
+  Button,
+  TextField
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -45,9 +48,10 @@ interface IProps {
   totalPages: any,
   currentPage: any,
   handlePage: any,
+  setTbRowData: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -55,6 +59,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
+
+  const [sourceText, setSourceText] = React.useState("");
+  const [targetText, setTargetText] = React.useState("");
+  const [tbComment, setTbComment]: any = useState("");
 
   const { renderTags } = useRenderTags();
   // const [x, setX] = useState<any>(0);
@@ -133,6 +141,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [show, setShow] = useState(false);
 
 
+  const [open, setOpen] = useState(false);
+
+  const handleModalClose = () => {
+    setOpen(false);
+  };
 
 
   useEffect(() => {
@@ -157,6 +170,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   });
+
+  useEffect(() => {
+    const temp = appState.addNewTerm;
+    if (temp.flag === 's') {
+      setSourceText(temp.text);
+      setTargetText("");
+    }
+    else {
+      setTargetText(temp.text);
+      setSourceText("");
+    }
+  }, [appState.addNewTerm.text, appState.addNewTerm.flag]);
 
   const handleContextMenu = useCallback(
     (event) => {
@@ -599,6 +624,28 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     </div>
   }
 
+  const handleChange = (event: any, textType: any) => {
+    if (textType === 's') {
+      setSourceText(event.target.value);
+      // setTargetText("");
+    }
+    else {
+      setTargetText(event.target.value);
+      // setSourceText("");
+    }
+
+  };
+
+  const addRow = () => {
+    setTbRowData({
+      source: sourceText,
+      target: targetText,
+      comment: tbComment
+    });
+    console.log(sourceText, targetText, tbComment, "VALUES")
+  }
+
+
   return (
     <Box>
       {show ? (
@@ -610,6 +657,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           appState={appState}
           anchorPoint={anchorPoint}
           show={show}
+          setOpen={setOpen}
         />
       ) : (
         ""
@@ -710,6 +758,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             )}
                         </Box>
                       </TableCell>
+
                       <TableCell
                         className="sourceText"
                         id={"source-td" + row.id}
@@ -734,7 +783,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             className={`${classes.sourceIcon} custom_icon`}
                           />
                         </a>
-
                       </TableCell>
 
                       <TableCell>
@@ -763,6 +811,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           </Box>
                         </Box>
                       </TableCell>
+
                       <TableCell
                         className="targetText"
                         id={"custom-editor" + row.id}
@@ -830,6 +879,87 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           </div>
         </Box>
       </Paper>
+
+      <Modal
+        open={open}
+        onClose={handleModalClose}
+        aria-labelledby="parent-modal-title"
+        aria-describedby="parent-modal-description"
+        className="MuiModal-root"
+      >
+        <Box className={classes.modalStyles}>
+          <Box className={classes.modalTitle} key={0}>
+            Add new term
+          </Box>
+
+          <Box className={classes.modalBody} key={1}>
+            <Box
+              className={classes.tbFields}
+              display="flex"
+              justifyContent="space-between"
+              position="relative"
+              mb={1}
+            >
+              <Box
+                width="100%"
+                display="flex"
+                justifyContent="space-between"
+              >
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Source Term"
+                  value={sourceText}
+                  onChange={(e) => handleChange(e, "s")}
+                />
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Target Term"
+                  value={targetText}
+                  onChange={(e) => handleChange(e, "t")}
+                />
+              </Box>
+            </Box>
+
+            <Box
+              className={classes.tbFields}
+              display="flex"
+              position="relative"
+              mb={2}
+            >
+              <Box
+                width="100%"
+                display="flex"
+                justifyContent="space-between"
+              >
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Comment"
+                  value={tbComment}
+                  onChange={(e) => setTbComment(e.target.value)}
+                  style={{ width: "100%" }}
+                />
+              </Box>
+            </Box>
+          </Box>
+
+          <Box className={classes.modalFooter} key={2}>
+            <Button
+              size="small"
+              variant="contained"
+              color="primary"
+              onClick={() => { addRow(); handleModalClose(); }}
+              disableElevation
+            >
+              Add
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
+
+
     </Box>
   );
 };

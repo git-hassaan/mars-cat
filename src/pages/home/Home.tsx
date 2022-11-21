@@ -18,6 +18,11 @@ const Home = () => {
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
+    const [tbRowData, setTbRowData] = useState({
+        source: "",
+        target: "",
+        comment: ""
+    });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     let [projectId, setProjectId] = useState("202209231663918116");
@@ -144,6 +149,8 @@ const Home = () => {
                             totalPages={totalPages}
                             currentPage={currentPage}
                             handlePage={handleChangePagination}
+                            tbRowData={tbRowData}
+                            setTbRowData={setTbRowData}
                         />
                     </Box>
                     <BottomBar
