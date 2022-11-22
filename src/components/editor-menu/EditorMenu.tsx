@@ -41,7 +41,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   };
 
   return (
-    <Box className={scrollValue < 63 ? classes.sticky : classes.stickyShadow}>
+    <Box className={scrollValue < 64 ? classes.sticky : `${classes.stickyShadow} ${classes.sticky}`}>
       {ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
           return <Card className={classes.actionWrap}

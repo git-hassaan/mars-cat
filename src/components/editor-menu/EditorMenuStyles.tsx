@@ -164,15 +164,6 @@ export const useStyles = makeStyles((theme: Theme) =>
             padding: '16px 24px 16px',
         },
         stickyShadow: {
-            backgroundColor: '#e5e5e5',
-            position: 'sticky',
-            top: 0,
-            width: '100%',
-            height: 'auto',
-            borderBottom: '1px solid #e5e5e5',
-            zIndex: 999,
-            maxHeight: '103px',
-            padding: '16px 24px 16px',
             boxShadow: '0 2px 3px -2px grey'
         }
     }),
