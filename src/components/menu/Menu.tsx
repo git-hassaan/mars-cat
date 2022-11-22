@@ -21,7 +21,7 @@ import { Button, Box, Modal } from "@material-ui/core";
 
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle }: any) => {
   const classes = useStyles({});
   const user_type = appState?.user_type?.translate;
   const style = (): any => {
@@ -181,7 +181,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     // menuData("addNewTerm");
 
     setOpen(true);
-
+    setToggle({ seg: "tb", id: '', textInput: '' });
     appDispatch({
       type: "ADD_NEW_TERM",
       payload: { flag, text },

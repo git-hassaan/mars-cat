@@ -139,14 +139,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
-
-
   const [open, setOpen] = useState(false);
 
   const handleModalClose = () => {
     setOpen(false);
   };
-
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -208,9 +205,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     },
     [setAnchorPoint, appState.selected, appState.data]
   );
-
-  /* End ContextMenu */
-
 
   const onSaveSegments = (row: ISegment, flag: number) => {
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
@@ -627,13 +621,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleChange = (event: any, textType: any) => {
     if (textType === 's') {
       setSourceText(event.target.value);
-      // setTargetText("");
     }
     else {
       setTargetText(event.target.value);
-      // setSourceText("");
     }
-
   };
 
   const addRow = () => {
@@ -644,7 +635,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     });
     console.log(sourceText, targetText, tbComment, "VALUES")
   }
-
 
   return (
     <Box>
@@ -658,6 +648,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           anchorPoint={anchorPoint}
           show={show}
           setOpen={setOpen}
+          setToggle={setToggle}
         />
       ) : (
         ""
@@ -870,6 +861,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               </TableBody>
             </Table>
           </TableContainer>
+
           <div className={classes.root}>
             {(totalPages && totalPages > 1) ? <Pagination
               count={totalPages}
@@ -877,6 +869,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               onChange={handlePage}
               shape="rounded" /> : <></>}
           </div>
+
         </Box>
       </Paper>
 
@@ -956,9 +949,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               Add
             </Button>
           </Box>
+
         </Box>
       </Modal>
-
 
     </Box>
   );

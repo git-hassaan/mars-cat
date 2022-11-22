@@ -32,8 +32,16 @@ const Home = () => {
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
-    // let loading = false;
-    // let data: any = null;
+
+    const [scrollValue, setScrollValue]: any = useState(0);
+
+    useEffect(() => {
+        const onScroll = (e: any) => {
+            setScrollValue(e.target.documentElement.scrollTop);
+        };
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+    }, [scrollValue]);
 
     useEffect(() => {
         //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
@@ -111,9 +119,12 @@ const Home = () => {
         setcurretPage(value);
     }
 
+
+
     return (
         <Suspense fallback="loading">
             <div className="App">
+
                 <ThemeProvider
                     theme={
                         themeType === "dark"
@@ -136,11 +147,10 @@ const Home = () => {
 
                     <Box
                         onKeyDown={handleKeyDown}
-                        px={3}
-                        pt={2}
                         pb={8}
                     >
-                        <EditorMenu appState={state} appDispatch={dispatch} />
+                        <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
+
                         <Layout
                             toggle={toggle}
                             setToggle={setToggle}

@@ -534,6 +534,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                     justifyContent="space-between"
                                 >
                                     <TextField
+                                        id="tbText"
                                         variant="outlined"
                                         size="small"
                                         placeholder="Source Term"

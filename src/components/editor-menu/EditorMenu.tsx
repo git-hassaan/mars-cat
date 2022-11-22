@@ -9,9 +9,10 @@ import useStyles from "./EditorMenuStyles";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
+  scrollValue: any;
 }
 
-const EditorMenu = ({ appState, appDispatch }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
   const handleClick = (type: string) => {
@@ -40,7 +41,7 @@ const EditorMenu = ({ appState, appDispatch }: IProps) => {
   };
 
   return (
-    <Box>
+    <Box className={scrollValue < 63 ? classes.sticky : classes.stickyShadow}>
       {ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
           return <Card className={classes.actionWrap}
