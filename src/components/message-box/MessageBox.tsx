@@ -3,10 +3,13 @@ import { Box, Typography, Avatar, Link } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
 import ReplyIcon from '@material-ui/icons/Reply';
+import { useTranslation } from "react-i18next";
 
 const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, handleReply, isReply, reply }: any) => {
 
     const classes = useStyles();
+
+    const { t } = useTranslation();
 
     return (
         <Box className={classes.boxWrap}>
@@ -32,7 +35,7 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
                         {isReply === 1 &&
                             <Link className={classes.replyLink} onClick={() => handleReply(id)}>
                                 <ReplyIcon className={classes.transformIcon} fontSize="small" />
-                                Reply
+                                {t('common.reply')}
                             </Link>
                         }
                     </Box>
@@ -48,30 +51,10 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
                             <Box display={'flex'} alignItems={'center'}>
                                 <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
                                 <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{item.user}</Box>
-                                {/* <Box display={'flex'}>
-                                    {segId &&
-                                        <>
-                                            <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
-                                            <Box ml={1} fontSize={'12px'} display={'flex'} alignSelf={'center'} color={'#979797'}>{item.segId}</Box>
-                                        </>
-                                    }
-                                </Box> */}
                             </Box>
-                            {/* <Box height={18} display={'flex'} alignItems={'center'}>
-                            <Icons.CreateIcon onClick={() => { handleEdit(id); executeScroll() }} className={`${classes.editIcon} clickable_icon`} />
-                            <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
-                            {isReply === 1 &&
-                                <Link className={classes.replyLink} onClick={() => { handleReply(id); executeScroll() }}>
-                                    <ReplyIcon className={classes.transformIcon} fontSize="small" />
-                                    Reply
-                                </Link>
-                            }
-                        </Box> */}
                         </Box>
                     </Box>
-
                 )
-
                 : ''}
         </Box>
     );

@@ -10,6 +10,7 @@ import {
 } from "@material-ui/core";
 import * as Icons from "src/material-ui";
 import { withStyles, Theme } from "@material-ui/core/styles";
+import { useTranslation } from "react-i18next";
 
 const ReplaceBody = (
     classes: any,
@@ -49,6 +50,7 @@ const ReplaceBody = (
             }
         },
     }))(Tooltip);
+    const { t } = useTranslation();
 
     return (
         <Box p={3} display="flex" justifyContent="flex-start">
@@ -60,7 +62,7 @@ const ReplaceBody = (
                     id='searchSourceText'
                     variant="outlined"
                     size="small"
-                    placeholder="Original"
+                    placeholder={t("common.original") as any}
                     onChange={searchSourceText}
                     value={value}
                 />
@@ -69,14 +71,14 @@ const ReplaceBody = (
                     variant="outlined"
                     size="small"
                     onChange={searchTargetText}
-                    placeholder="Translation"
+                    placeholder={t("common.translation") as any}
                     value={targetValue}
 
                 />
                 <TextField
                     variant="outlined"
                     size="small"
-                    placeholder="Replace with"
+                    placeholder={t("common.replaceWith") as any}
                     className={classes.replaceWithField}
                     onChange={replaceText}
                 />
@@ -89,7 +91,7 @@ const ReplaceBody = (
                         disabled={disableReplace}
                         onClick={handleReplaceWith}
                     >
-                        Replace
+                        {t("common.replace") as any}
                     </Button>
 
                     <Button

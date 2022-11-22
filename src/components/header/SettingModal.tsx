@@ -17,6 +17,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     const [mode, setMode] = React.useState(themeType);
     const { i18n } = useTranslation();
     const [laguage, setLanguage] = React.useState("en");
+    const { t } = useTranslation();
 
     const handleLanguageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         console.log('==>', e?.target?.value);
@@ -45,10 +46,10 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     }
 
     return (
-        <ScrollDialog title="Settings" open={open} setOpen={setOpen} handleSubmit={handleSubmit}>
+        <ScrollDialog title={t('header.settings')} open={open} setOpen={setOpen} handleSubmit={handleSubmit}>
             <Box minWidth={450} px={2.5} pt={3} pb={.75}>
                 <Box maxWidth={250} mb={2}>
-                    <Typography component={'span'} className={classes.modalContentTitle}>Font size</Typography>
+                    <Typography component={'span'} className={classes.modalContentTitle}>{t('header.fontSize')}</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <PrettoSlider
                             value={size}
@@ -61,19 +62,19 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                     </Box>
                 </Box>
                 <Box>
-                    <Typography component={'span'} className={classes.modalContentTitle}>Editor Mode</Typography>
+                    <Typography component={'span'} className={classes.modalContentTitle}>{t('header.editorMode')}</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <FormControl>
                             <RadioGroup name="mode" value={mode} onChange={handleModeChange}>
-                                <FormControlLabel value="green" control={<Radio />} label="Green Mode" />
-                                <FormControlLabel value="light" control={<Radio />} label="Normal Mode" />
-                                <FormControlLabel value="dark" control={<Radio />} label="Dark Mode" />
+                                <FormControlLabel value="green" control={<Radio />} label={t('header.greenMode')} />
+                                <FormControlLabel value="light" control={<Radio />} label={t('header.normalMode')} />
+                                <FormControlLabel value="dark" control={<Radio />} label={t('header.darkMode')} />
                             </RadioGroup>
                         </FormControl>
                     </Box>
                 </Box>
                 <Box mt={2}>
-                    <Typography component={'span'} className={classes.modalContentTitle}>Editor Language</Typography>
+                    <Typography component={'span'} className={classes.modalContentTitle}>{t('header.editorLanguage')}</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <FormControl>
                             <RadioGroup name="laguage" value={laguage} onChange={handleLanguageChange}>

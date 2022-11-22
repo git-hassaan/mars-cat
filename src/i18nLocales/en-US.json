@@ -1,15 +1,17 @@
 {
     "header": {
-        "submit": "Submit",
-        "settings": "Settings",
-        "shortcut": "Shortcut",
+        "backToTaskList": "Back To Task List",
+        "editorLanguage": "Editor Language",
+        "normalMode": "Normal Mode",
         "helpCenter": "Help Center",
-        "fontSize": "Font size",
         "editorMode": "Editor Mode",
         "greenMode": "Green Mode",
-        "normalMode": "Normal Mode",
+        "fontSize": "Font size",
         "darkMode": "Dark Mode",
-        "editorLanguage": "Editor Language",
+        "shortcut": "Shortcut",
+        "settings": "Settings",
+        "submit": "Submit",
+        "segments": "Segments",
         "sure": "Sure"
     },
     "shortcuts": {
@@ -114,7 +116,6 @@
         "fuzzyMatches": "Fuzzy Matches",
         "contextMatches": "Context Matches",
         "autoTranslate": "Auto Translation",
-        "translated": "Translated",
         "rejected": "Rejected",
         "approved": "Approved",
         "unconfirmed": "Unconfirmed",
@@ -156,8 +157,7 @@
         "add": "Add",
         "copyLink": "Copy Link",
         "enterQuery": "Enter query log",
-        "all": "All",
-        "reply": "Reply"
+        "all": "All"
     },
     "concordanceSearch": {
         "title": "CONCORDANCE SEARCH",
@@ -193,17 +193,20 @@
         "critical": "Critical"
     },
     "common": {
-        "mergeSegments": "Merge Segments",
-        "translation": "Translation",
-        "segment": "Segment",
         "copy": "Copy",
-        "machineTranslation": "Machine Translation",
-        "targetSame": "Target Same as Source",
-        "addTerm": "Add Term",
-        "clearTranslation": "Clear Translation",
-        "copySourceToTarget": "Copy Source to Target",
-        "trackChanges": "Track Changes",
+        "error": "Error",
+        "reply": "Reply",
         "replace": "Replace",
-        "reviewed": "Reviewed"
+        "segment": "Segment",
+        "addTerm": "Add Term",
+        "reviewed": "Reviewed",
+        "translated": "Translated",
+        "translation": "Translation",
+        "trackChanges": "Track Changes",
+        "mergeSegments": "Merge Segments",
+        "targetSame": "Target Same as Source",
+        "clearTranslation": "Clear Translation",
+        "machineTranslation": "Machine Translation",
+        "copySourceToTarget": "Copy Source to Target"
     }
 }
