@@ -10,6 +10,9 @@ import {
   TableContainer,
   TableRow,
   Tooltip,
+  Modal,
+  Button,
+  TextField
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -45,9 +48,10 @@ interface IProps {
   totalPages: any,
   currentPage: any,
   handlePage: any,
+  setTbRowData: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -55,6 +59,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [translationDataCount, setTranslationDataCount] = useState(0);
   const [selected, setSelected] = useState<string | number>("");
   const [previousTarget, setPreviusTarget] = useState("");
+
+  const [sourceText, setSourceText] = React.useState("");
+  const [targetText, setTargetText] = React.useState("");
+  const [tbComment, setTbComment]: any = useState("");
 
   const { renderTags } = useRenderTags();
   // const [x, setX] = useState<any>(0);
@@ -71,12 +79,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
     diacritics: true,
-    accuracy: "complementary",
+    accuracy: "partially",
     debug: false,
     caseSensitive: false,
     'done': function (totalMatches: any) {
       if (totalMatches) {
         setTranslationDataCount(totalMatches);
+        console.log(totalMatches, "mactches")
       }
     }
   });
@@ -130,9 +139,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
 
-
-
+  const handleModalClose = () => {
+    setOpen(false);
+  };
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -156,6 +167,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   });
+
+  useEffect(() => {
+    const temp = appState.addNewTerm;
+    if (temp.flag === 's') {
+      setSourceText(temp.text);
+      setTargetText("");
+    }
+    else {
+      setTargetText(temp.text);
+      setSourceText("");
+    }
+  }, [appState.addNewTerm.text, appState.addNewTerm.flag]);
 
   const handleContextMenu = useCallback(
     (event) => {
@@ -182,9 +205,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     },
     [setAnchorPoint, appState.selected, appState.data]
   );
-
-  /* End ContextMenu */
-
 
   const onSaveSegments = (row: ISegment, flag: number) => {
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
@@ -273,7 +293,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
-        if (el.id != row.id)
+        if (el.id !== row.id)
           if (el.source === row.source && el.propagation === true)
             idArray.push(el.id);
       });
@@ -281,9 +301,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
         if (el.id === row.id && el.propagation === true) {
-          let i = 0;
-          for (i = 0; i < idArray.length; i++) {
-            if (idArray[i] != row.id) {
+          for (let i = 0; i < idArray.length; i++) {
+            if (idArray[i] !== row.id) {
               appState.data.forEach((item: any) => {
                 if (item.id === idArray[i]) {
                   let editorHTML = document.getElementById(
@@ -468,9 +487,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     } else {
       setTargetValue(e.target.value);
       setTranslationDataCount(0);
-      var context = document.querySelectorAll(".targetText");
-      var instance = new Mark(context);
-      instance.unmark(markOption);
+      var contxt = document.querySelectorAll(".targetText");
+      var instance1 = new Mark(contxt);
+      instance1.unmark(markOption);
 
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
@@ -514,9 +533,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     } else {
       setValue(e.target.value);
       setTranslationDataCount(0);
-      var context = document.querySelectorAll(".sourceText");
-      var instance = new Mark(context);
-      instance.unmark(markOption);
+      var contxt = document.querySelectorAll(".sourceText");
+      var instance1 = new Mark(contxt);
+      instance1.unmark(markOption);
       // setTranslationData(appState && appState.data?appState.data:[]);
     }
   };
@@ -599,6 +618,24 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     </div>
   }
 
+  const handleChange = (event: any, textType: any) => {
+    if (textType === 's') {
+      setSourceText(event.target.value);
+    }
+    else {
+      setTargetText(event.target.value);
+    }
+  };
+
+  const addRow = () => {
+    setTbRowData({
+      source: sourceText,
+      target: targetText,
+      comment: tbComment
+    });
+    console.log(sourceText, targetText, tbComment, "VALUES")
+  }
+
   return (
     <Box>
       {show ? (
@@ -610,6 +647,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           appState={appState}
           anchorPoint={anchorPoint}
           show={show}
+          setOpen={setOpen}
+          setToggle={setToggle}
         />
       ) : (
         ""
@@ -660,6 +699,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             propagaionData.map(
                               (item1: any, propIndex: number) =>
                                 item1.map((item2: any, i: number) => {
+
+                                  // if (item2.id !== row.id) return null;
+
+
                                   if (item2.id === row.id) {
                                     if (
                                       propagaionData[propIndex][i][
@@ -695,12 +738,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                                           </IconButton>
                                         </Box>
                                       );
+                                    } else {
+                                      return <></>
                                     }
+                                  }
+                                  else {
+                                    return <></>
                                   }
                                 })
                             )}
                         </Box>
                       </TableCell>
+
                       <TableCell
                         className="sourceText"
                         id={"source-td" + row.id}
@@ -720,7 +769,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             __html: renderTags(row.source),
                           }}
                         />
-                        <a onClick={() => { if (!row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
+                        <a href="/#" onClick={() => { if (!row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
                           <Icons.LogoutIcon
                             className={`${classes.sourceIcon} custom_icon`}
                           />
@@ -753,6 +802,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           </Box>
                         </Box>
                       </TableCell>
+
                       <TableCell
                         className="targetText"
                         id={"custom-editor" + row.id}
@@ -811,6 +861,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               </TableBody>
             </Table>
           </TableContainer>
+
           <div className={classes.root}>
             {(totalPages && totalPages > 1) ? <Pagination
               count={totalPages}
@@ -818,8 +869,90 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               onChange={handlePage}
               shape="rounded" /> : <></>}
           </div>
+
         </Box>
       </Paper>
+
+      <Modal
+        open={open}
+        onClose={handleModalClose}
+        aria-labelledby="parent-modal-title"
+        aria-describedby="parent-modal-description"
+        className="MuiModal-root"
+      >
+        <Box className={classes.modalStyles}>
+          <Box className={classes.modalTitle} key={0}>
+            Add new term
+          </Box>
+
+          <Box className={classes.modalBody} key={1}>
+            <Box
+              className={classes.tbFields}
+              display="flex"
+              justifyContent="space-between"
+              position="relative"
+              mb={1}
+            >
+              <Box
+                width="100%"
+                display="flex"
+                justifyContent="space-between"
+              >
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Source Term"
+                  value={sourceText}
+                  onChange={(e) => handleChange(e, "s")}
+                />
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Target Term"
+                  value={targetText}
+                  onChange={(e) => handleChange(e, "t")}
+                />
+              </Box>
+            </Box>
+
+            <Box
+              className={classes.tbFields}
+              display="flex"
+              position="relative"
+              mb={2}
+            >
+              <Box
+                width="100%"
+                display="flex"
+                justifyContent="space-between"
+              >
+                <TextField
+                  variant="outlined"
+                  size="small"
+                  placeholder="Comment"
+                  value={tbComment}
+                  onChange={(e) => setTbComment(e.target.value)}
+                  style={{ width: "100%" }}
+                />
+              </Box>
+            </Box>
+          </Box>
+
+          <Box className={classes.modalFooter} key={2}>
+            <Button
+              size="small"
+              variant="contained"
+              color="primary"
+              onClick={() => { addRow(); handleModalClose(); }}
+              disableElevation
+            >
+              Add
+            </Button>
+          </Box>
+
+        </Box>
+      </Modal>
+
     </Box>
   );
 };

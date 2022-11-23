@@ -20,11 +20,10 @@ export const initialState: IAppState = {
   selected: 0,
   segmentData: {},
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
+  addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
   selectedRow: {}
 };
-
-
 
 let focus: any;
 
@@ -251,9 +250,12 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         // console.log(' -=-=->> ', tStatusValue);
         row.tStatusValue = tStatusValue;
+
         let doc: any = document.getElementById('custom-editor' + row.id);
-        if (doc)
+        if (doc) {
           doc.innerHTML = text;
+        }
+
         handlePropagation(undefined, row);
 
       }
@@ -354,6 +356,21 @@ const boldText = (state: IAppState) => {
   return { ...state };
 }
 
+const addNewTerm = (state: IAppState, action: IAction) => {
+  if (focus !== "") {
+    const text = action.payload.text;
+    if (text !== "") {
+      state.addNewTerm.flag = action.payload.flag;
+      state.addNewTerm.text = text;
+    }
+    else {
+      state.addNewTerm.flag = "s";
+      state.addNewTerm.text = "";
+    }
+  }
+  return { ...state };
+};
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -376,7 +393,6 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "WHITE_SPACES":
       // return showWhiteSpace(state);
       return state;
-
     case "BOLD":
       return boldText(state);
     case "COPY":
@@ -395,6 +411,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return concordanceSearch(state, action);
     case "CONCORDANCE_REPLACE":
       return concordanceReplace(state, action);
+    case "ADD_NEW_TERM":
+      return addNewTerm(state, action);
     case "SELECTED":
       return setSelected(state, action);
     default:

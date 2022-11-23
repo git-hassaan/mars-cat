@@ -20,7 +20,6 @@ import { TabPanel } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "./BottomBarStyles";
 import { IAppState } from "src/interfaces";
-import { title } from "process";
 
 interface IProps {
     value: string;
@@ -34,13 +33,12 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const [flag, setFlag] = React.useState("");
     const [text, setText] = React.useState("");
     const [concordanceData, setConcordanceData] = useState([]);
-    const [toolData, setToolData] = useState([]);
 
     const handleChange = (event: any) => {
         setText(event.target.value);
     };
     const handleClick = (event: any, row: any) => {
-        if (row && event.detail == 2)
+        if (row && event.detail === 2)
             appDispatch({
                 type: "CONCORDANCE_REPLACE",
                 payload: { row, text },
@@ -72,7 +70,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     }))(Tooltip);
     const title = (id: any) => {
         let text = "";
-        concordanceData.map((el: any) => {
+        concordanceData.forEach((el: any) => {
             if (el.id === id)
                 text =
                     "Origin: " +
