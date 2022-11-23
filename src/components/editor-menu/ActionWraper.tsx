@@ -255,11 +255,19 @@ const ActionWraper = ({
     const dataArray = appState.data;
     const idArray: any = [];
     if (filters[0] !== "All Segments") {
+
       dataArray.forEach((row: any) => {
+        let val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
+        let match = parseInt(val?.matchRate?.replace('%', ''));
+
         if (((filters.some((elem: any) => elem === "Empty") && row.target === "")
           || (filters.some((elem: any) => elem === "Target Same as Source") && row.target === row.source)
           || (filters.some((elem: any) => elem === "Contains Tags") && (isTag(row.source) || isTag(row.target)))
-          //  100% matches, Fuzzy Matches, Context Matches, Auto translation 
+
+          || (filters.some((elem: any) => elem === "100% Matches") && (row.tStatusType === 'TM' && match === 100))
+          || (filters.some((elem: any) => elem === "Fuzzy Matches") && (row.tStatusType === 'TM' && match > 79 && match < 100))
+          || (filters.some((elem: any) => elem === "Auto Translation") && row.tStatusType === 'AT')
+
           || (filters.some((name: any) => name.toLowerCase() === row.state))
           || (filters.some((name: any) => name === 'Not Translated') && row.state === 'initial')
           || (filters.some((name: any) => name === 'Unconfirmed') && (row.state === 'initial' || row.state === 'draft'))
