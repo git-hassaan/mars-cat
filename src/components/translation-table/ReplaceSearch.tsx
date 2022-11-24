@@ -130,11 +130,11 @@ const ReplaceBody = (
                         </IconButton>
                     </LightTooltip>
                 ) : (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
-                        <IconButton disabled>
-                            <Icons.CachedRoundedIcon />
-                        </IconButton>
-                    </LightTooltip>
+
+                    <IconButton disabled>
+                        <Icons.CachedRoundedIcon />
+                    </IconButton>
+
                 )}
                 <LightTooltip title="Remove all filters" placement="bottom-start">
                     <IconButton onClick={handleClearFilters} style={{ width: 48 }}>

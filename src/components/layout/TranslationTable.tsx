@@ -211,8 +211,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
 
-    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+    console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+      row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
 
     let data = [
       {
@@ -228,12 +228,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
     ];
 
-    if (target1 !== previousTarget || flag === 1)
+    if (target1 !== previousTarget || flag === 1) {
+      console.log(target1, ' saving ......');
+
       SaveSegments({
         variables: {
           data: data
         }
       });
+    }
   }
 
   const checkPropagation = () => {
@@ -382,7 +385,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    handlePropagation(handleInput);
+    handlePropagation();
     appState.selected = row.id;
     setSelected(row.id);
     //  alert(abc)
@@ -420,7 +423,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setSelected(row.id);
     // console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
-    handlePropagation(handleInput);
+    handlePropagation();
     // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
@@ -591,10 +594,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setTargetValue("");
   };
 
-  const handlePropagation = (handlePropagation: Function) => {
+  const handlePropagation = () => {
+
     appDispatch({
       type: "SELECTED",
-      payload: handlePropagation,
+      payload: { handleProp: handleInput, handleSav: onSaveSegments },
     });
   };
 
@@ -761,7 +765,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onInput={(e: any) => handleInput(e, row)}
-                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation() }}
                       >
                         <div
                           style={style()}
@@ -820,7 +824,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           TargetKeyDown(e, appDispatch, appState, flag, menuData);
                         }
                         }
-                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
                           onSaveSegments(translationData[ind], 0);
