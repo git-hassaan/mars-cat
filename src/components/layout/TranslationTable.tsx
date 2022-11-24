@@ -211,8 +211,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
 
-    console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-      row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
 
     let data = [
       {
@@ -229,7 +229,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     ];
 
     if (target1 !== previousTarget || flag === 1) {
-      console.log(target1, ' saving ......');
+      //  console.log(target1, ' saving ......');
 
       SaveSegments({
         variables: {
