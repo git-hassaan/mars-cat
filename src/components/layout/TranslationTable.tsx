@@ -75,6 +75,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
   const [data, setData]: any = useState(null);
+
   const [error, setError]: any = useState('');
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
@@ -95,8 +96,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     onCompleted: (data: any) => {
       setData(data);
     }, onError: (error: any) => {
-
-      alert(error);
+      console.log(error);
+      //  alert(error);
     }
   });
 
@@ -211,8 +212,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
 
-    console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-      row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
+    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
 
     let data = [
       {
@@ -229,7 +230,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     ];
 
     if (target1 !== previousTarget || flag === 1) {
-      console.log(target1, ' saving ......');
+      //  console.log(target1, ' saving ......');
 
       SaveSegments({
         variables: {
@@ -638,6 +639,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       comment: tbComment
     });
     console.log(sourceText, targetText, tbComment, "VALUES")
+  }
+
+  if (data) {
+
   }
 
   return (
