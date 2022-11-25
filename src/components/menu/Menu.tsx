@@ -238,13 +238,12 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
     setMenuItem(tempArr);
 
-  }, [isLocked, menuItem, user_type]);
+  }, [isLocked, user_type]);
 
 
   return (
     <>
       {show ?
-
         <div style={style()}>
           {menuItem.map((item: any, index: any) =>
             item.enable === 1 ?

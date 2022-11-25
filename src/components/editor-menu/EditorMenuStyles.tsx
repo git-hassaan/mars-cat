@@ -43,8 +43,6 @@ export const useStyles = makeStyles((theme: Theme) =>
             marginTop: -1,
         },
         headerMenu: {
-            marginTop: 63,
-            marginLeft: 40,
             '& .MuiPaper-root': {
                 filter: 'drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.2))',
                 boxShadow: 'none'
@@ -57,9 +55,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                     marginRight: 4
                 }
             },
-            '& .MuiPaper-root.MuiMenu-paper.MuiPopover-paper.MuiPaper-elevation8.MuiPaper-rounded': {
-                top: '86px !important',
-            }
         },
         buttonGroup: {
             display: 'flex !important',
