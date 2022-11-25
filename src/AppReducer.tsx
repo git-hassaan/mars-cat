@@ -159,6 +159,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
             renderTags(row.source);
         //  + '</span>';
         row.target = row.source;
+        row.tStatusType = "";
+        row.tStatusValue = "";
         handlePropagation("", row);
       }
     });
@@ -174,6 +176,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
         renderTags(row.source)
     // +  '</span>';
     row.target = row.source;
+    row.tStatusType = "";
+    row.tStatusValue = "";
   });
   return { ...state };
 };
@@ -186,6 +190,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
         editorHTML.innerHTML = ' ';
         row.target = '';
+        row.tStatusType = "";
+        row.tStatusValue = "";
         handlePropagation("", row);
       }
     }
@@ -200,6 +206,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
       editorHTML.innerHTML = ' ';
       row.target = '';
+      row.tStatusType = "";
+      row.tStatusValue = "";
     }
   });
   return { ...state };
@@ -221,6 +229,8 @@ const mergeSegments = (state: IAppState, action: IAction) => {
           editorHTML.innerHTML =
             //  '<span contenteditable class="editorjs"> ' +
             renderTags(next_t)
+          element.tStatusType = "";
+          element.tStatusValue = "";
           // + '</span>';
         }
       }
