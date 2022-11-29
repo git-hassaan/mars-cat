@@ -28,9 +28,11 @@ export const initialState: IAppState = {
 let focus: any;
 
 let handlePropagation: Function;
+let saveSegment: Function;
 
 const setSelected = (state: IAppState, action: IAction) => {
-  handlePropagation = action?.payload;
+  handlePropagation = action?.payload.handleProp;
+  saveSegment = action?.payload.handleSav;
   focus = state.selected;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
@@ -159,6 +161,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
+        row.tStatusType = "";
+        row.tStatusValue = "";
         handlePropagation("", row);
       }
     });
@@ -176,6 +180,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
     row.tStatusType = "";
     row.tStatusValue = "";
     row.target = row.source;
+    row.tStatusType = "";
+    row.tStatusValue = "";
   });
   return { ...state };
 };
@@ -190,6 +196,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = '';
+        row.tStatusType = "";
+        row.tStatusValue = "";
         handlePropagation("", row);
       }
     }
@@ -206,6 +214,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       row.tStatusType = "";
       row.tStatusValue = "";
       row.target = '';
+      row.tStatusType = "";
+      row.tStatusValue = "";
     }
   });
   return { ...state };
@@ -227,6 +237,8 @@ const mergeSegments = (state: IAppState, action: IAction) => {
           editorHTML.innerHTML =
             //  '<span contenteditable class="editorjs"> ' +
             renderTags(next_t)
+          element.tStatusType = "";
+          element.tStatusValue = "";
           // + '</span>';
         }
       }
@@ -253,6 +265,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
+
         row.tStatusType = flag;
         let from = (flag === 'AT') ? action.payload.engine : action.payload.from;
         let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
@@ -265,10 +278,12 @@ const translationMatches = (state: IAppState, action: IAction) => {
         }
 
         handlePropagation(undefined, row);
+        saveSegment(row, 1);
 
       }
     });
   }
+
 
   return { ...state };
 };
@@ -311,6 +326,7 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
             element.tStatusType = 'c' + element.tStatusType;
           }
           handlePropagation(undefined, element);
+          saveSegment(element, 1);
         }
       });
     }
