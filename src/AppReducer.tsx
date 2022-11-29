@@ -156,6 +156,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
             // '<span contenteditable class="editorjs">' +
             renderTags(row.source);
         //  + '</span>';
+        row.tStatusType = "";
+        row.tStatusValue = "";
         row.target = row.source;
         handlePropagation("", row);
       }
@@ -171,6 +173,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
         //  '<span contenteditable class="editorjs">' +
         renderTags(row.source)
     // +  '</span>';
+    row.tStatusType = "";
+    row.tStatusValue = "";
     row.target = row.source;
   });
   return { ...state };
@@ -183,6 +187,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
         editorHTML.innerHTML = ' ';
+        row.tStatusType = "";
+        row.tStatusValue = "";
         row.target = '';
         handlePropagation("", row);
       }
@@ -197,6 +203,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     if (editorHTML) {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
       editorHTML.innerHTML = ' ';
+      row.tStatusType = "";
+      row.tStatusValue = "";
       row.target = '';
     }
   });
