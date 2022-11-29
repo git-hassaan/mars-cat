@@ -35,6 +35,7 @@ export interface IAppState {
   selected: string | number;
   segmentData: any;
   concordSearch: any;
+  addNewTerm: any;
   user_type: any;
   selectedRow: any;
 }

@@ -447,7 +447,33 @@ export const useStyles = makeStyles((theme: Theme) =>
         deleteIconButton: {
             width: '22px',
             height: '22px'
-        }
+        },
+        modalStyles: {
+            position: 'absolute' as 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 'auto',
+            backgroundColor: '#ffffff',
+            border: '1px solid #dedede',
+            borderRadius: '4px',
+            boxShadow: '24',
+        },
+        modalTitle: {
+            padding: '16px 20px 16px 20px',
+            borderBottom: '1px solid #dedede',
+            fontSize: '20px',
+            fontWeight: 'bold'
+        },
+        modalBody: {
+            padding: '20px',
+        },
+        modalFooter: {
+            padding: '16px 20px 16px 20px',
+            borderTop: '1px solid #dedede',
+            display: 'flex',
+            justifyContent: 'right'
+        },
     }),
 );
 

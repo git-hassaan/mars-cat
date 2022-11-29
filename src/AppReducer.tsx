@@ -20,11 +20,10 @@ export const initialState: IAppState = {
   selected: 0,
   segmentData: {},
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
+  addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
   selectedRow: {}
 };
-
-
 
 let focus: any;
 
@@ -159,10 +158,11 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
             // '<span contenteditable class="editorjs">' +
             renderTags(row.source);
         //  + '</span>';
-        row.target = row.source;
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
+        row.tStatusType = "";
+        row.tStatusValue = "";
         handlePropagation("", row);
       }
     });
@@ -178,8 +178,10 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
         renderTags(row.source)
     // +  '</span>';
     row.tStatusType = "";
-        row.tStatusValue = "";
+    row.tStatusValue = "";
     row.target = row.source;
+    row.tStatusType = "";
+    row.tStatusValue = "";
   });
   return { ...state };
 };
@@ -194,6 +196,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = '';
+        row.tStatusType = "";
+        row.tStatusValue = "";
         handlePropagation("", row);
       }
     }
@@ -208,8 +212,10 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
       editorHTML.innerHTML = ' ';
       row.tStatusType = "";
-        row.tStatusValue = "";
+      row.tStatusValue = "";
       row.target = '';
+      row.tStatusType = "";
+      row.tStatusValue = "";
     }
   });
   return { ...state };
@@ -230,6 +236,9 @@ const mergeSegments = (state: IAppState, action: IAction) => {
         if (editorHTML?.innerHTML) {
           editorHTML.innerHTML =
             renderTags(next_t)
+          element.tStatusType = "";
+          element.tStatusValue = "";
+          // + '</span>';
         }
       }
     }
@@ -255,19 +264,24 @@ const translationMatches = (state: IAppState, action: IAction) => {
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
+
         row.tStatusType = flag;
         let from = (flag === 'AT') ? action.payload.engine : action.payload.from;
         let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         // console.log(' -=-=->> ', tStatusValue);
         row.tStatusValue = tStatusValue;
+
         let doc: any = document.getElementById('custom-editor' + row.id);
-        if (doc)
+        if (doc) {
           doc.innerHTML = text;
+        }
+
         handlePropagation(undefined, row);
         saveSegment(row, 1);
       }
     });
   }
+
 
   return { ...state };
 };
@@ -363,6 +377,21 @@ const boldText = (state: IAppState) => {
   return { ...state };
 }
 
+const addNewTerm = (state: IAppState, action: IAction) => {
+  if (focus !== "") {
+    const text = action.payload.text;
+    if (text !== "") {
+      state.addNewTerm.flag = action.payload.flag;
+      state.addNewTerm.text = text;
+    }
+    else {
+      state.addNewTerm.flag = "s";
+      state.addNewTerm.text = "";
+    }
+  }
+  return { ...state };
+};
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -403,6 +432,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return concordanceSearch(state, action);
     case "CONCORDANCE_REPLACE":
       return concordanceReplace(state, action);
+    case "ADD_NEW_TERM":
+      return addNewTerm(state, action);
     case "SELECTED":
       return setSelected(state, action);
     default:

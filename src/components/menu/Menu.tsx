@@ -17,10 +17,12 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
+import { Button, Box, Modal } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
 
 
-const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoint, show }: any) => {
+
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle }: any) => {
   const classes = useStyles({});
   const user_type = appState?.user_type?.translate;
   const style = (): any => {
@@ -118,15 +120,9 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
     menuData("approved");
   };
 
-
   const onTranslationRejected = (e: any) => {
     console.log("onTranslationRejected ", e);
     menuData("rejected");
-  };
-
-  const onAddNewTerm = (e: any) => {
-    console.log("onAddNewTerm ", e);
-    menuData("addNewTerm");
   };
 
   const onApplyMachineTranslation = (e: any) => {
@@ -182,17 +178,17 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
     });
   };
 
-  // const windowOrMac = () => {
+  const onAddNewTerm = (e: any) => {
+    console.log("onAddNewTerm ", e);
+    // menuData("addNewTerm");
 
-
-  //   window.navigator.userAgent.indexOf("Mac") !== -1
-  //     ? setCheckOs(false)
-  //     : setCheckOs(true);
-  // };
-  // React.useEffect(() => {
-  //   windowOrMac();
-
-  // }, []);
+    setOpen(true);
+    setToggle({ seg: "tb", id: '', textInput: '' });
+    appDispatch({
+      type: "ADD_NEW_TERM",
+      payload: { flag, text },
+    });
+  };
 
 
   const [menuItem, setMenuItem]: any = useState([
@@ -244,15 +240,13 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
 
     setMenuItem(tempArr);
 
-  }, [isLocked]);
+  }, [isLocked, user_type]);
 
   const { t } = useTranslation();
 
   return (
-
     <>
       {show ?
-
         <div style={style()}>
           {menuItem.map((item: any, index: any) =>
             item.enable === 1 ?
@@ -273,7 +267,9 @@ const Menu = ({ x, y, menuData, flag, isLocked, appDispatch, appState, anchorPoi
               :
               <></>
           )}
-        </div> : ''}</>
+        </div> : ''}
+
+    </>
   );
 };
 

@@ -1,10 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { Box, Grid } from "@material-ui/core";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
-// import CommentBox from "./CommentBox";
-// import StyleGuideBox from "./StyleGuideBox";
-// import QAReport from "./QAReport";
 import { IAppState } from "src/interfaces";
 
 interface IProps {
@@ -15,14 +12,16 @@ interface IProps {
 	totalPages: any,
 	currentPage: any,
 	handlePage: any,
+	tbRowData: any,
+	setTbRowData: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage }: IProps) => {
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData }: IProps) => {
 
 
 
 	return (
-		<Box mt={1.5}>
+		<Box px={3}>
 			<Grid container spacing={4}>
 				<Grid item xs={8}>
 					<TranslationTable
@@ -33,6 +32,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 						totalPages={totalPages}
 						currentPage={currentPage}
 						handlePage={handlePage}
+						setTbRowData={setTbRowData}
 					/>
 				</Grid>
 				<Grid item xs={4}>
@@ -41,6 +41,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
+						tbRowData={tbRowData}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

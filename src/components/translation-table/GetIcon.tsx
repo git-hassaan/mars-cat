@@ -10,7 +10,7 @@ import ErrorIcon from "@material-ui/icons/Error";
 
 const GetIconRandom = (classes: any, state: string, tValue: string) => {
 
-    let val = tValue ? JSON.parse(tValue) : {};
+    let val = tValue ? JSON?.parse(tValue) : {};
 
     let value = parseInt(val?.matchRate?.replace('%', ''));
 

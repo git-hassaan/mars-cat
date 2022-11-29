@@ -21,6 +21,11 @@ const Home = () => {
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
+    const [tbRowData, setTbRowData] = useState({
+        source: "",
+        target: "",
+        comment: ""
+    });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     let [projectId, setProjectId] = useState("202209231663918116");
@@ -30,8 +35,16 @@ const Home = () => {
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
-    // let loading = false;
-    // let data: any = null;
+
+    const [scrollValue, setScrollValue]: any = useState(0);
+
+    useEffect(() => {
+        const onScroll = (e: any) => {
+            setScrollValue(e.target.documentElement.scrollTop);
+        };
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+    }, [scrollValue]);
 
     useEffect(() => {
         //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
@@ -111,9 +124,12 @@ const Home = () => {
         setcurretPage(value);
     }
 
+
+
     return (
         <Suspense fallback="loading">
             <div className="App">
+
                 <ThemeProvider
                     theme={
                         themeType === "dark"
@@ -136,11 +152,10 @@ const Home = () => {
 
                     <Box
                         onKeyDown={handleKeyDown}
-                        px={3}
-                        pt={2}
                         pb={8}
                     >
-                        <EditorMenu appState={state} appDispatch={dispatch} />
+                        <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
+
                         <Layout
                             toggle={toggle}
                             setToggle={setToggle}
@@ -149,6 +164,8 @@ const Home = () => {
                             totalPages={totalPages}
                             currentPage={currentPage}
                             handlePage={handleChangePagination}
+                            tbRowData={tbRowData}
+                            setTbRowData={setTbRowData}
                         />
                     </Box>
                     <BottomBar

@@ -16,20 +16,17 @@ import {
   Tooltip
 } from "@material-ui/core";
 import { ArrowDropDownIcon } from "src/material-ui";
-import { IButton, Options } from "./Interfaces";
+import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
 import useStyles from "./EditorMenuStyles";
 import { IState } from "./ActionReducer";
-// import { isTemplateExpression } from 'typescript';
 import LaunchIcon from "@material-ui/icons/Launch";
 import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
-// import AppReducer, { initialState } from "../../AppReducer";
 import { withStyles, Theme } from "@material-ui/core/styles";
-import { useMutation, gql } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
-import { isTemplateExpression } from "typescript";
 import { useTranslation } from "react-i18next";
 
 
@@ -58,7 +55,7 @@ const ActionWraper = ({
   const [anchorEl, setAnchorEl]: any = useState<IAnchor>();
   // const [state1, dispatch] = useReducer(AppReducer, initialState);
   const [open, setOpen] = useState(false);
-  const [SaveSegments, { data, error, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
+  const [SaveSegments, { data, loading }] = useMutation(SAVE_SEGMENTS, { errorPolicy: 'all' });
 
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
@@ -211,7 +208,7 @@ const ActionWraper = ({
   }
   const [state, setState] = useState([
     {
-      name: 'filters.allSegments',
+      name: t('filters.allSegments'),
       status: true,
     },
   ]);
@@ -324,10 +321,9 @@ const ActionWraper = ({
   return (
     <Card className={classes.actionWrap}>
       <CardContent>
-        <ButtonGroup variant="outlined" color="default">
-          {actionButtons.map((item: IButton, index) => (
-            <Box key={index}>
-
+        {actionButtons.map((item: IButton, index) => (
+          <Box key={index}>
+            <ButtonGroup disableElevation variant="outlined" color="default">
               <Button
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
@@ -340,29 +336,29 @@ const ActionWraper = ({
                 disableTouchRipple
 
                 className={`
-                                    ${actionButtons.length > 1
+                    ${actionButtons.length > 1
                     ? index === 0
                       ? classes.firstBtn
                       : classes.secondBtn
                     : classes.singleBtn
                   }
-                                    ${item.type === "WHITE_SPACES" &&
+                                      ${item.type === "WHITE_SPACES" &&
                     appState.showWhiteSpace
                     ? classes.activeBtn
                     : ""
                   }
-                                    ${item.type === "SHOW_CODE" &&
+                                      ${item.type === "SHOW_CODE" &&
                     appState.showCode
                     ? classes.activeBtn
                     : ""
                   }
-                                    ${item.type === "TRACK_CHANGES" &&
+                                      ${item.type === "TRACK_CHANGES" &&
                     actionState.trackChanges
                     ? classes.activeBtn
                     : ""
                   }
 
-                    `}
+                      `}
                 onClick={(e: React.MouseEvent<HTMLElement>) =>
                   handleClick(e, index, item.type)
                 }
@@ -384,157 +380,157 @@ const ActionWraper = ({
                   </Box>
                 </LightTooltip>
               </Button>
+            </ButtonGroup>
+            {
+              // item.type === "WHITE_SPACES" && (
+              //   <>
+              //     {/* <Button id='toggleSpace'
+              //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
+              //                   >toggleSpace</Button> */}
+              //     <Button id="parseTagBtn">Pars Tag</Button>
+              //     <Button id="convertTagBtn">Convert Tag</Button>
+              //   </>
+              // )
+            }
 
-
-              {
-                // item.type === "WHITE_SPACES" && (
-                //   <>
-                //     {/* <Button id='toggleSpace'
-                //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
-                //                   >toggleSpace</Button> */}
-                //     <Button id="parseTagBtn">Pars Tag</Button>
-                //     <Button id="convertTagBtn">Convert Tag</Button>
-                //   </>
-                // )
-              }
-
-              {item.type === "VERIFY" && (
-                <>
-                  <IconButton
-                    onClick={handleModalOpen}
-                    size={"small"}
-                    style={{ position: "absolute", bottom: "0", right: "0" }}
-                  >
-                    <LaunchIcon className={classes.iconBtn} />
-                  </IconButton>
-                </>
-              )}
-
-              <Modal
-                open={open}
-                onClose={handleModalClose}
-                aria-labelledby="parent-modal-title"
-                aria-describedby="parent-modal-description"
-                className="MuiModal-root"
-
-              >
-                <Box className={classes.parentModalStyles}>
-                  <Box className={classes.modalTitle} key={0}>
-                    {t('verify.listOfChecks')}
-                  </Box>
-                  <Box className={classes.modalBody} key={1}>
-                    <Box
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <CheckBoxBasic actionState={actionState} />
-                      <CheckBoxCommon actionState={actionState} />
-                      <CheckBoxAdvance actionState={actionState} />
-
-                    </Box>
-                  </Box>
-                  <Box className={classes.modalFooter} key={2}>
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      onClick={handleModalClose}
-                    >
-                      {t('verify.close')}
-                    </Button>
-                  </Box>
-                </Box>
-              </Modal>
-
-              {anchorEl && item.options && (
-                <Menu
-                  id="UserMenu"
-                  className={classes.headerMenu}
-                  anchorEl={anchorEl[index]}
-                  keepMounted
-                  open={Boolean(anchorEl[index])}
-                  onClose={() => handleClose(index)}
-                  TransitionComponent={Fade}
-                  anchorOrigin={
-                    item.type !== "ALL_SEGMENTS"
-                      ? {
-                        vertical: "bottom",
-                        horizontal: "left",
-                      }
-                      : {
-                        vertical: "bottom",
-                        horizontal: "right",
-                      }
-                  }
-                  transformOrigin={
-                    item.type !== "ALL_SEGMENTS"
-                      ? {
-                        vertical: "top",
-                        horizontal: "left",
-                      }
-                      : {
-                        vertical: "top",
-                        horizontal: "right",
-                      }
-                  }
-                  PaperProps={
-                    item.type !== "ALL_SEGMENTS"
-                      ? {
-                        style: {
-                          minWidth: 200,
-                        },
-                      }
-                      : {
-                        style: {
-                          minWidth: 200,
-                          height: "305px",
-                          overflowY: "scroll",
-                          paddingLeft: "15px",
-                          top: "86px !important",
-                        },
-                      }
-                  }
+            {item.type === "VERIFY" && (
+              <>
+                <IconButton
+                  onClick={handleModalOpen}
+                  size={"small"}
+                  style={{ position: "absolute", bottom: "0", right: "0" }}
                 >
-                  {item.options.map((option: any) => (
-                    <Box>
-                      {item.type === "ALL_SEGMENTS" ? (
-                        <Box display={"flex"} flexDirection={"row"}>
-                          <FormControlLabel
-                            className={classes.labelStyle}
-                            control={
-                              <Checkbox
-                                checked={state.some((item) => {
-                                  if (item.name === t(option.name)) return true;
-                                })}
-                                onChange={(e) => handleChange(e, t(option.name))}
-                                inputProps={{
-                                  "aria-label": "primary checkbox",
-                                }}
-                                className={classes.checkboxColor}
-                              />
-                            }
-                            label={
-                              window?.navigator.userAgent.indexOf("Mac") !== -1
-                                ? t(option.name).replace("Ctrl", "Cmd")
-                                : t(option.name)
-                            }
-                          />
-                        </Box>
-                      ) : (
-                        <MenuItem
-                          onClick={() => handleMenuClick(index, option.type)}
-                          disabled={(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES") && appState.selected === 0 ? true : false}
-                        >
-                          {window?.navigator.userAgent.indexOf("Mac") !== -1
-                            ? t(option.name).replace("Ctrl", "Cmd")
-                            : t(option.name)}
-                        </MenuItem>
-                      )}
-                    </Box>
-                  ))}
-                </Menu>
-              )}
+                  <LaunchIcon className={classes.iconBtn} />
+                </IconButton>
+              </>
+            )}
+
+            {anchorEl && item.options && (
+              <Menu
+                id="UserMenu"
+                className={classes.headerMenu}
+                anchorEl={anchorEl[index]}
+                getContentAnchorEl={null}
+                keepMounted
+                open={Boolean(anchorEl[index])}
+                onClose={() => handleClose(index)}
+                TransitionComponent={Fade}
+                anchorOrigin={
+                  item.type !== "ALL_SEGMENTS"
+                    ? {
+                      vertical: "bottom",
+                      horizontal: "left",
+                    }
+                    : {
+                      vertical: "bottom",
+                      horizontal: "right",
+                    }
+                }
+                transformOrigin={
+                  item.type !== "ALL_SEGMENTS"
+                    ? {
+                      vertical: "top",
+                      horizontal: "left",
+                    }
+                    : {
+                      vertical: "top",
+                      horizontal: "right",
+                    }
+                }
+                PaperProps={
+                  item.type !== "ALL_SEGMENTS"
+                    ? {
+                      style: {
+                        minWidth: 200,
+                      },
+                    }
+                    : {
+                      style: {
+                        minWidth: 200,
+                        height: "305px",
+                        overflowY: "scroll",
+                        paddingLeft: "15px",
+                      },
+                    }
+                }
+              >
+                {item.options.map((option: any) => (
+                  <Box>
+                    {item.type === "ALL_SEGMENTS" ? (
+                      <Box display={"flex"} flexDirection={"row"}>
+                        <FormControlLabel
+                          className={classes.labelStyle}
+                          control={
+                            <Checkbox
+                              checked={state.some((item) => {
+                                if (item.name === t(option.name)) return true;
+                              })}
+                              onChange={(e) => handleChange(e, t(option.name))}
+                              inputProps={{
+                                "aria-label": "primary checkbox",
+                              }}
+                              className={classes.checkboxColor}
+                            />
+                          }
+                          label={
+                            window?.navigator.userAgent.indexOf("Mac") !== -1
+                              ? t(option.name).replace("Ctrl", "Cmd")
+                              : t(option.name)
+                          }
+                        />
+                      </Box>
+                    ) : (
+                      <MenuItem
+                        onClick={() => handleMenuClick(index, option.type)}
+                        disabled={(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES") && appState.selected === 0 ? true : false}
+                      >
+                        {window?.navigator.userAgent.indexOf("Mac") !== -1
+                          ? t(option.name).replace("Ctrl", "Cmd")
+                          : t(option.name)}
+                      </MenuItem>
+                    )}
+                  </Box>
+                ))}
+              </Menu>
+            )}
+          </Box>
+        ))}
+
+        <Modal
+          open={open}
+          onClose={handleModalClose}
+          aria-labelledby="parent-modal-title"
+          aria-describedby="parent-modal-description"
+          className="MuiModal-root"
+
+        >
+          <Box className={classes.parentModalStyles}>
+            <Box className={classes.modalTitle} key={0}>
+              {t('verify.listOfChecks')}
             </Box>
-          ))}
-        </ButtonGroup>
+            <Box className={classes.modalBody} key={1}>
+              <Box
+                sx={{ display: "flex", justifyContent: "space-between" }}
+              >
+                <CheckBoxBasic actionState={actionState} />
+                <CheckBoxCommon actionState={actionState} />
+                <CheckBoxAdvance actionState={actionState} />
+
+              </Box>
+            </Box>
+            <Box className={classes.modalFooter} key={2}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleModalClose}
+              >
+                {t('verify.close')}
+              </Button>
+            </Box>
+          </Box>
+        </Modal>
+
+
       </CardContent>
     </Card>
   );
