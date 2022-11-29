@@ -30,6 +30,7 @@ import { withStyles, Theme } from "@material-ui/core/styles";
 import { useMutation, gql } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import { isTemplateExpression } from "typescript";
+import { useTranslation } from "react-i18next";
 
 
 interface IProps {
@@ -80,7 +81,7 @@ const ActionWraper = ({
       margin: "2px 0",
     },
   }))(Tooltip);
-
+  const { t } = useTranslation()
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
     index: number,
@@ -203,19 +204,14 @@ const ActionWraper = ({
   if (data?.saveSegmentTranslation?.status === 'ok' && !loading) {
     if (saveAlert === '')
       setSaveAlert(data?.saveSegmentTranslation?.status);
-
   }
-
 
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
   }
-
-
-
   const [state, setState] = useState([
     {
-      name: "All Segments",
+      name: 'filters.allSegments',
       status: true,
     },
   ]);
@@ -227,12 +223,12 @@ const ActionWraper = ({
     const check = event.target.checked;
     const data = { name: name, status: check };
 
-    if (name === "All Segments") {
-      setState([{ name: "All Segments", status: true }]);
-    } else if (name !== "All Segments" && event.target.checked === true) {
+    if (name === t('filters.allSegments')) {
+      setState([{ name: t('filters.allSegments'), status: true }]);
+    } else if (name !== t('filters.allSegments') && event.target.checked === true) {
       state.push(data);
       setState((prev) => {
-        const newState = prev.filter((prev) => prev.name !== "All Segments");
+        const newState = prev.filter((prev) => prev.name !== t('filters.allSegments'));
         return newState;
       });
     } else if (event.target.checked === false) {
@@ -241,7 +237,7 @@ const ActionWraper = ({
         return newState;
       });
       if (state.length === 1)
-        setState([{ name: "All Segments", status: true }]);
+        setState([{ name: t('filters.allSegments'), status: true }]);
     }
   };
 
@@ -254,22 +250,29 @@ const ActionWraper = ({
     const filters = state.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
-    if (filters[0] !== "All Segments") {
+    if (filters[0] !== t('filters.allSegments')) {
       dataArray.forEach((row: any) => {
-        if (((filters.some((elem: any) => elem === "Empty") && row.target === "")
-          || (filters.some((elem: any) => elem === "Target Same as Source") && row.target === row.source)
-          || (filters.some((elem: any) => elem === "Contains Tags") && (isTag(row.source) || isTag(row.target)))
-          //  100% matches, Fuzzy Matches, Context Matches, Auto translation 
+        let val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
+        let match = parseInt(val?.matchRate?.replace('%', ''));
+        if (((filters.some((elem: any) => elem === t('filters.empty')) && row.target === "")
+          || (filters.some((elem: any) => elem === t('common.targetSame')) && row.target === row.source)
+          || (filters.some((elem: any) => elem === t('filters.containsTags')) && (isTag(row.source) || isTag(row.target)))
+          || (filters.some((elem: any) => elem === t('filters.hundredMatches')) && (row.tStatusType === 'TM' && match === 100))
+          || (filters.some((elem: any) => elem === t('filters.fuzzyMatches')) && (row.tStatusType === 'TM' && match > 79 && match < 100))
+          //  Context Matches 
+          || (filters.some((elem: any) => elem === t('filters.autoTranslate')) && row.tStatusType === 'AT')
           || (filters.some((name: any) => name.toLowerCase() === row.state))
-          || (filters.some((name: any) => name === 'Not Translated') && row.state === 'initial')
-          || (filters.some((name: any) => name === 'Unconfirmed') && (row.state === 'initial' || row.state === 'draft'))
+          || (filters.some((name: any) => name === t('filters.notTranslated')) && row.state === 'initial')
+          || (filters.some((name: any) => name === t('filters.unconfirmed')) && (row.state === 'initial' || row.state === 'draft'))
           //  Track changes
-          || (filters.some((elem: any) => elem === "Locked") && row.isLocked)
-          || (filters.some((elem: any) => elem === "Unlocked") && !row.isLocked)
+          || (filters.some((elem: any) => elem === t('filters.locked')) && row.isLocked)
+          || (filters.some((elem: any) => elem === t('filters.unlocked')) && !row.isLocked)
           //  Error/Warning
         )
           && !idArray.find((item: any) => item === row.id)
-        ) idArray.push(row.id);
+        ) {
+          idArray.push(row.id);
+        }
       })
       dataArray.forEach((row: any) => {
         let editorHTML = document.getElementById("row" + row.id);
@@ -292,25 +295,25 @@ const ActionWraper = ({
     let title;
     switch (itemType) {
       case "MERGE":
-        title = "Merge Segments";
+        title = "common.mergeSegments";
         break;
       case "SPLIT":
-        title = "Split Segment";
+        title = "editorMenu.splitSegments";
         break;
       case "SHOW_CODE":
-        title = "Insert a tag (F8)";
+        title = "editorMenu.insertTagShort"
         break;
       case "UNDO":
-        title = "Undo the last action";
+        title = "editorMenu.undoLastAction";
         break;
       case "REDO":
-        title = "Redo the last action";
+        title = "editorMenu.redoLastAction";
         break;
       case "WHITE_SPACES":
-        title = "Show Whitespace Characters";
+        title = "editorMenu.showWhiteSpace";
         break;
       case "VERIFY":
-        title = "Verify Document";
+        title = "common.verifyDoc";
         break;
       default:
         title = "";
@@ -365,7 +368,7 @@ const ActionWraper = ({
                 }
               >
                 <LightTooltip
-                  title={tooltipTitle(item.type)}
+                  title={t(tooltipTitle(item.type)) as any}
                   placement="bottom-start"
                   open={handleTooltip(item)}
                 >
@@ -373,7 +376,7 @@ const ActionWraper = ({
                     {item.icon}
                     <Typography variant="body2">
                       {" "}
-                      {item.type === "ALL_SEGMENTS" ? state[0].name : item.name}
+                      {item.type === "ALL_SEGMENTS" ? t(state[0].name) : t(item.name)}
                     </Typography>
                     {item.options && (
                       <ArrowDropDownIcon className={classes.actionIcon} />
@@ -417,7 +420,7 @@ const ActionWraper = ({
               >
                 <Box className={classes.parentModalStyles}>
                   <Box className={classes.modalTitle} key={0}>
-                    List of Checks
+                    {t('verify.listOfChecks')}
                   </Box>
                   <Box className={classes.modalBody} key={1}>
                     <Box
@@ -435,7 +438,7 @@ const ActionWraper = ({
                       color="primary"
                       onClick={handleModalClose}
                     >
-                      Close
+                      {t('verify.close')}
                     </Button>
                   </Box>
                 </Box>
@@ -499,9 +502,9 @@ const ActionWraper = ({
                             control={
                               <Checkbox
                                 checked={state.some((item) => {
-                                  if (item.name === option.name) return true;
+                                  if (item.name === t(option.name)) return true;
                                 })}
-                                onChange={(e) => handleChange(e, option.name)}
+                                onChange={(e) => handleChange(e, t(option.name))}
                                 inputProps={{
                                   "aria-label": "primary checkbox",
                                 }}
@@ -510,8 +513,8 @@ const ActionWraper = ({
                             }
                             label={
                               window?.navigator.userAgent.indexOf("Mac") !== -1
-                                ? option.name.replace("Ctrl", "Cmd")
-                                : option.name
+                                ? t(option.name).replace("Ctrl", "Cmd")
+                                : t(option.name)
                             }
                           />
                         </Box>
@@ -521,8 +524,8 @@ const ActionWraper = ({
                           disabled={(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES") && appState.selected === 0 ? true : false}
                         >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
-                            ? option.name.replace("Ctrl", "Cmd")
-                            : option.name}
+                            ? t(option.name).replace("Ctrl", "Cmd")
+                            : t(option.name)}
                         </MenuItem>
                       )}
                     </Box>

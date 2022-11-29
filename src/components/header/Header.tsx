@@ -79,17 +79,17 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
     const status = [
         {
-            name: 'Translated',
+            name: t('common.translated'),
             value: data?.getFileProgress?.totalTranslated,
             class: `${classes.translatedProgress}`
         },
         {
-            name: 'Reviewed',
+            name: t('common.reviewed'),
             value: data?.getFileProgress?.totalReviewed,
             class: `${classes.reviewProgress} ${classes.root}`
         },
         {
-            name: 'Approved',
+            name: t('filters.approved'),
             value: 180,
             class: `${classes.approvedProgess} ${classes.root}`
         },

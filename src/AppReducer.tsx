@@ -29,9 +29,11 @@ export const initialState: IAppState = {
 let focus: any;
 
 let handlePropagation: Function;
+let saveSegment: Function;
 
 const setSelected = (state: IAppState, action: IAction) => {
-  handlePropagation = action?.payload;
+  handlePropagation = action?.payload.handleProp;
+  saveSegment = action?.payload.handleSav;
   focus = state.selected;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
@@ -158,6 +160,9 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
             renderTags(row.source);
         //  + '</span>';
         row.target = row.source;
+        row.tStatusType = "";
+        row.tStatusValue = "";
+        row.target = row.source;
         handlePropagation("", row);
       }
     });
@@ -172,6 +177,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
         //  '<span contenteditable class="editorjs">' +
         renderTags(row.source)
     // +  '</span>';
+    row.tStatusType = "";
+        row.tStatusValue = "";
     row.target = row.source;
   });
   return { ...state };
@@ -184,6 +191,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
         editorHTML.innerHTML = ' ';
+        row.tStatusType = "";
+        row.tStatusValue = "";
         row.target = '';
         handlePropagation("", row);
       }
@@ -198,6 +207,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     if (editorHTML) {
       // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
       editorHTML.innerHTML = ' ';
+      row.tStatusType = "";
+        row.tStatusValue = "";
       row.target = '';
     }
   });
@@ -253,7 +264,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
         if (doc)
           doc.innerHTML = text;
         handlePropagation(undefined, row);
-
+        saveSegment(row, 1);
       }
     });
   }
@@ -299,6 +310,7 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
             element.tStatusType = 'c' + element.tStatusType;
           }
           handlePropagation(undefined, element);
+          saveSegment(element, 1);
         }
       });
     }

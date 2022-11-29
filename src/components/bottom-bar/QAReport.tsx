@@ -27,6 +27,7 @@ import AddIcon from "@material-ui/icons/Add";
 import SaveIcon from "@material-ui/icons/Save";
 import DeleteIcon from "@material-ui/icons/Delete";
 import { IAppState } from "src/interfaces";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
     value: string;
@@ -40,7 +41,7 @@ const QAReport = ({ value, appState }: IProps) => {
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [disable, setDisable] = React.useState(true);
     const [openRow, setOpenRow] = React.useState(false);
-
+    const { t } = useTranslation()
     const [category, setCategory] = useState({
         Accuracy: false,
         Language: false,
@@ -145,22 +146,22 @@ const QAReport = ({ value, appState }: IProps) => {
                                                 <TableHead>
                                                     <TableRow>
                                                         <TableCell className={classes.cellStyles}>
-                                                            No
+                                                            {t('qa.no')}
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Translation
+                                                            {t('common.translation')}
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Suggested Revision
+                                                            {t('qa.suggestedRevision')}
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Error Category
+                                                            {t('qa.errorCategory')}
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Error Severity
+                                                            {t('qa.errorSeverity')}
                                                         </TableCell>
                                                         <TableCell className={classes.cellStyles}>
-                                                            Actions
+                                                            {t('qa.actions')}
                                                         </TableCell>
                                                     </TableRow>
                                                 </TableHead>
@@ -229,13 +230,13 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                                     className="selectInput"
                                                                                 >
                                                                                     <MenuItem value="Accuracy" selected>
-                                                                                        Accuracy
+                                                                                        {t('qa.accuracy')}
                                                                                     </MenuItem>
                                                                                     <MenuItem value="Language">
-                                                                                        Language
+                                                                                        {t('qa.language')}
                                                                                     </MenuItem>
                                                                                     <MenuItem value="Instruction">
-                                                                                        Instruction
+                                                                                        {t('qa.instruction')}
                                                                                     </MenuItem>
                                                                                 </Select>
                                                                             </FormControl>
@@ -260,13 +261,13 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                                     className="selectInput"
                                                                                 >
                                                                                     <MenuItem value="Minor">
-                                                                                        Minor
+                                                                                        {t('qa.minor')}
                                                                                     </MenuItem>
                                                                                     <MenuItem value="Major">
-                                                                                        Major
+                                                                                        {t('qa.major')}
                                                                                     </MenuItem>
                                                                                     <MenuItem value="Critical">
-                                                                                        Critical
+                                                                                        {t('qa.critical')}
                                                                                     </MenuItem>
                                                                                 </Select>
                                                                             </FormControl>
@@ -332,14 +333,14 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                                 className={classes.dialogTitle}
                                                                                 id="alert-dialog-title"
                                                                             >
-                                                                                {"Confirm Delete"}
+                                                                                {t('qa.confirmDelete')}
                                                                             </DialogTitle>
 
                                                                             <DialogContent
                                                                                 className={classes.dialogContent}
                                                                             >
                                                                                 <DialogContentText id="alert-dialog-description">
-                                                                                    Are you sure to delete it?
+                                                                                    {t('verify.areYouSure')}
                                                                                 </DialogContentText>
                                                                             </DialogContent>
 
@@ -352,10 +353,10 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                                     variant="contained"
                                                                                     autoFocus
                                                                                 >
-                                                                                    Yes
+                                                                                    {t('verify.yes')}
                                                                                 </Button>
                                                                                 <Button onClick={handleNo} autoFocus>
-                                                                                    No
+                                                                                    {t('qa.no')}
                                                                                 </Button>
                                                                             </DialogActions>
                                                                         </Dialog>

@@ -62,7 +62,7 @@ const ReplaceBody = (
                     id='searchSourceText'
                     variant="outlined"
                     size="small"
-                    placeholder={t("common.original") as any}
+                    placeholder={t("translationTable.original") as any}
                     onChange={searchSourceText}
                     value={value}
                 />
@@ -78,7 +78,7 @@ const ReplaceBody = (
                 <TextField
                     variant="outlined"
                     size="small"
-                    placeholder={t("common.replaceWith") as any}
+                    placeholder={t("translationTable.replaceWith") as any}
                     className={classes.replaceWithField}
                     onChange={replaceText}
                 />
@@ -91,7 +91,7 @@ const ReplaceBody = (
                         disabled={disableReplace}
                         onClick={handleReplaceWith}
                     >
-                        {t("common.replace") as any}
+                        {t("common.replace")}
                     </Button>
 
                     <Button
@@ -102,12 +102,12 @@ const ReplaceBody = (
                         disabled={disableReplaceAll}
                         onClick={handleReplaceAll}
                     >
-                        Replace All
+                        {t("translationTable.replaceAll")}
                     </Button>
                 </Box>
             </Box>
             <Box height={48} ml={3} mt={-1} display="flex">
-                <LightTooltip title="Case-sensitive" placement="bottom">
+                <LightTooltip title={t("translationTable.caseSensitive") as any} placement="bottom">
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -121,32 +121,30 @@ const ReplaceBody = (
                     />
                 </LightTooltip>
                 {value ? (
-                    <LightTooltip title="Refresh segments" placement="bottom">
+                    <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={searchSourceText}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : targetValue ? (
-                    <LightTooltip title="Refresh segments" placement="bottom">
+                    <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={searchTargetText}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
-                        <IconButton disabled>
-                            <Icons.CachedRoundedIcon />
-                        </IconButton>
-                    </LightTooltip>
+                    <IconButton disabled>
+                        <Icons.CachedRoundedIcon />
+                    </IconButton>
                 )}
-                <LightTooltip title="Remove all filters" placement="bottom">
+                <LightTooltip title={t("translationTable.removeAllFilters") as any} placement="bottom">
                     <IconButton onClick={handleClearFilters} style={{ width: 48 }}>
                         <Icons.CleanIcon className="custom_icon" />
                     </IconButton>
                 </LightTooltip>
                 {translationDataCount ? (
                     <Box p={2} color={"#7f7f7f"}>
-                        Found:
+                        {t("translationTable.found")}:
                         <span
                             style={{
                                 marginLeft: "4px",

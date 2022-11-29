@@ -1,6 +1,6 @@
 import React, { useEffect, useReducer, useState, useRef, Suspense } from "react";
 import { ThemeProvider } from "@material-ui/core/styles";
-import { Box, CircularProgress, CssBaseline } from "@material-ui/core";
+import { Box, CssBaseline } from "@material-ui/core";
 import {
     ThemeConfig,
     ThemeConfigDark,
@@ -80,7 +80,7 @@ const Home = () => {
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
 
-    }, [error]);
+    }, []);
 
     // let selectedRow: any;
 
@@ -102,13 +102,9 @@ const Home = () => {
         // console.log('error mes: ', error?.message);
         // console.log('error nt: ', error?.networkError);
         // console.log('error gr: ', error?.graphQLErrors);
-        // return <div>
-        //     Error {error?.message}
-        // </div>
-        return <Box sx={{ display: 'flex', marginTop: '20%', marginLeft: '45%' }
-        }>
-            <CircularProgress />
-        </Box >
+        return <div>
+            Error {error?.message}
+        </div>
     }
 
     const handleChangePagination = (e: any, value: number) => {

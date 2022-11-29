@@ -20,6 +20,7 @@ import { IAppState } from "src/interfaces";
 
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
     appState: IAppState;
@@ -30,7 +31,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const [expanded, setExpanded] = useState(false);
-
+    const { t } = useTranslation();
 
     const [GetSegmentHistory, { data, error }] = useLazyQuery(
         SEGMENT_HISTORY
@@ -107,7 +108,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                                 value="search"
                                 label={
                                     <Box fontSize="14px" fontFamily="Roboto Medium">
-                                        CONCORDANCE SEARCH
+                                        {t('concordanceSearch.title')}
                                     </Box>
                                 }
                                 {...a11yProps("search")}
@@ -116,7 +117,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                                 value="history"
                                 label={
                                     <Box fontSize="14px" fontFamily="Roboto Medium">
-                                        HISTORY
+                                        {t('history.title')}
                                     </Box>
                                 }
                                 wrapped
@@ -126,7 +127,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                                 value="verify"
                                 label={
                                     <Box fontSize="14px" fontFamily="Roboto Medium">
-                                        VERIFY RESULT
+                                        {t('verifyResult.title')}
                                     </Box>
                                 }
                                 {...a11yProps("verify")}
@@ -136,7 +137,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                                     value="qaReport"
                                     label={
                                         <Box fontSize="14px" fontFamily="Roboto Medium">
-                                            QA
+                                            {t('qa.title')}
                                         </Box>
                                     }
                                     {...a11yProps("qa_report")}

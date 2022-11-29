@@ -20,7 +20,7 @@ const ShortcutModal = ({ open, setOpen }: IProps) => {
     const { t } = useTranslation()
 
     return (
-        <ScrollDialog title="Shortcut" open={open} setOpen={setOpen} hideCloseBtn>
+        <ScrollDialog title={t('header.shortcut')} open={open} setOpen={setOpen} hideCloseBtn>
             <Box minWidth={600} px={3} pt={3} pb={1.5}>
                 <TableContainer>
                     <Table className={classes.shortcutTable}>

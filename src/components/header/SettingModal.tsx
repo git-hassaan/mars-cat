@@ -20,7 +20,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     const { t } = useTranslation();
 
     const handleLanguageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        console.log('==>', e?.target?.value);
+        // console.log('==>', e?.target?.value);
 
         if (e?.target?.value) {
             setLanguage(e?.target?.value);

@@ -6,30 +6,30 @@ import '../../../src/App.css';
 
 const ButtonsList: any = [
     [{
-        name: 'Confirm',
+        name: 'editorMenu.confirm',
         icon: <Icons.CheckIcon />,
         type: 'NONE',
         options: [
-            { name: 'Confirm Segment (Ctrl+Enter)', type: 'CONFIRM' },
-            { name: 'Confirm Segments of Current Page', type: 'CONFIRM_CURRENT' },
+            { name: 'editorMenu.confirmSegment', type: 'CONFIRM' },
+            { name: 'editorMenu.confirmSegOfCurPage', type: 'CONFIRM_CURRENT' },
         ],
     }],
     [{
-        name: 'Copy',
+        name: 'common.copy',
         icon: <Icons.CopyIcon />,
         type: 'NONE',
         options: [
-            { name: 'Copy Source to Target(Ctrl+I)', type: 'COPY' },
-            { name: 'Copy all Source to Target of Current Page', type: 'COPY_ALL' },
+            { name: 'editorMenu.copySourceTargetShort', type: 'COPY' },
+            { name: 'editorMenu.copyAllSource', type: 'COPY_ALL' },
         ]
     },
     {
-        name: 'Clear',
+        name: 'editorMenu.clear',
         icon: <Icons.FormatClearOutlinedIcon />,
         type: 'NONE',
         options: [
-            { name: 'Clear Translation (Ctrl+D)', type: 'CLEAR' },
-            { name: 'Clear All Translation of Current Page', type: 'CLEAR_ALL' },
+            { name: 'editorMenu.clearTranslationShort', type: 'CLEAR' },
+            { name: 'editorMenu.clearAll', type: 'CLEAR_ALL' },
         ]
     }],
     [
@@ -41,78 +41,78 @@ const ButtonsList: any = [
         { name: 'Square', icon: <Icons.SubScriptIcon />, type: 'SUBSCRIPT' },
     ],
     [
-        { name: 'Merge', icon: <Icons.MergeTypeOutlinedIcon />, type: 'MERGE' },
-        { name: 'Split', icon: <Icons.CallSplitOutlinedIcon />, type: 'SPLIT' }
+        { name: 'editorMenu.merge', icon: <Icons.MergeTypeOutlinedIcon />, type: 'MERGE' },
+        { name: 'editorMenu.split', icon: <Icons.CallSplitOutlinedIcon />, type: 'SPLIT' }
     ],
-    [{ name: 'Insert Tag', icon: <Icons.CodeIcon />, type: 'SHOW_CODE' }],
+    [{ name: 'editorMenu.insertTag', icon: <Icons.CodeIcon />, type: 'SHOW_CODE' }],
     [
-        { name: 'Undo', icon: <Icons.UndoOutlinedIcon />, type: 'UNDO' },
-        { name: 'Next', icon: <Icons.RedoOutlinedIcon />, type: 'REDO' }
+        { name: 'editorMenu.undo', icon: <Icons.UndoOutlinedIcon />, type: 'UNDO' },
+        { name: 'editorMenu.next', icon: <Icons.RedoOutlinedIcon />, type: 'REDO' }
     ],
-    [{ name: 'Whitespace', icon: <Icons.VisibilityIcon />, type: 'WHITE_SPACES' }],
+    [{ name: 'editorMenu.whitespace', icon: <Icons.VisibilityIcon />, type: 'WHITE_SPACES' }],
     [{
-        name: 'Pre-translation',
+        name: 'editorMenu.preTranslation',
         icon: <Icons.TranslateOutlinedIcon />,
         type: 'NONE',
     },
     {
-        name: 'Machine Translation',
+        name: 'common.machineTranslation',
         icon: <Icons.MemoryIcon />,
         type: 'MACHINE_TRANSLATION',
         options: [
-            { name: 'Translate this Segment', type: 'TRANSLATE_SEGMENT' },
-            { name: 'Translate all Segments', type: 'TRANSLATE_ALL' },
+            { name: 'common.translateThis', type: 'TRANSLATE_SEGMENT' },
+            { name: 'editorMenu.translateAll', type: 'TRANSLATE_ALL' },
         ]
     }],
     [{
-        name: 'Track Changes',
+        name: 'common.trackChanges',
         icon: <Icons.TrackChangesIcon />,
         type: 'TRACK_CHANGES'
     },
     {
-        name: 'Accept',
+        name: 'editorMenu.accept',
         icon: <Icons.DoneAllIcon />,
         type: 'NONE',
         options: [
-            { name: 'Accept Segment Changes', type: 'ACCEPT_CHANGES' },
-            { name: 'Accept All Changes', type: 'ACCEPT_ALL_CHANGES' },
+            { name: 'editorMenu.acceptChanges', type: 'ACCEPT_CHANGES' },
+            { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
         ]
     },
     {
-        name: 'Reject',
+        name: 'editorMenu.reject',
         icon: <Icons.RejectChangesIcon />,
         type: 'NONE',
         options: [
-            { name: 'Reject Segment Changes', type: 'REJECT_CHANGES' },
-            { name: 'Reject All Changes', type: 'REJECT_ALL_CHANGES' },
+            { name: 'editorMenu.rejectChanges', type: 'REJECT_CHANGES' },
+            { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
         ]
     }],
-    [{ name: 'Replace', icon: <Icons.ListSearchIcon />, type: 'NONE' }],
-    [{ name: 'Verify', icon: <Icons.VerifyChangesIcon />, type: 'VERIFY' }],
+    [{ name: 'common.replace', icon: <Icons.ListSearchIcon />, type: 'NONE' }],
+    [{ name: 'verify.title', icon: <Icons.VerifyChangesIcon />, type: 'VERIFY' }],
     [{
-        name: 'All Segments',
+        name: 'filters.allSegments',
         icon: <Icons.FilterIcon />,
         type: 'ALL_SEGMENTS',
         options: [
-            { name: 'All Segments', type: 'ALL' },
-            { name: 'Empty', type: 'EMPTY' },
-            { name: 'Target Same as Source', type: 'TARGET_SAME_SOURCE' },
-            { name: 'Contains Tags', type: 'CONTAINS_TAGS' },
-            { name: '100% Matches', type: '100%_MATCHES' },
-            { name: 'Fuzzy Matches', type: 'FUZZY_MATCHES' },
-            { name: 'Context Matches', type: 'CONTEXT_MATCHES' },
-            { name: 'Auto Translation', type: 'AUTO_TRANSLATION' },
-            { name: 'Translated', type: 'TRANSLATED' },
-            { name: 'Reviewed', type: 'REVIEWED' },
-            { name: 'Rejected', type: 'REJECTED' },
-            { name: 'Approved', type: 'APPROVED' },
-            { name: 'Unconfirmed', type: 'UNCONFIRMED' },
-            { name: 'Not Translated', type: 'NOT_TRANSLATED' },
-            { name: 'Draft', type: 'DRAFT' },
-            { name: 'Track Changes', type: 'TRACK_CHANGES' },
-            { name: 'Locked', type: 'LOCKED' },
-            { name: 'Unlocked', type: 'UNLOCKED' },
-            { name: 'Error/Warning', type: 'ERROR' },
+            { name: 'filters.allSegments', type: 'ALL_SEGMENTS' },
+            { name: 'filters.empty', type: 'EMPTY' },
+            { name: 'common.targetSame', type: 'TARGET_SAME_SOURCE' },
+            { name: 'filters.containsTags', type: 'CONTAINS_TAGS' },
+            { name: 'filters.hundredMatches', type: '100%_MATCHES' },
+            { name: 'filters.fuzzyMatches', type: 'FUZZY_MATCHES' },
+            { name: 'filters.contextMatches', type: 'CONTEXT_MATCHES' },
+            { name: 'filters.autoTranslate', type: 'AUTO_TRANSLATION' },
+            { name: 'common.translated', type: 'TRANSLATED' },
+            { name: 'common.reviewed', type: 'REVIEWED' },
+            { name: 'filters.rejected', type: 'REJECTED' },
+            { name: 'filters.approved', type: 'APPROVED' },
+            { name: 'filters.unconfirmed', type: 'UNCONFIRMED' },
+            { name: 'filters.notTranslated', type: 'NOT_TRANSLATED' },
+            { name: 'filters.draft', type: 'DRAFT' },
+            { name: 'common.trackChanges', type: 'TRACK_CHANGES' },
+            { name: 'filters.locked', type: 'LOCKED' },
+            { name: 'filters.unlocked', type: 'UNLOCKED' },
+            { name: 'filters.errorWarning', type: 'ERROR' },
         ]
     }],
 ];

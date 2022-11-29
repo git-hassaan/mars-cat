@@ -35,6 +35,7 @@ import MessageIcon from '@material-ui/icons/Message';
 import DeleteIcon from '@material-ui/icons/Delete';
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
     selectedRow: ISegment;
@@ -56,6 +57,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
     const [qlInput, setQlInput] = useState("");
     const [translationData, setTranslationData]: any = useState([]);
     const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
+    const { t } = useTranslation();
 
     useEffect(() => {
         if (selectedRow) {
@@ -402,7 +404,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         fontSize="14px"
                                         fontFamily="Roboto Medium"
                                     >
-                                        TM
+                                        {t('segmentDataBox.tm')}
                                     </Box>
                                 }
                                 wrapped
@@ -416,7 +418,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         fontSize="14px"
                                         fontFamily="Roboto Medium"
                                     >
-                                        TB
+                                        {t('segmentDataBox.tb')}
                                     </Box>
                                 }
                                 {...a11yProps("tb")}
@@ -429,7 +431,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         fontSize="14px"
                                         fontFamily="Roboto Medium"
                                     >
-                                        QUERY LOG
+                                        {t('segmentDataBox.ql')}
                                     </Box>
                                 }
                                 {...a11yProps("query")}
@@ -442,7 +444,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                         fontSize="14px"
                                         fontFamily="Roboto Medium"
                                     >
-                                        MACHINE TRANSLATION
+                                        {t('segmentDataBox.cmt')}
                                     </Box>
                                 }
                                 {...a11yProps("mt")}
@@ -483,7 +485,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                                 }
                                                                             </TableCell>
                                                                             <LightTooltip
-                                                                                title="Paste matches: Double Click"
+                                                                                title={t('segmentDataBox.pasteMatches') as any}
                                                                                 placement="bottom"
                                                                                 arrow
                                                                             >
@@ -495,11 +497,11 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                                 <LightTooltip
                                                                                     title={
                                                                                         <React.Fragment>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Origin:</b> 6.5EN-CN Alibaba</Typography>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Updated on:</b> {row.lastModified}</Typography>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Updated by:</b> Amber.Lliuon</Typography>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Created on:</b> 8/12/2020 18:30:32</Typography>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Created by:</b> {row?.from}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> 6.5EN-CN Alibaba</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row.lastModified}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> Amber.Lliuon</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> 8/12/2020 18:30:32</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
                                                                                         </React.Fragment>
                                                                                     }
                                                                                     placement="bottom-start"
@@ -545,14 +547,14 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     <TextField
                                         variant="outlined"
                                         size="small"
-                                        placeholder="Source Term"
+                                        placeholder={t('segmentDataBox.sourceTerm') as any}
                                         value={tbSource}
                                         onChange={(e) => setTbSource(e.target.value)}
                                     />
                                     <TextField
                                         variant="outlined"
                                         size="small"
-                                        placeholder="Target Term"
+                                        placeholder={t('segmentDataBox.targetTerm') as any}
                                         value={tbTarget}
                                         onChange={(e) => setTbTarget(e.target.value)}
                                     />
@@ -573,7 +575,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     <TextField
                                         variant="outlined"
                                         size="small"
-                                        placeholder="Comment"
+                                        placeholder={t('segmentDataBox.comment') as any}
                                         value={tbComment}
                                         onChange={(e) => setTbComment(e.target.value)}
                                         style={{ width: "100%" }}
@@ -588,7 +590,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     disableElevation
                                     style={{ marginLeft: '8px' }}
                                 >
-                                    Add
+                                    {t('segmentDataBox.add') as any}
                                 </Button>
                             </Box>
 
@@ -626,7 +628,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                                 }
                                                                             </TableCell>
                                                                             <LightTooltip
-                                                                                title="Paste matches: Double Click"
+                                                                                title={t('segmentDataBox.pasteMatches') as any}
                                                                                 placement="bottom"
                                                                                 arrow
                                                                             >
@@ -640,9 +642,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                                 <LightTooltip
                                                                                     title={
                                                                                         <React.Fragment>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Origin:</b> {row?.from}</Typography>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Updated by:</b>  {row?.contributor}</Typography>
-                                                                                            <Typography className={classes.tooltipStyles}><b>Created at:</b>  {row?.lastModified}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> {row?.from}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b>  {row?.contributor}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdAt') as any}:</b>  {row?.lastModified}</Typography>
                                                                                         </React.Fragment>
                                                                                     }
                                                                                     placement="bottom-start"
@@ -727,7 +729,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                                                             </TableCell>
 
                                                                             <LightTooltip
-                                                                                title="Paste matches: Double Click"
+                                                                                title={t('segmentDataBox.pasteMatches') as any}
                                                                                 placement="bottom"
                                                                                 arrow
                                                                             >
@@ -753,16 +755,16 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                     <TabPanel value={value} index="query">
                         <>
                             <Box mb={1} display="flex" justifyContent="space-between">
-                                <Typography className={classes.boxTitle}>Query Log</Typography>
+                                <Typography className={classes.boxTitle}>{t('segmentDataBox.queryLog')}</Typography>
                                 <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
                                     <Link onClick={() => { copyLink(); handleAlertClick({ vertical: 'bottom', horizontal: 'right' }) }} className={`${classes.copyLink} clickable_icon`}>
-                                        Copy Link{" "}
+                                        {t('segmentDataBox.copyLink')}{" "}
                                         <Icons.LinkOutlinedIcon style={{ marginLeft: 7 }} />
                                     </Link>
                                 </Tooltip>
                                 <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open} autoHideDuration={2000} onClose={handleClose}>
                                     <Alert className={classes.alertIcon} onClose={handleClose} severity="success" style={{ backgroundColor: "#F77D3D" }}>
-                                        Shared link copied successfully!
+                                        {t('segmentDataBox.successAlert')}!
                                     </Alert>
                                 </Snackbar>
                             </Box>
@@ -770,7 +772,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                 <TextField
                                     id="qlText"
                                     className={classes.queryField}
-                                    label="Enter query log"
+                                    label={t('segmentDataBox.enterQuery')}
                                     multiline
                                     minRows={6}
                                     // rows={6}
@@ -790,7 +792,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                                     onClick={handleAdd}
                                     disabled={qlInput === "" ? true : false}
                                 >
-                                    {isEdit === 0 ? "Add" : (isEdit === 1) ? "Update" : "Reply"}
+                                    {isEdit === 0 ? t('segmentDataBox.add') : (isEdit === 1) ? t('segmentDataBox.update') : t('common.reply')}
                                 </Button>
                             </Box>
                             <Box py={4}>
@@ -798,8 +800,8 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle }: IProps)
                             </Box>
                             <Box marginBottom={'6px'}>
                                 <RadioGroup className={classes.radioWrapper} aria-label="gender" name="gender1" value={selectedValue} onChange={handleRadioChange}>
-                                    <FormControlLabel className={classes.radioLabel} value="all" control={<Radio size="small" />} label="All" />
-                                    <FormControlLabel className={classes.radioLabel} value="segments" control={<Radio size="small" />} label="Segments" />
+                                    <FormControlLabel className={classes.radioLabel} value="all" control={<Radio size="small" />} label={t('segmentDataBox.all')} />
+                                    <FormControlLabel className={classes.radioLabel} value="segments" control={<Radio size="small" />} label={t('common.segments')} />
                                 </RadioGroup>
                             </Box>
                             <Box className={classes.qlBox}>

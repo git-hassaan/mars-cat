@@ -2,8 +2,9 @@ import React from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button, IconButton } from '@material-ui/core';
 import { makeStyles, createStyles, Theme } from '@material-ui/core/styles';
 import CloseIcon from '@material-ui/icons/Close';
+import { useTranslation } from 'react-i18next';
 
-interface IProps{
+interface IProps {
     open: boolean,
     setOpen: Function,
     children: JSX.Element,
@@ -18,18 +19,18 @@ export const useStyles = makeStyles((theme: Theme) =>
             margin: 0,
             padding: theme.spacing(2),
         },
-        modalWrap:{
-            '& .MuiDialogTitle-root':{
+        modalWrap: {
+            '& .MuiDialogTitle-root': {
                 padding: '10.5px 24px',
-                '& h2':{
+                '& h2': {
                     fontFamily: 'Roboto Medium'
                 }
             },
-            '& .MuiDialogContent-dividers':{
+            '& .MuiDialogContent-dividers': {
                 borderBottom: 'none',
                 padding: 0
             },
-            '& .MuiDialogActions-root':{
+            '& .MuiDialogActions-root': {
                 padding: 16
             }
         },
@@ -38,37 +39,39 @@ export const useStyles = makeStyles((theme: Theme) =>
             right: theme.spacing(1),
             top: theme.spacing(1),
             padding: 7,
-            '& svg':{
+            '& svg': {
                 color: '#0000004D'
             }
         },
-        actionBtn:{
+        actionBtn: {
             minWidth: 92,
-            '& .MuiButton-label':{
+            '& .MuiButton-label': {
                 fontWeight: 'bold'
             }
         }
     })
 );
 
-const ScrollDialog = ({open, setOpen, children, title, hideCloseBtn, handleSubmit}:IProps) => {
+const ScrollDialog = ({ open, setOpen, children, title, hideCloseBtn, handleSubmit }: IProps) => {
     const classes = useStyles();
 
     const handleClose = () => {
-      setOpen(false);
+        setOpen(false);
     };
 
-    const submitForm = () =>{
+    const submitForm = () => {
         handleClose();
-        if(handleSubmit){
+        if (handleSubmit) {
             handleSubmit();
         }
     }
 
-    return(
+    const { t } = useTranslation();
+
+    return (
         <Dialog className={classes.modalWrap} open={open} onClose={handleClose} scroll={'paper'}>
             <DialogTitle>
-                {title} 
+                {title}
                 <IconButton className={classes.closeButton} onClick={handleClose}>
                     <CloseIcon />
                 </IconButton>
@@ -81,7 +84,7 @@ const ScrollDialog = ({open, setOpen, children, title, hideCloseBtn, handleSubmi
             {!hideCloseBtn &&
                 <DialogActions>
                     <Button className={classes.actionBtn} variant="contained" onClick={submitForm} color="primary" disableElevation>
-                        确定
+                        {t('header.sure')}
                     </Button>
                 </DialogActions>
             }

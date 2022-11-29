@@ -3,6 +3,7 @@ import { TableHead } from '@material-ui/core';
 import { Table, TableBody, TableCell, TableContainer, TableRow } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
+import { useTranslation } from 'react-i18next';
 
 interface IProps {
     value: string;
@@ -13,7 +14,7 @@ interface IProps {
 const HistoryTab = ({ value, data, source }: IProps) => {
     const classes: any = useStyles();
 
-
+    const { t } = useTranslation()
 
     const historyRecord = [{
         date: "2021-06-16 10:45:44",
@@ -29,11 +30,11 @@ const HistoryTab = ({ value, data, source }: IProps) => {
                     <Table className={classes.historyTable}>
                         <TableHead>
                             <TableRow>
-                                <TableCell align="center">Time</TableCell>
-                                <TableCell align="center">Source Text</TableCell>
-                                <TableCell align="center">Target Text</TableCell>
-                                <TableCell align="center">Task</TableCell>
-                                <TableCell align="center">Editor</TableCell>
+                                <TableCell align="center">{t('history.time')}</TableCell>
+                                <TableCell align="center">{t('history.sourceText')}</TableCell>
+                                <TableCell align="center">{t('history.targetText')}</TableCell>
+                                <TableCell align="center">{t('history.task')}</TableCell>
+                                <TableCell align="center">{t('history.editor')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

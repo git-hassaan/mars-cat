@@ -36,6 +36,7 @@ import {
   GetIcon,
   ReplaceSearch,
 } from "src/components/index";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   appState: IAppState;
@@ -132,7 +133,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [show, setShow] = useState(false);
 
 
-
+  const { t } = useTranslation();
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -193,7 +194,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
     // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
     //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
-
     let data = [
       {
         target: target1,
@@ -358,7 +358,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    handlePropagation(handleInput);
+    handlePropagation();
     appState.selected = row.id;
     setSelected(row.id);
     setIsLocked(row.isLocked);
@@ -394,7 +394,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setSelected(row.id);
     // console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
-    handlePropagation(handleInput);
+    handlePropagation();
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
 
@@ -572,10 +572,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setTargetValue("");
   };
 
-  const handlePropagation = (handlePropagation: Function) => {
+  const handlePropagation = () => {
     appDispatch({
       type: "SELECTED",
-      payload: handlePropagation,
+      payload: { handleProp: handleInput, handleSav: onSaveSegments },
     });
   };
 
@@ -713,7 +713,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           TargetKeyDown(e, appDispatch, appState, flag, menuData)
                         }
                         onInput={(e: any) => handleInput(e, row)}
-                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation() }}
                       >
                         <div
                           style={style()}
@@ -769,7 +769,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) => TargetKeyDown(e, appDispatch, appState, flag, menuData)}
-                        onClick={() => { appState.selected = row.id; handlePropagation(handleInput); setPreviusTarget(row.target) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
                           onSaveSegments(translationData[ind], 0);
@@ -797,10 +797,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           alignItems="center"
                           className={classes.qaIcons}
                         >
-                          <LightTooltip placement="bottom-end" title="Ask questions" interactive>
+                          <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
                             <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
                           </LightTooltip>
-                          <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
+                          <LightTooltipError placement="top-start" title={t('translationTable.mismatchPunctuation') as any}>
                             <Icons.WarningIcon color="primary" />
                           </LightTooltipError>
                         </Box>

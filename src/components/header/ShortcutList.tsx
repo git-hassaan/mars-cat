@@ -5,7 +5,7 @@ const shortcutList = [
   { name: "shortcuts.paste", wkey: "Ctrl+V", mkey: "Cmd+V" },
   { name: "shortcuts.confirmSegment", wkey: "Ctrl+Enter", mkey: "Cmd+Enter" },
   { name: "common.addTerm", wkey: "Alt+T", mkey: "Opt+T" },
-  { name: "common.addNotes", wkey: "Alt+M", mkey: "Opt+M" },
+  { name: "shortcuts.addNotes", wkey: "Alt+M", mkey: "Opt+M" },
   { name: "common.copySourceToTarget", wkey: "Alt+C", mkey: "Opt+C" },
   { name: "common.clearTranslation", wkey: "Alt+Delete", mkey: "Opt+Delete" },
   { name: "common.mergeSegments", wkey: "Alt+M", mkey: "Opt+M" },

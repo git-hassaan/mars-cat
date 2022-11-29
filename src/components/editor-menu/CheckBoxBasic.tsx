@@ -10,6 +10,7 @@ import {
 import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
 import { IState } from "./ActionReducer";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
     actionState: IState;
@@ -173,13 +174,14 @@ export default function CheckBoxBasic({ actionState }: IProps) {
         }
     };
 
+    const { t } = useTranslation()
     const basic = (
         <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
             <Box display={"flex"}>
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            Inconsistency in Target
+                            {t('verify.inconsistencyInTarget')}
                         </span>
                     }
                     control={
@@ -199,7 +201,7 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            Inconsistency in Source
+                            {t('verify.inconsistencyInSource')}
                         </span>
                     }
                     control={
@@ -215,7 +217,9 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                 </IconButton>
             </Box>
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Empty Translation</span>}
+                label={<span className={classes.checkboxLabel}>
+                    {t('verify.emptyTranslation')}
+                </span>}
                 control={
                     <Checkbox
                         className={classes.checkboxColor}
@@ -226,7 +230,9 @@ export default function CheckBoxBasic({ actionState }: IProps) {
             />
             <FormControlLabel
                 label={
-                    <span className={classes.checkboxLabel}>Target Same as Source</span>
+                    <span className={classes.checkboxLabel}>
+                        {t('common.targetSame')}
+                    </span>
                 }
                 control={
                     <Checkbox
@@ -246,7 +252,7 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                     className={classes.checkboxLabel}
                     label={
                         <span className={classes.checkboxLabel}>
-                            <b>Basic</b>
+                            <b>{t('verify.basic')}</b>
                         </span>
                     }
                     control={
@@ -274,11 +280,11 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                 <Box className={classes.modalStyles}>
                     {!sourceCheck ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Inconsistency Target Options
+                            {t('verify.inconsistencyTargetOpt')}
                         </Box>
                     ) : (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Inconsistency Source Options
+                            {t('verify.inconsistencySourceOpt')}
                         </Box>
                     )}
 
@@ -296,10 +302,11 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                                         />
                                     }
                                     label={
-                                        <span className={classes.checkboxLabel}>Ignore case</span>
+                                        <span className={classes.checkboxLabel}>
+                                            {t('verify.ignoreCase')}
+                                        </span>
                                     }
                                 />
-
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -311,10 +318,11 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                                         />
                                     }
                                     label={
-                                        <span className={classes.checkboxLabel}>Ignore tags</span>
+                                        <span className={classes.checkboxLabel}>
+                                            {t('verify.ignoreTags')}
+                                        </span>
                                     }
                                 />
-
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -329,7 +337,7 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Ignore and punctuation
+                                            {t('verify.ignorePunctuation')}
                                         </span>
                                     }
                                 />
@@ -349,10 +357,11 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                                         />
                                     }
                                     label={
-                                        <span className={classes.checkboxLabel}>Ignore case</span>
+                                        <span className={classes.checkboxLabel}>
+                                            {t('verify.ignoreCase')}
+                                        </span>
                                     }
                                 />
-
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -364,10 +373,12 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                                         />
                                     }
                                     label={
-                                        <span className={classes.checkboxLabel}>Ignore tags</span>
+                                        <span className={classes.checkboxLabel}>
+                                            {t('verify.ignoreTags')}
+
+                                        </span>
                                     }
                                 />
-
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -382,17 +393,16 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Ignore and punctuation
+                                            {t('verify.ignorePunctuation')}
                                         </span>
                                     }
                                 />
                             </Box>
                         </Box>
                     )}
-
                     <Box className={classes.childFooter}>
                         <Button variant="contained" color="primary" onClick={handleClose}>
-                            Close
+                            {t('verify.close')}
                         </Button>
                     </Box>
                 </Box>
