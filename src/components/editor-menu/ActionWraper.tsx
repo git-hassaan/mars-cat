@@ -213,6 +213,15 @@ const ActionWraper = ({
     },
   ]);
 
+  useEffect(() => {
+    setState([
+      {
+        name: t('filters.allSegments'),
+        status: true,
+      }
+    ]);
+  }, [t]);
+
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>,
     name: string
