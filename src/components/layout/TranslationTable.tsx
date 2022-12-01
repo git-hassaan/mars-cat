@@ -281,12 +281,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const handleInput = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: any,
     row: ISegment
   ) => {
-    row.state = "draft";
+    if (e !== "clear") {
+      row.state = "draft";
+    } else {
+      row.state = "";
+      setDraft(!draft);
+    }
     let rowHTML: any;
-    if (e) {
+    if (e && e !== "clear") {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);

@@ -19,8 +19,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
     if (
       type === "UNDO" ||
       type === "REDO" ||
-      type === "SHOW_CODE" ||
-      type === "WHITE_SPACES"
+      type === "SHOW_CODE"
     ) {
       appDispatch({ type: type });
     }
@@ -33,6 +32,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
     }
     else if (type === "BOLD") {
       appDispatch({ type: type });
+    }
+    else if (type === "WHITE_SPACES") {
+      dispatch({ type: type, payload: appState.data });
     }
     else {
       dispatch({ type: type, payload: appState.data });

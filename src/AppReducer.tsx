@@ -42,8 +42,6 @@ const setSelected = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-
-
 const appendTargetChild = (t: string, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
@@ -146,9 +144,9 @@ const addHisotry = (state: IAppState, action: IAction) => {
   state.undoHistory = [...state.undoHistory, action.payload];
   return state;
 };
+
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
-
   if (data)
     data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
@@ -161,13 +159,12 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
-        row.tStatusType = "";
-        row.tStatusValue = "";
         handlePropagation("", row);
       }
     });
   return { ...state };
 };
+
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   data.forEach((row: any) => {
@@ -180,11 +177,11 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
     row.tStatusType = "";
     row.tStatusValue = "";
     row.target = row.source;
-    row.tStatusType = "";
-    row.tStatusValue = "";
+    row.state = "draft";
   });
   return { ...state };
 };
+
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   data.forEach((row: ISegment) => {
@@ -196,30 +193,32 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = '';
-        row.tStatusType = "";
-        row.tStatusValue = "";
-        handlePropagation("", row);
+        row.state = '';
+        handlePropagation("clear", row);
       }
     }
   });
   return { ...state };
 };
+
 const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   data.forEach((row: any) => {
-    let editorHTML = document.getElementById("custom-editor" + row.id);
-    if (editorHTML) {
-      // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-      editorHTML.innerHTML = ' ';
-      row.tStatusType = "";
-      row.tStatusValue = "";
-      row.target = '';
-      row.tStatusType = "";
-      row.tStatusValue = "";
+    if (row.isLocked === false) {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
+      if (editorHTML) {
+        // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+        editorHTML.innerHTML = ' ';
+        row.tStatusType = "";
+        row.tStatusValue = "";
+        row.target = '';
+        row.state = '';
+      }
     }
   });
   return { ...state };
 };
+
 const mergeSegments = (state: IAppState, action: IAction) => {
   state.data.forEach((element: ISegment, index: number) => {
     if (element.id === focus && element.isLocked === false) {
@@ -285,7 +284,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
   return { ...state };
 };
-
 
 const concordanceSearch = (state: IAppState, action: IAction) => {
   if (focus !== "") {
