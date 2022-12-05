@@ -6031,17 +6031,10 @@
   dependencies:
     "cross-fetch" "3.1.5"
 
-<<<<<<< HEAD
 "i18next@^22.0.6", "i18next@>= 19.0.0":
   "integrity" "sha512-RlreNGoPIdDP4QG+qSA9PxZKGwlzmcozbI9ObI6+OyUa/Rp0EjZZA9ubyBjw887zVNZsC+7FI3sXX8oiTzAfig=="
   "resolved" "https://registry.npmjs.org/i18next/-/i18next-22.0.6.tgz"
   "version" "22.0.6"
-=======
-i18next@^22.0.6:
-  version "22.0.6"
-  resolved "https://registry.yarnpkg.com/i18next/-/i18next-22.0.6.tgz#d7029912f8aa74ff295c0d9afd1b7dea45859b49"
-  integrity sha512-RlreNGoPIdDP4QG+qSA9PxZKGwlzmcozbI9ObI6+OyUa/Rp0EjZZA9ubyBjw887zVNZsC+7FI3sXX8oiTzAfig==
->>>>>>> a62c02e1d09acdc5438d24b8a75a130ec63e0957
   dependencies:
     "@babel/runtime" "^7.17.2"
 
