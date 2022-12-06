@@ -7,14 +7,16 @@ export interface IState {
     common: any;
     advance: any;
     excludeSegments: any;
+    //  showWhiteSpace: any;
 }
 interface IAction {
     type: string,
-    payload?: any
+    payload?: any,
 }
 
 export const intialState: IState = {
     trackChanges: false,
+    // showWhiteSpace: false,
     basic: [
         {
             name: "inconsistency_target",
@@ -265,6 +267,34 @@ const acceptRejectAll = (state: IState, action: IAction) => {
     return state;
 }
 
+// const whiteSpaces = (state: IState, action: IAction) => {
+//     let toggle = !state.showWhiteSpace;
+//     const data = action.payload;
+//     if (data) {
+//         if (toggle) {
+//             data.forEach((el: ISegment) => {
+//                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
+//                 let sourceDoc: any = document.getElementById('source-td' + el.id);
+//                 if (targetDoc || sourceDoc) {
+//                     targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+//                     sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+//                 }
+//             });
+//         }
+//         else {
+//             data.forEach((el: ISegment) => {
+//                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
+//                 let sourceDoc: any = document.getElementById('source-td' + el.id);
+//                 if (targetDoc || sourceDoc) {
+//                     targetDoc.innerHTML = targetDoc?.textContent?.replace(/\•/g, " ");
+//                     sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
+//                 }
+//             });
+//         }
+//     }
+//     return toggle;
+// }
+
 const ActionReducer = (state: IState, action: IAction) => {
     switch (action.type) {
         case 'TRACK_CHANGES':
@@ -292,8 +322,11 @@ const ActionReducer = (state: IState, action: IAction) => {
             return executeCommand('superscript', state)
         case 'SUBSCRIPT':
             return executeCommand('subscript', state)
-
-
+        // case 'WHITE_SPACES':
+        //     return {
+        //         ...state,
+        //         showWhiteSpace: whiteSpaces(state, action)
+        //     };
         default:
             return state;
     }
