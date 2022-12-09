@@ -142,7 +142,7 @@ const ReplaceBody = (
                         <Icons.CleanIcon className="custom_icon" />
                     </IconButton>
                 </LightTooltip>
-                {translationDataCount ? (
+                {translationDataCount && (value || targetValue !== "") ? (
                     <Box p={2} color={"#7f7f7f"}>
                         {t("translationTable.found")}:
                         <span

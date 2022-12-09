@@ -14,6 +14,7 @@ import {
     TableBody,
     TableRow,
     Link,
+    Typography,
 } from "@material-ui/core";
 import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
@@ -804,6 +805,9 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                     ) : expand === "FO" ? (
                         <Box className={classes.modalBody}>
                             <Box sx={{ display: "flex", flexDirection: "column" }}>
+                                <Typography style={{ fontSize: "14px", fontWeight: 'bold' }}>
+                                    One word per line
+                                </Typography>
                                 <TextareaAutosize
                                     minRows={10}
                                     maxRows={10}
@@ -1137,6 +1141,3 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         </Box>
     );
 }
-
-
-//  qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq

@@ -94,3 +94,8 @@ code {
 .at_primary {
   background-color: #FFA000 !important;
 }
+
+.fixed-position {
+  padding-right: 15px;
+  overflow: hidden;
+}

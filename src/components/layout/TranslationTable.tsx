@@ -143,11 +143,32 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const [lock, setLock] = useState(false);
+
 
   const { t } = useTranslation();
   const handleModalClose = () => {
     setOpen(false);
   };
+
+  // if (show) {
+  //   document.body.style.overflow = 'hidden';
+  //   document.body.style.paddingRight = '15px';
+  // } else {
+  //   document.body.style.overflow = 'unset';
+  //   document.body.style.paddingRight = '0';
+  // }
+
+  useEffect(() => {
+    if (show) {
+      $('body').addClass("fixed-position");
+    }
+    else {
+      $('body').removeClass("fixed-position");
+    }
+  }, [show]);
+
+
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -162,6 +183,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   useEffect(() => {
     const handleClick = () => {
       setShow(false);
+      // document.body.style.overflow === 'unset'
     };
 
     document.addEventListener("click", handleClick);
@@ -186,28 +208,63 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const handleContextMenu = useCallback(
     (event) => {
+
       event.preventDefault();
-      let temp: any = appState.data.filter((item: any) =>
-        item.id === appState.selected
-      );
-      let lock = temp[0]?.isLocked;
-      //  console.log(temp[0], "temp 0 000 00 0 0")
-      // console.log(window.scrollY, "scroll")
+
+
+      // let temp: any = appState.data.filter((item: any) =>
+      //   item.id === appState.selected
+      // );
+      // let lock = temp[0]?.isLocked;
+
+      // let lock = appState.selectedRow.isLocked;
+
+      // alert(lock + " Lock")
+
+      // if (!window.scrollY && event.pageY < 436) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
+      //   // alert(event.pageY + " 1")
+      // }
+      // else if (!window.scrollY && event.pageY > 435 && event.pageY < 551) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 120 });
+      //   // alert(event.pageY + " 2")
+      // }
+      // else if (!window.scrollY && event.pageY > 550 && event.pageY < 686) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 250 });
+      //   // alert(event.pageY + " 3")
+      // }
+      // else if (!window.scrollY && event.pageY > 685 && event.pageY < 805) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 370 });
+      //   // alert(event.pageY + " 4")
+      // }
+      // else if (!window.scrollY && event.pageY > 804 && event.pageY < 876) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 450 });
+      //   // alert(event.pageY + " 5")
+      // }
+      // else if (window.scrollY && event.pageY > 876) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
+      // }
+
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
+
       else if (window.scrollY && lock) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
+
       else if (window.scrollY && window.scrollY < 400 && !lock) {
+        // alert(event.pageY + "two")
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
+
       else if (window.scrollY && window.scrollY > 400 && !lock) {
+        // alert(event.pageY + "three")
         setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
       }
       setShow(true);
     },
-    [setAnchorPoint, appState.selected]
+    [setAnchorPoint, appState.selected, lock]
   );
 
   const onSaveSegments = (row: ISegment, flag: number) => {
@@ -293,6 +350,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let rowHTML: any;
     if (e && e !== "clear") {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
+        row.state = "draft";
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
       }
@@ -391,7 +449,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     handlePropagation();
     appState.selected = row.id;
     setSelected(row.id);
+
+
     setIsLocked(row.isLocked);
+
+    // alert(row.isLocked)
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     // element?.addEventListener("paste", function (e: any) {
@@ -443,6 +506,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const searchTargetText = (e: any) => {
+    console.log(e.target.value, "eeeeeeeee")
     if (e.target.value !== "") {
 
       var context = document.querySelectorAll(".targetText");
@@ -601,6 +665,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
+
+    var contxt = document.querySelectorAll(".sourceText");
+    var sourceInstance = new Mark(contxt);
+    sourceInstance.unmark(markOption);
+
+    var target = document.querySelectorAll(".targetText");
+    var targetInstance = new Mark(target);
+    targetInstance.unmark(markOption);
   };
 
   const handlePropagation = () => {
@@ -838,6 +910,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           TargetKeyDown(e, appDispatch, appState, flag, menuData);
                         }
                         }
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
