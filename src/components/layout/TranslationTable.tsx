@@ -640,6 +640,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     console.log(sourceText, targetText, tbComment, "VALUES")
   }
 
+  const handleDrop = (event: any) => {
+    if (!event.dataTransfer.getData("Text").endsWith('.png')) {
+      event.preventDefault();
+    }
+  }
+
   return (
     <Box>
       {show ? (
@@ -818,8 +824,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           }
                           handleInput(e, row)
                         }}
+                        onDrop={(e) => handleDrop(e)}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                        onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) => {
                           TargetKeyDown(e, appDispatch, appState, flag, menuData);
                         }
