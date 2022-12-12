@@ -461,7 +461,6 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         modalTitle: {
             padding: '16px 20px 16px 20px',
-            borderBottom: '1px solid #dedede',
             fontSize: '20px',
             fontWeight: 'bold'
         },
@@ -473,6 +472,15 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderTop: '1px solid #dedede',
             display: 'flex',
             justifyContent: 'right'
+        },
+        closeButton: {
+            position: 'absolute',
+            right: theme.spacing(1),
+            top: theme.spacing(1),
+            padding: 7,
+            '& svg': {
+                color: '#0000004D'
+            }
         },
     }),
 );

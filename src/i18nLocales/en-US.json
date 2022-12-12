@@ -152,7 +152,8 @@
         "found": "Found",
         "replaceAll": "Replace All",
         "askQuestion": "Ask questions",
-        "mismatchPunctuation": "Mismatch punctuation"
+        "mismatchPunctuation": "Mismatch punctuation",
+        "cancel": "Cancel"
     },
     "menu": {
         "applyMT": "Apply Machine Translation",

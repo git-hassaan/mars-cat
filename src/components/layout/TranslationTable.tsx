@@ -25,6 +25,7 @@ import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
+import CloseIcon from '@material-ui/icons/Close';
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -972,9 +973,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         className="MuiModal-root"
       >
         <Box className={classes.modalStyles}>
-          <Box className={classes.modalTitle} key={0}>
-            {t('menu.addNewTerm')}
+          <Box borderBottom={'1px solid #dedede'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+            <Box className={classes.modalTitle} key={0}>
+              {t('menu.addNewTerm')}
+            </Box>
+            <IconButton className={classes.closeButton} onClick={handleModalClose}>
+              <CloseIcon />
+            </IconButton>
           </Box>
+
 
           <Box className={classes.modalBody} key={1}>
             <Box
@@ -1030,6 +1037,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           </Box>
 
           <Box className={classes.modalFooter} key={2}>
+            <Box mr={1}>
+              <Button size="small" variant="outlined" color="primary" onClick={handleModalClose}>
+                {t('translationTable.cancel')}
+              </Button>
+            </Box>
+
             <Button
               size="small"
               variant="contained"
