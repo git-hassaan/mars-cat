@@ -179,7 +179,7 @@
         "updatedBy": "cn-Updated by",
         "createdOn": "cn-Created on",
         "createdBy": "cn-Created by",
-        "createdAt": "cn-Created at",
+        "createdAt": "cn-At",
         "pasteMatches": "cn-Paste matches: Double Click",
         "sourceTerm": "cn-Source Term",
         "targetTerm": "cn-Target Term",
@@ -189,7 +189,8 @@
         "copyLink": "cn-Copy Link",
         "enterQuery": "cn-Enter query log",
         "all": "cn-All",
-        "successAlert": "cn-Shared link copied successfully"
+        "successAlert": "cn-Shared link copied successfully",
+        "termBase": "cn-Termbase"
     },
     "concordanceSearch": {
         "title": "cn-CONCORDANCE SEARCH",

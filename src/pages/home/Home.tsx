@@ -20,7 +20,7 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
-    const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
+    const [toggle, setToggle]: any = useState({ seg: "tm|tb", id: 0, textInput: textInput });
     const [tbRowData, setTbRowData] = useState({
         source: "",
         target: "",

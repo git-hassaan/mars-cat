@@ -179,7 +179,7 @@
         "updatedBy": "Updated by",
         "createdOn": "Created on",
         "createdBy": "Created by",
-        "createdAt": "Created at",
+        "createdAt": "At",
         "pasteMatches": "Paste matches: Double Click",
         "sourceTerm": "Source Term",
         "targetTerm": "Target Term",
@@ -189,7 +189,8 @@
         "copyLink": "Copy Link",
         "enterQuery": "Enter query log",
         "all": "All",
-        "successAlert": "Shared link copied successfully"
+        "successAlert": "Shared link copied successfully",
+        "termBase": "Termbase"
     },
     "concordanceSearch": {
         "title": "CONCORDANCE SEARCH",

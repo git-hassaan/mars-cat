@@ -181,7 +181,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     // menuData("addNewTerm");
 
     setOpen(true);
-    setToggle({ seg: "tb", id: '', textInput: '' });
+    setToggle({ seg: "tm|tb", id: '', textInput: '' });
     appDispatch({
       type: "ADD_NEW_TERM",
       payload: { flag, text },
