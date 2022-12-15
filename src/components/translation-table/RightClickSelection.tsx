@@ -45,6 +45,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               renderTags(t1)
             // + '</span>';
             // console.log('paste ==> ', element.target);
+            if (text !== "") {
+              element.state = "draft";
+            }
           }
         }
       });
@@ -169,7 +172,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
             ele.focus();
           }
-
         }
       });
       break;

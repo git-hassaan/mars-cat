@@ -4,7 +4,7 @@ import {
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
@@ -32,6 +32,7 @@ interface IProps {
 
 const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
     const classes = useStyles();
+    const { t } = useTranslation();
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
@@ -51,9 +52,9 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                     currentPage: currentPage
                 }
             })
-    }, [currentPage, fileId]);
+    }, [currentPage]);
 
-    const currentStatus = userType?.translate ? 'Translated' : 'Reviewed';
+    const currentStatus = userType?.translate ? t('common.translated') : t('common.reviewed');
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
@@ -78,17 +79,17 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
     const status = [
         {
-            name: 'Translated',
+            name: t('common.translated'),
             value: data?.getFileProgress?.totalTranslated,
             class: `${classes.translatedProgress}`
         },
         {
-            name: 'Reviewed',
+            name: t('common.reviewed'),
             value: data?.getFileProgress?.totalReviewed,
             class: `${classes.reviewProgress} ${classes.root}`
         },
         {
-            name: 'Approved',
+            name: t('filters.approved'),
             value: 180,
             class: `${classes.approvedProgess} ${classes.root}`
         },
@@ -107,7 +108,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{currentStatus}</Typography>
                     <Typography component={'span'} variant="body2"
-                        className={classes.progressTextStyle}>{segmentValue}/{data?.getFileProgress?.totalSegments} Segments</Typography>
+                        className={classes.progressTextStyle}>{segmentValue}/{data?.getFileProgress?.totalSegments} {t('common.segments')}</Typography>
                 </Box>
                 {segmentPercentage &&
                     <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
@@ -132,7 +133,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
         //  console.log('Header error ==> \n ', error);
 
         return <div>
-            <h1 style={{ color: 'red' }} >Error {error?.message}</h1>
+            <h1 style={{ color: 'red' }} >{t('common.error')} {error?.message}</h1>
         </div>
     }
 
@@ -178,19 +179,19 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>
                             <Icons.SettingsIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">Settings</Typography>
+                                <Typography component={'span'} variant="body2">{t('header.settings')}</Typography>
                             </Box>
                         </Button>
                         <Button color="inherit" onClick={() => setOpenShortcut(true)}>
                             <Icons.LayersIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">Shortcut</Typography>
+                                <Typography component={'span'} variant="body2">{t('header.shortcut')}</Typography>
                             </Box>
                         </Button>
                         <Button color="inherit">
                             <Icons.LiveHelpIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">Help Center</Typography>
+                                <Typography component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
                             </Box>
                         </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>

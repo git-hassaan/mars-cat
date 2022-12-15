@@ -11,6 +11,7 @@ export interface ISegment {
   sSegmentId: number;
   tStatusType: string;
   tStatusValue: string;
+  engine: string;
   isLocked: boolean;
   propagation: boolean;
   propagationId: number;

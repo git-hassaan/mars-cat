@@ -19,10 +19,12 @@
   font-family: 'Roboto Medium';
   src: local('Roboto Medium'), url('./shared/fonts/Roboto-Medium.ttf') format('truetype');
 }
+
 @font-face {
   font-family: 'Roboto Bold';
   src: local('Roboto Bold'), url('./shared/fonts/Roboto-Bold.ttf') format('truetype');
 }
+
 @font-face {
   font-family: 'Roboto Black';
   src: local('Roboto Black'), url('./shared/fonts/Roboto-Black.ttf') format('truetype');
@@ -43,40 +45,41 @@ code {
     monospace;
 }
 
-.font_14{
+.font_14 {
   font-size: 14px !important;
 }
 
-.color_success{
+.color_success {
   color: #43A047 !important;
 }
 
-.color_white{
+.color_white {
   color: #fff !important;
 }
 
-.bg_success{
+.bg_success {
   background-color: #43A047 !important;
 }
 
-.bg_secondary{
+.bg_secondary {
   background-color: #f8c567 !important;
 }
 
-.bg_status_light{
+
+.bg_status_light {
   background-color: #b4b306 !important;
 }
 
-.clickable_icon{
+.clickable_icon {
   cursor: pointer;
   transition: all .3s !important;
 }
 
-.clickable_icon:hover{
+.clickable_icon:hover {
   color: #F77D3D;
 }
 
-.clickable_icon:hover svg{
+.clickable_icon:hover svg {
   color: #F77D3D;
 }
 
@@ -90,4 +93,9 @@ code {
 
 .at_primary {
   background-color: #FFA000 !important;
+}
+
+.fixed-position {
+  padding-right: 15px;
+  overflow: hidden;
 }

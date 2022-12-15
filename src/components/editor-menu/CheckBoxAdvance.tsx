@@ -13,6 +13,7 @@ import {
 import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
 import { IState } from "./ActionReducer";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
     actionState: IState;
@@ -239,10 +240,11 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         setChildValue({ ...childValue, percentage: event.target.value });
     };
 
+    const { t } = useTranslation()
     const advance = (
         <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Spell Check</span>}
+                label={<span className={classes.checkboxLabel}>{t('verify.spellCheck')}</span>}
                 control={
                     <Checkbox
                         className={classes.checkboxColor}
@@ -255,7 +257,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            Machine Translation Check
+                            {t('verify.mtCheck')}
                         </span>
                     }
                     control={
@@ -283,7 +285,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            <b>Advance</b>
+                            <b>{t('verify.advance')}</b>
                         </span>
                     }
                     control={
@@ -304,7 +306,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            <b>Exclude Segments</b>
+                            <b>{t('verify.excludeSegments')}</b>
                         </span>
                     }
                     control={
@@ -328,7 +330,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                                 className={classes.checkboxColor}
                             />
                         }
-                        label={<span className={classes.checkboxLabel}>Locked</span>}
+                        label={<span className={classes.checkboxLabel}>{t('verify.locked')}</span>}
                     />
 
                     <FormControlLabel
@@ -339,7 +341,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                                 className={classes.checkboxColor}
                             />
                         }
-                        label={<span className={classes.checkboxLabel}>100% Match</span>}
+                        label={<span className={classes.checkboxLabel}>{t('verify.hundredMatch')}</span>}
                     />
 
                     <FormControlLabel
@@ -350,7 +352,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                                 className={classes.checkboxColor}
                             />
                         }
-                        label={<span className={classes.checkboxLabel}>Context Match</span>}
+                        label={<span className={classes.checkboxLabel}>{t('verify.contextMatch')}</span>}
                     />
 
                     <FormControlLabel
@@ -361,7 +363,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                                 className={classes.checkboxColor}
                             />
                         }
-                        label={<span className={classes.checkboxLabel}>Reviewed</span>}
+                        label={<span className={classes.checkboxLabel}>{t('common.reviewed')}</span>}
                     />
                 </Box>
             </Box>
@@ -376,14 +378,14 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             >
                 <Box className={classes.modalStyles}>
                     <Box className={classes.childTitle} id="child-modal-title">
-                        Machine Translation Options
+                        {t('verify.mtOpt')}
                     </Box>
 
                     <Box className={classes.modalBody}>
                         <Box sx={{ display: "flex", flexDirection: "column" }}>
                             <Box mb={0.5}>
                                 <InputLabel shrink>
-                                    <b>Engine</b>
+                                    <b>{t('verify.engine')}</b>
                                 </InputLabel>
                             </Box>
                             <TextField
@@ -403,7 +405,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
 
                             <Box mb={0.5} mt={3}>
                                 <InputLabel shrink>
-                                    <b>Similarity threshold (%, 50% ~ 100%)</b>
+                                    <b>{t('verify.similarityThreshold')}</b>
                                 </InputLabel>
                             </Box>
                             <TextField
@@ -421,7 +423,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
 
                             <Box mb={0.5} mt={3}>
                                 <InputLabel shrink>
-                                    <b>Sample percentage (%, 1% ~ 100%)</b>
+                                    <b>{t('verify.samplePercentage')}</b>
                                 </InputLabel>
                             </Box>
                             <TextField
@@ -441,7 +443,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
 
                     <Box className={classes.childFooter}>
                         <Button variant="contained" color="primary" onClick={handleClose}>
-                            Close
+                            {t('verify.close')}
                         </Button>
                     </Box>
                 </Box>

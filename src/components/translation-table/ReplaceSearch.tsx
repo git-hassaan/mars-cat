@@ -10,6 +10,7 @@ import {
 } from "@material-ui/core";
 import * as Icons from "src/material-ui";
 import { withStyles, Theme } from "@material-ui/core/styles";
+import { useTranslation } from "react-i18next";
 
 const ReplaceBody = (
     classes: any,
@@ -49,6 +50,7 @@ const ReplaceBody = (
             }
         },
     }))(Tooltip);
+    const { t } = useTranslation();
 
     return (
         <Box p={3} display="flex" justifyContent="flex-start">
@@ -60,7 +62,7 @@ const ReplaceBody = (
                     id='searchSourceText'
                     variant="outlined"
                     size="small"
-                    placeholder="Original"
+                    placeholder={t("translationTable.original") as any}
                     onChange={searchSourceText}
                     value={value}
                 />
@@ -69,13 +71,14 @@ const ReplaceBody = (
                     variant="outlined"
                     size="small"
                     onChange={searchTargetText}
-                    placeholder="Translation"
+                    placeholder={t("common.translation") as any}
                     value={targetValue}
+
                 />
                 <TextField
                     variant="outlined"
                     size="small"
-                    placeholder="Replace with"
+                    placeholder={t("translationTable.replaceWith") as any}
                     className={classes.replaceWithField}
                     onChange={replaceText}
                 />
@@ -88,7 +91,7 @@ const ReplaceBody = (
                         disabled={disableReplace}
                         onClick={handleReplaceWith}
                     >
-                        Replace
+                        {t("common.replace")}
                     </Button>
 
                     <Button
@@ -99,12 +102,12 @@ const ReplaceBody = (
                         disabled={disableReplaceAll}
                         onClick={handleReplaceAll}
                     >
-                        Replace All
+                        {t("translationTable.replaceAll")}
                     </Button>
                 </Box>
             </Box>
             <Box height={48} ml={3} mt={-1} display="flex">
-                <LightTooltip title="Case-sensitive" placement="bottom-start">
+                <LightTooltip title={t("translationTable.caseSensitive") as any} placement="bottom">
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -118,32 +121,30 @@ const ReplaceBody = (
                     />
                 </LightTooltip>
                 {value ? (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
+                    <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={searchSourceText}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : targetValue ? (
-                    <LightTooltip title="Refresh segments" placement="bottom-start">
+                    <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={searchTargetText}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : (
-
                     <IconButton disabled>
                         <Icons.CachedRoundedIcon />
                     </IconButton>
-
                 )}
-                <LightTooltip title="Remove all filters" placement="bottom-start">
+                <LightTooltip title={t("translationTable.removeAllFilters") as any} placement="bottom">
                     <IconButton onClick={handleClearFilters} style={{ width: 48 }}>
                         <Icons.CleanIcon className="custom_icon" />
                     </IconButton>
                 </LightTooltip>
-                {translationDataCount ? (
+                {translationDataCount && (value || targetValue !== "") ? (
                     <Box p={2} color={"#7f7f7f"}>
-                        Found:
+                        {t("translationTable.found")}:
                         <span
                             style={{
                                 marginLeft: "4px",
@@ -158,7 +159,7 @@ const ReplaceBody = (
                     ""
                 )}
             </Box>
-        </Box>
+        </Box >
     );
 };
 

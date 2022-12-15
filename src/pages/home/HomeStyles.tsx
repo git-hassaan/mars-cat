@@ -3,9 +3,9 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         boxWrap: {
-            borderRadius: 8,
+            borderRadius: '8px 8px 0 0',
             boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
-            height: "100%"
+            height: "100%",
         },
         translationTable: {
             '& tr.active': {
@@ -128,6 +128,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             cursor: 'pointer'
         },
         tbFields: {
+            width: '100%',
             '& .MuiFormControl-root': {
                 width: 'calc(50% - 4px)',
                 '& .MuiOutlinedInput-inputMarginDense': {
@@ -401,19 +402,22 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         metaText: {
             fontSize: '11px',
-            padding: '2px 12px 2px 12px',
             fontWeight: 600,
-            color: '#6f6767'
+            color: '#6f6767',
+            padding: '0 8px'
         },
         tableBody: {
-            display: 'grid'
+            display: 'grid',
+            borderBottom: '1px solid #e0e0e0 !important',
         },
         tableStyles: {
-            borderBottom: "1px solid #e0e0e0 !important",
+            borderTop: '1px solid #e0e0e0 !important',
+            borderLeft: '1px solid #e0e0e0 !important',
+            borderRight: '1px solid #e0e0e0 !important',
         },
         tooltipStyles: {
             fontSize: '12px',
-            color: 'aeaeae'
+            color: '#868686'
         },
         commentIcon: {
             fontSize: '16px',
@@ -461,7 +465,6 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         modalTitle: {
             padding: '16px 20px 16px 20px',
-            borderBottom: '1px solid #dedede',
             fontSize: '20px',
             fontWeight: 'bold'
         },
@@ -474,6 +477,140 @@ export const useStyles = makeStyles((theme: Theme) =>
             display: 'flex',
             justifyContent: 'right'
         },
+        closeButton: {
+            position: 'absolute',
+            right: theme.spacing(1),
+            top: theme.spacing(1),
+            padding: 7,
+            '& svg': {
+                color: '#0000004D'
+            }
+        },
+        textStyles: {
+            fontSize: '13px',
+            color: '#494949',
+            padding: '6px 8px 6px 8px'
+        },
+        statusCell: {
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            minWidth: '57px',
+            borderTop: 'none !important',
+            borderBottom: 'none !important',
+            borderRight: 'none !important',
+            border: 'none !important'
+        },
+        translationCell: {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            borderTop: 'none !important',
+            borderBottom: 'none !important',
+            borderRight: 'none !important',
+            padding: '0 !important'
+        },
+        metaStyles: {
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            width: '100%',
+            padding: '3px 8px',
+            backgroundColor: '#e7e5e5'
+        },
+        tabHeading: {
+            fontSize: '14px',
+            fontWeight: 'bold',
+            color: '#757575'
+        },
+
+        tbCell: {
+            padding: '14px 8px 4px 8px',
+            border: 'none !important',
+            display: 'flex'
+        },
+
+        tbContainer: {
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%'
+        },
+
+        tbData: {
+            display: 'flex',
+            alignItems: 'flex-start',
+            flexDirection: 'row',
+            justifyContent: 'space-between'
+        },
+        tbMeta: {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            flexDirection: 'column'
+        },
+        tbSourceText: {
+            fontSize: '13px',
+            color: '#494949',
+            paddingRight: '6px'
+        },
+        tbTargetText: {
+            fontSize: '13px',
+            color: '#494949',
+            paddingLeft: '6px'
+        },
+        tbComment: {
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            cursor: 'pointer'
+        },
+
+        addTerm: {
+            '&.MuiAccordion-root': {
+                boxShadow: 'none !important'
+            },
+            '&.MuiAccordion-root.Mui-expanded': {
+                boxShadow: 'none !important'
+            },
+            '& .MuiAccordionSummary-root': {
+                padding: '0 12px 0 0 !important',
+                minHeight: '0 !important'
+            },
+            '& .MuiAccordionSummary-content': {
+                margin: '0 !important'
+            },
+            '& .MuiIconButton-root': {
+                padding: '0 !important'
+            }
+        },
+        iconStyles: {
+            color: '#3d80c3'
+        },
+        tbTextFeild: {
+            width: '100% !important',
+        },
+        feildLabel: {
+            width: '30%',
+            fontSize: '14px',
+            color: '#757575'
+        },
+        tbAddBtn: {
+            width: 'fit-content',
+            display: 'flex',
+            alignSelf: 'end'
+        },
+        sideBarStyles: {
+            height: '100%',
+            // position: 'fixed',
+            // '& .MuiPaper-root': {
+            //     maxWidth: 'calc(100% - 24px) !important'
+            // }
+        },
+        sidebarPosition: {
+            top: '116px'
+        }
+
     }),
 );
 

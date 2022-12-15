@@ -43,8 +43,6 @@ export const useStyles = makeStyles((theme: Theme) =>
             marginTop: -1,
         },
         headerMenu: {
-            marginTop: 63,
-            marginLeft: 40,
             '& .MuiPaper-root': {
                 filter: 'drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.2))',
                 boxShadow: 'none'
@@ -57,9 +55,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                     marginRight: 4
                 }
             },
-            '& .MuiPaper-root.MuiMenu-paper.MuiPopover-paper.MuiPaper-elevation8.MuiPaper-rounded': {
-                top: '86px !important',
-            }
         },
         buttonGroup: {
             display: 'flex !important',
@@ -111,7 +106,6 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         modalTitle: {
             padding: '16px 20px 16px 20px',
-            borderBottom: '1px solid #dedede',
             fontSize: '20px',
             fontWeight: 'bold'
         },
@@ -165,7 +159,16 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         stickyShadow: {
             boxShadow: '0 2px 3px -2px grey'
-        }
+        },
+        closeButton: {
+            position: 'absolute',
+            right: theme.spacing(1),
+            top: theme.spacing(1),
+            padding: 7,
+            '& svg': {
+                color: '#0000004D'
+            }
+        },
     }),
 );
 

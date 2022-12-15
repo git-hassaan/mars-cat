@@ -14,6 +14,7 @@ import {
     TableBody,
     TableRow,
     Link,
+    Typography,
 } from "@material-ui/core";
 import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
@@ -26,6 +27,7 @@ import {
     DialogContent,
     DialogContentText,
 } from "@material-ui/core";
+import { useTranslation } from "react-i18next";
 interface IProps {
     actionState: IState;
 }
@@ -43,7 +45,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     // setExpnad Identifies which settings option to open
     const [expand, setExpand] = useState("");
     const [open, setOpen] = useState(false);
-
     const [openRow, setOpenRow] = useState(false);
     const [isEdit, setEdit] = useState(false);
     const [disable, setDisable] = useState(true);
@@ -53,7 +54,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const [rows, setRows] = useState([
         { id: 1, firstname: "", lastname: "", action: "" },
     ]);
-
     useEffect(() => {
         let temp: any = [];
         let punctuation: any = [];
@@ -104,7 +104,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setKeyTermChild(keyTerm);
         setVariable(vMissmatch);
     }, []);
-
     useEffect(() => {
         let check: any = localStorage.getItem("common");
         if (check)
@@ -112,7 +111,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
     }, [checked, punctuationChild, variable, forbidden]);
-
     const handleNo = () => {
         setShowConfirm(false);
     };
@@ -161,7 +159,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setRows(list);
         setShowConfirm(false);
     };
-
     const handleClearAll = () => {
         let i: any;
         const list = [...rows];
@@ -169,17 +166,14 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setRows(list);
         setShowConfirm(false);
     };
-
     const handleConfirm = () => {
         setShowConfirm(true);
         setClearAll(false);
     };
-
     const handleConfirmAll = () => {
         setShowConfirm(true);
         setClearAll(true);
     };
-
     const handleInputChange = (e: any, index: any) => {
         setDisable(false);
         const { name, value }: any = e.target;
@@ -187,14 +181,12 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         list[index][name] = value;
         setRows(list);
     };
-
     const handleSave = () => {
         setEdit(!isEdit);
         setRows(rows);
         setDisable(true);
         setOpenRow(true);
     };
-
     const handleAdd = () => {
         setRows([
             ...rows,
@@ -344,12 +336,15 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
     };
+    const { t } = useTranslation()
     const common = (
         <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
             <Box display={"flex"}>
                 <FormControlLabel
                     label={
-                        <span className={classes.checkboxLabel}>Punctuation Mismatch</span>
+                        <span className={classes.checkboxLabel}>
+                            {t('verify.punctuationMis')}
+                        </span>
                     }
                     control={
                         <Checkbox
@@ -367,7 +362,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 </IconButton>
             </Box>
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Tag Mismatch</span>}
+                label={<span className={classes.checkboxLabel}>{t('verify.tagMis')}</span>}
                 control={
                     <Checkbox
                         className={classes.checkboxColor}
@@ -377,7 +372,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 }
             />
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>URL Mismatch</span>}
+                label={<span className={classes.checkboxLabel}>{t('verify.urlMis')}</span>}
                 control={
                     <Checkbox
                         className={classes.checkboxColor}
@@ -388,7 +383,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             />
             <FormControlLabel
                 label={
-                    <span className={classes.checkboxLabel}>Camel Case Mismatch</span>
+                    <span className={classes.checkboxLabel}>{t('verify.camelCaseMis')}</span>
                 }
                 control={
                     <Checkbox
@@ -400,7 +395,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             />
             <FormControlLabel
                 label={
-                    <span className={classes.checkboxLabel}>All Uppercase Mismatch</span>
+                    <span className={classes.checkboxLabel}>{t('verify.allUppercase')}</span>
                 }
                 control={
                     <Checkbox
@@ -412,7 +407,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             />
             <FormControlLabel
                 label={
-                    <span className={classes.checkboxLabel}>Alphanumeric Mismatch</span>
+                    <span className={classes.checkboxLabel}>{t('verify.alphanumericMis')}</span>
                 }
                 control={
                     <Checkbox
@@ -423,7 +418,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 }
             />
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Numeric Mismatch</span>}
+                label={<span className={classes.checkboxLabel}>{t('verify.numericMis')}</span>}
                 control={
                     <Checkbox
                         className={classes.checkboxColor}
@@ -436,7 +431,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            Variable/Placeholder Mismatch
+                            {t('verify.variableMis')}
                         </span>
                     }
                     control={
@@ -457,7 +452,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             <Box display={"flex"}>
                 <FormControlLabel
                     label={
-                        <span className={classes.checkboxLabel}>Key Term Mismatch</span>
+                        <span className={classes.checkboxLabel}>{t('verify.keytermMis')}</span>
                     }
                     control={
                         <Checkbox
@@ -476,7 +471,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             </Box>
             <Box display={"flex"}>
                 <FormControlLabel
-                    label={<span className={classes.checkboxLabel}>Spaces Check</span>}
+                    label={<span className={classes.checkboxLabel}>{t('verify.spacesCheck')}</span>}
                     control={
                         <Checkbox
                             className={classes.checkboxColor}
@@ -493,7 +488,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 </IconButton>
             </Box>
             <FormControlLabel
-                label={<span className={classes.checkboxLabel}>Repeated Words</span>}
+                label={<span className={classes.checkboxLabel}>{t('verify.repeatedWords')}</span>}
                 control={
                     <Checkbox
                         className={classes.checkboxColor}
@@ -504,7 +499,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             />
             <Box display={"flex"}>
                 <FormControlLabel
-                    label={<span className={classes.checkboxLabel}>Forbidden Words</span>}
+                    label={<span className={classes.checkboxLabel}>{t('verify.forbiddenWords')}</span>}
                     control={
                         <Checkbox
                             className={classes.checkboxColor}
@@ -523,7 +518,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             <FormControlLabel
                 label={
                     <span className={classes.checkboxLabel}>
-                        Translation not Confirmed
+                        {t('verify.translationNotConf')}
                     </span>
                 }
                 control={
@@ -536,7 +531,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             />
             <FormControlLabel
                 label={
-                    <span className={classes.checkboxLabel}>Unedited Fuzzy Match</span>
+                    <span className={classes.checkboxLabel}>{t('verify.unedittedFuzzy')}</span>
                 }
                 control={
                     <Checkbox
@@ -555,7 +550,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
-                            <b>Common</b>
+                            <b>{t('verify.common')}</b>
                         </span>
                     }
                     control={
@@ -583,23 +578,23 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                 <Box className={classes.modalStyles}>
                     {expand === "PO" ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Punctuation Options
+                            {t('verify.punctuationOptions')}
                         </Box>
                     ) : expand === "SO" ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Space Options
+                            {t('verify.spaceOptions')}
                         </Box>
                     ) : expand === "VO" ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Variable Options
+                            {t('verify.variableOpt')}
                         </Box>
                     ) : expand === "FO" ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Forbidden words Options
+                            {t('verify.forbiddenOpt')}
                         </Box>
                     ) : expand === "GO" ? (
                         <Box className={classes.childTitle} id="child-modal-title">
-                            Glossary Options
+                            {t('verify.glossaryOptions')}
                         </Box>
                     ) : (
                         ""
@@ -622,7 +617,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check incorrect punctuation
+                                            {t('verify.checkIncorrect')}
                                         </span>
                                     }
                                 />
@@ -641,7 +636,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check multiple punctuation
+                                            {t('verify.checkMultiple')}
                                         </span>
                                     }
                                 />
@@ -662,7 +657,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check extra spaces before punctuation (, . ! ? ; :)
+                                            {t('verify.checkExtra')}
                                         </span>
                                     }
                                 />
@@ -683,7 +678,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check missing space after punctuation (, . ! ? ; :)
+                                            {t('verify.checkMissing')}
                                         </span>
                                     }
                                 />
@@ -702,7 +697,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check trailing space
+                                            {t('verify.checkTrailing')}
                                         </span>
                                     }
                                 />
@@ -721,7 +716,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check bracket mismatch
+                                            {t('verify.checkBracketMis')}
                                         </span>
                                     }
                                 />
@@ -740,7 +735,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check punctuation mismatch (Source {"->"} Target)
+                                            {t('verify.checkPunctuation')}
                                         </span>
                                     }
                                 />
@@ -761,7 +756,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check multiple spaces
+                                            {t('verify.checkMiltiple')}
                                         </span>
                                     }
                                 />
@@ -778,7 +773,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                     }
                                     label={
                                         <span className={classes.checkboxLabel}>
-                                            Check zero width spaces (Non-printing characters)
+                                            {t('verify.checkZero')}
                                         </span>
                                     }
                                 />
@@ -789,7 +784,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                             <Box sx={{ display: "flex", flexDirection: "column" }}>
                                 <Box mb={0.5}>
                                     <InputLabel shrink>
-                                        <b>Variable Regex</b>
+                                        <b>{t('verify.variableRegex')}</b>
                                     </InputLabel>
                                 </Box>
                                 <TextField
@@ -800,8 +795,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                 />
                                 <Box mt={1}>
                                     <li>
-                                        <b>\{`{\\d+}`}</b> match example: {"{0}"}, {"{1}"}, {"{2}"}
-                                        {" "}
+                                        <b>\{`{\\d+}`}</b>{t('verify.matchExample')}: {"{0}"}, {"{1}"}, {"{2}"}
+                                        {" "}
                                         ...
                                     </li>
                                 </Box>
@@ -810,6 +805,9 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                     ) : expand === "FO" ? (
                         <Box className={classes.modalBody}>
                             <Box sx={{ display: "flex", flexDirection: "column" }}>
+                                <Typography style={{ fontSize: "14px", fontWeight: 'bold' }}>
+                                    One word per line
+                                </Typography>
                                 <TextareaAutosize
                                     minRows={10}
                                     maxRows={10}
@@ -829,13 +827,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                 <Table
                                                     className={classes.table}
                                                     size="small"
-                                                    aria-label="a dense table"
+                                                    aria-label="a dense table"
                                                 >
                                                     <TableHead>
                                                         <TableRow>
-                                                            <TableCell>Term</TableCell>
-                                                            <TableCell>Translation</TableCell>
-                                                            <TableCell>Action</TableCell>
+                                                            <TableCell>{t('verify.cTerm')}</TableCell>
+                                                            <TableCell>{t('verify.cTranslation')}</TableCell>
+                                                            <TableCell>{t('verify.cAction')}</TableCell>
                                                         </TableRow>
                                                     </TableHead>
 
@@ -883,7 +881,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                         variant="body2"
                                                                                         onClick={handleConfirm}
                                                                                     >
-                                                                                        Remove
+                                                                                        {t('verify.remove')}
                                                                                     </Link>
                                                                                 ) : (
                                                                                     <Link
@@ -891,7 +889,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                         variant="body2"
                                                                                         onClick={handleConfirm}
                                                                                     >
-                                                                                        Remove
+                                                                                        {t('verify.remove')}
                                                                                     </Link>
                                                                                 )}
                                                                             </TableCell>
@@ -933,7 +931,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                         variant="body2"
                                                                                         onClick={handleConfirm}
                                                                                     >
-                                                                                        Remove
+                                                                                        {t('verify.remove')}
                                                                                     </Link>
                                                                                 ) : (
                                                                                     <Link
@@ -941,7 +939,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                         variant="body2"
                                                                                         onClick={handleConfirm}
                                                                                     >
-                                                                                        Remove
+                                                                                        {t('verify.remove')}
                                                                                     </Link>
                                                                                 )}
                                                                             </TableCell>
@@ -961,7 +959,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     className={classes.dialogTitle}
                                                                                     id="alert-dialog-title"
                                                                                 >
-                                                                                    {"Confirm Delete"}
+                                                                                    {t('verify.confirmDelete')}
                                                                                 </DialogTitle>
 
                                                                                 {!clearAll ? (
@@ -970,7 +968,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                             className={classes.dialogContent}
                                                                                         >
                                                                                             <DialogContentText id="alert-dialog-description">
-                                                                                                Are you sure to delete it?
+                                                                                                {t('verify.areYouSure')}
                                                                                             </DialogContentText>
                                                                                         </DialogContent>
 
@@ -985,13 +983,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                                 variant="contained"
                                                                                                 autoFocus
                                                                                             >
-                                                                                                Yes
+                                                                                                {t('verify.yes')}
                                                                                             </Button>
                                                                                             <Button
                                                                                                 onClick={handleNo}
                                                                                                 autoFocus
                                                                                             >
-                                                                                                No
+                                                                                                {t('verify.no')}
                                                                                             </Button>
                                                                                         </DialogActions>
                                                                                     </>
@@ -1001,7 +999,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                             className={classes.dialogContent}
                                                                                         >
                                                                                             <DialogContentText id="alert-dialog-description">
-                                                                                                Are you sure to delete all rows?
+                                                                                                {t('verify.areYouSureAll')}
                                                                                             </DialogContentText>
                                                                                         </DialogContent>
 
@@ -1014,13 +1012,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                                 variant="contained"
                                                                                                 autoFocus
                                                                                             >
-                                                                                                Yes
+                                                                                                {t('verify.yes')}
                                                                                             </Button>
                                                                                             <Button
                                                                                                 onClick={handleNo}
                                                                                                 autoFocus
                                                                                             >
-                                                                                                No
+                                                                                                {t('verify.no')}
                                                                                             </Button>
                                                                                         </DialogActions>
                                                                                     </>
@@ -1055,14 +1053,14 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         color="primary"
                                                         onClick={handleAdd}
                                                     >
-                                                        Add Term
+                                                        {t('verify.addTerm')}
                                                     </Button>
                                                     <Box ml={1}>
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
                                                         >
-                                                            Clear All
+                                                            {t('verify.clearAll')}
                                                         </Button>
                                                     </Box>
                                                 </Box>
@@ -1077,7 +1075,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                     disabled
                                                                     onClick={handleSave}
                                                                 >
-                                                                    Save
+                                                                    {t('verify.save')}
                                                                 </Button>
                                                             ) : (
                                                                 <Button
@@ -1085,14 +1083,14 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                     color="primary"
                                                                     onClick={handleSave}
                                                                 >
-                                                                    Save
+                                                                    {t('verify.save')}
                                                                 </Button>
                                                             )}
                                                         </Box>
                                                     )}
 
                                                     <Button variant="contained" component="label">
-                                                        Import CSV/Excel
+                                                        {t('verify.import')} CSV/Excel
                                                         <input type="file" accept=".csv, .xlsx" hidden />
                                                     </Button>
                                                 </Box>
@@ -1110,7 +1108,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         color="primary"
                                                         onClick={handleAdd}
                                                     >
-                                                        Add Term
+                                                        {t('common.addTerm')}
                                                     </Button>
                                                     {/* <Button variant='contained' onClick={handleEdit}>
                                                     Edit
@@ -1119,7 +1117,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
 
                                                 <Box>
                                                     <Button variant="contained" component="label">
-                                                        Import CSV/Excel
+                                                        {t('verify.import')} CSV/Excel
                                                         <input type="file" hidden />
                                                     </Button>
                                                 </Box>
@@ -1135,7 +1133,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
 
                     <Box className={classes.childFooter}>
                         <Button variant="contained" color="primary" onClick={handleClose}>
-                            Close
+                            {t('verify.close')}
                         </Button>
                     </Box>
                 </Box>
@@ -1143,5 +1141,3 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         </Box>
     );
 }
-
-

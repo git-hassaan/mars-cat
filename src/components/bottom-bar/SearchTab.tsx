@@ -20,6 +20,7 @@ import { TabPanel } from "src/material-ui";
 import * as Icons from "src/material-ui";
 import useStyles from "./BottomBarStyles";
 import { IAppState } from "src/interfaces";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
     value: string;
@@ -33,6 +34,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const [flag, setFlag] = React.useState("");
     const [text, setText] = React.useState("");
     const [concordanceData, setConcordanceData] = useState([]);
+    const { t } = useTranslation();
 
     const handleChange = (event: any) => {
         setText(event.target.value);
@@ -56,16 +58,10 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
             backgroundColor: theme.palette.common.white,
-            color: '#494949',
-            border: '1px solid #E0E0E0',
+            color: "#494949",
+            border: "1px solid #E0E0E0",
             fontSize: 12,
-            margin: '2px 0'
-        },
-        arrow: {
-            "&::before": {
-                backgroundColor: theme.palette.common.white,
-                border: '1px solid #E0E0E0',
-            }
+            margin: "2px 0",
         },
     }))(Tooltip);
     const title = (id: any) => {
@@ -73,15 +69,15 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
         concordanceData.forEach((el: any) => {
             if (el.id === id)
                 text =
-                    "Origin: " +
+                    t('segmentDataBox.origin') + ": " +
                     el.origin +
-                    "\nUpdated on: " +
+                    "\n" + t('segmentDataBox.updatedOn') + ": " +
                     el.updated_on +
-                    "\nUpdated by: " +
+                    "\n" + t('segmentDataBox.updatedBy') + ": " +
                     el.updated_by +
-                    "\nCreated on: " +
+                    "\n" + t('segmentDataBox.createdOn') + ": " +
                     el.created_on +
-                    "\nCreated by: " +
+                    "\n" + t('segmentDataBox.createdBy') + ": " +
                     el.created_by;
         });
         const newText = text
@@ -137,19 +133,19 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                             <FormControlLabel
                                 value="1"
                                 control={<Radio checked={flag === "s"} />}
-                                label="原文"
+                                label={t('translationTable.original')}
                             />
                             <FormControlLabel
                                 value="2"
                                 control={<Radio checked={flag === "t"} />}
-                                label="译文"
+                                label={t('common.translation')}
                             />
                         </RadioGroup>
                     </FormControl>
                     <TextField
                         variant="outlined"
                         size="small"
-                        placeholder="Text"
+                        placeholder={t('concordanceSearch.text') as any}
                         value={text}
                         onChange={(e) => handleChange(e)}
                     />
@@ -160,7 +156,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                         color="primary"
                         disableElevation
                     >
-                        Search
+                        {t('concordanceSearch.search')}
                     </Button>
                 </Box>
                 <TableContainer>
@@ -206,7 +202,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                                     </TableCell>
 
                                     <LightTooltip
-                                        title="Paste matches: Double Click"
+                                        title={t('segmentDataBox.pasteMatches') as any}
                                         placement="bottom"
                                         arrow
                                     >

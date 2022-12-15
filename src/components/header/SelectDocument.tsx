@@ -2,6 +2,7 @@ import React, { MouseEvent } from 'react';
 import { Box, MenuItem, Menu, Fade, IconButton } from "@material-ui/core";
 import { ShortTextIcon, ArrowBackIosIcon } from 'src/material-ui';
 import useStyles from './HeaderStyles';
+import { useTranslation } from 'react-i18next';
 
 interface IProps {
     data: any;
@@ -11,7 +12,7 @@ interface IProps {
 const SelectDocument = ({ data, chooseFile }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-
+    const { t } = useTranslation();
     const [open, setOpen] = React.useState(false);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
@@ -38,10 +39,6 @@ const SelectDocument = ({ data, chooseFile }: IProps) => {
                 open={open}
                 onClose={handleClose}
                 TransitionComponent={Fade}
-                // anchorOrigin={{
-                //     vertical: 'bottom',
-                //     horizontal: 'left',
-                // }}
                 transformOrigin={{
                     vertical: 'top',
                     horizontal: 'left',
@@ -52,9 +49,7 @@ const SelectDocument = ({ data, chooseFile }: IProps) => {
                     },
                 }}
             >
-
-                <MenuItem onClick={handleClose}><ArrowBackIosIcon fontSize="medium" /> Back To Task List</MenuItem>
-
+                <MenuItem onClick={handleClose}><ArrowBackIosIcon fontSize="medium" /> {t('header.backToTaskList')}</MenuItem>
                 {(data && data?.length > 0) && data?.map((item: any, index: number) =>
                     <MenuItem key={index}
                         // className={classes.item}

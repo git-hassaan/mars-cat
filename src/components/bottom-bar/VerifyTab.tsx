@@ -3,14 +3,15 @@ import { TableHead } from '@material-ui/core';
 import { Table, TableBody, TableCell, TableContainer, TableRow } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
+import { useTranslation } from 'react-i18next';
 
 interface IProps {
     value: string
 }
-
 const VerifyTab = ({ value }: IProps) => {
     const classes = useStyles();
 
+    const { t } = useTranslation();
     return (
         <TabPanel value={value} index="verify">
             <>
@@ -18,10 +19,10 @@ const VerifyTab = ({ value }: IProps) => {
                     <Table className={classes.QATable}>
                         <TableHead>
                             <TableRow>
-                                <TableCell align="center">句段</TableCell>
-                                <TableCell align="center">详情</TableCell>
-                                <TableCell align="center">严重级别</TableCell>
-                                <TableCell align="center">状态</TableCell>
+                                <TableCell align="center">{t('verifyResult.segment')}</TableCell>
+                                <TableCell align="center">{t('verifyResult.details')}</TableCell>
+                                <TableCell align="center">{t('verifyResult.severity')}</TableCell>
+                                <TableCell align="center">{t('verifyResult.status')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
