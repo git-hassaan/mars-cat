@@ -377,6 +377,12 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
         })
     }
 
+    function addTbScroll() {
+        document?.querySelector('#tbId')?.scrollIntoView({
+            behavior: 'smooth'
+        });
+    }
+
     if (error && error?.message) {
         return <div>Error in segment Translation
             {error?.message}
@@ -619,7 +625,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                     size="small"
                                                     variant="contained"
                                                     color="primary"
-                                                    onClick={() => addRow("flag")}
+                                                    onClick={() => { addRow("flag"); addTbScroll() }}
                                                     disableElevation
                                                     className={classes.tbAddBtn}
                                                 >
@@ -648,7 +654,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                                     >
                                                                         <TableCell className={classes.tbCell}>
                                                                             <Box className={classes.tbContainer}>
-                                                                                <Box mb={2} className={classes.tbData}>
+                                                                                <Box id="tbId" mb={2} className={classes.tbData}>
                                                                                     <Typography className={classes.tbSourceText}>
                                                                                         {row.sourceText}
                                                                                     </Typography>

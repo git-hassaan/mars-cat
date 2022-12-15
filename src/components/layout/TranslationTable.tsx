@@ -124,6 +124,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function smoothScroll() {
+    document?.querySelector('#tbId')?.scrollIntoView({
+      behavior: 'smooth'
+    });
+  }
+
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
       backgroundColor: theme.palette.common.white,
@@ -1057,7 +1063,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               size="small"
               variant="contained"
               color="primary"
-              onClick={() => { addRow(); handleModalClose(); }}
+              onClick={() => { addRow(); handleModalClose(); smoothScroll() }}
               disableElevation
             >
               {t('segmentDataBox.add')}

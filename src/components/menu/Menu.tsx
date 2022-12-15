@@ -29,7 +29,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     return {
       width: "347px",
       height: "auto",
-      zIndex: 1,
+      zIndex: 2,
       backgroundColor: "#ffffff",
       borderRadius: "0px",
       color: "#353535",
