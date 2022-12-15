@@ -921,8 +921,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           }
                           handleInput(e, row)
                         }}
-                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => handleDrop(e)}
+                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onKeyDown={(e) => {
                           TargetKeyDown(e, appDispatch, appState, flag, menuData);
                         }
@@ -1072,23 +1072,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
         </Box>
       </Modal>
-
-
-
-
-
-
-
-
-
-      {/* <BottomBar
-        appState={state}
-        appDispatch={dispatch}
-      /> */}
-
-
-
-
     </Box>
   );
 };
