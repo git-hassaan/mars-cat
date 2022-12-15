@@ -3,9 +3,9 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         boxWrap: {
-            borderRadius: 8,
+            borderRadius: '8px 8px 0 0',
             boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
-            height: "100%"
+            height: "100%",
         },
         translationTable: {
             '& tr.active': {
@@ -403,7 +403,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         metaText: {
             fontSize: '11px',
             fontWeight: 600,
-            color: '#6f6767'
+            color: '#6f6767',
+            padding: '0 8px'
         },
         tableBody: {
             display: 'grid',
@@ -512,7 +513,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         metaStyles: {
             display: 'flex',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             alignItems: 'center',
             width: '100%',
             padding: '3px 8px',
@@ -598,6 +599,16 @@ export const useStyles = makeStyles((theme: Theme) =>
             width: 'fit-content',
             display: 'flex',
             alignSelf: 'end'
+        },
+        sideBarStyles: {
+            height: '100%',
+            // position: 'fixed',
+            // '& .MuiPaper-root': {
+            //     maxWidth: 'calc(100% - 24px) !important'
+            // }
+        },
+        sidebarPosition: {
+            top: '116px'
         }
 
     }),

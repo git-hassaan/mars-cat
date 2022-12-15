@@ -152,7 +152,7 @@ const Home = () => {
 
                     <Box
                         onKeyDown={handleKeyDown}
-                        pb={8}
+
                     >
                         <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
 
@@ -166,6 +166,7 @@ const Home = () => {
                             handlePage={handleChangePagination}
                             tbRowData={tbRowData}
                             setTbRowData={setTbRowData}
+                            scrollValue={scrollValue}
                         />
                     </Box>
                     <BottomBar

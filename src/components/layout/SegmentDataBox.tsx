@@ -48,13 +48,14 @@ interface IProps {
     toggle: any;
     setToggle: Function;
     tbRowData: any;
+    scrollValue: any;
 }
 
 function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData }: IProps) => {
+const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData, scrollValue }: IProps) => {
     const [GetSegmentTranslations, { data, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS
     );
@@ -381,9 +382,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
             {error?.message}
         </div>
     }
-
+    // className={scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}
     return (
-        <Box height="100%">
+        <Box className={classes.sideBarStyles}>
             <Paper id="parent" className={classes.boxWrap} elevation={1}>
                 <Box p={3}>
                     <AppBar
@@ -455,17 +456,16 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
 
                     <TabPanel value={value} index="tm|tb">
                         <>
+                            <Box mb='6px'>
+                                <Typography className={classes.tabHeading}>
+                                    {t('segmentDataBox.translationMemory')}
+                                </Typography>
+                            </Box>
                             <TableContainer>
-                                <Box mb='6px'>
-                                    <Typography className={classes.tabHeading}>
-                                        Translation Memory
-                                    </Typography>
-                                </Box>
-
                                 {translationData &&
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
-                                            return <span key={index}>
+                                            return <Box key={index} maxHeight={'366px'}>
                                                 <Table className={classes.tableStyles}>
                                                     {item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
                                                         <span key={index}>
@@ -504,6 +504,10 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                                             </LightTooltip>
 
                                                                             <Box className={classes.metaStyles}>
+                                                                                <Box className={classes.metaText}>
+                                                                                    {row.lastModified}
+                                                                                </Box>
+
                                                                                 <LightTooltip
                                                                                     title={
                                                                                         <React.Fragment>
@@ -521,9 +525,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                                                         {row?.contributor}
                                                                                     </Box>
                                                                                 </LightTooltip>
-                                                                                <Box className={classes.metaText}>
-                                                                                    {row.lastModified}
-                                                                                </Box>
                                                                             </Box>
 
                                                                         </TableCell>
@@ -534,7 +535,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                         </span>
                                                     )}
                                                 </Table>
-                                            </span>
+                                            </Box>
                                         }
                                     }
                                     )}
@@ -636,7 +637,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                 {translationData &&
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
-                                            return <span key={index}>
+                                            return <Box key={index} maxHeight={'366px'}>
                                                 <Table id="tb" className={classes.tableStyles}>
                                                     {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
                                                         <span key={index}>
@@ -722,7 +723,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                         </span>
                                                     )}
                                                 </Table>
-                                            </span>
+                                            </Box>
                                         }
                                     }
                                     )}
@@ -730,12 +731,15 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
 
                         </>
                     </TabPanel>
-                    {/* <TabPanel value={value} index="tb">
 
-                    </TabPanel> */}
                     <TabPanel value={value} index="mt">
                         <>
                             <TableContainer>
+                                <Box mb='6px'>
+                                    <Typography className={classes.tabHeading}>
+                                        {t('common.machineTranslation')}
+                                    </Typography>
+                                </Box>
                                 {translationData &&
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
@@ -743,18 +747,17 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                             return <span>
                                                 {item?.data?.machineTranslation &&
                                                     <span key={index}>
-                                                        {parseInt(item?.data.machineTranslation.matchRate.replace('%', '')) >= 75 ?
-                                                            <Table className={classes.tableStyles}>
+                                                        <Table className={classes.tableStyles}>
+                                                            {parseInt(item?.data.machineTranslation.matchRate.replace('%', '')) >= 75 ?
+
                                                                 <TableBody className={classes.tableBody}>
                                                                     <TableRow
                                                                         onClick={(e) => handleClick(e, item?.data?.machineTranslation)}
-                                                                        className={classes.tblRow}
+                                                                        style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}
                                                                     >
-                                                                        <TableCell className={classes.tblCell}>
-                                                                            {item?.data?.machineTranslation.sourceText}
-                                                                        </TableCell>
 
-                                                                        <TableCell className={classes.tblStatusCell}>
+
+                                                                        <TableCell className={classes.statusCell}>
                                                                             {parseInt(item?.data?.machineTranslation.matchRate.replace('%', '')) >= 95 ?
                                                                                 <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                     {item?.data?.machineTranslation.matchRate}
@@ -766,20 +769,26 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                                             }
                                                                         </TableCell>
 
-                                                                        <LightTooltip
-                                                                            title={t('segmentDataBox.pasteMatches') as any}
-                                                                            placement="bottom"
-                                                                            arrow
-                                                                        >
-                                                                            <TableCell className={classes.tblCell}>
-                                                                                {item?.data?.machineTranslation.translatedText}
-                                                                            </TableCell>
-                                                                        </LightTooltip>
+                                                                        <TableCell className={classes.translationCell}>
+                                                                            <Typography className={classes.textStyles}>
+                                                                                {item?.data?.machineTranslation.sourceText}
+                                                                            </Typography>
 
+                                                                            <LightTooltip
+                                                                                title={t('segmentDataBox.pasteMatches') as any}
+                                                                                placement="bottom"
+                                                                                arrow
+                                                                            >
+                                                                                <Typography className={classes.textStyles}>
+                                                                                    {item?.data?.machineTranslation.translatedText}
+                                                                                </Typography>
+                                                                            </LightTooltip>
+                                                                        </TableCell>
                                                                     </TableRow>
                                                                 </TableBody>
-                                                            </Table>
-                                                            : ''}
+
+                                                                : ''}
+                                                        </Table>
                                                     </span>
                                                 }
                                             </span>
@@ -789,10 +798,11 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                             </TableContainer>
                         </>
                     </TabPanel>
+
                     <TabPanel value={value} index="query">
                         <>
                             <Box mb={1} display="flex" justifyContent="space-between">
-                                <Typography className={classes.boxTitle}>{t('segmentDataBox.queryLog')}</Typography>
+                                <Typography className={classes.tabHeading}>{t('segmentDataBox.queryLog')}</Typography>
                                 <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
                                     <Link onClick={() => { copyLink(); handleAlertClick({ vertical: 'bottom', horizontal: 'right' }) }} className={`${classes.copyLink} clickable_icon`}>
                                         {t('segmentDataBox.copyLink')}{" "}

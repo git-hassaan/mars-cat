@@ -14,16 +14,17 @@ interface IProps {
 	handlePage: any,
 	tbRowData: any,
 	setTbRowData: any,
+	scrollValue: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData }: IProps) => {
+const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue }: IProps) => {
 
 
 
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
-				<Grid item xs={8}>
+				<Grid item xs={8} style={{ padding: '16px 16px 0 16px', marginBottom: '48px' }}>
 					<TranslationTable
 						appState={appState}
 						appDispatch={appDispatch}
@@ -35,13 +36,14 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 						setTbRowData={setTbRowData}
 					/>
 				</Grid>
-				<Grid item xs={4}>
+				<Grid item xs={4} style={{ padding: '16px 16px 0 16px', zIndex: 1 }}>
 					<SegmentDataBox
 						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
 						tbRowData={tbRowData}
+						scrollValue={scrollValue}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

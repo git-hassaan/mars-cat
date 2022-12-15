@@ -75,8 +75,9 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
             className={classes.footerWrap}
             position="fixed"
             bottom={0}
-            left={0}
-            right={0}
+            left={'24px'}
+            right='calc((100vw - 32%)/2)'
+            width={'64.1%'}
         >
             <Accordion
                 expanded={expanded}
@@ -84,6 +85,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                     appState.concordSearch.expanded = !appState.concordSearch.expanded;
                     return setExpanded(!expanded);
                 }}
+                className={classes.btmBarStyles}
             >
                 <AccordionSummary
                     aria-controls="panel1a-content"

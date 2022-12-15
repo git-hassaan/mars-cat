@@ -190,7 +190,8 @@
         "enterQuery": "cn-Enter query log",
         "all": "cn-All",
         "successAlert": "cn-Shared link copied successfully",
-        "termBase": "cn-Termbase"
+        "termBase": "cn-Termbase",
+        "translationMemory": "cn-Translation Memory"
     },
     "concordanceSearch": {
         "title": "cn-CONCORDANCE SEARCH",
