@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useReducer } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Divider,
@@ -26,8 +26,6 @@ import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
 import CloseIcon from '@material-ui/icons/Close';
-import BottomBar from "src/components/bottom-bar/BottomBar";
-import AppReducer, { initialState } from "../../AppReducer";
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -95,7 +93,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   });
 
-  const [state, dispatch] = useReducer(AppReducer, initialState);
 
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
@@ -265,12 +262,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
 
       else if (window.scrollY && window.scrollY < 400 && !lock) {
-        // alert(event.pageY + "two")
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
 
       else if (window.scrollY && window.scrollY > 400 && !lock) {
-        // alert(event.pageY + "three")
         setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
       }
       setShow(true);
@@ -279,6 +274,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   );
 
   const onSaveSegments = (row: ISegment, flag: number) => {
+    let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.target = docContent;
+      }
+    });
+
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
@@ -397,13 +400,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           }
         }
       });
-    });
-
-
-    appState.data.forEach((item: any) => {
-      if (item.id === row.id) {
-        item.target = rowHTML;
-      }
     });
 
     if (e) {
@@ -736,7 +732,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const handleDrop = (event: any) => {
-    if (!event.dataTransfer.getData("Text").endsWith('.png')) {
+    let sel = window.getSelection()?.toString();
+    if (sel !== "") {
       event.preventDefault();
     }
   }

@@ -71,14 +71,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
     }
 
     return (
-        <Box
-            className={classes.footerWrap}
-            position="fixed"
-            bottom={0}
-            left={'24px'}
-            right='calc((100vw - 32%)/2)'
-            width={'64.1%'}
-        >
+        <Box className={classes.footerWrap}>
             <Accordion
                 expanded={expanded}
                 onChange={() => {

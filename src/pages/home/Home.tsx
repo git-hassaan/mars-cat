@@ -169,10 +169,10 @@ const Home = () => {
                             scrollValue={scrollValue}
                         />
                     </Box>
-                    <BottomBar
+                    {/* <BottomBar
                         appState={state}
                         appDispatch={dispatch}
-                    />
+                    /> */}
                 </ThemeProvider>
             </div>
         </Suspense>
