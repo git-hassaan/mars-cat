@@ -40,6 +40,7 @@ import {
   ReplaceSearch,
 } from "src/components/index";
 import { useTranslation } from "react-i18next";
+import DOMPurify from "dompurify";
 
 interface IProps {
   appState: IAppState;
@@ -58,7 +59,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
   const [translationDataCount, setTranslationDataCount] = useState(0);
-  const [selected, setSelected] = useState<string | number>("");
+  const [selected, setSelected] = useState<string | number>(0);
   const [previousTarget, setPreviusTarget] = useState("");
 
   const [sourceText, setSourceText] = React.useState("");
@@ -76,6 +77,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
   const [data, setData]: any = useState(null);
+  const [cursor, setCursor]: any = useState(0);
 
   const [error, setError]: any = useState('');
   const [markOption, setMarkOption]: any = useState({
@@ -211,6 +213,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   );
 
   const onSaveSegments = (row: ISegment, flag: number) => {
+    let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.target = docContent;
+        if (item.target === '')
+          console.log('Ajooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo')
+      }
+    });
+
+
+
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
@@ -279,7 +292,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setDraft(!draft);
 
   }
-
   const handleInput = (
     e: any,
     row: ISegment
@@ -308,11 +320,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
             idArray.push(el.id);
       });
     });
-    propagaionData.forEach((elem: any) => {
-      elem.forEach((el: any) => {
-        if (el.id === row.id && el.propagation === true) {
-          for (let i = 0; i < idArray.length; i++) {
-            if (idArray[i] !== row.id) {
+    if (idArray.length !== 0)
+      propagaionData.forEach((elem: any) => {
+        elem.forEach((el: any) => {
+          if (el.id === row.id && el.propagation === true) {
+            for (let i = 0; i < idArray.length; i++) {
+              // if (idArray[i] !== row.id) {
               appState.data.forEach((item: any) => {
                 if (item.id === idArray[i]) {
                   let editorHTML = document.getElementById(
@@ -321,24 +334,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                   if (editorHTML) {
                     editorHTML.innerHTML = rowHTML;
                     item.target = rowHTML;
+                    console.log("row.id = ", item.id, ", row.target = ", item.target);
                   }
                 }
               });
+              // }
             }
           }
-        }
+        });
       });
-    });
-
-
-    appState.data.forEach((item: any) => {
-      if (item.id === row.id) {
-        item.target = rowHTML;
-      }
-    });
 
     if (e) {
-
       let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
       let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
       let redoFound = lastRedoH && lastRedoH.history === rowHTML;
@@ -648,8 +654,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     console.log(sourceText, targetText, tbComment, "VALUES")
   }
 
-  if (data) {
-
+  const handleDrop = (event: any) => {
+    let sel = window.getSelection()?.toString();
+    if (sel !== "") {
+      event.preventDefault();
+    }
   }
 
   return (
@@ -833,11 +842,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           handleInput(e, row)
                         }}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                        onDrop={(e) => e.preventDefault()}
-                        onKeyDown={(e) => {
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData);
-                        }
-                        }
+                        onDrop={(e) => handleDrop(e)}
+                        onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData); }}
+                        // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
+
+
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();

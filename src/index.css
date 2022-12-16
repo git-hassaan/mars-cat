@@ -94,3 +94,7 @@ code {
 .at_primary {
   background-color: #FFA000 !important;
 }
+
+.bold {
+  font-weight: bold;
+}
