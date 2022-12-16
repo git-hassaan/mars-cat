@@ -25,6 +25,7 @@ import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
+import CloseIcon from '@material-ui/icons/Close';
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -207,6 +208,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   );
 
   const onSaveSegments = (row: ISegment, flag: number) => {
+    let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+
+    appState.data.forEach((item: any) => {
+      if (item.id === row.id) {
+        item.target = docContent;
+      }
+    });
+
     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
     let target1 = xyz;
@@ -321,13 +330,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           }
         }
       });
-    });
-
-
-    appState.data.forEach((item: any) => {
-      if (item.id === row.id) {
-        item.target = rowHTML;
-      }
     });
 
     if (e) {
@@ -641,19 +643,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const handleDrop = (event: any) => {
-    let mac = window?.navigator?.userAgent?.indexOf("Mac") !== -1
-      ? true
-      : false;
-
-    if (mac) {
-      let sel = window?.getSelection()?.toString();
-      if (sel !== '') {
-        event.preventDefault();
-      }
-    } else {
-      if (!event.dataTransfer.getData("Text").endsWith('.png')) {
-        event.preventDefault();
-      }
+    let sel = window.getSelection()?.toString();
+    if (sel !== "") {
+      event.preventDefault();
     }
 
 

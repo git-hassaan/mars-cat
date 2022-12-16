@@ -36,7 +36,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     useEffect(() => {
         if (languageArray) {
-            let lang = languageArray[0];
+            let lang = languageArray[1];
             setLanguage(lang);
         }
     }, [languageArray]);

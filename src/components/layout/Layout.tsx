@@ -3,6 +3,9 @@ import { Box, Grid } from "@material-ui/core";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
 import { IAppState } from "src/interfaces";
+import BottomBar from "src/components/bottom-bar/BottomBar";
+import AppReducer, { initialState } from "../../AppReducer";
+import useStyles from "../../pages/home/HomeStyles";
 
 interface IProps {
 	appDispatch: Function,
@@ -19,8 +22,7 @@ interface IProps {
 
 const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue }: IProps) => {
 
-
-
+	const classes = useStyles({});
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
@@ -35,6 +37,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 						handlePage={handlePage}
 						setTbRowData={setTbRowData}
 					/>
+
 				</Grid>
 				<Grid item xs={4} style={{ padding: '16px 16px 0 16px', zIndex: 1 }}>
 					<SegmentDataBox
@@ -49,6 +52,18 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 					{/* <StyleGuideBox /> */}
 					{/* <QAReport /> */}
 				</Grid>
+				<Grid item xs={8} className={classes.bottomGrid} style={{
+					bottom: 0,
+					position: 'fixed',
+					left: 0,
+					right: 0,
+				}}>
+					<BottomBar
+						appState={appState}
+						appDispatch={appDispatch}
+					/>
+				</Grid>
+
 			</Grid>
 		</Box>
 	);

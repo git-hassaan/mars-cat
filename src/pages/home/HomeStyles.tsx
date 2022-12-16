@@ -552,12 +552,14 @@ export const useStyles = makeStyles((theme: Theme) =>
         tbSourceText: {
             fontSize: '13px',
             color: '#494949',
-            paddingRight: '6px'
+            paddingRight: '6px',
+            minWidth: '43%'
         },
         tbTargetText: {
             fontSize: '13px',
             color: '#494949',
-            paddingLeft: '6px'
+            paddingLeft: '6px',
+            minWidth: '43%'
         },
         tbComment: {
             display: 'flex',
@@ -609,6 +611,11 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         sidebarPosition: {
             top: '116px'
+        },
+        bottomGrid: {
+            paddingLeft: '24px !important',
+            paddingRight: '19px !important',
+            paddingBottom: '0!important'
         }
 
     }),
