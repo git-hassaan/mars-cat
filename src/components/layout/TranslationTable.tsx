@@ -215,11 +215,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const onSaveSegments = (row: ISegment, flag: number) => {
     let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
     appState.data.forEach((item: any) => {
-      if (item.id === row.id) {
+      if (item.id === row.id)
         item.target = docContent;
-        if (item.target === '')
-          console.log('Ajooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo')
-      }
     });
 
 
