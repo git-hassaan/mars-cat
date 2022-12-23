@@ -1,7 +1,7 @@
 import * as Icons from 'src/material-ui';
 // import useStyles from './EditorMenuStyles';
 import '../../../src/App.css';
-
+import { MdSubscript, MdSuperscript } from 'react-icons/md';
 // const classes = useStyles();
 
 const ButtonsList: any = [
@@ -35,10 +35,10 @@ const ButtonsList: any = [
     [
         { name: 'Bold', icon: <Icons.FormatBoldIcon />, type: 'BOLD' },
         { name: 'Underline', icon: <Icons.FormatUnderlinedIcon />, type: 'UNDERLINE' },
-        { name: 'Square', icon: <Icons.SupScriptIcon />, type: 'SUPERSCRIPT' },
+        { name: 'Super', icon: <MdSuperscript size={'19px'} color={'#00000080'} />, type: 'SUPERSCRIPT' },
         { name: 'Italic', icon: <Icons.FormatItalicIcon />, type: 'ITALIC' },
         { name: 'Line Through', icon: <Icons.StrikethroughSIcon />, type: 'STRIKE_THROUGH' },
-        { name: 'Square', icon: <Icons.SubScriptIcon />, type: 'SUBSCRIPT' },
+        { name: 'Sub', icon: <MdSubscript size={'19px'} color={'#00000080'} />, type: 'SUBSCRIPT' },
     ],
     [
         { name: 'editorMenu.merge', icon: <Icons.MergeTypeOutlinedIcon />, type: 'MERGE' },

@@ -95,6 +95,6 @@ code {
   background-color: #FFA000 !important;
 }
 
-.bold {
-  font-weight: bold;
+.btn-active svg {
+  color: #F77D3D !important;
 }

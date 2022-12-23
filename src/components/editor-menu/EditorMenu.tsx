@@ -1,4 +1,4 @@
-import React, { useReducer, useState } from "react";
+import React, { useReducer, useState, useEffect } from "react";
 import { Box, Button, ButtonGroup, Card, CardContent } from "@material-ui/core";
 import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
@@ -12,30 +12,16 @@ interface IProps {
   scrollValue: any;
 }
 const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
-  const [update, setUpdate] = useState(true);
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
+  const [update, setUpdate] = useState(false);
 
-  const escapeRegExp = (string: string) => {
-    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
-  }
+  useEffect(() => {
+    console.log("else   xxxx: ", appState.formatter.format)
+    appState?.formatter?.active?.forEach((i: any) => console.log("Name: ", i.name, " Active: ", i.active))
+  }, [appState.formatter])
 
-  const [boldData, setBoldData] = useState([{
-    "id": 0,
-    "text": "",
-    "isBold": false
-  },]);
-
-  const applyBoldClass = (textToBold: any) => {
-    if (textToBold) {
-      let change: any = "<span class='bold'>" + textToBold + "</span>";
-      console.log(change)
-      return change;
-    }
-    // setUpdate(!update)
-  }
-
-  const handleClick = (type: string) => {
+  const handleClick = (type: any) => {
     if (
       type === "UNDO" || type === "REDO" || type === "SHOW_CODE"
     ) {
@@ -47,47 +33,32 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
     else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
     }
-    else if (type === "BOLD") {
-      // <b> alpha </b>
-      // appState.data.forEach((element: any) => {
-      //   let target = element.target;
-      //   if (element?.id === appState.selected && element.isLocked === false) {
-      //     let text = window?.getSelection()?.toString();
-      //     let selection: any = window.getSelection();
-      //     let { nodeName } = selection.anchorNode?.parentElement;
-      //     if (text) {
-      //       if (nodeName === "B") {
-      //         let abc = target.split('<b>').join('');
-      //         let xyz = abc.split('</b>').join('');
-      //         element.target = xyz;
-      //       } else {
-      //         let replaceText = '<b>' + text + '</b>';
-      //         element.target = target.replace(text, replaceText);
-      //       }
-      //     }
-      //     else {
-      //       if (target.includes('<b>')) {
-      //         let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
-      //         let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
-      //         element.target = xyz;
-      //       } else {
-      //         let replaceText = '<b>' + target + '</b>';
-      //         element.target = replaceText;
-      //       }
-      //     }
-      //   }
-      // });
-      setUpdate(!update)
-
-      appDispatch({ type: type });
-    }
     else if (type === "WHITE_SPACES") {
       dispatch({ type: type, payload: appState.data });
     }
     else {
-      dispatch({ type: type, payload: appState.data });
-    }
+      dispatch({ type: type, payload: appState.formatter });
+      let x = appState.formatter.format;
+      let act = appState.formatter.active;
+      if (x.includes(type) && act.find((i: any) => { if (i.name === type) return i.active })?.active) {
+        x = x.filter((i: any) => i !== type)
+        act.forEach((el: any) => {
+          if (el.name === type) {
+            el.active = false;
+          }
+        });
+      } else {
+        x.push(type);
+        act.forEach((el: any) => {
+          if (el.name === type) {
+            el.active = true;
+          }
+        });
+      }
+      appState.formatter.format = x;
+      appState.formatter.active = act;
 
+    }
   };
 
   return (
@@ -103,10 +74,15 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
                 variant="outlined"
                 color="default"
               >
-                {item.map((btn: IButton, idx2: number) =>
-                  <Button onClick={(e) => handleClick(btn.type)} key={idx2}>
+                {item.map((btn: IButton, idx2: number) => {
+                  return <Button
+                    id={"btn-id" + btn.type}
+                    className={(appState.formatter.format.includes(btn.type)
+                      && appState.formatter.active.find((i: any) => { if (i.name === btn.type) return i }).active) ? "btn-active" : ""}
+                    onClick={(e) => handleClick(btn.type)} key={idx2}>
                     {btn.icon}
                   </Button>
+                }
                 )}
               </ButtonGroup>
             </CardContent>
