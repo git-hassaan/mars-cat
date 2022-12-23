@@ -26,6 +26,7 @@ import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
 import CloseIcon from '@material-ui/icons/Close';
+import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -219,40 +220,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       event.preventDefault();
 
-
-      // let temp: any = appState.data.filter((item: any) =>
-      //   item.id === appState.selected
-      // );
-      // let lock = temp[0]?.isLocked;
-
-      // let lock = appState.selectedRow.isLocked;
-
-      // alert(lock + " Lock")
-
-      // if (!window.scrollY && event.pageY < 436) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
-      //   // alert(event.pageY + " 1")
-      // }
-      // else if (!window.scrollY && event.pageY > 435 && event.pageY < 551) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 120 });
-      //   // alert(event.pageY + " 2")
-      // }
-      // else if (!window.scrollY && event.pageY > 550 && event.pageY < 686) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 250 });
-      //   // alert(event.pageY + " 3")
-      // }
-      // else if (!window.scrollY && event.pageY > 685 && event.pageY < 805) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 370 });
-      //   // alert(event.pageY + " 4")
-      // }
-      // else if (!window.scrollY && event.pageY > 804 && event.pageY < 876) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 450 });
-      //   // alert(event.pageY + " 5")
-      // }
-      // else if (window.scrollY && event.pageY > 876) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
-      // }
-
       if (!window.scrollY) {
         setAnchorPoint({ x: event.pageX, y: event.pageY });
       }
@@ -273,18 +240,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     [setAnchorPoint, appState.selected, lock]
   );
 
+
   const onSaveSegments = (row: ISegment, flag: number) => {
     let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
 
-    appState.data.forEach((item: any) => {
-      if (item.id === row.id) {
-        item.target = docContent;
-      }
-    });
+    let doc = docContent?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+      ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+      ?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '')
+      ?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
 
-    let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
-    let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
-    let target1 = xyz;
+    let target1 = doc;
 
     // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
     //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
@@ -781,7 +746,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
             >
-              <TableBody>
+              <TableBody id="custom-table">
                 {translationData &&
                   translationData.map((row: ISegment, ind: any) => (
                     <TableRow
@@ -918,6 +883,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           }
                           handleInput(e, row)
                         }}
+                        onSelect={() => HandleFormatButtons(row.id, appState)}
                         onDrop={(e) => handleDrop(e)}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onKeyDown={(e) => {

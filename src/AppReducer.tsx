@@ -18,7 +18,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   selected: 0,
-  segmentData: {},
+  formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
@@ -251,7 +251,6 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    state.segmentData = action.payload;
     const text = action.payload.translatedText;
     const from = action.payload?.from;
     let flag = "AT";
