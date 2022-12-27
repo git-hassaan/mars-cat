@@ -186,6 +186,51 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }, [appState.addNewTerm.text, appState.addNewTerm.flag]);
 
+
+  // const normalizePozition = (mouseX: any, mouseY: any) => {
+  //   let scope: any = document.querySelector("#table-id");
+  //   let contextMenu: any = document.querySelector("#context-menu");
+
+  //   console.log(" scope: ", scope)
+  //   console.log(" contextMenu: ", contextMenu)
+  //   let {
+  //     left: scopeOffsetX,
+  //     top: scopeOffsetY,
+  //   } = scope.getBoundingClientRect();
+
+  //   scopeOffsetX = scopeOffsetX < 0 ? 0 : scopeOffsetX;
+  //   scopeOffsetY = scopeOffsetY < 0 ? 0 : scopeOffsetY;
+
+  //   const scopeX = mouseX - scopeOffsetX;
+  //   const scopeY = mouseY - scopeOffsetY;
+
+  //   const outOfBoundsOnX = scopeX + contextMenu?.clientWidth > scope?.clientWidth;
+
+  //   console.log(" contextMenu clientWidth: ", contextMenu?.clientWidth)
+  //   console.log(" contextMenu clientHeight: ", contextMenu?.clientHeight)
+  //   console.log("-----------------------------------------------------------------------------------------")
+  //   console.log("  scope clientWidth: ", scope?.clientWidth)
+  //   console.log("  scope clientHeight: ", scope?.clientHeight)
+
+  //   const outOfBoundsOnY = scopeY + contextMenu?.clientHeight > scope?.clientHeight;
+  //   let normalizedX = mouseX;
+  //   let normalizedY = mouseY;
+  //   console.log(" Casual X: ", mouseX, ", Casual Y: ", mouseY)
+  //   console.log(" Formal X: ", normalizedX, ", Formal Y: ", normalizedY)
+  //   if (outOfBoundsOnX) {
+  //     normalizedX =
+  //       scopeOffsetX + scope?.clientWidth - contextMenu?.clientWidth;
+  //     alert(" Out of Box normalizedX: " + normalizedX)
+  //   }
+  //   if (outOfBoundsOnY) {
+  //     normalizedY =
+  //       scopeOffsetY + scope?.clientHeight - contextMenu?.clientHeight;
+  //     alert(" Out of Box normalizedY: " + normalizedY)
+  //   }
+
+  //   return { normalizedX, normalizedY };
+  // };
+
   const handleContextMenu = useCallback(
     (event) => {
       event.preventDefault();
@@ -193,20 +238,25 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         item.id === appState.selected
       );
       let lock = temp[0]?.isLocked;
+      // let cordinates: any = normalizePozition(event.pageX, event.pageY);
+      // console.log(" Casual X: ", event.pageX, ", Casual Y: ", event.pageY)
+      // console.log(" Formal X: ", cordinates.normalizedX, ", Formal Y: ", cordinates.normalizedY)
+      // setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
+
       //  console.log(temp[0], "temp 0 000 00 0 0")
       // console.log(window.scrollY, "scroll")
-      if (!window.scrollY) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY });
-      }
-      else if (window.scrollY && lock) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY });
-      }
-      else if (window.scrollY && window.scrollY < 400 && !lock) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY });
-      }
-      else if (window.scrollY && window.scrollY > 400 && !lock) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
-      }
+      // if (!window.scrollY) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
+      // }
+      // else if (window.scrollY && lock) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
+      // }
+      // else if (window.scrollY && window.scrollY < 400 && !lock) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
+      // }
+      // else if (window.scrollY && window.scrollY > 400 && !lock) {
+      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
+      // }
       setShow(true);
     },
     [setAnchorPoint, appState.selected]
@@ -779,10 +829,70 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   };
 
+  ////////////////////////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+  // const normalizePozition = (mouseX: any, mouseY: any) => {
+  //   // ? compute what is the mouse position relative to the container element (scope)
+  //   const scope: any = document.querySelector("#table-id");
+  //   const contextMenu: any = document.getElementById("context-menu");
+  //   let {
+  //     left: scopeOffsetX,
+  //     top: scopeOffsetY,
+  //   } = scope.getBoundingClientRect();
+  //   scopeOffsetX = scopeOffsetX < 0 ? 0 : scopeOffsetX;
+  //   scopeOffsetY = scopeOffsetY < 0 ? 0 : scopeOffsetY;
+  //   const scopeX = mouseX - scopeOffsetX;
+  //   const scopeY = mouseY - scopeOffsetY;
+  //   // ? check if the element will go out of bounds
+  //   const outOfBoundsOnX =
+  //     scopeX + contextMenu.clientWidth > scope.clientWidth;
+  //   const outOfBoundsOnY =
+  //     scopeY + contextMenu.clientHeight > scope.clientHeight;
+  //   let normalizedX = mouseX;
+  //   let normalizedY = mouseY;
+  //   // ? normalize on X
+  //   if (outOfBoundsOnX) {
+  //     normalizedX =
+  //       scopeOffsetX + scope.clientWidth - contextMenu.clientWidth;
+  //   }
+  //   // ? normalize on Y
+  //   if (outOfBoundsOnY) {
+  //     normalizedY =
+  //       scopeOffsetY + scope.clientHeight - contextMenu.clientHeight;
+  //   }
+  //   return { normalizedX, normalizedY };
+  // };
+  // const contextMenu: any = document.getElementById("context-menu");
+  // const scope: any = document.querySelector("#table-id");
+  // scope?.addEventListener("contextmenu", (event: any) => {
+  //   console.log("Contextmenu Event Listner")
+  //   event.preventDefault();
+  //   const { clientX: mouseX, clientY: mouseY } = event;
+  //   const { normalizedX, normalizedY } = normalizePozition(mouseX, mouseY);
+  //   contextMenu.classList.remove("visible");
+  //   contextMenu.style.top = `${normalizedY}px`;
+  //   contextMenu.style.left = `${normalizedX}px`;
+  //   setTimeout(() => {
+  //     contextMenu.classList.add("visible");
+  //   });
+  // });
+
+  // scope?.addEventListener("click", (e: any) => {
+  //   console.log("Click Event Listner")
+  //   // ? close the menu if the user clicks outside of it
+  //   if (e.target.offsetParent != contextMenu) {
+  //     contextMenu.classList.remove("visible");
+  //   }
+  // });
   return (
-    <Box>
+    <Box id="table-id"
+    >
       {show ? (
         <Menu
+          id="context-menu"
           x={x} y={y}
           menuData={menuData}
           flag={flag}
@@ -797,6 +907,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       ) : (
         ""
       )}
+      {/* <div id="context-menu">
+        <div className="item">Option 1</div>
+        <div className="item">Option 2</div>
+        <div className="item">Option 3</div>
+        <div className="item">Option 4</div>
+        <div className="item">Option 5</div>
+      </div> */}
       <Paper className={classes.boxWrap} elevation={1}>
         {ReplaceSearch(
           classes,
@@ -819,10 +936,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         <Box p={3}>
           <TableContainer>
             <Table
+
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
             >
-              <TableBody>
+              <TableBody
+              >
                 {translationData &&
                   translationData.map((row: ISegment, ind: any) => (
                     <TableRow
