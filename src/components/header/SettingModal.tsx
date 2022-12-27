@@ -73,7 +73,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                         </FormControl>
                     </Box>
                 </Box>
-                <Box mt={2}>
+                {/* <Box mt={2}>
                     <Typography component={'span'} className={classes.modalContentTitle}>{t('header.editorLanguage')}</Typography>
                     <Box className={classes.typeRadioWrap}>
                         <FormControl>
@@ -83,7 +83,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                             </RadioGroup>
                         </FormControl>
                     </Box>
-                </Box>
+                </Box> */}
             </Box>
         </ScrollDialog>
     )

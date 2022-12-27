@@ -1,4 +1,4 @@
-import React, { useReducer, useState, useEffect } from "react";
+import React, { useReducer, useEffect } from "react";
 import { Box, Button, ButtonGroup, Card, CardContent } from "@material-ui/core";
 import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
@@ -14,14 +14,11 @@ interface IProps {
 const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
-  const [update, setUpdate] = useState(false);
 
   useEffect(() => {
-    console.log("else   xxxx: ", appState.formatter.format)
-    appState?.formatter?.active?.forEach((i: any) => console.log("Name: ", i.name, " Active: ", i.active))
   }, [appState.formatter])
 
-  const handleClick = (type: any) => {
+  const handleClick = (type: string) => {
     if (
       type === "UNDO" || type === "REDO" || type === "SHOW_CODE"
     ) {
@@ -55,6 +52,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
           }
         });
       }
+      // console.log("else   xxxx: ", x.includes(type))
+      // console.log("else   actt: ", act.find((i: any) => { if (i.name === type) return i.active })?.active)
       appState.formatter.format = x;
       appState.formatter.active = act;
 

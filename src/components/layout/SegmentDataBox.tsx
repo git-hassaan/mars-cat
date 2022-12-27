@@ -21,7 +21,10 @@ import {
     RadioGroup,
     Link,
     Avatar,
-    IconButton
+    IconButton,
+    Accordion,
+    AccordionSummary,
+    AccordionDetails
 } from "@material-ui/core";
 import { TabPanel, a11yProps } from "src/material-ui";
 import * as Icons from "src/material-ui";
@@ -36,6 +39,8 @@ import DeleteIcon from '@material-ui/icons/Delete';
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import { useTranslation } from "react-i18next";
+import AddIcon from '@material-ui/icons/Add';
+import RemoveIcon from '@material-ui/icons/Remove';
 
 interface IProps {
     selectedRow: ISegment;
@@ -43,22 +48,28 @@ interface IProps {
     toggle: any;
     setToggle: Function;
     tbRowData: any;
+    scrollValue: any;
 }
 
 function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData }: IProps) => {
+const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData, scrollValue }: IProps) => {
     const [GetSegmentTranslations, { data, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS
     );
     const classes: any = useStyles();
-    const [value, setValue] = useState("tm");
+    const [value, setValue] = useState("tm|tb");
     const [qlInput, setQlInput] = useState("");
     const [translationData, setTranslationData]: any = useState([]);
     const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
     const { t } = useTranslation();
+    const [expanded, setExpanded]: any = useState(false);
+
+    const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
+        setExpanded(isExpanded ? panel : false);
+    };
 
     useEffect(() => {
         if (selectedRow) {
@@ -366,14 +377,20 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
         })
     }
 
+    function addTbScroll() {
+        document?.querySelector('#tbId')?.scrollIntoView({
+            behavior: 'smooth'
+        });
+    }
+
     if (error && error?.message) {
         return <div>Error in segment Translation
             {error?.message}
         </div>
     }
-
+    // className={scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}
     return (
-        <Box height="100%">
+        <Box className={classes.sideBarStyles}>
             <Paper id="parent" className={classes.boxWrap} elevation={1}>
                 <Box p={3}>
                     <AppBar
@@ -388,20 +405,20 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                             onChange={handleChange}
                         >
                             <Tab
-                                value="tm"
+                                value="tm|tb"
                                 label={
                                     <Box
                                         color="#00000099"
                                         fontSize="14px"
                                         fontFamily="Roboto Medium"
                                     >
-                                        {t('segmentDataBox.tm')}
+                                        {t('segmentDataBox.tm')} | {t('segmentDataBox.tb')}
                                     </Box>
                                 }
                                 wrapped
-                                {...a11yProps("tm")}
+                                {...a11yProps("tm|tb")}
                             />
-                            <Tab
+                            {/* <Tab
                                 value="tb"
                                 label={
                                     <Box
@@ -413,7 +430,7 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                     </Box>
                                 }
                                 {...a11yProps("tb")}
-                            />
+                            /> */}
                             <Tab
                                 value="query"
                                 label={
@@ -442,30 +459,30 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                             />
                         </Tabs>
                     </AppBar>
-                    <TabPanel value={value} index="tm">
+
+                    <TabPanel value={value} index="tm|tb">
                         <>
+                            <Box mb='6px'>
+                                <Typography className={classes.tabHeading}>
+                                    {t('segmentDataBox.translationMemory')}
+                                </Typography>
+                            </Box>
                             <TableContainer>
-
-
                                 {translationData &&
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
-                                            // console.log("item ==>", item.data.tMTranslation.meta)
-                                            return <span key={index}>
-                                                {item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
-                                                    <span key={index}>
-                                                        {parseInt(row?.matchRate.replace('%', '')) >= 70 ?
-                                                            <Table className={classes.tableStyles}>
+                                            return <Box key={index} maxHeight={'366px'}>
+                                                <Table className={classes.tableStyles}>
+                                                    {item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
+                                                        <span key={index}>
+                                                            {parseInt(row?.matchRate.replace('%', '')) >= 70 ?
+
                                                                 <TableBody className={classes.tableBody}>
                                                                     <TableRow
-
+                                                                        style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}
                                                                         onClick={(e) => handleClick(e, row)}
-                                                                        className={classes.tblRow}
                                                                     >
-                                                                        <TableCell className={classes.tblCell}>
-                                                                            {row.sourceText}
-                                                                        </TableCell>
-                                                                        <TableCell className={classes.tblStatusCell}>
+                                                                        <TableCell className={classes.statusCell}>
                                                                             {parseInt(row.matchRate.replace('%', '')) >= 95 ?
                                                                                 <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                     {row.matchRate}
@@ -476,215 +493,259 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                                                 </Avatar>
                                                                             }
                                                                         </TableCell>
-                                                                        <LightTooltip
-                                                                            title={t('segmentDataBox.pasteMatches') as any}
-                                                                            placement="bottom"
-                                                                            arrow
-                                                                        >
-                                                                            <TableCell className={classes.tblCell}>{row.translatedText}</TableCell>
-                                                                        </LightTooltip>
-                                                                    </TableRow>
 
-                                                                    <TableRow className={classes.metaData}>
-                                                                        <TableCell className={classes.metaWrapper}>
+                                                                        <TableCell className={classes.translationCell}>
+                                                                            <Typography className={classes.textStyles}>
+                                                                                {row.sourceText}
+                                                                            </Typography>
+
                                                                             <LightTooltip
-                                                                                title={
-                                                                                    <React.Fragment>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> 6.5EN-CN Alibaba</Typography>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row.lastModified}</Typography>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> Amber.Lliuon</Typography>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> 8/12/2020 18:30:32</Typography>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
-                                                                                    </React.Fragment>
-                                                                                }
-                                                                                placement="bottom-start"
+                                                                                title={t('segmentDataBox.pasteMatches') as any}
+                                                                                placement="bottom"
                                                                                 arrow
                                                                             >
-                                                                                <Box className={classes.metaText}>
-                                                                                    {row?.contributor}
-                                                                                </Box>
+                                                                                <Typography className={classes.textStyles}>
+                                                                                    {row.translatedText}
+                                                                                </Typography>
                                                                             </LightTooltip>
-                                                                            <Box className={classes.metaText}>
-                                                                                {row.lastModified}
+
+                                                                            <Box className={classes.metaStyles}>
+                                                                                <Box className={classes.metaText}>
+                                                                                    {row.lastModified}
+                                                                                </Box>
+
+                                                                                <LightTooltip
+                                                                                    title={
+                                                                                        <React.Fragment>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> 6.5EN-CN Alibaba</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row.lastModified}</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> Amber.Lliuon</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> 8/12/2020 18:30:32</Typography>
+                                                                                            <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
+                                                                                        </React.Fragment>
+                                                                                    }
+                                                                                    placement="bottom-start"
+                                                                                    arrow
+                                                                                >
+                                                                                    <Box className={classes.metaText}>
+                                                                                        {row?.contributor}
+                                                                                    </Box>
+                                                                                </LightTooltip>
                                                                             </Box>
+
                                                                         </TableCell>
                                                                     </TableRow>
                                                                 </TableBody>
-                                                            </Table>
-                                                            : ''}
-                                                    </span>
-                                                )}
-                                            </span>
+
+                                                                : ''}
+                                                        </span>
+                                                    )}
+                                                </Table>
+                                            </Box>
                                         }
                                     }
                                     )}
-
-
                             </TableContainer>
-                        </>
-                    </TabPanel>
-                    <TabPanel value={value} index="tb">
-                        <>
-                            <Box
-                                className={classes.tbFields}
-                                display="flex"
-                                justifyContent="space-between"
-                                position="relative"
-                                mb={1}
-                            >
-                                <Box
-                                    width="100%"
-                                    display="flex"
-                                    justifyContent="space-between"
-                                >
-                                    <TextField
-                                        id="tbText"
-                                        variant="outlined"
-                                        size="small"
-                                        placeholder={t('segmentDataBox.sourceTerm') as any}
-                                        value={tbSource}
-                                        onChange={(e) => setTbSource(e.target.value)}
-                                    />
-                                    <TextField
-                                        variant="outlined"
-                                        size="small"
-                                        placeholder={t('segmentDataBox.targetTerm') as any}
-                                        value={tbTarget}
-                                        onChange={(e) => setTbTarget(e.target.value)}
-                                    />
-                                </Box>
-                            </Box>
 
-                            <Box
-                                className={classes.tbFields}
-                                display="flex"
-                                position="relative"
-                                mb={2}
-                            >
-                                <Box
-                                    width="100%"
-                                    display="flex"
-                                    justifyContent="space-between"
-                                >
-                                    <TextField
-                                        variant="outlined"
-                                        size="small"
-                                        placeholder={t('segmentDataBox.comment') as any}
-                                        value={tbComment}
-                                        onChange={(e) => setTbComment(e.target.value)}
-                                        style={{ width: "100%" }}
-                                    />
-                                </Box>
 
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="primary"
-                                    onClick={() => addRow("flag")}
-                                    disableElevation
-                                    style={{ marginLeft: '8px' }}
-                                >
-                                    {t('segmentDataBox.add') as any}
-                                </Button>
+
+                            <Box mt={4} mb={2}>
+                                <Accordion className={classes.addTerm} onChange={handleChangeIcon('panel')}>
+                                    <AccordionSummary
+                                        expandIcon={expanded === 'panel' ? <RemoveIcon fontSize="small" className={classes.iconStyles} /> : <AddIcon fontSize="small" className={classes.iconStyles} />}
+                                        aria-controls="panel1a-content"
+                                        id="panel1a-header"
+                                    >
+                                        <Box>
+                                            <Typography className={classes.tabHeading}>
+                                                {t('segmentDataBox.termBase')}
+                                            </Typography>
+                                        </Box>
+                                    </AccordionSummary>
+                                    <AccordionDetails>
+                                        <Box
+                                            className={classes.tbFields}
+                                            display="flex"
+                                            justifyContent="space-between"
+                                            position="relative"
+                                            mb={1}
+                                        >
+                                            <Box
+                                                width="100%"
+                                                display="flex"
+                                                justifyContent="space-between"
+                                                flexDirection={'column'}
+                                                mt={1}
+                                            >
+                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
+                                                    <Typography className={classes.feildLabel}>
+                                                        {t('segmentDataBox.sourceTerm')}
+                                                    </Typography>
+                                                    <TextField
+                                                        id="tbText"
+                                                        variant="outlined"
+                                                        size="small"
+                                                        placeholder={t('segmentDataBox.sourceTerm') as any}
+                                                        value={tbSource}
+                                                        onChange={(e) => setTbSource(e.target.value)}
+                                                        className={classes.tbTextFeild}
+                                                    />
+                                                </Box>
+
+                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
+                                                    <Typography className={classes.feildLabel}>
+                                                        {t('segmentDataBox.targetTerm')}
+                                                    </Typography>
+                                                    <TextField
+                                                        variant="outlined"
+                                                        size="small"
+                                                        placeholder={t('segmentDataBox.targetTerm') as any}
+                                                        value={tbTarget}
+                                                        onChange={(e) => setTbTarget(e.target.value)}
+                                                        className={classes.tbTextFeild}
+                                                    />
+                                                </Box>
+
+
+                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
+                                                    <Typography className={classes.feildLabel}>
+                                                        {t('segmentDataBox.comment')}
+                                                    </Typography>
+                                                    <TextField
+                                                        variant="outlined"
+                                                        size="small"
+                                                        placeholder={t('segmentDataBox.comment') as any}
+                                                        value={tbComment}
+                                                        onChange={(e) => setTbComment(e.target.value)}
+                                                        className={classes.tbTextFeild}
+                                                    />
+                                                </Box>
+
+                                                <Button
+                                                    size="small"
+                                                    variant="contained"
+                                                    color="primary"
+                                                    onClick={() => { addRow("flag"); addTbScroll() }}
+                                                    disableElevation
+                                                    className={classes.tbAddBtn}
+                                                >
+                                                    {t('segmentDataBox.add') as any}
+                                                </Button>
+
+                                            </Box>
+                                        </Box>
+
+                                    </AccordionDetails>
+                                </Accordion>
                             </Box>
 
                             <TableContainer>
                                 {translationData &&
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
-
-                                            return <span key={index}>
-                                                {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
-                                                    <span key={index}>
-                                                        {parseInt(row?.matchRate.replace('%', '')) >= 100 ?
-                                                            <Table id="tb" className={classes.tableStyles}>
+                                            return <Box key={index} maxHeight={'366px'}>
+                                                <Table id="tb" className={classes.tableStyles}>
+                                                    {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
+                                                        <span key={index}>
+                                                            {parseInt(row?.matchRate.replace('%', '')) >= 100 ?
                                                                 <TableBody className={classes.tableBody}>
                                                                     <TableRow
-
                                                                         onClick={(e) => handleClick(e, row)}
-                                                                        className={classes.tblRow}
                                                                     >
-                                                                        <TableCell className={classes.tblCell}>
-                                                                            {row.sourceText}
-                                                                        </TableCell>
-                                                                        <TableCell className={classes.tblStatusCell}>
+                                                                        <TableCell className={classes.tbCell}>
+                                                                            <Box className={classes.tbContainer}>
+                                                                                <Box id="tbId" mb={2} className={classes.tbData}>
+                                                                                    <Typography className={classes.tbSourceText}>
+                                                                                        {row.sourceText}
+                                                                                    </Typography>
 
-                                                                            {parseInt(row.matchRate.replace('%', '')) >= 95 ?
-                                                                                <Avatar className={`${classes.textStatus} bg_success`} variant="square">
-                                                                                    {row.matchRate}
-                                                                                </Avatar>
-                                                                                :
-                                                                                <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
-                                                                                    {row.matchRate}
-                                                                                </Avatar>
-                                                                            }
-                                                                        </TableCell>
-                                                                        <LightTooltip
-                                                                            title={t('segmentDataBox.pasteMatches') as any}
-                                                                            placement="bottom"
-                                                                            arrow
-                                                                        >
-                                                                            <TableCell className={classes.tblCell}>{row.translatedText}</TableCell>
-                                                                        </LightTooltip>
-                                                                    </TableRow>
+                                                                                    {/* <TableCell className={classes.tblStatusCell}>
 
-                                                                    <TableRow className={classes.metaData}>
-                                                                        <TableCell className={classes.metaWrapper}>
-                                                                            <LightTooltip
-                                                                                title={
-                                                                                    <React.Fragment>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> {row?.from}</Typography>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b>  {row?.contributor}</Typography>
-                                                                                        <Typography className={classes.tooltipStyles}><b>{t('segmentDataBox.createdAt') as any}:</b>  {row?.lastModified}</Typography>
-                                                                                    </React.Fragment>
-                                                                                }
-                                                                                placement="bottom-start"
-                                                                                arrow
-                                                                            >
-                                                                                <Box className={classes.metaText}>
-                                                                                    {row?.contributor}
-                                                                                </Box>
-                                                                            </LightTooltip>
-
-                                                                            <Box display={'flex'}>
-                                                                                <Box display={'flex'} justifyContent={'center'} alignItems={'center'}>
-                                                                                    <LightTooltip
-                                                                                        title={
-                                                                                            <React.Fragment>
-                                                                                                <Typography className={classes.tooltipStyles}>{row.comment}</Typography>
-                                                                                            </React.Fragment>
+                                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
+                                                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
+                                                                                                {row.matchRate}
+                                                                                            </Avatar>
+                                                                                            :
+                                                                                            <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
+                                                                                                {row.matchRate}
+                                                                                            </Avatar>
                                                                                         }
-                                                                                        placement="bottom-end"
+                                                                                    </TableCell> */}
+                                                                                    <LightTooltip
+                                                                                        title={t('segmentDataBox.pasteMatches') as any}
+                                                                                        placement="bottom"
                                                                                         arrow
                                                                                     >
-                                                                                        <MessageIcon className={classes.commentIcon} />
+                                                                                        <Typography className={classes.tbTargetText}>
+                                                                                            {row.translatedText}
+                                                                                        </Typography>
                                                                                     </LightTooltip>
+
+                                                                                    <Box display={'flex'}>
+                                                                                        <Box className={classes.tbComment}>
+                                                                                            <LightTooltip
+                                                                                                title={
+                                                                                                    <React.Fragment>
+                                                                                                        <Typography className={classes.tooltipStyles}>{row.comment}</Typography>
+                                                                                                    </React.Fragment>
+                                                                                                }
+                                                                                                placement="bottom-end"
+                                                                                                arrow
+                                                                                            >
+                                                                                                <MessageIcon className={classes.commentIcon} />
+                                                                                            </LightTooltip>
+                                                                                        </Box>
+
+                                                                                        <Box display={'flex'} justifyContent={'center'} alignItems={'center'}>
+                                                                                            <IconButton className={classes.deleteIconButton} size="small">
+                                                                                                <DeleteIcon className={classes.commentIcon} />
+                                                                                            </IconButton>
+                                                                                        </Box>
+                                                                                    </Box>
                                                                                 </Box>
 
-                                                                                <Box mr={'4px'} display={'flex'} justifyContent={'center'} alignItems={'center'}>
-                                                                                    <IconButton className={classes.deleteIconButton} size="small">
-                                                                                        <DeleteIcon className={classes.commentIcon} />
-                                                                                    </IconButton>
+                                                                                <Box className={classes.tbMeta}>
+                                                                                    <Box mb={'2px'}>
+                                                                                        <Typography className={classes.tooltipStyles}>{t('segmentDataBox.origin')}: {row?.from}</Typography>
+                                                                                    </Box>
+
+                                                                                    <Box display={'flex'}>
+                                                                                        <Box mr={2}>
+                                                                                            <Typography className={classes.tooltipStyles}>{t('segmentDataBox.updatedBy')}:  {row?.contributor}</Typography>
+                                                                                        </Box>
+
+                                                                                        <Typography className={classes.tooltipStyles}>{t('segmentDataBox.createdAt') as any}:  {row?.lastModified}</Typography>
+                                                                                    </Box>
+                                                                                    {/* <Box className={classes.metaText}>
+                                                                                        {row?.contributor}
+                                                                                    </Box> */}
                                                                                 </Box>
                                                                             </Box>
-
                                                                         </TableCell>
                                                                     </TableRow>
                                                                 </TableBody>
-                                                            </Table>
-                                                            : ''}
-                                                    </span>
-                                                )}
-                                            </span>
+
+                                                                : ''}
+                                                        </span>
+                                                    )}
+                                                </Table>
+                                            </Box>
                                         }
                                     }
                                     )}
                             </TableContainer>
+
                         </>
                     </TabPanel>
+
                     <TabPanel value={value} index="mt">
                         <>
                             <TableContainer>
+                                <Box mb='6px'>
+                                    <Typography className={classes.tabHeading}>
+                                        {t('common.machineTranslation')}
+                                    </Typography>
+                                </Box>
                                 {translationData &&
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
@@ -692,18 +753,17 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                             return <span>
                                                 {item?.data?.machineTranslation &&
                                                     <span key={index}>
-                                                        {parseInt(item?.data.machineTranslation.matchRate.replace('%', '')) >= 75 ?
-                                                            <Table className={classes.tableStyles}>
+                                                        <Table className={classes.tableStyles}>
+                                                            {parseInt(item?.data.machineTranslation.matchRate.replace('%', '')) >= 75 ?
+
                                                                 <TableBody className={classes.tableBody}>
                                                                     <TableRow
                                                                         onClick={(e) => handleClick(e, item?.data?.machineTranslation)}
-                                                                        className={classes.tblRow}
+                                                                        style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}
                                                                     >
-                                                                        <TableCell className={classes.tblCell}>
-                                                                            {item?.data?.machineTranslation.sourceText}
-                                                                        </TableCell>
 
-                                                                        <TableCell className={classes.tblStatusCell}>
+
+                                                                        <TableCell className={classes.statusCell}>
                                                                             {parseInt(item?.data?.machineTranslation.matchRate.replace('%', '')) >= 95 ?
                                                                                 <Avatar className={`${classes.textStatus} bg_success`} variant="square">
                                                                                     {item?.data?.machineTranslation.matchRate}
@@ -715,20 +775,26 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                                                             }
                                                                         </TableCell>
 
-                                                                        <LightTooltip
-                                                                            title={t('segmentDataBox.pasteMatches') as any}
-                                                                            placement="bottom"
-                                                                            arrow
-                                                                        >
-                                                                            <TableCell className={classes.tblCell}>
-                                                                                {item?.data?.machineTranslation.translatedText}
-                                                                            </TableCell>
-                                                                        </LightTooltip>
+                                                                        <TableCell className={classes.translationCell}>
+                                                                            <Typography className={classes.textStyles}>
+                                                                                {item?.data?.machineTranslation.sourceText}
+                                                                            </Typography>
 
+                                                                            <LightTooltip
+                                                                                title={t('segmentDataBox.pasteMatches') as any}
+                                                                                placement="bottom"
+                                                                                arrow
+                                                                            >
+                                                                                <Typography className={classes.textStyles}>
+                                                                                    {item?.data?.machineTranslation.translatedText}
+                                                                                </Typography>
+                                                                            </LightTooltip>
+                                                                        </TableCell>
                                                                     </TableRow>
                                                                 </TableBody>
-                                                            </Table>
-                                                            : ''}
+
+                                                                : ''}
+                                                        </Table>
                                                     </span>
                                                 }
                                             </span>
@@ -738,10 +804,11 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                             </TableContainer>
                         </>
                     </TabPanel>
+
                     <TabPanel value={value} index="query">
                         <>
                             <Box mb={1} display="flex" justifyContent="space-between">
-                                <Typography className={classes.boxTitle}>{t('segmentDataBox.queryLog')}</Typography>
+                                <Typography className={classes.tabHeading}>{t('segmentDataBox.queryLog')}</Typography>
                                 <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
                                     <Link onClick={() => { copyLink(); handleAlertClick({ vertical: 'bottom', horizontal: 'right' }) }} className={`${classes.copyLink} clickable_icon`}>
                                         {t('segmentDataBox.copyLink')}{" "}

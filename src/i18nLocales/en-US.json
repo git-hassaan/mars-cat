@@ -152,7 +152,8 @@
         "found": "Found",
         "replaceAll": "Replace All",
         "askQuestion": "Ask questions",
-        "mismatchPunctuation": "Mismatch punctuation"
+        "mismatchPunctuation": "Mismatch punctuation",
+        "cancel": "Cancel"
     },
     "menu": {
         "applyMT": "Apply Machine Translation",
@@ -178,7 +179,7 @@
         "updatedBy": "Updated by",
         "createdOn": "Created on",
         "createdBy": "Created by",
-        "createdAt": "Created at",
+        "createdAt": "At",
         "pasteMatches": "Paste matches: Double Click",
         "sourceTerm": "Source Term",
         "targetTerm": "Target Term",
@@ -188,7 +189,9 @@
         "copyLink": "Copy Link",
         "enterQuery": "Enter query log",
         "all": "All",
-        "successAlert": "Shared link copied successfully"
+        "successAlert": "Shared link copied successfully",
+        "termBase": "Termbase",
+        "translationMemory": "Translation Memory"
     },
     "concordanceSearch": {
         "title": "CONCORDANCE SEARCH",

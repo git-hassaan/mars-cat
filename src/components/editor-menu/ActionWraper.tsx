@@ -28,7 +28,7 @@ import { withStyles, Theme } from "@material-ui/core/styles";
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import { useTranslation } from "react-i18next";
-
+import CloseIcon from '@material-ui/icons/Close';
 
 interface IProps {
   actionButtons: IButton[];
@@ -514,8 +514,13 @@ const ActionWraper = ({
 
         >
           <Box className={classes.parentModalStyles}>
-            <Box className={classes.modalTitle} key={0}>
-              {t('verify.listOfChecks')}
+            <Box borderBottom={'1px solid #dedede'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+              <Box className={classes.modalTitle} key={0}>
+                {t('verify.listOfChecks')}
+              </Box>
+              <IconButton className={classes.closeButton} onClick={handleModalClose}>
+                <CloseIcon />
+              </IconButton>
             </Box>
             <Box className={classes.modalBody} key={1}>
               <Box

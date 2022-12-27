@@ -20,7 +20,7 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
-    const [toggle, setToggle]: any = useState({ seg: "tm", id: 0, textInput: textInput });
+    const [toggle, setToggle]: any = useState({ seg: "tm|tb", id: 0, textInput: textInput });
     const [tbRowData, setTbRowData] = useState({
         source: "",
         target: "",
@@ -152,7 +152,7 @@ const Home = () => {
 
                     <Box
                         onKeyDown={handleKeyDown}
-                        pb={8}
+
                     >
                         <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
 
@@ -166,12 +166,13 @@ const Home = () => {
                             handlePage={handleChangePagination}
                             tbRowData={tbRowData}
                             setTbRowData={setTbRowData}
+                            scrollValue={scrollValue}
                         />
                     </Box>
-                    <BottomBar
+                    {/* <BottomBar
                         appState={state}
                         appDispatch={dispatch}
-                    />
+                    /> */}
                 </ThemeProvider>
             </div>
         </Suspense>

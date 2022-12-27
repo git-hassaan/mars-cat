@@ -25,6 +25,8 @@ import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
+import CloseIcon from '@material-ui/icons/Close';
+import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -94,6 +96,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   });
 
+
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
@@ -121,6 +124,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function smoothScroll() {
+    document?.querySelector('#tbId')?.scrollIntoView({
+      behavior: 'smooth'
+    });
+  }
+
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
       backgroundColor: theme.palette.common.white,
@@ -145,11 +154,32 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const [lock, setLock] = useState(false);
+
 
   const { t } = useTranslation();
   const handleModalClose = () => {
     setOpen(false);
   };
+
+  // if (show) {
+  //   document.body.style.overflow = 'hidden';
+  //   document.body.style.paddingRight = '15px';
+  // } else {
+  //   document.body.style.overflow = 'unset';
+  //   document.body.style.paddingRight = '0';
+  // }
+
+  // useEffect(() => {
+  //   if (show) {
+  //     $('body').addClass("fixed-position");
+  //   }
+  //   else {
+  //     $('body').removeClass("fixed-position");
+  //   }
+  // }, [show]);
+
+
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -164,6 +194,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   useEffect(() => {
     const handleClick = () => {
       setShow(false);
+      // document.body.style.overflow === 'unset'
     };
 
     document.addEventListener("click", handleClick);
@@ -233,43 +264,39 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const handleContextMenu = useCallback(
     (event) => {
-      event.preventDefault();
-      let temp: any = appState.data.filter((item: any) =>
-        item.id === appState.selected
-      );
-      let lock = temp[0]?.isLocked;
-      // let cordinates: any = normalizePozition(event.pageX, event.pageY);
-      // console.log(" Casual X: ", event.pageX, ", Casual Y: ", event.pageY)
-      // console.log(" Formal X: ", cordinates.normalizedX, ", Formal Y: ", cordinates.normalizedY)
-      // setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
 
-      //  console.log(temp[0], "temp 0 000 00 0 0")
-      // console.log(window.scrollY, "scroll")
-      // if (!window.scrollY) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
-      // }
-      // else if (window.scrollY && lock) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
-      // }
-      // else if (window.scrollY && window.scrollY < 400 && !lock) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY });
-      // }
-      // else if (window.scrollY && window.scrollY > 400 && !lock) {
-      //   setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
-      // }
+      event.preventDefault();
+
+      if (!window.scrollY) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+
+      else if (window.scrollY && lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+
+      else if (window.scrollY && window.scrollY < 400 && !lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY });
+      }
+
+      else if (window.scrollY && window.scrollY > 400 && !lock) {
+        setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
+      }
       setShow(true);
     },
-    [setAnchorPoint, appState.selected]
+    [setAnchorPoint, appState.selected, lock]
   );
+
 
   const onSaveSegments = (row: ISegment, flag: number) => {
     let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
 
-    let abc = docContent?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+    let doc = docContent?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
       ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
       ?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '')
       ?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
-    let target1 = abc;
+
+    let target1 = doc;
 
     // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
     //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
@@ -348,6 +375,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let rowHTML: any;
     if (e && e !== "clear") {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
+        row.state = "draft";
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
       }
@@ -440,7 +468,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     handlePropagation();
     appState.selected = row.id;
     setSelected(row.id);
+
+
     setIsLocked(row.isLocked);
+
+    // alert(row.isLocked)
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     // element?.addEventListener("paste", function (e: any) {
@@ -492,6 +525,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const searchTargetText = (e: any) => {
+    console.log(e.target.value, "eeeeeeeee")
     if (e.target.value !== "") {
 
       var context = document.querySelectorAll(".targetText");
@@ -650,6 +684,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
+
+    var contxt = document.querySelectorAll(".sourceText");
+    var sourceInstance = new Mark(contxt);
+    sourceInstance.unmark(markOption);
+
+    var target = document.querySelectorAll(".targetText");
+    var targetInstance = new Mark(target);
+    targetInstance.unmark(markOption);
   };
 
   const handlePropagation = () => {
@@ -703,190 +745,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }
 
-  // function getCaretPos(row: any) {
-  //   let element: any = document.getElementById("custom-editor" + row.id)
-  //   let position = 0;
-  //   const isSupported = typeof window.getSelection !== "undefined";
-  //   if (isSupported) {
-  //     const selection = window.getSelection();
-  //     // Check if there is a selection (i.e. cursor in place)
-  //     if (selection?.rangeCount !== 0) {
-  //       // Store the original range
-  //       const range: any = window.getSelection()?.getRangeAt(0);
-  //       // Clone the range
-  //       const preCaretRange = range?.cloneRange();
-  //       // Select all textual contents from the contenteditable element
-  //       preCaretRange.selectNodeContents(element);
-  //       // And set the range end to the original clicked position
-  //       preCaretRange.setEnd(range?.endContainer, range?.endOffset);
-  //       // Return the text length from contenteditable start to the range end
-  //       position = preCaretRange.toString().length;
-  //     }
-  //   }
-  //   setCursor(position)
-  //   console.log("Get Cursor: ", position)
-  // }
-  // const setCaretPos = (row: any) => {
-  //   console.log("Set Cursor: ", cursor)
-  //   var tag: any = document.getElementById("custom-editor" + row.id);
-  //   // Creates range object
-  //   var setpos = document.createRange();
-  //   // Creates object for selection
-  //   var set = window.getSelection();
-  //   // Set start position of range
-  //   setpos.setStart(tag?.childNodes[0], cursor);
-  //   console.log("No child of offset: ", tag?.childNodes[0])
-  //   // Collapse range within its boundary points
-  //   // Returns boolean
-  //   setpos.collapse(true);
-  //   // Remove all ranges set
-  //   set?.removeAllRanges();
-  //   // Add range with respect to range object.
-  //   set?.addRange(setpos);
-  //   // Set cursor on focus
-  //   tag?.focus();
 
-  // }
-  const handleSelection = (row: any) => {
-    // alert("handleSelection()")
-    let activate: any = [{ name: "BOLD", active: false },
-    { name: "ITALIC", active: false },
-    { name: "UNDERLINE", active: false },
-    { name: "STRIKE_THROUGH", active: false },
-    { name: "SUBSCRIPT", active: false },
-    { name: "SUPERSCRIPT", active: false },]
-    const parents: any = []
-    const text: any = document.querySelector('#custom-editor' + row);
-    const selection: any = window.getSelection();
-    if (selection && selection.anchorNode && selection.focusNode) {
-      const selectionStartsAtElement: any = selection.anchorNode.parentNode;
-      const selectionEndsAtElement: any = selection.focusNode.parentNode;
-      if (selectionStartsAtElement === text && selectionEndsAtElement === text) {
-        console.log('no markup elements have been selected');
-        return;
-      }
-      const areElementsSelectedInsideText = text.contains(selectionStartsAtElement) && text.contains(selectionEndsAtElement);
-      if (areElementsSelectedInsideText) {
-        let parentElementsForSelectionEnd;
-        let parentElementsForSelectionStart;
-        // get selection end elements
-        if (selectionEndsAtElement && selectionEndsAtElement !== text) {
-          parentElementsForSelectionEnd = [selectionEndsAtElement];
-          let nextParentAtSelectionEnd: any = selectionEndsAtElement?.parentNode;
-          while (nextParentAtSelectionEnd !== text) {
-            parentElementsForSelectionEnd.push(nextParentAtSelectionEnd);
-            nextParentAtSelectionEnd = nextParentAtSelectionEnd?.parentNode;
-          }
-        }
-        // get selection start elements
-        if (selectionStartsAtElement && selectionStartsAtElement !== text) {
-          parentElementsForSelectionStart = [selectionStartsAtElement];
-          let nextParentAtSelectionStart: any = selectionStartsAtElement.parentNode;
-          while (nextParentAtSelectionStart !== text) {
-            parentElementsForSelectionStart.push(nextParentAtSelectionStart);
-            nextParentAtSelectionStart = nextParentAtSelectionStart.parentNode;
-          }
-        }
-
-        parentElementsForSelectionStart?.forEach((item: any) => {
-          let tag = item.localName
-          if (!parents.includes(tag.toString())) {
-            if (tag === "b") {
-              parents.push("BOLD"); activate.forEach((i: any) => { if (i.name === "BOLD") i.active = true });
-            } else if (tag === "i") {
-              parents.push("ITALIC"); activate.forEach((i: any) => { if (i.name === "ITALIC") i.active = true });
-            } else if (tag === "u") {
-              parents.push("UNDERLINE"); activate.forEach((i: any) => { if (i.name === "UNDERLINE") i.active = true });
-            } else if (tag === "strike") {
-              parents.push("STRIKE_THROUGH"); activate.forEach((i: any) => { if (i.name === "STRIKE_THROUGH") i.active = true });
-            } else if (tag === "sub") {
-              parents.push("SUBSCRIPT"); activate.forEach((i: any) => { if (i.name === "SUBSCRIPT") i.active = true });
-            } else if (tag === "sup") {
-              parents.push("SUPERSCRIPT"); activate.forEach((i: any) => { if (i.name === "SUPERSCRIPT") i.active = true });
-            }
-          }
-        })
-        parentElementsForSelectionEnd?.forEach((item: any) => {
-          let tag = item.localName
-          if (!parents.includes(tag.toString())) {
-            if (tag === "b") {
-              parents.push("BOLD"); activate.forEach((i: any) => { if (i.name === "BOLD") i.active = true });
-            } else if (tag === "i") {
-              parents.push("ITALIC"); activate.forEach((i: any) => { if (i.name === "ITALIC") i.active = true });
-            } else if (tag === "u") {
-              parents.push("UNDERLINE"); activate.forEach((i: any) => { if (i.name === "UNDERLINE") i.active = true });
-            } else if (tag === "strike") {
-              parents.push("STRIKE_THROUGH"); activate.forEach((i: any) => { if (i.name === "STRIKE_THROUGH") i.active = true });
-            } else if (tag === "sub") {
-              parents.push("SUBSCRIPT"); activate.forEach((i: any) => { if (i.name === "SUBSCRIPT") i.active = true });
-            } else if (tag === "sup") {
-              parents.push("SUPERSCRIPT"); activate.forEach((i: any) => { if (i.name === "SUPERSCRIPT") i.active = true });
-            }
-          }
-        })
-        appState.formatter = { format: parents, active: activate };
-      }
-    }
-  };
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////
-  ////////////////////////////////////////////////////////////////////////////////////////////////
-  ////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-  // const normalizePozition = (mouseX: any, mouseY: any) => {
-  //   // ? compute what is the mouse position relative to the container element (scope)
-  //   const scope: any = document.querySelector("#table-id");
-  //   const contextMenu: any = document.getElementById("context-menu");
-  //   let {
-  //     left: scopeOffsetX,
-  //     top: scopeOffsetY,
-  //   } = scope.getBoundingClientRect();
-  //   scopeOffsetX = scopeOffsetX < 0 ? 0 : scopeOffsetX;
-  //   scopeOffsetY = scopeOffsetY < 0 ? 0 : scopeOffsetY;
-  //   const scopeX = mouseX - scopeOffsetX;
-  //   const scopeY = mouseY - scopeOffsetY;
-  //   // ? check if the element will go out of bounds
-  //   const outOfBoundsOnX =
-  //     scopeX + contextMenu.clientWidth > scope.clientWidth;
-  //   const outOfBoundsOnY =
-  //     scopeY + contextMenu.clientHeight > scope.clientHeight;
-  //   let normalizedX = mouseX;
-  //   let normalizedY = mouseY;
-  //   // ? normalize on X
-  //   if (outOfBoundsOnX) {
-  //     normalizedX =
-  //       scopeOffsetX + scope.clientWidth - contextMenu.clientWidth;
-  //   }
-  //   // ? normalize on Y
-  //   if (outOfBoundsOnY) {
-  //     normalizedY =
-  //       scopeOffsetY + scope.clientHeight - contextMenu.clientHeight;
-  //   }
-  //   return { normalizedX, normalizedY };
-  // };
-  // const contextMenu: any = document.getElementById("context-menu");
-  // const scope: any = document.querySelector("#table-id");
-  // scope?.addEventListener("contextmenu", (event: any) => {
-  //   console.log("Contextmenu Event Listner")
-  //   event.preventDefault();
-  //   const { clientX: mouseX, clientY: mouseY } = event;
-  //   const { normalizedX, normalizedY } = normalizePozition(mouseX, mouseY);
-  //   contextMenu.classList.remove("visible");
-  //   contextMenu.style.top = `${normalizedY}px`;
-  //   contextMenu.style.left = `${normalizedX}px`;
-  //   setTimeout(() => {
-  //     contextMenu.classList.add("visible");
-  //   });
-  // });
-
-  // scope?.addEventListener("click", (e: any) => {
-  //   console.log("Click Event Listner")
-  //   // ? close the menu if the user clicks outside of it
-  //   if (e.target.offsetParent != contextMenu) {
-  //     contextMenu.classList.remove("visible");
-  //   }
-  // });
   return (
     <Box id="table-id"
     >
@@ -940,8 +799,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
             >
-              <TableBody
-              >
+              <TableBody id="custom-table">
                 {translationData &&
                   translationData.map((row: ISegment, ind: any) => (
                     <TableRow
@@ -1072,10 +930,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
-                        onSelect={() => handleSelection(row.id)}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => handleDrop(e)}
-                        onKeyDown={(e: any) => { handleSelection(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData); }}
+                        onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData); }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         // onMouseEnter={() => { setCaretPos(row); }}
                         // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
@@ -1091,6 +948,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           }
                           handleInput(e, row)
                         }}
+                        onSelect={() => HandleFormatButtons(row.id, appState)}
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                       >
                         {row.isLocked ?
                           <div
@@ -1147,9 +1006,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         className="MuiModal-root"
       >
         <Box className={classes.modalStyles}>
-          <Box className={classes.modalTitle} key={0}>
-            {t('menu.addNewTerm')}
+          <Box borderBottom={'1px solid #dedede'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+            <Box className={classes.modalTitle} key={0}>
+              {t('menu.addNewTerm')}
+            </Box>
+            <IconButton className={classes.closeButton} onClick={handleModalClose}>
+              <CloseIcon />
+            </IconButton>
           </Box>
+
 
           <Box className={classes.modalBody} key={1}>
             <Box
@@ -1205,11 +1070,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           </Box>
 
           <Box className={classes.modalFooter} key={2}>
+            <Box mr={1}>
+              <Button size="small" variant="outlined" color="primary" onClick={handleModalClose}>
+                {t('translationTable.cancel')}
+              </Button>
+            </Box>
+
             <Button
               size="small"
               variant="contained"
               color="primary"
-              onClick={() => { addRow(); handleModalClose(); }}
+              onClick={() => { addRow(); handleModalClose(); smoothScroll() }}
               disableElevation
             >
               {t('segmentDataBox.add')}
@@ -1218,8 +1089,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
         </Box>
       </Modal>
-
-    </Box >
+    </Box>
   );
 };
 
