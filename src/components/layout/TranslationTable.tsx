@@ -81,6 +81,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [data, setData]: any = useState(null);
   const [cursor, setCursor]: any = useState(0);
 
+  const [content, setContent]: any = useState('true');
+
   const [error, setError]: any = useState('');
   const [markOption, setMarkOption]: any = useState({
     separateWordSearch: false,
@@ -108,6 +110,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   });
 
   const changeTab = (id: any) => {
+
+    console.log('changetab');
     let temp =
       setTimeout(() => {
         const input1: any = document.getElementById('qlText');
@@ -170,15 +174,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   //   document.body.style.paddingRight = '0';
   // }
 
-  // useEffect(() => {
-  //   if (show) {
-  //     $('body').addClass("fixed-position");
-  //   }
-  //   else {
-  //     $('body').removeClass("fixed-position");
-  //   }
-  // }, [show]);
-
+  useEffect(() => {
+    if (show) {
+      $('body').addClass("fixed-position");
+    }
+    else {
+      $('body').removeClass("fixed-position");
+    }
+  }, [show]);
 
 
   useEffect(() => {
@@ -217,76 +220,61 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }, [appState.addNewTerm.text, appState.addNewTerm.flag]);
 
+  const normalizePozition = (mouseX: any, mouseY: any) => {
+    let scope: any = document.querySelector("#custom-table");
 
-  // const normalizePozition = (mouseX: any, mouseY: any) => {
-  //   let scope: any = document.querySelector("#table-id");
-  //   let contextMenu: any = document.querySelector("#context-menu");
+    let scopeHeight = window.innerHeight - 300;
 
-  //   console.log(" scope: ", scope)
-  //   console.log(" contextMenu: ", contextMenu)
-  //   let {
-  //     left: scopeOffsetX,
-  //     top: scopeOffsetY,
-  //   } = scope.getBoundingClientRect();
+    if (window.scrollY) {
+      scopeHeight = window.innerHeight - 103 + window.scrollY;
+    }
 
-  //   scopeOffsetX = scopeOffsetX < 0 ? 0 : scopeOffsetX;
-  //   scopeOffsetY = scopeOffsetY < 0 ? 0 : scopeOffsetY;
+    let menuHeight = 515;
+    const menuWidth = 347;
 
-  //   const scopeX = mouseX - scopeOffsetX;
-  //   const scopeY = mouseY - scopeOffsetY;
+    if (lock) {
+      menuHeight = 55;
+    }
 
-  //   const outOfBoundsOnX = scopeX + contextMenu?.clientWidth > scope?.clientWidth;
+    let {
+      left: scopeOffsetX,
+      top: scopeOffsetY,
+    } = scope.getBoundingClientRect();
 
-  //   console.log(" contextMenu clientWidth: ", contextMenu?.clientWidth)
-  //   console.log(" contextMenu clientHeight: ", contextMenu?.clientHeight)
-  //   console.log("-----------------------------------------------------------------------------------------")
-  //   console.log("  scope clientWidth: ", scope?.clientWidth)
-  //   console.log("  scope clientHeight: ", scope?.clientHeight)
+    scopeOffsetX = scopeOffsetX < 0 ? 0 : scopeOffsetX;
+    scopeOffsetY = scopeOffsetY < 0 ? 0 : scopeOffsetY;
 
-  //   const outOfBoundsOnY = scopeY + contextMenu?.clientHeight > scope?.clientHeight;
-  //   let normalizedX = mouseX;
-  //   let normalizedY = mouseY;
-  //   console.log(" Casual X: ", mouseX, ", Casual Y: ", mouseY)
-  //   console.log(" Formal X: ", normalizedX, ", Formal Y: ", normalizedY)
-  //   if (outOfBoundsOnX) {
-  //     normalizedX =
-  //       scopeOffsetX + scope?.clientWidth - contextMenu?.clientWidth;
-  //     alert(" Out of Box normalizedX: " + normalizedX)
-  //   }
-  //   if (outOfBoundsOnY) {
-  //     normalizedY =
-  //       scopeOffsetY + scope?.clientHeight - contextMenu?.clientHeight;
-  //     alert(" Out of Box normalizedY: " + normalizedY)
-  //   }
+    const scopeX = mouseX - scopeOffsetX;
+    const scopeY = mouseY - scopeOffsetY;
+    const outOfBoundsOnX = scopeX + menuWidth > scope?.clientWidth;
+    const outOfBoundsOnY = scopeY + menuHeight > scopeHeight;
 
-  //   return { normalizedX, normalizedY };
-  // };
+    let normalizedX = mouseX;
+    let normalizedY = mouseY;
+
+    if (outOfBoundsOnX) {
+      normalizedX = scopeOffsetX + scope?.clientWidth - menuWidth;
+    }
+
+    if (outOfBoundsOnY) {
+      normalizedY = scopeOffsetY + scopeHeight - menuHeight;
+    }
+    return { normalizedX, normalizedY };
+  };
 
   const handleContextMenu = useCallback(
     (event) => {
 
       event.preventDefault();
 
-      if (!window.scrollY) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY });
-      }
+      let cordinates: any = normalizePozition(event.pageX, event.pageY);
 
-      else if (window.scrollY && lock) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY });
-      }
+      setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
 
-      else if (window.scrollY && window.scrollY < 400 && !lock) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY });
-      }
-
-      else if (window.scrollY && window.scrollY > 400 && !lock) {
-        setAnchorPoint({ x: event.pageX, y: event.pageY - 350 });
-      }
       setShow(true);
     },
     [setAnchorPoint, appState.selected, lock]
   );
-
 
   const onSaveSegments = (row: ISegment, flag: number) => {
     let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
@@ -481,6 +469,89 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     //   document.execCommand("insertHTML", false, renderTags(text));
     //   e.preventDefault();
     // });
+    let oldUndoH = [...appState.undoHistory];
+    let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    // console.log(isLocked, 'isLockeddddd')
+    if (findRow === undefined) {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: e.target.innerHTML,
+        },
+      });
+    }
+    setFlag("t");
+  };
+
+  const handleFocusRowId = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    row: ISegment
+  ) => {
+    handlePropagation();
+    appState.selected = row.id;
+    setSelected(row.id);
+
+    setIsLocked(row.isLocked);
+
+    let element = document.getElementById("row-id" + row.id);
+    element?.addEventListener("contextmenu", handleContextMenu);
+
+    let oldUndoH = [...appState.undoHistory];
+    let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    // console.log(isLocked, 'isLockeddddd')
+    if (findRow === undefined) {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: e.target.innerHTML,
+        },
+      });
+    }
+    setFlag("t");
+  };
+
+  const handleFocusStatusCell = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    row: ISegment
+  ) => {
+    handlePropagation();
+    appState.selected = row.id;
+    setSelected(row.id);
+
+    setIsLocked(row.isLocked);
+
+    let element = document.getElementById("status-cell" + row.id);
+    element?.addEventListener("contextmenu", handleContextMenu);
+
+    let oldUndoH = [...appState.undoHistory];
+    let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
+    // console.log(isLocked, 'isLockeddddd')
+    if (findRow === undefined) {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: e.target.innerHTML,
+        },
+      });
+    }
+    setFlag("t");
+  };
+
+  const handleFocusInfo = (
+    e: any,
+    row: ISegment
+  ) => {
+    handlePropagation();
+    appState.selected = row.id;
+    setSelected(row.id);
+    setIsLocked(row.isLocked);
+
+    // let element: any = document.getElementById("info-cell" + row.id);
+    // element?.addEventListener("contextmenu", handleContextMenu);
+
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
@@ -808,7 +879,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                       id={"row" + row?.id}
                     // onClick={() => appState.selected = row.id}
                     >
-                      <TableCell>
+                      <TableCell
+                        contentEditable
+                        id={"row-id" + row.id}
+                        onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                      >
                         <Box
                           display="flex"
                           justifyContent="space-between"
@@ -897,7 +974,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         </a>
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell
+                        contentEditable
+                        id={"status-cell" + row.id}
+                        onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                      >
                         <Box>
                           <Box style={{ float: "left" }}>
                             {row.isLocked === true
@@ -966,7 +1049,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         }
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell
+                        contentEditable
+                        id={"info-cell" + row.id}
+                        onContextMenu={(e: any) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          handleContextMenu(e);
+                          handleFocusInfo(e, row)
+                        }}
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                      >
                         <Box
                           display="flex"
                           justifyContent="space-between"
@@ -974,7 +1068,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           className={classes.qaIcons}
                         >
                           <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
-                            <Icons.HelpOutlineRoundedIcon onClick={() => changeTab(row.id)} />
+                            <Icons.HelpOutlineRoundedIcon onClick={(e) => { e.stopPropagation(); changeTab(row.id) }} />
                           </LightTooltip>
                           <LightTooltipError placement="top-start" title={t('translationTable.mismatchPunctuation') as any}>
                             <Icons.WarningIcon color="primary" />
@@ -1089,7 +1183,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
         </Box>
       </Modal>
-    </Box>
+    </Box >
   );
 };
 
