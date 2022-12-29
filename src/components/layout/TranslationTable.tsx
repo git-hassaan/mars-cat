@@ -1050,6 +1050,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           handleContextMenu(e);
                           handleFocusInfo(e, row)
                         }}
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
                         <Box
                           display="flex"
