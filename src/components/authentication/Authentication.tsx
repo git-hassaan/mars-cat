@@ -10,7 +10,7 @@ const REGISTER_USER_GQL = gql`
     }
 `;
 
-export const Authentication = () => {
+export const Authentication = (props: any) => {
 
     const getUrlParameterValue = (name: any) => {
         // eslint-disable-next-line no-empty-character-class
@@ -51,7 +51,8 @@ export const Authentication = () => {
                 }
             })
             .then((response: any) => {
-
+                localStorage.setItem('access_token',accessToken);
+                window.location.href = '/';
             });
         }
     },[]);

@@ -5,7 +5,7 @@ import { ApolloProvider } from '@apollo/client';
 import {Authentication} from "src/components/authentication/Authentication";
 import { useEffect, useState } from 'react';
 
-function App() {
+function App(props: any) {
     const [isAuthenticated,setIsAuthentication] = useState(0);
     useEffect(() => {
       if(localStorage.getItem('access_token')) {
@@ -15,9 +15,9 @@ function App() {
 
     return (
       <ApolloProvider client={client}>
-        <Authentication/>
+        <Authentication history={props.history}/>
 
-        {isAuthenticated && <Home/>}
+        {isAuthenticated !== 0 && <Home/>}
       </ApolloProvider>
     );
 }
