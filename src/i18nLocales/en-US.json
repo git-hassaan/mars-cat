@@ -12,7 +12,8 @@
         "settings": "Settings",
         "submit": "Submit",
         "segments": "Segments",
-        "sure": "Sure"
+        "sure": "Sure",
+        "logout": "Logout"
     },
     "shortcuts": {
         "function": "Function",
