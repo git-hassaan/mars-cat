@@ -32,8 +32,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
     }
     else if (type === "WHITE_SPACES") {
       dispatch({ type: type, payload: appState.data });
-    }
-    else {
+    } else if (type === "TRACK_CHANGES") {
+      dispatch({ type: type, payload: appState.data });
+    } else {
       dispatch({ type: type, payload: appState.formatter });
       let x = appState.formatter.format;
       let act = appState.formatter.active;
