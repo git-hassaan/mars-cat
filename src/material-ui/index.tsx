@@ -20,6 +20,7 @@ export { default as FormatBoldIcon } from '@material-ui/icons/FormatBold';
 export { default as FormatUnderlinedIcon } from '@material-ui/icons/FormatUnderlined';
 export { default as CodeIcon } from '@material-ui/icons/Code';
 export { default as MemoryIcon } from '@material-ui/icons/Memory';
+export { default as SupervisedUserCircle } from '@material-ui/icons/SupervisedUserCircle';
 export { default as FormatItalicIcon } from '@material-ui/icons/FormatItalic';
 export { default as StrikethroughSIcon } from '@material-ui/icons/StrikethroughS';
 export { default as PublishIcon } from '@material-ui/icons/Publish';

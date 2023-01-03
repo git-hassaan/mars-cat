@@ -67,9 +67,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [targetText, setTargetText] = React.useState("");
   const [tbComment, setTbComment]: any = useState("");
 
-  const { renderTags } = useRenderTags();
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
+  const [lock, setLock]: any = useState(false);
+
+  const { t } = useTranslation();
+
+  const { renderTags } = useRenderTags();
+  // const [x, setX] = useState<any>(0);
+  // const [y, setY] = useState<any>(0);
   const [disableReplace, setDisableReplace] = useState(true);
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
   const [value, setValue] = useState("");
@@ -83,7 +89,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const [error, setError]: any = useState('');
   const [markOption, setMarkOption]: any = useState({
-    separateWordSearch: false,
+    'separateWordSearch': false,
     diacritics: true,
     accuracy: "partially",
     debug: false,
@@ -96,14 +102,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   });
 
-
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
       setData(data);
     }, onError: (error: any) => {
-      console.log(error);
-      //  alert(error);
+
+      alert(error);
     }
   });
 
@@ -124,12 +129,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }, 400);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function smoothScroll() {
-    document?.querySelector('#tbId')?.scrollIntoView({
-      behavior: 'smooth'
-    });
   }
 
   const LightTooltip = withStyles((theme: Theme) => ({
@@ -156,10 +155,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const [lock, setLock] = useState(false);
-
-
-  const { t } = useTranslation();
   const handleModalClose = () => {
     setOpen(false);
   };
@@ -195,7 +190,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   useEffect(() => {
     const handleClick = () => {
       setShow(false);
-      // document.body.style.overflow === 'unset'
     };
 
     document.addEventListener("click", handleClick);
@@ -271,7 +265,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       setShow(true);
     },
-    [setAnchorPoint, appState.selected, lock]
+    [setAnchorPoint, appState.selected, appState.data]
   );
 
   const onSaveSegments = (row: ISegment, flag: number) => {
@@ -286,6 +280,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
     // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
     //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+
     let data = [
       {
         target: target1,
@@ -353,16 +348,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     e: any,
     row: ISegment
   ) => {
-    if (e !== "clear") {
-      row.state = "draft";
-    } else {
-      row.state = "";
-      setDraft(!draft);
-    }
+    row.state = "draft"
     let rowHTML: any;
-    if (e && e !== "clear") {
+    if (e) {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
-        row.state = "draft";
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
       }
@@ -370,6 +359,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     } else {
       rowHTML = row.target;
     }
+
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
       elem.forEach((el: any) => {
@@ -418,6 +408,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
 
     }
+
+
+
+
   };
 
   const menuData = async (exec: string) => {
@@ -454,12 +448,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     handlePropagation();
     appState.selected = row.id;
     setSelected(row.id);
-
-
+    //  alert(abc)
+    // setOnRightClickData(row.target);
     setIsLocked(row.isLocked);
-
-    // alert(row.isLocked)
-
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
     // element?.addEventListener("paste", function (e: any) {
@@ -579,7 +570,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     // setOnRightClickData(row.source);
     let element = document.getElementById("source-td" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-
+    // element?.addEventListener("paste", function (e: any) {
+    //   var text = e.clipboardData.getData("text/plain");
+    //   document.execCommand("insertHTML", false, renderTags(text));
+    //   e.preventDefault();
+    // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
@@ -594,7 +589,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const searchTargetText = (e: any) => {
-    console.log(e.target.value, "eeeeeeeee")
     if (e.target.value !== "") {
 
       var context = document.querySelectorAll(".targetText");
@@ -692,18 +686,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   };
 
-  const checkLanguage = (str: any) => {
-    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
-      'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
-    const lang = str.split("-");
-    if (rightLang.find((item: any) => item === lang[0])) {
-      const styl: any = { direction: 'rtl', textAlign: 'right' };
-      return styl;
-    } else {
-      const styl: any = { direction: 'ltr', textAlign: 'left' };
-      return styl;
-    }
-  }
   const [replaceValue, setReplaceValue] = useState("");
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
@@ -753,17 +735,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
-
-    var contxt = document.querySelectorAll(".sourceText");
-    var sourceInstance = new Mark(contxt);
-    sourceInstance.unmark(markOption);
-
-    var target = document.querySelectorAll(".targetText");
-    var targetInstance = new Mark(target);
-    targetInstance.unmark(markOption);
   };
 
   const handlePropagation = () => {
+
     appDispatch({
       type: "SELECTED",
       payload: { handleProp: handleInput, handleSav: onSaveSegments },
@@ -808,15 +783,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     console.log(sourceText, targetText, tbComment, "VALUES")
   }
 
-  if (data) {
-
-  }
-
   const handleDrop = (event: any) => {
     let sel = window.getSelection()?.toString();
     if (sel !== "") {
       event.preventDefault();
     }
+
+
+    // window?.getSelection()?
   }
 
   return (
@@ -1001,7 +975,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                       </TableCell>
 
                       <TableCell
-                        style={checkLanguage(row.tl)}
                         className="targetText"
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
@@ -1019,8 +992,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           TargetKeyDown(e, appDispatch, appState, flag, menuData);
                         }
                         }
-                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
-                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                        onClick={() => { console.log(row.target, "target"); appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         onBlur={(e) => {
                           e?.preventDefault();
                           onSaveSegments(translationData[ind], 0);
@@ -1062,12 +1034,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
                             <Icons.HelpOutlineRoundedIcon onClick={(e) => { e.stopPropagation(); changeTab(row.id) }} />
                           </LightTooltip>
-                          <LightTooltipError placement="top-start" title={t('translationTable.mismatchPunctuation') as any}>
+                          <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
                             <Icons.WarningIcon color="primary" />
                           </LightTooltipError>
                         </Box>
                       </TableCell>
-                    </TableRow >
+                    </TableRow>
                   ))}
               </TableBody>
             </Table>
@@ -1092,15 +1064,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         className="MuiModal-root"
       >
         <Box className={classes.modalStyles}>
-          <Box borderBottom={'1px solid #dedede'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
-            <Box className={classes.modalTitle} key={0}>
-              {t('menu.addNewTerm')}
-            </Box>
-            <IconButton className={classes.closeButton} onClick={handleModalClose}>
-              <CloseIcon />
-            </IconButton>
+          <Box className={classes.modalTitle} key={0}>
+            Add new term
           </Box>
-
 
           <Box className={classes.modalBody} key={1}>
             <Box
@@ -1118,14 +1084,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                 <TextField
                   variant="outlined"
                   size="small"
-                  placeholder={t('segmentDataBox.sourceTerm') as any}
+                  placeholder="Source Term"
                   value={sourceText}
                   onChange={(e) => handleChange(e, "s")}
                 />
                 <TextField
                   variant="outlined"
                   size="small"
-                  placeholder={t('segmentDataBox.targetTerm') as any}
+                  placeholder="Target Term"
                   value={targetText}
                   onChange={(e) => handleChange(e, "t")}
                 />
@@ -1146,7 +1112,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                 <TextField
                   variant="outlined"
                   size="small"
-                  placeholder={t('segmentDataBox.comment') as any}
+                  placeholder="Comment"
                   value={tbComment}
                   onChange={(e) => setTbComment(e.target.value)}
                   style={{ width: "100%" }}
@@ -1156,20 +1122,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           </Box>
 
           <Box className={classes.modalFooter} key={2}>
-            <Box mr={1}>
-              <Button size="small" variant="outlined" color="primary" onClick={handleModalClose}>
-                {t('translationTable.cancel')}
-              </Button>
-            </Box>
-
             <Button
               size="small"
               variant="contained"
               color="primary"
-              onClick={() => { addRow(); handleModalClose(); smoothScroll() }}
+              onClick={() => { addRow(); handleModalClose(); }}
               disableElevation
             >
-              {t('segmentDataBox.add')}
+              Add
             </Button>
           </Box>
 

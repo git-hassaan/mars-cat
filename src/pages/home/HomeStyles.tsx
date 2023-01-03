@@ -350,6 +350,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         root: {
+            marginBottom: '44px',
             '& > *': {
                 marginTop: '24px',
                 display: 'flex',
@@ -495,11 +496,12 @@ export const useStyles = makeStyles((theme: Theme) =>
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'flex-start',
-            minWidth: '57px',
+            // minWidth: '57px',
             borderTop: 'none !important',
             borderBottom: 'none !important',
             borderRight: 'none !important',
-            border: 'none !important'
+            border: 'none !important',
+            minWidth: '12%'
         },
         translationCell: {
             display: 'flex',
@@ -509,7 +511,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderTop: 'none !important',
             borderBottom: 'none !important',
             borderRight: 'none !important',
-            padding: '0 !important'
+            padding: '0 !important',
+            minWidth: '88%'
         },
         metaStyles: {
             display: 'flex',

@@ -1,0 +1,61 @@
+import React, { useEffect } from "react";
+import { client } from "src/apolloClient/client";
+import { gql } from '@apollo/client';
+
+const REGISTER_USER_GQL = gql`
+    mutation registerUser($firstName: String!, $lastName: String!, $email: String!, $accessToken: String!) {
+        registerUser(firstName: $firstName, lastName: $lastName, email: $email, accessToken: $accessToken){
+            name
+        }
+    }
+`;
+
+export const Authentication = (props: any) => {
+
+    const getUrlParameterValue = (name: any) => {
+        // eslint-disable-next-line no-empty-character-class
+        name = name.replace(/[]/, '\\[').replace(/[\]]/, '\\]');
+        const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        const results = regex.exec(window.location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    }
+
+    useEffect(() => {
+        const accessToken = getUrlParameterValue('accessToken');
+
+        if (!accessToken) {
+            const token = localStorage.getItem('access_token');
+
+            if (!token) {
+                // setIsRedirecting(true);
+                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.origin);
+            } else {
+                localStorage.setItem('access_token', token);
+                // dispatch(setAuth(token));
+            }
+        } else if (accessToken) {
+            const name = getUrlParameterValue('first_name');
+            const email = getUrlParameterValue('email');
+            const firstName = name;
+            const lastName = getUrlParameterValue('last_name');
+
+            client.mutate({
+                mutation: REGISTER_USER_GQL,
+                fetchPolicy: 'no-cache',
+                errorPolicy: 'all',
+                variables: {
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    accessToken: accessToken
+                }
+            })
+                .then((response: any) => {
+                    localStorage.setItem('access_token', accessToken);
+                    window.location.href = '/';
+                });
+        }
+    }, []);
+
+    return (<></>);
+};

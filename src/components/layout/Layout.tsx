@@ -26,7 +26,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
-				<Grid item xs={8} style={{ padding: '16px 16px 0 16px', marginBottom: '48px' }}>
+				<Grid item xs={8} style={{ padding: '16px 16px 0 16px' }}>
 					<TranslationTable
 						appState={appState}
 						appDispatch={appDispatch}

@@ -194,6 +194,19 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                                 <Typography component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
                             </Box>
                         </Button>
+
+                        <Button color="inherit"
+                            onClick={() => {
+                                const token = localStorage.getItem('access_token');
+                                localStorage.removeItem('access_token');
+                                let logoutUrl: any = process.env?.REACT_APP_SSO_LOGOUT_URL;
+                                window.location.href = logoutUrl + token;
+                            }}>
+                            <Icons.SupervisedUserCircle color="action" fontSize="medium" />
+                            <Box ml={.5} mr={1}>
+                                <Typography component={'span'} variant="body2">{t('header.logout')}</Typography>
+                            </Box>
+                        </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
                             <img src="/assets/images/logo.png" alt="MarsCat" />
                         </Box>

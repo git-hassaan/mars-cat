@@ -12,7 +12,8 @@
         "settings": "cn-Settings",
         "submit": "cn-Submit",
         "segments": "cn-Segments",
-        "sure": "确定"
+        "sure": "确定",
+        "logout": "cn-Logout"
     },
     "shortcuts": {
         "function": "cn-Function",
