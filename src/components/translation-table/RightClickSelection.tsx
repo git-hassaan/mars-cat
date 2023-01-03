@@ -10,26 +10,39 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   switch (exec) {
 
     case 'cut':
-      // console.log('cut ',selected); //   
-      if (flag === 't') {
-        navigator?.clipboard?.writeText(onRightClickData).then(function () {
-          temp.forEach((element: ISegment) => {
-            if (element.id === selected && element.isLocked === false) {
-              element.target = ' ';
-              //  console.log('cut ==> ',element.target);
-              if (targetDivContent?.innerHTML) {
-                targetDivContent.innerHTML = ' ';
-                console.log('cut ==> ', element.target);
-              }
-            }
-          });
-          // setTranslationData(temp);
-          ret = temp;
-        }, function (err) {
-          console.error('Async: Could not copy text: ', err);
-        });
-      }
-
+      //   // console.log('cut ',selected); //   
+      //   if (flag === 't') {
+      //     navigator?.clipboard?.writeText(onRightClickData).then(function () {
+      //       temp.forEach((element: ISegment) => {
+      //         if (element.id === selected && element.isLocked === false) {
+      //           element.target = ' ';
+      //           //  console.log('cut ==> ',element.target);
+      //           if (targetDivContent?.innerHTML) {
+      //             targetDivContent.innerHTML = ' ';
+      //             console.log('cut ==> ', element.target);
+      //           }
+      //         }
+      //       });
+      //       // setTranslationData(temp);
+      //       ret = temp;
+      //     }, function (err) {
+      //       console.error('Async: Could not copy text: ', err);
+      //     });
+      //   }
+      // let data: any = window.getSelection ? window.getSelection : "";
+      temp.forEach((element: any) => {
+        if (element.id === selected && element.isLocked === false) {
+          navigator?.clipboard?.writeText(onRightClickData);
+          element.target = element.target.replace(onRightClickData, "");
+          // doc!.innerHTML = element.target;
+          if (targetDivContent?.innerHTML) {
+            targetDivContent.innerHTML = element.target.replace(onRightClickData, "");
+          }
+          alert('cut ==> ' + element.target);
+        }
+      })
+      ret = temp;
+      console.log("ret:::::    ", temp)
       break;
 
     case 'paste':

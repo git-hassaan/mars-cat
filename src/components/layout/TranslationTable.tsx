@@ -887,6 +887,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
                         <Box
+                          style={style()}
                           display="flex"
                           justifyContent="space-between"
                           alignItems="baseline"
@@ -981,7 +982,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
-                        <Box>
+                        <Box style={style()}>
                           <Box style={{ float: "left" }}>
                             {row.isLocked === true
                               ? GetIcon(classes, "lock", "")
@@ -1062,6 +1063,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
                         <Box
+                          style={style()}
                           display="flex"
                           justifyContent="space-between"
                           alignItems="center"
