@@ -49,17 +49,27 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       : true;
   // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
+
   const onCut = (e: any) => {
-    menuData("cut");
+    // menuData("cut");
+    let doc: any = document.getElementById("custom-editor" + appState.selected)
+    let data = text ? text : "";
+    appState.data.forEach((element: any) => {
+      if (element.id === appState.selected && element.isLocked === false) {
+        if (doc) {
+          navigator?.clipboard?.writeText(data);
+          element.target = element.target.replace(data, "");
+          alert(element.target)
+          // doc!.innerHTML = element.target;
+          doc.innerHTML = element.target.replace(data, "");
+          console.log('cut ==> ', element.target);
+        }
+      }
+    })
   };
 
   const onCopy = (e: any) => {
-    // e.preventDefault();
-    // menuData("copy");
-    let temp = appState.data.filter((item: any) => item.id === appState.selected);
-
-    let onRightClickData = text ? text : temp[0]?.target;
-
+    let onRightClickData = text ? text : "";
     if (onRightClickData)
       navigator?.clipboard?.writeText(onRightClickData)
         .then(function () {
@@ -68,12 +78,12 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         }, function (err) {
           console.error('Async: Could not copy text: ', err);
         })
-
   };
 
   const onPaste = (e: any) => {
+    // var dummyEl = document.getElementById('custom-editor' + appState.selected);
+    // if (document.activeElement === dummyEl)
     menuData("paste");
-
   };
 
   const onLock = (e: any) => {

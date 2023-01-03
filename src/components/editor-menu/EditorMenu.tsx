@@ -11,7 +11,6 @@ interface IProps {
   appDispatch: Function;
   scrollValue: any;
 }
-
 const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
@@ -21,27 +20,21 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
 
   const handleClick = (type: string) => {
     if (
-      type === "UNDO" ||
-      type === "REDO" ||
-      type === "SHOW_CODE"
+      type === "UNDO" || type === "REDO" || type === "SHOW_CODE"
     ) {
       appDispatch({ type: type });
     }
     else if (type === "CONFIRM" && appState.selected === 0) {
       // appState.selected === 0
-
     }
     else if (type === "MERGE") {
       appDispatch({ type: type, payload: appState });
     }
-
     else if (type === "WHITE_SPACES") {
       dispatch({ type: type, payload: appState.data });
-    }
-    else if (type === "TRACK_CHANGES") {
+    } else if (type === "TRACK_CHANGES") {
       dispatch({ type: type, payload: appState.data });
-    }
-    else {
+    } else {
       dispatch({ type: type, payload: appState.formatter });
       let x = appState.formatter.format;
       let act = appState.formatter.active;

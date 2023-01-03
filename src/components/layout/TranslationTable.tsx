@@ -60,7 +60,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
   const [translationDataCount, setTranslationDataCount] = useState(0);
-  const [selected, setSelected] = useState<string | number>("");
+  const [selected, setSelected] = useState<string | number>(0);
   const [previousTarget, setPreviusTarget] = useState("");
 
   const [sourceText, setSourceText] = React.useState("");
@@ -84,6 +84,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
   const [data, setData]: any = useState(null);
+  const [cursor, setCursor]: any = useState(0);
 
   const [content, setContent]: any = useState('true');
 
@@ -343,7 +344,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setDraft(!draft);
 
   }
-
   const handleInput = (
     e: any,
     row: ISegment
@@ -368,11 +368,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
             idArray.push(el.id);
       });
     });
-    propagaionData.forEach((elem: any) => {
-      elem.forEach((el: any) => {
-        if (el.id === row.id && el.propagation === true) {
-          for (let i = 0; i < idArray.length; i++) {
-            if (idArray[i] !== row.id) {
+    if (idArray.length !== 0)
+      propagaionData.forEach((elem: any) => {
+        elem.forEach((el: any) => {
+          if (el.id === row.id && el.propagation === true) {
+            for (let i = 0; i < idArray.length; i++) {
+              // if (idArray[i] !== row.id) {
               appState.data.forEach((item: any) => {
                 if (item.id === idArray[i]) {
                   let editorHTML = document.getElementById(
@@ -381,17 +382,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                   if (editorHTML) {
                     editorHTML.innerHTML = rowHTML;
                     item.target = rowHTML;
+                    console.log("row.id = ", item.id, ", row.target = ", item.target);
                   }
                 }
               });
+              // }
             }
           }
-        }
+        });
       });
-    });
 
     if (e) {
-
       let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
       let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
       let redoFound = lastRedoH && lastRedoH.history === rowHTML;
@@ -753,7 +754,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   useEffect(() => {
     // console.log("-->", appState.filters);
-    // console.log(' ==-==> ', appState?.segmentData);
 
   }, [appState.filters]);
 
@@ -793,8 +793,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     // window?.getSelection()?
   }
 
+
   return (
-    <Box>
+    <Box id="table-id"
+    >
       {show ? (
         <Menu
           id="context-menu"
@@ -812,6 +814,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       ) : (
         ""
       )}
+      {/* <div id="context-menu">
+        <div className="item">Option 1</div>
+        <div className="item">Option 2</div>
+        <div className="item">Option 3</div>
+        <div className="item">Option 4</div>
+        <div className="item">Option 5</div>
+      </div> */}
       <Paper className={classes.boxWrap} elevation={1}>
         {ReplaceSearch(
           classes,
@@ -834,6 +843,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         <Box p={3}>
           <TableContainer>
             <Table
+
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
             >
@@ -854,6 +864,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
                         <Box
+                          style={style()}
                           display="flex"
                           justifyContent="space-between"
                           alignItems="baseline"
@@ -948,7 +959,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
-                        <Box>
+                        <Box style={style()}>
                           <Box style={{ float: "left" }}>
                             {row.isLocked === true
                               ? GetIcon(classes, "lock", "")
@@ -979,6 +990,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
                         contentEditable
+                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
+                        onDrop={(e) => handleDrop(e)}
+                        onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData); }}
+                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                        // onMouseEnter={() => { setCaretPos(row); }}
+                        // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
+                        onBlur={(e) => {
+                          // getCaretPos(row);
+                          // setCaretPos(row);
+                          e?.preventDefault();
+                          onSaveSegments(translationData[ind], 0);
+                        }}
                         onInput={(e: any) => {
                           if (row.state !== "draft") {
                             checkDraft(row);
@@ -986,17 +1009,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           handleInput(e, row)
                         }}
                         onSelect={() => HandleFormatButtons(row.id, appState)}
-                        onDrop={(e) => handleDrop(e)}
-                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                        onKeyDown={(e) => {
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData);
-                        }
-                        }
-                        onClick={() => { console.log(row.target, "target"); appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                        onBlur={(e) => {
-                          e?.preventDefault();
-                          onSaveSegments(translationData[ind], 0);
-                        }}
+                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                       >
                         {row.isLocked ?
                           <div
@@ -1026,6 +1039,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
                         <Box
+                          style={style()}
                           display="flex"
                           justifyContent="space-between"
                           alignItems="center"

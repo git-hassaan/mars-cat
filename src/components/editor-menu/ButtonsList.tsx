@@ -1,7 +1,6 @@
 import * as Icons from 'src/material-ui';
 import { MdSubscript, MdSuperscript } from 'react-icons/md';
 import '../../../src/App.css';
-
 // const classes = useStyles();
 
 const ButtonsList: any = [
