@@ -20,7 +20,6 @@ import { useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
-// import { Markup } from "interweave";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
@@ -69,15 +68,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
+
   const [lock, setLock]: any = useState(false);
-
   const { t } = useTranslation();
-
   const { renderTags } = useRenderTags();
-  // const [x, setX] = useState<any>(0);
-  // const [y, setY] = useState<any>(0);
+
   const [disableReplace, setDisableReplace] = useState(true);
   const [disableReplaceAll, setDisableReplaceAll] = useState(true);
+
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
   const [flag, setFlag]: any = useState();
@@ -85,10 +83,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [isLocked, setIsLocked]: any = useState(false);
   const [data, setData]: any = useState(null);
   const [cursor, setCursor]: any = useState(0);
-
   const [content, setContent]: any = useState('true');
-
   const [error, setError]: any = useState('');
+
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
     diacritics: true,
@@ -98,7 +95,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     'done': function (totalMatches: any) {
       if (totalMatches) {
         setTranslationDataCount(totalMatches);
-        console.log(totalMatches, "mactches")
       }
     }
   });
@@ -160,16 +156,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setOpen(false);
   };
 
-  // if (show) {
-  //   document.body.style.overflow = 'hidden';
-  //   document.body.style.paddingRight = '15px';
-  // } else {
-  //   document.body.style.overflow = 'unset';
-  //   document.body.style.paddingRight = '0';
-  // }
-
   useEffect(() => {
-    if (show) {
+    let userAgent = navigator.userAgent;
+
+    if (userAgent.match(/firefox|fxios/i) && show) {
+      $('body').removeClass("fixed-position");
+    }
+    else if (userAgent.match(/chrome|chromium|crios/i) && show) {
       $('body').addClass("fixed-position");
     }
     else {
@@ -177,12 +170,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }, [show]);
 
-
   useEffect(() => {
     setTranslationData(appState.data);
     checkPropagation();
   }, [appState.data]);
-
 
   useEffect(() => {
     // console.log("-->", appState.filters);
@@ -211,7 +202,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       setTargetText(temp.text);
       setSourceText("");
     }
-  }, [appState.addNewTerm.text, appState.addNewTerm.flag]);
+  }, [appState.addNewTerm.text, appState.addNewTerm.flag, open]);
 
   const normalizePozition = (mouseX: any, mouseY: any) => {
     let scope: any = document.querySelector("#custom-table");
@@ -226,7 +217,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     const menuWidth = 347;
 
     if (lock) {
-      menuHeight = 55;
+      menuHeight = 50;
     }
 
     let {
@@ -266,7 +257,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       setShow(true);
     },
-    [setAnchorPoint, appState.selected, appState.data]
+    [setAnchorPoint, appState.selected, lock]
   );
 
   const onSaveSegments = (row: ISegment, flag: number) => {
@@ -298,7 +289,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
     if (target1 !== previousTarget || flag === 1) {
       //  console.log(target1, ' saving ......');
-
       SaveSegments({
         variables: {
           data: data
@@ -350,7 +340,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   ) => {
     row.state = "draft"
     let rowHTML: any;
-    if (e) {
+    if (e === "clear") {
+      row.state = "";
+      setDraft(!draft);
+      alert(row.target)
+    }
+    if (e && e !== "clear") {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
@@ -499,7 +494,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         },
       });
     }
-    setFlag("t");
+    setFlag("s");
   };
 
   const handleFocusStatusCell = (
@@ -527,7 +522,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         },
       });
     }
-    setFlag("t");
+    setFlag("s");
   };
 
   const handleFocusInfo = (
@@ -554,7 +549,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         },
       });
     }
-    setFlag("t");
+    setFlag("s");
   };
 
   const handleFocusSource = (
@@ -632,6 +627,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       // setTranslationData(filteredData);
     } else {
+      alert("ssssss")
       setTargetValue(e.target.value);
       setTranslationDataCount(0);
       var contxt = document.querySelectorAll(".targetText");
@@ -736,6 +732,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
+
+    var contxt = document.querySelectorAll(".targetText");
+    var instance1 = new Mark(contxt);
+    instance1.unmark(markOption);
+
+    var contxt = document.querySelectorAll(".sourceText");
+    var instance1 = new Mark(contxt);
+    instance1.unmark(markOption);
   };
 
   const handlePropagation = () => {
@@ -814,13 +818,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       ) : (
         ""
       )}
-      {/* <div id="context-menu">
-        <div className="item">Option 1</div>
-        <div className="item">Option 2</div>
-        <div className="item">Option 3</div>
-        <div className="item">Option 4</div>
-        <div className="item">Option 5</div>
-      </div> */}
       <Paper className={classes.boxWrap} elevation={1}>
         {ReplaceSearch(
           classes,
@@ -843,7 +840,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         <Box p={3}>
           <TableContainer>
             <Table
-
               className={`${classes.translationTable} custom-table`}
               aria-label="simple table"
             >
@@ -875,10 +871,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             propagaionData.map(
                               (item1: any, propIndex: number) =>
                                 item1.map((item2: any, i: number) => {
-
                                   // if (item2.id !== row.id) return null;
-
-
                                   if (item2.id === row.id) {
                                     if (
                                       propagaionData[propIndex][i][
@@ -934,7 +927,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData)
+                          TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle)
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => { appState.selected = row.id; handlePropagation() }}
@@ -992,7 +985,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         contentEditable
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => handleDrop(e)}
-                        onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData); }}
+                        onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                         // onMouseEnter={() => { setCaretPos(row); }}
                         // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
@@ -1078,8 +1071,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         className="MuiModal-root"
       >
         <Box className={classes.modalStyles}>
-          <Box className={classes.modalTitle} key={0}>
-            Add new term
+          <Box borderBottom={'1px solid #dedede'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+            <Box className={classes.modalTitle} key={0}>
+              {t('menu.addNewTerm')}
+            </Box>
+            <IconButton className={classes.closeButton} onClick={handleModalClose}>
+              <CloseIcon />
+            </IconButton>
           </Box>
 
           <Box className={classes.modalBody} key={1}>
@@ -1136,6 +1134,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           </Box>
 
           <Box className={classes.modalFooter} key={2}>
+            <Box mr={1}>
+              <Button size="small" variant="outlined" color="primary" onClick={handleModalClose}>
+                {t('translationTable.cancel')}
+              </Button>
+            </Box>
             <Button
               size="small"
               variant="contained"
@@ -1146,7 +1149,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               Add
             </Button>
           </Box>
-
         </Box>
       </Modal>
     </Box >

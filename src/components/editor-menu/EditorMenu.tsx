@@ -18,6 +18,25 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   useEffect(() => {
   }, [appState.formatter])
 
+  let userAgent: any = navigator.userAgent;
+  if (userAgent.match(/firefox|fxios/i)) {
+    // alert(userAgent)
+    //your saving code
+  }
+
+
+  // document.addEventListener("keydown", function (event) {
+  //   // event.stopPropagation();
+  //   // event.preventDefault();
+
+  //   if (event.ctrlKey && event.keyCode == 81) {
+  //     console.log("CTRL + Q was pressed!");
+  //   }
+  //   else {
+  //     console.log(event.keyCode, event.ctrlKey, "Something else was pressed.");
+  //   }
+  // });
+
   const handleClick = (type: string) => {
     if (
       type === "UNDO" || type === "REDO" || type === "SHOW_CODE"
@@ -47,6 +66,13 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
         });
       } else {
         x.push(type);
+        act.forEach((el: any) => {
+          if (el.name === 'SUPERSCRIPT' && el.active === true && type === 'SUBSCRIPT') {
+            el.active = false;
+          } else if (el.name === 'SUBSCRIPT' && el.active === true && type === 'SUPERSCRIPT') {
+            el.active = false;
+          }
+        });
         act.forEach((el: any) => {
           if (el.name === type) {
             el.active = true;

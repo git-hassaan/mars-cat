@@ -189,7 +189,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = ' ';
+        editorHTML.innerHTML = '';
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = '';
