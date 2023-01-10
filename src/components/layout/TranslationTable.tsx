@@ -343,7 +343,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     if (e === "clear") {
       row.state = "";
       setDraft(!draft);
-      alert(row.target)
     }
     if (e && e !== "clear") {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
@@ -627,7 +626,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       // setTranslationData(filteredData);
     } else {
-      alert("ssssss")
       setTargetValue(e.target.value);
       setTranslationDataCount(0);
       var contxt = document.querySelectorAll(".targetText");
