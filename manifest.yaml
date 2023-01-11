@@ -94,4 +94,4 @@ spec:
           service:
             name: marseditor-frontend
             port:
-              number: 80
+              number: 3000
