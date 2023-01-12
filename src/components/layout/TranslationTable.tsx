@@ -257,6 +257,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
 
       setShow(true);
+
+      getCursorPosition(event);
     },
     [setAnchorPoint, appState.selected, lock]
   );
@@ -796,6 +798,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     // window?.getSelection()?
   }
 
+  const getCursorPosition = (e: any) => {
+    let sel = document.getSelection();
+    let pos: any = sel?.anchorOffset;
+    localStorage.setItem('cursor_position', pos);
+
+    let cordinates: any = { start: sel?.anchorOffset, end: sel?.focusOffset }
+    localStorage.setItem('coordinates', JSON.stringify(cordinates));
+
+    let selectedText: any = window.getSelection();
+    localStorage.setItem('selection', selectedText);
+  }
 
   return (
     <Box id="table-id"
@@ -989,8 +1002,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         // onMouseEnter={() => { setCaretPos(row); }}
                         // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
                         onBlur={(e) => {
-                          // getCaretPos(row);
-                          // setCaretPos(row);
                           e?.preventDefault();
                           onSaveSegments(translationData[ind], 0);
                         }}
@@ -1001,7 +1012,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           handleInput(e, row)
                         }}
                         onSelect={() => HandleFormatButtons(row.id, appState)}
-                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                        onMouseOver={() => { setLock(row.isLocked) }}
                       >
                         {row.isLocked ?
                           <div

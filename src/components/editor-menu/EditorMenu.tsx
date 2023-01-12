@@ -18,25 +18,6 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   useEffect(() => {
   }, [appState.formatter])
 
-  let userAgent: any = navigator.userAgent;
-  if (userAgent.match(/firefox|fxios/i)) {
-    // alert(userAgent)
-    //your saving code
-  }
-
-
-  // document.addEventListener("keydown", function (event) {
-  //   // event.stopPropagation();
-  //   // event.preventDefault();
-
-  //   if (event.ctrlKey && event.keyCode == 81) {
-  //     console.log("CTRL + Q was pressed!");
-  //   }
-  //   else {
-  //     console.log(event.keyCode, event.ctrlKey, "Something else was pressed.");
-  //   }
-  // });
-
   const handleClick = (type: string) => {
     if (
       type === "UNDO" || type === "REDO" || type === "SHOW_CODE"

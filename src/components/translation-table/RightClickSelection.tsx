@@ -7,64 +7,99 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   //  let temp= translationData;
   let ret: any = [];
   const { renderTags } = useRenderTags();
+
+  async function insertAtCursor(myField: any, myValue: any) {
+
+    let pos: any = localStorage.getItem('cursor_position');
+    const getCordinates: any = localStorage.getItem("coordinates");
+    const cordinates: any = JSON.parse(getCordinates);
+
+    if (myField.selectionStart || myField.selectionStart === '0' || pos) {
+
+      var startPos = myField.selectionStart;
+      var endPos = myField.selectionEnd;
+
+      if (pos || pos === "0") {
+        startPos = pos;
+        endPos = pos;
+      }
+      if (cordinates) {
+        startPos = cordinates.start;
+        endPos = cordinates.end;
+        if (startPos > endPos) {
+          [startPos, endPos] = [endPos, startPos];
+        }
+      }
+      myField.textContent = myField.textContent.substring(0, startPos)
+        + myValue
+        + myField.textContent.substring(endPos, myField.textContent.length);
+
+    } else {
+      myField.textContent += myValue;
+    }
+
+    await myField.focus()
+    let range, selection;
+    if (document.createRange) {
+      range = document.createRange();
+      range.selectNodeContents(myField);
+      let caret = myField.textContent.substring(0, startPos).length + myValue.length;
+      range.setStart(myField.firstChild, caret);
+      range.setEnd(myField.firstChild, caret)
+      selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+  }
+
   switch (exec) {
 
     case 'cut':
-      //   // console.log('cut ',selected); //   
-      //   if (flag === 't') {
-      //     navigator?.clipboard?.writeText(onRightClickData).then(function () {
-      //       temp.forEach((element: ISegment) => {
-      //         if (element.id === selected && element.isLocked === false) {
-      //           element.target = ' ';
-      //           //  console.log('cut ==> ',element.target);
-      //           if (targetDivContent?.innerHTML) {
-      //             targetDivContent.innerHTML = ' ';
-      //             console.log('cut ==> ', element.target);
-      //           }
-      //         }
-      //       });
-      //       // setTranslationData(temp);
-      //       ret = temp;
-      //     }, function (err) {
-      //       console.error('Async: Could not copy text: ', err);
-      //     });
-      //   }
-      // let data: any = window.getSelection ? window.getSelection : "";
-      temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
-          navigator?.clipboard?.writeText(onRightClickData);
-          element.target = element.target.replace(onRightClickData, "");
-          // doc!.innerHTML = element.target;
-          if (targetDivContent?.innerHTML) {
-            targetDivContent.innerHTML = element.target.replace(onRightClickData, "");
-          }
-          alert('cut ==> ' + element.target);
+      let selectedText: any = localStorage.getItem('selection');
+      let pos: any = localStorage.getItem('cursor_position');
+      const getCordinates: any = localStorage.getItem("coordinates");
+      const cordinates: any = JSON.parse(getCordinates);
+      const myField: any = document.getElementById('custom-editor' + selected);
+
+      if (selectedText !== "" && (myField.selectionStart || myField.selectionStart === '0' || pos)) {
+        var startPos = myField.selectionStart;
+        var endPos = myField.selectionEnd;
+
+        if (pos || pos === "0") {
+          startPos = pos;
+          endPos = pos;
         }
-      })
-      ret = temp;
-      console.log("ret:::::    ", temp)
+        if (cordinates) {
+          startPos = cordinates.start;
+          endPos = cordinates.end;
+          if (startPos > endPos) {
+            [startPos, endPos] = [endPos, startPos];
+          }
+        }
+        navigator?.clipboard?.writeText(selectedText);
+        myField.textContent = myField.textContent.substring(0, startPos)
+          + ""
+          + myField.textContent.substring(endPos, myField.textContent.length);
+      }
+
+      await myField.focus()
+      let range, selection;
+      if (document.createRange) {
+        range = document.createRange();
+        range.selectNodeContents(myField);
+        let caret = myField.textContent.substring(0, startPos).length;
+        range.setStart(myField.firstChild, caret);
+        range.setEnd(myField.firstChild, caret)
+        selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
       break;
 
     case 'paste':
-      const text = await navigator?.clipboard?.readText();
-      temp.forEach((element: ISegment) => {
-        if (element.id === selected && element.isLocked === false) {
-          let t = element.target;
-          element.target = t + ' ' + text;
-          if (targetDivContent?.innerHTML) {
-            let t1 = t + ' ' + text
-            targetDivContent.innerHTML =
-              // '<span contenteditable class="editorjs">' + 
-              renderTags(t1)
-            // + '</span>';
-            // console.log('paste ==> ', element.target);
-            if (text !== "") {
-              element.state = "draft";
-            }
-          }
-        }
-      });
-      ret = temp;
+      let text = await navigator?.clipboard?.readText();
+      const editorEle: any = document.getElementById('custom-editor' + selected);
+      insertAtCursor(editorEle, text);
       break;
 
     case 'lock':
@@ -163,6 +198,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         clearTimeout(time_go);
       }, 800);
       break;
+
     case 'extendSelection':
       temp.forEach((element: any) => {
         if (element.id === selected) {
@@ -177,8 +213,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
       break;
-    case 'next_text_range':
 
+    case 'next_text_range':
       temp.forEach((element: any, index: number) => {
         if (element.id === selected) {
           if (index + 1 < temp?.length) {
@@ -188,8 +224,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
       break;
-    case 'approved':
 
+    case 'approved':
       if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected && element.isLocked === false) {
@@ -199,6 +235,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         ret = temp;
       }
       break;
+
     case 'rejected':
       if (onRightClickData) {
         temp.forEach((element: any) => {
@@ -211,7 +248,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'reviewed':
-
       if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected && element.isLocked === false) {
@@ -223,7 +259,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     default:
-
       break;
   }
   return ret;

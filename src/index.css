@@ -130,3 +130,7 @@ code {
 .btn-active svg {
   color: #F77D3D !important;
 }
+
+.disableInput{
+  -webkit-user-modify: read-only;
+}

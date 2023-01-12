@@ -47,25 +47,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     window?.navigator?.userAgent?.indexOf("Mac") !== -1
       ? false
       : true;
-  // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
 
   const onCut = (e: any) => {
-    // menuData("cut");
-    let doc: any = document.getElementById("custom-editor" + appState.selected)
-    let data = text ? text : "";
-    appState.data.forEach((element: any) => {
-      if (element.id === appState.selected && element.isLocked === false) {
-        if (doc) {
-          navigator?.clipboard?.writeText(data);
-          element.target = element.target.replace(data, "");
-          alert(element.target)
-          // doc!.innerHTML = element.target;
-          doc.innerHTML = element.target.replace(data, "");
-          console.log('cut ==> ', element.target);
-        }
-      }
-    })
+    menuData("cut");
   };
 
   const onCopy = (e: any) => {
@@ -73,7 +58,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (onRightClickData)
       navigator?.clipboard?.writeText(onRightClickData)
         .then(function () {
-          // alert(onRightClickData)
           console.log('Async: Copying to clipboard was successful!');
         }, function (err) {
           console.error('Async: Could not copy text: ', err);
@@ -81,8 +65,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onPaste = (e: any) => {
-    // var dummyEl = document.getElementById('custom-editor' + appState.selected);
-    // if (document.activeElement === dummyEl)
     menuData("paste");
   };
 
@@ -197,7 +179,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       payload: { flag, text },
     });
   };
-
 
   const [menuItem, setMenuItem]: any = useState([
     { 'id': 0, 'title': 'shortcuts.cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
