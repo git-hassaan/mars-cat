@@ -247,7 +247,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const handleContextMenu = useCallback(
-    (event) => {
+    // (event) => {
+    (event: { preventDefault: () => void; pageX: any; pageY: any; }) => {
 
       event.preventDefault();
 
