@@ -13,7 +13,6 @@ import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 // import useStyles from "../../pages/home/HomeStyles";
 
-
 const Home = () => {
     // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");

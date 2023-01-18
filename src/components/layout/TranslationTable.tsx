@@ -810,6 +810,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     localStorage.setItem('selection', selectedText);
   }
 
+  const noop = (e: any) => {
+    e.preventDefault();
+    return false;
+  };
+
   return (
     <Box id="table-id"
     >
@@ -870,6 +875,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                        onKeyDown={(e: any) => { noop(e) }}
                       >
                         <Box
                           style={style()}
@@ -939,7 +945,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
                         onKeyDown={(e) =>
-                          TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle)
+                          TargetKeyDown(noop(e), appDispatch, appState, flag, menuData, setOpen, setToggle)
                         }
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => { appState.selected = row.id; handlePropagation() }}
@@ -963,6 +969,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                        onKeyDown={(e: any) => { noop(e) }}
                       >
                         <Box style={style()}>
                           <Box style={{ float: "left" }}>
@@ -1038,6 +1045,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           handleContextMenu(e);
                           handleFocusInfo(e, row)
                         }}
+                        onKeyDown={(e: any) => { noop(e) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                       >
