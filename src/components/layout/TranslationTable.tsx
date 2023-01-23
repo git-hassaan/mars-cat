@@ -161,12 +161,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
     if (userAgent.match(/firefox|fxios/i) && show) {
       $('body').removeClass("fixed-position");
+      $('body').addClass("fixed-menu");
     }
     else if (userAgent.match(/chrome|chromium|crios/i) && show) {
       $('body').addClass("fixed-position");
     }
     else {
       $('body').removeClass("fixed-position");
+      $('body').removeClass("fixed-menu");
     }
   }, [show]);
 
@@ -388,6 +390,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           }
         });
       });
+
+    if (rowHTML === row.source)
+      onSaveSegments(row, 1)
 
     if (e) {
       let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
@@ -871,6 +876,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                     >
                       <TableCell
                         contentEditable
+                        suppressContentEditableWarning={true}
                         id={"row-id" + row.id}
                         onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
@@ -965,6 +971,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
                       <TableCell
                         contentEditable
+                        suppressContentEditableWarning={true}
                         id={"status-cell" + row.id}
                         onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
@@ -1038,6 +1045,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
                       <TableCell
                         contentEditable
+                        suppressContentEditableWarning={true}
                         id={"info-cell" + row.id}
                         onContextMenu={(e: any) => {
                           e.stopPropagation();

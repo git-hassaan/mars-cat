@@ -98,6 +98,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'paste':
       let text = await navigator?.clipboard?.readText();
+      // console.log(text + "TEXT")
       const editorEle: any = document.getElementById('custom-editor' + selected);
       insertAtCursor(editorEle, text);
       break;
