@@ -47,19 +47,8 @@ const TargetKeyDown = (
     menuData("next_text_range");
   }
 
-  // if (event?.ctrlKey && code === 81) {
-  //   alert('sad');
-  //   event.preventDefault();
-  //   event.stopPropagation();
-  // }
-  // Ctrl + Q
-
-  // document.addEventListener('keydown', function (event) {
-  //   if (event.ctrlKey && event.keyCode == 81 && !(event.shiftKey || event.altKey || event.metaKey))
-  //     alert("Q Pressed");
-  // });
-
-  if ((event?.ctrlKey || event.metaKey) && code === 81) {
+  // Extend Selection (Ctrl + E)
+  if ((event?.ctrlKey || event.metaKey) && code === 69) {
     event?.preventDefault();
     menuData("extendSelection");
   }

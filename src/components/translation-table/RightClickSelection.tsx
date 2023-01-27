@@ -97,10 +97,16 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'paste':
-      let text = await navigator?.clipboard?.readText();
-      // console.log(text + "TEXT")
-      const editorEle: any = document.getElementById('custom-editor' + selected);
-      insertAtCursor(editorEle, text);
+      let userAgent = navigator.userAgent;
+      if (userAgent.match(/firefox|fxios/i)) {
+        alert("Use shortcut key to paste here. (Ctrl + V)")
+      }
+      else {
+        let text = await navigator?.clipboard?.readText();
+        const editorEle: any = document.getElementById('custom-editor' + selected);
+        insertAtCursor(editorEle, text);
+      }
+
       break;
 
     case 'lock':

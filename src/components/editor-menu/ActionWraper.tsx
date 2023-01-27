@@ -257,23 +257,38 @@ const ActionWraper = ({
     const dataArray = appState.data;
     const idArray: any = [];
     if (filters[0] !== t('filters.allSegments')) {
-      dataArray.forEach((row: any) => {
-        let val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
-        let match = parseInt(val?.matchRate?.replace('%', ''));
+      dataArray.forEach((row: any, index: number) => {
+        const val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
+        const match = parseInt(val?.matchRate?.replace('%', ''));
+        const segmentHTML = document.getElementById('custom-editor' + row.id)?.innerHTML;
+        //  Empty segments
         if (((filters.some((elem: any) => elem === t('filters.empty')) && row.target === "")
+          //  Segment targets same as source
           || (filters.some((elem: any) => elem === t('common.targetSame')) && row.target === row.source)
+          //  Segment targets that contains tags i.e. {1:}, {:2} etc
           || (filters.some((elem: any) => elem === t('filters.containsTags')) && (isTag(row.source) || isTag(row.target)))
+          //  Segment targets that 100% matches TM
           || (filters.some((elem: any) => elem === t('filters.hundredMatches')) && (row.tStatusType === 'TM' && match === 100))
+          //  Segment targets that matches TM below 100%
           || (filters.some((elem: any) => elem === t('filters.fuzzyMatches')) && (row.tStatusType === 'TM' && match > 79 && match < 100))
           //  Context Matches 
+          //  if(waitOverForAPI) contextMatches = true
+          //  Segment targets that matches MT 
           || (filters.some((elem: any) => elem === t('filters.autoTranslate')) && row.tStatusType === 'AT')
-          || (filters.some((name: any) => name.toLowerCase() === row.state))
-          || (filters.some((name: any) => name === t('filters.notTranslated')) && row.state === 'initial')
+          //  Translated | Reviewed | Rejected | Approved | Draft
+          || (filters.some((name: any) => name.toLowerCase() === row.state) && row.isLocked === false)
+          //  Unconfirmed segemnt units | Draft or Untranslated
           || (filters.some((name: any) => name === t('filters.unconfirmed')) && (row.state === 'initial' || row.state === 'draft'))
-          //  Track changes
+          //  Segment units without any state
+          || (filters.some((name: any) => name === t('filters.notTranslated')) && row.state === 'initial')
+          //  Segment targets with revision marks
+          || (filters.some((name: any) => name === t('common.trackChanges')) && (segmentHTML?.includes('<del>') || segmentHTML?.includes('<ins>')))
+          //  Locked segment units 
           || (filters.some((elem: any) => elem === t('filters.locked')) && row.isLocked)
+          //  Unlocked segment units 
           || (filters.some((elem: any) => elem === t('filters.unlocked')) && !row.isLocked)
           //  Error/Warning
+          //  if(waitOverForAPI) error.warning = true
         )
           && !idArray.find((item: any) => item === row.id)
         ) {
