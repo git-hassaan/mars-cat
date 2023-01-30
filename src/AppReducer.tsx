@@ -153,9 +153,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         let editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML)
           editorHTML.innerHTML =
-            // '<span contenteditable class="editorjs">' +
             renderTags(row.source);
-        //  + '</span>';
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
@@ -184,17 +182,18 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
 
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
-  data.forEach((row: ISegment) => {
+  let editorHTML: any;
+  data.forEach(async (row: ISegment) => {
     if (row.id === focus && row.isLocked === false) {
-      let editorHTML = document.getElementById("custom-editor" + row.id);
+      editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        //  editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = '';
+        editorHTML.innerHTML = " ";
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = '';
-        row.state = '';
+        row.target = "";
+        row.state = "";
         handlePropagation("clear", row);
+        await editorHTML.focus()
       }
     }
   });

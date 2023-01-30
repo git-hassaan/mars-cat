@@ -47,25 +47,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     window?.navigator?.userAgent?.indexOf("Mac") !== -1
       ? false
       : true;
-  // const onClick = () => alert('hi');
   let text = window?.getSelection()?.toString();
 
   const onCut = (e: any) => {
-    // menuData("cut");
-    let doc: any = document.getElementById("custom-editor" + appState.selected)
-    let data = text ? text : "";
-    appState.data.forEach((element: any) => {
-      if (element.id === appState.selected && element.isLocked === false) {
-        if (doc) {
-          navigator?.clipboard?.writeText(data);
-          element.target = element.target.replace(data, "");
-          alert(element.target)
-          // doc!.innerHTML = element.target;
-          doc.innerHTML = element.target.replace(data, "");
-          console.log('cut ==> ', element.target);
-        }
-      }
-    })
+    menuData("cut");
   };
 
   const onCopy = (e: any) => {
@@ -73,7 +58,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (onRightClickData)
       navigator?.clipboard?.writeText(onRightClickData)
         .then(function () {
-          // alert(onRightClickData)
           console.log('Async: Copying to clipboard was successful!');
         }, function (err) {
           console.error('Async: Could not copy text: ', err);
@@ -81,8 +65,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onPaste = (e: any) => {
-    // var dummyEl = document.getElementById('custom-editor' + appState.selected);
-    // if (document.activeElement === dummyEl)
     menuData("paste");
   };
 
@@ -198,7 +180,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     });
   };
 
-
   const [menuItem, setMenuItem]: any = useState([
     { 'id': 0, 'title': 'shortcuts.cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
     { 'id': 1, 'title': 'common.copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy },
@@ -207,7 +188,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     { 'id': 4, 'title': 'menu.applyMTwithout', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "Cmd+X", 'enable': 1, 'function': onApplyMachineTranslationWithoutTags },
     { 'id': 5, 'title': 'menu.multiEnfineMT', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F2', 'enable': 1, 'function': onMultiEngineMachineTranslation },
     { 'id': 6, 'title': 'common.mergeSegments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + M" : "Cmd + M", 'enable': 1, 'function': onMergeSegments },
-    { 'id': 7, 'title': 'menu.extendSelection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + Q" : "Cmd + Q", 'enable': 1, 'function': onExtendSelection },
+    { 'id': 7, 'title': 'menu.extendSelection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + E" : "Cmd + E", 'enable': 1, 'function': onExtendSelection },
     { 'id': 8, 'title': 'menu.nextTextRange', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Tab" : "Cmd + R", 'enable': 1, 'function': onNextTextRange },
     { 'id': 9, 'title': 'common.copySourceToTarget', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1, 'function': onCopySourcetoTarget },
     { 'id': 10, 'title': 'common.clearTranslation', 'icon': <GradientOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1, 'function': onClearTranslation },

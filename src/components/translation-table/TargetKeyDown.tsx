@@ -41,35 +41,31 @@ const TargetKeyDown = (
     });
   }
 
-  if (code === 81 && (event?.ctrlKey || event.metaKey)) {
+  // Tab
+  if (code === 9) {
     event?.preventDefault();
-    appState.data.forEach((element: any, index: number) => {
-      if (element.id === appState.selected) {
-        if (index + 1 < appState.data?.length) {
-          let ele: any = document.getElementById('custom-editor' + appState.data[index + 1]?.id);
-          ele.focus();
-        }
-      }
-    })
+    menuData("next_text_range");
   }
 
-  if (code === 81 && (event?.ctrlKey || event.metaKey)) { // lock
+  // Extend Selection (Ctrl + E)
+  if ((event?.ctrlKey || event.metaKey) && code === 69) {
     event?.preventDefault();
     menuData("extendSelection");
   }
 
-  if (code === 76 && (event?.ctrlKey || event.metaKey)) { // lock
+  // Lock 
+  if (code === 76 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("lock");
   }
 
-  if (code === 75 && (event?.ctrlKey || event.metaKey)) { // unlock
+  // Unlock
+  if (code === 75 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("unlock");
   }
 
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === true) {
-
     event?.preventDefault();
     menuData("translated");
   }

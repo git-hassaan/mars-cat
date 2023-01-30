@@ -547,8 +547,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                     )}
                             </TableContainer>
 
-
-
                             <Box mt={4} mb={2}>
                                 <Accordion className={classes.addTerm} onChange={handleChangeIcon('panel')}>
                                     <AccordionSummary
@@ -734,7 +732,6 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                     }
                                     )}
                             </TableContainer>
-
                         </>
                     </TabPanel>
 
@@ -750,9 +747,9 @@ const SegmentDataBox = ({ selectedRow, appDispatch, toggle, setToggle, tbRowData
                                     translationData.map((item: any, index: any) => {
                                         if (item.id === selectedRow.id) {
 
-                                            return <span>
+                                            return <span key={index}>
                                                 {item?.data?.machineTranslation &&
-                                                    <span key={index}>
+                                                    <span>
                                                         <Table className={classes.tableStyles}>
                                                             {parseInt(item?.data.machineTranslation.matchRate.replace('%', '')) >= 75 ?
 
