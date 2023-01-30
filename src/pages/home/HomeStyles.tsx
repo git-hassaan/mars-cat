@@ -619,6 +619,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             paddingLeft: '24px !important',
             paddingRight: '19px !important',
             paddingBottom: '0!important'
+        },
+        hideCursor: {
+            caretColor: 'transparent'
         }
 
     }),

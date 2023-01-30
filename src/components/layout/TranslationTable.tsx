@@ -41,6 +41,7 @@ import {
   ReplaceSearch,
 } from "src/components/index";
 import { useTranslation } from "react-i18next";
+import { AnyNaptrRecord } from "dns";
 
 interface IProps {
   appState: IAppState;
@@ -759,6 +760,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const style = (): any => {
     return {
       WebkitUserModify: "read-only",
+      // pointerEvents: 'none',
+      // userSelect: 'none',
+      // caretColor: 'transparent'
     };
   };
 
@@ -815,10 +819,27 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     localStorage.setItem('selection', selectedText);
   }
 
-  const noop = (e: any) => {
-    e.preventDefault();
-    return false;
-  };
+  // const noop = (e: any) => {
+  //   e.preventDefault();
+  //   return false;
+  // };
+
+
+
+
+
+  const preventInput = (event: any) => {
+    if (event.ctrlKey || event.metaKey) {
+      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle)
+    }
+    else {
+      event.preventDefault();
+    }
+  }
+
+
+
+
 
   return (
     <Box id="table-id"
@@ -881,7 +902,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                        onKeyDown={(e: any) => { noop(e) }}
+                        onKeyDown={(e: any) => preventInput(e)}
+                        onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
+                        className={classes.hideCursor}
                       >
                         <Box
                           style={style()}
@@ -950,9 +973,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
-                        onKeyDown={(e) =>
-                          TargetKeyDown(noop(e), appDispatch, appState, flag, menuData, setOpen, setToggle)
-                        }
+                        onKeyDown={(e: any) => preventInput(e)}
                         onInput={(e: any) => handleInput(e, row)}
                         onClick={() => { appState.selected = row.id; handlePropagation() }}
                       >
@@ -976,7 +997,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
                         onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                        onKeyDown={(e: any) => { noop(e) }}
+                        onKeyDown={(e: any) => preventInput(e)}
+                        className={classes.hideCursor}
                       >
                         <Box style={style()}>
                           <Box style={{ float: "left" }}>
@@ -1053,9 +1075,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           handleContextMenu(e);
                           handleFocusInfo(e, row)
                         }}
-                        onKeyDown={(e: any) => { noop(e) }}
+                        onKeyDown={(e: any) => preventInput(e)}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
-                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                        onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); }}
+                        className={classes.hideCursor}
                       >
                         <Box
                           style={style()}
