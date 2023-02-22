@@ -4,6 +4,8 @@ import { ApolloProvider } from '@apollo/client';
 // import { gql } from "@apollo-boost";
 import { Authentication } from "src/components/authentication/Authentication";
 import { useEffect, useState } from 'react';
+import ProjectList from './pages/projects/ProjectList';
+// import Routing from './routes/Routing';
 
 function App(props: any) {
   const [isAuthenticated, setIsAuthentication] = useState(0);

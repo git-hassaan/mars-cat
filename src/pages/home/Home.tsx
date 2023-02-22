@@ -11,12 +11,13 @@ import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
+import ProjectList from "../projects/ProjectList";
 // import useStyles from "../../pages/home/HomeStyles";
 
 const Home = () => {
     // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
-    const [expanded, setExpanded] = useState(false);
+    const [showHome, setShowHome] = React.useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm|tb", id: 0, textInput: textInput });
@@ -153,20 +154,25 @@ const Home = () => {
                         onKeyDown={handleKeyDown}
 
                     >
-                        <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
-
-                        <Layout
-                            toggle={toggle}
-                            setToggle={setToggle}
-                            appState={state}
-                            appDispatch={dispatch}
-                            totalPages={totalPages}
-                            currentPage={currentPage}
-                            handlePage={handleChangePagination}
-                            tbRowData={tbRowData}
-                            setTbRowData={setTbRowData}
-                            scrollValue={scrollValue}
-                        />
+                        {!showHome ?
+                            <ProjectList />
+                            :
+                            <>
+                                <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
+                                <Layout
+                                    toggle={toggle}
+                                    setToggle={setToggle}
+                                    appState={state}
+                                    appDispatch={dispatch}
+                                    totalPages={totalPages}
+                                    currentPage={currentPage}
+                                    handlePage={handleChangePagination}
+                                    tbRowData={tbRowData}
+                                    setTbRowData={setTbRowData}
+                                    scrollValue={scrollValue}
+                                />
+                            </>
+                        }
                     </Box>
                     {/* <BottomBar
                         appState={state}
