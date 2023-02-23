@@ -27,7 +27,7 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    let [projectId, setProjectId] = useState("202301021672652600");
+    let [projectId, setProjectId]:any = useState("202301021672652600");
 
     let userType = state.user_type;
 
@@ -36,6 +36,13 @@ const Home = () => {
     );
 
     const [scrollValue, setScrollValue]: any = useState(0);
+
+    useEffect(() => {
+        let id = window.location.href.split('?projectId=')[1];
+        if(id!="" && typeof id != "undefined") {
+            setProjectId(id);
+        }
+    }, [window.location.href]);
 
     useEffect(() => {
         const onScroll = (e: any) => {
@@ -92,7 +99,7 @@ const Home = () => {
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
 
-    }, []);
+    }, [projectId]);
 
     // let selectedRow: any;
 

@@ -17,6 +17,7 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
         tStatusType
         tStatusValue
   }
+  
 }
   getFileProgress(projectId: $projectId, fileId: $fileId, tl: $tl){
     totalSegments
