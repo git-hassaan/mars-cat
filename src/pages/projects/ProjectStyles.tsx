@@ -8,7 +8,41 @@ export const useStyles = makeStyles((theme: Theme) =>
         table: {
             padding: '12px 0 12px 0',
             margin: '0 25px 0 25px',
-            width: '-webkit-fill-available'
+            width: '-webkit-fill-available',
+            '& .MuiTableRow-root': {
+                transition: 'all .3s',
+                '&:nth-child': {
+                    backgroundColor: '#ffffff !important'
+                },
+                '&:hover': {
+                    backgroundColor: '#FCF5ED',
+                    '& td': {
+                        color: '#393939'
+                    }
+                }
+            },
+            '& .MuiTableHead-root': {
+                '& .MuiTableRow-root': {
+                    backgroundColor: '#ffffff !important',
+                    '& th': {
+                        fontSize: '0.875rem !important',
+                        fontWeight: 'bold !important',
+                        fontFamily: '"Roboto","Arial","Helvetica Neue","-apple-system","BlinkMacSystemFont","Apple Color Emoji","sans-serif" !important',
+                        textTransform: 'none !important'
+                    }
+                }
+            },
+            '& .MuiTableCell-root': {
+                display: 'table-cell !important',
+                padding: '16px !important',
+                fontSize: '0.875rem !important',
+                borderTop: 'none !important',
+                borderLeft: 'none !important',
+                borderRight: 'none !important',
+                borderBottom: '1px solid rgba(224, 224, 224, 1) !important',
+                outline: 'none !important',
+                wordBreak: 'break-all',
+            },
         },
         tableCell: {
             fontWeight: 'bold',
@@ -130,7 +164,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                 borderColor: '#dcdcdc'
             },
         },
-
         addPaper: {
             backgroundColor: '#ffffff',
             padding: '30px'
@@ -229,7 +262,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                 transform: 'translate(150px, 0px) !important'
             }
         }
-
     }),
 );
 
