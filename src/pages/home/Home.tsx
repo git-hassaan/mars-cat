@@ -12,12 +12,17 @@ import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 import ProjectList from "../projects/ProjectList";
+import CreateProject from "../projects/CreateProject";
 // import useStyles from "../../pages/home/HomeStyles";
 
 const Home = () => {
     // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
-    const [showHome, setShowHome] = React.useState(false);
+    const [showHome, setShowHome] = React.useState(true);
+
+    const [layout, setLayout] = React.useState(0);
+
+
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm|tb", id: 0, textInput: textInput });
@@ -37,6 +42,10 @@ const Home = () => {
     );
 
     const [scrollValue, setScrollValue]: any = useState(0);
+
+    // useEffect(() => {
+
+    // }, [layout]);
 
     useEffect(() => {
         const onScroll = (e: any) => {
@@ -124,8 +133,6 @@ const Home = () => {
         setcurretPage(value);
     }
 
-
-
     return (
         <Suspense fallback="loading">
             <div className="App">
@@ -154,25 +161,21 @@ const Home = () => {
                         onKeyDown={handleKeyDown}
 
                     >
-                        {!showHome ?
-                            <ProjectList />
-                            :
-                            <>
-                                <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
-                                <Layout
-                                    toggle={toggle}
-                                    setToggle={setToggle}
-                                    appState={state}
-                                    appDispatch={dispatch}
-                                    totalPages={totalPages}
-                                    currentPage={currentPage}
-                                    handlePage={handleChangePagination}
-                                    tbRowData={tbRowData}
-                                    setTbRowData={setTbRowData}
-                                    scrollValue={scrollValue}
-                                />
-                            </>
-                        }
+                        <>
+                            <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
+                            <Layout
+                                toggle={toggle}
+                                setToggle={setToggle}
+                                appState={state}
+                                appDispatch={dispatch}
+                                totalPages={totalPages}
+                                currentPage={currentPage}
+                                handlePage={handleChangePagination}
+                                tbRowData={tbRowData}
+                                setTbRowData={setTbRowData}
+                                scrollValue={scrollValue}
+                            />
+                        </>
                     </Box>
                     {/* <BottomBar
                         appState={state}

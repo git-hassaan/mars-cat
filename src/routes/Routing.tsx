@@ -1,31 +1,48 @@
-// import React, { Suspense } from 'react';
-// import LinearProgress from '@material-ui/core/LinearProgress';
-// import { BrowserRouter as Router, Routes, Route, withRouter } from 'react-router-dom';
-// import ProjectList from 'src/pages/projects/ProjectList';
-// import Home from 'src/pages/home/Home';
+import { Route, Link, Routes, BrowserRouter } from 'react-router-dom';
+import ProjectList from 'src/pages/projects/ProjectList';
+import Home from 'src/pages/home/Home';
+import CreateProject from 'src/pages/projects/CreateProject';
+import Header from 'src/components/header/Header';
 
 
-// const progressStyle: any = {
-//     position: 'fixed',
-//     top: 0,
-//     left: 0,
-//     right: 0,
-//     zIndex: 9999,
-// }
+function Routing() {
 
-// // const Routing = () => {
-// //     return (<Router>
-// //         <Suspense fallback={<LinearProgress color="secondary" style={progressStyle} />}>
-// //             <Routes>
-// //                 <Route path="/" element={<Home />} />
-// //                 <Route path="/about" element={<ProjectList />} />
-// //             </Routes>
-// //         </Suspense>
-// //     </Router>
-// //     )
+    const withHeader = (Component: any) => {
+        return (props: any) => (
+            <div>
+                <Header {...props} />
+                <Component {...props} />
+            </div>
+        );
+    };
 
-// // }
+    const ProjectListWithHeader = withHeader(ProjectList);
+    //   const HomeWithHeader = withHeader(Home);
+    const CreateProjectWithHeader = withHeader(CreateProject);
 
-// export default withRouter(Routing);
 
-export { }
+    return (
+        <BrowserRouter>
+            <div>
+                {/* <nav>
+                    <ul>
+                        <li>
+                            <Link to="/">Home</Link>
+                        </li>
+                        <li>
+                            <Link to="/project-list">Project List</Link>
+                        </li>
+                    </ul>
+                </nav> */}
+                <Routes>
+                    <Route path="/" element={<ProjectListWithHeader />} />
+                    <Route path="/home" element={<Home />} />
+                    <Route path="/create-project" element={<CreateProjectWithHeader />} />
+                </Routes>
+
+            </div>
+        </BrowserRouter>
+    );
+}
+
+export default Routing;

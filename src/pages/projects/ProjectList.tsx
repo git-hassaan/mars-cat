@@ -14,17 +14,19 @@ import MenuItem from '@material-ui/core/MenuItem';
 import ListItemText from '@material-ui/core/ListItemText';
 import { createStyles, withStyles } from '@material-ui/core/styles';
 import TablePagination from '@material-ui/core/TablePagination';
-
 import CreateProject from './CreateProject';
+
+import { NavLink, useNavigate } from 'react-router-dom';
 
 
 const ProjectList = () => {
+
+    const navigate = useNavigate();
 
     const classes = useStyles();
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
-    const [showNewPage, setShowNewPage] = React.useState(false);
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
     };
@@ -55,10 +57,10 @@ const ProjectList = () => {
 
     const rows = [
         createData('056864', 'testing 001', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
-        createData('056864', 'testing 001', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
-        createData('056864', 'testing 001', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
-        createData('056864', 'testing 001', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
-        createData('056864', 'testing 001', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
+        createData('056864', 'testing 002', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
+        createData('056864', 'testing 003', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
+        createData('056864', 'testing 004', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
+        createData('056864', 'testing 005', 'English', <BorderLinearProgress variant="determinate" value={50} />, '2022-11-03 13:00', ''),
     ];
 
     // Pagination
@@ -78,141 +80,141 @@ const ProjectList = () => {
     };
 
     function handleButtonClick() {
-        setShowNewPage(true);
+        navigate('/create-project');
+    }
+
+    function handleOpenProject() {
+        navigate('/home');
     }
 
     return (<>
 
-        {!showNewPage ?
-            <Box className={classes.projectList}>
-                <Box px={8} py={8}>
+        <Box className={classes.projectList}>
+            <Box px={8} py={8}>
 
-                    <TableContainer component={Paper}>
-                        <Typography className={classes.projectHeading}>
-                            Projects
-                        </Typography>
-
-
-                        <Box px={'24px'} pb={'40px'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
-                            <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
-                                <Button onClick={handleButtonClick} className={classes.AddBtn} size="small" variant="contained" color="primary">
-                                    New
-                                </Button>
-
-                                <Button className={classes.exportBtn} size="small" variant="outlined" color="primary">
-                                    Export Records
-                                </Button>
-                            </Box>
+                <TableContainer component={Paper}>
+                    <Typography className={classes.projectHeading}>
+                        Projects
+                    </Typography>
 
 
-                            <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
-                                <TextField
-                                    className={classes.projectFeilds}
-                                    id="outlined-size-small"
-                                    placeholder="Project ID"
-                                    variant="outlined"
-                                    size="small"
-                                />
+                    <Box px={'24px'} pb={'40px'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+                        <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
+                            <Button onClick={handleButtonClick} className={classes.AddBtn} size="small" variant="contained" color="primary">
+                                New
+                            </Button>
 
-                                <TextField
-                                    className={classes.projectFeilds}
-                                    id="outlined-size-small"
-                                    placeholder="Project Name"
-                                    variant="outlined"
-                                    size="small"
-                                />
-
-                                <Button
-                                    aria-controls="customized-menu"
-                                    aria-haspopup="true"
-                                    variant="contained"
-                                    className={classes.projectMenu}
-                                    onClick={handleClick}
-                                    size='small'
-                                >
-                                    Open Menu
-                                </Button>
-                                <Menu
-                                    id="customized-menu"
-                                    anchorEl={anchorEl}
-                                    keepMounted
-                                    open={Boolean(anchorEl)}
-                                    onClose={handleClose}
-                                    elevation={0}
-                                    getContentAnchorEl={null}
-                                    className={classes.menuStyles}
-                                    anchorOrigin={{
-                                        vertical: 'bottom',
-                                        horizontal: 'center',
-                                    }}
-                                    transformOrigin={{
-                                        vertical: 'top',
-                                        horizontal: 'center',
-                                    }}
-                                >
-                                    <MenuItem>
-                                        <ListItemText primary="Open" />
-                                    </MenuItem>
-
-                                    <MenuItem>
-                                        <ListItemText primary="Closed" />
-                                    </MenuItem>
-                                </Menu>
-
-                                <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
-                                    <Button className={classes.resetBtn} size="small" variant="outlined" color="primary">
-                                        Reset
-                                    </Button>
-
-                                    <Button className={classes.queryBtn} size="small" variant="contained" color="primary">
-                                        Query
-                                    </Button>
-                                </Box>
-                            </Box>
+                            <Button className={classes.exportBtn} size="small" variant="outlined" color="primary">
+                                Export Records
+                            </Button>
                         </Box>
 
-                        <Table className={classes.table} aria-label="simple table">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell className={classes.tableCell}>ID</TableCell>
-                                    <TableCell className={classes.tableCell} >Name</TableCell>
-                                    <TableCell className={classes.tableCell}>Target Language</TableCell>
-                                    <TableCell className={classes.tableCell}>Progress</TableCell>
-                                    <TableCell className={classes.tableCell}>Created At</TableCell>
-                                    <TableCell className={classes.tableCell}>Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {rows.map((row) => (
-                                    <TableRow key={row.name}>
-                                        <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
-                                        <TableCell className={classes.tableContent}>{row.name}</TableCell>
-                                        <TableCell className={classes.tableContent}>{row.targetLanguage}</TableCell>
-                                        <TableCell className={classes.tableContent}>{row.progress}</TableCell>
-                                        <TableCell className={classes.tableContent}>{row.createdAt}</TableCell>
-                                        <TableCell className={classes.tableContent}>{row.action}</TableCell>
-                                    </TableRow>
-                                ))}
 
-                            </TableBody>
-
-                        </Table>
                         <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
-                            <TablePagination
-                                component="div"
-                                count={10}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                rowsPerPage={rowsPerPage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
+                            <TextField
+                                className={classes.projectFeilds}
+                                id="outlined-size-small"
+                                placeholder="Project ID"
+                                variant="outlined"
+                                size="small"
                             />
+
+                            <TextField
+                                className={classes.projectFeilds}
+                                id="outlined-size-small"
+                                placeholder="Project Name"
+                                variant="outlined"
+                                size="small"
+                            />
+
+                            <Button
+                                aria-controls="customized-menu"
+                                aria-haspopup="true"
+                                variant="contained"
+                                className={classes.projectMenu}
+                                onClick={handleClick}
+                                size='small'
+                            >
+                                Open Menu
+                            </Button>
+                            <Menu
+                                id="customized-menu"
+                                anchorEl={anchorEl}
+                                keepMounted
+                                open={Boolean(anchorEl)}
+                                onClose={handleClose}
+                                elevation={0}
+                                getContentAnchorEl={null}
+                                className={classes.menuStyles}
+                                anchorOrigin={{
+                                    vertical: 'bottom',
+                                    horizontal: 'center',
+                                }}
+                                transformOrigin={{
+                                    vertical: 'top',
+                                    horizontal: 'center',
+                                }}
+                            >
+                                <MenuItem>
+                                    <ListItemText primary="Open" />
+                                </MenuItem>
+
+                                <MenuItem>
+                                    <ListItemText primary="Closed" />
+                                </MenuItem>
+                            </Menu>
+
+                            <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
+                                <Button className={classes.resetBtn} size="small" variant="outlined" color="primary">
+                                    Reset
+                                </Button>
+
+                                <Button className={classes.queryBtn} size="small" variant="contained" color="primary">
+                                    Query
+                                </Button>
+                            </Box>
                         </Box>
-                    </TableContainer>
-                </Box>
+                    </Box>
+
+                    <Table className={classes.table} aria-label="simple table">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell className={classes.tableCell}>ID</TableCell>
+                                <TableCell className={classes.tableCell} >Name</TableCell>
+                                <TableCell className={classes.tableCell}>Target Language</TableCell>
+                                <TableCell className={classes.tableCell}>Progress</TableCell>
+                                <TableCell className={classes.tableCell}>Created At</TableCell>
+                                <TableCell className={classes.tableCell}>Actions</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {rows.map((row) => (
+                                <TableRow className={classes.tableRowStyle} onClick={handleOpenProject} key={row.name}>
+                                    <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.name}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.targetLanguage}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.progress}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.createdAt}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.action}</TableCell>
+                                </TableRow>
+                            ))}
+
+                        </TableBody>
+
+                    </Table>
+                    <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
+                        <TablePagination
+                            component="div"
+                            count={10}
+                            page={page}
+                            onPageChange={handleChangePage}
+                            rowsPerPage={rowsPerPage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
+                        />
+                    </Box>
+                </TableContainer>
             </Box>
-            :
-            <CreateProject />
-        }
+        </Box>
     </>);
 }
 

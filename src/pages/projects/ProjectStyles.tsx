@@ -4,6 +4,7 @@ export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         projectList: {
             backgroundColor: '#e5e5e5',
+            height: '100vh'
         },
         table: {
             padding: '12px 0 12px 0',
@@ -261,6 +262,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .react-datepicker__triangle': {
                 transform: 'translate(150px, 0px) !important'
             }
+        },
+        tableRowStyle: {
+            cursor: 'pointer'
         }
     }),
 );

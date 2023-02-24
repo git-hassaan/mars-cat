@@ -6,10 +6,13 @@ import Autocomplete from '@material-ui/lab/Autocomplete';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Languages from './languages';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 
 const CreateProject = () => {
     const classes = useStyles();
+
+    const navigate = useNavigate();
 
     const [checked, setChecked] = React.useState(false);
 
@@ -56,6 +59,10 @@ const CreateProject = () => {
     const handleLanguageChange = (event: any, value: any) => {
         setSelectedLanguage(value);
     };
+
+    function handleFinish() {
+        navigate('/home');
+    }
 
     return (
         <Box className={classes.projectList} px={8} py={8}>
@@ -177,7 +184,7 @@ const CreateProject = () => {
                 </Box>
 
                 <Box py={'20px'} display={'flex'} justifyContent={'center'}>
-                    <Button className={classes.AddBtn} size="medium" variant="contained" color="primary">
+                    <Button onClick={handleFinish} className={classes.AddBtn} size="medium" variant="contained" color="primary">
                         Finish
                     </Button>
                 </Box>
