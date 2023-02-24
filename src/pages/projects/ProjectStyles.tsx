@@ -4,7 +4,11 @@ export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         projectList: {
             backgroundColor: '#e5e5e5',
-            height: '100vh'
+            height: 'calc(100vh - 64px)'
+        },
+        createProject: {
+            height: '100vh',
+            backgroundColor: '#e5e5e5',
         },
         table: {
             padding: '12px 0 12px 0',

@@ -65,7 +65,7 @@ const CreateProject = () => {
     }
 
     return (
-        <Box className={classes.projectList} px={8} py={8}>
+        <Box className={classes.createProject} px={8} py={8}>
             <Box className={classes.addPaper} >
                 <Typography className={classes.projectHeading}>
                     Create Project

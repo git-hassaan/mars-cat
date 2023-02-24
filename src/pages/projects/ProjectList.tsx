@@ -1,5 +1,4 @@
-import React, { useState, useReducer } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import React from 'react';
 import Table from '@material-ui/core/Table';
 import TableBody from '@material-ui/core/TableBody';
 import TableCell from '@material-ui/core/TableCell';
@@ -9,22 +8,18 @@ import TableRow from '@material-ui/core/TableRow';
 import Paper from '@material-ui/core/Paper';
 import { Box, Typography, Button, TextField, LinearProgress, Theme } from '@material-ui/core';
 import useStyles from "../../pages/projects/ProjectStyles";
-import Menu, { MenuProps } from '@material-ui/core/Menu';
+import Menu from '@material-ui/core/Menu';
 import MenuItem from '@material-ui/core/MenuItem';
 import ListItemText from '@material-ui/core/ListItemText';
 import { createStyles, withStyles } from '@material-ui/core/styles';
 import TablePagination from '@material-ui/core/TablePagination';
-import CreateProject from './CreateProject';
-
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 
 const ProjectList = () => {
 
     const navigate = useNavigate();
-
     const classes = useStyles();
-
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -88,7 +83,6 @@ const ProjectList = () => {
     }
 
     return (<>
-
         <Box className={classes.projectList}>
             <Box px={8} py={8}>
 
@@ -96,7 +90,6 @@ const ProjectList = () => {
                     <Typography className={classes.projectHeading}>
                         Projects
                     </Typography>
-
 
                     <Box px={'24px'} pb={'40px'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
                         <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
@@ -108,7 +101,6 @@ const ProjectList = () => {
                                 Export Records
                             </Button>
                         </Box>
-
 
                         <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
                             <TextField
@@ -198,9 +190,7 @@ const ProjectList = () => {
                                     <TableCell className={classes.tableContent}>{row.action}</TableCell>
                                 </TableRow>
                             ))}
-
                         </TableBody>
-
                     </Table>
                     <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
                         <TablePagination
