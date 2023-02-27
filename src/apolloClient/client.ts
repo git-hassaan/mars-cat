@@ -11,6 +11,7 @@ const httpLink = new HttpLink({
   uri: 'http://localhost:8085/',
   headers: {
     'Content-Type': 'application/json',
+    "authorization": 'Bearer ' + localStorage.getItem('access_token')
     // 'Access-Control-Allow-Origin': '*',
     //  "Access-Control-Allow-Methods": "DELETE, POST, GET, OPTIONS",
     // 'Accept': '*/*',
