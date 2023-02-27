@@ -14,7 +14,7 @@ export const PrettoSlider = withStyles({
         },
     },
     active: {},
-        valueLabel: {
+    valueLabel: {
         left: 'calc(-50% + 4px)',
     },
     track: {
@@ -29,25 +29,31 @@ export const PrettoSlider = withStyles({
 
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
-        header:{
+        header: {
             '& .MuiToolbar-root': {
                 justifyContent: 'space-between'
             }
         },
-        paper:{
+        homeHeader: {
+            '& .MuiToolbar-root': {
+                justifyContent: 'flex-end',
+                backgroundColor: '#ffffff !important'
+            }
+        },
+        paper: {
             zIndex: 1,
         },
-        item:{
+        item: {
             fontSize: '14px',
         },
-        progressStatus:{
+        progressStatus: {
             display: 'flex',
             justifyContent: 'space-between',
         },
-        root:{
+        root: {
             backgroundColor: '#fbcc6b',
         },
-        translatedProgress:{
+        translatedProgress: {
             "& .MuiLinearProgress-barColorPrimary": {
                 backgroundColor: "#fbcc6b",
             },
@@ -62,84 +68,87 @@ export const useStyles = makeStyles((theme: Theme) =>
                 backgroundColor: "#f6c",
             },
         },
-        logoDivider:{
+        logoDivider: {
             borderLeft: '1px solid #E5E5E5',
         },
-        headerMenu:{
+        headerMenu: {
             marginTop: 36,
             marginLeft: 40,
-            '& .MuiListItem-root':{
+            '& .MuiListItem-root': {
                 fontSize: '13px !important',
                 padding: '10px 16px',
-                '& svg':{
+                '& svg': {
                     fontSize: 15,
                     marginRight: 4
                 }
             }
         },
-        progressTextStyle:{
+        progressTextStyle: {
             fontSize: 13,
             marginBottom: 2
         },
-        modalContentTitle:{
-            fontSize:14,
-            fontFamily:'Roboto Medium'
+        modalContentTitle: {
+            fontSize: 14,
+            fontFamily: 'Roboto Medium'
         },
-        typeRadioWrap:{
-            '& .MuiFormGroup-root':{
+        typeRadioWrap: {
+            '& .MuiFormGroup-root': {
                 flexDirection: 'row',
-                '& .MuiSvgIcon-root':{
+                '& .MuiSvgIcon-root': {
                     fontSize: 18
                 },
-                '& .MuiTypography-root':{
+                '& .MuiTypography-root': {
                     fontSize: 13
                 },
-                '& .Mui-checked':{
-                    '& .MuiSvgIcon-root':{
+                '& .Mui-checked': {
+                    '& .MuiSvgIcon-root': {
                         color: theme.palette.primary.main
                     },
                 }
             },
-            '& .MuiFormControl-root':{
-                '&:nth-child(2)':{
+            '& .MuiFormControl-root': {
+                '&:nth-child(2)': {
                     width: 440,
-                    marginLeft:16
+                    marginLeft: 16
                 },
-                '& .MuiOutlinedInput-inputMarginDense':{
+                '& .MuiOutlinedInput-inputMarginDense': {
                     paddingTop: 5.5,
                     paddingBottom: 9.5,
                     backgroundColor: 'rgba(232,232,232,0.5)',
                     borderRadius: 2,
-                    '&::placeholder':{
+                    '&::placeholder': {
                         color: '#0000008A',
                         fontSize: 13,
-                        opacity:1
+                        opacity: 1
                     }
                 },
-                '& fieldset':{
+                '& fieldset': {
                     border: 'none'
                 }
             }
         },
-        shortcutTable:{
-            '& thead tr th':{
-                '&:nth-child(1)':{
-                    width:'50%'
+        shortcutTable: {
+            '& thead tr th': {
+                '&:nth-child(1)': {
+                    width: '50%'
                 },
-                '&:nth-child(2)':{
-                    width:'50%'
+                '&:nth-child(2)': {
+                    width: '50%'
                 },
             },
-            '& .MuiSvgIcon-root':{
+            '& .MuiSvgIcon-root': {
                 fontSize: 20
             },
-            '& del':{
+            '& del': {
                 color: '#f24822',
                 textDecoration: 'line-through'
             },
-            ' & ins':{
+            ' & ins': {
                 color: '#43a047'
-            }
+            },
+        },
+        textStyle: {
+            textTransform: 'initial',
         }
     }),
 );

@@ -11,12 +11,9 @@ import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
-// import useStyles from "../../pages/home/HomeStyles";
 
 const Home = () => {
-    // const classes = useStyles();
     const [themeType, setThemeType] = useState("light");
-    const [expanded, setExpanded] = useState(false);
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "tm|tb", id: 0, textInput: textInput });
@@ -27,15 +24,16 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    let [projectId, setProjectId]:any = useState("202301021672652600");
+
+    const [scrollValue, setScrollValue]: any = useState(0);
+
+    let [projectId, setProjectId] = useState("202301021672652600");
 
     let userType = state.user_type;
 
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
-
-    const [scrollValue, setScrollValue]: any = useState(0);
 
     useEffect(() => {
         let id = window.location.href.split('?projectId=')[1];
@@ -83,8 +81,6 @@ const Home = () => {
             });
         }
 
-
-
         // const script2 = document.createElement("script");
         // script2.src = "assets/js/marsEditor.js";
         // script2.async = true;
@@ -98,14 +94,9 @@ const Home = () => {
         // SUPPORTED TYPESCRIPT VERSIONS: >= 3.3.1 < 4.2.0
         // YOUR TYPESCRIPT VERSION: 4.3.5
 
-
     }, [projectId]);
 
-    // let selectedRow: any;
 
-    // const scriptLoaded2 = () => {
-    //     console.log("marsEditor.js is loaded");
-    // };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "z" && e.ctrlKey) {
@@ -129,8 +120,6 @@ const Home = () => {
     const handleChangePagination = (e: any, value: number) => {
         setcurretPage(value);
     }
-
-
 
     return (
         <Suspense fallback="loading">
@@ -156,29 +145,23 @@ const Home = () => {
                         userType={userType}
                     /> : <div></div>}
 
-                    <Box
-                        onKeyDown={handleKeyDown}
-
-                    >
-                        <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
-
-                        <Layout
-                            toggle={toggle}
-                            setToggle={setToggle}
-                            appState={state}
-                            appDispatch={dispatch}
-                            totalPages={totalPages}
-                            currentPage={currentPage}
-                            handlePage={handleChangePagination}
-                            tbRowData={tbRowData}
-                            setTbRowData={setTbRowData}
-                            scrollValue={scrollValue}
-                        />
+                    <Box onKeyDown={handleKeyDown}>
+                        <>
+                            <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
+                            <Layout
+                                toggle={toggle}
+                                setToggle={setToggle}
+                                appState={state}
+                                appDispatch={dispatch}
+                                totalPages={totalPages}
+                                currentPage={currentPage}
+                                handlePage={handleChangePagination}
+                                tbRowData={tbRowData}
+                                setTbRowData={setTbRowData}
+                                scrollValue={scrollValue}
+                            />
+                        </>
                     </Box>
-                    {/* <BottomBar
-                        appState={state}
-                        appDispatch={dispatch}
-                    /> */}
                 </ThemeProvider>
             </div>
         </Suspense>
