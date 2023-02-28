@@ -10,6 +10,10 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!) {
         code
         name
       }
+      services {
+          code
+          name
+      }
       files {
         filename
         url

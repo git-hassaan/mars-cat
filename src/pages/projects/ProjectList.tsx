@@ -66,7 +66,7 @@ const ProjectList = () => {
 
     // Pagination
 
-    const [page, setPage] = React.useState(2);
+    const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
     const handleChangePage = (event: React.MouseEvent<HTMLButtonElement> | null, newPage: number) => {
@@ -88,9 +88,19 @@ const ProjectList = () => {
         navigate('/home?projectId='+projectId);
     }
 
+    const dateFormat = (row:any) => {
+        const date = new Date(parseInt(row.date));
+        const dateString = date.toDateString(); // format the date into a string
+        return <div>{dateString}</div>;
+    }
+
     useEffect(() => {
-        GETALLPROJECTS();
-    },[]);
+        GETALLPROJECTS({
+            variables: {
+                page: page+1
+            }
+        });
+    },[page]);
 
     return (<>
         <Box className={classes.projectList}>
@@ -107,9 +117,9 @@ const ProjectList = () => {
                                 New
                             </Button>
 
-                            <Button className={classes.exportBtn} size="small" variant="outlined" color="primary">
-                                Export Records
-                            </Button>
+                            {/*<Button className={classes.exportBtn} size="small" variant="outlined" color="primary">*/}
+                                {/*Export Records*/}
+                            {/*</Button>*/}
                         </Box>
 
                         <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
@@ -121,59 +131,59 @@ const ProjectList = () => {
                                 size="small"
                             />
 
-                            <TextField
-                                className={classes.projectFeilds}
-                                id="outlined-size-small"
-                                placeholder="Project Name"
-                                variant="outlined"
-                                size="small"
-                            />
+                            {/*<TextField*/}
+                                {/*className={classes.projectFeilds}*/}
+                                {/*id="outlined-size-small"*/}
+                                {/*placeholder="Project Name"*/}
+                                {/*variant="outlined"*/}
+                                {/*size="small"*/}
+                            {/*/>*/}
 
-                            <Button
-                                aria-controls="customized-menu"
-                                aria-haspopup="true"
-                                variant="contained"
-                                className={classes.projectMenu}
-                                onClick={handleClick}
-                                size='small'
-                            >
-                                Open Menu
-                            </Button>
-                            <Menu
-                                id="customized-menu"
-                                anchorEl={anchorEl}
-                                keepMounted
-                                open={Boolean(anchorEl)}
-                                onClose={handleClose}
-                                elevation={0}
-                                getContentAnchorEl={null}
-                                className={classes.menuStyles}
-                                anchorOrigin={{
-                                    vertical: 'bottom',
-                                    horizontal: 'center',
-                                }}
-                                transformOrigin={{
-                                    vertical: 'top',
-                                    horizontal: 'center',
-                                }}
-                            >
-                                <MenuItem>
-                                    <ListItemText primary="Open" />
-                                </MenuItem>
+                            {/*<Button*/}
+                                {/*aria-controls="customized-menu"*/}
+                                {/*aria-haspopup="true"*/}
+                                {/*variant="contained"*/}
+                                {/*className={classes.projectMenu}*/}
+                                {/*onClick={handleClick}*/}
+                                {/*size='small'*/}
+                            {/*>*/}
+                                {/*Open Menu*/}
+                            {/*</Button>*/}
+                            {/*<Menu*/}
+                                {/*id="customized-menu"*/}
+                                {/*anchorEl={anchorEl}*/}
+                                {/*keepMounted*/}
+                                {/*open={Boolean(anchorEl)}*/}
+                                {/*onClose={handleClose}*/}
+                                {/*elevation={0}*/}
+                                {/*getContentAnchorEl={null}*/}
+                                {/*className={classes.menuStyles}*/}
+                                {/*anchorOrigin={{*/}
+                                    {/*vertical: 'bottom',*/}
+                                    {/*horizontal: 'center',*/}
+                                {/*}}*/}
+                                {/*transformOrigin={{*/}
+                                    {/*vertical: 'top',*/}
+                                    {/*horizontal: 'center',*/}
+                                {/*}}*/}
+                            {/*>*/}
+                                {/*<MenuItem>*/}
+                                    {/*<ListItemText primary="Open" />*/}
+                                {/*</MenuItem>*/}
 
-                                <MenuItem>
-                                    <ListItemText primary="Closed" />
-                                </MenuItem>
-                            </Menu>
+                                {/*<MenuItem>*/}
+                                    {/*<ListItemText primary="Closed" />*/}
+                                {/*</MenuItem>*/}
+                            {/*</Menu>*/}
 
                             <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
                                 <Button className={classes.resetBtn} size="small" variant="outlined" color="primary">
-                                    Reset
+                                    Filter
                                 </Button>
 
-                                <Button className={classes.queryBtn} size="small" variant="contained" color="primary">
-                                    Query
-                                </Button>
+                                {/*<Button className={classes.queryBtn} size="small" variant="contained" color="primary">*/}
+                                    {/*Query*/}
+                                {/*</Button>*/}
                             </Box>
                         </Box>
                     </Box>
@@ -184,9 +194,10 @@ const ProjectList = () => {
                                 <TableCell className={classes.tableCell}>ID</TableCell>
                                 <TableCell className={classes.tableCell}>Source Language</TableCell>
                                 <TableCell className={classes.tableCell}>Target Languages</TableCell>
+                                <TableCell className={classes.tableCell}>Services</TableCell>
                                 <TableCell className={classes.tableCell}>Progress</TableCell>
                                 <TableCell className={classes.tableCell}>Created At</TableCell>
-                                <TableCell className={classes.tableCell}>Actions</TableCell>
+
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -195,9 +206,9 @@ const ProjectList = () => {
                                     <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.sl.name}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.tl.map((it:any)=>it.name).join(', ')}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.services.map((it:any)=>it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{<BorderLinearProgress variant="determinate" value={50} />}</TableCell>
-                                    <TableCell className={classes.tableContent}>{row.createdAt}</TableCell>
-                                    <TableCell className={classes.tableContent}>{row.action}</TableCell>
+                                    <TableCell className={classes.tableContent}>{dateFormat(row)}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -205,7 +216,7 @@ const ProjectList = () => {
                     <Box display={'flex'} justifyContent={'flex-end'} alignItems={'center'}>
                         <TablePagination
                             component="div"
-                            count={10}
+                            count={data?.getAllProjects?.total}
                             page={page}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}

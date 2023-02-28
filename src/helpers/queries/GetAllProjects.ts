@@ -17,6 +17,11 @@ const GET_ALL_PROJECTS = gql`query getAllProjects($page: Int) {
                 url
                 id
             }
+            services {
+                name
+                code
+            }
+            date
         }
     }
   }`;

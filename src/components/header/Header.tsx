@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect, MouseEvent} from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress,
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade,MenuItem, Menu
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 
@@ -15,7 +15,6 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
-
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 
 
@@ -32,11 +31,12 @@ interface IProps {
 
 const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
     const classes = useStyles();
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const { t } = useTranslation();
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
-    let [targetLang, setTargetLang] = useState(headerData?.tl[0]?.code);
+
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
@@ -54,6 +54,34 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
             })
     }, [currentPage]);
 
+    const handleClick = (event: MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
+
+    const urlServiceVal = window.location.href.split('&service=')[1]?.split('&')[0];
+
+    let serviceVal = headerData.services.find((item:any) => item.code == urlServiceVal);
+    if(!serviceVal || typeof serviceVal == "undefined") {
+        serviceVal = headerData?.services[0];
+    }
+
+    const urlLangVal = window.location.href.split('&lang=')[1]?.split('&')[0];
+
+    console.log('urlLangVal',urlLangVal);
+    console.log('urlLangVal1',headerData.tl);
+    let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
+    if(!langVal || typeof langVal == "undefined") {
+        langVal = headerData?.tl[0];
+    }
+
+    console.log('langVal11',langVal)
+
+    const [targetLang, setTargetLang] = useState(langVal?.code);
+    const [service, setService] = useState(serviceVal);
     const currentStatus = userType?.translate ? t('common.translated') : t('common.reviewed');
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
@@ -68,6 +96,13 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
         setFileId(item.id);
 
     };
+
+    const selectService = (val: any) => {
+        setService(val);
+        setTargetLang(val?.code);
+        handleClose();
+    }
+
     // return focus to the button when we transitioned from !open -> open
     const prevOpen = useRef(open);
     useEffect(() => {
@@ -151,9 +186,39 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                             appDispatch={appDispatch}
                             languageArray={headerData?.tl}
                             data1={data}
+                            targetLang={targetLang}
                             fileName={fileName}
                             setTargetLang={setTargetLang}
                         />
+
+                        <Box ml={2}>
+                            <Button color="inherit" onClick={handleClick}>
+                                {/*<LanguageIcon color="primary" fontSize="medium" />*/}
+                                <Box ml={1}>
+                                    <Typography component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{service?.name}</Typography>
+                                </Box>
+                            </Button>
+                            <Menu
+                                id="UserMenu"
+                                className={classes.headerMenu}
+                                anchorEl={anchorEl}
+                                keepMounted
+                                open={Boolean(anchorEl)}
+                                onClose={handleClose}
+                                TransitionComponent={Fade}
+                                anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                                transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+                                PaperProps={{
+                                    style: { minWidth: 200 },
+                                }}
+                            >
+                                {(headerData?.services && headerData?.services.length > 0) && headerData.services.map((item: any, idx: number) => {
+                                    return <MenuItem key={idx} disabled={service === item?.name} onClick={() => selectService(item)}>{item?.name}</MenuItem>
+                                })}
+                            </Menu>
+
+                        </Box>
+
 
                         <Box ml={4}>
                             <Button
