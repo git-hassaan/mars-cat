@@ -208,7 +208,7 @@ const ProjectList = () => {
                                     <TableCell className={classes.tableContent}>{row.tl.map((it:any)=>it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.services.map((it:any)=>it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{<BorderLinearProgress variant="determinate" value={50} />}</TableCell>
-                                    <TableCell className={classes.tableContent}>{dateFormat(row)}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.date}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
