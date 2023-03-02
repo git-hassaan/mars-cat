@@ -1,4 +1,4 @@
-import React, {useState, useRef, useEffect, MouseEvent} from 'react';
+import React, {useState, useRef, useEffect, MouseEvent, useReducer} from 'react';
 import {
     AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade,MenuItem, Menu
 } from "@material-ui/core";
@@ -15,6 +15,7 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
+import AppReducer, {initialState} from "../../AppReducer";
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 
 
@@ -30,9 +31,11 @@ interface IProps {
 
 
 const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
+
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const { t } = useTranslation();
+
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
@@ -71,14 +74,14 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
     const urlLangVal = window.location.href.split('&lang=')[1]?.split('&')[0];
 
-    console.log('urlLangVal',urlLangVal);
-    console.log('urlLangVal1',headerData.tl);
+    // console.log('urlLangVal',urlLangVal);
+    // console.log('urlLangVal1',headerData.tl);
     let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
     if(!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
 
-    console.log('langVal11',langVal)
+    // console.log('langVal11',langVal)
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
     const [service, setService] = useState(serviceVal);
@@ -96,6 +99,10 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
         setFileId(item.id);
 
     };
+
+    useEffect(() => {
+        appDispatch({ type: "SELECTED_SERVICE",payload: service,pagination: null });
+    },[service]);
 
     const selectService = (val: any) => {
         setService(val);

@@ -13,6 +13,7 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!) {
       services {
           code
           name
+          isAssigned
       }
       files {
         filename

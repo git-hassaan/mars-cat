@@ -27,7 +27,7 @@ const Home = () => {
 
     const [scrollValue, setScrollValue]: any = useState(0);
 
-    let [projectId, setProjectId] = useState("202301021672652600");
+    let [projectId, setProjectId] = useState("");
 
     let userType = state.user_type;
 
@@ -124,7 +124,6 @@ const Home = () => {
     return (
         <Suspense fallback="loading">
             <div className="App">
-
                 <ThemeProvider
                     theme={
                         themeType === "dark"

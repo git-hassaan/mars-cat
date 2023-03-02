@@ -197,18 +197,22 @@ const ProjectList = () => {
                                 <TableCell className={classes.tableCell}>Services</TableCell>
                                 <TableCell className={classes.tableCell}>Progress</TableCell>
                                 <TableCell className={classes.tableCell}>Created At</TableCell>
+                                <TableCell className={classes.tableCell}>Actions</TableCell>
 
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {data?.getAllProjects?.projects.map((row:any) => (
-                                <TableRow className={classes.tableRowStyle} onClick={() => handleOpenProject(row.id)} key={row.name}>
+                                <TableRow className={classes.tableRowStyle}  key={row.name}>
                                     <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.sl.name}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.tl.map((it:any)=>it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.services.map((it:any)=>it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{<BorderLinearProgress variant="determinate" value={50} />}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.date}</TableCell>
+                                    <TableCell className={classes.tableContent}>
+                                        {row.isAssigned == 1 ? <Button size="small" onClick={() => handleOpenProject(row.id)} className={classes.resetBtn} variant="outlined" color="primary">Translate</Button>:<Button size="small" onClick={() => handleOpenProject(row.id)} className={classes.resetBtn} variant="outlined" color="primary">View</Button>}
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>

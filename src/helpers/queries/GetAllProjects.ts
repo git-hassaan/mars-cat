@@ -22,6 +22,7 @@ const GET_ALL_PROJECTS = gql`query getAllProjects($page: Int) {
                 code
             }
             date
+            isAssigned
         }
     }
   }`;

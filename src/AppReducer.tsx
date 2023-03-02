@@ -22,7 +22,8 @@ export const initialState: IAppState = {
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
-  selectedRow: {}
+  selectedRow: {},
+  selectedService: {}
 };
 
 let focus: any;
@@ -38,6 +39,13 @@ const setSelected = (state: IAppState, action: IAction) => {
   if (r) {
     state.selectedRow = r;
   }
+
+  return { ...state };
+};
+
+const setSelectedService = (state: IAppState, action: IAction) => {
+
+  state.selectedService = action?.payload;
 
   return { ...state };
 };
@@ -432,6 +440,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return addNewTerm(state, action);
     case "SELECTED":
       return setSelected(state, action);
+    case "SELECTED_SERVICE":
+      return setSelectedService(state, action);
     default:
       return state;
   }
