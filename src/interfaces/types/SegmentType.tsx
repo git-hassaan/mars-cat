@@ -39,4 +39,5 @@ export interface IAppState {
   user_type: any;
   selectedRow: any;
   selectedService: any;
+  selectedLanguage: any;
 }

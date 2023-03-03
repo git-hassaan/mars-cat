@@ -138,6 +138,7 @@ const Home = () => {
                         setThemeType={setThemeType}
                         themeType={themeType}
                         appDispatch={dispatch}
+                        appState={state}
                         headerData={data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}

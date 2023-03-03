@@ -23,6 +23,7 @@ interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
+    appState: any,
     headerData: IGetProjectDetailById,
     projectId: string
     currentPage: number,
@@ -30,7 +31,7 @@ interface IProps {
 }
 
 
-const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, currentPage, userType }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -44,6 +45,14 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE); // none
+
+    let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
+    if(!langVal || typeof langVal == "undefined") {
+        langVal = headerData?.tl[0];
+    }
+
+    const [targetLang, setTargetLang] = useState(langVal?.code);
+
     useEffect(() => {
         //fileId, projectId, targetLang, currentPage
         if (fileId && targetLang)
@@ -55,7 +64,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
                     currentPage: currentPage
                 }
             })
-    }, [currentPage]);
+    }, [currentPage, targetLang]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -76,14 +85,7 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
 
     // console.log('urlLangVal',urlLangVal);
     // console.log('urlLangVal1',headerData.tl);
-    let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
-    if(!langVal || typeof langVal == "undefined") {
-        langVal = headerData?.tl[0];
-    }
 
-    // console.log('langVal11',langVal)
-
-    const [targetLang, setTargetLang] = useState(langVal?.code);
     const [service, setService] = useState(serviceVal);
     const currentStatus = userType?.translate ? t('common.translated') : t('common.reviewed');
     const [open, setOpen] = useState(false);
@@ -103,6 +105,10 @@ const Header = ({ setThemeType, themeType, appDispatch, headerData, projectId, c
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE",payload: service,pagination: null });
     },[service]);
+
+    useEffect(() => {
+        appDispatch({ type: "SELECTED_LANGUAGE",payload: targetLang,pagination: null });
+    },[targetLang]);
 
     const selectService = (val: any) => {
         setService(val);

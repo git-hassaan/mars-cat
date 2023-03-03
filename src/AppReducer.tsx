@@ -23,7 +23,8 @@ export const initialState: IAppState = {
   addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
   selectedRow: {},
-  selectedService: {}
+  selectedService: {},
+  selectedLanguage: {}
 };
 
 let focus: any;
@@ -46,6 +47,13 @@ const setSelected = (state: IAppState, action: IAction) => {
 const setSelectedService = (state: IAppState, action: IAction) => {
 
   state.selectedService = action?.payload;
+
+  return { ...state };
+};
+
+const setSelectedLanguage = (state: IAppState, action: IAction) => {
+
+  state.selectedLanguage = action?.payload;
 
   return { ...state };
 };
@@ -442,6 +450,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelected(state, action);
     case "SELECTED_SERVICE":
       return setSelectedService(state, action);
+    case "SELECTED_LANGUAGE":
+      return setSelectedLanguage(state, action);
     default:
       return state;
   }

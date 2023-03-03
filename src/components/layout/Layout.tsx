@@ -43,6 +43,7 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 					<SegmentDataBox
 						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
+						appState={appState}
 						toggle={toggle}
 						setToggle={setToggle}
 						tbRowData={tbRowData}
