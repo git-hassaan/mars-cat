@@ -55,14 +55,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         //fileId, projectId, targetLang, currentPage
-        console.log('fileId',fileId);
-        console.log('targetLang',targetLang);
         if (fileId && targetLang) {
-            // let targetFields = document.getElementsByClassName('targetText');
-            // for(var i=0;i<targetFields.length;i++){
-            //     targetFields[i].innerHTML = '<div></div>';
-            // }
-
             GetFileSegmentsByLanguage({
                 variables: {
                     fileId: fileId,
@@ -72,7 +65,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 }
             })
         }
-    }, [currentPage, targetLang]);
+    }, [fileId, currentPage, targetLang]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);

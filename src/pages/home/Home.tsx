@@ -159,6 +159,7 @@ const Home = () => {
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}
                                 scrollValue={scrollValue}
+                                headerData={data?.getProjectDetailById}
                             />
                         </>
                     </Box>
