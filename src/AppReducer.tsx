@@ -179,6 +179,15 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const copyTranslationDataToData = (state: IAppState, action: IAction) => {
+  const data = action.payload?.data;
+  if (data) {
+      state.data = data;
+  }
+
+  return { ...state };
+};
+
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   data.forEach((row: any) => {
@@ -452,6 +461,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelectedService(state, action);
     case "SELECTED_LANGUAGE":
       return setSelectedLanguage(state, action);
+    case "COPY_TRANSLATION_DATA_DATA":
+      return copyTranslationDataToData(state, action);
     default:
       return state;
   }

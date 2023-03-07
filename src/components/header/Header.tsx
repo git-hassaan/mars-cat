@@ -44,7 +44,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE); // none
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE,{ fetchPolicy: 'no-cache'}); // none
 
     let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
     if(!langVal || typeof langVal == "undefined") {
@@ -55,7 +55,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         //fileId, projectId, targetLang, currentPage
-        if (fileId && targetLang)
+        console.log('fileId',fileId);
+        console.log('targetLang',targetLang);
+        if (fileId && targetLang) {
+            // let targetFields = document.getElementsByClassName('targetText');
+            // for(var i=0;i<targetFields.length;i++){
+            //     targetFields[i].innerHTML = '<div></div>';
+            // }
+
             GetFileSegmentsByLanguage({
                 variables: {
                     fileId: fileId,
@@ -64,6 +71,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     currentPage: currentPage
                 }
             })
+        }
     }, [currentPage, targetLang]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {

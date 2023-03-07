@@ -51,7 +51,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     useEffect(() => {
         setSegmentsDispatch();
-    }, [data1, fileName, language]);
+    }, [data1, fileName, language, targetLang]);
 
     const setSegmentsDispatch = () => {
 
