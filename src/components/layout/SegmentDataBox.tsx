@@ -74,7 +74,7 @@ const SegmentDataBox = ({headerData, selectedRow, appDispatch, appState, toggle,
     };
 
     const parseEngines = () => {
-        let engines = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage)).engines;
+        let engines = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.engines;
         let parsedEngines = [];
 
         for (let i = 0; i < engines.length; i++) {
