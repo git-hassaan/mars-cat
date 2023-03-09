@@ -18,9 +18,10 @@ interface IProps {
 	tbRowData: any,
 	setTbRowData: any,
 	scrollValue: any,
+	headerData: any,
 }
 
-const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue }: IProps) => {
 
 	const classes = useStyles({});
 	return (
@@ -43,10 +44,12 @@ const HomeLayout = ({ appDispatch, appState, toggle, setToggle, totalPages, curr
 					<SegmentDataBox
 						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
+						appState={appState}
 						toggle={toggle}
 						setToggle={setToggle}
 						tbRowData={tbRowData}
 						scrollValue={scrollValue}
+                        headerData={headerData}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

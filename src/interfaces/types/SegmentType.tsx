@@ -38,4 +38,6 @@ export interface IAppState {
   addNewTerm: any;
   user_type: any;
   selectedRow: any;
+  selectedService: any;
+  selectedLanguage: any;
 }

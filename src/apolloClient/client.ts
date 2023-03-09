@@ -8,9 +8,11 @@ import { onError } from "@apollo/client/link/error";
 // http://local.marseditor.com/    local server
 
 const httpLink = new HttpLink({
+  // uri: 'http://localhost:8085/',
   uri: 'https://mebackendstage.marshub.com/',
   headers: {
     'Content-Type': 'application/json',
+    "authorization": 'Bearer ' + localStorage.getItem('access_token')
     // 'Access-Control-Allow-Origin': '*',
     //  "Access-Control-Allow-Methods": "DELETE, POST, GET, OPTIONS",
     // 'Accept': '*/*',

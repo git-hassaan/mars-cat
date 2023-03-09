@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle }: any) => {
   const classes = useStyles({});
-  const user_type = appState?.user_type?.translate;
+  const user_type = appState?.selectedService?.code == 'translation'?true:false;
   const style = (): any => {
     return {
       width: "347px",

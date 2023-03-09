@@ -103,16 +103,21 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
-      setData(data);
+        setData(data);
+
+        // console.log('translationData',translationData);
+
+        // setTranslationData()
+        // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
+
     }, onError: (error: any) => {
 
-      alert(error);
+        alert(error);
     }
   });
 
   const changeTab = (id: any) => {
 
-    console.log('changetab');
     let temp =
       setTimeout(() => {
         const input1: any = document.getElementById('qlText');
@@ -177,6 +182,15 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setTranslationData(appState.data);
     checkPropagation();
   }, [appState.data]);
+
+  useEffect(() => {
+    setTranslationData([]);
+    setTimeout(()=>{
+        setTranslationData(appState.data);
+    },1000);
+
+    checkPropagation();
+  }, [appState.data, appState.selectedLanguage]);
 
   useEffect(() => {
     // console.log("-->", appState.filters);
@@ -295,11 +309,27 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
     if (target1 !== previousTarget || flag === 1) {
       //  console.log(target1, ' saving ......');
-      SaveSegments({
-        variables: {
-          data: data
-        }
-      });
+
+        // const newTranslationData = translationData.map((item:any) => {
+        //     if (item.id != row.id) {
+        //         // No change
+        //         return item;
+        //     } else {
+        //
+        //         return {
+        //             ...item,
+        //             target: target1
+        //         };
+        //     }
+        // });
+        //
+        // setTranslationData(newTranslationData);
+
+        SaveSegments({
+          variables: {
+            data: data
+          }
+        });
     }
   }
 
@@ -887,6 +917,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               aria-label="simple table"
             >
               <TableBody id="custom-table">
+                  {/*{translationData && JSON.stringify(translationData[0].target)}*/}
                 {translationData &&
                   translationData.map((row: ISegment, ind: any) => (
                     <TableRow

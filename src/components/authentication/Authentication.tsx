@@ -1,16 +1,30 @@
-import React, { useEffect } from "react";
-import { client } from "src/apolloClient/client";
-import { gql } from '@apollo/client';
+import React, {useEffect, useState} from "react";
+import {gql, useMutation} from '@apollo/client';
 
-const REGISTER_USER_GQL = gql`
-    mutation registerUser($firstName: String!, $lastName: String!, $email: String!, $accessToken: String!) {
-        registerUser(firstName: $firstName, lastName: $lastName, email: $email, accessToken: $accessToken){
-            name
-        }
+const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastName: String!, $email: String, $accessToken: String){
+    registerUser(firstName: $firstName,lastName: $lastName,email: $email, accessToken: $accessToken ) {
+        id
     }
-`;
+
+}`;
+
 
 export const Authentication = (props: any) => {
+
+    const [token, setToken] = useState('');
+
+    const [registerUser, {loading: loadingSegments}] = useMutation(REGISTER_USER_GQL, {
+        errorPolicy: 'all',
+        onCompleted: (data: any) => {
+            // console.log(data);
+            // setData(data);
+            localStorage.setItem('access_token', token);
+            window.location.href = '/';
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
 
     const getUrlParameterValue = (name: any) => {
         // eslint-disable-next-line no-empty-character-class
@@ -23,6 +37,7 @@ export const Authentication = (props: any) => {
     useEffect(() => {
         const accessToken = getUrlParameterValue('accessToken');
 
+        setToken(accessToken);
         if (!accessToken) {
             const token = localStorage.getItem('access_token');
 
@@ -38,22 +53,14 @@ export const Authentication = (props: any) => {
             const email = getUrlParameterValue('email');
             const firstName = name;
             const lastName = getUrlParameterValue('last_name');
-
-            client.mutate({
-                mutation: REGISTER_USER_GQL,
-                fetchPolicy: 'no-cache',
-                errorPolicy: 'all',
+            registerUser({
                 variables: {
                     firstName: firstName,
                     lastName: lastName,
                     email: email,
                     accessToken: accessToken
                 }
-            })
-                .then((response: any) => {
-                    localStorage.setItem('access_token', accessToken);
-                    window.location.href = '/';
-                });
+            });
         }
     }, []);
 

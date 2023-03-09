@@ -11,15 +11,16 @@ interface IProps {
     appDispatch: Function,
     languageArray: ISegment[],
     data1: any,
+    targetLang: any,
     fileName: string,
     setTargetLang: Function
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang }: IProps) => {
+const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang,targetLang }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [language, setLanguage] = useState(languageArray ? languageArray[0] : undefined);
+    const [language, setLanguage] = useState(targetLang?(languageArray.find((item:any)=> item.code == targetLang)):(languageArray ? languageArray[0] : undefined));
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -33,11 +34,16 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
         setLanguage(val);
         setTargetLang(val?.code);
         handleClose();
-    }
+    };
 
     useEffect(() => {
         if (languageArray) {
-            let lang = languageArray[0];
+            let lang:any = languageArray[0];
+
+            if(targetLang) {
+                lang = languageArray.find((item:any)=> item.code == targetLang);
+            }
+
             setLanguage(lang);
         }
     }, [languageArray]);
@@ -45,7 +51,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     useEffect(() => {
         setSegmentsDispatch();
-    }, [data1, fileName, language]);
+    }, [data1, fileName, language, targetLang]);
 
     const setSegmentsDispatch = () => {
 

@@ -22,7 +22,9 @@ export const initialState: IAppState = {
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
   addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
-  selectedRow: {}
+  selectedRow: {},
+  selectedService: {},
+  selectedLanguage: {}
 };
 
 let focus: any;
@@ -38,6 +40,20 @@ const setSelected = (state: IAppState, action: IAction) => {
   if (r) {
     state.selectedRow = r;
   }
+
+  return { ...state };
+};
+
+const setSelectedService = (state: IAppState, action: IAction) => {
+
+  state.selectedService = action?.payload;
+
+  return { ...state };
+};
+
+const setSelectedLanguage = (state: IAppState, action: IAction) => {
+
+  state.selectedLanguage = action?.payload;
 
   return { ...state };
 };
@@ -160,6 +176,15 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         handlePropagation("", row);
       }
     });
+  return { ...state };
+};
+
+const copyTranslationDataToData = (state: IAppState, action: IAction) => {
+  const data = action.payload?.data;
+  if (data) {
+      state.data = data;
+  }
+
   return { ...state };
 };
 
@@ -432,6 +457,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return addNewTerm(state, action);
     case "SELECTED":
       return setSelected(state, action);
+    case "SELECTED_SERVICE":
+      return setSelectedService(state, action);
+    case "SELECTED_LANGUAGE":
+      return setSelectedLanguage(state, action);
+    case "COPY_TRANSLATION_DATA_DATA":
+      return copyTranslationDataToData(state, action);
     default:
       return state;
   }
