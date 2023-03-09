@@ -113,9 +113,9 @@ const ProjectList = () => {
 
                     <Box px={'24px'} pb={'40px'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
                         <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
-                            <Button onClick={handleButtonClick} className={classes.AddBtn} size="small" variant="contained" color="primary">
-                                New
-                            </Button>
+                            {/*<Button onClick={handleButtonClick} className={classes.AddBtn} size="small" variant="contained" color="primary">*/}
+                                {/*New*/}
+                            {/*</Button>*/}
 
                             {/*<Button className={classes.exportBtn} size="small" variant="outlined" color="primary">*/}
                                 {/*Export Records*/}
