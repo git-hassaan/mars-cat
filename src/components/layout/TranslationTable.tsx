@@ -103,16 +103,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
-        setData(data);
+      setData(data);
 
-        // console.log('translationData',translationData);
+      // console.log('translationData',translationData);
 
-        // setTranslationData()
-        // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
+      // setTranslationData()
+      // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
 
     }, onError: (error: any) => {
 
-        alert(error);
+      alert(error);
     }
   });
 
@@ -185,9 +185,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   useEffect(() => {
     setTranslationData([]);
-    setTimeout(()=>{
-        setTranslationData(appState.data);
-    },1000);
+    setTimeout(() => {
+      setTranslationData(appState.data);
+    }, 1000);
 
     checkPropagation();
   }, [appState.data, appState.selectedLanguage]);
@@ -310,26 +310,26 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     if (target1 !== previousTarget || flag === 1) {
       //  console.log(target1, ' saving ......');
 
-        // const newTranslationData = translationData.map((item:any) => {
-        //     if (item.id != row.id) {
-        //         // No change
-        //         return item;
-        //     } else {
-        //
-        //         return {
-        //             ...item,
-        //             target: target1
-        //         };
-        //     }
-        // });
-        //
-        // setTranslationData(newTranslationData);
+      // const newTranslationData = translationData.map((item:any) => {
+      //     if (item.id != row.id) {
+      //         // No change
+      //         return item;
+      //     } else {
+      //
+      //         return {
+      //             ...item,
+      //             target: target1
+      //         };
+      //     }
+      // });
+      //
+      // setTranslationData(newTranslationData);
 
-        SaveSegments({
-          variables: {
-            data: data
-          }
-        });
+      SaveSegments({
+        variables: {
+          data: data
+        }
+      });
     }
   }
 
@@ -849,15 +849,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     localStorage.setItem('selection', selectedText);
   }
 
-  // const noop = (e: any) => {
-  //   e.preventDefault();
-  //   return false;
-  // };
-
-
-
-
-
   const preventInput = (event: any) => {
     if (event.ctrlKey || event.metaKey) {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle)
@@ -867,13 +858,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }
 
-
-
-
-
   return (
-    <Box id="table-id"
-    >
+    <Box id="table-id">
       {show ? (
         <Menu
           id="context-menu"
@@ -906,7 +892,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           handleReplaceAll,
           handleClearFilters,
           translationDataCount,
-          markOption
+          markOption,
+          appState
         )}
 
         <Divider />
@@ -917,7 +904,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
               aria-label="simple table"
             >
               <TableBody id="custom-table">
-                  {/*{translationData && JSON.stringify(translationData[0].target)}*/}
+                {/*{translationData && JSON.stringify(translationData[0].target)}*/}
                 {translationData &&
                   translationData.map((row: ISegment, ind: any) => (
                     <TableRow
@@ -927,7 +914,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                     // onClick={() => appState.selected = row.id}
                     >
                       <TableCell
-                        contentEditable
+                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                         suppressContentEditableWarning={true}
                         id={"row-id" + row.id}
                         onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
@@ -1000,7 +987,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                       <TableCell
                         className="sourceText"
                         id={"source-td" + row.id}
-                        contentEditable
+                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                         suppressContentEditableWarning={true}
                         onFocus={(e: any) => handleFocusSource(e, row)}
                         onDrop={(e) => e.preventDefault()}
@@ -1014,15 +1001,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                             __html: renderTags(row.source),
                           }}
                         />
-                        <a href="/#" onClick={() => { if (!row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
+                        <a onClick={() => { if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
                           <Icons.LogoutIcon
                             className={`${classes.sourceIcon} custom_icon`}
+                            style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
                           />
                         </a>
                       </TableCell>
 
                       <TableCell
-                        contentEditable
+                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                         suppressContentEditableWarning={true}
                         id={"status-cell" + row.id}
                         onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
@@ -1061,7 +1049,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         className="targetText"
                         id={"custom-editor" + row.id}
                         suppressContentEditableWarning={true}
-                        contentEditable
+                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                         onDrop={(e) => handleDrop(e)}
                         onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
@@ -1097,14 +1085,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                       </TableCell>
 
                       <TableCell
-                        contentEditable
+                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                         suppressContentEditableWarning={true}
                         id={"info-cell" + row.id}
                         onContextMenu={(e: any) => {
+                          if (appState.selectedService.isAssigned === 0) {
+                            e.stopPropagation();
+                            return;
+                          }
                           e.stopPropagation();
                           e.preventDefault();
                           handleContextMenu(e);
-                          handleFocusInfo(e, row)
+                          handleFocusInfo(e, row);
                         }}
                         onKeyDown={(e: any) => preventInput(e)}
                         onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
@@ -1119,7 +1111,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                           className={classes.qaIcons}
                         >
                           <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
-                            <Icons.HelpOutlineRoundedIcon onClick={(e) => { e.stopPropagation(); changeTab(row.id) }} />
+                            <Icons.HelpOutlineRoundedIcon
+                              style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
+                              onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); changeTab(row.id) }}
+                            />
                           </LightTooltip>
                           <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
                             <Icons.WarningIcon color="primary" />

@@ -177,7 +177,7 @@ const ProjectList = () => {
                             {/*</Menu>*/}
 
                             <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
-                                <Button className={classes.resetBtn} size="small" variant="outlined" color="primary">
+                                <Button variant="contained" className={classes.filterBtn} size="small" color="primary">
                                     Filter
                                 </Button>
 
@@ -203,7 +203,7 @@ const ProjectList = () => {
                         </TableHead>
                         <TableBody>
                             {data?.getAllProjects?.projects.map((row: any) => (
-                                <TableRow className={classes.tableRowStyle} key={row.name}>
+                                <TableRow key={row.name}>
                                     <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.sl.name}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.tl.map((it: any) => it.name).join(', ')}</TableCell>

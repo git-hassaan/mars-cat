@@ -27,6 +27,7 @@ const ReplaceBody = (
     handleClearFilters: any,
     translationDataCount: any,
     markOption: any,
+    appState: any,
 ) => {
 
     const [caseSensitive, setCaseSensitive]: any = useState(false);
@@ -52,6 +53,7 @@ const ReplaceBody = (
     }))(Tooltip);
     const { t } = useTranslation();
 
+
     return (
         <Box p={3} display="flex" justifyContent="flex-start">
             <Box className={classes.searchIcon} mr={2.75}>
@@ -65,6 +67,7 @@ const ReplaceBody = (
                     placeholder={t("translationTable.original") as any}
                     onChange={searchSourceText}
                     value={value}
+                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
                 <TextField
                     id='searchTargetText'
@@ -73,7 +76,7 @@ const ReplaceBody = (
                     onChange={searchTargetText}
                     placeholder={t("common.translation") as any}
                     value={targetValue}
-
+                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
                 <TextField
                     variant="outlined"
@@ -81,6 +84,7 @@ const ReplaceBody = (
                     placeholder={t("translationTable.replaceWith") as any}
                     className={classes.replaceWithField}
                     onChange={replaceText}
+                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
                 <Box position="absolute" bottom={0} right={-220}>
                     <Button
@@ -115,6 +119,7 @@ const ReplaceBody = (
                                 onChange={() => { handleCaseCheck(!caseSensitive); setCaseSensitive(!caseSensitive) }}
                                 name="caseSensitive"
                                 size="small"
+                                disabled={appState.selectedService.isAssigned === 1 ? false : true}
                             />
                         }
                         label="Aa"
@@ -138,7 +143,7 @@ const ReplaceBody = (
                     </IconButton>
                 )}
                 <LightTooltip title={t("translationTable.removeAllFilters") as any} placement="bottom">
-                    <IconButton onClick={handleClearFilters} style={{ width: 48 }}>
+                    <IconButton onClick={handleClearFilters} style={{ width: 48 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
                         <Icons.CleanIcon className="custom_icon" />
                     </IconButton>
                 </LightTooltip>

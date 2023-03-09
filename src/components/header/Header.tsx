@@ -1,6 +1,6 @@
-import React, {useState, useRef, useEffect, MouseEvent, useReducer} from 'react';
+import React, { useState, useRef, useEffect, MouseEvent, useReducer } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade,MenuItem, Menu
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 
@@ -15,7 +15,7 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
-import AppReducer, {initialState} from "../../AppReducer";
+import AppReducer, { initialState } from "../../AppReducer";
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 
 
@@ -44,10 +44,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE,{ fetchPolicy: 'no-cache'}); // none
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
 
-    let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
-    if(!langVal || typeof langVal == "undefined") {
+    let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
+    if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
 
@@ -77,8 +77,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlServiceVal = window.location.href.split('&service=')[1]?.split('&')[0];
 
-    let serviceVal = headerData.services.find((item:any) => item.code == urlServiceVal);
-    if(!serviceVal || typeof serviceVal == "undefined") {
+    let serviceVal = headerData.services.find((item: any) => item.code == urlServiceVal);
+    if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
 
@@ -104,12 +104,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     };
 
     useEffect(() => {
-        appDispatch({ type: "SELECTED_SERVICE",payload: service,pagination: null });
-    },[service]);
+        appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
+    }, [service]);
 
     useEffect(() => {
-        appDispatch({ type: "SELECTED_LANGUAGE",payload: targetLang,pagination: null });
-    },[targetLang]);
+        appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
+    }, [targetLang]);
 
     const selectService = (val: any) => {
         setService(val);
