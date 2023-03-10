@@ -7,18 +7,18 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Languages from './languages';
 import { NavLink, useNavigate } from 'react-router-dom';
-
+import { Formik, Form, Field } from 'formik';
 
 const CreateProject = () => {
     const classes = useStyles();
 
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
 
-    const [checked, setChecked] = React.useState(false);
+    const [allowMachineTranslation, setAllowMachineTranslation] = useState(false);
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setChecked(event.target.checked);
-    };
+    // const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    //     setChecked(event.target.checked);
+    // };
 
     const [files, setFiles] = useState<File[]>([]);
 
@@ -56,139 +56,181 @@ const CreateProject = () => {
 
     const [selectedLanguage, setSelectedLanguage] = useState(null);
 
-    const handleLanguageChange = (event: any, value: any) => {
-        setSelectedLanguage(value);
+    // function handleFinish() {
+    //     navigate('/home');
+    // }
+
+    const initialValues = {
+        name: '',
+        industry: null,
+        sourceLanguage: null,
+        targetLanguage: null,
+        deadline: startDate,
+        workflow: null,
+        allowMachineTranslation: false,
+        files: []
     };
 
-    function handleFinish() {
-        navigate('/home');
-    }
+    const handleSubmit = (values: any) => {
+        console.log("VALUES", values);
+    };
+
+    const handleDateChange = (date: any) => {
+        setStartDate(date);
+    };
+
 
     return (
         <Box className={classes.createProject} px={8} py={8}>
-            <Box className={classes.addPaper} >
+            <Box className={classes.addPaper}>
                 <Typography className={classes.projectHeading}>
                     Create Project
                 </Typography>
 
-                <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
-                    <Box className={classes.feildWrap}>
-                        <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
-                            Name:
-                        </InputLabel>
-                        <TextField
-                            className={classes.formFeilds}
-                            id="outlined-size-small"
-                            variant="outlined"
-                            size="small"
-                        />
-                    </Box>
+                <Formik initialValues={initialValues} onSubmit={handleSubmit}>
+                    {({ values, setFieldValue }) => (
+                        <Form>
+
+                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+                                <Box className={classes.feildWrap}>
+                                    <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
+                                        Name:
+                                    </InputLabel>
+                                    <TextField
+                                        name="name"
+                                        value={values.name}
+                                        onChange={(e) => setFieldValue('name', e.target.value)}
+                                        className={classes.formFeilds}
+                                        id="outlined-size-small"
+                                        variant="outlined"
+                                        size="small"
+                                    />
+                                </Box>
 
 
-                    <Box className={classes.feildWrap}>
-                        <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
-                            Industry:
-                        </InputLabel>
-                        <Autocomplete
-                            className={classes.formFeilds}
-                            id="combo-box-demo"
-                            options={industry}
-                            getOptionLabel={(option: any) => option.value}
-                            renderInput={(params) => <TextField {...params} variant="outlined" />}
-                        />
-                    </Box>
-                </Box>
+                                <Box className={classes.feildWrap}>
+                                    <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
+                                        Industry:
+                                    </InputLabel>
+                                    <Autocomplete
+                                        className={classes.formFeilds}
+                                        id="combo-box-demo"
+                                        options={industry}
+                                        getOptionLabel={(option: any) => option.value}
+                                        renderInput={(params) => <TextField {...params} variant="outlined" />}
+                                        value={values.industry}
+                                        onChange={(e, newValue) => setFieldValue('industry', newValue)}
+                                    />
+                                </Box>
+                            </Box>
 
-                <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
-                    <Box className={classes.feildWrap}>
-                        <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
-                            Source Language:
-                        </InputLabel>
-                        <Autocomplete
-                            className={classes.formFeilds}
-                            id="combo-box-demo"
-                            options={Languages}
-                            getOptionLabel={(option) => option.lang}
-                            onChange={handleLanguageChange}
-                            renderInput={(params) => <TextField {...params} variant="outlined" />}
-                        />
-                    </Box>
+                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+                                <Box className={classes.feildWrap}>
+                                    <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
+                                        Source Language:
+                                    </InputLabel>
+                                    <Autocomplete
+                                        className={classes.formFeilds}
+                                        id="sourceLanguage"
+                                        options={Languages}
+                                        getOptionLabel={(option) => option.lang}
+                                        renderInput={(params) => <TextField {...params} variant="outlined" />}
+                                        value={values.sourceLanguage}
+                                        onChange={(e, newValue) => setFieldValue('sourceLanguage', newValue)}
+                                    />
+                                </Box>
 
+                                <Box className={classes.feildWrap}>
+                                    <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
+                                        Target Language:
+                                    </InputLabel>
+                                    <Autocomplete
+                                        className={classes.formFeilds}
+                                        id="combo-box-demo"
+                                        options={Languages}
+                                        getOptionLabel={(option) => option.lang}
+                                        renderInput={(params) => <TextField {...params} variant="outlined" />}
+                                        value={values.targetLanguage}
+                                        onChange={(e, newValue) => setFieldValue('targetLanguage', newValue)}
+                                    />
+                                </Box>
+                            </Box>
 
-                    <Box className={classes.feildWrap}>
-                        <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
-                            Target Language:
-                        </InputLabel>
-                        <Autocomplete
-                            className={classes.formFeilds}
-                            id="combo-box-demo"
-                            options={Languages}
-                            onChange={handleLanguageChange}
-                            getOptionLabel={(option) => option.lang}
-                            renderInput={(params) => <TextField {...params} variant="outlined" />}
-                        />
-                    </Box>
-                </Box>
+                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+                                <Box className={`${classes.feildWrap} ${classes.deadline}`}>
+                                    <InputLabel className={`${classes.labelStyles} ${classes.required}`}>
+                                        Deadline:
+                                    </InputLabel>
 
-                <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
-                    <Box className={`${classes.feildWrap} ${classes.deadline}`}>
-                        <InputLabel className={`${classes.labelStyles} ${classes.required}`}>
-                            Deadline:
-                        </InputLabel>
+                                    <DatePicker
+                                        name="deadline"
+                                        className={classes.dateFeild}
+                                        showIcon
+                                        selected={startDate}
+                                        onChange={(date: any) => { setFieldValue('deadline', date); handleDateChange(date); }}
+                                    // onChange={(date: any) => setStartDate(date)}
+                                    />
+                                </Box>
 
-                        <DatePicker
-                            className={classes.dateFeild}
-                            showIcon selected={startDate}
-                            onChange={(date: any) => setStartDate(date)}
-                        />
-                    </Box>
+                                <Box className={classes.feildWrap}>
+                                    <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
+                                        Workflow:
+                                    </InputLabel>
 
-                    <Box className={classes.feildWrap}>
-                        <InputLabel className={`${classes.labelStyles}  ${classes.required}`}>
-                            Workflow:
-                        </InputLabel>
+                                    <Autocomplete
+                                        className={classes.formFeilds}
+                                        id="combo-box-demo"
+                                        options={workflow}
+                                        getOptionLabel={(option) => option.value}
+                                        renderInput={(params) => <TextField {...params} variant="outlined" />}
+                                        value={values.workflow}
+                                        onChange={(e, newValue) => setFieldValue('workflow', newValue)}
+                                    />
+                                </Box>
+                            </Box>
 
-                        <Autocomplete
-                            className={classes.formFeilds}
-                            id="combo-box-demo"
-                            options={workflow}
-                            getOptionLabel={(option) => option.value}
-                            renderInput={(params) => <TextField {...params} variant="outlined" />}
-                        />
-                    </Box>
-                </Box>
+                            <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
+                                <Checkbox
+                                    className={classes.checkboxColor}
+                                    // onChange={handleChange}
+                                    checked={allowMachineTranslation}
+                                    onChange={(event) => {
+                                        setAllowMachineTranslation(event.target.checked);
+                                        setFieldValue('allowMachineTranslation', event.target.checked);
+                                    }}
+                                />
 
-                <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
-                    <Checkbox
-                        className={classes.checkboxColor}
-                        checked={checked}
-                        onChange={handleChange}
-                    />
+                                <Typography className={classes.checkboxLabel}>
+                                    Allow machine translation
+                                </Typography>
+                            </Box>
 
-                    <Typography className={classes.checkboxLabel}>
-                        Allow machine translation
-                    </Typography>
-                </Box>
+                            <Box className={classes.feildWrap}>
+                                <Typography className={classes.labelStyles}>
+                                    Files:
+                                </Typography>
 
-                <Box className={classes.feildWrap}>
-                    <Typography className={classes.labelStyles}>
-                        Files:
-                    </Typography>
+                                <DropzoneArea
+                                    acceptedFiles={['image/*', ".pdf", ".doc", ".xlsx", ".txt", ".html", ".zip"]}
+                                    dropzoneText={'Click or drag the file to upload'}
+                                    onChange={(newFiles) => {
+                                        setFiles(newFiles);
+                                        setFieldValue('files', newFiles);
+                                    }}
+                                    // onChange={(newFiles: File[]) => setFiles(newFiles)}
+                                    filesLimit={1}
+                                />
+                            </Box>
 
-                    <DropzoneArea
-                        acceptedFiles={['image/*']}
-                        dropzoneText={'Click or drag the file to upload'}
-                        onChange={(newFiles: File[]) => setFiles(newFiles)}
-                        filesLimit={1}
-                    />
-                </Box>
+                            <Box py={'20px'} display={'flex'} justifyContent={'center'}>
+                                <Button type="submit" className={classes.AddBtn} size="medium" variant="contained" color="primary">
+                                    Finish
+                                </Button>
+                            </Box>
 
-                <Box py={'20px'} display={'flex'} justifyContent={'center'}>
-                    <Button onClick={handleFinish} className={classes.AddBtn} size="medium" variant="contained" color="primary">
-                        Finish
-                    </Button>
-                </Box>
-
+                        </Form>
+                    )}
+                </Formik>
             </Box>
         </Box>
     );

@@ -149,6 +149,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         textStyle: {
             textTransform: 'initial',
+        },
+        logoStyle: {
+            cursor: 'pointer'
         }
     }),
 );

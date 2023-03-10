@@ -1,23 +1,20 @@
-import React, {useState, useRef, useEffect, MouseEvent, useReducer} from 'react';
+import React, { useState, useRef, useEffect, MouseEvent, useReducer } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade,MenuItem, Menu
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
-
 import { Trans, useTranslation } from 'react-i18next';
-
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
-
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
-import AppReducer, {initialState} from "../../AppReducer";
+import AppReducer, { initialState } from "../../AppReducer";
+import { useNavigate } from 'react-router-dom';
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
-
 
 interface IProps {
     setThemeType: Function,
@@ -30,7 +27,6 @@ interface IProps {
     userType: any,
 }
 
-
 const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType }: IProps) => {
 
     const classes = useStyles();
@@ -41,13 +37,19 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [openShortcut, setOpenShortcut] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
 
+    const navigate = useNavigate();
+
+    const navigatePtojectList = () => {
+        navigate('/');
+    }
+
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE,{ fetchPolicy: 'no-cache'}); // none
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
 
-    let langVal = headerData.tl.find((item:any) => item.code == urlLangVal);
-    if(!langVal || typeof langVal == "undefined") {
+    let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
+    if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
 
@@ -77,8 +79,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlServiceVal = window.location.href.split('&service=')[1]?.split('&')[0];
 
-    let serviceVal = headerData.services.find((item:any) => item.code == urlServiceVal);
-    if(!serviceVal || typeof serviceVal == "undefined") {
+    let serviceVal = headerData.services.find((item: any) => item.code == urlServiceVal);
+    if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
 
@@ -104,12 +106,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     };
 
     useEffect(() => {
-        appDispatch({ type: "SELECTED_SERVICE",payload: service,pagination: null });
-    },[service]);
+        appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
+    }, [service]);
 
     useEffect(() => {
-        appDispatch({ type: "SELECTED_LANGUAGE",payload: targetLang,pagination: null });
-    },[targetLang]);
+        appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
+    }, [targetLang]);
 
     const selectService = (val: any) => {
         setService(val);
@@ -176,7 +178,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
 
     };
-
 
     if (error) {
         //  console.log('Header error ==> \n ', error);
@@ -287,7 +288,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             </Box>
                         </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
-                            <img src="/assets/images/logo.png" alt="MarsCat" />
+                            <img src="/assets/images/logo.png" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
                         </Box>
                     </Box>
                 </Toolbar>

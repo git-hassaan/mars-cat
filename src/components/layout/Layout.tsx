@@ -49,7 +49,7 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 						setToggle={setToggle}
 						tbRowData={tbRowData}
 						scrollValue={scrollValue}
-                        headerData={headerData}
+						headerData={headerData}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}
@@ -61,10 +61,12 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 					left: 0,
 					right: 0,
 				}}>
-					<BottomBar
-						appState={appState}
-						appDispatch={appDispatch}
-					/>
+					{appState.selectedService.isAssigned === 1 ?
+						<BottomBar
+							appState={appState}
+							appDispatch={appDispatch}
+						/>
+						: ''}
 				</Grid>
 
 			</Grid>

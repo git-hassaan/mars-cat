@@ -89,6 +89,15 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderRadius: '2px',
             textTransform: 'none'
         },
+        filterBtn: {
+            color: '#ffffff',
+            backgroundColor: '#f77d3d',
+            textTransform: 'none',
+            '&:hover': {
+                backgroundColor: '#ffa269',
+                borderColor: '#ffa269'
+            },
+        },
         resetBtn: {
             color: '#f77d3d',
             backgroundColor: '#ffffff',
@@ -101,7 +110,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
             borderRadius: '2px',
             marginRight: '12px',
-            textTransform: 'none'
+            textTransform: 'none',
+            minWidth: '77px'
         },
         queryBtn: {
             color: '#ffffff',
@@ -267,9 +277,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 transform: 'translate(150px, 0px) !important'
             }
         },
-        tableRowStyle: {
-            cursor: 'pointer'
-        }
+        // tableRowStyle: {
+        //     cursor: 'pointer'
+        // }
     }),
 );
 

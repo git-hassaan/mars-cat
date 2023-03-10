@@ -1,4 +1,4 @@
-import React,{useEffect} from 'react';
+import React, { useEffect } from 'react';
 import Table from '@material-ui/core/Table';
 import TableBody from '@material-ui/core/TableBody';
 import TableCell from '@material-ui/core/TableCell';
@@ -15,7 +15,7 @@ import { createStyles, withStyles } from '@material-ui/core/styles';
 import TablePagination from '@material-ui/core/TablePagination';
 import { useNavigate } from 'react-router-dom';
 import GET_ALL_PROJECTS from "src/helpers/queries/GetAllProjects";
-import {useLazyQuery} from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "../../helpers/queries/ProjectDetailsById";
 
 const ProjectList = () => {
@@ -84,11 +84,11 @@ const ProjectList = () => {
         navigate('/create-project');
     }
 
-    function handleOpenProject(projectId:any) {
-        navigate('/home?projectId='+projectId);
+    function handleOpenProject(projectId: any) {
+        navigate('/home?projectId=' + projectId);
     }
 
-    const dateFormat = (row:any) => {
+    const dateFormat = (row: any) => {
         const date = new Date(parseInt(row.date));
         const dateString = date.toDateString(); // format the date into a string
         return <div>{dateString}</div>;
@@ -97,10 +97,10 @@ const ProjectList = () => {
     useEffect(() => {
         GETALLPROJECTS({
             variables: {
-                page: page+1
+                page: page + 1
             }
         });
-    },[page]);
+    }, [page]);
 
     return (<>
         <Box className={classes.projectList}>
@@ -114,11 +114,11 @@ const ProjectList = () => {
                     <Box px={'24px'} pb={'40px'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
                         <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
                             {/*<Button onClick={handleButtonClick} className={classes.AddBtn} size="small" variant="contained" color="primary">*/}
-                                {/*New*/}
+                            {/*New*/}
                             {/*</Button>*/}
 
                             {/*<Button className={classes.exportBtn} size="small" variant="outlined" color="primary">*/}
-                                {/*Export Records*/}
+                            {/*Export Records*/}
                             {/*</Button>*/}
                         </Box>
 
@@ -132,57 +132,57 @@ const ProjectList = () => {
                             />
 
                             {/*<TextField*/}
-                                {/*className={classes.projectFeilds}*/}
-                                {/*id="outlined-size-small"*/}
-                                {/*placeholder="Project Name"*/}
-                                {/*variant="outlined"*/}
-                                {/*size="small"*/}
+                            {/*className={classes.projectFeilds}*/}
+                            {/*id="outlined-size-small"*/}
+                            {/*placeholder="Project Name"*/}
+                            {/*variant="outlined"*/}
+                            {/*size="small"*/}
                             {/*/>*/}
 
                             {/*<Button*/}
-                                {/*aria-controls="customized-menu"*/}
-                                {/*aria-haspopup="true"*/}
-                                {/*variant="contained"*/}
-                                {/*className={classes.projectMenu}*/}
-                                {/*onClick={handleClick}*/}
-                                {/*size='small'*/}
+                            {/*aria-controls="customized-menu"*/}
+                            {/*aria-haspopup="true"*/}
+                            {/*variant="contained"*/}
+                            {/*className={classes.projectMenu}*/}
+                            {/*onClick={handleClick}*/}
+                            {/*size='small'*/}
                             {/*>*/}
-                                {/*Open Menu*/}
+                            {/*Open Menu*/}
                             {/*</Button>*/}
                             {/*<Menu*/}
-                                {/*id="customized-menu"*/}
-                                {/*anchorEl={anchorEl}*/}
-                                {/*keepMounted*/}
-                                {/*open={Boolean(anchorEl)}*/}
-                                {/*onClose={handleClose}*/}
-                                {/*elevation={0}*/}
-                                {/*getContentAnchorEl={null}*/}
-                                {/*className={classes.menuStyles}*/}
-                                {/*anchorOrigin={{*/}
-                                    {/*vertical: 'bottom',*/}
-                                    {/*horizontal: 'center',*/}
-                                {/*}}*/}
-                                {/*transformOrigin={{*/}
-                                    {/*vertical: 'top',*/}
-                                    {/*horizontal: 'center',*/}
-                                {/*}}*/}
+                            {/*id="customized-menu"*/}
+                            {/*anchorEl={anchorEl}*/}
+                            {/*keepMounted*/}
+                            {/*open={Boolean(anchorEl)}*/}
+                            {/*onClose={handleClose}*/}
+                            {/*elevation={0}*/}
+                            {/*getContentAnchorEl={null}*/}
+                            {/*className={classes.menuStyles}*/}
+                            {/*anchorOrigin={{*/}
+                            {/*vertical: 'bottom',*/}
+                            {/*horizontal: 'center',*/}
+                            {/*}}*/}
+                            {/*transformOrigin={{*/}
+                            {/*vertical: 'top',*/}
+                            {/*horizontal: 'center',*/}
+                            {/*}}*/}
                             {/*>*/}
-                                {/*<MenuItem>*/}
-                                    {/*<ListItemText primary="Open" />*/}
-                                {/*</MenuItem>*/}
+                            {/*<MenuItem>*/}
+                            {/*<ListItemText primary="Open" />*/}
+                            {/*</MenuItem>*/}
 
-                                {/*<MenuItem>*/}
-                                    {/*<ListItemText primary="Closed" />*/}
-                                {/*</MenuItem>*/}
+                            {/*<MenuItem>*/}
+                            {/*<ListItemText primary="Closed" />*/}
+                            {/*</MenuItem>*/}
                             {/*</Menu>*/}
 
                             <Box display={'flex'} justifyContent={'flex-start'} alignItems={'center'}>
-                                <Button className={classes.resetBtn} size="small" variant="outlined" color="primary">
+                                <Button variant="contained" className={classes.filterBtn} size="small" color="primary">
                                     Filter
                                 </Button>
 
                                 {/*<Button className={classes.queryBtn} size="small" variant="contained" color="primary">*/}
-                                    {/*Query*/}
+                                {/*Query*/}
                                 {/*</Button>*/}
                             </Box>
                         </Box>
@@ -202,16 +202,33 @@ const ProjectList = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {data?.getAllProjects?.projects.map((row:any) => (
-                                <TableRow className={classes.tableRowStyle}  key={row.name}>
+                            {data?.getAllProjects?.projects.map((row: any) => (
+                                <TableRow key={row.name}>
                                     <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.sl.name}</TableCell>
-                                    <TableCell className={classes.tableContent}>{row.tl.map((it:any)=>it.name).join(', ')}</TableCell>
-                                    <TableCell className={classes.tableContent}>{row.services.map((it:any)=>it.name).join(', ')}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.tl.map((it: any) => it.name).join(', ')}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.services.map((it: any) => it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{<BorderLinearProgress variant="determinate" value={50} />}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.date}</TableCell>
                                     <TableCell className={classes.tableContent}>
-                                        {row.isAssigned == 1 ? <Button size="small" onClick={() => handleOpenProject(row.id)} className={classes.resetBtn} variant="outlined" color="primary">Translate</Button>:<Button size="small" onClick={() => handleOpenProject(row.id)} className={classes.resetBtn} variant="outlined" color="primary">View</Button>}
+                                        {row.isAssigned == 1 ?
+                                            <Button
+                                                size="small"
+                                                onClick={() => handleOpenProject(row.id)}
+                                                className={classes.resetBtn}
+                                                variant="outlined"
+                                                color="primary">
+                                                Translate
+                                            </Button>
+                                            : <Button
+                                                size="small"
+                                                onClick={() => handleOpenProject(row.id)}
+                                                className={classes.resetBtn}
+                                                variant="outlined"
+                                                color="primary">
+                                                View
+                                            </Button>
+                                        }
                                     </TableCell>
                                 </TableRow>
                             ))}
