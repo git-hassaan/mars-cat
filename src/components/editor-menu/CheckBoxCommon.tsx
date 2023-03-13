@@ -51,9 +51,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
 
-    const [rows, setRows] = useState([
-        { id: 1, firstname: "", lastname: "", action: "" },
-    ]);
+    const [rows, setRows] = useState([]);
     useEffect(() => {
         let temp: any = [];
         let punctuation: any = [];
@@ -159,6 +157,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setRows(list);
         setShowConfirm(false);
     };
+
     const handleClearAll = () => {
         let i: any;
         const list = [...rows];
@@ -166,14 +165,17 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setRows(list);
         setShowConfirm(false);
     };
+
     const handleConfirm = () => {
         setShowConfirm(true);
         setClearAll(false);
     };
+
     const handleConfirmAll = () => {
         setShowConfirm(true);
         setClearAll(true);
     };
+
     const handleInputChange = (e: any, index: any) => {
         setDisable(false);
         const { name, value }: any = e.target;
@@ -181,21 +183,18 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         list[index][name] = value;
         setRows(list);
     };
+
     const handleSave = () => {
         setEdit(!isEdit);
         setRows(rows);
         setDisable(true);
         setOpenRow(true);
     };
+
     const handleAdd = () => {
-        setRows([
-            ...rows,
-            {
-                id: rows.length + 1,
-                firstname: "",
-                lastname: "",
-                action: "",
-            },
+        setRows((prevRows): any => [
+            ...prevRows,
+            { id: prevRows.length + 1, firstname: "", lastname: "", action: "" }
         ]);
         setEdit(true);
         setClearAll(false);
@@ -838,7 +837,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                     </TableHead>
 
                                                     <TableBody>
-                                                        {rows.map((row, i) => {
+                                                        {rows.map((row: any, i) => {
                                                             return (
                                                                 <TableRow>
                                                                     {isEdit ? (
@@ -879,7 +878,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     <Link
                                                                                         component="button"
                                                                                         variant="body2"
-                                                                                        onClick={handleConfirm}
+                                                                                        onClick={() => handleRemoveClick(i)}
                                                                                     >
                                                                                         {t('verify.remove')}
                                                                                     </Link>
@@ -887,7 +886,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     <Link
                                                                                         component="button"
                                                                                         variant="body2"
-                                                                                        onClick={handleConfirm}
+                                                                                        onClick={() => handleRemoveClick(i)}
                                                                                     >
                                                                                         {t('verify.remove')}
                                                                                     </Link>
@@ -929,7 +928,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     <Link
                                                                                         component="button"
                                                                                         variant="body2"
-                                                                                        onClick={handleConfirm}
+                                                                                        onClick={() => handleRemoveClick(i)}
                                                                                     >
                                                                                         {t('verify.remove')}
                                                                                     </Link>
@@ -937,7 +936,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     <Link
                                                                                         component="button"
                                                                                         variant="body2"
-                                                                                        onClick={handleConfirm}
+                                                                                        onClick={() => handleRemoveClick(i)}
                                                                                     >
                                                                                         {t('verify.remove')}
                                                                                     </Link>
@@ -993,38 +992,41 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                             </Button>
                                                                                         </DialogActions>
                                                                                     </>
-                                                                                ) : clearAll ? (
-                                                                                    <>
-                                                                                        <DialogContent
-                                                                                            className={classes.dialogContent}
-                                                                                        >
-                                                                                            <DialogContentText id="alert-dialog-description">
-                                                                                                {t('verify.areYouSureAll')}
-                                                                                            </DialogContentText>
-                                                                                        </DialogContent>
+                                                                                ) :
 
-                                                                                        <DialogActions
-                                                                                            className={classes.dialogActions}
-                                                                                        >
-                                                                                            <Button
-                                                                                                onClick={() => handleClearAll()}
-                                                                                                color="primary"
-                                                                                                variant="contained"
-                                                                                                autoFocus
+
+                                                                                    clearAll ? (
+                                                                                        <>
+                                                                                            <DialogContent
+                                                                                                className={classes.dialogContent}
                                                                                             >
-                                                                                                {t('verify.yes')}
-                                                                                            </Button>
-                                                                                            <Button
-                                                                                                onClick={handleNo}
-                                                                                                autoFocus
+                                                                                                <DialogContentText id="alert-dialog-description">
+                                                                                                    {t('verify.areYouSureAll')}
+                                                                                                </DialogContentText>
+                                                                                            </DialogContent>
+
+                                                                                            <DialogActions
+                                                                                                className={classes.dialogActions}
                                                                                             >
-                                                                                                {t('verify.no')}
-                                                                                            </Button>
-                                                                                        </DialogActions>
-                                                                                    </>
-                                                                                ) : (
-                                                                                    ""
-                                                                                )}
+                                                                                                <Button
+                                                                                                    onClick={() => handleClearAll()}
+                                                                                                    color="primary"
+                                                                                                    variant="contained"
+                                                                                                    autoFocus
+                                                                                                >
+                                                                                                    {t('verify.yes')}
+                                                                                                </Button>
+                                                                                                <Button
+                                                                                                    onClick={handleNo}
+                                                                                                    autoFocus
+                                                                                                >
+                                                                                                    {t('verify.no')}
+                                                                                                </Button>
+                                                                                            </DialogActions>
+                                                                                        </>
+                                                                                    ) : (
+                                                                                        ""
+                                                                                    )}
                                                                             </Dialog>
                                                                         </Box>
                                                                     )}
@@ -1053,7 +1055,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         color="primary"
                                                         onClick={handleAdd}
                                                     >
-                                                        {t('verify.addTerm')}
+                                                        {t('common.addTerm')}
                                                     </Button>
                                                     <Box ml={1}>
                                                         <Button
