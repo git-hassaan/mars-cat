@@ -328,8 +328,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             cursor: 'pointer'
         },
         qlBox: {
-            maxHeight: '600px',
-            overflow: 'auto',
+            maxHeight: '280px',
+            overflowY: 'scroll',
             display: 'flex',
             alignItems: 'flex-end',
             flexDirection: 'column'
@@ -606,14 +606,15 @@ export const useStyles = makeStyles((theme: Theme) =>
             alignSelf: 'end'
         },
         sideBarStyles: {
-            height: '100%',
+            height: '100vh',
             // position: 'fixed',
             // '& .MuiPaper-root': {
             //     maxWidth: 'calc(100% - 24px) !important'
             // }
+
         },
         sidebarPosition: {
-            top: '116px'
+            top: '116px !important'
         },
         bottomGrid: {
             paddingLeft: '24px !important',
@@ -622,8 +623,37 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         hideCursor: {
             caretColor: 'transparent'
+        },
+        sideBar: {
+            padding: '16px 16px 0 16px',
+            zIndex: 1,
+            position: 'fixed',
+            top: '151px',
+            right: 'calc(var(--rightPanelWidth, 0px))',
+            bottom: '0px'
+        },
+        tmTbBox: {
+            height: '66vh',
+            overflowY: 'scroll',
+            '&::-webkit-scrollbar': {
+                display: 'none',
+                msOverflowStyle: 'none',  /* Internet Explorer and Edge */
+                scrollbarWidth: 'none',  /* Firefox */
+            }
+        },
+        mtBox: {
+            height: '66vh',
+            overflowY: 'scroll',
+        },
+        queryBox: {
+            height: '66vh',
+            overflowY: 'scroll',
+            '&::-webkit-scrollbar': {
+                display: 'none',
+                msOverflowStyle: 'none',  /* Internet Explorer and Edge */
+                scrollbarWidth: 'none',  /* Firefox */
+            }
         }
-
     }),
 );
 
