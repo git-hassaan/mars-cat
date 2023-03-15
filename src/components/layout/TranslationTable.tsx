@@ -192,8 +192,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }, [show]);
 
 
-
-
   useEffect(() => {
     setTranslationData(appState.data);
     checkPropagation();
@@ -372,9 +370,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     temp.caseSensitive = !temp.caseSensitive;
     setMarkOption(temp);
 
-    // console.log(markOption.separateWordSearch, markOption.accuracy, markOption, "MARK")
-
-    // setCaseSensitive(event.target.checked);
+    if (value !== '') {
+      handleTextMarking(".sourceText", value, temp);
+    }
+    if (targetValue !== '') {
+      handleTextMarking(".targetText", targetValue, temp);
+    }
   };
 
   const checkDraft = (row: ISegment) => {
@@ -635,101 +636,36 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   };
 
+  const handleTextMarking = (selector: any, value: any, options: any) => {
+    var context = document.querySelectorAll(selector);
+    var instance = new Mark(context);
+    instance.unmark({
+      done: function () {
+        if (value !== "")
+          instance.mark(value, options);
+      }
+    })
+  }
+
   const searchTargetText = (e: any) => {
     if (e.target.value !== "") {
-
-      var context = document.querySelectorAll(".targetText");
-      var instance = new Mark(context);
-      instance.unmark({
-        done: function () {
-          instance.mark(e.target.value, markOption);
-        }
-      })
-
+      handleTextMarking(".targetText", e.target.value, markOption);
       setTargetValue(e.target.value);
-      let filteredData: any = [];
-      // for(let i = 0; i < translationData.length; i++) {
-      //     if(translationData[i].target.toLowerCase().includes(e.target.value.toLowerCase())) {
-      //         filteredData.push(translationData[i]);
-      //     }
-      // }
-      for (let i = 0; i < translationData.length; i++) {
-        let searchVal = e.target.value;
-        let searchString = translationData[i].target;
-        if (!caseSensitive) {
-          searchVal = searchVal?.toLowerCase();
-          searchString = searchString?.toLowerCase();
-        }
-        if (searchVal?.includes(" ")) {
-          if (searchString.includes(searchVal)) {
-            filteredData.push(translationData[i]);
-          }
-        } else {
-          searchString.split(" ").forEach((element: any) => {
-            if (element.includes(searchVal)) {
-              filteredData.push(translationData[i]);
-            }
-          });
-        }
-      }
-      if (!markOption.caseSensitive) {
-        setTranslationDataCount(filteredData.length);
-      }
-
-      // setTranslationData(filteredData);
     } else {
       setTargetValue(e.target.value);
       setTranslationDataCount(0);
-      var contxt = document.querySelectorAll(".targetText");
-      var instance1 = new Mark(contxt);
-      instance1.unmark(markOption);
-
-      // setTranslationData(appState && appState.data?appState.data:[]);
+      handleTextMarking(".targetText", "", markOption);
     }
   };
 
   const searchSourceText = (e: any) => {
     if (e.target.value !== "") {
-      var context = document.querySelectorAll(".sourceText");
-      var instance = new Mark(context);
-      instance.unmark({
-        done: function () {
-          instance.mark(e.target.value, markOption);
-        }
-      })
+      handleTextMarking(".sourceText", e.target.value, markOption);
       setValue(e.target.value);
-      let filteredData: any = [];
-      for (let i = 0; i < translationData.length; i++) {
-        let searchVal = e.target.value;
-        let searchString = translationData[i].source;
-
-        if (!caseSensitive) {
-          searchVal = searchVal?.toLowerCase();
-          searchString = searchString?.toLowerCase();
-        }
-        if (searchVal?.includes(" ")) {
-          if (searchString.includes(searchVal)) {
-            filteredData.push(translationData[i]);
-          }
-        } else {
-          searchString.split(" ").forEach((element: any) => {
-            if (element.includes(searchVal)) {
-              filteredData.push(translationData[i]);
-            }
-          });
-        }
-      }
-      if (!markOption.caseSensitive) {
-        setTranslationDataCount(filteredData.length);
-      }
-      // setTranslationData(filteredData);
     } else {
       setValue(e.target.value);
       setTranslationDataCount(0);
-      var contxt = document.querySelectorAll(".sourceText");
-      var instance1 = new Mark(contxt);
-      instance1.unmark(markOption);
-      // setTranslationData(appState && appState.data?appState.data:[]);
+      handleTextMarking(".sourceText", "", markOption);
     }
   };
 
@@ -869,6 +805,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     else {
       event.preventDefault();
     }
+  }
+
+  const handlePasteText = (e: any) => {
+    e.preventDefault();
+    var text = e.clipboardData.getData('text/plain');
+    document.execCommand('insertText', false, text);
   }
 
   return (
@@ -1081,6 +1023,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         }}
                         onSelect={() => HandleFormatButtons(row.id, appState)}
                         onMouseOver={() => { setLock(row.isLocked) }}
+                        onPaste={(e) => handlePasteText(e)}
                       >
                         {row.isLocked ?
                           <div

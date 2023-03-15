@@ -66,6 +66,7 @@ const ReplaceBody = (
                     size="small"
                     placeholder={t("translationTable.original") as any}
                     onChange={searchSourceText}
+                    onFocus={searchSourceText}
                     value={value}
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
@@ -74,6 +75,7 @@ const ReplaceBody = (
                     variant="outlined"
                     size="small"
                     onChange={searchTargetText}
+                    onFocus={searchTargetText}
                     placeholder={t("common.translation") as any}
                     value={targetValue}
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}

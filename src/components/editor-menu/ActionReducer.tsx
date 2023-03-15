@@ -179,7 +179,7 @@ export const intialState: IState = {
                 },
                 {
                     name: "similarity",
-                    value: "50",
+                    value: "90",
                 },
                 {
                     name: "percentage",
