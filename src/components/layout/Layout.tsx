@@ -40,7 +40,7 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 					/>
 
 				</Grid>
-				<Grid item xs={4} className={scrollValue < 64 ? classes.sideBar : `${classes.sideBar} ${classes.sidebarPosition}`}>
+				<Grid item xs={4} style={{ padding: '16px 16px 0 16px' }}>
 					<SegmentDataBox
 						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
@@ -49,6 +49,7 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 						setToggle={setToggle}
 						tbRowData={tbRowData}
 						headerData={headerData}
+						scrollValue={scrollValue}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

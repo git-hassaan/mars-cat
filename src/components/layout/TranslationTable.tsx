@@ -41,7 +41,6 @@ import {
   ReplaceSearch,
 } from "src/components/index";
 import { useTranslation } from "react-i18next";
-import { AnyNaptrRecord } from "dns";
 
 interface IProps {
   appState: IAppState;
@@ -86,6 +85,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [cursor, setCursor]: any = useState(0);
   const [content, setContent]: any = useState('true');
   const [error, setError]: any = useState('');
+  const [scrollTo, setScrollTo] = useState(0);
 
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
@@ -168,15 +168,31 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     if (userAgent.match(/firefox|fxios/i) && show) {
       $('body').removeClass("fixed-position");
       $('body').addClass("fixed-menu");
+
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      document.body.style.top = -scrollTop + 'px';
+      setScrollTo(scrollTop);
+      // $('body').addClass("fixed-position");
+      $('#segmentBox').css("height", "87vh");
+
     }
     else if (userAgent.match(/chrome|chromium|crios/i) && show) {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      document.body.style.top = -scrollTop + 'px';
+      setScrollTo(scrollTop);
       $('body').addClass("fixed-position");
+      $('#segmentBox').css("height", "87vh");
     }
     else {
       $('body').removeClass("fixed-position");
       $('body').removeClass("fixed-menu");
+      $('#segmentBox').css("height", "100vh");
+      window.scrollTo(0, scrollTo);
     }
   }, [show]);
+
+
+
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -271,6 +287,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       let cordinates: any = normalizePozition(event.pageX, event.pageY);
 
+      // alert(event.pageY)
+
       setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
 
       setShow(true);
@@ -360,7 +378,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const checkDraft = (row: ISegment) => {
-
     appState.data.forEach((item: any) => {
       if (item.id === row.id) {
         item.state = "draft";
@@ -368,8 +385,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     });
     // setTranslationData(appState.data);
     setDraft(!draft);
-
   }
+
   const handleInput = (
     e: any,
     row: ISegment
@@ -442,10 +459,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
 
     }
-
-
-
-
   };
 
   const menuData = async (exec: string) => {

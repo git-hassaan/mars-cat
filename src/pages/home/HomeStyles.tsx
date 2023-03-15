@@ -607,14 +607,16 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         sideBarStyles: {
             height: '100vh',
-            // position: 'fixed',
-            // '& .MuiPaper-root': {
-            //     maxWidth: 'calc(100% - 24px) !important'
-            // }
-
+            position: 'sticky',
+            '& .MuiPaper-root': {
+                // maxWidth: 'calc(100% - 0px) !important'
+                maxWidth: '100%'
+            },
+            top: '116px !important'
         },
         sidebarPosition: {
-            top: '116px !important'
+            top: '120px !important',
+            height: '87vh !important'
         },
         bottomGrid: {
             paddingLeft: '24px !important',
@@ -623,14 +625,6 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         hideCursor: {
             caretColor: 'transparent'
-        },
-        sideBar: {
-            padding: '16px 16px 0 16px',
-            zIndex: 1,
-            position: 'fixed',
-            top: '151px',
-            right: 'calc(var(--rightPanelWidth, 0px))',
-            bottom: '0px'
         },
         tmTbBox: {
             height: '66vh',
