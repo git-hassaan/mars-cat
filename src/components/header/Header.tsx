@@ -115,7 +115,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const selectService = (val: any) => {
         setService(val);
-        setTargetLang(val?.code);
+        // setTargetLang(val?.code);
         handleClose();
     }
 
