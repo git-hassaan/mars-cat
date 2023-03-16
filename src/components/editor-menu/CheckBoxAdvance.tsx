@@ -29,12 +29,17 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         engine: "",
         similarity: "",
         percentage: "",
+        showDiff: false,
     });
+    // const [showDiff, setShowDiff]: any = useState([]);
+
 
     useEffect(() => {
         let temp: any = [];
         let tempChild = childValue;
         let exclude = excluded;
+
+        // let tempShowDiff: any = [];
 
         let advanceArray: any = actionState.advance;
         let excludeArray: any = actionState.excludeSegments;
@@ -70,12 +75,17 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                     } else if (child.name === "percentage") {
                         tempChild.percentage = child.value;
                     }
+                    else if (child.name === "showDiff") {
+                        tempChild.showDiff = child.value;
+                    }
                 });
             }
         });
         excludeArray.forEach((item: any) => {
             if (item.check === true) exclude.push(item.name);
         });
+
+        // setShowDiff(tempShowDiff);
 
         setChecked(temp);
         setChildValue(tempChild);
@@ -102,6 +112,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
     const handleOpen = () => {
         setOpen(true);
     };
+
     const handleClose = () => {
         setOpen(false);
         let temp = childValue;
@@ -148,6 +159,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             setChildValue(temp);
         }
     };
+
     const handleCheck = (event: any, name: any) => {
         let temp = childValue;
         let flag = false;
@@ -180,6 +192,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
     };
+
     const handleExcludeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         let temp = excluded;
         if (event.target.checked) {
@@ -195,6 +208,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             setIsAllExcluded(0);
         }
     };
+
     const handleExclude = (event: any, name: any) => {
         if (event.target.checked) {
             actionState.excludeSegments.forEach((item: any) => {
@@ -208,6 +222,7 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             setExcluded(excluded.filter((checkedItem: any) => checkedItem !== name));
         }
     };
+
     const translationEngine = [
         {
             value: "Google",
@@ -240,7 +255,8 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         setChildValue({ ...childValue, percentage: event.target.value });
     };
 
-    const { t } = useTranslation()
+    const { t } = useTranslation();
+
     const advance = (
         <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
             <FormControlLabel
@@ -278,6 +294,25 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             </Box>
         </Box>
     );
+
+    const handleChange = (
+        event: any,
+    ) => {
+        let temp: any = false;
+        // console.log(actionState.advance[1].expand[3], "AAAAAAAA")
+        if (event.target.checked) {
+            actionState.advance[1].expand[3].value = event.target.checked;
+            temp = true;
+        }
+        else {
+            actionState.advance[1].expand[3].value = event.target.checked;
+            temp = false;
+        }
+
+        setChildValue({ ...childValue, showDiff: temp });
+
+
+    };
 
     return (
         <Box>
@@ -438,6 +473,23 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
                                 }}
                                 InputProps={{ inputProps: { min: 1, max: 100 } }}
                             />
+
+                            <Box mt={1}>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={childValue.showDiff}
+                                            onChange={(e) => handleChange(e)}
+                                            className={classes.checkboxColor}
+                                        />
+                                    }
+                                    label={
+                                        <span className={classes.checkboxLabel}>
+                                            Show diff
+                                        </span>
+                                    }
+                                />
+                            </Box>
                         </Box>
                     </Box>
 

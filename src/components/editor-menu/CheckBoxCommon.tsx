@@ -830,209 +830,220 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                 >
                                                     <TableHead>
                                                         <TableRow>
-                                                            <TableCell>{t('verify.cTerm')}</TableCell>
-                                                            <TableCell>{t('verify.cTranslation')}</TableCell>
-                                                            <TableCell>{t('verify.cAction')}</TableCell>
+                                                            <TableCell style={{ textTransform: 'capitalize' }}>{t('verify.cTerm')}</TableCell>
+                                                            <TableCell style={{ textTransform: 'capitalize' }}>{t('verify.cTranslation')}</TableCell>
+                                                            <TableCell style={{ textTransform: 'capitalize' }}>{t('verify.cAction')}</TableCell>
                                                         </TableRow>
                                                     </TableHead>
 
                                                     <TableBody>
-                                                        {rows.map((row: any, i) => {
-                                                            return (
-                                                                <TableRow>
-                                                                    {isEdit ? (
-                                                                        <>
-                                                                            <TableCell className={classes.cellStyles}>
-                                                                                <TextField
-                                                                                    variant="outlined"
-                                                                                    size="small"
-                                                                                    //
-                                                                                    style={{ width: "100%" }}
-                                                                                    value={row.firstname}
-                                                                                    name="firstname"
-                                                                                    onChange={(e) =>
-                                                                                        handleInputChange(e, i)
-                                                                                    }
-                                                                                />
-                                                                            </TableCell>
+                                                        {rows.length === 0 ?
+                                                            <TableRow>
+                                                                <Box p={1}>
+                                                                    <Typography className={classes.noTerm}>
+                                                                        No term added
+                                                                    </Typography>
+                                                                </Box>
+                                                            </TableRow> :
+                                                            <>
+                                                                {rows.map((row: any, i) => {
+                                                                    return (
+                                                                        <TableRow>
+                                                                            {isEdit ? (
+                                                                                <>
+                                                                                    <TableCell className={classes.cellStyles}>
+                                                                                        <TextField
+                                                                                            variant="outlined"
+                                                                                            size="small"
+                                                                                            //
+                                                                                            style={{ width: "100%" }}
+                                                                                            value={row.firstname}
+                                                                                            name="firstname"
+                                                                                            onChange={(e) =>
+                                                                                                handleInputChange(e, i)
+                                                                                            }
+                                                                                        />
+                                                                                    </TableCell>
 
-                                                                            <TableCell className={classes.cellStyles}>
-                                                                                <TextField
-                                                                                    variant="outlined"
-                                                                                    size="small"
-                                                                                    //
-                                                                                    style={{ width: "100%" }}
-                                                                                    value={row.lastname}
-                                                                                    name="lastname"
-                                                                                    onChange={(e) =>
-                                                                                        handleInputChange(e, i)
-                                                                                    }
-                                                                                />
-                                                                            </TableCell>
+                                                                                    <TableCell className={classes.cellStyles}>
+                                                                                        <TextField
+                                                                                            variant="outlined"
+                                                                                            size="small"
+                                                                                            //
+                                                                                            style={{ width: "100%" }}
+                                                                                            value={row.lastname}
+                                                                                            name="lastname"
+                                                                                            onChange={(e) =>
+                                                                                                handleInputChange(e, i)
+                                                                                            }
+                                                                                        />
+                                                                                    </TableCell>
 
-                                                                            <TableCell
-                                                                                align="center"
-                                                                                className={classes.cellStyles}
-                                                                            >
-                                                                                {isEdit ? (
-                                                                                    <Link
-                                                                                        component="button"
-                                                                                        variant="body2"
-                                                                                        onClick={() => handleRemoveClick(i)}
+                                                                                    <TableCell
+                                                                                        align="center"
+                                                                                        className={classes.cellStyles}
                                                                                     >
-                                                                                        {t('verify.remove')}
-                                                                                    </Link>
-                                                                                ) : (
-                                                                                    <Link
-                                                                                        component="button"
-                                                                                        variant="body2"
-                                                                                        onClick={() => handleRemoveClick(i)}
+                                                                                        {isEdit ? (
+                                                                                            <Link
+                                                                                                component="button"
+                                                                                                variant="body2"
+                                                                                                onClick={() => handleRemoveClick(i)}
+                                                                                            >
+                                                                                                {t('verify.remove')}
+                                                                                            </Link>
+                                                                                        ) : (
+                                                                                            <Link
+                                                                                                component="button"
+                                                                                                variant="body2"
+                                                                                                onClick={() => handleRemoveClick(i)}
+                                                                                            >
+                                                                                                {t('verify.remove')}
+                                                                                            </Link>
+                                                                                        )}
+                                                                                    </TableCell>
+                                                                                </>
+                                                                            ) : (
+                                                                                <>
+                                                                                    <TableCell className={classes.cellStyles}>
+                                                                                        <TextField
+                                                                                            variant="outlined"
+                                                                                            size="small"
+                                                                                            //
+                                                                                            style={{ width: "100%" }}
+                                                                                            value={row.firstname}
+                                                                                            name="firstname"
+                                                                                            onChange={(e) =>
+                                                                                                handleInputChange(e, i)
+                                                                                            }
+                                                                                        />
+                                                                                    </TableCell>
+
+                                                                                    <TableCell className={classes.cellStyles}>
+                                                                                        <TextField
+                                                                                            variant="outlined"
+                                                                                            size="small"
+                                                                                            //
+                                                                                            style={{ width: "100%" }}
+                                                                                            value={row.lastname}
+                                                                                            name="lastname"
+                                                                                            onChange={(e) =>
+                                                                                                handleInputChange(e, i)
+                                                                                            }
+                                                                                        />
+                                                                                    </TableCell>
+
+                                                                                    <TableCell component="th" scope="row">
+                                                                                        {isEdit ? (
+                                                                                            <Link
+                                                                                                component="button"
+                                                                                                variant="body2"
+                                                                                                onClick={() => handleRemoveClick(i)}
+                                                                                            >
+                                                                                                {t('verify.remove')}
+                                                                                            </Link>
+                                                                                        ) : (
+                                                                                            <Link
+                                                                                                component="button"
+                                                                                                variant="body2"
+                                                                                                onClick={() => handleRemoveClick(i)}
+                                                                                            >
+                                                                                                {t('verify.remove')}
+                                                                                            </Link>
+                                                                                        )}
+                                                                                    </TableCell>
+                                                                                </>
+                                                                            )}
+
+                                                                            {showConfirm && (
+                                                                                <Box>
+                                                                                    <Dialog
+                                                                                        open={showConfirm}
+                                                                                        onClose={handleNo}
+                                                                                        aria-labelledby="alert-dialog-title"
+                                                                                        aria-describedby="alert-dialog-description"
+                                                                                        classes={{ paper: classes.paper }}
                                                                                     >
-                                                                                        {t('verify.remove')}
-                                                                                    </Link>
-                                                                                )}
-                                                                            </TableCell>
-                                                                        </>
-                                                                    ) : (
-                                                                        <>
-                                                                            <TableCell className={classes.cellStyles}>
-                                                                                <TextField
-                                                                                    variant="outlined"
-                                                                                    size="small"
-                                                                                    //
-                                                                                    style={{ width: "100%" }}
-                                                                                    value={row.firstname}
-                                                                                    name="firstname"
-                                                                                    onChange={(e) =>
-                                                                                        handleInputChange(e, i)
-                                                                                    }
-                                                                                />
-                                                                            </TableCell>
-
-                                                                            <TableCell className={classes.cellStyles}>
-                                                                                <TextField
-                                                                                    variant="outlined"
-                                                                                    size="small"
-                                                                                    //
-                                                                                    style={{ width: "100%" }}
-                                                                                    value={row.lastname}
-                                                                                    name="lastname"
-                                                                                    onChange={(e) =>
-                                                                                        handleInputChange(e, i)
-                                                                                    }
-                                                                                />
-                                                                            </TableCell>
-
-                                                                            <TableCell component="th" scope="row">
-                                                                                {isEdit ? (
-                                                                                    <Link
-                                                                                        component="button"
-                                                                                        variant="body2"
-                                                                                        onClick={() => handleRemoveClick(i)}
-                                                                                    >
-                                                                                        {t('verify.remove')}
-                                                                                    </Link>
-                                                                                ) : (
-                                                                                    <Link
-                                                                                        component="button"
-                                                                                        variant="body2"
-                                                                                        onClick={() => handleRemoveClick(i)}
-                                                                                    >
-                                                                                        {t('verify.remove')}
-                                                                                    </Link>
-                                                                                )}
-                                                                            </TableCell>
-                                                                        </>
-                                                                    )}
-
-                                                                    {showConfirm && (
-                                                                        <Box>
-                                                                            <Dialog
-                                                                                open={showConfirm}
-                                                                                onClose={handleNo}
-                                                                                aria-labelledby="alert-dialog-title"
-                                                                                aria-describedby="alert-dialog-description"
-                                                                                classes={{ paper: classes.paper }}
-                                                                            >
-                                                                                <DialogTitle
-                                                                                    className={classes.dialogTitle}
-                                                                                    id="alert-dialog-title"
-                                                                                >
-                                                                                    {t('verify.confirmDelete')}
-                                                                                </DialogTitle>
-
-                                                                                {!clearAll ? (
-                                                                                    <>
-                                                                                        <DialogContent
-                                                                                            className={classes.dialogContent}
+                                                                                        <DialogTitle
+                                                                                            className={classes.dialogTitle}
+                                                                                            id="alert-dialog-title"
                                                                                         >
-                                                                                            <DialogContentText id="alert-dialog-description">
-                                                                                                {t('verify.areYouSure')}
-                                                                                            </DialogContentText>
-                                                                                        </DialogContent>
+                                                                                            {t('verify.confirmDelete')}
+                                                                                        </DialogTitle>
 
-                                                                                        <DialogActions
-                                                                                            className={classes.dialogActions}
-                                                                                        >
-                                                                                            <Button
-                                                                                                onClick={() =>
-                                                                                                    handleRemoveClick(i)
-                                                                                                }
-                                                                                                color="primary"
-                                                                                                variant="contained"
-                                                                                                autoFocus
-                                                                                            >
-                                                                                                {t('verify.yes')}
-                                                                                            </Button>
-                                                                                            <Button
-                                                                                                onClick={handleNo}
-                                                                                                autoFocus
-                                                                                            >
-                                                                                                {t('verify.no')}
-                                                                                            </Button>
-                                                                                        </DialogActions>
-                                                                                    </>
-                                                                                ) :
-
-
-                                                                                    clearAll ? (
-                                                                                        <>
-                                                                                            <DialogContent
-                                                                                                className={classes.dialogContent}
-                                                                                            >
-                                                                                                <DialogContentText id="alert-dialog-description">
-                                                                                                    {t('verify.areYouSureAll')}
-                                                                                                </DialogContentText>
-                                                                                            </DialogContent>
-
-                                                                                            <DialogActions
-                                                                                                className={classes.dialogActions}
-                                                                                            >
-                                                                                                <Button
-                                                                                                    onClick={() => handleClearAll()}
-                                                                                                    color="primary"
-                                                                                                    variant="contained"
-                                                                                                    autoFocus
+                                                                                        {!clearAll ? (
+                                                                                            <>
+                                                                                                <DialogContent
+                                                                                                    className={classes.dialogContent}
                                                                                                 >
-                                                                                                    {t('verify.yes')}
-                                                                                                </Button>
-                                                                                                <Button
-                                                                                                    onClick={handleNo}
-                                                                                                    autoFocus
+                                                                                                    <DialogContentText id="alert-dialog-description">
+                                                                                                        {t('verify.areYouSure')}
+                                                                                                    </DialogContentText>
+                                                                                                </DialogContent>
+
+                                                                                                <DialogActions
+                                                                                                    className={classes.dialogActions}
                                                                                                 >
-                                                                                                    {t('verify.no')}
-                                                                                                </Button>
-                                                                                            </DialogActions>
-                                                                                        </>
-                                                                                    ) : (
-                                                                                        ""
-                                                                                    )}
-                                                                            </Dialog>
-                                                                        </Box>
-                                                                    )}
-                                                                </TableRow>
-                                                            );
-                                                        })}
+                                                                                                    <Button
+                                                                                                        onClick={() =>
+                                                                                                            handleRemoveClick(i)
+                                                                                                        }
+                                                                                                        color="primary"
+                                                                                                        variant="contained"
+                                                                                                        autoFocus
+                                                                                                    >
+                                                                                                        {t('verify.yes')}
+                                                                                                    </Button>
+                                                                                                    <Button
+                                                                                                        onClick={handleNo}
+                                                                                                        autoFocus
+                                                                                                    >
+                                                                                                        {t('verify.no')}
+                                                                                                    </Button>
+                                                                                                </DialogActions>
+                                                                                            </>
+                                                                                        ) :
+
+
+                                                                                            clearAll ? (
+                                                                                                <>
+                                                                                                    <DialogContent
+                                                                                                        className={classes.dialogContent}
+                                                                                                    >
+                                                                                                        <DialogContentText id="alert-dialog-description">
+                                                                                                            {t('verify.areYouSureAll')}
+                                                                                                        </DialogContentText>
+                                                                                                    </DialogContent>
+
+                                                                                                    <DialogActions
+                                                                                                        className={classes.dialogActions}
+                                                                                                    >
+                                                                                                        <Button
+                                                                                                            onClick={() => handleClearAll()}
+                                                                                                            color="primary"
+                                                                                                            variant="contained"
+                                                                                                            autoFocus
+                                                                                                        >
+                                                                                                            {t('verify.yes')}
+                                                                                                        </Button>
+                                                                                                        <Button
+                                                                                                            onClick={handleNo}
+                                                                                                            autoFocus
+                                                                                                        >
+                                                                                                            {t('verify.no')}
+                                                                                                        </Button>
+                                                                                                    </DialogActions>
+                                                                                                </>
+                                                                                            ) : (
+                                                                                                ""
+                                                                                            )}
+                                                                                    </Dialog>
+                                                                                </Box>
+                                                                            )}
+                                                                        </TableRow>
+                                                                    );
+                                                                })}
+                                                            </>
+                                                        }
                                                     </TableBody>
                                                 </Table>
                                             </Box>
@@ -1104,7 +1115,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                     justifyContent: "space-between",
                                                 }}
                                             >
-                                                <Box>
+                                                <Box display={'flex'} justifyContent={'center'} alignItems={'flex-start'}>
                                                     <Button
                                                         variant="contained"
                                                         color="primary"
@@ -1112,6 +1123,14 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                     >
                                                         {t('common.addTerm')}
                                                     </Button>
+                                                    <Box ml={1}>
+                                                        <Button
+                                                            variant="contained"
+                                                            onClick={handleConfirmAll}
+                                                        >
+                                                            {t('verify.clearAll')}
+                                                        </Button>
+                                                    </Box>
                                                     {/* <Button variant='contained' onClick={handleEdit}>
                                                     Edit
                                                 </Button> */}

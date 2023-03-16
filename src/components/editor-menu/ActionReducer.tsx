@@ -185,6 +185,10 @@ export const intialState: IState = {
                     name: "percentage",
                     value: "10",
                 },
+                {
+                    name: "showDiff",
+                    value: false,
+                }
             ],
         },
     ],
