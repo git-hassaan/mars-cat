@@ -33,11 +33,12 @@ const HandleReplaceWith = (
                 targetDivContent.innerHTML = translationData[i].target;
             }
             isReplace = 1;
+
         }
-        if (searchVal !== "" && isReplace === 0 && searchSourceString.includes(searchVal)) {
-            translationData[i].source = replaceAll(searchSourceString, searchVal, replaceValue);
-            isReplace = 1;
-        }
+        // if (searchVal !== "" && isReplace === 0 && searchSourceString.includes(searchVal)) {
+        //     // translationData[i].source = replaceAll(searchSourceString, searchVal, replaceValue);
+        //     // isReplace = 1;
+        // }
         replacedData.push(translationData[i]);
         // console.log(replacedData)
     }

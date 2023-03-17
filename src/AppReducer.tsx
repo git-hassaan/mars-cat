@@ -182,7 +182,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
 const copyTranslationDataToData = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   if (data) {
-      state.data = data;
+    state.data = data;
   }
 
   return { ...state };

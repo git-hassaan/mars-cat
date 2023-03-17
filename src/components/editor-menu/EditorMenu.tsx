@@ -70,7 +70,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
 
   return (
     <Box className={scrollValue < 64 ? classes.sticky : `${classes.stickyShadow} ${classes.sticky}`}>
-        {/*{appState.selectedService.isAssigned == 1 && }*/}
+      {/*{appState.selectedService.isAssigned == 1 && }*/}
       {appState.selectedService.isAssigned == 1 ? ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
           return <Card className={classes.actionWrap}
@@ -84,7 +84,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
               >
                 {item.map((btn: IButton, idx2: number) => {
                   return <Button
-                      disabled={appState.selectedService.isAssigned == 0?true:false}
+                    disabled={appState.selectedService.isAssigned == 0 ? true : false}
                     id={"btn-id" + btn.type}
                     className={(appState.formatter.format.includes(btn.type)
                       && appState.formatter.active.find((i: any) => { if (i.name === btn.type) return i }).active) ? "btn-active" : ""}
@@ -108,7 +108,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
           />
         }
       }
-      ):''}
+      ) : ''}
     </Box>
   );
 };

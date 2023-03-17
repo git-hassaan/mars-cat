@@ -36,9 +36,9 @@ const HandleReplaceAll = (
 
         }
 
-        if (searchVal !== "" && searchSourceString.includes(searchVal)) {
-            translationData[i].source = replaceAll(searchSourceString, searchVal, replaceValue);
-        }
+        // if (searchVal !== "" && searchSourceString.includes(searchVal)) {
+        //     translationData[i].source = replaceAll(searchSourceString, searchVal, replaceValue);
+        // }
         replacedData.push(translationData[i]);
     }
 

@@ -19,15 +19,16 @@ const ReplaceBody = (
     searchTargetText: any,
     targetValue: any,
     replaceText: any,
-    disableReplace: any,
+    // disableReplace: any,
     handleReplaceWith: any,
     handleCaseCheck: any,
-    disableReplaceAll: any,
+    // disableReplaceAll: any,
     handleReplaceAll: any,
     handleClearFilters: any,
     translationDataCount: any,
     markOption: any,
     appState: any,
+    replaceValue: any,
 ) => {
 
     const [caseSensitive, setCaseSensitive]: any = useState(false);
@@ -94,7 +95,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={disableReplace}
+                        disabled={(targetValue && replaceValue) === "" ? true : false}
                         onClick={handleReplaceWith}
                     >
                         {t("common.replace")}
@@ -105,7 +106,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={disableReplaceAll}
+                        disabled={(targetValue && replaceValue) === "" ? true : false}
                         onClick={handleReplaceAll}
                     >
                         {t("translationTable.replaceAll")}

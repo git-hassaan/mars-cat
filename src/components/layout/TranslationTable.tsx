@@ -73,8 +73,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const { t } = useTranslation();
   const { renderTags } = useRenderTags();
 
-  const [disableReplace, setDisableReplace] = useState(true);
-  const [disableReplaceAll, setDisableReplaceAll] = useState(true);
+  // const [disableReplace, setDisableReplace] = useState(true);
+  // const [disableReplaceAll, setDisableReplaceAll] = useState(true);
 
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
@@ -96,6 +96,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     'done': function (totalMatches: any) {
       if (totalMatches) {
         setTranslationDataCount(totalMatches);
+      }
+      else {
+        setTranslationDataCount(0);
       }
     }
   });
@@ -673,8 +676,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
     setReplaceValue(newValue);
-    setDisableReplace(e.target.value === "");
-    setDisableReplaceAll(e.target.value === "");
+    // setDisableReplace(e.target.value === "");
+    // setDisableReplaceAll(e.target.value === "");
   };
 
   function escapeRegExp(string: any) {
@@ -695,8 +698,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         replaceAll,
         replaceValue,
       });
-      if (replacedData && replacedData.length > 0)
+      if (replacedData && replacedData.length > 0) {
         setTranslationData(replacedData);
+        handleTextMarking(".targetText", targetValue, markOption);
+      }
     }
   };
 
@@ -710,8 +715,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         replaceAll,
         replaceValue,
       });
-      if (replacedData && replacedData.length > 0)
+      if (replacedData && replacedData.length > 0) {
         setTranslationData(replacedData);
+        handleTextMarking(".targetText", targetValue, markOption);
+      }
     }
   };
 
@@ -840,15 +847,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           searchTargetText,
           targetValue,
           replaceText,
-          disableReplace,
+          // disableReplace,
           handleReplaceWith,
           handleCaseCheck,
-          disableReplaceAll,
+          // disableReplaceAll,
           handleReplaceAll,
           handleClearFilters,
           translationDataCount,
           markOption,
-          appState
+          appState,
+          replaceValue
         )}
 
         <Divider />
