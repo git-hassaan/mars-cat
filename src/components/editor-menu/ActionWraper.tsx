@@ -101,24 +101,23 @@ const ActionWraper = ({
 
   const handleMenuClick = (index: number, type: string) => {
     handleClose(index);
-    if (type === "CONFIRM") {
-      //  alert("Confirm Segment (Ctrl+Enter)");
-      onConfirmSegment();
-    } else if (type === "CONFIRM_CURRENT") {
-      confirmAllSegments();
-      //  alert("Confirm Segments of Current Page");
-
-    } else if (
-      type === "COPY" ||
-      type === "COPY_ALL" ||
-      type === "CLEAR" ||
-      type === "CLEAR_ALL"
-    ) {
+    if (type === "CONFIRM" || type === "CONFIRM_CURRENT") {
+      setSaveAlert('');
       appDispatch({
-        type: type,
-        payload: appState,
+        type: "CNFIRM_DATA",
+        payload: type === "CONFIRM" ? appState.selectedRow : appState.data,
       });
-    }
+    } // else if (
+    //   type === "COPY" ||
+    //   type === "COPY_ALL" ||
+    //   type === "CLEAR" ||
+    //   type === "CLEAR_ALL"
+    // ) {
+    //   appDispatch({
+    //     type: type,
+    //     payload: appState,
+    //   });
+    // }
     else if (type === "TRANSLATE_SEGMENT") {
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
@@ -227,7 +226,7 @@ const ActionWraper = ({
     name: string
   ) => {
     const check = event.target.checked;
-    const data = { name: name, status: check };
+    const data: any = { name: name, status: check };
 
     if (name === t('filters.allSegments')) {
       setState([{ name: t('filters.allSegments'), status: true }]);

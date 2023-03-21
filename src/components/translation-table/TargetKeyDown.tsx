@@ -65,9 +65,12 @@ const TargetKeyDown = (
     menuData("unlock");
   }
 
-  if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === true) {
+  if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    menuData("translated");
+    appDispatch({
+      type: "CNFIRM_DATA",
+      payload: appState.selectedRow
+    });
   }
 
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {

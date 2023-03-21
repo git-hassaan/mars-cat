@@ -190,18 +190,23 @@ const copyTranslationDataToData = (state: IAppState, action: IAction) => {
 
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
+  let rowsToSave: any = [];
   data.forEach((row: any) => {
-    let editorHTML = document.getElementById("custom-editor" + row.id);
-    if (editorHTML)
-      editorHTML.innerHTML =
-        //  '<span contenteditable class="editorjs">' +
-        renderTags(row.source)
-    // +  '</span>';
-    row.tStatusType = "";
-    row.tStatusValue = "";
-    row.target = row.source;
-    row.state = "draft";
+    if (row.isLocked === false) {
+      let editorHTML = document.getElementById("custom-editor" + row.id);
+      if (editorHTML)
+        editorHTML.innerHTML =
+          //  '<span contenteditable class="editorjs">' +
+          renderTags(row.source)
+      // +  '</span>';
+      row.tStatusType = "";
+      row.tStatusValue = "";
+      row.target = row.source;
+      row.state = "draft";
+      rowsToSave.push(row);
+    }
   });
+  saveSegment(rowsToSave);
   return { ...state };
 };
 
@@ -212,13 +217,12 @@ const clearTranslation = (state: IAppState, action: IAction) => {
     if (row.id === focus && row.isLocked === false) {
       editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        editorHTML.innerHTML = " ";
+        editorHTML.innerHTML = "";
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = "";
-        row.state = "";
-        handlePropagation("clear", row);
-        await editorHTML.focus()
+        row.state = "draft";
+        saveSegment(row, 1);
       }
     }
   });
@@ -227,6 +231,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
 
 const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
+  let rowsToSave: any = [];
   data.forEach((row: any) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
@@ -235,11 +240,13 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
         editorHTML.innerHTML = ' ';
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = '';
-        row.state = '';
+        row.target = "";
+        row.state = "draft";
+        rowsToSave.push(row);
       }
     }
   });
+  saveSegment(rowsToSave);
   return { ...state };
 };
 
@@ -413,6 +420,25 @@ const addNewTerm = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const confirmData = (state: IAppState, action: IAction) => {
+  const rowsToSave = action.payload;
+  if (Array.isArray(rowsToSave)) {
+    rowsToSave.forEach((row: any) => {
+      if (row.isLocked === false) {
+        row.state = 'translated';
+      }
+    })
+  }
+  else {
+    if (rowsToSave.id === focus && rowsToSave.isLocked === false) {
+      rowsToSave.state = 'translated';
+    }
+  }
+  saveSegment(rowsToSave, 1);
+  return { ...state };
+};
+
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -422,6 +448,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         selectedRow: action.payload[0],
         pagination: action.pagination
       };
+    case "CNFIRM_DATA":
+      return confirmData(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
     case "SET_FONT_SIZE":

@@ -87,6 +87,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [error, setError]: any = useState('');
   const [scrollTo, setScrollTo] = useState(0);
 
+  const [sourceCount, setSourceCount] = React.useState("");
+  const [targetCount, setTargetCount] = React.useState("");
+
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
     diacritics: true,
@@ -194,11 +197,21 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }, [show]);
 
+  useEffect(() => {
+    handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
+  }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
     setTranslationData(appState.data);
     checkPropagation();
   }, [appState.data]);
+
+  useEffect(() => {
+    appDispatch({
+      type: "SELECTED",
+      payload: { handleProp: handleInput, handleSav: onSaveSegments },
+    });
+  }, []);
 
   useEffect(() => {
     setTranslationData([]);
@@ -299,58 +312,64 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     [setAnchorPoint, appState.selected, lock]
   );
 
-  const onSaveSegments = (row: ISegment, flag: number) => {
-    let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
-
-    let doc = docContent?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+  const cleanSave = (docContent: any) => {
+    let oldContent: any = docContent?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
       ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
       ?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '')
       ?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
 
-    let target1 = doc;
+    const parser = new DOMParser();
+    const newContent = parser.parseFromString(oldContent, "text/html");
 
-    // console.log(target1, ' :target sSegmentId:', row?.sSegmentId, ' tl: ',
-    //   row?.tl, ' \n state: ', row?.state, ' isLocked: ', row.isLocked, ' tSegmentId: ', row?.tSegmentId, ' \n  tStatusType: ', row.tStatusType, ' tStatusValue: ', row.tStatusValue);
+    if (newContent.nodeType !== Node.DOCUMENT_NODE) {
+      throw new Error("Invalid document content");
+    }
+    newContent.querySelectorAll("mark").forEach((mark: any) => {
+      mark.outerHTML = mark.innerHTML;
+    });
+    return newContent.documentElement.outerHTML;
+  }
 
-    let data = [
-      {
+  const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
+    let data: any[] = [];
+    let target1;
+    if (Array.isArray(rows)) {
+      // For Multiple Segments Save
+      rows.map((row: ISegment) => {
+        let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+        target1 = cleanSave(docContent);
+
+        data.push({
+          target: target1,
+          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+          sSegmentId: row.sSegmentId,
+          tl: row.tl,
+          state: row.state,
+          isLocked: row.isLocked,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue
+        });
+      });
+    } else {
+      // For Single Segment Save
+      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
+      target1 = cleanSave(docContent);
+      data.push({
         target: target1,
-        tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-        sSegmentId: row.sSegmentId,
-        tl: row.tl,
-        state: row.state,
-        isLocked: row.isLocked,
-        tStatusType: row.tStatusType,
-        tStatusValue: row.tStatusValue
-
-      }
-    ];
-
-    if (target1 !== previousTarget || flag === 1) {
-      //  console.log(target1, ' saving ......');
-
-      // const newTranslationData = translationData.map((item:any) => {
-      //     if (item.id != row.id) {
-      //         // No change
-      //         return item;
-      //     } else {
-      //
-      //         return {
-      //             ...item,
-      //             target: target1
-      //         };
-      //     }
-      // });
-      //
-      // setTranslationData(newTranslationData);
-
-      SaveSegments({
-        variables: {
-          data: data
-        }
+        tSegmentId: rows.tSegmentId !== null ? rows.tSegmentId : 0,
+        sSegmentId: rows.sSegmentId !== null ? rows.tSegmentId : 0,
+        tl: rows.tl,
+        state: rows.state,
+        isLocked: rows.isLocked,
+        tStatusType: rows.tStatusType,
+        tStatusValue: rows.tStatusValue
       });
     }
+    if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
+      SaveSegments({ variables: { data: data } });
+    }
   }
+
 
   const checkPropagation = () => {
     let temp2: any = [];
@@ -368,17 +387,21 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setPropagaionData(res);
   };
 
-  const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-    let temp: any = markOption;
-    temp.caseSensitive = !temp.caseSensitive;
-    setMarkOption(temp);
+  // const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   let temp: any = markOption;
+  //   temp.caseSensitive = !temp.caseSensitive;
+  //   setMarkOption(temp);
 
-    if (value !== '') {
-      handleTextMarking(".sourceText", value, temp);
-    }
-    if (targetValue !== '') {
-      handleTextMarking(".targetText", targetValue, temp);
-    }
+  //   if (value !== '') {
+  //     handleTextMarking(".sourceText", value, temp);
+  //   }
+  //   if (targetValue !== '') {
+  //     handleTextMarking(".targetText", targetValue, temp);
+  //   }
+  // };
+
+  const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
   };
 
   const checkDraft = (row: ISegment) => {
@@ -639,6 +662,26 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   };
 
+  const handleBothSearches = (selectors: any, values: any, options: any) => {
+    const [sourceText, targetText] = selectors;
+    const [value, targetValue] = values;
+    let totalMatches = 0;
+
+    handleTextMarking(sourceText, value, {
+      ...options,
+      done: function (count: number) {
+        totalMatches += count;
+      }
+    });
+    handleTextMarking(targetText, targetValue, {
+      ...options,
+      done: function (count: number) {
+        totalMatches += count;
+      }
+    });
+    setTranslationDataCount(totalMatches);
+  }
+
   const handleTextMarking = (selector: any, value: any, options: any) => {
     var context = document.querySelectorAll(selector);
     var instance = new Mark(context);
@@ -651,26 +694,34 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const searchTargetText = (e: any) => {
-    if (e.target.value !== "") {
-      handleTextMarking(".targetText", e.target.value, markOption);
-      setTargetValue(e.target.value);
-    } else {
-      setTargetValue(e.target.value);
-      setTranslationDataCount(0);
-      handleTextMarking(".targetText", "", markOption);
-    }
+    setTargetValue(e.target.value);
   };
 
   const searchSourceText = (e: any) => {
-    if (e.target.value !== "") {
-      handleTextMarking(".sourceText", e.target.value, markOption);
-      setValue(e.target.value);
-    } else {
-      setValue(e.target.value);
-      setTranslationDataCount(0);
-      handleTextMarking(".sourceText", "", markOption);
-    }
+    setValue(e.target.value);
   };
+
+  // const searchTargetText = (e: any) => {
+  //   if (e.target.value !== "") {
+  //     handleTextMarking(".targetText", e.target.value, markOption);
+  //     setTargetValue(e.target.value);
+  //   } else {
+  //     setTargetValue(e.target.value);
+  //     setTranslationDataCount(0);
+  //     handleTextMarking(".targetText", "", markOption);
+  //   }
+  // };
+
+  // const searchSourceText = (e: any) => {
+  //   if (e.target.value !== "") {
+  //     handleTextMarking(".sourceText", e.target.value, markOption);
+  //     setValue(e.target.value);
+  //   } else {
+  //     setValue(e.target.value);
+  //     setTranslationDataCount(0);
+  //     handleTextMarking(".sourceText", "", markOption);
+  //   }
+  // };
 
   const [replaceValue, setReplaceValue] = useState("");
   const replaceText = (e: any) => {

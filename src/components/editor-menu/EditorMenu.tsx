@@ -35,9 +35,10 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
     } else if (type === "TRACK_CHANGES") {
       dispatch({ type: type, payload: appState.data });
     } else {
+      console.log(type, appState.formatter, "POPPPPPPPPPPPPPP")
       dispatch({ type: type, payload: appState.formatter });
       let x = appState.formatter.format;
-      let act = appState.formatter.active;
+      let act: any = appState.formatter.active;
       if (x.includes(type) && act.find((i: any) => { if (i.name === type) return i.active })?.active) {
         x = x.filter((i: any) => i !== type)
         act.forEach((el: any) => {
@@ -87,7 +88,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
                     disabled={appState.selectedService.isAssigned == 0 ? true : false}
                     id={"btn-id" + btn.type}
                     className={(appState.formatter.format.includes(btn.type)
-                      && appState.formatter.active.find((i: any) => { if (i.name === btn.type) return i }).active) ? "btn-active" : ""}
+                      && appState.formatter?.active.find((i: any) => { if (i.name === btn.type) return i })?.active) ? "btn-active" : ""}
                     onClick={(e) => handleClick(btn.type)} key={idx2}>
                     {btn.icon}
                   </Button>
