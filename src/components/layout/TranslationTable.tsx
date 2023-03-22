@@ -73,22 +73,20 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const { t } = useTranslation();
   const { renderTags } = useRenderTags();
 
-  // const [disableReplace, setDisableReplace] = useState(true);
-  // const [disableReplaceAll, setDisableReplaceAll] = useState(true);
-
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
+
   const [flag, setFlag]: any = useState();
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
+
   const [data, setData]: any = useState(null);
-  const [cursor, setCursor]: any = useState(0);
-  const [content, setContent]: any = useState('true');
   const [error, setError]: any = useState('');
   const [scrollTo, setScrollTo] = useState(0);
 
-  const [sourceCount, setSourceCount] = React.useState("");
-  const [targetCount, setTargetCount] = React.useState("");
+  const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
+  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
@@ -159,10 +157,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       margin: '2px 0'
     },
   }))(Tooltip);
-
-  const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
-  const [show, setShow] = useState(false);
-  const [open, setOpen] = useState(false);
 
   const handleModalClose = () => {
     setOpen(false);
@@ -370,7 +364,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }
 
-
   const checkPropagation = () => {
     let temp2: any = [];
     for (let index = 0; index < appState?.data.length; index++) {
@@ -387,20 +380,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setPropagaionData(res);
   };
 
-  // const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   let temp: any = markOption;
-  //   temp.caseSensitive = !temp.caseSensitive;
-  //   setMarkOption(temp);
-
-  //   if (value !== '') {
-  //     handleTextMarking(".sourceText", value, temp);
-  //   }
-  //   if (targetValue !== '') {
-  //     handleTextMarking(".targetText", targetValue, temp);
-  //   }
-  // };
-
-  const handleCaseCheck = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCaseCheck = () => {
     setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
   };
 
@@ -701,57 +681,28 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setValue(e.target.value);
   };
 
-  // const searchTargetText = (e: any) => {
-  //   if (e.target.value !== "") {
-  //     handleTextMarking(".targetText", e.target.value, markOption);
-  //     setTargetValue(e.target.value);
-  //   } else {
-  //     setTargetValue(e.target.value);
-  //     setTranslationDataCount(0);
-  //     handleTextMarking(".targetText", "", markOption);
-  //   }
-  // };
-
-  // const searchSourceText = (e: any) => {
-  //   if (e.target.value !== "") {
-  //     handleTextMarking(".sourceText", e.target.value, markOption);
-  //     setValue(e.target.value);
-  //   } else {
-  //     setValue(e.target.value);
-  //     setTranslationDataCount(0);
-  //     handleTextMarking(".sourceText", "", markOption);
-  //   }
-  // };
-
   const [replaceValue, setReplaceValue] = useState("");
   const replaceText = (e: any) => {
     const newValue = e.currentTarget.value;
     setReplaceValue(newValue);
-    // setDisableReplace(e.target.value === "");
-    // setDisableReplaceAll(e.target.value === "");
   };
 
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
   }
 
-  function replaceAll(str: any, find: any, replace: any) {
-    return str.replace(new RegExp(escapeRegExp(find), "g"), replace);
-  }
-
   const handleReplaceWith = async (e: any) => {
-    if (value !== "" || targetValue !== "") {
+    if (targetValue !== "") {
       let replacedData: any = await HandleReplaceWith({
         targetValue,
         translationData,
-        value,
-        caseSensitive,
-        replaceAll,
         replaceValue,
+        markOption,
+        onSaveSegments
       });
       if (replacedData && replacedData.length > 0) {
         setTranslationData(replacedData);
-        handleTextMarking(".targetText", targetValue, markOption);
+        handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
       }
     }
   };
@@ -761,14 +712,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       let replacedData: any = await HandleReplaceAll({
         targetValue,
         translationData,
-        value,
-        caseSensitive,
-        replaceAll,
         replaceValue,
+        markOption,
+        onSaveSegments
       });
       if (replacedData && replacedData.length > 0) {
         setTranslationData(replacedData);
-        handleTextMarking(".targetText", targetValue, markOption);
+        handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
       }
     }
   };
@@ -797,15 +747,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const style = (): any => {
     return {
       WebkitUserModify: "read-only",
-      // pointerEvents: 'none',
-      // userSelect: 'none',
-      // caretColor: 'transparent'
     };
   };
 
   useEffect(() => {
     // console.log("-->", appState.filters);
-
   }, [appState.filters]);
 
   if (error) {
@@ -839,9 +785,6 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     if (sel !== "") {
       event.preventDefault();
     }
-
-
-    // window?.getSelection()?
   }
 
   const getCursorPosition = (e: any) => {
@@ -898,10 +841,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           searchTargetText,
           targetValue,
           replaceText,
-          // disableReplace,
           handleReplaceWith,
           handleCaseCheck,
-          // disableReplaceAll,
           handleReplaceAll,
           handleClearFilters,
           translationDataCount,

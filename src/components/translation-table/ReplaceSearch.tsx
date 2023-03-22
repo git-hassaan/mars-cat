@@ -19,10 +19,8 @@ const ReplaceBody = (
     searchTargetText: any,
     targetValue: any,
     replaceText: any,
-    // disableReplace: any,
     handleReplaceWith: any,
     handleCaseCheck: any,
-    // disableReplaceAll: any,
     handleReplaceAll: any,
     handleClearFilters: any,
     translationDataCount: any,
@@ -71,6 +69,7 @@ const ReplaceBody = (
                     value={value}
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
+
                 <TextField
                     id='searchTargetText'
                     variant="outlined"
@@ -81,6 +80,7 @@ const ReplaceBody = (
                     value={targetValue}
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
+
                 <TextField
                     variant="outlined"
                     size="small"
@@ -89,6 +89,7 @@ const ReplaceBody = (
                     onChange={replaceText}
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
+
                 <Box position="absolute" bottom={0} right={-220}>
                     <Button
                         size="small"
@@ -113,13 +114,14 @@ const ReplaceBody = (
                     </Button>
                 </Box>
             </Box>
+
             <Box height={48} ml={3} mt={-1} display="flex">
                 <LightTooltip title={t("translationTable.caseSensitive") as any} placement="bottom">
                     <FormControlLabel
                         control={
                             <Checkbox
                                 checked={caseSensitive}
-                                onChange={() => { handleCaseCheck(!caseSensitive); setCaseSensitive(!caseSensitive) }}
+                                onChange={handleCaseCheck}
                                 name="caseSensitive"
                                 size="small"
                                 disabled={appState.selectedService.isAssigned === 1 ? false : true}
@@ -128,6 +130,7 @@ const ReplaceBody = (
                         label="Aa"
                     />
                 </LightTooltip>
+
                 {value ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={searchSourceText}>
@@ -173,5 +176,3 @@ const ReplaceBody = (
 };
 
 export default ReplaceBody;
-
-

@@ -1,50 +1,36 @@
 interface MyProps {
     targetValue: string,
     translationData: any,
-    value: string,
-    caseSensitive: boolean,
-    replaceAll: Function,
-    replaceValue: string
+    replaceValue: string,
+    onSaveSegments: Function,
+    markOption: any
 }
-const HandleReplaceAll = (
-    { targetValue,
-        translationData,
-        value,
-        caseSensitive,
-        replaceAll,
-        replaceValue }: MyProps) => {
+const HandleReplaceAll = ({ targetValue, translationData, replaceValue, onSaveSegments, markOption }: MyProps) => {
+    function replaceAll(str: any, find: any, replace: any) {
+        const flags = markOption.caseSensitive ? "g" : "gi";
+        return str.replace(new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags), replace);
+    }
+
     let replacedData: any = [];
+    let replacedRows: any = [];
+    let searchTargetVal = targetValue;
+
     for (let i = 0; i < translationData.length; i++) {
         let targetDivContent: any = document?.getElementById('custom-editor' + translationData[i].id);
-        let searchVal = value;
-        let searchTargetVal = targetValue;
-        let searchSourceString = translationData[i].source;
         let searchTargetString = translationData[i].target;
-        if (!caseSensitive) {
-            searchVal = searchVal.toLowerCase();
-            searchTargetVal = searchTargetVal.toLowerCase();
-            searchSourceString = searchSourceString.toLowerCase();
-            searchTargetString = searchTargetString.toLowerCase();
-        }
-
-        if (searchTargetVal !== "" && searchTargetString.includes(searchTargetVal)) {
+        let caseSensitive = markOption.caseSensitive;
+        let checkValue = caseSensitive ? searchTargetString.includes(searchTargetVal)
+            : searchTargetString.toLowerCase().includes(searchTargetVal.toLowerCase());
+        if (searchTargetVal !== "" && checkValue) {
             translationData[i].target = replaceAll(searchTargetString, searchTargetVal, replaceValue);
-
             if (targetDivContent?.innerHTML) {
                 targetDivContent.innerHTML = translationData[i].target;
             }
-
+            replacedRows.push(translationData[i]);
         }
-
-        // if (searchVal !== "" && searchSourceString.includes(searchVal)) {
-        //     translationData[i].source = replaceAll(searchSourceString, searchVal, replaceValue);
-        // }
         replacedData.push(translationData[i]);
     }
-
+    onSaveSegments(replacedRows)
     return replacedData;
-    // setTranslationData(replacedData);
-
 }
-
 export default HandleReplaceAll;
