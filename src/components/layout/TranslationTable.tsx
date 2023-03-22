@@ -192,7 +192,39 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }, [show]);
 
   useEffect(() => {
-    handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
+    handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+
+    // Filtered Search
+    const dataArray = appState.data;
+    const idArray: any = [];
+
+    if (value !== "" || targetValue !== "") {
+      dataArray.forEach((row: any, index: number) => {
+        const sourceHTML: any = document.getElementById('source-td' + row.id);
+        const targetHTML: any = document.getElementById('custom-editor' + row.id);
+
+        const sourceElement: any = sourceHTML?.querySelector('mark');
+        const targetElement: any = targetHTML?.querySelector('mark');
+
+        if ((sourceElement || targetElement) && !idArray.find((item: any) => item === row.id)) {
+          idArray.push(row.id);
+        }
+
+      })
+      dataArray.forEach((row: any) => {
+        let editorHTML = document.getElementById("row" + row.id);
+        if (editorHTML)
+          if (idArray.some((elem: any) => elem === row.id))
+            editorHTML.style.display = "table-row";
+          else
+            editorHTML.style.display = "none";
+      });
+    } else dataArray.forEach((row: any) => {
+      let editorHTML = document.getElementById("row" + row.id);
+      if (editorHTML) editorHTML.style.display = "table-row";
+    });
+
+
   }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
@@ -336,7 +368,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         data.push({
           target: target1,
           tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
+          sSegmentId: row.sSegmentId !== null ? row.sSegmentId : 0,
           tl: row.tl,
           state: row.state,
           isLocked: row.isLocked,
@@ -347,17 +379,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     } else {
       // For Single Segment Save
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
-      target1 = cleanSave(docContent);
-      data.push({
-        target: target1,
-        tSegmentId: rows.tSegmentId !== null ? rows.tSegmentId : 0,
-        sSegmentId: rows.sSegmentId !== null ? rows.tSegmentId : 0,
-        tl: rows.tl,
-        state: rows.state,
-        isLocked: rows.isLocked,
-        tStatusType: rows.tStatusType,
-        tStatusValue: rows.tStatusValue
-      });
+      if (docContent) {
+        target1 = cleanSave(docContent);
+        data.push({
+          target: target1,
+          tSegmentId: rows.tSegmentId !== null ? rows.tSegmentId : 0,
+          sSegmentId: rows.sSegmentId !== null ? rows.tSegmentId : 0,
+          tl: rows.tl,
+          state: rows.state,
+          isLocked: rows.isLocked,
+          tStatusType: rows.tStatusType,
+          tStatusValue: rows.tStatusValue
+        });
+      }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
       SaveSegments({ variables: { data: data } });
