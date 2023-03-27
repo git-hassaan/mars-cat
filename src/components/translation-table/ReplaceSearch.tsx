@@ -27,6 +27,7 @@ const ReplaceBody = (
     markOption: any,
     appState: any,
     replaceValue: any,
+    handleBothSearches: any,
 ) => {
 
     const [caseSensitive, setCaseSensitive]: any = useState(false);
@@ -96,7 +97,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={(targetValue && replaceValue) === "" ? true : false}
+                        disabled={(targetValue && replaceValue) === "" || translationDataCount <= 0 ? true : false}
                         onClick={handleReplaceWith}
                     >
                         {t("common.replace")}
@@ -107,7 +108,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={(targetValue && replaceValue) === "" ? true : false}
+                        disabled={(targetValue && replaceValue) === "" || translationDataCount <= 0 ? true : false}
                         onClick={handleReplaceAll}
                     >
                         {t("translationTable.replaceAll")}
@@ -130,16 +131,9 @@ const ReplaceBody = (
                         label="Aa"
                     />
                 </LightTooltip>
-
-                {value ? (
+                {(value || targetValue) ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
-                        <IconButton onClick={searchSourceText}>
-                            <Icons.CachedRoundedIcon />
-                        </IconButton>
-                    </LightTooltip>
-                ) : targetValue ? (
-                    <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
-                        <IconButton onClick={searchTargetText}>
+                        <IconButton onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}>
                             <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>

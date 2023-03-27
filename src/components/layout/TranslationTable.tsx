@@ -882,7 +882,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           translationDataCount,
           markOption,
           appState,
-          replaceValue
+          replaceValue,
+          handleBothSearches
         )}
 
         <Divider />

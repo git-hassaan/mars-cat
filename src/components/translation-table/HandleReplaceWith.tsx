@@ -20,19 +20,22 @@ const HandleReplaceWith = ({ targetValue, translationData, replaceValue, onSaveS
     for (let i = 0; i < translationData.length; i++) {
         let targetDivContent: any = document?.getElementById('custom-editor' + translationData[i].id);
         let searchTargetString = translationData[i].target;
+        let searchTargetHtml = targetDivContent.innerHTML;
         let caseSensitive = markOption.caseSensitive;
-        let checkValue = caseSensitive ? searchTargetString.includes(searchTargetVal)
-            : searchTargetString.toLowerCase().includes(searchTargetVal.toLowerCase());
+        let checkValue = caseSensitive ? searchTargetHtml.includes(searchTargetVal)
+            : searchTargetHtml.toLowerCase().includes(searchTargetVal.toLowerCase());
 
         if (searchTargetVal !== "" && isReplace === 0 && checkValue) {
             if (caseSensitive === true) {
                 let regex = new RegExp(searchTargetVal);
+                searchTargetHtml = searchTargetHtml.replace(regex, replaceValue);
                 translationData[i].target = searchTargetString.replace(regex, replaceValue);
             } else {
+                searchTargetHtml = replaceFirst(searchTargetHtml, searchTargetVal, replaceValue);
                 translationData[i].target = replaceFirst(searchTargetString, searchTargetVal, replaceValue);
             }
             if (targetDivContent?.innerHTML) {
-                targetDivContent.innerHTML = translationData[i].target;
+                targetDivContent.innerHTML = searchTargetHtml;
             }
             replacedRow = translationData[i];
             isReplace = 1;
