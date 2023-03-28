@@ -4,6 +4,7 @@ const GET_ALL_PROJECTS = gql`query getAllProjects($page: Int) {
         total
         projects {
             id
+            name
             sl {
                 code
                 name
