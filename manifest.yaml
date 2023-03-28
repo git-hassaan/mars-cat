@@ -63,7 +63,7 @@ spec:
   selector:
     matchLabels:
       app: marseditor-frontend
----        
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -71,7 +71,7 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - targetPort: 3000
+    - targetPort: 80
       port: 3000
       protocol: TCP
   selector:
@@ -85,13 +85,13 @@ metadata:
     name: marseditor-frontend
 spec:
   rules:
-  - host: "marseditorstage.marshub.com"
-    http:
-      paths:
-      - pathType: Prefix
-        path: "/"
-        backend:
-          service:
-            name: marseditor-frontend
-            port:
-              number: 3000
+    - host: "marseditorstage.marshub.com"
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: marseditor-frontend
+                port:
+                  number: 3000

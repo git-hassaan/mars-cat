@@ -192,6 +192,7 @@ const ProjectList = () => {
                         <TableHead>
                             <TableRow>
                                 <TableCell className={classes.tableCell}>ID</TableCell>
+                                <TableCell className={classes.tableCell}>Name</TableCell>
                                 <TableCell className={classes.tableCell}>Source Language</TableCell>
                                 <TableCell className={classes.tableCell}>Target Languages</TableCell>
                                 <TableCell className={classes.tableCell}>Services</TableCell>
@@ -205,6 +206,7 @@ const ProjectList = () => {
                             {data?.getAllProjects?.projects.map((row: any) => (
                                 <TableRow key={row.name}>
                                     <TableCell className={classes.tableContent} component="th" scope="row">{row.id}</TableCell>
+                                    <TableCell className={classes.tableContent}>{row.name}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.sl.name}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.tl.map((it: any) => it.name).join(', ')}</TableCell>
                                     <TableCell className={classes.tableContent}>{row.services.map((it: any) => it.name).join(', ')}</TableCell>
