@@ -383,8 +383,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         target1 = cleanSave(docContent);
         data.push({
           target: target1,
-          tSegmentId: rows.tSegmentId !== null ? rows.tSegmentId : 0,
-          sSegmentId: rows.sSegmentId !== null ? rows.tSegmentId : 0,
+          tSegmentId: rows.tSegmentId ?? 0,
+          sSegmentId: rows.sSegmentId ?? 0,
           tl: rows.tl,
           state: rows.state,
           isLocked: rows.isLocked,
