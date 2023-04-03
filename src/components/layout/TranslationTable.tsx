@@ -367,8 +367,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
         data.push({
           target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId !== null ? row.sSegmentId : 0,
+          tSegmentId: row.tSegmentId ?? 0,
+          sSegmentId: row.sSegmentId ?? 0,
           tl: row.tl,
           state: row.state,
           isLocked: row.isLocked,
