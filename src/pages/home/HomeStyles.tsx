@@ -7,6 +7,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
             height: "100%",
         },
+        boxWrapTranslation: {
+            borderRadius: '8px 8px 0 0',
+            boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
+            minHeight: "100vh",
+        },
         translationTable: {
             '& tr.active': {
                 backgroundColor: '#FCF5ED'
@@ -606,13 +611,13 @@ export const useStyles = makeStyles((theme: Theme) =>
             alignSelf: 'end'
         },
         sideBarStyles: {
-            height: '100vh',
+            // minHeight: '100%',
             position: 'sticky',
             '& .MuiPaper-root': {
                 // maxWidth: 'calc(100% - 0px) !important'
                 maxWidth: '100%'
             },
-            top: '116px !important'
+            top: '164px !important'
         },
         sidebarPosition: {
             top: '120px !important',
