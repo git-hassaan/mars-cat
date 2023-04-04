@@ -867,7 +867,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       ) : (
         ""
       )}
-      <Paper className={classes.boxWrap} elevation={1}>
+      <Paper className={classes.boxWrapTranslation} elevation={1}>
         {ReplaceSearch(
           classes,
           value,
