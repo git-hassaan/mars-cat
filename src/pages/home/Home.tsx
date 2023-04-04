@@ -37,7 +37,7 @@ const Home = () => {
 
     useEffect(() => {
         let id = window.location.href.split('?projectId=')[1].split('&')[0];
-        if(id!="" && typeof id != "undefined") {
+        if (id != "" && typeof id != "undefined") {
             setProjectId(id);
         }
     }, [window.location.href]);
@@ -45,6 +45,7 @@ const Home = () => {
     useEffect(() => {
         const onScroll = (e: any) => {
             setScrollValue(e.target.documentElement.scrollTop);
+            console.log(scrollValue, "scroollllllllllll")
         };
         window.addEventListener('scroll', onScroll);
         return () => window.removeEventListener('scroll', onScroll);

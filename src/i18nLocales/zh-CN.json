@@ -130,7 +130,7 @@
     "filters": {
         "allSegments": "cn-Segement filtering",
         "empty": "cn-Empty",
-        "containsTags": "cn-Contains Tags",
+        "containsTags": "cn-Contain Tags",
         "hundredMatches": "cn-100% Matches",
         "fuzzyMatches": "cn-Fuzzy Matches",
         "contextMatches": "cn-Context Matches",
