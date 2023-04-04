@@ -45,7 +45,6 @@ const Home = () => {
     useEffect(() => {
         const onScroll = (e: any) => {
             setScrollValue(e.target.documentElement.scrollTop);
-            console.log(scrollValue, "scroollllllllllll")
         };
         window.addEventListener('scroll', onScroll);
         return () => window.removeEventListener('scroll', onScroll);
