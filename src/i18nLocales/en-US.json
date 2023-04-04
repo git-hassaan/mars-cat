@@ -128,7 +128,7 @@
         "save": "Save"
     },
     "filters": {
-        "allSegments": "All Segments",
+        "allSegments": "Segement filtering",
         "empty": "Empty",
         "containsTags": "Contains Tags",
         "hundredMatches": "100% Matches",

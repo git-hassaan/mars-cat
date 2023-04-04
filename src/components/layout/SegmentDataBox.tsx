@@ -85,6 +85,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         return parsedEngines;
     };
 
+
     useEffect(() => {
         if (selectedRow) {
             // let res = translationData.filter((item: any) => (item.id === selectedRow.id ));
@@ -238,6 +239,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         setValue(newValue);
+        setToggle({ ...toggle, seg: newValue })
     };
 
     const addRow = (flag: any) => {
