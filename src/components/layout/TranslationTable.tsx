@@ -834,7 +834,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const preventInput = (event: any) => {
-    if (event.ctrlKey || event.metaKey) {
+    if (event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.key === 'F1' ||
+      event.key === 'F2' ||
+      event.key === 'F3' ||
+      event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle)
     }
     else {
