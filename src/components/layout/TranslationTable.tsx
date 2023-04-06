@@ -848,11 +848,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }
 
-  const handlePasteText = (e: any) => {
-    e.preventDefault();
-    var text = e.clipboardData.getData('text/plain');
-    document.execCommand('insertText', false, text);
-  }
+  // const handlePasteText = (e: any) => {
+  //   e.preventDefault();
+  //   var text = e.clipboardData.getData('text/plain');
+  //   document.execCommand('insertText', false, text);
+  // }
 
   return (
     <Box id="table-id">
@@ -1064,7 +1064,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         }}
                         onSelect={() => HandleFormatButtons(row.id, appState)}
                         onMouseOver={() => { setLock(row.isLocked) }}
-                        onPaste={(e) => handlePasteText(e)}
+                      // onPaste={(e) => handlePasteText(e)}
                       >
                         {row.isLocked ?
                           <div

@@ -88,6 +88,22 @@ const TargetKeyDown = (
     menuData("approved");
   }
 
+  if (code === 120 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
+    event?.preventDefault();
+    appDispatch({
+      type: "HANDLE_TRACK_CHANGES",
+      payload: { isAccept: true, isMove: true, toAll: false, data: appState.data }
+    });
+  }
+
+  if (code === 120 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
+    event?.preventDefault();
+    appDispatch({
+      type: "HANDLE_TRACK_CHANGES",
+      payload: { isAccept: false, isMove: true, toAll: false, data: appState.data }
+    });
+  }
+
   if (code === 115) {
     let text = window?.getSelection()?.toString();
     setToggle({ seg: "tm|tb", id: '', textInput: '' });
