@@ -73,6 +73,7 @@ const ButtonsList: any = [
         icon: <Icons.DoneAllIcon />,
         type: 'NONE',
         options: [
+            { name: 'editorMenu.acceptAndMove', type: 'ACCEPT_AND_MOVE' },
             { name: 'editorMenu.acceptChanges', type: 'ACCEPT_CHANGES' },
             { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
         ]
@@ -82,6 +83,7 @@ const ButtonsList: any = [
         icon: <Icons.RejectChangesIcon />,
         type: 'NONE',
         options: [
+            { name: 'editorMenu.rejectAndMove', type: 'REJECT_AND_MOVE' },
             { name: 'editorMenu.rejectChanges', type: 'REJECT_CHANGES' },
             { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
         ]

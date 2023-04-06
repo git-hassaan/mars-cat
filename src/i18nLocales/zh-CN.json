@@ -52,9 +52,11 @@
         "preTranslation": "cn-Pre-transltaion",
         "translateThis": "cn-Translate this Segment",
         "translateAll": "cn-Translate all Segments",
-        "acceptChanges": "cn-Accept Segment Changes",
+        "acceptAndMove": "cn-Accept Change and Move to Next (Ctrl+F9)",
+        "acceptChanges": "cn-Accept Segments Changes",
         "acceptAllChanges": "cn-Accept All Changes",
-        "rejectChanges": "cn-Reject Segment Changes",
+        "rejectAndMove": "cn-Reject Change and Move to Next (Alt+F9)",
+        "rejectChanges": "cn-Reject Segments Changes",
         "rejectAllChanges": "cn-Reject All Changes",
         "accept": "cn-Accept",
         "reject": "cn-Reject"

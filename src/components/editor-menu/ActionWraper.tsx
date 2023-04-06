@@ -62,6 +62,8 @@ const ActionWraper = ({
 
   const [isActive, setIsActive] = useState(0.5);
 
+  const disableBtn = ["CONFIRM", "COPY", "CLEAR", "TRANSLATE_SEGMENT", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_AND_MOVE", "REJECT_AND_MOVE"]
+
   const handleModalOpen = () => {
     setOpen(true);
   };
@@ -100,6 +102,7 @@ const ActionWraper = ({
   };
 
   const handleMenuClick = (index: number, type: string) => {
+    const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
     if (type === "CONFIRM" || type === "CONFIRM_CURRENT") {
       setSaveAlert('');
@@ -118,6 +121,12 @@ const ActionWraper = ({
     //     payload: appState,
     //   });
     // }
+    else if (track.includes(type)) {
+      appDispatch({
+        type: "HANDLE_TRACK_CHANGES",
+        payload: { isAccept: type.startsWith("ACCEPT_"), isMove: type.endsWith("AND_MOVE"), toAll: type.endsWith("_ALL_CHANGES"), data: appState.data }
+      });
+    }
     else if (type === "TRANSLATE_SEGMENT") {
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
@@ -133,62 +142,62 @@ const ActionWraper = ({
   };
 
 
-  const onConfirmSegment = () => {
-    setSaveAlert('');
-    let selected = appState.selected;
-    let data1 = appState.data;
-    let filterData = data1.filter((item: any) => item.id === selected);
-    if (filterData[0]) {
-      let row = filterData[0];
-      let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
-      let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
-      let target1 = xyz;
-      let data = [
-        {
-          target: target1,
-          tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-          sSegmentId: row.sSegmentId,
-          tl: row.tl,
-          state: row.state,
-          isLocked: row.isLocked,
-          tStatusType: row.tStatusType,
-          tStatusValue: row.tStatusValue
-        }
-      ];
-      SaveSegments({
-        variables: {
-          data: data
-        }
-      });
+  // const onConfirmSegment = () => {
+  //   setSaveAlert('');
+  //   let selected = appState.selected;
+  //   let data1 = appState.data;
+  //   let filterData = data1.filter((item: any) => item.id === selected);
+  //   if (filterData[0]) {
+  //     let row = filterData[0];
+  //     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
+  //     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
+  //     let target1 = xyz;
+  //     let data = [
+  //       {
+  //         target: target1,
+  //         tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
+  //         sSegmentId: row.sSegmentId,
+  //         tl: row.tl,
+  //         state: row.state,
+  //         isLocked: row.isLocked,
+  //         tStatusType: row.tStatusType,
+  //         tStatusValue: row.tStatusValue
+  //       }
+  //     ];
+  //     SaveSegments({
+  //       variables: {
+  //         data: data
+  //       }
+  //     });
 
-    }
+  //   }
 
-  }
+  // }
 
-  const confirmAllSegments = () => {
-    setSaveAlert('');
-    let d = appState.data;
-    const data = d.map(({
-      segmentCount,
-      source,
-      id,
-      sl,
-      words,
-      propagation,
-      propagationId,
-      name,
-      code,
-      tStatusType,
-      tStatusValue,
-      ...rest }) => ({ ...rest }));
-    if (data && data.length) {
-      SaveSegments({
-        variables: {
-          data: data
-        }
-      });
-    }
-  }
+  // const confirmAllSegments = () => {
+  //   setSaveAlert('');
+  //   let d = appState.data;
+  //   const data = d.map(({
+  //     segmentCount,
+  //     source,
+  //     id,
+  //     sl,
+  //     words,
+  //     propagation,
+  //     propagationId,
+  //     name,
+  //     code,
+  //     tStatusType,
+  //     tStatusValue,
+  //     ...rest }) => ({ ...rest }));
+  //   if (data && data.length) {
+  //     SaveSegments({
+  //       variables: {
+  //         data: data
+  //       }
+  //     });
+  //   }
+  // }
 
   useEffect(() => {
     if (saveAlert !== '') {
@@ -505,8 +514,7 @@ const ActionWraper = ({
                     ) : (
                       <MenuItem
                         onClick={() => handleMenuClick(index, option.type)}
-                        disabled={(option.type === "CONFIRM" || option.type === "COPY" || option.type === "CLEAR" || option.type === "TRANSLATE_SEGMENT" || option.type === "ACCEPT_CHANGES" || option.type === "REJECT_CHANGES") && appState.selected === 0 ? true : false}
-                      >
+                        disabled={disableBtn.includes(option.type) && appState.selected === 0 ? true : false}                      >
                         {window?.navigator.userAgent.indexOf("Mac") !== -1
                           ? t(option.name).replace("Ctrl", "Cmd")
                           : t(option.name)}
