@@ -37,7 +37,7 @@ const Home = () => {
 
     useEffect(() => {
         let id = window.location.href.split('?projectId=')[1].split('&')[0];
-        if(id!="" && typeof id != "undefined") {
+        if (id != "" && typeof id != "undefined") {
             setProjectId(id);
         }
     }, [window.location.href]);

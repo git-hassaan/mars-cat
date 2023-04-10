@@ -52,9 +52,11 @@
         "preTranslation": "Pre-transltaion",
         "translateThis": "Translate this Segment",
         "translateAll": "Translate all Segments",
-        "acceptChanges": "Accept Segment Changes",
+        "acceptAndMove": "Accept Change and Move to Next (Ctrl+F9)",
+        "acceptChanges": "Accept Segments Changes",
         "acceptAllChanges": "Accept All Changes",
-        "rejectChanges": "Reject Segment Changes",
+        "rejectAndMove": "Reject Change and Move to Next (Alt+F9)",
+        "rejectChanges": "Reject Segments Changes",
         "rejectAllChanges": "Reject All Changes",
         "accept": "Accept",
         "reject": "Reject"
@@ -130,7 +132,7 @@
     "filters": {
         "allSegments": "Segement filtering",
         "empty": "Empty",
-        "containsTags": "Contains Tags",
+        "containsTags": "Contain Tags",
         "hundredMatches": "100% Matches",
         "fuzzyMatches": "Fuzzy Matches",
         "contextMatches": "Context Matches",

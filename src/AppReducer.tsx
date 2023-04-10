@@ -226,7 +226,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
     if (row.id === focus && row.isLocked === false) {
       editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        editorHTML.innerHTML = "";
+        editorHTML.innerHTML = " ";
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = "";
@@ -447,6 +447,69 @@ const confirmData = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const moveToNextRange = () => {
+  setTimeout(() => {
+    const nextSegment = document.getElementById(`custom-editor${focus + 1}`);
+    if (nextSegment) {
+      nextSegment.focus();
+      const range = document.createRange();
+      const selection = window.getSelection();
+      range.selectNodeContents(nextSegment);
+      range.collapse(false);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    focus += 1;
+  }, 10);
+}
+
+const handleTrackChanges = (row: any, shouldAccept: boolean) => {
+  const div = document.getElementById("custom-editor" + row.id);
+  ["ins", "del"].forEach(tag => {
+    if (div && div.querySelector(tag) !== null) {
+      div.querySelectorAll(tag).forEach((node: any) => {
+        if (tag === 'del') {
+          shouldAccept ? node?.parentNode.removeChild(node) : node.outerHTML = node?.innerHTML;
+        }
+        if (tag === 'ins') {
+          shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
+        }
+      });
+    }
+  })
+  row.target = div?.innerHTML;
+  return row;
+}
+
+const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
+  const { data, isAccept, isMove, toAll } = action.payload;
+  let allowed, rowsToSave: any = [];
+
+  data?.forEach((row: any) => {
+    if (toAll) {
+      let prevRow = row.target;
+      row = handleTrackChanges(row, isAccept);
+      if (prevRow !== row.target) {
+        rowsToSave.push(row);
+      }
+    } else if (!toAll && row.id === focus) {
+      let prevRow = row.target;
+      row = handleTrackChanges(row, isAccept);
+      allowed = row.segmentCount + 1 <= data.length;
+      if (prevRow !== row.target) {
+        rowsToSave.push(row)
+      }
+    }
+  });
+
+  if (rowsToSave.length > 0) {
+    saveSegment(rowsToSave, 1);
+  }
+  if (isMove && allowed) {
+    moveToNextRange();
+  }
+  return { ...state }
+}
 
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
@@ -502,6 +565,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelectedLanguage(state, action);
     case "COPY_TRANSLATION_DATA_DATA":
       return copyTranslationDataToData(state, action);
+    case "HANDLE_TRACK_CHANGES":
+      return acceptRejectTrackChanges(state, action);
     default:
       return state;
   }

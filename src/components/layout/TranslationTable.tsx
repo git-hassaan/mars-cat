@@ -838,7 +838,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const preventInput = (event: any) => {
-    if (event.ctrlKey || event.metaKey) {
+    if (event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.key === 'F1' ||
+      event.key === 'F2' ||
+      event.key === 'F3' ||
+      event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle)
     }
     else {
@@ -846,11 +852,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }
 
-  const handlePasteText = (e: any) => {
-    e.preventDefault();
-    var text = e.clipboardData.getData('text/plain');
-    document.execCommand('insertText', false, text);
-  }
+  // const handlePasteText = (e: any) => {
+  //   e.preventDefault();
+  //   var text = e.clipboardData.getData('text/plain');
+  //   document.execCommand('insertText', false, text);
+  // }
 
   return (
     <Box id="table-id">
@@ -1063,7 +1069,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                         }}
                         onSelect={() => HandleFormatButtons(row.id, appState)}
                         onMouseOver={() => { setLock(row.isLocked) }}
-                        onPaste={(e) => handlePasteText(e)}
+                      // onPaste={(e) => handlePasteText(e)}
                       >
                         {row.isLocked ?
                           <div
