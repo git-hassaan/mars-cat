@@ -23,6 +23,7 @@ const ReplaceBody = (
     handleCaseCheck: any,
     handleReplaceAll: any,
     handleClearFilters: any,
+    handleSearchFilters: any,
     translationDataCount: any,
     markOption: any,
     appState: any,
@@ -56,9 +57,9 @@ const ReplaceBody = (
 
     return (
         <Box p={3} display="flex" justifyContent="flex-start">
-            <Box className={classes.searchIcon} mr={2.75}>
-                <Icons.ListSearchIcon className="custom_icon" />
-            </Box>
+            {/*<Box className={classes.searchIcon} mr={2.75}>*/}
+                {/*<Icons.ListSearchIcon className="custom_icon" />*/}
+            {/*</Box>*/}
             <Box className={classes.fieldWrap} position="relative">
                 <TextField
                     id='searchSourceText'
@@ -131,6 +132,11 @@ const ReplaceBody = (
                         label="Aa"
                     />
                 </LightTooltip>
+
+                <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
+                    <Icons.ListSearchIcon className="custom_icon" style={{ width: 50,color: '#ff700b' }}/>
+                </IconButton>
+
                 {(value || targetValue) ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}>

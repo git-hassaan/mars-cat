@@ -770,6 +770,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     instance1.unmark(markOption);
   };
 
+  const handleSearchFilters = (e: any) => {
+      appDispatch({type: "FILTERS",payload: { source: value, target: targetValue }});
+  };
+
   const handlePropagation = () => {
 
     appDispatch({
@@ -879,6 +883,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           handleCaseCheck,
           handleReplaceAll,
           handleClearFilters,
+          handleSearchFilters,
           translationDataCount,
           markOption,
           appState,
