@@ -91,7 +91,11 @@ export const useStyles = makeStyles((theme: Theme) =>
                 maxWidth: '25% !important',
             }
         },
-        paper: { minWidth: "500px", padding: "20px" },
+        paper: {
+            minWidth: "500px",
+            padding: "20px",
+            boxShadow: '0px 3px 5px 3px rgba(193, 199, 208, 0.2)'
+        },
         dialogTitle: {
             padding: '0',
             '& h2': {
@@ -108,6 +112,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         noTerm: {
             fontSize: '14px',
+        },
+        dialogBoxWrap: {
+            boxShadow: 'none'
         }
     }),
 );

@@ -959,9 +959,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     <Dialog
                                                                                         open={showConfirm}
                                                                                         onClose={handleNo}
+                                                                                        className={classes.dialogBoxWrap}
                                                                                         aria-labelledby="alert-dialog-title"
                                                                                         aria-describedby="alert-dialog-description"
                                                                                         classes={{ paper: classes.paper }}
+                                                                                        BackdropProps={{
+                                                                                            style: { backgroundColor: 'transparent', boxShadow: 'none' }
+                                                                                        }}
                                                                                     >
                                                                                         <DialogTitle
                                                                                             className={classes.dialogTitle}

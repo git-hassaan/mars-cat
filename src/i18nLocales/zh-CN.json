@@ -130,7 +130,8 @@
         "save": "cn-Save"
     },
     "filters": {
-        "allSegments": "cn-Segement filtering",
+        "segmentFiltering": "cn-Segement filtering",
+        "allSegments": "cn-All Segments",
         "empty": "cn-Empty",
         "containsTags": "cn-Contain Tags",
         "hundredMatches": "cn-100% Matches",
