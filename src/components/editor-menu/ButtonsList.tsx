@@ -59,7 +59,7 @@ const ButtonsList: any = [
         icon: <Icons.MemoryIcon />,
         type: 'MACHINE_TRANSLATION',
         options: [
-            { name: 'common.translateThis', type: 'TRANSLATE_SEGMENT' },
+            { name: 'editorMenu.translateThis', type: 'TRANSLATE_SEGMENT' },
             { name: 'editorMenu.translateAll', type: 'TRANSLATE_ALL' },
         ]
     }],

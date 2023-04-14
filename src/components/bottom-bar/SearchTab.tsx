@@ -133,7 +133,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                             <FormControlLabel
                                 value="1"
                                 control={<Radio checked={flag === "s"} />}
-                                label={t('translationTable.original')}
+                                label={t('translationTable.source')}
                             />
                             <FormControlLabel
                                 value="2"

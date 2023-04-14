@@ -12,7 +12,7 @@
         "settings": "Settings",
         "submit": "Submit",
         "segments": "Segments",
-        "sure": "Sure",
+        "sure": "Ok",
         "logout": "Logout"
     },
     "shortcuts": {
@@ -26,7 +26,10 @@
         "findReplace": "Find and Replace",
         "lastSentence": "Last Sentence",
         "nextSentence": "Next Sentence",
-        "relatedSearch": "Related Search"
+        "relatedSearch": "Related Search",
+        "translationRejected": "Translation Rejected",
+        "translationApproved": "Translation Approved",
+        "concordanceSearch": "Concordance Search"
     },
     "editorMenu": {
         "confirm": "Confirm",
@@ -130,7 +133,8 @@
         "save": "Save"
     },
     "filters": {
-        "allSegments": "Segement filtering",
+        "segmentFiltering": "Segement filtering",
+        "allSegments": "All Segments",
         "empty": "Empty",
         "containsTags": "Contain Tags",
         "hundredMatches": "100% Matches",
@@ -147,7 +151,7 @@
         "errorWarning": "Error/Warning"
     },
     "translationTable": {
-        "original": "Original",
+        "source": "Source",
         "replaceWith": "Replace with",
         "caseSensitive": "Case-sensitive",
         "refreshSegments": "Refresh segments",

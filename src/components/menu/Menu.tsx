@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle }: any) => {
   const classes = useStyles({});
-  const user_type = appState?.selectedService?.code == 'translation'?true:false;
+  const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
     return {
       width: "347px",
@@ -90,37 +90,31 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onDraft = (e: any) => {
-    console.log("onDraft ", e);
     menuData("draft");
   };
 
   const onTranslated = (e: any) => {
-    console.log("onTranslated ", e);
     menuData("translated");
   };
 
   const onReviewed = (e: any) => {
-    console.log("onReviewed ", e);
     menuData("reviewed");
   };
 
   const onTranslationApproved = (e: any) => {
-    console.log("onTranslationApproved ", e);
-
     menuData("approved");
   };
 
   const onTranslationRejected = (e: any) => {
-    console.log("onTranslationRejected ", e);
     menuData("rejected");
   };
 
   const onApplyMachineTranslation = (e: any) => {
-    console.log("onApplyMachineTranslation ", e);
+    menuData('machineTranslation');
   };
 
   const onApplyMachineTranslationWithoutTags = (e: any) => {
-    console.log("onApplyMachineTranslationWithoutTags ", e);
+    menuData('machineTranslationWithoutTags');
   };
 
   const onMultiEngineMachineTranslation = (e: any) => {
