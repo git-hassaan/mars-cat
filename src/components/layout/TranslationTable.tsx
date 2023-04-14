@@ -191,41 +191,41 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }, [show]);
 
-  useEffect(() => {
-    handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-
-    // Filtered Search
-    const dataArray = appState.data;
-    const idArray: any = [];
-
-    if (value !== "" || targetValue !== "") {
-      dataArray.forEach((row: any, index: number) => {
-        const sourceHTML: any = document.getElementById('source-td' + row.id);
-        const targetHTML: any = document.getElementById('custom-editor' + row.id);
-
-        const sourceElement: any = sourceHTML?.querySelector('mark');
-        const targetElement: any = targetHTML?.querySelector('mark');
-
-        if ((sourceElement || targetElement) && !idArray.find((item: any) => item === row.id)) {
-          idArray.push(row.id);
-        }
-
-      })
-      dataArray.forEach((row: any) => {
-        let editorHTML = document.getElementById("row" + row.id);
-        if (editorHTML)
-          if (idArray.some((elem: any) => elem === row.id))
-            editorHTML.style.display = "table-row";
-          else
-            editorHTML.style.display = "none";
-      });
-    } else dataArray.forEach((row: any) => {
-      let editorHTML = document.getElementById("row" + row.id);
-      if (editorHTML) editorHTML.style.display = "table-row";
-    });
-
-
-  }, [value, targetValue, markOption.caseSensitive])
+  // useEffect(() => {
+  //   handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+  //
+  //   // Filtered Search
+  //   const dataArray = appState.data;
+  //   const idArray: any = [];
+  //
+  //   if (value !== "" || targetValue !== "") {
+  //     dataArray.forEach((row: any, index: number) => {
+  //       const sourceHTML: any = document.getElementById('source-td' + row.id);
+  //       const targetHTML: any = document.getElementById('custom-editor' + row.id);
+  //
+  //       const sourceElement: any = sourceHTML?.querySelector('mark');
+  //       const targetElement: any = targetHTML?.querySelector('mark');
+  //
+  //       if ((sourceElement || targetElement) && !idArray.find((item: any) => item === row.id)) {
+  //         idArray.push(row.id);
+  //       }
+  //
+  //     })
+  //     dataArray.forEach((row: any) => {
+  //       let editorHTML = document.getElementById("row" + row.id);
+  //       if (editorHTML)
+  //         if (idArray.some((elem: any) => elem === row.id))
+  //           editorHTML.style.display = "table-row";
+  //         else
+  //           editorHTML.style.display = "none";
+  //     });
+  //   } else dataArray.forEach((row: any) => {
+  //     let editorHTML = document.getElementById("row" + row.id);
+  //     if (editorHTML) editorHTML.style.display = "table-row";
+  //   });
+  //
+  //
+  // }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
     setTranslationData(appState.data);
@@ -761,13 +761,17 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setValue("");
     setTargetValue("");
 
-    var contxt = document.querySelectorAll(".targetText");
-    var instance1 = new Mark(contxt);
-    instance1.unmark(markOption);
+    // var contxt = document.querySelectorAll(".targetText");
+    // var instance1 = new Mark(contxt);
+    // instance1.unmark(markOption);
+    //
+    // var contxt = document.querySelectorAll(".sourceText");
+    // var instance1 = new Mark(contxt);
+    // instance1.unmark(markOption);
+  };
 
-    var contxt = document.querySelectorAll(".sourceText");
-    var instance1 = new Mark(contxt);
-    instance1.unmark(markOption);
+  const handleSearchFilters = (e: any) => {
+      appDispatch({type: "FILTERS",payload: { source: value, target: targetValue }});
   };
 
   const handlePropagation = () => {
@@ -885,6 +889,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           handleCaseCheck,
           handleReplaceAll,
           handleClearFilters,
+          handleSearchFilters,
           translationDataCount,
           markOption,
           appState,

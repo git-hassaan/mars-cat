@@ -40,4 +40,5 @@ export interface IAppState {
   selectedRow: any;
   selectedService: any;
   selectedLanguage: any;
+  searchFilters: any;
 }

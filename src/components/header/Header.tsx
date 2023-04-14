@@ -63,11 +63,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     fileId: fileId,
                     projectId: projectId,
                     tl: targetLang,
-                    currentPage: currentPage
+                    currentPage: currentPage,
+                    source: appState.searchFilters?.source,
+                    target: appState.searchFilters?.target
                 }
             })
         }
-    }, [fileId, currentPage, targetLang]);
+    }, [fileId, currentPage, targetLang, appState.searchFilters]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);

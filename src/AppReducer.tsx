@@ -23,6 +23,7 @@ export const initialState: IAppState = {
   addNewTerm: { flag: "s", text: "" },
   user_type: { translate: false },
   selectedRow: {},
+  searchFilters: {},
   selectedService: {},
   selectedLanguage: {}
 };
@@ -47,6 +48,14 @@ const setSelected = (state: IAppState, action: IAction) => {
 const setSelectedService = (state: IAppState, action: IAction) => {
 
   state.selectedService = action?.payload;
+
+  return { ...state };
+};
+
+
+const setFilters = (state: IAppState, action: IAction) => {
+
+  state.searchFilters = action?.payload;
 
   return { ...state };
 };
@@ -548,6 +557,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return addNewTerm(state, action);
     case "SELECTED":
       return setSelected(state, action);
+    case "FILTERS":
+      return setFilters(state, action);
     case "SELECTED_SERVICE":
       return setSelectedService(state, action);
     case "SELECTED_LANGUAGE":
