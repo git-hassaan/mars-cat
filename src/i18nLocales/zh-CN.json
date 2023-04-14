@@ -26,7 +26,10 @@
         "findReplace": "cn-Find and Replace",
         "lastSentence": "cn-Last Sentence",
         "nextSentence": "cn-Next Sentence",
-        "relatedSearch": "cn-Related Search"
+        "relatedSearch": "cn-Related Search",
+        "translationRejected": "cn-Translation Rejected",
+        "translationApproved": "cn-Translation Approved",
+        "concordanceSearch": "cn-Concordance Search"
     },
     "editorMenu": {
         "confirm": "cn-Confirm",
@@ -148,7 +151,7 @@
         "errorWarning": "cn-Error/Warning"
     },
     "translationTable": {
-        "original": "cn-Original",
+        "source": "cn-Source",
         "replaceWith": "cn-Replace with",
         "caseSensitive": "cn-Case-sensitive",
         "refreshSegments": "cn-Refresh segments",

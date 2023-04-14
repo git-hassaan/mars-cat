@@ -26,7 +26,10 @@
         "findReplace": "Find and Replace",
         "lastSentence": "Last Sentence",
         "nextSentence": "Next Sentence",
-        "relatedSearch": "Related Search"
+        "relatedSearch": "Related Search",
+        "translationRejected": "Translation Rejected",
+        "translationApproved": "Translation Approved",
+        "concordanceSearch": "Concordance Search"
     },
     "editorMenu": {
         "confirm": "Confirm",
@@ -148,7 +151,7 @@
         "errorWarning": "Error/Warning"
     },
     "translationTable": {
-        "original": "Original",
+        "source": "Source",
         "replaceWith": "Replace with",
         "caseSensitive": "Case-sensitive",
         "refreshSegments": "Refresh segments",

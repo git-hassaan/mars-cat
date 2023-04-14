@@ -13,5 +13,8 @@ const shortcutList = [
   { name: "shortcuts.lastSentence", wkey: "Alt + Up", mkey: "Opt + Up" },
   { name: "shortcuts.nextSentence", wkey: "Alt + Down", mkey: "Opt + Down" },
   { name: "shortcuts.relatedSearch", wkey: "Alt + F", mkey: "Opt + F" },
+  { name: "shortcuts.translationRejected", wkey: "Alt + P", mkey: "Opt + P" },
+  { name: "shortcuts.translationApproved", wkey: "Alt + A", mkey: "Opt + A" },
+  { name: "shortcuts.concordanceSearch", wkey: "F3", mkey: "F3" },
 ];
 export default shortcutList; 
