@@ -5,8 +5,9 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
     pagination{    
       totalPages
       currentPage
-  }
-  segments{
+      totalRecords
+    }
+    segments{
         sSegmentId
         tSegmentId
         source
@@ -16,9 +17,8 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
         isLocked
         tStatusType
         tStatusValue
+    }
   }
-  
-}
   getFileProgress(projectId: $projectId, fileId: $fileId, tl: $tl){
     totalSegments
     totalTranslated

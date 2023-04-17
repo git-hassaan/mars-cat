@@ -98,7 +98,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={(targetValue && replaceValue) === "" || translationDataCount <= 0 ? true : false}
+                        disabled={(targetValue && replaceValue) === "" || appState.pagination.totalRecords <= 0 ? true : false}
                         onClick={handleReplaceWith}
                     >
                         {t("common.replace")}
@@ -109,7 +109,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={(targetValue && replaceValue) === "" || translationDataCount <= 0 ? true : false}
+                        disabled={(targetValue && replaceValue) === "" || appState.pagination.totalRecords <= 0 ? true : false}
                         onClick={handleReplaceAll}
                     >
                         {t("translationTable.replaceAll")}

@@ -134,13 +134,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     if (data) {
 
         let temp = translationData;
-        let id = selectedRow.id;
+        let id = selectedRow?.id;
         let d = data?.getSegmentTranslations;
         if (d && translationDataFlag === true) {
             setTranslationDataFlag(false);
             // let res = translationData.filter((item: any) => item.id === selectedRow.id );
             let res = translationData.filter(function (item: any) {
-                if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
+                if (item.id !== selectedRow?.id || item.language != appState.selectedLanguage)
                     return false;
 
                 return true;
