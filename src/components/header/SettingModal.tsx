@@ -13,7 +13,7 @@ interface IProps {
 
 const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: IProps) => {
     const classes = useStyles();
-    const [size, setSize] = React.useState<number | number[]>(13);
+    const [size, setSize] = React.useState<number | number[]>(14);
     const [mode, setMode] = React.useState(themeType);
     const { i18n } = useTranslation();
     const [laguage, setLanguage] = React.useState("en");

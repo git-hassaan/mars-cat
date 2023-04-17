@@ -216,7 +216,7 @@ const ActionWraper = ({
   }
   const [state, setState] = useState([
     {
-      name: t('filters.allSegments'),
+      name: t('filters.segmentFiltering'),
       status: true,
     },
   ]);
@@ -224,7 +224,7 @@ const ActionWraper = ({
   useEffect(() => {
     setState([
       {
-        name: t('filters.allSegments'),
+        name: t('filters.segmentFiltering'),
         status: true,
       }
     ]);
@@ -236,10 +236,13 @@ const ActionWraper = ({
   ) => {
     const check = event.target.checked;
     const data: any = { name: name, status: check };
-
+    // if (name === t('filters.allSegments') && event.target.checked === false) {
+    //   setState([{ name: t('filters.segmentFiltering'), status: true }]);
+    // }
     if (name === t('filters.allSegments')) {
       setState([{ name: t('filters.allSegments'), status: true }]);
-    } else if (name !== t('filters.allSegments') && event.target.checked === true) {
+    }
+    else if (name !== t('filters.allSegments') && event.target.checked === true) {
       state.push(data);
       setState((prev) => {
         const newState = prev.filter((prev) => prev.name !== t('filters.allSegments'));
@@ -404,7 +407,7 @@ const ActionWraper = ({
                     {item.icon}
                     <Typography variant="body2">
                       {" "}
-                      {item.type === "ALL_SEGMENTS" ? t(state[0].name) : t(item.name)}
+                      {item.type === "ALL_SEGMENTS" ? state.length > 0 ? t(state[0].name) : t('filters.segmentFiltering') : t(item.name)}
                     </Typography>
                     {item.options && (
                       <ArrowDropDownIcon className={classes.actionIcon} />

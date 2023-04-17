@@ -959,9 +959,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                     <Dialog
                                                                                         open={showConfirm}
                                                                                         onClose={handleNo}
+                                                                                        className={classes.dialogBoxWrap}
                                                                                         aria-labelledby="alert-dialog-title"
                                                                                         aria-describedby="alert-dialog-description"
                                                                                         classes={{ paper: classes.paper }}
+                                                                                        BackdropProps={{
+                                                                                            style: { backgroundColor: 'transparent', boxShadow: 'none' }
+                                                                                        }}
                                                                                     >
                                                                                         <DialogTitle
                                                                                             className={classes.dialogTitle}
@@ -1072,6 +1076,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
+                                                            disabled={rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
@@ -1104,7 +1109,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
 
                                                     <Button variant="contained" component="label">
                                                         {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, .xlsx" hidden />
+                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
                                                     </Button>
                                                 </Box>
                                             </Box>
@@ -1127,6 +1132,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
+                                                            disabled={rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
@@ -1139,7 +1145,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                 <Box>
                                                     <Button variant="contained" component="label">
                                                         {t('verify.import')} CSV/Excel
-                                                        <input type="file" hidden />
+                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
                                                     </Button>
                                                 </Box>
                                             </Box>
