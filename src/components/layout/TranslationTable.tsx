@@ -41,6 +41,8 @@ import {
   ReplaceSearch,
 } from "src/components/index";
 import { useTranslation } from "react-i18next";
+import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTranslation";
+import GET_FILESEGMENTS_BY_LANGUAGE from "src/helpers/queries/GetFileSegBySrcLang";
 
 interface IProps {
   appState: IAppState;
@@ -51,9 +53,10 @@ interface IProps {
   currentPage: any,
   handlePage: any,
   setTbRowData: any,
+  headerData: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -110,9 +113,33 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       setData(data);
 
       // console.log('translationData',translationData);
-
       // setTranslationData()
       // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
+
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
+  const [ReplaceSegmentTranslation] = useMutation(REPLACE_SEGMENT_TRANSLATION, {
+    errorPolicy: 'all',
+    onCompleted: (data: any) => {
+
+      let replacedData = data.replaceSegmentTranslation.data;
+
+      appState.data.forEach((row: any) => {
+
+        if (replacedData.find((item: any) => item.segmentId === row.id)) {
+
+          let translatedText = replacedData.find((item: any) => item.segmentId === row.id).translatedText;
+          row.target = translatedText;
+          let doc = document.getElementById("custom-editor" + row.id);
+          if (doc) {
+            doc.innerHTML = translatedText;
+          }
+        }
+      })
 
     }, onError: (error: any) => {
 
@@ -415,7 +442,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const handleCaseCheck = () => {
-    setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
+    setCaseSensitive(!caseSensitive);
+    // setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
   };
 
   const checkDraft = (row: ISegment) => {
@@ -726,35 +754,61 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   }
 
   const handleReplaceWith = async (e: any) => {
-    if (targetValue !== "") {
-      let replacedData: any = await HandleReplaceWith({
-        targetValue,
-        translationData,
-        replaceValue,
-        markOption,
-        onSaveSegments
-      });
-      if (replacedData && replacedData.length > 0) {
-        setTranslationData(replacedData);
-        handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
-      }
+    // if (targetValue !== "") {
+    //   let replacedData: any = await HandleReplaceWith({
+    //     targetValue,
+    //     translationData,
+    //     replaceValue,
+    //     markOption,
+    //     onSaveSegments
+    //   });
+    //   if (replacedData && replacedData.length > 0) {
+    //     setTranslationData(replacedData);
+    //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
+    //   }
+    // }
+
+    let data: any = [];
+
+    data = {
+      projectId: headerData.id,
+      fileId: headerData?.files[0]?.id,
+      isReplaceAll: false,
+      caseSensitive: false,
+      find: targetValue,
+      replace: replaceValue
     }
+
+    ReplaceSegmentTranslation({ variables: data });
   };
 
   const handleReplaceAll = async (e: any) => {
-    if (value !== "" || targetValue !== "") {
-      let replacedData: any = await HandleReplaceAll({
-        targetValue,
-        translationData,
-        replaceValue,
-        markOption,
-        onSaveSegments
-      });
-      if (replacedData && replacedData.length > 0) {
-        setTranslationData(replacedData);
-        handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
-      }
+    // if (value !== "" || targetValue !== "") {
+    //   let replacedData: any = await HandleReplaceAll({
+    //     targetValue,
+    //     translationData,
+    //     replaceValue,
+    //     markOption,
+    //     onSaveSegments
+    //   });
+    //   if (replacedData && replacedData.length > 0) {
+    //     setTranslationData(replacedData);
+    //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
+    //   }
+    // }
+
+    let data: any = [];
+
+    data = {
+      projectId: headerData.id,
+      fileId: headerData?.files[0]?.id,
+      isReplaceAll: true,
+      caseSensitive: false,
+      find: targetValue,
+      replace: replaceValue
     }
+
+    ReplaceSegmentTranslation({ variables: data });
   };
 
   const handleClearFilters = (e: any) => {
@@ -771,7 +825,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const handleSearchFilters = (e: any) => {
-      appDispatch({type: "FILTERS",payload: { source: value, target: targetValue }});
+    appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue, case: caseSensitive } });
   };
 
   const handlePropagation = () => {
@@ -894,7 +948,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           markOption,
           appState,
           replaceValue,
-          handleBothSearches
+          handleBothSearches,
+          caseSensitive
         )}
 
         <Divider />

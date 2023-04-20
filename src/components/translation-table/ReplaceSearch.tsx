@@ -29,13 +29,12 @@ const ReplaceBody = (
     appState: any,
     replaceValue: any,
     handleBothSearches: any,
+    caseSensitive: any
 ) => {
 
-    const [caseSensitive, setCaseSensitive]: any = useState(false);
-
-    useEffect(() => {
-        setCaseSensitive(markOption.caseSensitive)
-    }, [markOption.caseSensitive])
+    // useEffect(() => {
+    //     setCaseSensitive(markOption.caseSensitive)
+    // }, [markOption.caseSensitive])
 
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
@@ -58,7 +57,7 @@ const ReplaceBody = (
     return (
         <Box p={3} display="flex" justifyContent="flex-start">
             {/*<Box className={classes.searchIcon} mr={2.75}>*/}
-                {/*<Icons.ListSearchIcon className="custom_icon" />*/}
+            {/*<Icons.ListSearchIcon className="custom_icon" />*/}
             {/*</Box>*/}
             <Box className={classes.fieldWrap} position="relative">
                 <TextField
@@ -134,7 +133,7 @@ const ReplaceBody = (
                 </LightTooltip>
 
                 <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
-                    <Icons.ListSearchIcon className="custom_icon" style={{ width: 50,color: '#ff700b' }}/>
+                    <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b' }} />
                 </IconButton>
 
                 {(value || targetValue) ? (

@@ -65,7 +65,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     tl: targetLang,
                     currentPage: currentPage,
                     source: appState.searchFilters?.source,
-                    target: appState.searchFilters?.target
+                    target: appState.searchFilters?.target,
+                    caseSensitive: appState.searchFilters?.case,
                 }
             })
         }

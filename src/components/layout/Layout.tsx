@@ -37,6 +37,7 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 						currentPage={currentPage}
 						handlePage={handlePage}
 						setTbRowData={setTbRowData}
+						headerData={headerData}
 					/>
 
 				</Grid>
