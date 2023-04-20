@@ -442,7 +442,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const handleCaseCheck = () => {
-    setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
+    setCaseSensitive(!caseSensitive);
+    // setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
   };
 
   const checkDraft = (row: ISegment) => {
@@ -824,7 +825,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const handleSearchFilters = (e: any) => {
-    appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue } });
+    appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue, case: caseSensitive } });
   };
 
   const handlePropagation = () => {
@@ -947,7 +948,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           markOption,
           appState,
           replaceValue,
-          handleBothSearches
+          handleBothSearches,
+          caseSensitive
         )}
 
         <Divider />
