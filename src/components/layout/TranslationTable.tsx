@@ -26,6 +26,7 @@ import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
 import CloseIcon from '@material-ui/icons/Close';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
+import { styled } from '@material-ui/styles';
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -912,6 +913,50 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   //   document.execCommand('insertText', false, text);
   // }
 
+    function CustomNoRowsOverlay() {
+        return (
+            <div className={classes.noRecordFoundContainer}>
+                <svg
+                    aria-hidden
+                    focusable="false"
+                >
+                    <g fill="none" fillRule="evenodd">
+                        <g transform="translate(24 31.67)">
+                            <ellipse
+                                className="ant-empty-img-5"
+                                cx="67.797"
+                                cy="106.89"
+                                rx="67.797"
+                                ry="12.668"
+                            />
+                            <path
+                                className="ant-empty-img-1"
+                                d="M122.034 69.674L98.109 40.229c-1.148-1.386-2.826-2.225-4.593-2.225h-51.44c-1.766 0-3.444.839-4.592 2.225L13.56 69.674v15.383h108.475V69.674z"
+                            />
+                            <path
+                                className="ant-empty-img-2"
+                                d="M33.83 0h67.933a4 4 0 0 1 4 4v93.344a4 4 0 0 1-4 4H33.83a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z"
+                            />
+                            <path
+                                className="ant-empty-img-3"
+                                d="M42.678 9.953h50.237a2 2 0 0 1 2 2V36.91a2 2 0 0 1-2 2H42.678a2 2 0 0 1-2-2V11.953a2 2 0 0 1 2-2zM42.94 49.767h49.713a2.262 2.262 0 1 1 0 4.524H42.94a2.262 2.262 0 0 1 0-4.524zM42.94 61.53h49.713a2.262 2.262 0 1 1 0 4.525H42.94a2.262 2.262 0 0 1 0-4.525zM121.813 105.032c-.775 3.071-3.497 5.36-6.735 5.36H20.515c-3.238 0-5.96-2.29-6.734-5.36a7.309 7.309 0 0 1-.222-1.79V69.675h26.318c2.907 0 5.25 2.448 5.25 5.42v.04c0 2.971 2.37 5.37 5.277 5.37h34.785c2.907 0 5.277-2.421 5.277-5.393V75.1c0-2.972 2.343-5.426 5.25-5.426h26.318v33.569c0 .617-.077 1.216-.221 1.789z"
+                            />
+                        </g>
+                        <path
+                            className="ant-empty-img-3"
+                            d="M149.121 33.292l-6.83 2.65a1 1 0 0 1-1.317-1.23l1.937-6.207c-2.589-2.944-4.109-6.534-4.109-10.408C138.802 8.102 148.92 0 161.402 0 173.881 0 184 8.102 184 18.097c0 9.995-10.118 18.097-22.599 18.097-4.528 0-8.744-1.066-12.28-2.902z"
+                        />
+                        <g className="ant-empty-img-4" transform="translate(149.65 15.383)">
+                            <ellipse cx="20.654" cy="3.167" rx="2.849" ry="2.815" />
+                            <path d="M5.698 5.63H0L2.898.704zM9.259.704h4.985V5.63H9.259z" />
+                        </g>
+                    </g>
+                </svg>
+                <Box sx={{ mt: 1 }}>Sorry! No Record Found</Box>
+            </div>
+        );
+    }
+
   return (
     <Box id="table-id">
       {show ? (
@@ -961,224 +1006,230 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
             >
               <TableBody id="custom-table">
                 {/*{translationData && JSON.stringify(translationData[0].target)}*/}
+
+                {translationData && translationData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay/>}
+
                 {translationData &&
                   translationData.map((row: ISegment, ind: any) => (
-                    <TableRow
-                      key={row.id}
-                      className={`${selected === row.id ? "active" : ""}`}
-                      id={"row" + row?.id}
-                    // onClick={() => appState.selected = row.id}
-                    >
-                      <TableCell
-                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                        suppressContentEditableWarning={true}
-                        id={"row-id" + row.id}
-                        onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
-                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
-                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                        onKeyDown={(e: any) => preventInput(e)}
-                        onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
-                        className={classes.hideCursor}
-                      >
-                        <Box
-                          style={style()}
-                          display="flex"
-                          justifyContent="space-between"
-                          alignItems="baseline"
-                        >
-                          <Box textAlign={'center'} width={"28px"}>{row.segmentCount}</Box>
+                      <>
+                          {row.source!="" ?<TableRow
+                              key={row.id}
+                              className={`${selected === row.id ? "active" : ""}`}
+                              id={"row" + row?.id}
+                              // onClick={() => appState.selected = row.id}
+                          >
+                              <TableCell
+                                  contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                  suppressContentEditableWarning={true}
+                                  id={"row-id" + row.id}
+                                  onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
+                                  onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                                  onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                                  onKeyDown={(e: any) => preventInput(e)}
+                                  onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
+                                  className={classes.hideCursor}
+                              >
+                                  <Box
+                                      style={style()}
+                                      display="flex"
+                                      justifyContent="space-between"
+                                      alignItems="baseline"
+                                  >
+                                      <Box textAlign={'center'} width={"28px"}>{row.segmentCount}</Box>
 
-                          {propagaionData &&
-                            propagaionData.map(
-                              (item1: any, propIndex: number) =>
-                                item1.map((item2: any, i: number) => {
-                                  // if (item2.id !== row.id) return null;
-                                  if (item2.id === row.id) {
-                                    if (
-                                      propagaionData[propIndex][i][
-                                      "propagation"
-                                      ] === true ||
-                                      propagaionData[propIndex][i][
-                                      "propagation"
-                                      ] === false
-                                    ) {
-                                      return (
-                                        <Box marginLeft={"4px"} key={i}>
-                                          <IconButton
-                                            style={{ padding: "8px" }}
-                                            onClick={(e) =>
-                                              ClickPropagationFlow(
-                                                e,
-                                                item2.id,
-                                                propagaionData,
-                                                setPropagaionData
-                                              )
-                                            }
-                                          >
-                                            <Icons.LinkOutlinedIcon
-                                              color={
-                                                propagaionData[propIndex][i][
-                                                  "propagation"
-                                                ]
-                                                  ? "primary"
-                                                  : "disabled"
-                                              }
-                                              className="font_14"
-                                            />
-                                          </IconButton>
-                                        </Box>
-                                      );
-                                    } else {
-                                      return <></>
-                                    }
+                                      {propagaionData &&
+                                      propagaionData.map(
+                                          (item1: any, propIndex: number) =>
+                                              item1.map((item2: any, i: number) => {
+                                                  // if (item2.id !== row.id) return null;
+                                                  if (item2.id === row.id) {
+                                                      if (
+                                                          propagaionData[propIndex][i][
+                                                              "propagation"
+                                                              ] === true ||
+                                                          propagaionData[propIndex][i][
+                                                              "propagation"
+                                                              ] === false
+                                                      ) {
+                                                          return (
+                                                              <Box marginLeft={"4px"} key={i}>
+                                                                  <IconButton
+                                                                      style={{ padding: "8px" }}
+                                                                      onClick={(e) =>
+                                                                          ClickPropagationFlow(
+                                                                              e,
+                                                                              item2.id,
+                                                                              propagaionData,
+                                                                              setPropagaionData
+                                                                          )
+                                                                      }
+                                                                  >
+                                                                      <Icons.LinkOutlinedIcon
+                                                                          color={
+                                                                              propagaionData[propIndex][i][
+                                                                                  "propagation"
+                                                                                  ]
+                                                                                  ? "primary"
+                                                                                  : "disabled"
+                                                                          }
+                                                                          className="font_14"
+                                                                      />
+                                                                  </IconButton>
+                                                              </Box>
+                                                          );
+                                                      } else {
+                                                          return <></>
+                                                      }
+                                                  }
+                                                  else {
+                                                      return <></>
+                                                  }
+                                              })
+                                      )}
+                                  </Box>
+                              </TableCell>
+
+                              <TableCell
+                                  className="sourceText"
+                                  id={"source-td" + row.id}
+                                  contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                  suppressContentEditableWarning={true}
+                                  onFocus={(e: any) => handleFocusSource(e, row)}
+                                  onDrop={(e) => e.preventDefault()}
+                                  onKeyDown={(e: any) => preventInput(e)}
+                                  onInput={(e: any) => handleInput(e, row)}
+                                  onClick={() => { appState.selected = row.id; handlePropagation() }}
+                              >
+                                  <div
+                                      style={style()}
+                                      dangerouslySetInnerHTML={{
+                                          __html: renderTags(row.source),
+                                      }}
+                                  />
+                                  <a onClick={() => { if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
+                                      <Icons.LogoutIcon
+                                          className={`${classes.sourceIcon} custom_icon`}
+                                          style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
+                                      />
+                                  </a>
+                              </TableCell>
+
+                              <TableCell
+                                  contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                  suppressContentEditableWarning={true}
+                                  id={"status-cell" + row.id}
+                                  onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
+                                  onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                                  onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                                  onKeyDown={(e: any) => preventInput(e)}
+                                  className={classes.hideCursor}
+                              >
+                                  <Box style={style()}>
+                                      <Box style={{ float: "left" }}>
+                                          {row.isLocked === true
+                                              ? GetIcon(classes, "lock", "")
+                                              :
+                                              GetIcon(classes, row.state, row?.tStatusValue)}
+                                      </Box>
+                                      <Box style={{ float: "right" }}>
+
+                                          {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
+                                              <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
+                                                  <div>
+                                                      {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                                  </div>
+                                              </LightTooltip>
+                                              :
+                                              <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
+                                                  <div>
+                                                      {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                                  </div>
+                                              </LightTooltip>
+                                          }
+                                      </Box>
+                                  </Box>
+                              </TableCell>
+
+                              <TableCell
+                                  className="targetText"
+                                  id={"custom-editor" + row.id}
+                                  suppressContentEditableWarning={true}
+                                  contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                  onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
+                                  onDrop={(e) => handleDrop(e)}
+                                  onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
+                                  onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                                  // onMouseEnter={() => { setCaretPos(row); }}
+                                  // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
+                                  onBlur={(e) => {
+                                      e?.preventDefault();
+                                      onSaveSegments(translationData[ind], 0);
+                                  }}
+                                  onInput={(e: any) => {
+                                      if (row.state !== "draft") {
+                                          checkDraft(row);
+                                      }
+                                      handleInput(e, row)
+                                  }}
+                                  onSelect={() => HandleFormatButtons(row.id, appState)}
+                                  onMouseOver={() => { setLock(row.isLocked) }}
+                                  // onPaste={(e) => handlePasteText(e)}
+                              >
+                                  {row.isLocked ?
+                                      <div
+                                          className={'disableInput'}
+                                          dangerouslySetInnerHTML={{
+                                              __html: renderTags(row.target),
+                                          }}
+                                      /> :
+                                      <div
+                                          dangerouslySetInnerHTML={{
+                                              __html: renderTags(row.target),
+                                          }}
+                                      />
                                   }
-                                  else {
-                                    return <></>
-                                  }
-                                })
-                            )}
-                        </Box>
-                      </TableCell>
+                              </TableCell>
 
-                      <TableCell
-                        className="sourceText"
-                        id={"source-td" + row.id}
-                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                        suppressContentEditableWarning={true}
-                        onFocus={(e: any) => handleFocusSource(e, row)}
-                        onDrop={(e) => e.preventDefault()}
-                        onKeyDown={(e: any) => preventInput(e)}
-                        onInput={(e: any) => handleInput(e, row)}
-                        onClick={() => { appState.selected = row.id; handlePropagation() }}
-                      >
-                        <div
-                          style={style()}
-                          dangerouslySetInnerHTML={{
-                            __html: renderTags(row.source),
-                          }}
-                        />
-                        <a onClick={() => { if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
-                          <Icons.LogoutIcon
-                            className={`${classes.sourceIcon} custom_icon`}
-                            style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
-                          />
-                        </a>
-                      </TableCell>
+                              <TableCell
+                                  contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                  suppressContentEditableWarning={true}
+                                  id={"info-cell" + row.id}
+                                  onContextMenu={(e: any) => {
+                                      if (appState.selectedService.isAssigned === 0) {
+                                          e.stopPropagation();
+                                          return;
+                                      }
+                                      e.stopPropagation();
+                                      e.preventDefault();
+                                      handleContextMenu(e);
+                                      handleFocusInfo(e, row);
+                                  }}
+                                  onKeyDown={(e: any) => preventInput(e)}
+                                  onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                                  onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); }}
+                                  className={classes.hideCursor}
+                              >
+                                  <Box
+                                      style={style()}
+                                      display="flex"
+                                      justifyContent="space-between"
+                                      alignItems="center"
+                                      className={classes.qaIcons}
+                                  >
+                                      <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
+                                          <Icons.HelpOutlineRoundedIcon
+                                              style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
+                                              onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); changeTab(row.id) }}
+                                          />
+                                      </LightTooltip>
+                                      <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
+                                          <Icons.WarningIcon color="primary" />
+                                      </LightTooltipError>
+                                  </Box>
+                              </TableCell>
+                          </TableRow>:''}
 
-                      <TableCell
-                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                        suppressContentEditableWarning={true}
-                        id={"status-cell" + row.id}
-                        onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
-                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
-                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                        onKeyDown={(e: any) => preventInput(e)}
-                        className={classes.hideCursor}
-                      >
-                        <Box style={style()}>
-                          <Box style={{ float: "left" }}>
-                            {row.isLocked === true
-                              ? GetIcon(classes, "lock", "")
-                              :
-                              GetIcon(classes, row.state, row?.tStatusValue)}
-                          </Box>
-                          <Box style={{ float: "right" }}>
-
-                            {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
-                              <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
-                                <div>
-                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
-                                </div>
-                              </LightTooltip>
-                              :
-                              <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
-                                <div>
-                                  {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
-                                </div>
-                              </LightTooltip>
-                            }
-                          </Box>
-                        </Box>
-                      </TableCell>
-
-                      <TableCell
-                        className="targetText"
-                        id={"custom-editor" + row.id}
-                        suppressContentEditableWarning={true}
-                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                        onDrop={(e) => handleDrop(e)}
-                        onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
-                        onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                        // onMouseEnter={() => { setCaretPos(row); }}
-                        // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
-                        onBlur={(e) => {
-                          e?.preventDefault();
-                          onSaveSegments(translationData[ind], 0);
-                        }}
-                        onInput={(e: any) => {
-                          if (row.state !== "draft") {
-                            checkDraft(row);
-                          }
-                          handleInput(e, row)
-                        }}
-                        onSelect={() => HandleFormatButtons(row.id, appState)}
-                        onMouseOver={() => { setLock(row.isLocked) }}
-                      // onPaste={(e) => handlePasteText(e)}
-                      >
-                        {row.isLocked ?
-                          <div
-                            className={'disableInput'}
-                            dangerouslySetInnerHTML={{
-                              __html: renderTags(row.target),
-                            }}
-                          /> :
-                          <div
-                            dangerouslySetInnerHTML={{
-                              __html: renderTags(row.target),
-                            }}
-                          />
-                        }
-                      </TableCell>
-
-                      <TableCell
-                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                        suppressContentEditableWarning={true}
-                        id={"info-cell" + row.id}
-                        onContextMenu={(e: any) => {
-                          if (appState.selectedService.isAssigned === 0) {
-                            e.stopPropagation();
-                            return;
-                          }
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleContextMenu(e);
-                          handleFocusInfo(e, row);
-                        }}
-                        onKeyDown={(e: any) => preventInput(e)}
-                        onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
-                        onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); }}
-                        className={classes.hideCursor}
-                      >
-                        <Box
-                          style={style()}
-                          display="flex"
-                          justifyContent="space-between"
-                          alignItems="center"
-                          className={classes.qaIcons}
-                        >
-                          <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
-                            <Icons.HelpOutlineRoundedIcon
-                              style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
-                              onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); changeTab(row.id) }}
-                            />
-                          </LightTooltip>
-                          <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
-                            <Icons.WarningIcon color="primary" />
-                          </LightTooltipError>
-                        </Box>
-                      </TableCell>
-                    </TableRow>
+                      </>
                   ))}
               </TableBody>
             </Table>
