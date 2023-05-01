@@ -44,6 +44,7 @@ import {
 import { useTranslation } from "react-i18next";
 import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTranslation";
 import GET_FILESEGMENTS_BY_LANGUAGE from "src/helpers/queries/GetFileSegBySrcLang";
+import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegmentTranslation";
 
 interface IProps {
   appState: IAppState;
@@ -122,6 +123,34 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       alert(error);
     }
   });
+
+  const [copyAllPagesSegments, { loading: loadingCopySegments }] = useMutation(COPY_ALL_PAGES_SEGMENTS, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+          projectId: headerData?.id,
+          fileId: headerData?.files[0]?.id,
+          tl: appState.selectedLanguage
+      }
+    },
+    onCompleted: (data: any) => {
+        appDispatch({
+            type: "COPY_ALL",
+            payload: appState
+        });
+
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+    // hitCopyAllPages
+
+  useEffect(() => {
+      if(appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
+          copyAllPagesSegments();
+      }
+  },[appState.hitCopyAllPages]);
 
   const [ReplaceSegmentTranslation] = useMutation(REPLACE_SEGMENT_TRANSLATION, {
     errorPolicy: 'all',

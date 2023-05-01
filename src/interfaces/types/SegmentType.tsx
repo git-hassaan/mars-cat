@@ -43,4 +43,5 @@ export interface IAppState {
   searchFilters: any;
   searchCounts: any;
   hitSearchFilters: any;
+  hitCopyAllPages: any;
 }

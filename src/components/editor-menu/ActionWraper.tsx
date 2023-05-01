@@ -102,6 +102,7 @@ const ActionWraper = ({
   };
 
   const handleMenuClick = (index: number, type: string) => {
+
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
     if (type === "CONFIRM" || type === "CONFIRM_CURRENT") {
@@ -131,7 +132,16 @@ const ActionWraper = ({
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
       alert("Translate all Segments");
-    } else {
+    } else if(type === "COPY_ALL_PAGES") {
+          let copyVal = 1;
+          if(appState.hitCopyAllPages == 1) {
+              copyVal = 2
+          } else if(appState.hitCopyAllPages == 2) {
+              copyVal = 1
+          }
+
+          appDispatch({ type: type, payload: copyVal });
+      } else {
       console.log("click");
       appDispatch({
         type: type,

@@ -29,6 +29,7 @@ export const initialState: IAppState = {
   selectedLanguage: {},
   searchCounts: {},
   hitSearchFilters: 0,
+  hitCopyAllPages: 0,
 };
 
 let focus: any;
@@ -226,6 +227,13 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
     }
   });
   saveSegment(rowsToSave);
+  return { ...state };
+};
+
+const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
+  state.hitCopyAllPages = action.payload;
+  // alert('sd1');??
+
   return { ...state };
 };
 
@@ -552,6 +560,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return copySourceToTarget(state, action);
     case "COPY_ALL":
       return copyAllSourceToTarget(state, action);
+    case "COPY_ALL_PAGES":
+      return copyAllPagesSourceToTarget(state, action);
     case "CLEAR":
       return clearTranslation(state, action);
     case "CLEAR_ALL":

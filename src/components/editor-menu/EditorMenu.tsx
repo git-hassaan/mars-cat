@@ -15,8 +15,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
   const classes = useStyles();
   const [state, dispatch] = useReducer(ActionReducer, intialState);
 
-  useEffect(() => {
-  }, [appState.formatter])
+  // useEffect(() => {
+  // }, [appState.formatter])
 
   const handleClick = (type: string) => {
     if (
