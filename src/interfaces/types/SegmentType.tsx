@@ -42,4 +42,5 @@ export interface IAppState {
   selectedLanguage: any;
   searchFilters: any;
   searchCounts: any;
+  hitSearchFilters: any;
 }

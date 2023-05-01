@@ -239,6 +239,7 @@ const ActionWraper = ({
     // if (name === t('filters.allSegments') && event.target.checked === false) {
     //   setState([{ name: t('filters.segmentFiltering'), status: true }]);
     // }
+
     if (name === t('filters.allSegments')) {
       setState([{ name: t('filters.allSegments'), status: true }]);
     }
@@ -264,10 +265,12 @@ const ActionWraper = ({
 
 
   useEffect(() => {
-    const filters = state.map((item: any) => item.name);
+    const filters:any = state.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
-    if (filters[0] !== t('filters.allSegments')) {
+    // console.log(filters)
+    // !== t('filters.empty')
+    if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering')) ) {
       dataArray.forEach((row: any, index: number) => {
         const val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
         const match = parseInt(val?.matchRate?.replace('%', ''));
@@ -318,6 +321,21 @@ const ActionWraper = ({
       let editorHTML = document.getElementById("row" + row.id);
       if (editorHTML) editorHTML.style.display = "table-row";
     });
+
+    if(filters.includes(t('filters.empty'))) {
+
+        let hitFilters = 1;
+        if(appState.hitSearchFilters == 1) {
+            hitFilters = 2;
+        } else if(appState.hitSearchFilters == 2) {
+            hitFilters = 1;
+        }
+
+        appDispatch({
+            type: "SEARCH_HIT_FILTERS",
+            payload: hitFilters
+        });
+    }
   }, [state]);
 
   const handleTooltip = (item: any) => {

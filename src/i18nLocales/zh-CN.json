@@ -34,6 +34,7 @@
     "editorMenu": {
         "confirm": "cn-Confirm",
         "copyAllSource": "cn-Copy all Source to Target of Current Page",
+        "copySourceToTargetAllPages": "cn-Copy Source to Target of All Pages",
         "clearTransShort": "cn-Clear Translation (Ctrl+D)",
         "clearAll": "cn-Clear All Translation of Current Page",
         "merge": "cn-Merge",

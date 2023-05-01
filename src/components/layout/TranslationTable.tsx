@@ -829,6 +829,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue, case: caseSensitive } });
   };
 
+
+
   const handlePropagation = () => {
 
     appDispatch({
@@ -844,8 +846,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   useEffect(() => {
+      if(appState.hitSearchFilters == 1 || appState.hitSearchFilters == 2) {
+          handleSearchFilters(1);
+      }
     // console.log("-->", appState.filters);
-  }, [appState.filters]);
+  }, [appState.hitSearchFilters]);
 
   if (error) {
     console.log('error ==>', error?.message);
@@ -870,7 +875,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       target: targetText,
       comment: tbComment
     });
-    console.log(sourceText, targetText, tbComment, "VALUES")
+    // console.log(sourceText, targetText, tbComment, "VALUES")
   }
 
   const handleDrop = (event: any) => {

@@ -28,6 +28,7 @@ export const initialState: IAppState = {
   selectedService: {},
   selectedLanguage: {},
   searchCounts: {},
+  hitSearchFilters: 0,
 };
 
 let focus: any;
@@ -65,6 +66,13 @@ const setFilters = (state: IAppState, action: IAction) => {
 const setSelectedLanguage = (state: IAppState, action: IAction) => {
 
   state.selectedLanguage = action?.payload;
+
+  return { ...state };
+};
+
+const setHitSearchFilters = (state: IAppState, action: IAction) => {
+
+  state.hitSearchFilters = action?.payload;
 
   return { ...state };
 };
@@ -570,6 +578,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return copyTranslationDataToData(state, action);
     case "HANDLE_TRACK_CHANGES":
       return acceptRejectTrackChanges(state, action);
+    case "SEARCH_HIT_FILTERS":
+      return setHitSearchFilters(state, action);
     default:
       return state;
   }
