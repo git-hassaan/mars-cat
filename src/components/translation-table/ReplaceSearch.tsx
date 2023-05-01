@@ -132,14 +132,16 @@ const ReplaceBody = (
                     />
                 </LightTooltip>
 
-                <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
-                    <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b' }} />
-                </IconButton>
-
+                <LightTooltip title={t("translationTable.searchSegments") as any} placement="bottom">
+                    <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
+                        <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b' }} />
+                    </IconButton>
+                </LightTooltip>
+                {/*onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}*/}
                 {(value || targetValue) ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
-                        <IconButton onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}>
-                            <Icons.CachedRoundedIcon />
+                        <IconButton onClick={handleSearchFilters} >
+                            <Icons.CachedRoundedIcon  />
                         </IconButton>
                     </LightTooltip>
                 ) : (
@@ -152,7 +154,7 @@ const ReplaceBody = (
                         <Icons.CleanIcon className="custom_icon" />
                     </IconButton>
                 </LightTooltip>
-                {translationDataCount && (value || targetValue !== "") ? (
+                {appState.searchCounts && appState.searchCounts.total && (value || targetValue !== "") ? (
                     <Box p={2} color={"#7f7f7f"}>
                         {t("translationTable.found")}:
                         <span
@@ -162,7 +164,7 @@ const ReplaceBody = (
                                 fontWeight: "bold",
                             }}
                         >
-                            {translationDataCount}
+                            {appState.searchCounts?.total}
                         </span>
                     </Box>
                 )

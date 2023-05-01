@@ -58,6 +58,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
         let temp: any = [];
         let segments = data1?.getFileSegmentsByLanguage?.segments;
         let pagination = data1?.getFileSegmentsByLanguage?.pagination;
+        let searchCounts = data1?.getFileSegmentsByLanguage?.searchCounts;
         let currentPage = pagination?.currentPage;
 
         if (segments) {
@@ -88,7 +89,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
             appDispatch({
                 type: 'CONVERT_DATA',
                 payload: temp,
-                pagination: [pagination]
+                pagination: [pagination],
+                searchCounts: searchCounts
             })
 
 

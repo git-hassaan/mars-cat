@@ -7,6 +7,11 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
       currentPage
       totalRecords
     }
+    searchCounts { 
+        source
+        target
+        total
+    }
     segments{
         sSegmentId
         tSegmentId
