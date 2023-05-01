@@ -3,6 +3,7 @@ import { Box, MenuItem, Menu, Fade, IconButton } from "@material-ui/core";
 import { ShortTextIcon, ArrowBackIosIcon } from 'src/material-ui';
 import useStyles from './HeaderStyles';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 interface IProps {
     data: any;
@@ -11,6 +12,8 @@ interface IProps {
 
 const SelectDocument = ({ data, chooseFile }: IProps) => {
     const classes = useStyles();
+    const navigate = useNavigate();
+
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const { t } = useTranslation();
     const [open, setOpen] = React.useState(false);
@@ -25,6 +28,9 @@ const SelectDocument = ({ data, chooseFile }: IProps) => {
         setAnchorEl(null);
     };
 
+    function backToTaskList() {
+        navigate('/');
+    }
 
     return (
         <Box ml={2}>
@@ -49,21 +55,13 @@ const SelectDocument = ({ data, chooseFile }: IProps) => {
                     },
                 }}
             >
-                <MenuItem onClick={handleClose}><ArrowBackIosIcon fontSize="medium" /> {t('header.backToTaskList')}</MenuItem>
+                <MenuItem onClick={backToTaskList}><ArrowBackIosIcon fontSize="medium" /> {t('header.backToTaskList')}</MenuItem>
                 {(data && data?.length > 0) && data?.map((item: any, index: number) =>
                     <MenuItem key={index}
                         // className={classes.item}
                         onClick={(e) => { chooseFile(e, item?.filename, item); handleClose(); }}
                     >{item?.filename}</MenuItem>
                 )}
-
-                {/*
-                <MenuItem onClick={handleClose}><ArrowBackIosIcon fontSize="medium" /> Back To Task List</MenuItem>
-                <MenuItem onClick={handleClose}>反对不正当竞争 推动高质量发展2.docx</MenuItem>
-                <MenuItem onClick={handleClose}>反对不正当竞争 推动高质量发展3.docx</MenuItem>
-                <MenuItem onClick={handleClose}>反对不正当竞争 推动高质量发展4.docx</MenuItem>
-                <MenuItem onClick={handleClose}>反对不正当竞争 推动高质量发展5.docx</MenuItem> 
-                */}
             </Menu>
 
         </Box>
