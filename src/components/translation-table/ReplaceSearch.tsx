@@ -53,6 +53,12 @@ const ReplaceBody = (
     }))(Tooltip);
     const { t } = useTranslation();
 
+    const disabledReplaceButtons: boolean = (
+        (targetValue && replaceValue) === "" ||
+        (typeof appState.searchCounts.total === "undefined" || appState.searchCounts?.total === 0) ||
+        appState.pagination.totalRecords <= 0
+    );
+
 
     return (
         <Box p={3} display="flex" justifyContent="flex-start">
@@ -97,7 +103,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={(targetValue && replaceValue) === "" || appState.pagination.totalRecords <= 0 ? true : false}
+                        disabled={disabledReplaceButtons}
                         onClick={handleReplaceWith}
                     >
                         {t("common.replace")}
@@ -108,7 +114,7 @@ const ReplaceBody = (
                         variant="contained"
                         color="primary"
                         className={classes.replaceBtn}
-                        disabled={(targetValue && replaceValue) === "" || appState.pagination.totalRecords <= 0 ? true : false}
+                        disabled={disabledReplaceButtons}
                         onClick={handleReplaceAll}
                     >
                         {t("translationTable.replaceAll")}

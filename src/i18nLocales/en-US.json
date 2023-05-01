@@ -154,6 +154,7 @@
         "source": "Source",
         "replaceWith": "Replace with",
         "caseSensitive": "Case-sensitive",
+        "searchSegments": "Search Segments",
         "refreshSegments": "Refresh segments",
         "removeAllFilters": "Remove all filters",
         "found": "Found",

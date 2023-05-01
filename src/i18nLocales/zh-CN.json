@@ -153,6 +153,7 @@
     "translationTable": {
         "source": "cn-Source",
         "replaceWith": "cn-Replace with",
+        "searchSegments": "cn-Search Segments",
         "caseSensitive": "cn-Case-sensitive",
         "refreshSegments": "cn-Refresh segments",
         "removeAllFilters": "cn-Remove all filters",
