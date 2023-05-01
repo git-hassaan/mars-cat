@@ -46,6 +46,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
+
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
 
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
@@ -58,6 +59,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     useEffect(() => {
         //fileId, projectId, targetLang, currentPage
         if (fileId && targetLang) {
+
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true});
+
             GetFileSegmentsByLanguage({
                 variables: {
                     fileId: fileId,
@@ -148,6 +152,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             class: `${classes.approvedProgess} ${classes.root}`
         },
     ];
+
+    useEffect(() => {
+        if(data?.getFileProgress) {
+            appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: false});
+        }
+    },[data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
