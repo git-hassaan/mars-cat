@@ -859,7 +859,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleSearchFilters = (e: any) => {
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true});
 
-    appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue, case: caseSensitive } });
+    appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
   };
 
 
