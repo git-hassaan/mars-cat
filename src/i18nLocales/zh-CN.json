@@ -170,7 +170,8 @@
         "replaceAll": "cn-Replace All",
         "askQuestion": "cn-Ask questions",
         "mismatchPunctuation": "cn-Mismatch punctuation",
-        "cancel": "cn-Cancel"
+        "cancel": "cn-Cancel",
+        "target": "cn-Target"
     },
     "menu": {
         "applyMT": "cn-Apply Machine Translation",

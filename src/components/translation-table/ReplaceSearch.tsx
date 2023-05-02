@@ -83,7 +83,7 @@ const ReplaceBody = (
                     size="small"
                     onChange={searchTargetText}
                     // onFocus={searchTargetText}
-                    placeholder={t("common.translation") as any}
+                    placeholder={t("translationTable.target") as any}
                     value={targetValue}
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
