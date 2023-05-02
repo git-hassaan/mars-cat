@@ -88,38 +88,43 @@ const ReplaceBody = (
                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                 />
 
-                <TextField
-                    variant="outlined"
-                    size="small"
-                    placeholder={t("translationTable.replaceWith") as any}
-                    className={classes.replaceWithField}
-                    onChange={replaceText}
-                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
-                />
+                {appState.expandReplace === true ?
+                    <>
+                        <TextField
+                            variant="outlined"
+                            size="small"
+                            placeholder={t("translationTable.replaceWith") as any}
+                            className={classes.replaceWithField}
+                            onChange={replaceText}
+                            disabled={appState.selectedService.isAssigned === 1 ? false : true}
+                        />
 
-                <Box position="absolute" bottom={0} right={-220}>
-                    <Button
-                        size="small"
-                        variant="contained"
-                        color="primary"
-                        className={classes.replaceBtn}
-                        disabled={disabledReplaceButtons}
-                        onClick={handleReplaceWith}
-                    >
-                        {t("common.replace")}
-                    </Button>
+                        <Box position="absolute" bottom={0} right={-220}>
+                            <Button
+                                size="small"
+                                variant="contained"
+                                color="primary"
+                                className={classes.replaceBtn}
+                                disabled={disabledReplaceButtons}
+                                onClick={handleReplaceWith}
+                            >
+                                {t("common.replace")}
+                            </Button>
 
-                    <Button
-                        size="small"
-                        variant="contained"
-                        color="primary"
-                        className={classes.replaceBtn}
-                        disabled={disabledReplaceButtons}
-                        onClick={handleReplaceAll}
-                    >
-                        {t("translationTable.replaceAll")}
-                    </Button>
-                </Box>
+                            <Button
+                                size="small"
+                                variant="contained"
+                                color="primary"
+                                className={classes.replaceBtn}
+                                disabled={disabledReplaceButtons}
+                                onClick={handleReplaceAll}
+                            >
+                                {t("translationTable.replaceAll")}
+                            </Button>
+                        </Box>
+                    </>
+                    : ''
+                }
             </Box>
 
             <Box height={48} ml={3} mt={-1} display="flex">
@@ -147,7 +152,7 @@ const ReplaceBody = (
                 {(value || targetValue) ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={handleSearchFilters} >
-                            <Icons.CachedRoundedIcon  />
+                            <Icons.CachedRoundedIcon />
                         </IconButton>
                     </LightTooltip>
                 ) : (
