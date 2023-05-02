@@ -86,9 +86,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         fieldWrap: {
-            width: '72%',
+            width: '100%',
             display: 'flex',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             flexWrap: 'wrap',
             '& .MuiFormControl-root': {
                 width: 'calc(50% - 12px)',
@@ -150,7 +150,6 @@ export const useStyles = makeStyles((theme: Theme) =>
             color: "#3D5882"
         },
         replaceWithField: {
-            width: '100% !important',
             marginTop: '16px !important'
         },
         sourceIcon: {

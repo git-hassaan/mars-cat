@@ -61,32 +61,34 @@ const ReplaceBody = (
 
 
     return (
-        <Box p={3} display="flex" justifyContent="flex-start">
+        <Box p={3} display="flex" justifyContent="flex-end" alignItems={'flex-start'}>
             {/*<Box className={classes.searchIcon} mr={2.75}>*/}
             {/*<Icons.ListSearchIcon className="custom_icon" />*/}
             {/*</Box>*/}
-            <Box className={classes.fieldWrap} position="relative">
-                <TextField
-                    id='searchSourceText'
-                    variant="outlined"
-                    size="small"
-                    placeholder={t("translationTable.source") as any}
-                    onChange={searchSourceText}
-                    // onFocus={searchSourceText}
-                    value={value}
-                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
-                />
+            <Box className={classes.fieldWrap} display={'flex'} justifyContent={'flex-end'} alignItems={'flex-end'} position="relative">
+                <Box display="flex" justifyContent={'space-between'} style={{ minWidth: '100%' }}>
+                    <TextField
+                        id='searchSourceText'
+                        variant="outlined"
+                        size="small"
+                        placeholder={t("translationTable.source") as any}
+                        onChange={searchSourceText}
+                        // onFocus={searchSourceText}
+                        value={value}
+                        disabled={appState.selectedService.isAssigned === 1 ? false : true}
+                    />
 
-                <TextField
-                    id='searchTargetText'
-                    variant="outlined"
-                    size="small"
-                    onChange={searchTargetText}
-                    // onFocus={searchTargetText}
-                    placeholder={t("translationTable.target") as any}
-                    value={targetValue}
-                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
-                />
+                    <TextField
+                        id='searchTargetText'
+                        variant="outlined"
+                        size="small"
+                        onChange={searchTargetText}
+                        // onFocus={searchTargetText}
+                        placeholder={t("translationTable.target") as any}
+                        value={targetValue}
+                        disabled={appState.selectedService.isAssigned === 1 ? false : true}
+                    />
+                </Box>
 
                 {appState.expandReplace === true ?
                     <>
