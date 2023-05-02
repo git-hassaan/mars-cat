@@ -333,17 +333,20 @@ const ActionWraper = ({
     });
 
     if(filters.includes(t('filters.empty'))) {
-
-        let hitFilters = 1;
-        if(appState.hitSearchFilters == 1) {
-            hitFilters = 2;
-        } else if(appState.hitSearchFilters == 2) {
-            hitFilters = 1;
-        }
-
+        // let hitFilters = 1;
+        // if(appState.hitSearchFilters == 1) {
+        //     hitFilters = 2;
+        // } else if(appState.hitSearchFilters == 2) {
+        //     hitFilters = 1;
+        // }
         appDispatch({
             type: "SEARCH_HIT_FILTERS",
-            payload: hitFilters
+            payload: 1
+        });
+    } else {
+        appDispatch({
+            type: "SEARCH_HIT_FILTERS",
+            payload: 2
         });
     }
   }, [state]);

@@ -71,6 +71,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     source: appState.searchFilters?.source,
                     target: appState.searchFilters?.target,
                     caseSensitive: appState.searchFilters?.case,
+                    isEmpty: appState.searchFilters?.isEmpty,
                 }
             })
         }
