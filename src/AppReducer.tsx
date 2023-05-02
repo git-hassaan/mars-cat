@@ -31,6 +31,7 @@ export const initialState: IAppState = {
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
   translationDataLoading: true,
+  expandReplace: false,
 };
 
 let focus: any;
@@ -60,6 +61,13 @@ const setSelectedService = (state: IAppState, action: IAction) => {
 const setTranslationDataLoading = (state: IAppState, action: IAction) => {
 
   state.translationDataLoading = action?.payload;
+
+  return { ...state };
+};
+
+const setExpandReplace = (state: IAppState, action: IAction) => {
+
+  state.expandReplace = action?.payload;
 
   return { ...state };
 };
@@ -600,6 +608,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setHitSearchFilters(state, action);
     case "SET_TRANSLATION_DATA_LOADING":
       return setTranslationDataLoading(state, action);
+    case "SET_EXPAND_REPLACE":
+      return setExpandReplace(state, action);
     default:
       return state;
   }

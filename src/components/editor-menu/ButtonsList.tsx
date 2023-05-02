@@ -89,7 +89,7 @@ const ButtonsList: any = [
             { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
         ]
     }],
-    [{ name: 'common.replace', icon: <Icons.ListSearchIcon />, type: 'NONE' }],
+    [{ name: 'common.replace', icon: <Icons.ListSearchIcon />, type: 'REPLACE' }],
     [{ name: 'verify.title', icon: <Icons.VerifyChangesIcon />, type: 'VERIFY' }],
     [{
         name: 'filters.allSegments',

@@ -27,6 +27,14 @@
         "lastSentence": "cn-Last Sentence",
         "nextSentence": "cn-Next Sentence",
         "relatedSearch": "cn-Related Search",
+        "selectAll": "cn-Select All",
+        "nextTextRange": "cn-Next Text Range",
+        "applyMachineTranslation": "cn-Apply Machine Translation",
+        "multiEngineMachineTranslation": "cn-Multi-Engine Machine Translation",
+        "copySourceToTarget": "cn-Copy Source to Target",
+        "clearTranslation": "cn-Clear Translation",
+        "lock": "cn-Lock",
+        "unlock": "cn-Unlock",
         "translationRejected": "cn-Translation Rejected",
         "translationApproved": "cn-Translation Approved",
         "concordanceSearch": "cn-Concordance Search"
@@ -162,7 +170,8 @@
         "replaceAll": "cn-Replace All",
         "askQuestion": "cn-Ask questions",
         "mismatchPunctuation": "cn-Mismatch punctuation",
-        "cancel": "cn-Cancel"
+        "cancel": "cn-Cancel",
+        "target": "cn-Target"
     },
     "menu": {
         "applyMT": "cn-Apply Machine Translation",
