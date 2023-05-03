@@ -293,7 +293,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         if (row && e.detail === 2) {
             appDispatch({
                 type: "TM",
-                payload: row,
+                payload: { ...row, withTags: true },
             });
         }
     };

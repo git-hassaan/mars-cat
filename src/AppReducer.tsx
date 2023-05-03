@@ -327,12 +327,9 @@ const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.translatedText;
     const from = action.payload?.from;
-    let flag = "AT";
-    if (from && from.includes("TM")) {
-      flag = "TM";
-    } else if (from && from.includes("TB")) {
-      flag = "TB";
-    }
+    const withTags = action.payload?.withTags;
+    let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
+
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
@@ -345,7 +342,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (doc) {
-          doc.innerHTML = text;
+          doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
         }
 
         handlePropagation(undefined, row);
