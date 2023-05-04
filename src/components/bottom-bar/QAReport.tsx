@@ -88,6 +88,19 @@ const QAReport = ({ value, appState }: IProps) => {
         setShowConfirm(false);
     };
 
+    function escapeRegExp(string: any) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+    }
+    const cleanTarget = (docContent: any) => {
+        let oldContent: any = docContent?.replace(new RegExp(escapeRegExp('<html>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</html>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('<head>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</head>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('<body>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</body>'), 'g'), '');
+        return oldContent;
+    }
+
     const handleAdd = () => {
         let target = appState.selected;
         let targetText = appState.data.find(
@@ -95,20 +108,14 @@ const QAReport = ({ value, appState }: IProps) => {
         )?.target;
 
         // rows.forEach((row:any)=>if(row.id === ))
-        if (
-            !rows.some(
-                (row: any) =>
-                    row.id ===
-                    appState?.data?.find((item: any) => item.id === target)?.segmentCount
-            )
-        )
+        if ((rows.length !== 0 || appState.selected))
             setRows([
                 ...rows,
                 {
                     id: appState.data.find((item: any) => item.id === target)
                         ?.segmentCount,
-                    translation: targetText,
-                    revision: targetText,
+                    translation: cleanTarget(targetText),
+                    revision: cleanTarget(targetText),
                     category: "Accuracy",
                     severity: "Minor",
                     isSaved: false,
@@ -132,260 +139,258 @@ const QAReport = ({ value, appState }: IProps) => {
             <>
                 <Box height="100%">
                     <Paper className={classes.boxWrap} elevation={1}>
-                        <Box px={3} py={2.25}>
-                            <Box className={classes.qaFields} mb={4}>
-                                <Table>
-                                    <TableBody>
-                                        <Box>
-                                            <Table
-                                                className={`${classes.table} innerTable`}
-                                                size="small"
-                                                aria-label="a dense table"
-                                            >
-                                                <TableHead>
-                                                    <TableRow>
-                                                        <TableCell className={classes.cellStyles}>
-                                                            {t('qa.no')}
-                                                        </TableCell>
-                                                        <TableCell className={classes.cellStyles}>
-                                                            {t('common.translation')}
-                                                        </TableCell>
-                                                        <TableCell className={classes.cellStyles}>
-                                                            {t('qa.suggestedRevision')}
-                                                        </TableCell>
-                                                        <TableCell className={classes.cellStyles}>
-                                                            {t('qa.errorCategory')}
-                                                        </TableCell>
-                                                        <TableCell className={classes.cellStyles}>
-                                                            {t('qa.errorSeverity')}
-                                                        </TableCell>
-                                                        <TableCell className={classes.cellStyles}>
-                                                            {t('qa.actions')}
-                                                        </TableCell>
-                                                    </TableRow>
-                                                </TableHead>
+                        <Box className={classes.qaFields} mb={4}>
+                            <Table>
+                                <TableBody>
+                                    <Box>
+                                        <Table
+                                            className={`${classes.table} innerTable`}
+                                            size="small"
+                                            aria-label="a dense table"
+                                        >
+                                            <TableHead>
+                                                <TableRow>
+                                                    <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
+                                                        {t('qa.no')}
+                                                    </TableCell>
+                                                    <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
+                                                        {t('common.translation')}
+                                                    </TableCell>
+                                                    <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
+                                                        {t('qa.suggestedRevision')}
+                                                    </TableCell>
+                                                    <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
+                                                        {t('qa.errorCategory')}
+                                                    </TableCell>
+                                                    <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
+                                                        {t('qa.errorSeverity')}
+                                                    </TableCell>
+                                                    <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
+                                                        {t('qa.actions')}
+                                                    </TableCell>
+                                                </TableRow>
+                                            </TableHead>
 
-                                                <TableBody>
-                                                    {rows.map((row: any, i: any) => {
-                                                        return (
-                                                            <TableRow className="tableRow">
-                                                                <>
-                                                                    <TableCell className={classes.cellStyles}>
-                                                                        <Box>{row.id}</Box>
-                                                                    </TableCell>
-                                                                    {/* Translation */}
-                                                                    <TableCell className={classes.cellStyles}>
-                                                                        {row.isSaved === false ? (
-                                                                            <TextField
-                                                                                variant="outlined"
-                                                                                size="small"
-                                                                                style={{ width: "100%" }}
-                                                                                value={row.translation}
-                                                                                name="translation"
+                                            <TableBody>
+                                                {rows.map((row: any, i: any) => {
+                                                    return (
+                                                        <TableRow className="tableRow">
+                                                            <>
+                                                                <TableCell className={classes.cellStyles}>
+                                                                    <Box>{row.id}</Box>
+                                                                </TableCell>
+                                                                {/* Translation */}
+                                                                <TableCell className={classes.cellStyles}>
+                                                                    {row.isSaved === false ? (
+                                                                        <TextField
+                                                                            variant="outlined"
+                                                                            size="small"
+                                                                            style={{ width: "100%" }}
+                                                                            value={row.translation}
+                                                                            name="translation"
+                                                                            onChange={(e) =>
+                                                                                handleInputChange(e, i)
+                                                                            }
+                                                                        />
+                                                                    ) : (
+                                                                        <Box maxWidth={"440px"}>
+                                                                            {row.translation}
+                                                                        </Box>
+                                                                    )}
+                                                                </TableCell>
+                                                                {/* Rivision */}
+                                                                <TableCell className={classes.cellStyles}>
+                                                                    {row.isSaved === false ? (
+                                                                        <TextField
+                                                                            variant="outlined"
+                                                                            size="small"
+                                                                            style={{ width: "100%" }}
+                                                                            //
+                                                                            value={row.revision}
+                                                                            name="revision"
+                                                                            onChange={(e) =>
+                                                                                handleInputChange(e, i)
+                                                                            }
+                                                                        />
+                                                                    ) : (
+                                                                        <Box maxWidth={"440px"}>
+                                                                            {row.revision}
+                                                                        </Box>
+                                                                    )}
+                                                                </TableCell>
+
+                                                                {/* Category */}
+                                                                <TableCell className={classes.cellStyles}>
+                                                                    {row.isSaved === false ? (
+                                                                        <FormControl
+                                                                            className={classes.qaSelect}
+                                                                            variant="outlined"
+                                                                        >
+                                                                            <Select
+                                                                                name="category"
                                                                                 onChange={(e) =>
                                                                                     handleInputChange(e, i)
                                                                                 }
-                                                                            />
-                                                                        ) : (
-                                                                            <Box maxWidth={"440px"}>
-                                                                                {row.translation}
-                                                                            </Box>
-                                                                        )}
-                                                                    </TableCell>
-                                                                    {/* Rivision */}
-                                                                    <TableCell className={classes.cellStyles}>
-                                                                        {row.isSaved === false ? (
-                                                                            <TextField
-                                                                                variant="outlined"
-                                                                                size="small"
-                                                                                style={{ width: "100%" }}
-                                                                                //
-                                                                                value={row.revision}
-                                                                                name="revision"
+                                                                                value={row.category}
+                                                                                className="selectInput"
+                                                                            >
+                                                                                <MenuItem value="Accuracy" selected>
+                                                                                    {t('qa.accuracy')}
+                                                                                </MenuItem>
+                                                                                <MenuItem value="Language">
+                                                                                    {t('qa.language')}
+                                                                                </MenuItem>
+                                                                                <MenuItem value="Instruction">
+                                                                                    {t('qa.instruction')}
+                                                                                </MenuItem>
+                                                                            </Select>
+                                                                        </FormControl>
+                                                                    ) : (
+                                                                        row.category
+                                                                    )}
+                                                                </TableCell>
+
+                                                                {/* Error severity*/}
+                                                                <TableCell className={classes.cellStyles}>
+                                                                    {row.isSaved === false ? (
+                                                                        <FormControl
+                                                                            className={classes.qaSelect}
+                                                                            variant="outlined"
+                                                                        >
+                                                                            <Select
+                                                                                name="severity"
                                                                                 onChange={(e) =>
                                                                                     handleInputChange(e, i)
                                                                                 }
-                                                                            />
-                                                                        ) : (
-                                                                            <Box maxWidth={"440px"}>
-                                                                                {row.revision}
-                                                                            </Box>
-                                                                        )}
-                                                                    </TableCell>
-
-                                                                    {/* Category */}
-                                                                    <TableCell className={classes.cellStyles}>
-                                                                        {row.isSaved === false ? (
-                                                                            <FormControl
-                                                                                className={classes.qaSelect}
-                                                                                variant="outlined"
+                                                                                value={row.severity}
+                                                                                className="selectInput"
                                                                             >
-                                                                                <Select
-                                                                                    name="category"
-                                                                                    onChange={(e) =>
-                                                                                        handleInputChange(e, i)
-                                                                                    }
-                                                                                    value={row.category}
-                                                                                    className="selectInput"
-                                                                                >
-                                                                                    <MenuItem value="Accuracy" selected>
-                                                                                        {t('qa.accuracy')}
-                                                                                    </MenuItem>
-                                                                                    <MenuItem value="Language">
-                                                                                        {t('qa.language')}
-                                                                                    </MenuItem>
-                                                                                    <MenuItem value="Instruction">
-                                                                                        {t('qa.instruction')}
-                                                                                    </MenuItem>
-                                                                                </Select>
-                                                                            </FormControl>
-                                                                        ) : (
-                                                                            row.category
-                                                                        )}
-                                                                    </TableCell>
+                                                                                <MenuItem value="Minor">
+                                                                                    {t('qa.minor')}
+                                                                                </MenuItem>
+                                                                                <MenuItem value="Major">
+                                                                                    {t('qa.major')}
+                                                                                </MenuItem>
+                                                                                <MenuItem value="Critical">
+                                                                                    {t('qa.critical')}
+                                                                                </MenuItem>
+                                                                            </Select>
+                                                                        </FormControl>
+                                                                    ) : row.severity === "Minor" ? (
+                                                                        <Box className={classes.minorSeverity}>
+                                                                            {row.severity}
+                                                                        </Box>
+                                                                    ) : row.severity === "Major" ? (
+                                                                        <Box className={classes.majorSeverity}>
+                                                                            {row.severity}
+                                                                        </Box>
+                                                                    ) : row.severity === "Critical" ? (
+                                                                        <Box className={classes.criticalSeverity}>
+                                                                            {row.severity}
+                                                                        </Box>
+                                                                    ) : (
+                                                                        ""
+                                                                    )}
+                                                                </TableCell>
 
-                                                                    {/* Error severity*/}
-                                                                    <TableCell className={classes.cellStyles}>
-                                                                        {row.isSaved === false ? (
-                                                                            <FormControl
-                                                                                className={classes.qaSelect}
-                                                                                variant="outlined"
-                                                                            >
-                                                                                <Select
-                                                                                    name="severity"
-                                                                                    onChange={(e) =>
-                                                                                        handleInputChange(e, i)
-                                                                                    }
-                                                                                    value={row.severity}
-                                                                                    className="selectInput"
-                                                                                >
-                                                                                    <MenuItem value="Minor">
-                                                                                        {t('qa.minor')}
-                                                                                    </MenuItem>
-                                                                                    <MenuItem value="Major">
-                                                                                        {t('qa.major')}
-                                                                                    </MenuItem>
-                                                                                    <MenuItem value="Critical">
-                                                                                        {t('qa.critical')}
-                                                                                    </MenuItem>
-                                                                                </Select>
-                                                                            </FormControl>
-                                                                        ) : row.severity === "Minor" ? (
-                                                                            <Box className={classes.minorSeverity}>
-                                                                                {row.severity}
-                                                                            </Box>
-                                                                        ) : row.severity === "Major" ? (
-                                                                            <Box className={classes.majorSeverity}>
-                                                                                {row.severity}
-                                                                            </Box>
-                                                                        ) : row.severity === "Critical" ? (
-                                                                            <Box className={classes.criticalSeverity}>
-                                                                                {row.severity}
-                                                                            </Box>
-                                                                        ) : (
-                                                                            ""
-                                                                        )}
-                                                                    </TableCell>
-
-                                                                    {/* Icon save or delete */}
-                                                                    <TableCell
-                                                                        align="center"
-                                                                        className={classes.cellStyles}
-                                                                    >
-                                                                        {row.isSaved === false ? (
-                                                                            <Box mr={1}>
-                                                                                <IconButton
-                                                                                    size="medium"
-                                                                                    onClick={() => handleSave(i)}
-                                                                                >
-                                                                                    <SaveIcon
-                                                                                        fontSize="small"
-                                                                                        style={{ color: "#212121" }}
-                                                                                    />
-                                                                                </IconButton>
-                                                                            </Box>
-                                                                        ) : (
-                                                                            // delete icon
+                                                                {/* Icon save or delete */}
+                                                                <TableCell
+                                                                    align="center"
+                                                                    className={classes.cellStyles}
+                                                                >
+                                                                    {row.isSaved === false ? (
+                                                                        <Box mr={1}>
                                                                             <IconButton
                                                                                 size="medium"
-                                                                                onClick={handleConfirm}
+                                                                                onClick={() => handleSave(i)}
                                                                             >
-                                                                                <DeleteIcon
+                                                                                <SaveIcon
                                                                                     fontSize="small"
                                                                                     style={{ color: "#212121" }}
                                                                                 />
                                                                             </IconButton>
-                                                                        )}
-                                                                    </TableCell>
-                                                                </>
-
-                                                                {showConfirm && (
-                                                                    <Box>
-                                                                        <Dialog
-                                                                            open={showConfirm}
-                                                                            onClose={handleNo}
-                                                                            aria-labelledby="alert-dialog-title"
-                                                                            aria-describedby="alert-dialog-description"
-                                                                            classes={{ paper: classes.paper }}
+                                                                        </Box>
+                                                                    ) : (
+                                                                        // delete icon
+                                                                        <IconButton
+                                                                            size="medium"
+                                                                            onClick={handleConfirm}
                                                                         >
-                                                                            <DialogTitle
-                                                                                className={classes.dialogTitle}
-                                                                                id="alert-dialog-title"
-                                                                            >
-                                                                                {t('qa.confirmDelete')}
-                                                                            </DialogTitle>
+                                                                            <DeleteIcon
+                                                                                fontSize="small"
+                                                                                style={{ color: "#212121" }}
+                                                                            />
+                                                                        </IconButton>
+                                                                    )}
+                                                                </TableCell>
+                                                            </>
 
-                                                                            <DialogContent
-                                                                                className={classes.dialogContent}
-                                                                            >
-                                                                                <DialogContentText id="alert-dialog-description">
-                                                                                    {t('verify.areYouSure')}
-                                                                                </DialogContentText>
-                                                                            </DialogContent>
+                                                            {showConfirm && (
+                                                                <Box>
+                                                                    <Dialog
+                                                                        open={showConfirm}
+                                                                        onClose={handleNo}
+                                                                        aria-labelledby="alert-dialog-title"
+                                                                        aria-describedby="alert-dialog-description"
+                                                                        classes={{ paper: classes.paper }}
+                                                                    >
+                                                                        <DialogTitle
+                                                                            className={classes.dialogTitle}
+                                                                            id="alert-dialog-title"
+                                                                        >
+                                                                            {t('qa.confirmDelete')}
+                                                                        </DialogTitle>
 
-                                                                            <DialogActions
-                                                                                className={classes.dialogActions}
-                                                                            >
-                                                                                <Button
-                                                                                    onClick={() => handleRemoveClick(i)}
-                                                                                    color="primary"
-                                                                                    variant="contained"
-                                                                                    autoFocus
-                                                                                >
-                                                                                    {t('verify.yes')}
-                                                                                </Button>
-                                                                                <Button onClick={handleNo} autoFocus>
-                                                                                    {t('qa.no')}
-                                                                                </Button>
-                                                                            </DialogActions>
-                                                                        </Dialog>
-                                                                    </Box>
-                                                                )}
-                                                            </TableRow>
-                                                        );
-                                                    })}
-                                                </TableBody>
+                                                                        <DialogContent
+                                                                            className={classes.dialogContent}
+                                                                        >
+                                                                            <DialogContentText id="alert-dialog-description">
+                                                                                {t('verify.areYouSure')}
+                                                                            </DialogContentText>
+                                                                        </DialogContent>
 
-                                                <Box
-                                                    style={{
-                                                        display: "flex",
-                                                        justifyContent: "space-between",
-                                                    }}
-                                                >
-                                                    <Box display="flex">
-                                                        <IconButton onClick={handleAdd}>
-                                                            <AddIcon
-                                                                style={{ color: "#4b8ac7" }}
-                                                                fontSize={"medium"}
-                                                            />
-                                                        </IconButton>
-                                                    </Box>
+                                                                        <DialogActions
+                                                                            className={classes.dialogActions}
+                                                                        >
+                                                                            <Button
+                                                                                onClick={() => handleRemoveClick(i)}
+                                                                                color="primary"
+                                                                                variant="contained"
+                                                                                autoFocus
+                                                                            >
+                                                                                {t('verify.yes')}
+                                                                            </Button>
+                                                                            <Button onClick={handleNo} autoFocus>
+                                                                                {t('qa.no')}
+                                                                            </Button>
+                                                                        </DialogActions>
+                                                                    </Dialog>
+                                                                </Box>
+                                                            )}
+                                                        </TableRow>
+                                                    );
+                                                })}
+                                            </TableBody>
+
+                                            <Box
+                                                style={{
+                                                    display: "flex",
+                                                    justifyContent: "space-between",
+                                                }}
+                                            >
+                                                <Box display="flex">
+                                                    <IconButton onClick={handleAdd}>
+                                                        <AddIcon
+                                                            style={{ color: "#4b8ac7" }}
+                                                            fontSize={"medium"}
+                                                        />
+                                                    </IconButton>
                                                 </Box>
-                                            </Table>
-                                        </Box>
-                                    </TableBody>
-                                </Table>
-                            </Box>
+                                            </Box>
+                                        </Table>
+                                    </Box>
+                                </TableBody>
+                            </Table>
                         </Box>
                     </Paper>
                 </Box>

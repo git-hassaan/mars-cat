@@ -19,7 +19,7 @@ export function TabPanel(props: IProps) {
             {...other}
         >
             {value === index && (
-                <Box pt={2}>
+                <Box>
                     <Typography component={'span'}>{children}</Typography>
                 </Box>
             )}

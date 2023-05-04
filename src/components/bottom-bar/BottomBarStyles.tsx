@@ -4,8 +4,10 @@ export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         footerWrap: {
             '& .MuiAccordionSummary-root': {
-                backgroundColor: 'rgb(166, 166, 166)',
-                minHeight: 'auto'
+                backgroundColor: '#ffffff',
+                minHeight: 'auto',
+                borderBottom: '3px solid #F77D3D',
+                borderTop: '3px solid #c5c5c5',
             },
             '& .MuiAccordionSummary-content': {
                 margin: 0
@@ -15,11 +17,14 @@ export const useStyles = makeStyles((theme: Theme) =>
                 boxShadow: 'none !important'
             },
             '& .MuiTab-root': {
-                color: '#fff'
+                color: '#00000099'
             },
             '& .MuiTabs-indicator': {
                 backgroundColor: '#fff'
             }
+        },
+        expandIcon: {
+            color: '#00000099',
         },
         accordionSummary: {
             backgroundColor: '#A6A6A6',

@@ -123,7 +123,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
     return (
         <TabPanel value={value} index="search">
             <>
-                <Box className={classes.typeRadioWrap} mb={2}>
+                <Box className={classes.typeRadioWrap} mt={2} mb={2} ml={1}>
                     <FormControl>
                         <RadioGroup
                             name="type"
@@ -145,7 +145,7 @@ const SearchTab = ({ value, appState, appDispatch }: IProps) => {
                     <TextField
                         variant="outlined"
                         size="small"
-                        placeholder={t('concordanceSearch.text') as any}
+                        placeholder={t('concordanceSearch.textSearch') as any}
                         value={text}
                         onChange={(e) => handleChange(e)}
                     />

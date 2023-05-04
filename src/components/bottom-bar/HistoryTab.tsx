@@ -23,11 +23,11 @@ const HistoryTab = ({ value, data, source }: IProps) => {
                     <Table className={classes.historyTable}>
                         <TableHead>
                             <TableRow>
-                                <TableCell align="center">{t('history.time')}</TableCell>
-                                <TableCell align="center">{t('history.sourceText')}</TableCell>
-                                <TableCell align="center">{t('history.targetText')}</TableCell>
-                                <TableCell align="center">{t('history.task')}</TableCell>
-                                <TableCell align="center">{t('history.editor')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.time')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.sourceText')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.targetText')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.task')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.editor')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
