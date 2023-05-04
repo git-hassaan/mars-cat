@@ -38,9 +38,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const [spacesChild, setSpacesChild]: any = useState([]);
     const [forbidden, setForbidden]: any = useState([]);
     const [variable, setVariable]: any = useState([]);
-    const [keyTermChild, setKeyTermChild]: any = useState([
-        { term: "", translation: "" },
-    ]);
     const [isAllChecked, setIsAllChecked]: any = useState(0);
     // setExpnad Identifies which settings option to open
     const [expand, setExpand] = useState("");
@@ -56,7 +53,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let temp: any = [];
         let punctuation: any = [];
         let space: any = [];
-        let keyTerm = keyTermChild;
+        let keyterm: any = [];
         let forbid = "";
         let vMissmatch = "";
         let commonArray: any = actionState.common;
@@ -85,12 +82,10 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                             space.push(child.name);
                         }
                     });
-                } else if (parent.name === "keyterm_missmatch") {
-                    let i = 0;
-                    parent.expand.forEach((child: any) => {
-                        keyTerm[i].term = child.term;
-                        keyTerm[i].translation = child.translation;
-                        i++;
+                }
+                if (parent.name === "keyterm_missmatch") {
+                    parent.expand.forEach((row: any) => {
+                        keyterm.push(row);
                     });
                 }
             }
@@ -99,7 +94,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setPunctuationChild(punctuation);
         setSpacesChild(space);
         setForbidden(forbid);
-        setKeyTermChild(keyTerm);
+        setRows(keyterm);
         setVariable(vMissmatch);
     }, []);
     useEffect(() => {
@@ -108,7 +103,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             localStorage.setItem("common", JSON.stringify(actionState.common));
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
-    }, [checked, punctuationChild, variable, forbidden]);
+    }, [checked, punctuationChild, variable, forbidden, rows]);
     const handleNo = () => {
         setShowConfirm(false);
     };
@@ -154,6 +149,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const handleRemoveClick = (i: any) => {
         const list = [...rows];
         list.splice(i, 1);
+        actionState.common[8].expand = list;
         setRows(list);
         setShowConfirm(false);
     };
@@ -162,6 +158,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let i: any;
         const list = [...rows];
         list.splice(i);
+        actionState.common[8].expand = [];
         setRows(list);
         setShowConfirm(false);
     };
@@ -185,8 +182,10 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     };
 
     const handleSave = () => {
+        const result = rows.filter((row: any) => row.term !== "" || row.translation !== "");
+        actionState.common[8].expand = result;
+        setRows(result);
         setEdit(!isEdit);
-        setRows(rows);
         setDisable(true);
         setOpenRow(true);
     };
@@ -194,7 +193,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const handleAdd = () => {
         setRows((prevRows): any => [
             ...prevRows,
-            { id: prevRows.length + 1, firstname: "", lastname: "", action: "" }
+            { term: "", translation: "" }
         ]);
         setEdit(true);
         setClearAll(false);
@@ -205,6 +204,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setOpen(true);
     };
     const handleClose = () => {
+        const result = rows.filter((row: any) => row.term !== "" || row.translation !== "");
+        setRows(result);
         setOpen(false);
     };
     const handleVariable = (event: any) => {
@@ -219,7 +220,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let temp = checked;
         let punctuation = punctuationChild;
         let space = spacesChild;
-        let keyTerm = keyTermChild;
         let forbid: any;
         let vMissmatch: any;
         if (event.target.checked) {
@@ -239,25 +239,15 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                         child.check = true;
                         space.push(child.name);
                     });
-                } else if (parent.name === "keyterm_missmatch") {
-                    let i = 0;
-                    parent.expand.forEach((child: any) => {
-                        keyTerm[i].term = child.term;
-                        keyTerm[i].translation = child.translation;
-                        i++;
-                    });
                 }
             });
             setChecked(temp);
             setPunctuationChild(punctuation);
             setSpacesChild(space);
             setForbidden(forbid);
-            setKeyTermChild(keyTerm);
             setVariable(vMissmatch);
             setIsAllChecked(1);
-            console.log("Check");
         } else {
-            console.log("Uncheck");
             actionState.common.forEach((parent: any) => {
                 parent.check = false;
                 if (parent.expand) {
@@ -268,7 +258,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             setPunctuationChild([]);
             setSpacesChild([]);
             setForbidden(forbid);
-            setKeyTermChild(keyTerm);
             setVariable(vMissmatch);
             setIsAllChecked(0);
         }
@@ -276,7 +265,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const handleCheck = (event: any, name: any) => {
         let punctuation = punctuationChild;
         let space = spacesChild;
-        let keyTerm = keyTermChild;
         let forbid: any;
         let vMissmatch: any;
         if (event.target.checked) {
@@ -296,13 +284,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                             child.check = true;
                             space.push(child.name);
                         });
-                    } else if (parent.name === "keyterm_missmatch") {
-                        let i = 0;
-                        parent.expand.forEach((child: any) => {
-                            keyTerm[i].term = child.term;
-                            keyTerm[i].translation = child.translation;
-                            i++;
-                        });
                     }
                 }
             });
@@ -312,7 +293,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             setForbidden(forbid);
             setVariable(vMissmatch);
             setIsAllChecked(1);
-            setKeyTermChild(keyTerm);
         } else {
             actionState.common.forEach((parent: any) => {
                 if (parent.name === name) {
@@ -826,7 +806,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                 <Table
                                                     className={classes.table}
                                                     size="small"
-                                                    aria-label="a dense table"
+                                                    aria-label="a dense table"
                                                 >
                                                     <TableHead>
                                                         <TableRow>
@@ -837,11 +817,11 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                     </TableHead>
 
                                                     <TableBody>
-                                                        {rows.length === 0 ?
+                                                        {rows && rows.length === 0 ?
                                                             <TableRow>
                                                                 <Box p={1}>
                                                                     <Typography className={classes.noTerm}>
-                                                                        No term added
+                                                                        No term added
                                                                     </Typography>
                                                                 </Box>
                                                             </TableRow> :
@@ -849,123 +829,55 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                 {rows.map((row: any, i) => {
                                                                     return (
                                                                         <TableRow>
-                                                                            {isEdit ? (
-                                                                                <>
-                                                                                    <TableCell className={classes.cellStyles}>
-                                                                                        <TextField
-                                                                                            variant="outlined"
-                                                                                            size="small"
-                                                                                            //
-                                                                                            style={{ width: "100%" }}
-                                                                                            value={row.firstname}
-                                                                                            name="firstname"
-                                                                                            onChange={(e) =>
-                                                                                                handleInputChange(e, i)
-                                                                                            }
-                                                                                        />
-                                                                                    </TableCell>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <TextField
+                                                                                    variant="outlined"
+                                                                                    size="small"
+                                                                                    //
+                                                                                    style={{ width: "100%" }}
+                                                                                    value={row.term}
+                                                                                    name="term"
+                                                                                    onChange={(e) =>
+                                                                                        handleInputChange(e, i)
+                                                                                    }
+                                                                                />
+                                                                            </TableCell>
 
-                                                                                    <TableCell className={classes.cellStyles}>
-                                                                                        <TextField
-                                                                                            variant="outlined"
-                                                                                            size="small"
-                                                                                            //
-                                                                                            style={{ width: "100%" }}
-                                                                                            value={row.lastname}
-                                                                                            name="lastname"
-                                                                                            onChange={(e) =>
-                                                                                                handleInputChange(e, i)
-                                                                                            }
-                                                                                        />
-                                                                                    </TableCell>
+                                                                            <TableCell className={classes.cellStyles}>
+                                                                                <TextField
+                                                                                    variant="outlined"
+                                                                                    size="small"
+                                                                                    //
+                                                                                    style={{ width: "100%" }}
+                                                                                    value={row.translation}
+                                                                                    name="translation"
+                                                                                    onChange={(e) =>
+                                                                                        handleInputChange(e, i)
+                                                                                    }
+                                                                                />
+                                                                            </TableCell>
 
-                                                                                    <TableCell
-                                                                                        align="center"
-                                                                                        className={classes.cellStyles}
-                                                                                    >
-                                                                                        {isEdit ? (
-                                                                                            <Link
-                                                                                                component="button"
-                                                                                                variant="body2"
-                                                                                                onClick={() => handleRemoveClick(i)}
-                                                                                            >
-                                                                                                {t('verify.remove')}
-                                                                                            </Link>
-                                                                                        ) : (
-                                                                                            <Link
-                                                                                                component="button"
-                                                                                                variant="body2"
-                                                                                                onClick={() => handleRemoveClick(i)}
-                                                                                            >
-                                                                                                {t('verify.remove')}
-                                                                                            </Link>
-                                                                                        )}
-                                                                                    </TableCell>
-                                                                                </>
-                                                                            ) : (
-                                                                                <>
-                                                                                    <TableCell className={classes.cellStyles}>
-                                                                                        <TextField
-                                                                                            variant="outlined"
-                                                                                            size="small"
-                                                                                            //
-                                                                                            style={{ width: "100%" }}
-                                                                                            value={row.firstname}
-                                                                                            name="firstname"
-                                                                                            onChange={(e) =>
-                                                                                                handleInputChange(e, i)
-                                                                                            }
-                                                                                        />
-                                                                                    </TableCell>
-
-                                                                                    <TableCell className={classes.cellStyles}>
-                                                                                        <TextField
-                                                                                            variant="outlined"
-                                                                                            size="small"
-                                                                                            //
-                                                                                            style={{ width: "100%" }}
-                                                                                            value={row.lastname}
-                                                                                            name="lastname"
-                                                                                            onChange={(e) =>
-                                                                                                handleInputChange(e, i)
-                                                                                            }
-                                                                                        />
-                                                                                    </TableCell>
-
-                                                                                    <TableCell component="th" scope="row">
-                                                                                        {isEdit ? (
-                                                                                            <Link
-                                                                                                component="button"
-                                                                                                variant="body2"
-                                                                                                onClick={() => handleRemoveClick(i)}
-                                                                                            >
-                                                                                                {t('verify.remove')}
-                                                                                            </Link>
-                                                                                        ) : (
-                                                                                            <Link
-                                                                                                component="button"
-                                                                                                variant="body2"
-                                                                                                onClick={() => handleRemoveClick(i)}
-                                                                                            >
-                                                                                                {t('verify.remove')}
-                                                                                            </Link>
-                                                                                        )}
-                                                                                    </TableCell>
-                                                                                </>
-                                                                            )}
+                                                                            <TableCell
+                                                                                align="center"
+                                                                                className={classes.cellStyles}
+                                                                            >
+                                                                                <Link
+                                                                                    component="button"
+                                                                                    variant="body2"
+                                                                                    onClick={() => handleRemoveClick(i)}
+                                                                                >
+                                                                                    {t('verify.remove')}
+                                                                                </Link>
+                                                                            </TableCell>
 
                                                                             {showConfirm && (
                                                                                 <Box>
                                                                                     <Dialog
                                                                                         open={showConfirm}
                                                                                         onClose={handleNo}
-                                                                                        className={classes.dialogBoxWrap}
                                                                                         aria-labelledby="alert-dialog-title"
                                                                                         aria-describedby="alert-dialog-description"
                                                                                         classes={{ paper: classes.paper }}
-                                                                                        BackdropProps={{
-                                                                                            style: { backgroundColor: 'transparent', boxShadow: 'none' }
-                                                                                        }}
                                                                                     >
                                                                                         <DialogTitle
                                                                                             className={classes.dialogTitle}
@@ -1076,7 +988,6 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
-                                                            disabled={rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
@@ -1086,30 +997,20 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                 <Box display="flex">
                                                     {rows.length !== 0 && (
                                                         <Box mr={1}>
-                                                            {disable ? (
-                                                                <Button
-                                                                    variant="contained"
-                                                                    color="primary"
-                                                                    disabled
-                                                                    onClick={handleSave}
-                                                                >
-                                                                    {t('verify.save')}
-                                                                </Button>
-                                                            ) : (
-                                                                <Button
-                                                                    variant="contained"
-                                                                    color="primary"
-                                                                    onClick={handleSave}
-                                                                >
-                                                                    {t('verify.save')}
-                                                                </Button>
-                                                            )}
+                                                            <Button
+                                                                variant="contained"
+                                                                color="primary"
+                                                                disabled={disable}
+                                                                onClick={handleSave}
+                                                            >
+                                                                {t('verify.save')}
+                                                            </Button>
                                                         </Box>
                                                     )}
 
                                                     <Button variant="contained" component="label">
-                                                        {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
+                                                        {t('verify.import')} CSV/Excel
+                                                        <input type="file" accept=".csv, .xlsx" hidden />
                                                     </Button>
                                                 </Box>
                                             </Box>
@@ -1132,20 +1033,19 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
-                                                            disabled={rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
                                                     </Box>
                                                     {/* <Button variant='contained' onClick={handleEdit}>
-                                                    Edit
-                                                </Button> */}
+                                                                            Edit
+                                                                        </Button> */}
                                                 </Box>
 
                                                 <Box>
                                                     <Button variant="contained" component="label">
-                                                        {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
+                                                        {t('verify.import')} CSV/Excel
+                                                        <input type="file" hidden />
                                                     </Button>
                                                 </Box>
                                             </Box>
@@ -1154,9 +1054,10 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                 </Box>
                             </Box>
                         </Box>
-                    ) : (
-                        ""
-                    )}
+                    )
+                        : (
+                            ""
+                        )}
 
                     <Box className={classes.childFooter}>
                         <Button variant="contained" color="primary" onClick={handleClose}>

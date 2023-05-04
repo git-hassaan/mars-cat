@@ -130,7 +130,7 @@ export const intialState: IState = {
         {
             name: "keyterm_missmatch",
             check: false,
-            expand: [{ term: "Hello", translation: "你好" }],
+            expand: [],
         },
         {
             name: "spaces_check",

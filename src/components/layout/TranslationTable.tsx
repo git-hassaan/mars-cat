@@ -21,7 +21,7 @@ import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
 import { withStyles, Theme } from '@material-ui/core/styles';
-import { useMutation } from '@apollo/client';
+import { DocumentNode, useLazyQuery, useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import Pagination from '@material-ui/lab/Pagination';
 import CloseIcon from '@material-ui/icons/Close';
@@ -45,8 +45,8 @@ import {
 } from "src/components/index";
 import { useTranslation } from "react-i18next";
 import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTranslation";
-import GET_FILESEGMENTS_BY_LANGUAGE from "src/helpers/queries/GetFileSegBySrcLang";
 import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegmentTranslation";
+import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 
 interface IProps {
   appState: IAppState;
@@ -72,6 +72,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [sourceText, setSourceText] = React.useState("");
   const [targetText, setTargetText] = React.useState("");
   const [tbComment, setTbComment]: any = useState("");
+  const [tags, setTags]: any = useState(false);
 
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -87,13 +88,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
 
-  const [data, setData]: any = useState(null);
-  const [error, setError]: any = useState('');
+  // const [data, setData]: any = useState(null);
+  // const [error, setError]: any = useState('');
   const [scrollTo, setScrollTo] = useState(0);
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
+  const [isEngineData, setIsEngineData] = useState(false);
+
+  const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
+    SEGMENT_TRANSLATIONS
+  );
 
   const [markOption, setMarkOption]: any = useState({
     'separateWordSearch': false,
@@ -114,7 +120,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
-      setData(data);
+      // setData(data);
 
       // console.log('translationData',translationData);
       // setTranslationData()
@@ -500,21 +506,24 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     e: any,
     row: ISegment
   ) => {
-    row.state = "draft"
     let rowHTML: any;
+    let rowState: any;
+    if (e !== "isForState")
+      row.state = "draft"
     if (e === "clear") {
       row.state = "";
       setDraft(!draft);
     }
-    if (e && e !== "clear") {
+    if (e && e !== "clear" && e !== "isForState") {
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
       }
-      rowHTML = e.target.innerHTML;
+      rowHTML = e?.target.innerHTML;
     } else {
       rowHTML = row.target;
     }
+    rowState = row.state;
 
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
@@ -538,7 +547,10 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                   if (editorHTML) {
                     editorHTML.innerHTML = rowHTML;
                     item.target = rowHTML;
-                    console.log("row.id = ", item.id, ", row.target = ", item.target);
+                    item.state = rowState;
+                    item.tStatusType = row.tStatusType;
+                    item.tStatusValue = row.tStatusValue;
+                    // console.log("row.id = ", item.id, ", row.target = ", item.target);
                   }
                 }
               });
@@ -570,7 +582,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   };
 
-  const menuData = async (exec: string) => {
+  const parseEngines = () => {
+    let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+    let engines = engineResult ? engineResult.engines : [];
+    let parsedEngines = [];
+
+    for (let i = 0; i < engines.length; i++) {
+      parsedEngines.push({ name: engines[i] });
+    }
+    return parsedEngines;
+  };
+
+  const menuData = async (exec: any) => {
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
@@ -578,24 +601,59 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
     const text: any = window.getSelection()?.toString();
     let onRightClickData = text ? text : para;
-    let res: any = await RightClickFunction(
-      exec,
-      translationData,
-      targetDivContent,
-      onRightClickData,
-      selected,
-      flag,
-      checkPropagation,
-    );
-    if (res && res.length > 0) {
-      setTranslationData(res);
-      let result = res.filter((row: any) => row.id === selected);
-      if (result[0] && result[0]?.target) {
-        onSaveSegments(result[0], 1);
+    let res: any
+    if (!exec.includes("machineTranslation")) {
+      res = await RightClickFunction(
+        exec,
+        translationData,
+        targetDivContent,
+        onRightClickData,
+        selected,
+        flag,
+        checkPropagation,
+      );
+      if (res && res.length > 0) {
+        setTranslationData(res);
+        let result = res.filter((row: any) => row.id === selected);
+        if (result[0] && result[0]?.target) {
+          handleInput('isForState', result[0]);
+          onSaveSegments(result[0], 1);
 
+        }
+      }
+    }
+    else {
+      const selectedRow = translationData.find((row: any) => row.id === selected);
+      let tl = selectedRow?.tl;
+      let source = selectedRow?.source;
+      if (tl && source) {
+        GetSegmentTranslations({
+          variables: {
+            sourceText: source,
+            tl: appState.selectedLanguage,
+            sl: headerData?.sl?.code,
+            engines: parseEngines()
+          }
+        });
+        exec.includes("Tags") ? setTags(false) : setTags(true);
+        setIsEngineData(true);
       }
     }
   };
+
+  if (data && isEngineData) {
+    const advance: any = localStorage.getItem("advance");
+    const engine = JSON.parse(advance)[1].expand[0].value;
+    const machineData = data.getSegmentTranslations.machineTranslation;
+    const engineData = machineData?.find((translation: any) => translation.engine === engine + " Translate");
+    appDispatch({
+      type: "TM",
+      payload: { ...engineData, withTags: tags }
+    });
+    let row: any = appState.data.find((row: any) => row.id === selected);
+    onSaveSegments(row, 1)
+    setIsEngineData(false);
+  }
 
   const handleFocus = (
     e: React.ChangeEvent<HTMLInputElement>,
