@@ -501,7 +501,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                         <TabPanel value={value} index="tm|tb">
                             <>
-                                <Box mb='6px'>
+                                <Box mb='6px' mt='6px'>
                                     <Typography className={classes.tabHeading}>
                                         {t('segmentDataBox.translationMemory')}
                                     </Typography>
