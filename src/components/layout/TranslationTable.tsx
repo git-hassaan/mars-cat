@@ -874,6 +874,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       isReplaceAll: false,
       caseSensitive: false,
       find: targetValue,
+      tl: appState.selectedLanguage,
       replace: replaceValue
     }
 
@@ -903,6 +904,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       isReplaceAll: true,
       caseSensitive: false,
       find: targetValue,
+      tl: appState.selectedLanguage,
       replace: replaceValue
     }
 
