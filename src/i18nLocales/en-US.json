@@ -189,8 +189,8 @@
     "segmentDataBox": {
         "tm": "TM",
         "tb": "TB",
-        "ql": "QUERY LOG",
-        "cmt": "MACHINE TRANSLATION",
+        "ql": "Query Log",
+        "cmt": "Machine Translation",
         "queryLog": "Query Log",
         "origin": "Origin",
         "updatedOn": "Updated on",
@@ -212,24 +212,24 @@
         "translationMemory": "Translation Memory"
     },
     "concordanceSearch": {
-        "title": "CONCORDANCE SEARCH",
-        "text": "Text",
+        "title": "Concordance Search",
+        "textSearch": "Search...",
         "search": "Search"
     },
     "history": {
-        "title": "HISTORY",
-        "time": "TIME",
-        "sourceText": "SOURCE TEXT",
-        "targetText": "TARGET TEXT",
-        "task": "TASK",
-        "editor": "EDITOR"
+        "title": "History",
+        "time": "Time",
+        "sourceText": "Source Text",
+        "targetText": "Target Text",
+        "task": "Task",
+        "editor": "Editor"
     },
     "verifyResult": {
-        "title": "VERIFY RESULT",
-        "segment": "SEGMENT",
-        "details": "DETAILS",
-        "severity": "SEVERITY",
-        "status": "STATUS"
+        "title": "Verify Result",
+        "segment": "Segment",
+        "details": "Details",
+        "severity": "Severity",
+        "status": "Status"
     },
     "qa": {
         "title": "QA",
