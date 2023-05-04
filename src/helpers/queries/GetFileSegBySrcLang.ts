@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
-const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId:Int!,$projectId:String!,$tl:String!,$currentPage:Int!,$source:String,$target:String,$caseSensitive:Boolean,$isEmpty:Boolean) {
-   getFileSegmentsByLanguage(fileId:$fileId, projectId: $projectId, tl: $tl , currentPage : $currentPage, source : $source, target : $target, caseSensitive : $caseSensitive, isEmpty : $isEmpty) {
+const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId:Int!,$projectId:String!,$tl:String!,$currentPage:Int!,$source:String,$target:String,$caseSensitive:Boolean,$segmentFilters: SegmentFilters) {
+   getFileSegmentsByLanguage(fileId:$fileId, projectId: $projectId, tl: $tl , currentPage : $currentPage, source : $source, target : $target, caseSensitive : $caseSensitive, segmentFilters: $segmentFilters) {
     pagination{    
       totalPages
       currentPage
