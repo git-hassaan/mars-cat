@@ -212,12 +212,12 @@
         "translationMemory": "Translation Memory"
     },
     "concordanceSearch": {
-        "title": "CONCORDANCE SEARCH",
+        "title": "Concordance Search",
         "text": "Text",
         "search": "Search"
     },
     "history": {
-        "title": "HISTORY",
+        "title": "History",
         "time": "TIME",
         "sourceText": "SOURCE TEXT",
         "targetText": "TARGET TEXT",
@@ -225,7 +225,7 @@
         "editor": "EDITOR"
     },
     "verifyResult": {
-        "title": "VERIFY RESULT",
+        "title": "Verify Result",
         "segment": "SEGMENT",
         "details": "DETAILS",
         "severity": "SEVERITY",

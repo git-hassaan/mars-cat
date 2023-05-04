@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { IconButton } from "@material-ui/core";
+import { IconButton, Typography } from "@material-ui/core";
 import {
     Accordion,
     AccordionDetails,
@@ -21,6 +21,10 @@ import { IAppState } from "src/interfaces";
 import { useLazyQuery } from "@apollo/client";
 import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
 import { useTranslation } from "react-i18next";
+import SearchIcon from '@material-ui/icons/Search';
+import HistoryIcon from '@material-ui/icons/History';
+import WarningIcon from '@material-ui/icons/Warning';
+import PlaylistAddCheckOutlinedIcon from '@material-ui/icons/PlaylistAddCheckOutlined';
 
 interface IProps {
     appState: IAppState;
@@ -70,6 +74,21 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
         return <div>Error in History {error?.message}</div>
     }
 
+    const getTabStyle = (tabValue: any) => {
+        return {
+            color: value === tabValue ? '#F77D3D' : '#00000099',
+        };
+    };
+
+    const getTabLabelStyle = (tabValue: any) => {
+        return {
+            fontSize: '14px',
+            fontFamily: 'Roboto Medium',
+            marginLeft: '4px',
+            color: value === tabValue ? '#F77D3D' : '#00000099',
+        };
+    };
+
     return (
         <Box className={classes.footerWrap}>
             <Accordion
@@ -87,9 +106,9 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                 >
                     <IconButton>
                         {expanded ? (
-                            <Icons.ExpandMoreIcon className="color_white" />
+                            <Icons.ExpandMoreIcon className={classes.expandIcon} />
                         ) : (
-                            <Icons.ExpandLessIcon className="color_white" />
+                            <Icons.ExpandLessIcon className={classes.expandIcon} />
                         )}
                     </IconButton>
                     <AppBar position="static" color="default">
@@ -98,12 +117,18 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                             textColor="primary"
                             value={value}
                             onChange={handleChange}
+                        // TabIndicatorProps={{
+                        //     style: { backgroundColor: 'orange' }
+                        // }}
                         >
                             <Tab
                                 value="search"
                                 label={
-                                    <Box fontSize="14px" fontFamily="Roboto Medium">
-                                        {t('concordanceSearch.title')}
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('search')}>
+                                        <SearchIcon fontSize="small" style={{ color: getTabStyle('search').color }} />
+                                        <span style={getTabLabelStyle('search')}>
+                                            {t('concordanceSearch.title')}
+                                        </span>
                                     </Box>
                                 }
                                 {...a11yProps("search")}
@@ -111,8 +136,11 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                             <Tab
                                 value="history"
                                 label={
-                                    <Box fontSize="14px" fontFamily="Roboto Medium">
-                                        {t('history.title')}
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('history')}>
+                                        <HistoryIcon fontSize="small" style={{ color: getTabStyle('history').color }} />
+                                        <span style={getTabLabelStyle('history')}>
+                                            {t('history.title')}
+                                        </span>
                                     </Box>
                                 }
                                 wrapped
@@ -121,8 +149,11 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                             <Tab
                                 value="verify"
                                 label={
-                                    <Box fontSize="14px" fontFamily="Roboto Medium">
-                                        {t('verifyResult.title')}
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('verify')}>
+                                        <WarningIcon fontSize="small" style={{ color: getTabStyle('verify').color }} />
+                                        <span style={getTabLabelStyle('verify')}>
+                                            {t('verifyResult.title')}
+                                        </span>
                                     </Box>
                                 }
                                 {...a11yProps("verify")}
@@ -131,8 +162,11 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                                 <Tab
                                     value="qaReport"
                                     label={
-                                        <Box fontSize="14px" fontFamily="Roboto Medium">
-                                            {t('qa.title')}
+                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('qaReport')}>
+                                            <PlaylistAddCheckOutlinedIcon fontSize="small" style={{ color: getTabStyle('qaReport').color }} />
+                                            <span style={getTabLabelStyle('qaReport')}>
+                                                {t('qa.title')}
+                                            </span>
                                         </Box>
                                     }
                                     {...a11yProps("qa_report")}
