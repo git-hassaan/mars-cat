@@ -213,7 +213,7 @@
     },
     "concordanceSearch": {
         "title": "cn-CONCORDANCE SEARCH",
-        "text": "cn-Text",
+        "textSearch": "cn-Search...",
         "search": "cn-Search"
     },
     "history": {

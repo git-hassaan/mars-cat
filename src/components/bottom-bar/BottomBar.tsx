@@ -176,7 +176,7 @@ const BottomBar = ({ appState, appDispatch }: IProps) => {
                     </AppBar>
                 </AccordionSummary>
                 <AccordionDetails className={classes.accordionDetails}>
-                    <Box width="100%" height={250} overflow="auto" p={2} pt={0}>
+                    <Box width="100%" height={250} overflow="auto" pt={0}>
                         <SearchTab
                             value={value}
                             appState={appState}

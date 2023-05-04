@@ -19,10 +19,10 @@ const VerifyTab = ({ value }: IProps) => {
                     <Table className={classes.QATable}>
                         <TableHead>
                             <TableRow>
-                                <TableCell align="center">{t('verifyResult.segment')}</TableCell>
-                                <TableCell align="center">{t('verifyResult.details')}</TableCell>
-                                <TableCell align="center">{t('verifyResult.severity')}</TableCell>
-                                <TableCell align="center">{t('verifyResult.status')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.segment')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.details')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.severity')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.status')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
