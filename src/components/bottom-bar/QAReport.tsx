@@ -88,6 +88,19 @@ const QAReport = ({ value, appState }: IProps) => {
         setShowConfirm(false);
     };
 
+    function escapeRegExp(string: any) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+    }
+    const cleanTarget = (docContent: any) => {
+        let oldContent: any = docContent?.replace(new RegExp(escapeRegExp('<html>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</html>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('<head>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</head>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('<body>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</body>'), 'g'), '');
+        return oldContent;
+    }
+
     const handleAdd = () => {
         let target = appState.selected;
         let targetText = appState.data.find(
@@ -101,8 +114,8 @@ const QAReport = ({ value, appState }: IProps) => {
                 {
                     id: appState.data.find((item: any) => item.id === target)
                         ?.segmentCount,
-                    translation: targetText,
-                    revision: targetText,
+                    translation: cleanTarget(targetText),
+                    revision: cleanTarget(targetText),
                     category: "Accuracy",
                     severity: "Minor",
                     isSaved: false,
