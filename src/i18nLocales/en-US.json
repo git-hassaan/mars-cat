@@ -6,13 +6,15 @@
         "helpCenter": "Help Center",
         "editorMode": "Editor Mode",
         "greenMode": "Green Mode",
-        "fontSize": "Font size",
+        "fontSize": "Font Size",
+        "translationTable": "Translation table",
+        "panels": "Panels",
         "darkMode": "Dark Mode",
         "shortcut": "Shortcut",
         "settings": "Settings",
         "submit": "Submit",
         "segments": "Segments",
-        "sure": "Ok",
+        "sure": "OK",
         "logout": "Logout"
     },
     "shortcuts": {

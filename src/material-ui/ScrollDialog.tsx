@@ -43,12 +43,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#0000004D'
             }
         },
-        actionBtn: {
-            minWidth: 92,
-            '& .MuiButton-label': {
-                fontWeight: 'bold'
-            }
-        }
     })
 );
 
@@ -83,7 +77,7 @@ const ScrollDialog = ({ open, setOpen, children, title, hideCloseBtn, handleSubm
             </DialogContent>
             {!hideCloseBtn &&
                 <DialogActions>
-                    <Button className={classes.actionBtn} variant="contained" onClick={submitForm} color="primary" disableElevation>
+                    <Button size='small' variant="contained" onClick={submitForm} color="primary" disableElevation>
                         {t('header.sure')}
                     </Button>
                 </DialogActions>

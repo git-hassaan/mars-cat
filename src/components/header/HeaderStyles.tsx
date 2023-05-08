@@ -34,6 +34,13 @@ export const useStyles = makeStyles((theme: Theme) =>
                 justifyContent: 'space-between'
             }
         },
+        fontFeild: {
+            width: '60px',
+            minWidth: '60px',
+            '& .MuiOutlinedInput-input': {
+                padding: '6px 6px 6px 10px !important'
+            }
+        },
         homeHeader: {
             '& .MuiToolbar-root': {
                 justifyContent: 'flex-end',
