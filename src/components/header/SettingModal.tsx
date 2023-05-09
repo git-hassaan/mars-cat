@@ -14,6 +14,7 @@ interface IProps {
 const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: IProps) => {
     const classes = useStyles();
     const [size, setSize]: any = useState(14);
+    const [panelSize, setPanelSize]: any = useState(14);
     const [mode, setMode] = React.useState(themeType);
     const { i18n } = useTranslation();
     const [laguage, setLanguage] = React.useState("en");
@@ -32,6 +33,10 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
         setSize(e.target.value)
     }
 
+    const handlePanelSizeChange: any = (e: any) => {
+        setPanelSize(e.target.value)
+    }
+
     const handleModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setMode(e.target.value)
     }
@@ -40,7 +45,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
         setThemeType(mode);
         appDispatch({
             type: 'SET_FONT_SIZE',
-            payload: size
+            payload: { size, panelSize }
         })
     }
 
@@ -94,8 +99,8 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                             variant="outlined"
                             id="outlined-number"
                             type="number"
-                            // value={size}
-                            // onChange={(e: any) => handleSizeChange(e)}
+                            value={panelSize}
+                            onChange={(e: any) => handlePanelSizeChange(e)}
                             InputProps={{
                                 inputProps: {
                                     min: 14,

@@ -88,39 +88,24 @@ const QAReport = ({ value, appState }: IProps) => {
         setShowConfirm(false);
     };
 
-    function escapeRegExp(string: any) {
-        return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
-    }
-    const cleanTarget = (docContent: any) => {
-        let oldContent: any = docContent?.replace(new RegExp(escapeRegExp('<html>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</html>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('<head>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</head>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('<body>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</body>'), 'g'), '');
-        return oldContent;
-    }
-
     const handleAdd = () => {
         let target = appState.selected;
-        let targetText = appState.data.find(
-            (item: any) => item.id === target
-        )?.target;
-
+        let targetDiv = document.getElementById("custom-editor" + target);
+        let targetText = targetDiv?.innerHTML;
         // rows.forEach((row:any)=>if(row.id === ))
-        if ((rows.length !== 0 || appState.selected))
-            setRows([
-                ...rows,
-                {
-                    id: appState.data.find((item: any) => item.id === target)
-                        ?.segmentCount,
-                    translation: cleanTarget(targetText),
-                    revision: cleanTarget(targetText),
-                    category: "Accuracy",
-                    severity: "Minor",
-                    isSaved: false,
-                },
-            ]);
+        // if ((rows.length !== 0 || appState.selected))
+        setRows([
+            ...rows,
+            {
+                id: appState.data.find((item: any) => item.id === target)
+                    ?.segmentCount,
+                translation: targetText?.replace(/(<([^>]+)>)/gi, ""),
+                revision: targetText?.replace(/(<([^>]+)>)/gi, ""),
+                category: "Accuracy",
+                severity: "Minor",
+                isSaved: false,
+            },
+        ]);
         // setEdit(true);
         setShowConfirm(false);
     };
@@ -333,6 +318,10 @@ const QAReport = ({ value, appState }: IProps) => {
                                                                         aria-labelledby="alert-dialog-title"
                                                                         aria-describedby="alert-dialog-description"
                                                                         classes={{ paper: classes.paper }}
+                                                                        className={classes.dialogBoxWrap}
+                                                                        BackdropProps={{
+                                                                            style: { backgroundColor: 'transparent', boxShadow: 'none' }
+                                                                        }}
                                                                     >
                                                                         <DialogTitle
                                                                             className={classes.dialogTitle}

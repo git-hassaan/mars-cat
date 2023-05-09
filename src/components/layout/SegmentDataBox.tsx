@@ -502,7 +502,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                         <TabPanel value={value} index="tm|tb">
                             <>
                                 <Box mb='6px' mt='6px'>
-                                    <Typography className={classes.tabHeading}>
+                                    <Typography id="tabHeading" className={`${classes.tabHeading} panelFont`}>
                                         {t('segmentDataBox.translationMemory')}
                                     </Typography>
                                 </Box>
@@ -543,20 +543,21 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                 </TableCell>
 
                                                                                 <TableCell className={classes.translationCell}>
-                                                                                    <Typography className={classes.textStyles}>
+                                                                                    <Typography className={`${classes.textStyles} panelFont`}>
                                                                                         {row.sourceText}
                                                                                     </Typography>
 
-                                                                                    <LightTooltip
-                                                                                        title={t('segmentDataBox.pasteMatches') as any}
-                                                                                        placement="bottom"
-                                                                                        arrow
-                                                                                    >
-                                                                                        <Typography
-                                                                                            className={classes.textStyles}>
-                                                                                            {row.translatedText}
-                                                                                        </Typography>
-                                                                                    </LightTooltip>
+                                                                                    <Box>
+                                                                                        <LightTooltip
+                                                                                            title={t('segmentDataBox.pasteMatches') as any}
+                                                                                            placement="bottom"
+                                                                                            arrow
+                                                                                        >
+                                                                                            <Box
+                                                                                                className={`${classes.textStyles} panelFont`}>
+                                                                                                {row.translatedText}
+                                                                                            </Box>
+                                                                                        </LightTooltip></Box>
 
                                                                                     <Box className={classes.metaStyles}>
                                                                                         <Box className={classes.metaText}>

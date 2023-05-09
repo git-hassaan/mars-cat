@@ -137,11 +137,22 @@ const redo = (state: IAppState) => {
   };
 };
 
-const setFontSize = (state: IAppState, size: number) => {
-  if (size) {
+const setFontSize = (state: IAppState, { size, panelSize }: any) => {
+  if (size || panelSize) {
     state.data.forEach((row: ISegment) => {
       let editor = document.getElementById("custom-editor" + row.id)?.style;
       let sourceTd = document.getElementById("source-td" + row.id)?.style;
+
+      let tabHeadings: any = document.getElementsByClassName("panelFont");
+
+      if (tabHeadings) {
+        for (let i = 0; i < tabHeadings.length; i++) {
+          let tabHeading = tabHeadings[i] as HTMLElement;
+          // alert(panelSize)
+          tabHeading.style.fontSize = panelSize + "px";
+        }
+      }
+
       if (editor && sourceTd) {
         editor.fontSize = size + "px";
         sourceTd.fontSize = size + "px";
