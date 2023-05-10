@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect} from "react";
 import { Box, Grid } from "@material-ui/core";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
@@ -14,6 +14,8 @@ interface IProps {
 	setToggle: Function,
 	totalPages: any,
 	currentPage: any,
+    setcurretPage: any,
+    tempPage: any,
 	handlePage: any,
 	tbRowData: any,
 	setTbRowData: any,
@@ -21,13 +23,24 @@ interface IProps {
 	headerData: any,
 }
 
-const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue,tempPage, setcurretPage }: IProps) => {
+
+	useEffect(() => {
+
+        appDispatch({ type: "QUERY_EXECUTE_FILTERS",payload: true });
+
+		setcurretPage(tempPage);
+
+	},[tempPage]);
 
 	const classes = useStyles({});
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
 				<Grid item xs={8} style={{ padding: '16px 16px 0 16px' }}>
+
+					{/*QE: {appState.searchFilters?.queryExecute?'true':'false'}*/}
+
 					<TranslationTable
 						appState={appState}
 						appDispatch={appDispatch}

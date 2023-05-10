@@ -60,22 +60,24 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         //fileId, projectId, targetLang, currentPage
         if (fileId && targetLang) {
 
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true});
+            if(appState.searchFilters?.queryExecute) {
 
-            GetFileSegmentsByLanguage({
-                variables: {
-                    fileId: fileId,
-                    projectId: projectId,
-                    tl: targetLang,
-                    currentPage: currentPage,
-                    source: appState.searchFilters?.source,
-                    target: appState.searchFilters?.target,
-                    caseSensitive: appState.searchFilters?.case,
-                    segmentFilters: {
-                        isEmpty: appState.searchFilters?.isEmpty
+                appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: true});
+                GetFileSegmentsByLanguage({
+                    variables: {
+                        fileId: fileId,
+                        projectId: projectId,
+                        tl: targetLang,
+                        currentPage: currentPage,
+                        source: appState.searchFilters?.source,
+                        target: appState.searchFilters?.target,
+                        caseSensitive: appState.searchFilters?.case,
+                        segmentFilters: {
+                            isEmpty: appState.searchFilters?.isEmpty
+                        }
                     }
-                }
-            })
+                })
+            }
         }
     }, [fileId, currentPage, targetLang, appState.searchFilters]);
 

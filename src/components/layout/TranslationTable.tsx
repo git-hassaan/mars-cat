@@ -73,6 +73,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const [targetText, setTargetText] = React.useState("");
   const [tbComment, setTbComment]: any = useState("");
   const [tags, setTags]: any = useState(false);
+  const [isReplaceAll, setIsReplaceAll]: any = useState(false);
 
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -165,6 +166,11 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     onCompleted: (data: any) => {
 
       let replacedData = data.replaceSegmentTranslation.data;
+
+      if(isReplaceAll) {
+          setTargetValue('');
+          appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
+      }
 
       appState.data.forEach((row: any) => {
 
@@ -865,6 +871,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
     //   }
     // }
+    setIsReplaceAll(false);
 
     let data: any = [];
 
@@ -896,6 +903,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     //   }
     // }
 
+    setIsReplaceAll(true);
+
     let data: any = [];
 
     data = {
@@ -915,7 +924,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setValue("");
     setTargetValue("");
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    appDispatch({ type: "FILTERS", payload: { source: '', target: '', case: caseSensitive } });
+    appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: '', target: '', case: caseSensitive } });
 
 
     // var contxt = document.querySelectorAll(".targetText");
@@ -930,7 +939,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   const handleSearchFilters = (e: any) => {
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-    appDispatch({ type: "FILTERS", payload: { source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
+    appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
   };
 
 

@@ -24,6 +24,7 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
+    const [tempPage, setTempPage] = useState(1);
 
     const [scrollValue, setScrollValue]: any = useState(0);
 
@@ -118,7 +119,8 @@ const Home = () => {
     }
 
     const handleChangePagination = (e: any, value: number) => {
-        setcurretPage(value);
+        setTempPage(value);
+        // setcurretPage(value);
     }
 
     return (
@@ -155,6 +157,8 @@ const Home = () => {
                                 appDispatch={dispatch}
                                 totalPages={totalPages}
                                 currentPage={currentPage}
+                                setcurretPage={setcurretPage}
+                                tempPage={tempPage}
                                 handlePage={handleChangePagination}
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}

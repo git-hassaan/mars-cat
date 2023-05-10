@@ -80,6 +80,13 @@ const setFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const setQueryExecutionFilters = (state: IAppState, action: IAction) => {
+
+  state.searchFilters.queryExecute = action?.payload;
+
+  return { ...state };
+};
+
 const setSelectedLanguage = (state: IAppState, action: IAction) => {
 
   state.selectedLanguage = action?.payload;
@@ -604,6 +611,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelected(state, action);
     case "FILTERS":
       return setFilters(state, action);
+    case "QUERY_EXECUTE_FILTERS":
+      return setQueryExecutionFilters(state, action);
     case "SELECTED_SERVICE":
       return setSelectedService(state, action);
     case "SELECTED_LANGUAGE":
