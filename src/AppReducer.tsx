@@ -248,14 +248,18 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   data.forEach((row: any) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML)
+      if (editorHTML && editorHTML.innerText.replace('\n','') === "")
         editorHTML.innerHTML =
           //  '<span contenteditable class="editorjs">' +
           renderTags(row.source)
       // +  '</span>';
       row.tStatusType = "";
       row.tStatusValue = "";
-      row.target = row.source;
+
+      if (!editorHTML || editorHTML.innerText.replace('\n','') === "") {
+          row.target = row.source;
+      }
+
       row.state = "draft";
       rowsToSave.push(row);
     }
