@@ -57,7 +57,7 @@ const ReplaceBody = (
 
     const disabledReplaceButtons: boolean = (
         (targetValue && replaceValue) === "" ||
-        (typeof appState.searchCounts.total === "undefined" || appState.searchCounts?.total === 0) ||
+        // (typeof appState.searchCounts.total === "undefined" || appState.searchCounts?.total === 0) ||
         appState.pagination.totalRecords <= 0 || loadingReplace
     );
 
@@ -128,7 +128,7 @@ const ReplaceBody = (
 
 
                         </Box>
-                        <Box position="absolute" bottom={-10} right={-320}>
+                        <Box position="absolute" bottom={-10} right={-280}>
                             {loadingReplace?<CircularProgress disableShrink />:''}
                         </Box>
                     </>
@@ -189,7 +189,7 @@ const ReplaceBody = (
                     </Box>
                 )
                     : (
-                        ""
+                        <Box p={2} color={"#7f7f7f"}></Box>
                     )}
             </Box>
         </Box >
