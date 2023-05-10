@@ -47,8 +47,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const [disable, setDisable] = useState(true);
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
-
     const [rows, setRows] = useState([]);
+
     useEffect(() => {
         let temp: any = [];
         let punctuation: any = [];
@@ -58,6 +58,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let vMissmatch = "";
         let commonArray: any = actionState.common;
         const commonFound: any = localStorage.getItem("common");
+
         if (commonFound) {
             let common: any = JSON.parse(commonFound);
             commonArray = common;
@@ -83,11 +84,11 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                         }
                     });
                 }
-                if (parent.name === "keyterm_missmatch") {
-                    parent.expand.forEach((row: any) => {
-                        keyterm.push(row);
-                    });
-                }
+            }
+            if (parent.name === "keyterm_missmatch") {
+                parent.expand.forEach((row: any) => {
+                    keyterm.push(row);
+                });
             }
         });
         setChecked(temp);
@@ -97,6 +98,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setRows(keyterm);
         setVariable(vMissmatch);
     }, []);
+
     useEffect(() => {
         let check: any = localStorage.getItem("common");
         if (check)
@@ -104,9 +106,11 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
     }, [checked, punctuationChild, variable, forbidden, rows]);
+
     const handleNo = () => {
         setShowConfirm(false);
     };
+
     const handleChild = (
         event: React.ChangeEvent<HTMLInputElement>,
         name: any
@@ -146,10 +150,11 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             });
         }
     };
+
     const handleRemoveClick = (i: any) => {
         const list = [...rows];
         list.splice(i, 1);
-        actionState.common[8].expand = list;
+        actionState.common[8].expand = list.filter((row: any) => row.term.trim() !== "" || row.translation.trim() !== "");
         setRows(list);
         setShowConfirm(false);
     };
@@ -182,7 +187,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     };
 
     const handleSave = () => {
-        const result = rows.filter((row: any) => row.term !== "" || row.translation !== "");
+        const result = rows.filter((row: any) => row.term.trim() !== "" || row.translation.trim() !== "");
         actionState.common[8].expand = result;
         setRows(result);
         setEdit(!isEdit);
@@ -204,7 +209,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setOpen(true);
     };
     const handleClose = () => {
-        const result = rows.filter((row: any) => row.term !== "" || row.translation !== "");
+        const result = actionState.common[8].expand;
         setRows(result);
         setOpen(false);
     };
@@ -774,8 +779,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                 />
                                 <Box mt={1}>
                                     <li>
-                                        <b>\{`{\\d+}`}</b>{t('verify.matchExample')}: {"{0}"}, {"{1}"}, {"{2}"}
-                                        {" "}
+                                        <b>\{`{\\d+}`}</b>{t('verify.matchExample')}: {"{0}"}, {"{1}"}, {"{2}"}
+                                        {" "}
                                         ...
                                     </li>
                                 </Box>
@@ -785,7 +790,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                         <Box className={classes.modalBody}>
                             <Box sx={{ display: "flex", flexDirection: "column" }}>
                                 <Typography style={{ fontSize: "14px", fontWeight: 'bold' }}>
-                                    One word per line
+                                    One word per line
                                 </Typography>
                                 <TextareaAutosize
                                     minRows={10}
@@ -878,6 +883,10 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                         aria-labelledby="alert-dialog-title"
                                                                                         aria-describedby="alert-dialog-description"
                                                                                         classes={{ paper: classes.paper }}
+                                                                                        className={classes.dialogBoxWrap}
+                                                                                        BackdropProps={{
+                                                                                            style: { backgroundColor: 'transparent', boxShadow: 'none' }
+                                                                                        }}
                                                                                     >
                                                                                         <DialogTitle
                                                                                             className={classes.dialogTitle}
@@ -988,6 +997,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
+                                                            disabled={rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
@@ -1010,7 +1020,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
 
                                                     <Button variant="contained" component="label">
                                                         {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, .xlsx" hidden />
+                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
                                                     </Button>
                                                 </Box>
                                             </Box>
@@ -1033,19 +1043,20 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
+                                                            disabled={rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
                                                     </Box>
                                                     {/* <Button variant='contained' onClick={handleEdit}>
-                                                                            Edit
-                                                                        </Button> */}
+                                                                            Edit
+                                                                        </Button> */}
                                                 </Box>
 
                                                 <Box>
                                                     <Button variant="contained" component="label">
                                                         {t('verify.import')} CSV/Excel
-                                                        <input type="file" hidden />
+                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
                                                     </Button>
                                                 </Box>
                                             </Box>
