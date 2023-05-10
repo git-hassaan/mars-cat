@@ -144,10 +144,14 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
     },
     onCompleted: (data: any) => {
+
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
       appDispatch({
         type: "COPY_ALL",
         payload: appState
       });
+
 
     }, onError: (error: any) => {
 
@@ -158,6 +162,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   useEffect(() => {
     if (appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       copyAllPagesSegments();
     }
   }, [appState.hitCopyAllPages]);
