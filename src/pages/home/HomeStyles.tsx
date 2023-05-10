@@ -680,6 +680,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 msOverflowStyle: 'none',  /* Internet Explorer and Edge */
                 scrollbarWidth: 'none',  /* Firefox */
             }
+        },
+        dialogBoxWrap: {
+            boxShadow: 'none'
         }
     }),
 );
