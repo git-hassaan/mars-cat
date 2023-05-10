@@ -58,9 +58,10 @@ interface IProps {
   handlePage: any,
   setTbRowData: any,
   headerData: any,
+  setcurretPage: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -937,9 +938,13 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   };
 
   const handleSearchFilters = (e: any) => {
+    setcurretPage(1);
+
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
     appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
+
+
   };
 
 
