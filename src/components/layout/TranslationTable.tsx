@@ -160,7 +160,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     }
   }, [appState.hitCopyAllPages]);
 
-  const [ReplaceSegmentTranslation] = useMutation(REPLACE_SEGMENT_TRANSLATION, {
+  const [ReplaceSegmentTranslation, { loading: loadingReplace }] = useMutation(REPLACE_SEGMENT_TRANSLATION, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
@@ -1097,7 +1097,8 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
           appState,
           replaceValue,
           handleBothSearches,
-          caseSensitive
+          caseSensitive,
+          loadingReplace
         )}
 
         <Divider />

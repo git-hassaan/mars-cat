@@ -11,6 +11,7 @@ import {
 import * as Icons from "src/material-ui";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import { useTranslation } from "react-i18next";
+import CircularProgress from '@material-ui/core/CircularProgress';
 
 const ReplaceBody = (
     classes: any,
@@ -29,7 +30,8 @@ const ReplaceBody = (
     appState: any,
     replaceValue: any,
     handleBothSearches: any,
-    caseSensitive: any
+    caseSensitive: any,
+    loadingReplace: any
 ) => {
 
     // useEffect(() => {
@@ -56,7 +58,7 @@ const ReplaceBody = (
     const disabledReplaceButtons: boolean = (
         (targetValue && replaceValue) === "" ||
         (typeof appState.searchCounts.total === "undefined" || appState.searchCounts?.total === 0) ||
-        appState.pagination.totalRecords <= 0
+        appState.pagination.totalRecords <= 0 || loadingReplace
     );
 
 
@@ -123,6 +125,11 @@ const ReplaceBody = (
                             >
                                 {t("translationTable.replaceAll")}
                             </Button>
+
+
+                        </Box>
+                        <Box position="absolute" bottom={-10} right={-320}>
+                            {loadingReplace?<CircularProgress disableShrink />:''}
                         </Box>
                     </>
                     : ''
