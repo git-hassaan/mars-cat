@@ -32,6 +32,7 @@ export const initialState: IAppState = {
   hitCopyAllPages: 0,
   translationDataLoading: true,
   expandReplace: false,
+  segmentFilters: {},
 };
 
 let focus: any;
@@ -68,6 +69,14 @@ const setTranslationDataLoading = (state: IAppState, action: IAction) => {
 const setExpandReplace = (state: IAppState, action: IAction) => {
 
   state.expandReplace = action?.payload;
+
+  return { ...state };
+};
+
+
+const setSegmentFilters = (state: IAppState, action: IAction) => {
+
+  state.segmentFilters = action?.payload;
 
   return { ...state };
 };
@@ -654,6 +663,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+    case "SET_SEGMENT_FILTERS":
+      return setSegmentFilters(state, action);
     default:
       return state;
   }

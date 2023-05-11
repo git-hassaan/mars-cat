@@ -72,13 +72,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         source: appState.searchFilters?.source,
                         target: appState.searchFilters?.target,
                         caseSensitive: appState.searchFilters?.case,
-                        segmentFilters: {
-                            isEmpty: appState.searchFilters?.isEmpty
-                        }
+                        segmentFilters: appState.segmentFilters
                     }
                 })
             }
         }
+        // {
+        //     isEmpty: appState.searchFilters?.isEmpty,
+        //         targetSameAsSource: appState.searchFilters?.targetSameAsSource,
+        //     isLocked: appState.searchFilters?.isLocked,
+        //     isUnLocked: appState.searchFilters?.isUnLocked
+        // }
     }, [fileId, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {

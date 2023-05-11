@@ -940,7 +940,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setValue("");
     setTargetValue("");
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: '', target: '', case: caseSensitive } });
+    appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: '', target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
 
 
     // var contxt = document.querySelectorAll(".targetText");
