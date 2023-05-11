@@ -46,4 +46,5 @@ export interface IAppState {
   hitCopyAllPages: any;
   translationDataLoading: any;
   expandReplace: any;
+  segmentFilters: any;
 }

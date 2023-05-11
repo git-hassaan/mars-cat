@@ -332,17 +332,27 @@ const ActionWraper = ({
       if (editorHTML) editorHTML.style.display = "table-row";
     });
 
-    if (filters.includes(t('filters.empty'))) {
-      // let hitFilters = 1;
-      // if(appState.hitSearchFilters == 1) {
-      //     hitFilters = 2;
-      // } else if(appState.hitSearchFilters == 2) {
-      //     hitFilters = 1;
-      // }
-      appDispatch({
-        type: "SEARCH_HIT_FILTERS",
-        payload: 1
-      });
+
+    let isEmpty = filters.includes(t('filters.empty'))?true:false;
+    let targetSameAsSource = filters.includes(t('common.targetSame'))?true:false;
+    let isLocked = filters.includes(t('filters.locked'))?true:false;
+    let isUnLocked = filters.includes(t('filters.unlocked'))?true:false;
+
+    appDispatch({
+        type: "SET_SEGMENT_FILTERS",
+        payload: {
+          isEmpty: isEmpty,
+          targetSameAsSource: targetSameAsSource,
+          isLocked: isLocked,
+          isUnLocked: isUnLocked
+        }
+    });
+
+    if(appState.hitSearchFilters != 1) {
+        appDispatch({
+            type: "SEARCH_HIT_FILTERS",
+            payload: 1
+        });
     } else {
       appDispatch({
         type: "SEARCH_HIT_FILTERS",

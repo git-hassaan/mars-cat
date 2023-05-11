@@ -144,13 +144,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       }
     },
     onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-      appDispatch({
-        type: "COPY_ALL",
-        payload: appState
-      });
+      if(appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+              type: "QUERY_EXECUTE_FILTERS",
+              payload: 2
+          });
+      } else {
+          appDispatch({
+              type: "QUERY_EXECUTE_FILTERS",
+              payload: 1
+          });
+      }
 
 
     }, onError: (error: any) => {
@@ -447,41 +453,45 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     if (Array.isArray(rows)) {
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
-        let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
-        target1 = cleanSave(docContent);
+          let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+          target1 = cleanSave(docContent);
 
-        data.push({
-          target: target1,
-          tSegmentId: row.tSegmentId ?? 0,
-          sSegmentId: row.sSegmentId ?? 0,
-          tl: row.tl,
-          state: row.state,
-          isLocked: row.isLocked,
-          tStatusType: row.tStatusType,
-          tStatusValue: row.tStatusValue
-        });
+          data.push({
+            target: target1,
+            tSegmentId: row.tSegmentId ?? 0,
+            sSegmentId: row.sSegmentId ?? 0,
+            tl: row.tl,
+            state: row.state,
+            isLocked: row.isLocked,
+            tStatusType: row.tStatusType,
+            tStatusValue: row.tStatusValue
+          });
+
+
       });
     } else {
       // For Single Segment Save
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
       if (docContent) {
-        target1 = cleanSave(docContent);
-        data.push({
-          target: target1,
-          tSegmentId: rows.tSegmentId ?? 0,
-          sSegmentId: rows.sSegmentId ?? 0,
-          tl: rows.tl,
-          state: rows.state,
-          isLocked: rows.isLocked,
-          tStatusType: rows.tStatusType,
-          tStatusValue: rows.tStatusValue
-        });
+          target1 = cleanSave(docContent);
+          data.push({
+            target: target1,
+            tSegmentId: rows.tSegmentId ?? 0,
+            sSegmentId: rows.sSegmentId ?? 0,
+            tl: rows.tl,
+            state: rows.state,
+            isLocked: rows.isLocked,
+            tStatusType: rows.tStatusType,
+            tStatusValue: rows.tStatusValue
+          });
+
+
       }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
-      SaveSegments({ variables: { data: data } });
+        SaveSegments({ variables: { data: data } });
     }
-  }
+  };
 
   const checkPropagation = () => {
     let temp2: any = [];
@@ -930,7 +940,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setValue("");
     setTargetValue("");
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: '', target: '', case: caseSensitive } });
+    appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: '', target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
 
 
     // var contxt = document.querySelectorAll(".targetText");
