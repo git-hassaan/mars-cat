@@ -66,9 +66,7 @@ const setTranslationDataLoading = (state: IAppState, action: IAction) => {
 };
 
 const setExpandReplace = (state: IAppState, action: IAction) => {
-
   state.expandReplace = action?.payload;
-
   return { ...state };
 };
 
@@ -248,7 +246,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   data.forEach((row: any) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML && editorHTML.innerText.replace('\n','') === "")
+      if (editorHTML && editorHTML.innerText.replace('\n', '') === "")
         editorHTML.innerHTML =
           //  '<span contenteditable class="editorjs">' +
           renderTags(row.source)
@@ -256,8 +254,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       row.tStatusType = "";
       row.tStatusValue = "";
 
-      if (!editorHTML || editorHTML.innerText.replace('\n','') === "") {
-          row.target = row.source;
+      if (!editorHTML || editorHTML.innerText.replace('\n', '') === "") {
+        row.target = row.source;
       }
 
       row.state = "draft";
@@ -629,7 +627,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setHitSearchFilters(state, action);
     case "SET_TRANSLATION_DATA_LOADING":
       return setTranslationDataLoading(state, action);
-    case "SET_EXPAND_REPLACE":
+    case "REPLACE":
       return setExpandReplace(state, action);
     default:
       return state;

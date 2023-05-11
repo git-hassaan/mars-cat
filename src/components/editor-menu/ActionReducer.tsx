@@ -3,6 +3,7 @@ import { ISegment } from "src/interfaces";
 
 export interface IState {
     trackChanges: boolean;
+    replace: boolean;
     basic: any;
     common: any;
     advance: any;
@@ -16,6 +17,7 @@ interface IAction {
 
 export const intialState: IState = {
     trackChanges: false,
+    replace: false,
     // showWhiteSpace: false,
     basic: [
         {
@@ -238,6 +240,12 @@ const toggleTrackChanges = (state: IState, action: IAction) => {
     return track;
 };
 
+const toggleReplace = (state: IState, action: IAction) => {
+    let replace = !state.replace;
+    state.replace = action?.payload;
+    return replace;
+};
+
 const insTagAction = (parent: any, act: IAction) => {
     let rowIns: any = parent.querySelectorAll('ins,u');
     let { type } = act;
@@ -326,6 +334,11 @@ const ActionReducer = (state: IState, action: IAction) => {
             return executeCommand('superscript', state)
         case 'SUBSCRIPT':
             return executeCommand('subscript', state)
+        case 'REPLACE':
+            return {
+                ...state,
+                replace: toggleReplace(state, action)
+            };
         // case 'WHITE_SPACES':
         //     return {
         //         ...state,

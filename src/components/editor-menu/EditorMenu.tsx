@@ -36,7 +36,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
       dispatch({ type: type, payload: appState.data });
     }
     else if (type === "REPLACE") {
-      appDispatch({ type: "SET_EXPAND_REPLACE", payload: true });
+      appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
     }
     else {
       console.log(type, appState.formatter, "POPPPPPPPPPPPPPP")
