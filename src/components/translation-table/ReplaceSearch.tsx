@@ -129,7 +129,7 @@ const ReplaceBody = (
 
                         </Box>
                         <Box position="absolute" bottom={-10} right={-280}>
-                            {loadingReplace?<CircularProgress disableShrink />:''}
+                            {loadingReplace ? <CircularProgress disableShrink /> : ''}
                         </Box>
                     </>
                     : ''

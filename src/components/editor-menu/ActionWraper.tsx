@@ -132,16 +132,16 @@ const ActionWraper = ({
       alert("Translate this Segment");
     } else if (type === "TRANSLATE_ALL") {
       alert("Translate all Segments");
-    } else if(type === "COPY_ALL_PAGES") {
-          let copyVal = 1;
-          if(appState.hitCopyAllPages == 1) {
-              copyVal = 2
-          } else if(appState.hitCopyAllPages == 2) {
-              copyVal = 1
-          }
+    } else if (type === "COPY_ALL_PAGES") {
+      let copyVal = 1;
+      if (appState.hitCopyAllPages == 1) {
+        copyVal = 2
+      } else if (appState.hitCopyAllPages == 2) {
+        copyVal = 1
+      }
 
-          appDispatch({ type: type, payload: copyVal });
-      } else {
+      appDispatch({ type: type, payload: copyVal });
+    } else {
       console.log("click");
       appDispatch({
         type: type,
@@ -275,12 +275,12 @@ const ActionWraper = ({
 
 
   useEffect(() => {
-    const filters:any = state.map((item: any) => item.name);
+    const filters: any = state.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
     // console.log(filters)
     // !== t('filters.empty')
-    if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering')) ) {
+    if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering'))) {
       dataArray.forEach((row: any, index: number) => {
         const val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
         const match = parseInt(val?.matchRate?.replace('%', ''));
@@ -354,10 +354,10 @@ const ActionWraper = ({
             payload: 1
         });
     } else {
-        appDispatch({
-            type: "SEARCH_HIT_FILTERS",
-            payload: 2
-        });
+      appDispatch({
+        type: "SEARCH_HIT_FILTERS",
+        payload: 2
+      });
     }
   }, [state]);
 
@@ -430,6 +430,12 @@ const ActionWraper = ({
                   }
                                       ${item.type === "TRACK_CHANGES" &&
                     actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+
+                  }
+                                      ${item.type === "REPLACE" &&
+                    appState.expandReplace
                     ? classes.activeBtn
                     : ""
                   }
