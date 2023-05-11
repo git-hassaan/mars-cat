@@ -72,6 +72,27 @@ const setExpandReplace = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const updateTranslationData = (state: IAppState, action: IAction) => {
+
+    let updatedTranslation = action?.payload.target;
+    let sId = action?.payload.sId;
+    let tl = action?.payload.tl;
+
+    let updatedData:any = [];
+    state.data.forEach((row: ISegment) => {
+
+        if(row.sSegmentId == sId && row.tl == tl) {
+            row.target = updatedTranslation;
+        }
+
+        updatedData.push(row);
+    });
+
+    state.data = updatedData;
+
+    return { ...state };
+};
+
 
 const setFilters = (state: IAppState, action: IAction) => {
 
@@ -631,6 +652,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setTranslationDataLoading(state, action);
     case "SET_EXPAND_REPLACE":
       return setExpandReplace(state, action);
+    case "UPDATE_TRANSLATION_DATA":
+      return updateTranslationData(state, action);
     default:
       return state;
   }

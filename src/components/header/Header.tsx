@@ -79,7 +79,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 })
             }
         }
-    }, [fileId, currentPage, targetLang, appState.searchFilters]);
+    }, [fileId, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
