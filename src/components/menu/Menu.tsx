@@ -17,7 +17,7 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
-import { Button, Box, Modal } from "@material-ui/core";
+import { Button, Box, Modal, Divider } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
 
 
@@ -227,12 +227,15 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const { t } = useTranslation();
 
+  const dividerTitles = ['common.copy', 'menu.multiEnfineMT', 'common.mergeSegments', 'menu.nextTextRange', 'common.clearTranslation', 'menu.unlock', 'menu.translationRejected', 'menu.concordanceSearch'];
+
   return (
     <>
       {show ?
         <div style={style()}>
           {menuItem.map((item: any, index: any) =>
             item.enable === 1 ?
+            <>
               <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
               } onClick={item.function}>
                 <div className={classes.menuItems}>
@@ -247,6 +250,9 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
                   {item.key}
                 </div>
               </div>
+              {dividerTitles.includes(item.title) && <Divider />} {/* Add Divider at specified indexes */}
+
+              </>
               :
               <></>
           )}

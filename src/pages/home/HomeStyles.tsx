@@ -683,7 +683,10 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         dialogBoxWrap: {
             boxShadow: 'none'
-        }
+        },
+        segId:{
+            width: 'max-content'
+        },
     }),
 );
 

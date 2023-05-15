@@ -1169,7 +1169,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               justifyContent="space-between"
                               alignItems="baseline"
                             >
-                              <Box textAlign={'center'} width={"28px"}>{row.segmentCount}</Box>
+                              <Box textAlign={'center'} className={classes.segId}>{row.segmentCount}</Box>
 
                               {propagaionData &&
                                 propagaionData.map(
@@ -1318,7 +1318,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               /> :
                               <div
                                 dangerouslySetInnerHTML={{
-                                  __html: renderTags(row.target),
+                                  __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                                 }}
                               />
                             }
