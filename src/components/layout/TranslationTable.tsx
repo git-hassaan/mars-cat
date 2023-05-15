@@ -1318,7 +1318,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
                               /> :
                               <div
                                 dangerouslySetInnerHTML={{
-                                  __html: renderTags(row.target),
+                                  __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                                 }}
                               />
                             }

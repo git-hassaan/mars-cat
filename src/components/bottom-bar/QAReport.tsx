@@ -91,7 +91,7 @@ const QAReport = ({ value, appState }: IProps) => {
     const handleAdd = () => {
         let target = appState.selected;
         let targetDiv = document.getElementById("custom-editor" + target);
-        let targetText = targetDiv?.innerHTML;
+        let targetText = targetDiv?.textContent;
         // rows.forEach((row:any)=>if(row.id === ))
         // if ((rows.length !== 0 || appState.selected))
         setRows([
@@ -99,8 +99,8 @@ const QAReport = ({ value, appState }: IProps) => {
             {
                 id: appState.data.find((item: any) => item.id === target)
                     ?.segmentCount,
-                translation: targetText?.replace(/(<([^>]+)>)/gi, ""),
-                revision: targetText?.replace(/(<([^>]+)>)/gi, ""),
+                translation: targetText,
+                revision: targetText,
                 category: "Accuracy",
                 severity: "Minor",
                 isSaved: false,
