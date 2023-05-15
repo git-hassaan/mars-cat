@@ -403,7 +403,7 @@ const ActionWraper = ({
               <Button
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
-                style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
+                // style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
                 id={
                   item.type === "WHITE_SPACES"
                     ? "toggleSpace"
