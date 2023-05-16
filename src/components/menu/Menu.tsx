@@ -210,7 +210,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           item.enable = 0
         }
 
-        if ((item.id === 15 || item.id === 17) && user_type === true) {
+        if ((item.id === 15 || item.id === 17 || item.id === 16) && user_type === true) {
           item.enable = 0
         }
         if (item.id === 14 && user_type === false) {
