@@ -337,6 +337,24 @@ const ActionWraper = ({
     let targetSameAsSource = filters.includes(t('common.targetSame'))?true:false;
     let isLocked = filters.includes(t('filters.locked'))?true:false;
     let isUnLocked = filters.includes(t('filters.unlocked'))?true:false;
+    let isTranslated = filters.includes(t('common.translated'))?true:false;
+    let isReviewed = filters.includes(t('common.reviewed'))?true:false;
+    let isRejected = filters.includes(t('filters.rejected'))?true:false;
+    let isUnconfirmed = filters.includes(t('filters.unconfirmed'))?true:false;
+    let isNotTranslated = filters.includes(t('filters.notTranslated'))?true:false;
+    let isDraft = filters.includes(t('filters.draft'))?true:false;
+
+      // { name: 'common.translated', type: 'TRANSLATED' },
+      // { name: 'common.reviewed', type: 'REVIEWED' },
+      // { name: 'filters.rejected', type: 'REJECTED' },
+      // { name: 'filters.approved', type: 'APPROVED' },
+      // { name: 'filters.unconfirmed', type: 'UNCONFIRMED' },
+      // { name: 'filters.notTranslated', type: 'NOT_TRANSLATED' },
+      // { name: 'filters.draft', type: 'DRAFT' },
+      // { name: 'common.trackChanges', type: 'TRACK_CHANGES' },
+      // { name: 'filters.locked', type: 'LOCKED' },
+      // { name: 'filters.unlocked', type: 'UNLOCKED' },
+      // { name: 'filters.errorWarning', type: 'ERROR' },
 
     appDispatch({
         type: "SET_SEGMENT_FILTERS",
@@ -344,7 +362,13 @@ const ActionWraper = ({
           isEmpty: isEmpty,
           targetSameAsSource: targetSameAsSource,
           isLocked: isLocked,
-          isUnLocked: isUnLocked
+          isUnLocked: isUnLocked,
+          isTranslated: isTranslated,
+          isReviewed: isReviewed,
+          isRejected: isRejected,
+          isUnconfirmed: isUnconfirmed,
+          isNotTranslated: isNotTranslated,
+          isDraft: isDraft
         }
     });
 
