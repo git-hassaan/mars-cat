@@ -263,7 +263,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
       document.body.style.top = -scrollTop + 'px';
       setScrollTo(scrollTop);
-      $('body').addClass("fixed-position");
+      // $('body').addClass("fixed-position");
       $('#segmentBox').css("height", "87vh");
     }
     else {

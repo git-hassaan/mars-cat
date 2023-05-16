@@ -227,7 +227,11 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           if (index + 1 < temp?.length) {
             let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
             ele.focus();
-          }
+            const offsetTop = ele.offsetTop;
+            window.scrollTo({
+              top: offsetTop,
+              behavior: 'smooth'
+            });          }
         }
       });
       break;
