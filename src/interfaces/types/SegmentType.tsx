@@ -17,6 +17,7 @@ export interface ISegment {
   propagationId: number;
   name: string;
   code: string;
+  isConfirmed: boolean;
 }
 
 export interface IHistory {
@@ -47,4 +48,5 @@ export interface IAppState {
   translationDataLoading: any;
   expandReplace: any;
   segmentFilters: any;
+  isConfirmed:any;
 }
