@@ -33,6 +33,7 @@ export const initialState: IAppState = {
   translationDataLoading: true,
   expandReplace: false,
   segmentFilters: {},
+  isConfirmed: false,
 };
 
 let focus: any;
@@ -516,12 +517,14 @@ const confirmData = (state: IAppState, action: IAction) => {
     rowsToSave.forEach((row: any) => {
       if (row.isLocked === false) {
         row.state = 'translated';
+        row.isConfirmed = true;
       }
     })
   }
   else {
     if (rowsToSave.id === focus && rowsToSave.isLocked === false) {
       rowsToSave.state = 'translated';
+      rowsToSave.isConfirmed = true;
     }
   }
   saveSegment(rowsToSave, 1);

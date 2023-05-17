@@ -464,7 +464,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
             state: row.state,
             isLocked: row.isLocked,
             tStatusType: row.tStatusType,
-            tStatusValue: row.tStatusValue
+            tStatusValue: row.tStatusValue,
+            isAT: (row.tStatusType === 'AT' || row.tStatusType === 'cAT'),
+            isConfirmed: row.isConfirmed ? true : false
           });
 
 
@@ -482,7 +484,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
             state: rows.state,
             isLocked: rows.isLocked,
             tStatusType: rows.tStatusType,
-            tStatusValue: rows.tStatusValue
+            tStatusValue: rows.tStatusValue,
+            isAT: (rows.tStatusType === 'AT' || rows.tStatusType === 'cAT'),
+            isConfirmed: rows.isConfirmed ? true : false
           });
 
 
