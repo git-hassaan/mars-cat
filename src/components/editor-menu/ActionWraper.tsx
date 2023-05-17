@@ -401,6 +401,7 @@ const ActionWraper = ({
           <Box key={index}>
             <ButtonGroup disableElevation variant="outlined" color="default">
               <Button
+                disabled={appState.selectedService.isAssigned == 0 ? true : false}
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
                 // style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
@@ -478,6 +479,8 @@ const ActionWraper = ({
             {item.type === "VERIFY" && (
               <>
                 <IconButton
+                                disabled={appState.selectedService.isAssigned == 0 ? true : false}
+
                   onClick={handleModalOpen}
                   size={"small"}
                   style={{ position: "absolute", bottom: "0", right: "0" }}
