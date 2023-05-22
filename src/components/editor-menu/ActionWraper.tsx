@@ -343,6 +343,8 @@ const ActionWraper = ({
     let isNotTranslated = filters.includes(t('filters.notTranslated'))?true:false;
     let isDraft = filters.includes(t('filters.draft'))?true:false;
     let isApproved = filters.includes(t('filters.approved'))?true:false;
+    let isAT = filters.includes(t('filters.autoTranslate'))?true:false;
+    let isContainTags = filters.includes(t('filters.containsTags'))?true:false;
 
     appDispatch({
         type: "SET_SEGMENT_FILTERS",
@@ -357,7 +359,9 @@ const ActionWraper = ({
           isUnconfirmed: isUnconfirmed,
           isNotTranslated: isNotTranslated,
           isDraft: isDraft,
-          isApproved: isApproved
+          isApproved: isApproved,
+          isAT: isAT,
+          isContainTags: isContainTags,
         }
     });
 
