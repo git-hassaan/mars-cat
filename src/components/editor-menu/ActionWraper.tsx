@@ -331,8 +331,7 @@ const ActionWraper = ({
       let editorHTML = document.getElementById("row" + row.id);
       if (editorHTML) editorHTML.style.display = "table-row";
     });
-
-
+    
     let isEmpty = filters.includes(t('filters.empty'))?true:false;
     let targetSameAsSource = filters.includes(t('common.targetSame'))?true:false;
     let isLocked = filters.includes(t('filters.locked'))?true:false;
@@ -343,18 +342,7 @@ const ActionWraper = ({
     let isUnconfirmed = filters.includes(t('filters.unconfirmed'))?true:false;
     let isNotTranslated = filters.includes(t('filters.notTranslated'))?true:false;
     let isDraft = filters.includes(t('filters.draft'))?true:false;
-
-      // { name: 'common.translated', type: 'TRANSLATED' },
-      // { name: 'common.reviewed', type: 'REVIEWED' },
-      // { name: 'filters.rejected', type: 'REJECTED' },
-      // { name: 'filters.approved', type: 'APPROVED' },
-      // { name: 'filters.unconfirmed', type: 'UNCONFIRMED' },
-      // { name: 'filters.notTranslated', type: 'NOT_TRANSLATED' },
-      // { name: 'filters.draft', type: 'DRAFT' },
-      // { name: 'common.trackChanges', type: 'TRACK_CHANGES' },
-      // { name: 'filters.locked', type: 'LOCKED' },
-      // { name: 'filters.unlocked', type: 'UNLOCKED' },
-      // { name: 'filters.errorWarning', type: 'ERROR' },
+    let isApproved = filters.includes(t('filters.approved'))?true:false;
 
     appDispatch({
         type: "SET_SEGMENT_FILTERS",
@@ -368,7 +356,8 @@ const ActionWraper = ({
           isRejected: isRejected,
           isUnconfirmed: isUnconfirmed,
           isNotTranslated: isNotTranslated,
-          isDraft: isDraft
+          isDraft: isDraft,
+          isApproved: isApproved
         }
     });
 
