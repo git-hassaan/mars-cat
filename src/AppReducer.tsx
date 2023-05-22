@@ -277,7 +277,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   data.forEach((row: any) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML && editorHTML.innerText.replace('\n', '') === "")
+      if (editorHTML && (editorHTML.innerText.replace('\n', '') || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " "))
         editorHTML.innerHTML =
           //  '<span contenteditable class="editorjs">' +
           renderTags(row.source)
@@ -285,7 +285,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       row.tStatusType = "";
       row.tStatusValue = "";
 
-      if (!editorHTML || editorHTML.innerText.replace('\n', '') === "") {
+      if (!editorHTML || editorHTML.innerText.replace('\n', '') === "" || editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('&nbsp;', '') === "") {
         row.target = row.source;
       }
 
