@@ -669,16 +669,19 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   if (data && isEngineData) {
     const advance: any = localStorage.getItem("advance");
-    const engine = JSON.parse(advance)[1].expand[0].value;
-    const machineData = data.getSegmentTranslations.machineTranslation;
-    const engineData = machineData?.find((translation: any) => translation.engine === engine + " Translate");
-    appDispatch({
-      type: "TM",
-      payload: { ...engineData, withTags: tags }
-    });
-    let row: any = appState.data.find((row: any) => row.id === selected);
-    onSaveSegments(row, 1)
-    setIsEngineData(false);
+    
+    if(advance) {
+        const engine = JSON.parse(advance)[1].expand[0].value;
+        const machineData = data.getSegmentTranslations.machineTranslation;
+        const engineData = machineData?.find((translation: any) => translation.engine === engine + " Translate");
+        appDispatch({
+            type: "TM",
+            payload: {...engineData, withTags: tags}
+        });
+        let row: any = appState.data.find((row: any) => row.id === selected);
+        onSaveSegments(row, 1)
+        setIsEngineData(false);
+    }
   }
 
   const handleFocus = (
