@@ -227,7 +227,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const { t } = useTranslation();
 
-  const dividerTitles = ['common.copy', 'menu.multiEnfineMT', 'common.mergeSegments', 'menu.nextTextRange', 'common.clearTranslation', 'menu.unlock', 'menu.translationRejected', 'menu.concordanceSearch'];
+  const dividerTitles = ['shortcuts.paste', 'menu.multiEnfineMT', 'common.mergeSegments', 'menu.nextTextRange', 'common.clearTranslation', isLocked === false ? 'menu.unlock' : '', appState.selectedService.isAssigned === 1 ? 'common.translated' : '', 'menu.translationApproved', 'menu.concordanceSearch'];
 
   return (
     <>
@@ -235,22 +235,22 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         <div style={style()}>
           {menuItem.map((item: any, index: any) =>
             item.enable === 1 ?
-            <>
-              <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
-              } onClick={item.function}>
-                <div className={classes.menuItems}>
-                  <div className={classes.menuIcon}>
-                    {item.icon}
+              <>
+                <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
+                } onClick={item.function}>
+                  <div className={classes.menuItems}>
+                    <div className={classes.menuIcon}>
+                      {item.icon}
+                    </div>
+                    <div className={classes.menuTitle}>
+                      {t(item.title)}
+                    </div>
                   </div>
-                  <div className={classes.menuTitle}>
-                    {t(item.title)}
+                  <div className={classes.menuInfo}>
+                    {item.key}
                   </div>
                 </div>
-                <div className={classes.menuInfo}>
-                  {item.key}
-                </div>
-              </div>
-              {dividerTitles.includes(item.title) && <Divider />} {/* Add Divider at specified indexes */}
+                {dividerTitles.includes(item.title) && <Divider />} {/* Add Divider at specified indexes */}
 
               </>
               :
