@@ -47,7 +47,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     const [disable, setDisable] = useState(true);
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
-    const [rows, setRows] = useState([]);
+    const [rows, setRows]: any = useState([]);
 
     useEffect(() => {
         let temp: any = [];
@@ -151,11 +151,13 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         }
     };
 
-    const handleRemoveClick = (i: any) => {
-        const list = [...rows];
-        list.splice(i, 1);
-        actionState.common[8].expand = list.filter((row: any) => row.term.trim() !== "" || row.translation.trim() !== "");
-        setRows(list);
+    const handleRemoveClick = (id: any) => {
+        const list: any = [...rows];
+        const updatedList = list.filter((row: any) => row.id !== id);
+        const currentKeyTerms = actionState.common[8].expand;
+        const updatedKeyTerms = currentKeyTerms.filter((row: any) => row.id !== id);
+        actionState.common[8].expand = updatedKeyTerms;
+        setRows(updatedList);
         setShowConfirm(false);
     };
 
@@ -196,9 +198,10 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     };
 
     const handleAdd = () => {
-        setRows((prevRows): any => [
+        let uid = rows && rows.length > 0 ? rows[rows.length - 1].id + 1 : 1;
+        setRows((prevRows: Array<{ id: number, term: string, translation: string }>): any => [
             ...prevRows,
-            { term: "", translation: "" }
+            { id: uid, term: "", translation: "" }
         ]);
         setEdit(true);
         setClearAll(false);
@@ -831,7 +834,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                 </Box>
                                                             </TableRow> :
                                                             <>
-                                                                {rows.map((row: any, i) => {
+                                                                {rows.map((row: any, i: any) => {
                                                                     return (
                                                                         <TableRow>
                                                                             <TableCell className={classes.cellStyles}>
@@ -869,7 +872,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                 <Link
                                                                                     component="button"
                                                                                     variant="body2"
-                                                                                    onClick={() => handleRemoveClick(i)}
+                                                                                    onClick={() => handleRemoveClick(row.id)}
                                                                                 >
                                                                                     {t('verify.remove')}
                                                                                 </Link>
@@ -910,7 +913,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                                                                                                 >
                                                                                                     <Button
                                                                                                         onClick={() =>
-                                                                                                            handleRemoveClick(i)
+                                                                                                            handleRemoveClick(row.id)
                                                                                                         }
                                                                                                         color="primary"
                                                                                                         variant="contained"

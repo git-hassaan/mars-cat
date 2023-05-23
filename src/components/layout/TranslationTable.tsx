@@ -146,16 +146,16 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     onCompleted: (data: any) => {
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      if(appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-              type: "QUERY_EXECUTE_FILTERS",
-              payload: 2
-          });
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
       } else {
-          appDispatch({
-              type: "QUERY_EXECUTE_FILTERS",
-              payload: 1
-          });
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
       }
 
 
@@ -179,9 +179,9 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
       let replacedData = data.replaceSegmentTranslation.data;
 
-      if(isReplaceAll) {
-          setTargetValue('');
-          appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
+      if (isReplaceAll) {
+        setTargetValue('');
+        appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
       }
 
       appState.data.forEach((row: any) => {
@@ -453,21 +453,22 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     if (Array.isArray(rows)) {
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
-          let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
-          target1 = cleanSave(docContent);
+        let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+        // target1 = cleanSave(docContent);
+        target1 = docContent;
 
-          data.push({
-            target: target1,
-            tSegmentId: row.tSegmentId ?? 0,
-            sSegmentId: row.sSegmentId ?? 0,
-            tl: row.tl,
-            state: row.state,
-            isLocked: row.isLocked,
-            tStatusType: row.tStatusType,
-            tStatusValue: row.tStatusValue,
-            isAT: (row.tStatusType === 'AT' || row.tStatusType === 'cAT'),
-            isConfirmed: row.isConfirmed ? true : false
-          });
+        data.push({
+          target: target1,
+          tSegmentId: row.tSegmentId ?? 0,
+          sSegmentId: row.sSegmentId ?? 0,
+          tl: row.tl,
+          state: row.state,
+          isLocked: row.isLocked,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
+          isAT: (row.tStatusType === 'AT' || row.tStatusType === 'cAT'),
+          isConfirmed: row.isConfirmed ? true : false
+        });
 
 
       });
@@ -475,25 +476,27 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       // For Single Segment Save
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
       if (docContent) {
-          target1 = cleanSave(docContent);
-          data.push({
-            target: target1,
-            tSegmentId: rows.tSegmentId ?? 0,
-            sSegmentId: rows.sSegmentId ?? 0,
-            tl: rows.tl,
-            state: rows.state,
-            isLocked: rows.isLocked,
-            tStatusType: rows.tStatusType,
-            tStatusValue: rows.tStatusValue,
-            isAT: (rows.tStatusType === 'AT' || rows.tStatusType === 'cAT'),
-            isConfirmed: rows.isConfirmed ? true : false
-          });
+        // target1 = cleanSave(docContent);
+        target1 = docContent;
+
+        data.push({
+          target: target1,
+          tSegmentId: rows.tSegmentId ?? 0,
+          sSegmentId: rows.sSegmentId ?? 0,
+          tl: rows.tl,
+          state: rows.state,
+          isLocked: rows.isLocked,
+          tStatusType: rows.tStatusType,
+          tStatusValue: rows.tStatusValue,
+          isAT: (rows.tStatusType === 'AT' || rows.tStatusType === 'cAT'),
+          isConfirmed: rows.isConfirmed ? true : false
+        });
 
 
       }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
-        SaveSegments({ variables: { data: data } });
+      SaveSegments({ variables: { data: data } });
     }
   };
 
