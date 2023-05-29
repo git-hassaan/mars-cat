@@ -898,7 +898,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                         <TabPanel value={value} index="query">
                             <>
-                                <Box mb={1} display="flex" justifyContent="space-between">
+                                <Box mb='6px' mt='6px' display="flex" justifyContent="space-between">
                                     <Typography className={classes.tabHeading}>{t('segmentDataBox.queryLog')}</Typography>
                                     <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
                                         <Link onClick={() => {

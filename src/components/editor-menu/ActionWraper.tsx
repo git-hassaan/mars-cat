@@ -331,47 +331,47 @@ const ActionWraper = ({
       let editorHTML = document.getElementById("row" + row.id);
       if (editorHTML) editorHTML.style.display = "table-row";
     });
-    
-    let isEmpty = filters.includes(t('filters.empty'))?true:false;
-    let targetSameAsSource = filters.includes(t('common.targetSame'))?true:false;
-    let isLocked = filters.includes(t('filters.locked'))?true:false;
-    let isUnLocked = filters.includes(t('filters.unlocked'))?true:false;
-    let isTranslated = filters.includes(t('common.translated'))?true:false;
-    let isReviewed = filters.includes(t('common.reviewed'))?true:false;
-    let isRejected = filters.includes(t('filters.rejected'))?true:false;
-    let isUnconfirmed = filters.includes(t('filters.unconfirmed'))?true:false;
-    let isNotTranslated = filters.includes(t('filters.notTranslated'))?true:false;
-    let isDraft = filters.includes(t('filters.draft'))?true:false;
-    let isApproved = filters.includes(t('filters.approved'))?true:false;
-    let isAT = filters.includes(t('filters.autoTranslate'))?true:false;
-    let isContainTags = filters.includes(t('filters.containsTags'))?true:false;
-    let isTrackChanges = filters.includes(t('common.trackChanges'))?true:false;
+
+    let isEmpty = filters.includes(t('filters.empty')) ? true : false;
+    let targetSameAsSource = filters.includes(t('common.targetSame')) ? true : false;
+    let isLocked = filters.includes(t('filters.locked')) ? true : false;
+    let isUnLocked = filters.includes(t('filters.unlocked')) ? true : false;
+    let isTranslated = filters.includes(t('common.translated')) ? true : false;
+    let isReviewed = filters.includes(t('common.reviewed')) ? true : false;
+    let isRejected = filters.includes(t('filters.rejected')) ? true : false;
+    let isUnconfirmed = filters.includes(t('filters.unconfirmed')) ? true : false;
+    let isNotTranslated = filters.includes(t('filters.notTranslated')) ? true : false;
+    let isDraft = filters.includes(t('filters.draft')) ? true : false;
+    let isApproved = filters.includes(t('filters.approved')) ? true : false;
+    let isAT = filters.includes(t('filters.autoTranslate')) ? true : false;
+    let isContainTags = filters.includes(t('filters.containsTags')) ? true : false;
+    let isTrackChanges = filters.includes(t('common.trackChanges')) ? true : false;
 
     appDispatch({
-        type: "SET_SEGMENT_FILTERS",
-        payload: {
-          isEmpty: isEmpty,
-          targetSameAsSource: targetSameAsSource,
-          isLocked: isLocked,
-          isUnLocked: isUnLocked,
-          isTranslated: isTranslated,
-          isReviewed: isReviewed,
-          isRejected: isRejected,
-          isUnconfirmed: isUnconfirmed,
-          isNotTranslated: isNotTranslated,
-          isDraft: isDraft,
-          isApproved: isApproved,
-          isAT: isAT,
-          isContainTags: isContainTags,
-          isTrackChanges: isTrackChanges,
-        }
+      type: "SET_SEGMENT_FILTERS",
+      payload: {
+        isEmpty: isEmpty,
+        targetSameAsSource: targetSameAsSource,
+        isLocked: isLocked,
+        isUnLocked: isUnLocked,
+        isTranslated: isTranslated,
+        isReviewed: isReviewed,
+        isRejected: isRejected,
+        isUnconfirmed: isUnconfirmed,
+        isNotTranslated: isNotTranslated,
+        isDraft: isDraft,
+        isApproved: isApproved,
+        isAT: isAT,
+        isContainTags: isContainTags,
+        isTrackChanges: isTrackChanges,
+      }
     });
 
-    if(appState.hitSearchFilters != 1) {
-        appDispatch({
-            type: "SEARCH_HIT_FILTERS",
-            payload: 1
-        });
+    if (appState.hitSearchFilters != 1) {
+      appDispatch({
+        type: "SEARCH_HIT_FILTERS",
+        payload: 1
+      });
     } else {
       appDispatch({
         type: "SEARCH_HIT_FILTERS",
@@ -406,6 +406,12 @@ const ActionWraper = ({
         break;
       case "VERIFY":
         title = "common.verifyDoc";
+        break;
+      case "ACCEPT":
+        title = "editorMenu.acceptAndMove";
+        break;
+      case "REJECT":
+        title = "editorMenu.rejectAndMove";
         break;
       default:
         title = "";
@@ -498,7 +504,7 @@ const ActionWraper = ({
             {item.type === "VERIFY" && (
               <>
                 <IconButton
-                                disabled={appState.selectedService.isAssigned == 0 ? true : false}
+                  disabled={appState.selectedService.isAssigned == 0 ? true : false}
 
                   onClick={handleModalOpen}
                   size={"small"}
