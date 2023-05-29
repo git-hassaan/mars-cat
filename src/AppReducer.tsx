@@ -96,23 +96,23 @@ const setCurrentUser = (state: IAppState, action: IAction) => {
 
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
-    let updatedTranslation = action?.payload.target;
-    let sId = action?.payload.sId;
-    let tl = action?.payload.tl;
+  let updatedTranslation = action?.payload.target;
+  let sId = action?.payload.sId;
+  let tl = action?.payload.tl;
 
-    let updatedData:any = [];
-    state.data.forEach((row: ISegment) => {
+  let updatedData: any = [];
+  state.data.forEach((row: ISegment) => {
 
-        if(row.sSegmentId == sId && row.tl == tl) {
-            row.target = updatedTranslation;
-        }
+    if (row.sSegmentId == sId && row.tl == tl) {
+      row.target = updatedTranslation;
+    }
 
-        updatedData.push(row);
-    });
+    updatedData.push(row);
+  });
 
-    state.data = updatedData;
+  state.data = updatedData;
 
-    return { ...state };
+  return { ...state };
 };
 
 
@@ -584,19 +584,21 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed, rowsToSave: any = [];
 
   data?.forEach((row: any) => {
-    if (toAll) {
+    if (!toAll && !isMove) {
       let prevRow = row.target;
       row = handleTrackChanges(row, isAccept);
       if (prevRow !== row.target) {
         rowsToSave.push(row);
       }
-    } else if (!toAll && row.id === focus) {
+    } else if (!toAll && isMove && row.id === focus) {
       let prevRow = row.target;
       row = handleTrackChanges(row, isAccept);
       allowed = row.segmentCount + 1 <= data.length;
       if (prevRow !== row.target) {
         rowsToSave.push(row)
       }
+    } else {
+      // console.log("Work in appReducer for All Changes.\n Thanks :)")
     }
   });
 
