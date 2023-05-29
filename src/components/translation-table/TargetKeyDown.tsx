@@ -53,16 +53,28 @@ const TargetKeyDown = (
     menuData("extendSelection");
   }
 
+  const refreshFocus = (id: any) => {
+    const divToFocus = document.getElementById('custom-editor' + id);
+    if (divToFocus) {
+      setTimeout(() => {
+        divToFocus.blur();
+        divToFocus.focus();
+      }, 100);
+    }
+  };
+
   // Lock 
   if (code === 76 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("lock");
+    refreshFocus(appState.selected)
   }
 
   // Unlock
   if (code === 75 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("unlock");
+    refreshFocus(appState.selected)
   }
 
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
