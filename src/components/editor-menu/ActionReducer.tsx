@@ -21,195 +21,238 @@ export const intialState: IState = {
     // showWhiteSpace: false,
     basic: [
         {
-            name: "inconsistency_target",
-            check: true,
-            expand: [
+            title: "Inconsistency in Target",
+            value: "inconsistency_target",
+            checked: true,
+            children: [
                 {
-                    name: "ignore_case_t",
-                    check: true,
+                    title: "Ignore case",
+                    value: "ignore_case_t",
+                    checked: true,
                 },
                 {
-                    name: "ignore_tags_t",
-                    check: true,
+                    title: "Ignore tags",
+                    value: "ignore_tags_t",
+                    checked: true,
                 },
                 {
-                    name: "ignore_punctuation_t",
-                    check: false,
-                },
-            ],
-        },
-        {
-            name: "inconsistency_source",
-            check: true,
-            expand: [
-                {
-                    name: "ignore_case",
-                    check: true,
-                },
-                {
-                    name: "ignore_tags",
-                    check: true,
-                },
-                {
-                    name: "ignore_punctuation",
-                    check: false,
+                    title: "Ignore end punctuation",
+                    value: "ignore_punctuation_t",
+                    checked: false,
                 },
             ],
         },
         {
-            name: "empty_translation",
-            check: true,
+            title: "Inconsistency in Source",
+            value: "inconsistency_source",
+            checked: true,
+            children: [
+                {
+                    title: "Ignore case",
+                    value: "ignore_case",
+                    checked: true,
+                },
+                {
+                    title: "Ignore tags",
+                    value: "ignore_tags",
+                    checked: true,
+                },
+                {
+                    title: "Ignore end punctuation",
+                    value: "ignore_punctuation",
+                    checked: false,
+                },
+            ],
         },
         {
-            name: "target_same_source",
-            check: true,
+            title: "Empty Translation",
+            value: "empty_translation",
+            checked: true,
+        },
+        {
+            title: "Target Same as Source",
+            value: "target_same_source",
+            checked: true,
         },
     ],
     common: [
         {
-            name: "punctuation_mismatch",
-            check: true,
-            expand: [
+            title: "Punctuation Mismatch",
+            value: "punctuation_mismatch",
+            checked: true,
+            children: [
                 {
-                    name: "incorrect_punctuation",
-                    check: false,
+                    title: "Check incorrect punctuation",
+                    value: "incorrect_punctuation",
+                    checked: false,
                 },
                 {
-                    name: "multiple_punctuation",
-                    check: true,
+                    title: "Check multiple punctuation",
+                    value: "multiple_punctuation",
+                    checked: true,
                 },
                 {
-                    name: "extra_spaces_punctuation",
-                    check: true,
+                    title: "Check extra spaces before punctuation (, . ! ? ; :)",
+                    value: "extra_spaces_punctuation",
+                    checked: true,
                 },
                 {
-                    name: "missing_spaces_punctuation",
-                    check: true,
+                    title: "Check missing space after punctuation (, . ! ? ; :)",
+                    value: "missing_spaces_punctuation",
+                    checked: true,
                 },
                 {
-                    name: "trailing_space",
-                    check: true,
+                    title: "Check trailing space",
+                    value: "trailing_space",
+                    checked: true,
                 },
                 {
-                    name: "bracket_mismatch",
-                    check: true,
+                    title: "Check bracket mismatch",
+                    value: "bracket_mismatch",
+                    checked: true,
                 },
                 {
-                    name: "source_target_mismatch",
-                    check: true,
-                },
-            ],
-        },
-        {
-            name: "tag_mismatch",
-            check: true,
-        },
-        {
-            name: "url_missmatch",
-            check: true,
-        },
-        {
-            name: "camel_missmatch",
-            check: true,
-        },
-        {
-            name: "uppercase_missmatch",
-            check: false,
-        },
-        {
-            name: "alphanumeric_missmatch",
-            check: true,
-        },
-        {
-            name: "numeric_missmatch",
-            check: true,
-        },
-        {
-            name: "variable_missmatch",
-            check: true,
-            value: "\\{\\d+}",
-        },
-        {
-            name: "keyterm_missmatch",
-            check: false,
-            expand: [],
-        },
-        {
-            name: "spaces_check",
-            check: true,
-            expand: [
-                {
-                    name: "multiple_spaces",
-                    check: true,
-                },
-                {
-                    name: "zero_spaces",
-                    check: true,
+                    title: "Check punctuation mismatch (Source -> Target)",
+                    value: "source_target_mismatch",
+                    checked: true,
                 },
             ],
         },
         {
-            name: "repeated_words",
-            check: true,
+            title: "Tag Mismatch",
+            value: "tag_mismatch",
+            checked: true,
         },
         {
-            name: "forbidden_words",
-            check: false,
-            value: "alpha beta gemma mega gega",
+            title: "URL Mismatch",
+            value: "url_missmatch",
+            checked: true,
         },
         {
-            name: "not_confirmed",
-            check: true,
+            title: "Camel Case Mismatch",
+            value: "camel_missmatch",
+            checked: true,
         },
         {
-            name: "fuzzy_match",
-            check: true,
+            title: "All Uppercase Mismatch",
+            value: "uppercase_missmatch",
+            checked: false,
+        },
+        {
+            title: "Alphanumeric Mismatch",
+            value: "alphanumeric_missmatch",
+            checked: true,
+        },
+        {
+            title: "Numeric Mismatch",
+            value: "numeric_missmatch",
+            checked: true,
+        },
+        {
+            title: "Variable/Placeholder Mismatch",
+            value: "variable_missmatch",
+            checked: true,
+            inputValue: "\\{\\d+}",
+        },
+        {
+            title: "Key Term Mismatch",
+            value: "keyterm_missmatch",
+            checked: false,
+            children: [],
+        },
+        {
+            title: "Spaces Check",
+            value: "spaces_check",
+            checked: true,
+            children: [
+                {
+                    title: "Check multiple spaces",
+                    value: "multiple_spaces",
+                    checked: true,
+                },
+                {
+                    title: "Check zero width spaces (Non-printing characters)",
+                    value: "zero_spaces",
+                    checked: true,
+                },
+            ],
+        },
+        {
+            title: "Camel Case Mismatch",
+            value: "repeated_words",
+            checked: true,
+        },
+        {
+            title: "Camel Case Mismatch",
+            value: "forbidden_words",
+            checked: false,
+            inputValue: "alpha beta gemma mega gega",
+        },
+        {
+            title: "Camel Case Mismatch",
+            value: "not_confirmed",
+            checked: true,
+        },
+        {
+            title: "Camel Case Mismatch",
+            value: "fuzzy_match",
+            checked: true,
         },
     ],
     advance: [
         {
-            name: "spell_check",
-            check: false,
+            title: "Spell Check",
+            value: "spell_check",
+            checked: false,
         },
         {
-            name: "translation",
-            check: false,
-            expand: [
+            title: "Machine Translation Check",
+            value: "translation",
+            checked: false,
+            children: [
                 {
-                    name: "engine",
-                    value: "Google",
+                    title: "Engine",
+                    value: "engine",
+                    inputValue: "Google",
                 },
                 {
-                    name: "similarity",
-                    value: "90",
+                    title: "Similarity threshold (%, 50% ~ 100%)",
+                    value: "similarity",
+                    inputValue: "90",
                 },
                 {
-                    name: "percentage",
-                    value: "10",
+                    title: "Sample percentage (%, 1% ~ 100%)",
+                    value: "percentage",
+                    inputValue: "10",
                 },
                 {
-                    name: "showDiff",
-                    value: false,
+                    title: "Show diff",
+                    value: "showDiff",
+                    inputValue: false,
                 }
             ],
         },
     ],
     excludeSegments: [
         {
-            name: "locked",
-            check: true,
+            title: "Locked",
+            value: "locked",
+            checked: true,
         },
         {
-            name: "100_matched",
-            check: true,
+            title: "100% Match",
+            value: "100_matched",
+            checked: true,
         },
         {
-            name: "context_match",
-            check: true,
+            title: "Context Matches",
+            value: "context_match",
+            checked: true,
         },
         {
-            name: "reviewed",
-            check: false,
+            title: "Reviewed",
+            value: "reviewed",
+            checked: false,
         },
     ],
 };

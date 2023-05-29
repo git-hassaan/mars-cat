@@ -15,6 +15,7 @@ import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLan
 import AppReducer, { initialState } from "../../AppReducer";
 import { useNavigate } from 'react-router-dom';
 // import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
+import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 
 interface IProps {
     setThemeType: Function,
@@ -39,9 +40,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const navigate = useNavigate();
 
+    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+        GET_CURRENT_USER_DETAILS
+    );
+
     const navigatePtojectList = () => {
         navigate('/');
-    }
+    };
 
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
@@ -53,6 +58,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
+
+    useEffect(() => {
+        getCurrentUserDetails();
+    },[]);
+
+    useEffect(() => {
+        appDispatch({type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails});
+    },[userData]);
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
@@ -229,6 +242,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         />
 
                         <Box ml={2}>
+                            {/*{JSON.stringify(appState.currentUser)}*/}
                             <Button color="inherit" onClick={handleClick}>
                                 {/*<LanguageIcon color="primary" fontSize="medium" />*/}
                                 <Box ml={1}>

@@ -27,6 +27,7 @@ import CheckBoxAdvance from "./CheckBoxAdvance";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import { useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
+import VERIFY_USER_SETTINGS from 'src/helpers/mutations/verifyUserSettings';
 import { useTranslation } from "react-i18next";
 import CloseIcon from '@material-ui/icons/Close';
 
@@ -142,7 +143,7 @@ const ActionWraper = ({
 
       appDispatch({ type: type, payload: copyVal });
     } else {
-      console.log("click");
+      // console.log("click");
       appDispatch({
         type: type,
         payload: appState,
@@ -208,6 +209,39 @@ const ActionWraper = ({
   //     });
   //   }
   // }
+
+  const [verifyUserSettings, { data: verifydata, loading: verifyLoading }] = useMutation(VERIFY_USER_SETTINGS, { errorPolicy: 'all' });
+
+  useEffect(() => {
+
+      // console.log('dd','sd');
+    // alert('sd');
+      verifyUserSettings({variables: {data: [
+          {
+              title: 'Basic',
+              checked: actionState.basic.find((itm: any) => itm.checked === false)?false:true,
+              value: 'basic',
+              children: actionState.basic
+          }, {
+              title: 'Common',
+              checked: actionState.common.find((itm: any) => itm.checked === false)?false:true,
+              value: 'common',
+              children: actionState.common
+          }, {
+              title: 'Advance',
+              checked: actionState.advance.find((itm: any) => itm.checked === false)?false:true,
+              value: 'advance',
+              children: actionState.advance
+          }, {
+              title: 'Exclude Segments',
+              checked: actionState.excludeSegments.find((itm: any) => itm.checked === false)?false:true,
+              value: 'excludeSegments',
+              children: actionState.excludeSegments
+          }
+      ]}})
+
+      // VERIFY_USER_SETTINGS
+  },[actionState.basic,actionState.common,actionState.advance,actionState.excludeSegments,appState.isActionStateChanged]);
 
   useEffect(() => {
     if (saveAlert !== '') {
@@ -620,9 +654,9 @@ const ActionWraper = ({
               <Box
                 sx={{ display: "flex", justifyContent: "space-between" }}
               >
-                <CheckBoxBasic actionState={actionState} />
-                <CheckBoxCommon actionState={actionState} />
-                <CheckBoxAdvance actionState={actionState} />
+                <CheckBoxBasic actionState={actionState} appState={appState} appDispatch={appDispatch}/>
+                <CheckBoxCommon actionState={actionState} appState={appState} appDispatch={appDispatch}/>
+                <CheckBoxAdvance actionState={actionState} appState={appState} appDispatch={appDispatch}/>
 
               </Box>
             </Box>

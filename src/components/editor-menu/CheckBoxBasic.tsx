@@ -11,11 +11,14 @@ import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
 import { IState } from "./ActionReducer";
 import { useTranslation } from "react-i18next";
+import {IAppState} from "../../interfaces/types/SegmentType";
 
 interface IProps {
     actionState: IState;
+    appState: IAppState;
+    appDispatch: any;
 }
-export default function CheckBoxBasic({ actionState }: IProps) {
+export default function CheckBoxBasic({ actionState, appState, appDispatch }: IProps) {
     const classes = useStyles();
     const [isAllChecked, setIsAllChecked]: any = useState(0);
     const [sourceCheck, setSourceCheck] = useState(false);
@@ -27,18 +30,22 @@ export default function CheckBoxBasic({ actionState }: IProps) {
         let temp: any = [];
         let tempChild: any = [];
         let basicArray: any = actionState.basic;
-        const basicFound: any = localStorage.getItem("basic");
+        let basicFound: any = appState?.currentUser.settings;
         if (basicFound) {
             let basic: any = JSON.parse(basicFound);
-            basicArray = basic;
+            basic = basic.find((itm:any) => itm.value == 'basic');
+
+            basicArray = basic?basic.children:[];
             actionState.basic = basicArray;
+
+
         } else localStorage.setItem("basic", JSON.stringify(actionState.basic));
 
         basicArray.forEach((parent: any) => {
-            if (parent.check === true) temp.push(parent.name);
-            if (parent.expand)
-                parent.expand.forEach((child: any) => {
-                    if (child.check === true) tempChild.push(child.name);
+            if (parent.checked === true) temp.push(parent.value);
+            if (parent.children)
+                parent.children.forEach((child: any) => {
+                    if (child.checked === true) tempChild.push(child.value);
                 });
         });
         setChecked(temp);
@@ -69,25 +76,26 @@ export default function CheckBoxBasic({ actionState }: IProps) {
     ) => {
         if (event.target.checked) {
             actionState.basic.forEach((parent: any) => {
-                if (parent.expand) {
-                    parent.expand.forEach((child: any) => {
-                        if (child.name === name) {
-                            if (parent.check === false) {
-                                parent.check = true;
-                                setChecked([...checked, parent.name]);
+                // console.log(parent.expand)
+                if (parent.children) {
+                    parent.children.forEach((child: any) => {
+                        if (child.value === name) {
+                            if (parent.checked === false) {
+                                parent.checked = true;
+                                setChecked([...checked, parent.value]);
                             }
-                            child.check = true;
-                            setChildChecked([...childChecked, child.name]);
+                            child.checked = true;
+                            setChildChecked([...childChecked, child.value]);
                         }
                     });
                 }
             });
         } else {
             actionState.basic.forEach((parent: any) => {
-                if (parent.expand) {
-                    parent.expand.forEach((child: any) => {
-                        if (child.name === name) {
-                            child.check = false;
+                if (parent.children) {
+                    parent.children.forEach((child: any) => {
+                        if (child.value === name) {
+                            child.checked = false;
                             setChildChecked((childChecked: any) =>
                                 childChecked.filter((checkedItem: any) => {
                                     return checkedItem !== name;
@@ -98,6 +106,11 @@ export default function CheckBoxBasic({ actionState }: IProps) {
                 }
             });
         }
+
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        // app
+        // SET_ACTION_STATE_CHANGED
     };
 
     const handleChangeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,12 +118,12 @@ export default function CheckBoxBasic({ actionState }: IProps) {
         let tempChild = childChecked;
         if (event.target.checked) {
             actionState.basic.forEach((item: any) => {
-                item.check = true;
-                tempCheck.push(item.name);
-                if (item.expand) {
-                    item.expand.forEach((child: any) => {
-                        child.check = true;
-                        tempChild.push(child.name);
+                item.checked = true;
+                tempCheck.push(item.value);
+                if (item.children) {
+                    item.children.forEach((child: any) => {
+                        child.checked = true;
+                        tempChild.push(child.value);
                     });
                 }
             });
@@ -119,15 +132,17 @@ export default function CheckBoxBasic({ actionState }: IProps) {
             setIsAllChecked(1);
         } else {
             actionState.basic.forEach((item: any) => {
-                item.check = false;
-                if (item.expand) {
-                    item.expand.forEach((el: any) => (el.check = false));
+                item.checked = false;
+                if (item.children) {
+                    item.children.forEach((el: any) => (el.checked = false));
                 }
             });
             setChecked([]);
             setIsAllChecked(0);
             setChildChecked([]);
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const handleCheck = (
@@ -137,12 +152,12 @@ export default function CheckBoxBasic({ actionState }: IProps) {
         let temp = childChecked;
         if (event.target.checked) {
             actionState.basic.forEach((parent: any) => {
-                if (parent.name === name) {
-                    parent.check = true;
-                    if (parent.expand) {
-                        parent.expand.forEach((child: any) => {
-                            child.check = true;
-                            temp.push(child.name);
+                if (parent.value === name) {
+                    parent.checked = true;
+                    if (parent.children) {
+                        parent.children.forEach((child: any) => {
+                            child.checked = true;
+                            temp.push(child.value);
                         });
                     }
                 }
@@ -152,26 +167,30 @@ export default function CheckBoxBasic({ actionState }: IProps) {
             setChildChecked(temp);
         } else {
             actionState.basic.forEach((parent: any) => {
-                if (parent.name === name) {
-                    parent.check = false;
-                    if (parent.expand) {
-                        parent.expand.forEach((child: any) => {
-                            child.check = false;
+                if (parent.value === name) {
+                    parent.checked = false;
+                    if (parent.children) {
+                        parent.children.forEach((child: any) => {
+                            child.checked = false;
                             setChildChecked((childChecked: any) =>
                                 childChecked.filter((checkedItem: any) => {
-                                    return checkedItem !== child.name;
+                                    return checkedItem !== child.value;
                                 })
                             );
                         });
                     }
                 }
             });
+
+
             setChecked((checked: any) =>
                 checked.filter((checkedItem: any) => {
                     return checkedItem !== name;
                 })
             );
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const { t } = useTranslation()

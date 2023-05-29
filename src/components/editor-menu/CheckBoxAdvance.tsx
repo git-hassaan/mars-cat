@@ -14,11 +14,14 @@ import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
 import { IState } from "./ActionReducer";
 import { useTranslation } from "react-i18next";
+import {IAppState} from "../../interfaces/types/SegmentType";
 
 interface IProps {
     actionState: IState;
+    appState: IAppState;
+    appDispatch: any;
 }
-export default function CheckBoxAdvance({ actionState }: IProps) {
+export default function CheckBoxAdvance({ actionState, appState, appDispatch }: IProps) {
     const classes = useStyles();
     const [open, setOpen] = useState(false);
     const [checked, setChecked]: any = useState([]);
@@ -44,45 +47,68 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         let advanceArray: any = actionState.advance;
         let excludeArray: any = actionState.excludeSegments;
 
-        const advanceFound: any = localStorage.getItem("advance");
-        const excludeFound: any = localStorage.getItem("exclude");
+        // const advanceFound: any = localStorage.getItem("advance");
+        // const excludeFound: any = localStorage.getItem("exclude");
+
+        let advanceFound: any = appState?.currentUser.settings;
+        let excludeFound: any = appState?.currentUser.settings;
+
+
         if (advanceFound) {
-            const advance: any = JSON.parse(advanceFound);
-            advanceArray = advance;
-            actionState.advance = advance;
+            let advance: any = JSON.parse(advanceFound);
+            advance = advance.find((itm: any) => itm.value == 'advance');
+
+            advanceArray = advance ? advance.children : [];
+            actionState.advance = advanceArray;
         } else localStorage.setItem("advance", JSON.stringify(actionState.advance));
 
+
         if (excludeFound) {
-            const excludeSeg: any = JSON.parse(excludeFound);
-            excludeArray = excludeSeg;
-            actionState.excludeSegments = excludeSeg;
-        } else
-            localStorage.setItem(
-                "exclude",
-                JSON.stringify(actionState.excludeSegments)
-            );
+            let exclude: any = JSON.parse(excludeFound);
+            exclude = exclude.find((itm: any) => itm.value == 'excludeSegments');
+
+            excludeArray = exclude ? exclude.children : [];
+            actionState.excludeSegments = excludeArray;
+        } else localStorage.setItem("exclude", JSON.stringify(actionState.excludeSegments));
+
+        // if (advanceFound) {
+        //     const advance: any = JSON.parse(advanceFound);
+        //     advanceArray = advance;
+        //     actionState.advance = advance;
+        // } else localStorage.setItem("advance", JSON.stringify(actionState.advance));
+
+        // if (excludeFound) {
+        //     const excludeSeg: any = JSON.parse(excludeFound);
+        //     excludeArray = excludeSeg;
+        //     actionState.excludeSegments = excludeSeg;
+        // } else
+        //     localStorage.setItem(
+        //         "exclude",
+        //         JSON.stringify(actionState.excludeSegments)
+        //     );
 
         advanceArray.forEach((parent: any) => {
-            if (parent.check === true) {
-                temp.push(parent.name);
+            if (parent.checked === true) {
+                temp.push(parent.value);
             }
-            if (parent.expand) {
-                parent.expand.forEach((child: any) => {
-                    if (child.name === "engine") {
-                        tempChild.engine = child.value;
-                    } else if (child.name === "similarity") {
-                        tempChild.similarity = child.value;
-                    } else if (child.name === "percentage") {
-                        tempChild.percentage = child.value;
+            if (parent.children) {
+                parent.children.forEach((child: any) => {
+                    if (child.value === "engine") {
+                        tempChild.engine = child.inputValue;
+                    } else if (child.value === "similarity") {
+                        tempChild.similarity = child.inputValue;
+                    } else if (child.value === "percentage") {
+                        tempChild.percentage = child.inputValue;
                     }
-                    else if (child.name === "showDiff") {
-                        tempChild.showDiff = child.value;
+                    else if (child.value === "showDiff") {
+                        tempChild.showDiff = child.inputValue;
                     }
                 });
             }
         });
+
         excludeArray.forEach((item: any) => {
-            if (item.check === true) exclude.push(item.name);
+            if (item.checked === true) exclude.push(item.value);
         });
 
         // setShowDiff(tempShowDiff);
@@ -128,18 +154,18 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         let temp = childValue;
         if (event.target.checked) {
             actionState.advance.forEach((parent: any) => {
-                parent.check = true;
-                tempCheck.push(parent.name);
-                if (parent.expand) {
-                    parent.expand.forEach((child: any) => {
-                        if (child.name === "engine") {
-                            temp.engine = child.value;
+                parent.checked = true;
+                tempCheck.push(parent.value);
+                if (parent.children) {
+                    parent.children.forEach((child: any) => {
+                        if (child.value === "engine") {
+                            temp.engine = child.inputValue;
                         }
-                        if (child.name === "similarity") {
-                            temp.similarity = child.value;
+                        if (child.value === "similarity") {
+                            temp.similarity = child.inputValue;
                         }
-                        if (child.name === "percentage") {
-                            temp.percentage = child.value;
+                        if (child.value === "percentage") {
+                            temp.percentage = child.inputValue;
                         }
                     });
                 }
@@ -149,15 +175,17 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             setIsAllChecked(1);
         } else {
             actionState.advance.forEach((item: any) => {
-                item.check = false;
-                if (item.expand) {
-                    item.expand.forEach((el: any) => (el.check = false));
+                item.checked = false;
+                if (item.children) {
+                    item.children.forEach((el: any) => (el.checked = false));
                 }
             });
             setChecked([]);
             setIsAllChecked(0);
             setChildValue(temp);
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const handleCheck = (event: any, name: any) => {
@@ -165,19 +193,19 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
         let flag = false;
         if (event.target.checked) {
             actionState.advance.forEach((parent: any) => {
-                if (parent.name === name) {
-                    parent.check = true;
-                    if (parent.expand) {
+                if (parent.value === name) {
+                    parent.checked = true;
+                    if (parent.children) {
                         flag = true;
-                        parent.expand.forEach((child: any) => {
-                            if (child.name === "engine") {
-                                temp.engine = child.value;
+                        parent.children.forEach((child: any) => {
+                            if (child.value === "engine") {
+                                temp.engine = child.inputValue;
                             }
-                            if (child.name === "similarity") {
-                                temp.similarity = child.value;
+                            if (child.value === "similarity") {
+                                temp.similarity = child.inputValue;
                             }
-                            if (child.name === "percentage") {
-                                temp.percentage = child.value;
+                            if (child.value === "percentage") {
+                                temp.percentage = child.inputValue;
                             }
                         });
                     }
@@ -187,40 +215,46 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
             if (flag) setChildValue(temp);
         } else {
             actionState.advance.forEach((parent: any) => {
-                if (parent.name === name) parent.check = false;
+                if (parent.value === name) parent.checked = false;
             });
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const handleExcludeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         let temp = excluded;
         if (event.target.checked) {
             actionState.excludeSegments.forEach((item: any) => {
-                item.check = true;
-                temp.push(item.name);
+                item.checked = true;
+                temp.push(item.value);
             });
             setExcluded(temp);
             setIsAllExcluded(1);
         } else {
-            actionState.excludeSegments.forEach((item: any) => (item.check = false));
+            actionState.excludeSegments.forEach((item: any) => (item.checked = false));
             setExcluded([]);
             setIsAllExcluded(0);
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const handleExclude = (event: any, name: any) => {
         if (event.target.checked) {
             actionState.excludeSegments.forEach((item: any) => {
-                if (item.name === name) item.check = true;
+                if (item.value === name) item.checked = true;
             });
             setExcluded([...excluded, name]);
         } else {
             actionState.excludeSegments.forEach((item: any) => {
-                if (item.name === name) item.check = false;
+                if (item.value === name) item.checked = false;
             });
             setExcluded(excluded.filter((checkedItem: any) => checkedItem !== name));
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const translationEngine = [
@@ -243,15 +277,15 @@ export default function CheckBoxAdvance({ actionState }: IProps) {
     ];
 
     const handleEngine = (event: any) => {
-        actionState.advance[1].expand[0].value = event.target.value;
+        actionState.advance[1].children[0].inputValue = event.target.value;
         setChildValue({ ...childValue, engine: event.target.value });
     };
     const handleSimilarity = (event: React.ChangeEvent<HTMLInputElement>) => {
-        actionState.advance[1].expand[1].value = event.target.value;
+        actionState.advance[1].children[1].inputValue = event.target.value;
         setChildValue({ ...childValue, similarity: event.target.value });
     };
     const handlePercentage = (event: any) => {
-        actionState.advance[1].expand[2].value = event.target.value;
+        actionState.advance[1].children[2].inputValue = event.target.value;
         setChildValue({ ...childValue, percentage: event.target.value });
     };
 

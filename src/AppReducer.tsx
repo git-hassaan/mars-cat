@@ -33,7 +33,9 @@ export const initialState: IAppState = {
   translationDataLoading: true,
   expandReplace: false,
   segmentFilters: {},
+  currentUser: {},
   isConfirmed: false,
+  isActionStateChanged: false,
 };
 
 let focus: any;
@@ -72,10 +74,22 @@ const setExpandReplace = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const setActionStateChanged = (state: IAppState, action: IAction) => {
+  state.isActionStateChanged = action?.payload;
+  return { ...state };
+};
+
 
 const setSegmentFilters = (state: IAppState, action: IAction) => {
 
   state.segmentFilters = action?.payload;
+
+  return { ...state };
+};
+
+const setCurrentUser = (state: IAppState, action: IAction) => {
+
+  state.currentUser = action?.payload;
 
   return { ...state };
 };
@@ -666,6 +680,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return updateTranslationData(state, action);
     case "SET_SEGMENT_FILTERS":
       return setSegmentFilters(state, action);
+    case "SET_CURRENT_USER":
+      return setCurrentUser(state, action);
+    case "SET_ACTION_STATE_CHANGED":
+      return setActionStateChanged(state, action);
     default:
       return state;
   }

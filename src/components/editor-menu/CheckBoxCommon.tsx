@@ -28,10 +28,13 @@ import {
     DialogContentText,
 } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
+import {IAppState} from "../../interfaces/types/SegmentType";
 interface IProps {
     actionState: IState;
+    appState: IAppState;
+    appDispatch: any;
 }
-export default function CheckBoxCommon({ actionState }: IProps) {
+export default function CheckBoxCommon({ actionState, appState, appDispatch }: IProps) {
     const classes = useStyles();
     const [checked, setChecked]: any = useState([]);
     const [punctuationChild, setPunctuationChild]: any = useState([]);
@@ -57,40 +60,45 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let forbid = "";
         let vMissmatch = "";
         let commonArray: any = actionState.common;
-        const commonFound: any = localStorage.getItem("common");
+        // let commonFound: any = localStorage.getItem("common");
+        let commonFound: any = appState?.currentUser.settings;
+
 
         if (commonFound) {
             let common: any = JSON.parse(commonFound);
-            commonArray = common;
+            common = common.find((itm: any) => itm.value == 'common');
+
+            commonArray = common ? common.children : [];
             actionState.common = commonArray;
         } else localStorage.setItem("common", JSON.stringify(actionState.common));
 
         commonArray.forEach((parent: any) => {
-            if (parent.check === true) {
-                temp.push(parent.name);
-                if (parent.name === "forbidden_words") forbid = parent.value;
-                else if (parent.name === "variable_missmatch")
-                    vMissmatch = parent.value;
-                else if (parent.name === "punctuation_mismatch") {
-                    parent.expand.forEach((child: any) => {
-                        if (child.check === true) {
-                            punctuation.push(child.name);
+            if (parent.checked === true) {
+                temp.push(parent.value);
+                if (parent.value === "forbidden_words") forbid = parent.inputValue;
+                else if (parent.value === "variable_missmatch")
+                    vMissmatch = parent.inputValue;
+                else if (parent.value === "punctuation_mismatch") {
+                    parent.children.forEach((child: any) => {
+                        if (child.checked === true) {
+                            punctuation.push(child.value);
                         }
                     });
-                } else if (parent.name === "spaces_check") {
-                    parent.expand.forEach((child: any) => {
-                        if (child.check === true) {
-                            space.push(child.name);
+                } else if (parent.value === "spaces_check") {
+                    parent.children.forEach((child: any) => {
+                        if (child.checked === true) {
+                            space.push(child.value);
                         }
                     });
                 }
             }
-            if (parent.name === "keyterm_missmatch") {
-                parent.expand.forEach((row: any) => {
+            if (parent.value === "keyterm_missmatch") {
+                parent?.children?.forEach((row: any) => {
                     keyterm.push(row);
                 });
             }
         });
+
         setChecked(temp);
         setPunctuationChild(punctuation);
         setSpacesChild(space);
@@ -117,27 +125,27 @@ export default function CheckBoxCommon({ actionState }: IProps) {
     ) => {
         if (event.target.checked) {
             actionState.common.forEach((parent: any) => {
-                if (parent.expand)
-                    parent.expand.forEach((child: any) => {
-                        if (child.name === name) {
-                            if (parent.check === false) {
-                                parent.check = true;
-                                setChecked([...checked, parent.name]);
+                if (parent.children)
+                    parent.children.forEach((child: any) => {
+                        if (child.value === name) {
+                            if (parent.checked === false) {
+                                parent.checked = true;
+                                setChecked([...checked, parent.value]);
                             }
-                            child.check = true;
-                            if (parent.name === "spaces_check")
-                                setSpacesChild([...spacesChild, child.name]);
-                            else setPunctuationChild([...punctuationChild, child.name]);
+                            child.checked = true;
+                            if (parent.value === "spaces_check")
+                                setSpacesChild([...spacesChild, child.value]);
+                            else setPunctuationChild([...punctuationChild, child.value]);
                         }
                     });
             });
         } else {
             actionState.common.forEach((parent: any) => {
-                if (parent.expand)
-                    parent.expand.forEach((child: any) => {
-                        if (child.name === name) {
-                            child.check = false;
-                            if (parent.name === "spaces_check") {
+                if (parent.children)
+                    parent.children.forEach((child: any) => {
+                        if (child.value === name) {
+                            child.checked = false;
+                            if (parent.value === "spaces_check") {
                                 setSpacesChild(
                                     spacesChild.filter((item: any) => item !== name)
                                 );
@@ -149,14 +157,16 @@ export default function CheckBoxCommon({ actionState }: IProps) {
                     });
             });
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
 
     const handleRemoveClick = (id: any) => {
         const list: any = [...rows];
         const updatedList = list.filter((row: any) => row.id !== id);
-        const currentKeyTerms = actionState.common[8].expand;
+        const currentKeyTerms = actionState.common[8].children;
         const updatedKeyTerms = currentKeyTerms.filter((row: any) => row.id !== id);
-        actionState.common[8].expand = updatedKeyTerms;
+        actionState.common[8].children = updatedKeyTerms;
         setRows(updatedList);
         setShowConfirm(false);
     };
@@ -165,7 +175,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let i: any;
         const list = [...rows];
         list.splice(i);
-        actionState.common[8].expand = [];
+        actionState.common[8].children = [];
         setRows(list);
         setShowConfirm(false);
     };
@@ -212,7 +222,7 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         setOpen(true);
     };
     const handleClose = () => {
-        const result = actionState.common[8].expand;
+        const result = actionState.common[8].children;
         setRows(result);
         setOpen(false);
     };
@@ -232,20 +242,20 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let vMissmatch: any;
         if (event.target.checked) {
             actionState.common.forEach((parent: any) => {
-                parent.check = true;
-                temp.push(parent.name);
-                if (parent.name === "forbidden_words") forbid = parent.value;
-                if (parent.name === "variable_missmatch") vMissmatch = parent.value;
+                parent.checked = true;
+                temp.push(parent.value);
+                if (parent.value === "forbidden_words") forbid = parent.inputValue;
+                if (parent.value === "variable_missmatch") vMissmatch = parent.inputValue;
 
-                if (parent.name === "punctuation_mismatch") {
-                    parent.expand.forEach((child: any) => {
-                        child.check = true;
-                        punctuation.push(child.name);
+                if (parent.value === "punctuation_mismatch") {
+                    parent.children.forEach((child: any) => {
+                        child.checked = true;
+                        punctuation.push(child.value);
                     });
-                } else if (parent.name === "spaces_check") {
-                    parent.expand.forEach((child: any) => {
-                        child.check = true;
-                        space.push(child.name);
+                } else if (parent.value === "spaces_check") {
+                    parent.children.forEach((child: any) => {
+                        child.checked = true;
+                        space.push(child.value);
                     });
                 }
             });
@@ -257,9 +267,9 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             setIsAllChecked(1);
         } else {
             actionState.common.forEach((parent: any) => {
-                parent.check = false;
-                if (parent.expand) {
-                    parent.expand.forEach((child: any) => (child.check = false));
+                parent.checked = false;
+                if (parent.children) {
+                    parent.children.forEach((child: any) => (child.checked = false));
                 }
             });
             setChecked([]);
@@ -269,6 +279,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             setVariable(vMissmatch);
             setIsAllChecked(0);
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
     const handleCheck = (event: any, name: any) => {
         let punctuation = punctuationChild;
@@ -277,20 +289,20 @@ export default function CheckBoxCommon({ actionState }: IProps) {
         let vMissmatch: any;
         if (event.target.checked) {
             actionState.common.forEach((parent: any) => {
-                if (parent.name === name) {
-                    parent.check = true;
-                    if (parent.name === "forbidden_words") forbid = parent.value;
-                    else if (parent.name === "variable_missmatch")
-                        vMissmatch = parent.value;
-                    else if (parent.name === "punctuation_mismatch") {
-                        parent.expand.forEach((child: any) => {
-                            child.check = true;
-                            punctuation.push(child.name);
+                if (parent.value === name) {
+                    parent.checked = true;
+                    if (parent.value === "forbidden_words") forbid = parent.inputValue;
+                    else if (parent.value === "variable_missmatch")
+                        vMissmatch = parent.inputValue;
+                    else if (parent.value === "punctuation_mismatch") {
+                        parent.children.forEach((child: any) => {
+                            child.checked = true;
+                            punctuation.push(child.value);
                         });
-                    } else if (parent.name === "spaces_check") {
-                        parent.expand.forEach((child: any) => {
-                            child.check = true;
-                            space.push(child.name);
+                    } else if (parent.value === "spaces_check") {
+                        parent.children.forEach((child: any) => {
+                            child.checked = true;
+                            space.push(child.value);
                         });
                     }
                 }
@@ -303,18 +315,18 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             setIsAllChecked(1);
         } else {
             actionState.common.forEach((parent: any) => {
-                if (parent.name === name) {
-                    parent.check = false;
+                if (parent.value === name) {
+                    parent.checked = false;
                     if (name === "punctuation_mismatch") {
-                        parent.check = false;
-                        parent.expand.forEach((child: any) => {
-                            child.check = false;
+                        parent.checked = false;
+                        parent.children.forEach((child: any) => {
+                            child.checked = false;
                         });
                         setPunctuationChild([]);
                     } else if (name === "spaces_check") {
-                        parent.check = false;
-                        parent.expand.forEach((child: any) => {
-                            child.check = false;
+                        parent.checked = false;
+                        parent.children.forEach((child: any) => {
+                            child.checked = false;
                         });
                         setSpacesChild([]);
                     }
@@ -322,6 +334,8 @@ export default function CheckBoxCommon({ actionState }: IProps) {
             });
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
+
+        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
     const { t } = useTranslation()
     const common = (
