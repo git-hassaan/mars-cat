@@ -29,18 +29,18 @@ import PlaylistAddCheckOutlinedIcon from '@material-ui/icons/PlaylistAddCheckOut
 interface IProps {
     appState: IAppState;
     appDispatch: Function;
+    expanded: any;
+    setExpanded: any;
 }
 
-const BottomBar = ({ appState, appDispatch }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
-    const [expanded, setExpanded] = useState(false);
     const { t } = useTranslation();
 
     const [GetSegmentHistory, { data, error }] = useLazyQuery(
         SEGMENT_HISTORY
     );
-
 
     useEffect(() => {
 

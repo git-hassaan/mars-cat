@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Grid } from "@material-ui/core";
 import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
@@ -14,8 +14,8 @@ interface IProps {
 	setToggle: Function,
 	totalPages: any,
 	currentPage: any,
-    setcurretPage: any,
-    tempPage: any,
+	setcurretPage: any,
+	tempPage: any,
 	handlePage: any,
 	tbRowData: any,
 	setTbRowData: any,
@@ -23,21 +23,24 @@ interface IProps {
 	headerData: any,
 }
 
-const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue,tempPage, setcurretPage }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage }: IProps) => {
 
 	useEffect(() => {
 
-        appDispatch({ type: "QUERY_EXECUTE_FILTERS",payload: true });
+		appDispatch({ type: "QUERY_EXECUTE_FILTERS", payload: true });
 
 		setcurretPage(tempPage);
 
-	},[tempPage]);
+	}, [tempPage]);
 
 	const classes = useStyles({});
+
+	const [expanded, setExpanded] = useState(false);
+
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
-				<Grid item xs={8} style={{ padding: '16px 16px 0 16px' }}>
+				<Grid item xs={8} style={{ padding: '16px 16px 0 16px', marginBottom: expanded ? '130px' : '0' }}>
 
 					{/*QE: {appState.searchFilters?.queryExecute?'true':'false'}*/}
 
@@ -51,7 +54,7 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 						handlePage={handlePage}
 						setTbRowData={setTbRowData}
 						headerData={headerData}
-                        setcurretPage={setcurretPage}
+						setcurretPage={setcurretPage}
 					/>
 
 				</Grid>
@@ -80,6 +83,8 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 						<BottomBar
 							appState={appState}
 							appDispatch={appDispatch}
+							expanded={expanded}
+							setExpanded={setExpanded}
 						/>
 						: ''}
 				</Grid>
