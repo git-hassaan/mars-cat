@@ -119,6 +119,7 @@ const Home = () => {
     }
 
     const handleChangePagination = (e: any, value: number) => {
+        window.scrollTo(0, 0);
         setTempPage(value);
         // setcurretPage(value);
     }
