@@ -37,6 +37,8 @@
         "clearTranslation": "cn-Clear Translation",
         "lock": "cn-Lock",
         "unlock": "cn-Unlock",
+        "translated": "cn-Translated",
+        "reviewed": "cn-Reviewed",
         "translationRejected": "cn-Translation Rejected",
         "translationApproved": "cn-Translation Approved",
         "concordanceSearch": "cn-Concordance Search"

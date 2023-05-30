@@ -21,6 +21,8 @@ const shortcutList = [
   { name: "shortcuts.clearTranslation", wkey: "Ctrl + D", mkey: "Cmd + D" },
   { name: "shortcuts.lock", wkey: "Ctrl + L", mkey: "Cmd + L" },
   { name: "shortcuts.unlock", wkey: "Ctrl + K", mkey: "Cmd + K" },
+  { name: "shortcuts.translated", wkey: "Ctrl + Enter", mkey: "Cmd + Enter" },
+  { name: "shortcuts.reviewed", wkey: "Alt + Enter", mkey: "Opt + Enter" },
   { name: "shortcuts.translationRejected", wkey: "Alt + P", mkey: "Opt + P" },
   { name: "shortcuts.translationApproved", wkey: "Alt + A", mkey: "Opt + A" },
   { name: "shortcuts.concordanceSearch", wkey: "F3", mkey: "F3" },
