@@ -37,6 +37,8 @@
         "clearTranslation": "Clear Translation",
         "lock": "Lock",
         "unlock": "Unlock",
+        "translated": "Translated",
+        "reviewed": "Reviewed",
         "translationRejected": "Translation Rejected",
         "translationApproved": "Translation Approved",
         "concordanceSearch": "Concordance Search"

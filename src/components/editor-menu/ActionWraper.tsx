@@ -63,7 +63,7 @@ const ActionWraper = ({
 
   const [isActive, setIsActive] = useState(0.5);
 
-  const disableBtn = ["CONFIRM", "COPY", "CLEAR", "TRANSLATE_SEGMENT", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_AND_MOVE", "REJECT_AND_MOVE"]
+  const disableBtn = ["CONFIRM", "COPY", "CLEAR", "TRANSLATE_SEGMENT", "ACCEPT_AND_MOVE", "REJECT_AND_MOVE"]
 
   const handleModalOpen = () => {
     setOpen(true);
@@ -214,34 +214,38 @@ const ActionWraper = ({
 
   useEffect(() => {
 
-      // console.log('dd','sd');
+    // console.log('dd','sd');
     // alert('sd');
-      verifyUserSettings({variables: {data: [
+    verifyUserSettings({
+      variables: {
+        data: [
           {
-              title: 'Basic',
-              checked: actionState.basic.find((itm: any) => itm.checked === false)?false:true,
-              value: 'basic',
-              children: actionState.basic
+            title: 'Basic',
+            checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
+            value: 'basic',
+            children: actionState.basic
           }, {
-              title: 'Common',
-              checked: actionState.common.find((itm: any) => itm.checked === false)?false:true,
-              value: 'common',
-              children: actionState.common
+            title: 'Common',
+            checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
+            value: 'common',
+            children: actionState.common
           }, {
-              title: 'Advance',
-              checked: actionState.advance.find((itm: any) => itm.checked === false)?false:true,
-              value: 'advance',
-              children: actionState.advance
+            title: 'Advance',
+            checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
+            value: 'advance',
+            children: actionState.advance
           }, {
-              title: 'Exclude Segments',
-              checked: actionState.excludeSegments.find((itm: any) => itm.checked === false)?false:true,
-              value: 'excludeSegments',
-              children: actionState.excludeSegments
+            title: 'Exclude Segments',
+            checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
+            value: 'excludeSegments',
+            children: actionState.excludeSegments
           }
-      ]}})
+        ]
+      }
+    })
 
-      // VERIFY_USER_SETTINGS
-  },[actionState.basic,actionState.common,actionState.advance,actionState.excludeSegments,appState.isActionStateChanged]);
+    // VERIFY_USER_SETTINGS
+  }, [actionState.basic, actionState.common, actionState.advance, actionState.excludeSegments, appState.isActionStateChanged]);
 
   useEffect(() => {
     if (saveAlert !== '') {
@@ -455,12 +459,14 @@ const ActionWraper = ({
 
   return (
     <Card className={classes.actionWrap}>
+
       <CardContent>
         {actionButtons.map((item: IButton, index) => (
           <Box key={index}>
             <ButtonGroup disableElevation variant="outlined" color="default">
+
               <Button
-                disabled={appState.selectedService.isAssigned == 0 ? true : false}
+                disabled={((appState.selectedService.isAssigned == 0 && appState.selectedService.code == 'proofreading')) ? true : (appState.selectedService.isAssigned == 1 && appState.selectedService.code !== 'proofreading') && (item.type === "ACCEPT" || item.type === "REJECT")}
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
                 // style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
@@ -660,9 +666,9 @@ const ActionWraper = ({
               <Box
                 sx={{ display: "flex", justifyContent: "space-between" }}
               >
-                <CheckBoxBasic actionState={actionState} appState={appState} appDispatch={appDispatch}/>
-                <CheckBoxCommon actionState={actionState} appState={appState} appDispatch={appDispatch}/>
-                <CheckBoxAdvance actionState={actionState} appState={appState} appDispatch={appDispatch}/>
+                <CheckBoxBasic actionState={actionState} appState={appState} appDispatch={appDispatch} />
+                <CheckBoxCommon actionState={actionState} appState={appState} appDispatch={appDispatch} />
+                <CheckBoxAdvance actionState={actionState} appState={appState} appDispatch={appDispatch} />
 
               </Box>
             </Box>
