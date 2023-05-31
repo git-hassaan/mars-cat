@@ -45,10 +45,11 @@ export interface IAppState {
   searchCounts: any;
   hitSearchFilters: any;
   hitCopyAllPages: any;
+  hitTrackChanges: any;
   translationDataLoading: any;
   expandReplace: any;
   segmentFilters: any;
   currentUser: any;
-  isConfirmed:any;
-  isActionStateChanged:any;
+  isConfirmed: any;
+  isActionStateChanged: any;
 }

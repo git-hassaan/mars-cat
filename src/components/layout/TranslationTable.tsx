@@ -47,6 +47,7 @@ import { useTranslation } from "react-i18next";
 import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTranslation";
 import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegmentTranslation";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
+import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptRejectSegmentsOnAllPages";
 
 interface IProps {
   appState: IAppState;
@@ -172,6 +173,45 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
       copyAllPagesSegments();
     }
   }, [appState.hitCopyAllPages]);
+
+
+  const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        fileId: headerData?.files[0]?.id,
+        tl: appState.selectedLanguage,
+        type: appState.hitTrackChanges === 1 ? "accept" : "reject"
+      }
+    },
+    onCompleted: (data: any) => {
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+
+
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
+  useEffect(() => {
+    if (appState.hitTrackChanges == 1 || appState.hitTrackChanges == 2) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      acceptRejectAllPagesSegments();
+    }
+  }, [appState.hitTrackChanges]);
+
 
   const [ReplaceSegmentTranslation, { loading: loadingReplace }] = useMutation(REPLACE_SEGMENT_TRANSLATION, {
     errorPolicy: 'all',
@@ -672,18 +712,18 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
 
   if (data && isEngineData) {
     const advance: any = localStorage.getItem("advance");
-    
-    if(advance) {
-        const engine = JSON.parse(advance)[1].expand[0].value;
-        const machineData = data.getSegmentTranslations.machineTranslation;
-        const engineData = machineData?.find((translation: any) => translation.engine === engine + " Translate");
-        appDispatch({
-            type: "TM",
-            payload: {...engineData, withTags: tags}
-        });
-        let row: any = appState.data.find((row: any) => row.id === selected);
-        onSaveSegments(row, 1)
-        setIsEngineData(false);
+
+    if (advance) {
+      const engine = JSON.parse(advance)[1].expand[0].value;
+      const machineData = data.getSegmentTranslations.machineTranslation;
+      const engineData = machineData?.find((translation: any) => translation.engine === engine + " Translate");
+      appDispatch({
+        type: "TM",
+        payload: { ...engineData, withTags: tags }
+      });
+      let row: any = appState.data.find((row: any) => row.id === selected);
+      onSaveSegments(row, 1)
+      setIsEngineData(false);
     }
   }
 
