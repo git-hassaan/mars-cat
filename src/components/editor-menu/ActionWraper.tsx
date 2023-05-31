@@ -128,6 +128,16 @@ const ActionWraper = ({
         type: "HANDLE_TRACK_CHANGES",
         payload: { isAccept: type.startsWith("ACCEPT_"), isMove: type.endsWith("AND_MOVE"), toAll: type.endsWith("_ALL_CHANGES"), data: appState.data }
       });
+      if (type === "ACCEPT_ALL_CHANGES" || type === "REJECT_ALL_CHANGES") {
+        let trackVal = 1;
+        if (appState.hitTrackChanges == 1) {
+          trackVal = 2
+        } else if (appState.hitTrackChanges == 2) {
+          trackVal = 1
+        }
+
+        appDispatch({ type: type, payload: trackVal });
+      }
     }
     else if (type === "TRANSLATE_SEGMENT") {
       alert("Translate this Segment");
@@ -142,7 +152,8 @@ const ActionWraper = ({
       }
 
       appDispatch({ type: type, payload: copyVal });
-    } else {
+    }
+    else {
       // console.log("click");
       appDispatch({
         type: type,
