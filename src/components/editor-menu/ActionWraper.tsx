@@ -130,10 +130,10 @@ const ActionWraper = ({
       });
       if (type === "ACCEPT_ALL_CHANGES" || type === "REJECT_ALL_CHANGES") {
         let trackVal = 1;
-        if (appState.hitTrackChanges == 1) {
-          trackVal = 2
-        } else if (appState.hitTrackChanges == 2) {
+        if (type === "ACCEPT_ALL_CHANGES") {
           trackVal = 1
+        } else if (type === "REJECT_ALL_CHANGES") {
+          trackVal = 2
         }
 
         appDispatch({ type: type, payload: trackVal });
