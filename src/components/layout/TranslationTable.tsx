@@ -206,7 +206,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
   });
 
   useEffect(() => {
-    if (appState.hitTrackChanges == 1 || appState.hitTrackChanges == 2) {
+    if (appState.hitTrackChanges == 1 || appState.hitTrackChanges == 2 || appState.hitTrackChanges == 3 || appState.hitTrackChanges == 4) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       acceptRejectAllPagesSegments();
     }
