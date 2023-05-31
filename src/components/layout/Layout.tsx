@@ -9,6 +9,7 @@ import useStyles from "../../pages/home/HomeStyles";
 
 interface IProps {
 	appDispatch: Function,
+    actionDispatch: Function,
 	appState: IAppState,
 	toggle: any,
 	setToggle: Function,
@@ -23,7 +24,7 @@ interface IProps {
 	headerData: any,
 }
 
-const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage }: IProps) => {
 
 	useEffect(() => {
 
@@ -47,6 +48,7 @@ const HomeLayout = ({ headerData, appDispatch, appState, toggle, setToggle, tota
 					<TranslationTable
 						appState={appState}
 						appDispatch={appDispatch}
+                        actionDispatch={actionDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
 						totalPages={totalPages}

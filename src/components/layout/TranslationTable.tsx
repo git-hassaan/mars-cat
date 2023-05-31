@@ -52,6 +52,7 @@ import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptReject
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
+  actionDispatch: Function;
   toggle: any;
   setToggle: Function;
   totalPages: any,
@@ -62,7 +63,7 @@ interface IProps {
   setcurretPage: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -354,6 +355,12 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
     setTranslationData(appState.data);
     checkPropagation();
   }, [appState.data]);
+
+  useEffect(() => {
+
+      actionDispatch({type: "REINITIALIZE_TRACK_CHANGES", payload: translationData});
+  }, [translationData]);
+
 
   useEffect(() => {
     appDispatch({

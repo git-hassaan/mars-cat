@@ -2,18 +2,20 @@ import React, { useReducer, useEffect } from "react";
 import { Box, Button, ButtonGroup, Card, CardContent } from "@material-ui/core";
 import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
-import ActionReducer, { intialState } from "./ActionReducer";
+import ActionReducer, {intialState, IState} from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
 import ButtonsList from "./ButtonsList";
 import useStyles from "./EditorMenuStyles";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
+  actionDispatch: Function;
+  actionState: IState;
   scrollValue: any;
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState }: IProps) => {
   const classes = useStyles();
-  const [state, dispatch] = useReducer(ActionReducer, intialState);
+  // const [state, dispatch] = useReducer(ActionReducer, intialState);
 
   // useEffect(() => {
   // }, [appState.formatter])
@@ -31,16 +33,16 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
       appDispatch({ type: type, payload: appState });
     }
     else if (type === "WHITE_SPACES") {
-      dispatch({ type: type, payload: appState.data });
+      actionDispatch({ type: type, payload: appState.data });
     } else if (type === "TRACK_CHANGES") {
-      dispatch({ type: type, payload: appState.data });
+      actionDispatch({ type: type, payload: appState.data });
     }
     else if (type === "REPLACE") {
       appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
     }
     else {
-      console.log(type, appState.formatter, "POPPPPPPPPPPPPPP")
-      dispatch({ type: type, payload: appState.formatter });
+
+      actionDispatch({ type: type, payload: appState.formatter });
       let x = appState.formatter.format;
       let act: any = appState.formatter.active;
       if (x.includes(type) && act.find((i: any) => { if (i.name === type) return i.active })?.active) {
@@ -103,9 +105,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
           </Card>
         } else {
           return <ActionWraper
-            actionState={state}
+            actionState={actionState}
             appState={appState}
-            actionDispatch={dispatch}
+            actionDispatch={actionDispatch}
             appDispatch={appDispatch}
             actionButtons={item}
             btnClick={handleClick}
@@ -140,9 +142,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue }: IProps) => {
           </Card>
         } else {
           return <ActionWraper
-            actionState={state}
+            actionState={actionState}
             appState={appState}
-            actionDispatch={dispatch}
+            actionDispatch={actionDispatch}
             appDispatch={appDispatch}
             actionButtons={item}
             btnClick={handleClick}

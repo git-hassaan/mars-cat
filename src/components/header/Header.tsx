@@ -21,6 +21,7 @@ interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
+    actionDispatch: Function,
     appState: any,
     headerData: IGetProjectDetailById,
     projectId: string
@@ -28,7 +29,7 @@ interface IProps {
     userType: any,
 }
 
-const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -177,7 +178,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         if(data?.getFileProgress) {
+
             appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: false});
+
+
+
         }
     },[data]);
 

@@ -11,6 +11,7 @@ import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
+import ActionReducer, {intialState} from "../../components/editor-menu/ActionReducer";
 
 const Home = () => {
     const [themeType, setThemeType] = useState("light");
@@ -25,7 +26,7 @@ const Home = () => {
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     const [tempPage, setTempPage] = useState(1);
-
+    const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
     const [scrollValue, setScrollValue]: any = useState(0);
 
     let [projectId, setProjectId] = useState("");
@@ -142,6 +143,7 @@ const Home = () => {
                         themeType={themeType}
                         appDispatch={dispatch}
                         appState={state}
+                        actionDispatch={actionDispatch}
                         headerData={data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}
@@ -150,12 +152,14 @@ const Home = () => {
 
                     <Box onKeyDown={handleKeyDown}>
                         <>
-                            <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} />
+                            <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} actionDispatch={actionDispatch}
+                                        actionState={actionState}/>
                             <Layout
                                 toggle={toggle}
                                 setToggle={setToggle}
                                 appState={state}
                                 appDispatch={dispatch}
+                                actionDispatch={actionDispatch}
                                 totalPages={totalPages}
                                 currentPage={currentPage}
                                 setcurretPage={setcurretPage}

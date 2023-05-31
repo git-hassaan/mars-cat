@@ -283,6 +283,23 @@ const toggleTrackChanges = (state: IState, action: IAction) => {
     return track;
 };
 
+const reinitializeTrackChanges = (state: IState, action: IAction) => {
+    let track = state.trackChanges;
+    if (action.payload) {
+        if (track) {
+
+            action.payload.forEach((el: any) => {
+                let row = document.getElementById('custom-editor' + el.id);
+                row?.addEventListener('beforeinput', trackChanges);
+                console.log('row',row);
+                console.log('row1',el.sSegmentId);
+            });
+
+        }
+    }
+    return track;
+};
+
 const toggleReplace = (state: IState, action: IAction) => {
     let replace = !state.replace;
     state.replace = action?.payload;
@@ -356,6 +373,11 @@ const ActionReducer = (state: IState, action: IAction) => {
             return {
                 ...state,
                 trackChanges: toggleTrackChanges(state, action)
+            };
+        case 'REINITIALIZE_TRACK_CHANGES':
+            return {
+                ...state,
+                trackChanges: reinitializeTrackChanges(state, action)
             };
         case 'ACCEPT_CHANGES':
             return acceptReject(state, action);
