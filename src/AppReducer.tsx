@@ -265,15 +265,19 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
     data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         let editorHTML = document.getElementById("custom-editor" + row.id);
-        if (editorHTML)
-          editorHTML.innerHTML =
-            renderTags(row.source);
-        row.tStatusType = "";
-        row.tStatusValue = "";
-        row.target = row.source;
-        handlePropagation("", row);
+
+        if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
+            editorHTML.innerHTML = renderTags(row.source);
+            row.target = row.source;
+            
+            row.tStatusType = "";
+            row.tStatusValue = "";
+
+            handlePropagation("", row);
+        }
       }
     });
+
   return { ...state };
 };
 
@@ -290,25 +294,25 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let rowsToSave: any = [];
   data.forEach((row: any) => {
+
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML && (editorHTML.innerText.replace('\n', '') || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " "))
-        editorHTML.innerHTML =
-          //  '<span contenteditable class="editorjs">' +
-          renderTags(row.source)
-      // +  '</span>';
-      row.tStatusType = "";
-      row.tStatusValue = "";
 
-      if (!editorHTML || editorHTML.innerText.replace('\n', '') === "" || editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('&nbsp;', '') === "") {
-        row.target = row.source;
+      if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
+          editorHTML.innerHTML = renderTags(row.source);
+          row.tStatusType = "";
+          row.tStatusValue = "";
+          row.target = row.source;
+          row.state = "draft";
       }
 
-      row.state = "draft";
+
       rowsToSave.push(row);
     }
   });
+
   saveSegment(rowsToSave);
+
   return { ...state };
 };
 
