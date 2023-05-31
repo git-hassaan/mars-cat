@@ -182,7 +182,7 @@ const TranslationTable = ({ appState, appDispatch, toggle, setToggle, totalPages
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
-        type: appState.hitTrackChanges === 1 ? "accept" : "reject"
+        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3)? "accept" : "reject"
       }
     },
     onCompleted: (data: any) => {
