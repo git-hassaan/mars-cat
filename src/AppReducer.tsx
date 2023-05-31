@@ -267,13 +267,13 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         let editorHTML = document.getElementById("custom-editor" + row.id);
 
         if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
-            editorHTML.innerHTML = renderTags(row.source);
-            row.target = row.source;
-            
-            row.tStatusType = "";
-            row.tStatusValue = "";
+          editorHTML.innerHTML = renderTags(row.source);
+          row.target = row.source;
 
-            handlePropagation("", row);
+          row.tStatusType = "";
+          row.tStatusValue = "";
+
+          handlePropagation("", row);
         }
       }
     });
@@ -299,11 +299,11 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
       if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
-          editorHTML.innerHTML = renderTags(row.source);
-          row.tStatusType = "";
-          row.tStatusValue = "";
-          row.target = row.source;
-          row.state = "draft";
+        editorHTML.innerHTML = renderTags(row.source);
+        row.tStatusType = "";
+        row.tStatusValue = "";
+        row.target = row.source;
+        row.state = "draft";
       }
 
 
@@ -575,13 +575,13 @@ const moveToNextRange = () => {
 
 const handleTrackChanges = (row: any, shouldAccept: boolean) => {
   const div = document.getElementById("custom-editor" + row.id);
-  ["ins", "del"].forEach(tag => {
+  ["ins", "del", "font", "u"].forEach(tag => {
     if (div && div.querySelector(tag) !== null) {
       div.querySelectorAll(tag).forEach((node: any) => {
         if (tag === 'del') {
           shouldAccept ? node?.parentNode.removeChild(node) : node.outerHTML = node?.innerHTML;
         }
-        if (tag === 'ins') {
+        if (tag === 'ins' || tag === "u" || tag === 'font') {
           shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
         }
       });
