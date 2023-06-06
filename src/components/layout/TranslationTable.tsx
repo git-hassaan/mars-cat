@@ -183,7 +183,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
-        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3)? "accept" : "reject"
+        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3) ? "accept" : "reject"
       }
     },
     onCompleted: (data: any) => {
@@ -358,7 +358,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   useEffect(() => {
 
-      actionDispatch({type: "REINITIALIZE_TRACK_CHANGES", payload: translationData});
+    actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
   }, [translationData]);
 
 

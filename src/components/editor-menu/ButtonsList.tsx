@@ -7,7 +7,7 @@ const ButtonsList: any = [
     [{
         name: 'editorMenu.confirm',
         icon: <Icons.CheckIcon />,
-        type: 'NONE',
+        type: 'CONFIRM_SEGMENT',
         options: [
             { name: 'editorMenu.confirmSegment', type: 'CONFIRM' },
             { name: 'editorMenu.confirmSegOfCurPage', type: 'CONFIRM_CURRENT' },
@@ -16,7 +16,7 @@ const ButtonsList: any = [
     [{
         name: 'common.copy',
         icon: <Icons.CopyIcon />,
-        type: 'NONE',
+        type: 'COPY_TEXT',
         options: [
             { name: 'editorMenu.copySourceTargetShort', type: 'COPY' },
             { name: 'editorMenu.copyAllSource', type: 'COPY_ALL' },
@@ -26,7 +26,7 @@ const ButtonsList: any = [
     {
         name: 'editorMenu.clear',
         icon: <Icons.FormatClearOutlinedIcon />,
-        type: 'NONE',
+        type: 'CLEAR_TEXT',
         options: [
             { name: 'editorMenu.clearTranslationShort', type: 'CLEAR' },
             { name: 'editorMenu.clearAll', type: 'CLEAR_ALL' },
@@ -53,7 +53,7 @@ const ButtonsList: any = [
     [{
         name: 'editorMenu.preTranslation',
         icon: <Icons.TranslateOutlinedIcon />,
-        type: 'NONE',
+        type: 'PRE_TRANSLATION',
     },
     {
         name: 'common.machineTranslation',
