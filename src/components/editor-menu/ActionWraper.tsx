@@ -72,6 +72,40 @@ const ActionWraper = ({
     setOpen(false);
   };
 
+  const [menuItemClicked, setMenuItemClicked]: any = useState(false);
+
+
+  useEffect(() => {
+
+    document.body.addEventListener("click", () => {
+      if (document.body.classList.contains("open")) {
+        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("open");
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (menuItemClicked) {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.add("fixed-position");
+        document.body.classList.add("open")
+
+      }, 1);
+      // Reset the clicked menu item type
+
+      setMenuItemClicked(true);
+    } else {
+      // console.log(menuItemClicked, "menuItemClicked")
+      document.body.removeAttribute("style");
+      document.body.classList.remove("fixed-position");
+      setMenuItemClicked(false);
+    }
+  }, [menuItemClicked]);
+
+
+
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
       backgroundColor: theme.palette.common.white,
@@ -81,12 +115,17 @@ const ActionWraper = ({
       margin: "2px 0",
     },
   }))(Tooltip);
-  const { t } = useTranslation()
+
+  const { t } = useTranslation();
+
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
     index: number,
     val: string | undefined
   ) => {
+    // alert(val)
+
+    setMenuItemClicked(val);
 
     if (val === "MACHINE_TRANSLATION") {
       setIsActive(1);
@@ -131,17 +170,17 @@ const ActionWraper = ({
       if (type === "ACCEPT_ALL_CHANGES" || type === "REJECT_ALL_CHANGES") {
         let trackVal = 1;
         if (type === "ACCEPT_ALL_CHANGES") {
-          if(appState.hitTrackChanges == 1) {
-              trackVal = 3;
+          if (appState.hitTrackChanges == 1) {
+            trackVal = 3;
           } else {
-              trackVal = 1;
+            trackVal = 1;
           }
         } else if (type === "REJECT_ALL_CHANGES") {
-            if(appState.hitTrackChanges == 1) {
-                trackVal = 4;
-            } else {
-                trackVal = 2
-            }
+          if (appState.hitTrackChanges == 1) {
+            trackVal = 4;
+          } else {
+            trackVal = 2
+          }
 
         }
 
@@ -171,6 +210,7 @@ const ActionWraper = ({
     }
 
   };
+
 
 
   // const onConfirmSegment = () => {
@@ -484,7 +524,6 @@ const ActionWraper = ({
         {actionButtons.map((item: IButton, index) => (
           <Box key={index}>
             <ButtonGroup disableElevation variant="outlined" color="default">
-
               <Button
                 disabled={((appState.selectedService.isAssigned == 0 && appState.selectedService.code == 'proofreading')) ? true : (appState.selectedService.isAssigned == 1 && appState.selectedService.code !== 'proofreading') && (item.type === "ACCEPT" || item.type === "REJECT")}
                 onMouseOver={() => setIsHover(true)}
@@ -582,6 +621,7 @@ const ActionWraper = ({
                 anchorEl={anchorEl[index]}
                 getContentAnchorEl={null}
                 keepMounted
+                // disableScrollLock={true}
                 open={Boolean(anchorEl[index])}
                 onClose={() => handleClose(index)}
                 TransitionComponent={Fade}

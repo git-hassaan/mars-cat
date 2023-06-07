@@ -259,25 +259,34 @@ const addHisotry = (state: IAppState, action: IAction) => {
   return state;
 };
 
+const setFocus = (segment: any) => {
+  setTimeout(() => {
+    const range = document.createRange();
+    const selection: any = window.getSelection();
+    range.selectNodeContents(segment);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }, 0);
+}
+
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
+  let editorHTML: any;
   if (data)
     data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
-        let editorHTML = document.getElementById("custom-editor" + row.id);
-
+        editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
           editorHTML.innerHTML = renderTags(row.source);
           row.target = row.source;
-
           row.tStatusType = "";
           row.tStatusValue = "";
-
           handlePropagation("", row);
         }
       }
     });
-
+  setFocus(editorHTML);
   return { ...state };
 };
 
@@ -298,15 +307,13 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
-      if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
-        editorHTML.innerHTML = renderTags(row.source);
+      if (editorHTML && editorHTML.textContent?.trim() === "") {
+        editorHTML.innerHTML = renderTags(row.source)
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
         row.state = "draft";
       }
-
-
       rowsToSave.push(row);
     }
   });
@@ -346,6 +353,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       }
     }
   });
+  setFocus(editorHTML)
   return { ...state };
 };
 
