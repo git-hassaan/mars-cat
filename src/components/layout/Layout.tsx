@@ -9,7 +9,7 @@ import useStyles from "../../pages/home/HomeStyles";
 
 interface IProps {
 	appDispatch: Function,
-    actionDispatch: Function,
+	actionDispatch: Function,
 	appState: IAppState,
 	toggle: any,
 	setToggle: Function,
@@ -22,9 +22,11 @@ interface IProps {
 	setTbRowData: any,
 	scrollValue: any,
 	headerData: any,
+	rowsPerPage: any,
+	setRowsPerPage: any
 }
 
-const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage, rowsPerPage, setRowsPerPage }: IProps) => {
 
 	useEffect(() => {
 
@@ -48,7 +50,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					<TranslationTable
 						appState={appState}
 						appDispatch={appDispatch}
-                        actionDispatch={actionDispatch}
+						actionDispatch={actionDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
 						totalPages={totalPages}
@@ -57,6 +59,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setTbRowData={setTbRowData}
 						headerData={headerData}
 						setcurretPage={setcurretPage}
+						rowsPerPage={rowsPerPage}
+						setRowsPerPage={setRowsPerPage}
 					/>
 
 				</Grid>

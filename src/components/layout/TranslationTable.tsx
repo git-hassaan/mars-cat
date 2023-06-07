@@ -27,6 +27,8 @@ import Pagination from '@material-ui/lab/Pagination';
 import CloseIcon from '@material-ui/icons/Close';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
+import TablePagination from '@material-ui/core/TablePagination';
+
 
 import { styled } from '@material-ui/styles';
 
@@ -61,9 +63,11 @@ interface IProps {
   setTbRowData: any,
   headerData: any,
   setcurretPage: any,
+  rowsPerPage: any,
+  setRowsPerPage: any
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -100,6 +104,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
   const [isEngineData, setIsEngineData] = useState(false);
+
+
+  const handleChangeRowsPerPage = (event: any, newRowsPerPage: any) => {
+    setRowsPerPage(newRowsPerPage);
+  };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS
@@ -1426,11 +1435,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               </Table>
             </TableContainer>
             {translationData && translationData.length > 0 && <div className={classes.root}>
-              {(totalPages && totalPages > 1) ? <Pagination
-                count={totalPages}
-                page={currentPage}
-                onChange={handlePage}
-                shape="rounded" /> : <></>}
+              {(totalPages && totalPages > 1) ?
+                <TablePagination
+                  component="div"
+                  count={totalPages}
+                  page={currentPage - 1}
+                  rowsPerPage={rowsPerPage}
+                  rowsPerPageOptions={[10, 25, 50]}
+                  onPageChange={(event, newPage) => {
+                    handlePage(null, newPage + 1);
+                    setcurretPage(newPage + 1);
+                  }}
+                  onRowsPerPageChange={(event) => {
+                    setTbRowData([]);
+                    const newRowsPerPage = parseInt(event.target.value, 10);
+                    handleChangeRowsPerPage(null, newRowsPerPage);
+                    setcurretPage(1);
+                  }}
+                /> : <></>}
             </div>}
 
           </>}

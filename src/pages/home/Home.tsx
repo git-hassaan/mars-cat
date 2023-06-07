@@ -11,7 +11,7 @@ import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
-import ActionReducer, {intialState} from "../../components/editor-menu/ActionReducer";
+import ActionReducer, { intialState } from "../../components/editor-menu/ActionReducer";
 
 const Home = () => {
     const [themeType, setThemeType] = useState("light");
@@ -25,6 +25,8 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
+    const [rowsPerPage, setRowsPerPage]: any = React.useState(10);
+
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
     const [scrollValue, setScrollValue]: any = useState(0);
@@ -148,12 +150,13 @@ const Home = () => {
                         projectId={projectId}
                         currentPage={currentPage}
                         userType={userType}
+                        rowsPerPage={rowsPerPage}
                     /> : <div></div>}
 
                     <Box onKeyDown={handleKeyDown}>
                         <>
                             <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} actionDispatch={actionDispatch}
-                                        actionState={actionState}/>
+                                actionState={actionState} />
                             <Layout
                                 toggle={toggle}
                                 setToggle={setToggle}
@@ -169,6 +172,8 @@ const Home = () => {
                                 setTbRowData={setTbRowData}
                                 scrollValue={scrollValue}
                                 headerData={data?.getProjectDetailById}
+                                rowsPerPage={rowsPerPage}
+                                setRowsPerPage={setRowsPerPage}
                             />
                         </>
                     </Box>

@@ -27,9 +27,10 @@ interface IProps {
     projectId: string
     currentPage: number,
     userType: any,
+    rowsPerPage: any
 }
 
-const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -62,11 +63,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         getCurrentUserDetails();
-    },[]);
+    }, []);
 
     useEffect(() => {
-        appDispatch({type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails});
-    },[userData]);
+        appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    }, [userData]);
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
@@ -74,14 +75,15 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         //fileId, projectId, targetLang, currentPage
         if (fileId && targetLang) {
 
-            if(appState.searchFilters?.queryExecute) {
+            if (appState.searchFilters?.queryExecute) {
 
-                appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: true});
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
                 GetFileSegmentsByLanguage({
                     variables: {
                         fileId: fileId,
                         projectId: projectId,
                         tl: targetLang,
+                        perPage: rowsPerPage,
                         currentPage: currentPage,
                         source: appState.searchFilters?.source,
                         target: appState.searchFilters?.target,
@@ -97,7 +99,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         //     isLocked: appState.searchFilters?.isLocked,
         //     isUnLocked: appState.searchFilters?.isUnLocked
         // }
-    }, [fileId, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute]);
+    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -177,14 +179,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     ];
 
     useEffect(() => {
-        if(data?.getFileProgress) {
+        if (data?.getFileProgress) {
 
-            appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: false});
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
 
 
         }
-    },[data]);
+    }, [data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
