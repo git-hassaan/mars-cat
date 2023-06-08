@@ -13,7 +13,8 @@ import {
   Modal,
   Button,
   TextField,
-  Select
+  Select,
+  Typography
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -1440,32 +1441,45 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             </TableContainer>
             {translationData && translationData.length > 0 && <div className={classes.root}>
               {(totalPages && totalPages > 1) ?
-                <Box display={'flex'} justifyContent={'center'} alignItems={'flex-end'}>
-                  <Pagination
-                    count={totalPages}
-                    page={currentPage}
-                    onChange={handlePage}
-                    shape="rounded" />
+                <Box className={classes.pagination}>
+                  <Box visibility={'hidden'}>
+                    Rows per page:
+                  </Box>
 
+                  <Box>
+                    <Pagination
+                      count={totalPages}
+                      page={currentPage}
+                      onChange={handlePage}
+                      shape="rounded" />
+                  </Box>
 
-                  <Select
-                    native
-                    value={rowsPerPage}
-                    onChange={e => { handleChangeRowsPerPage(e) }}
-                    label="Select rows"
-                    inputProps={{
-                      name: 'Rows',
-                      id: 'outlined-age-native-simple',
-                    }}
-                  >
-                    {/*<option aria-label="None" value={rowsPerPage} />*/}
-                    <option value={10} >10</option>
-                    <option value={25} >25</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                    <option value={500}>500</option>
-                    <option value={1000}>1000</option>
-                  </Select>
+                  <Box>
+                    <Box display={'flex'} alignItems={'center'}>
+                      <Typography className={classes.perPage}>
+                        Rows per page:
+                      </Typography>
+
+                      <Select
+                        className={classes.paginationSelect}
+                        native
+                        value={rowsPerPage}
+                        onChange={e => { handleChangeRowsPerPage(e) }}
+                        label="Select rows"
+                        inputProps={{
+                          name: 'Rows',
+                          id: 'outlined-age-native-simple',
+                        }}
+                      >
+                        <option value={10} >10</option>
+                        <option value={25} >25</option>
+                        <option value={50}>50</option>
+                        <option value={100}>100</option>
+                        <option value={500}>500</option>
+                        <option value={1000}>1000</option>
+                      </Select>
+                    </Box>
+                  </Box>
                 </Box>
                 : <></>}
             </div>}

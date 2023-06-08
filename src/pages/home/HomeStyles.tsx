@@ -684,9 +684,26 @@ export const useStyles = makeStyles((theme: Theme) =>
         dialogBoxWrap: {
             boxShadow: 'none'
         },
-        segId:{
+        segId: {
             width: 'max-content'
         },
+        perPage: {
+            fontSize: '14px',
+            marginRight: '8px'
+        },
+        pagination: {
+            display: 'flex',
+            justifyContent: 'space-between !important',
+            alignItems: 'center'
+        },
+        paginationSelect: {
+            '& .MuiSelect-select.MuiSelect-select': {
+                paddingRight: '12px',
+            },
+            '&.MuiInput-underline::before': {
+                borderBottom: 'none !important'
+            }
+        }
     }),
 );
 
