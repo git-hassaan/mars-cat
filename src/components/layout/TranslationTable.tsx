@@ -12,7 +12,8 @@ import {
   Tooltip,
   Modal,
   Button,
-  TextField
+  TextField,
+  Select
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -106,9 +107,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [isEngineData, setIsEngineData] = useState(false);
 
 
-  const handleChangeRowsPerPage = (event: any, newRowsPerPage: any) => {
-    setRowsPerPage(newRowsPerPage);
+  const handleChangeRowsPerPage = (event: any) => {
+    console.log(event?.target.value, "VALLLLLLLLLLLLLLL")
+    setRowsPerPage(parseInt(event?.target.value));
+    setcurretPage(1);
   };
+
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS
@@ -1436,29 +1440,36 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             </TableContainer>
             {translationData && translationData.length > 0 && <div className={classes.root}>
               {(totalPages && totalPages > 1) ?
-                <TablePagination
-                  component="div"
-                  count={totalPages}
-                  page={currentPage - 1}
-                  rowsPerPage={rowsPerPage}
-                  rowsPerPageOptions={[10, 25, 50]}
-                  onPageChange={(event, newPage) => {
-                    handlePage(null, newPage + 1);
-                    setcurretPage(newPage + 1);
-                  }}
-                  onRowsPerPageChange={(event) => {
-                    setTbRowData([]);
-                    const newRowsPerPage = parseInt(event.target.value, 10);
-                    handleChangeRowsPerPage(null, newRowsPerPage);
-                    setcurretPage(1);
-                  }}
-                /> : <></>}
+                <Box display={'flex'} justifyContent={'center'} alignItems={'flex-end'}>
+                  <Pagination
+                    count={totalPages}
+                    page={currentPage}
+                    onChange={handlePage}
+                    shape="rounded" />
+
+
+                  <Select
+                    native
+                    value={rowsPerPage}
+                    onChange={e => { handleChangeRowsPerPage(e) }}
+                    label="Select rows"
+                    inputProps={{
+                      name: 'Rows',
+                      id: 'outlined-age-native-simple',
+                    }}
+                  >
+                    <option aria-label="None" value={rowsPerPage} />
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                    <option value={500}>500</option>
+                    <option value={1000}>1000</option>
+                  </Select>
+                </Box>
+                : <></>}
             </div>}
-
           </>}
-
-
-
 
         </Box>
       </Paper >
