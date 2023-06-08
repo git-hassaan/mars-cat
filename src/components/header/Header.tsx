@@ -246,6 +246,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             targetLang={targetLang}
                             fileName={fileName}
                             setTargetLang={setTargetLang}
+                            rowsPerPage={rowsPerPage}
                         />
 
                         <Box ml={2}>

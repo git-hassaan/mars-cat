@@ -13,11 +13,12 @@ interface IProps {
     data1: any,
     targetLang: any,
     fileName: string,
-    setTargetLang: Function
+    setTargetLang: Function,
+    rowsPerPage: any
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang,targetLang }: IProps) => {
+const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang,targetLang,rowsPerPage }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [language, setLanguage] = useState(targetLang?(languageArray.find((item:any)=> item.code == targetLang)):(languageArray ? languageArray[0] : undefined));
@@ -67,7 +68,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 if (currentPage === 1) {
                     segmentCount = currentPage * (idx + 1);
                 } else {
-                    segmentCount = ((currentPage - 1) * 10) + (idx + 1);
+
+                    segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
                 }
                 let segments_data = {
                     id: segments?.sSegmentId,
