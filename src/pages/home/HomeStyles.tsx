@@ -698,7 +698,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         paginationSelect: {
             '& .MuiSelect-select.MuiSelect-select': {
-                paddingRight: '12px',
+                paddingRight: '15px',
             },
             '&.MuiInput-underline::before': {
                 borderBottom: 'none !important'
