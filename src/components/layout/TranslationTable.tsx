@@ -1439,19 +1439,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 </TableBody>
               </Table>
             </TableContainer>
-            {translationData && translationData.length > 0 && <div className={classes.root}>
-              {(totalPages && totalPages > 1) ?
+
+            {translationData && translationData.length > 0 &&
+            <div className={classes.root}>
+
                 <Box className={classes.pagination}>
                   <Box visibility={'hidden'}>
                     Rows per page:
                   </Box>
 
                   <Box>
-                    <Pagination
-                      count={totalPages}
-                      page={currentPage}
-                      onChange={handlePage}
-                      shape="rounded" />
+                    <>
+
+                          <>
+                              {(totalPages && totalPages > 1) ?
+                                  <Pagination
+                                  count={totalPages}
+                                  page={currentPage}
+                                  onChange={handlePage}
+                                  shape="rounded" />:<></>}
+
+                        </>
+                    </>
                   </Box>
 
                   <Box>
@@ -1481,7 +1490,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                     </Box>
                   </Box>
                 </Box>
-                : <></>}
+                {/*: <></>}*/}
             </div>}
           </>}
 
