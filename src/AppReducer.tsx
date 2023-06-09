@@ -37,6 +37,7 @@ export const initialState: IAppState = {
   currentUser: {},
   isConfirmed: false,
   isActionStateChanged: false,
+  qaReport: []
 };
 
 let focus: any;
@@ -59,6 +60,15 @@ const setSelected = (state: IAppState, action: IAction) => {
 const setSelectedService = (state: IAppState, action: IAction) => {
 
   state.selectedService = action?.payload;
+
+  return { ...state };
+};
+
+
+
+const setQAReport = (state: IAppState, action: IAction) => {
+
+  state.qaReport = action?.payload;
 
   return { ...state };
 };
@@ -704,6 +714,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+    case "SET_QA_REPORT":
+      return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":
       return setSegmentFilters(state, action);
     case "SET_CURRENT_USER":

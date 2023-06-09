@@ -31,9 +31,10 @@ interface IProps {
     appDispatch: Function;
     expanded: any;
     setExpanded: any;
+    headerData: any;
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
@@ -193,6 +194,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded }: IProps) => 
                             value={value}
                             appState={appState}
                             appDispatch={appDispatch}
+                            headerData={headerData}
                         />
                     </Box>
                 </AccordionDetails>

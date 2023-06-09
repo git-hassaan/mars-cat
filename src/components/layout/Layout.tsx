@@ -91,6 +91,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							appDispatch={appDispatch}
 							expanded={expanded}
 							setExpanded={setExpanded}
+							headerData={headerData}
 						/>
 						: ''}
 				</Grid>
