@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceSegmentId: String, $sourceText:String! , $tl:String!, $sl:String, $engines: [Engine]) {
-    getSegmentTranslations(sourceSegmentId: $sourceSegmentId,sourceText: $sourceText, tl: $tl, sl: $sl, engines: $engines){
+const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String! , $tl:String!, $sl:String, $engines: [Engine]) {
+    getSegmentTranslations(sourceText: $sourceText, tl: $tl, sl: $sl, engines: $engines){
     machineTranslation{
         sourceText
         translatedText
@@ -28,13 +28,6 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceSegmentId: 
             contributor
             lastModified
     }
-    qaReport{
-        translation
-        suggestedRevision
-        errorCategory
-        errorSeverity
-    }
-    
   }
   }`;
 

@@ -100,7 +100,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             if ((res && res[0])) {
 
             } else {
-                // console.log('selectedRow',selectedRow);
                 let sl = selectedRow?.sl;
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
@@ -109,7 +108,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 if (tl && source) {
                     GetSegmentTranslations({
                         variables: {
-                            sourceSegmentId: selectedRow.id + "",
+                            // sourceSegmentId: selectedRow.id + "",
                             sourceText: source,
                             tl: appState.selectedLanguage,
                             sl: headerData?.sl?.code,
@@ -155,7 +154,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }, [data, translationDataFlag, translationData]);
 
-
     const [qlData, setQlData]: any = useState(
         [
             {
@@ -191,8 +189,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
     const [open, setOpen] = React.useState(false);
-
-    // const textInput: any = useRef(null);
 
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
