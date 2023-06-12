@@ -52,4 +52,5 @@ export interface IAppState {
   currentUser: any;
   isConfirmed: any;
   isActionStateChanged: any;
+  qaReport: any;
 }
