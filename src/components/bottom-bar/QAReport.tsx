@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     Box,
     Paper,
@@ -28,18 +28,29 @@ import SaveIcon from "@material-ui/icons/Save";
 import DeleteIcon from "@material-ui/icons/Delete";
 import { IAppState } from "src/interfaces";
 import { useTranslation } from "react-i18next";
+import { useMutation } from '@apollo/client';
+import SAVE_QA_REPORT from "src/helpers/mutations/saveQAReport";
+import { useLazyQuery } from "@apollo/client";
+import GET_SEGMENT_REPORTS from "src/helpers/queries/GetSegmentReports";
+
 
 interface IProps {
     value: string;
     appState: IAppState;
     appDispatch: Function;
+    headerData: any;
 }
 
-const QAReport = ({ value, appState }: IProps) => {
+const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     const classes = useStyles();
     //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
+
     const { t } = useTranslation()
+
+    const [GetSegmentReports, { data, error }] = useLazyQuery(
+        GET_SEGMENT_REPORTS
+    );
 
     const [category, setCategory] = useState({
         Accuracy: false,
@@ -54,6 +65,62 @@ const QAReport = ({ value, appState }: IProps) => {
     });
 
     const [rows, setRows]: any = useState([]);
+
+    const [saveQAReport, { loading: loadingAcceptRejectSegments }] = useMutation(SAVE_QA_REPORT, {
+        errorPolicy: 'all',
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+
+    //  GetSegmentReports API Call
+
+    useEffect(() => {
+
+        if (appState.selectedRow) {
+
+            let tl: any = appState.selectedRow?.tl;
+            let source = appState.selectedRow?.source;
+
+            if (tl && source) {
+                GetSegmentReports({
+                    variables: {
+                        sourceSegmentId: appState.selectedRow.id + "",
+                        tl: appState.selectedLanguage,
+                    }
+                });
+            }
+
+        }
+    }, [appState.selectedRow, appState.selectedLanguage]);
+
+    useEffect(() => {
+        if (data) {
+            let qaReport = data?.getSegmentReports;
+
+            let dataRows = [];
+
+            for (let i = 0; i < qaReport.length; i++) {
+                dataRows.push({
+                    id: i + 1,
+                    segmentId: appState.selectedRow.id,
+                    translation: qaReport[i].translation,
+                    revision: qaReport[i].suggestedRevision,
+                    category: qaReport[i].errorCategory,
+                    severity: qaReport[i].errorSeverity,
+                    isSaved: true,
+                });
+            }
+
+            setRows(dataRows);
+            // appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
+        }
+    }, [data]);
+
 
     const handleInputChange = (e: any, index: any) => {
         // setDisable(false);
@@ -104,6 +171,7 @@ const QAReport = ({ value, appState }: IProps) => {
                 category: "Accuracy",
                 severity: "Minor",
                 isSaved: false,
+                segmentId: appState.data.find((item: any) => item.id === target)?.id,
             },
         ]);
         // setEdit(true);
@@ -112,9 +180,23 @@ const QAReport = ({ value, appState }: IProps) => {
 
     const handleSave = (index: any) => {
         // setEdit(!isEdit);
-        const list = [...rows];
+        const list: any = [...rows];
         list[index].isSaved = true;
         setRows(list);
+
+        let data: any = [];
+
+        data = {
+            segmentId: list[index].segmentId,
+            tl: appState.selectedLanguage,
+            translation: list[index].translation,
+            suggestedRevision: list[index].revision,
+            errorCategory: list[index].category,
+            errorSeverity: list[index].severity,
+        }
+
+        saveQAReport({ variables: { data: data } });
+
         // setDisable(true);
         // setOpenRow(true);
     };
@@ -123,6 +205,7 @@ const QAReport = ({ value, appState }: IProps) => {
         <TabPanel value={value} index="qaReport">
             <>
                 <Box height="100%">
+
                     <Paper className={classes.boxWrap} elevation={1}>
                         <Box className={classes.qaFields} mb={4}>
                             <Table>
@@ -135,6 +218,7 @@ const QAReport = ({ value, appState }: IProps) => {
                                         >
                                             <TableHead>
                                                 <TableRow>
+
                                                     <TableCell style={{ textTransform: 'capitalize' }} className={classes.cellStyles}>
                                                         {t('qa.no')}
                                                     </TableCell>

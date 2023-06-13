@@ -100,7 +100,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             if ((res && res[0])) {
 
             } else {
-                // console.log('selectedRow',selectedRow);
                 let sl = selectedRow?.sl;
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
@@ -109,6 +108,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 if (tl && source) {
                     GetSegmentTranslations({
                         variables: {
+                            // sourceSegmentId: selectedRow.id + "",
                             sourceText: source,
                             projectId: headerData?.id,
                             tl: appState.selectedLanguage,
@@ -127,32 +127,33 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, [tbRowData]);
 
     useEffect(() => {
-        //  console.log(translationData, "TRANSLATION DATA1")
-    }, [translationData]);
+        if (data) {
 
-    // console.log(translationData, "TRANSLATION DATA")
+            let temp = translationData;
+            let id = selectedRow?.id;
+            let d = data?.getSegmentTranslations;
 
-    if (data) {
+            let qaReport = d.qaReport;
 
-        let temp = translationData;
-        let id = selectedRow?.id;
-        let d = data?.getSegmentTranslations;
-        if (d && translationDataFlag === true) {
-            setTranslationDataFlag(false);
-            // let res = translationData.filter((item: any) => item.id === selectedRow.id );
-            let res = translationData.filter(function (item: any) {
-                if (item.id !== selectedRow?.id || item.language != appState.selectedLanguage)
-                    return false;
+            appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
 
-                return true;
-            });
+            if (d && translationDataFlag === true) {
+                setTranslationDataFlag(false);
+                // let res = translationData.filter((item: any) => item.id === selectedRow.id );
+                let res = translationData.filter(function (item: any) {
+                    if (item.id !== selectedRow?.id || item.language != appState.selectedLanguage)
+                        return false;
 
-            if (res === undefined || res.length === 0) {
-                temp.push({ id: id, data: d, language: appState.selectedLanguage });
-                setTranslationData(temp);
+                    return true;
+                });
+
+                if (res === undefined || res.length === 0) {
+                    temp.push({ id: id, data: d, language: appState.selectedLanguage });
+                    setTranslationData(temp);
+                }
             }
         }
-    }
+    }, [data, translationDataFlag, translationData]);
 
     const [qlData, setQlData]: any = useState(
         [
@@ -189,8 +190,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
     const [open, setOpen] = React.useState(false);
-
-    // const textInput: any = useRef(null);
 
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
