@@ -23,10 +23,11 @@ interface IProps {
 	scrollValue: any,
 	headerData: any,
 	rowsPerPage: any,
-	setRowsPerPage: any
+	setRowsPerPage: any,
+    projectId: any
 }
 
-const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage, rowsPerPage, setRowsPerPage }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setcurretPage, rowsPerPage, setRowsPerPage, projectId }: IProps) => {
 
 	useEffect(() => {
 
@@ -61,6 +62,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setcurretPage={setcurretPage}
 						rowsPerPage={rowsPerPage}
 						setRowsPerPage={setRowsPerPage}
+                        projectId={projectId}
 					/>
 
 				</Grid>

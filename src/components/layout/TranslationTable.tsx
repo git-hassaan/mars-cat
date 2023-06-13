@@ -66,10 +66,11 @@ interface IProps {
   headerData: any,
   setcurretPage: any,
   rowsPerPage: any,
-  setRowsPerPage: any
+  setRowsPerPage: any,
+    projectId: any
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -721,6 +722,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           variables: {
             sourceText: source,
             tl: appState.selectedLanguage,
+            projectId: headerData?.id,
             sl: headerData?.sl?.code,
             engines: parseEngines()
           }
