@@ -34,11 +34,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [isSelectDoc, setIsSelectDoc] = useState(false);
+
     const { t } = useTranslation();
 
     const [openSetting, setOpenSetting] = useState(false);
     const [openShortcut, setOpenShortcut] = useState(false);
+    const [open, setOpen] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
+
+    let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
+    const [targetLang, setTargetLang] = useState(langVal?.code);
 
     const navigate = useNavigate();
 
@@ -50,13 +56,39 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         navigate('/');
     };
 
+    useEffect(() => {
+        document.body.addEventListener("click", () => {
+            if (document.body.classList.contains("open")) {
+                document.body.classList.remove("fixed-position");
+                document.body.classList.remove("open");
+            }
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc) {
+            setTimeout(function () {
+                document.body.removeAttribute("style");
+                document.body.classList.remove("fixed-position");
+                document.body.classList.remove("open")
+            }, 1);
+        }
+        if (openSetting || openShortcut || anchorEl || isSelectDoc) {
+            setTimeout(function () {
+                document.body.removeAttribute("style");
+                document.body.classList.add("fixed-position");
+                document.body.classList.add("open")
+            }, 1);
+        }
+    }, [openSetting, openShortcut, anchorEl, isSelectDoc]);
+
+
     // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
     // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
 
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
 
-    let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
@@ -68,8 +100,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     useEffect(() => {
         appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
     }, [userData]);
-
-    const [targetLang, setTargetLang] = useState(langVal?.code);
 
     useEffect(() => {
         //fileId, projectId, targetLang, currentPage
@@ -123,7 +153,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const [service, setService] = useState(serviceVal);
     const currentStatus = userType?.translate ? t('common.translated') : t('common.reviewed');
-    const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
         setOpen((prevOpen) => !prevOpen);
@@ -237,6 +266,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         <SelectDocument
                             data={headerData?.files}
                             chooseFile={handleCloseFile}
+                            setIsSelectDoc={setIsSelectDoc}
                         />
 
                         <SelectLanguage

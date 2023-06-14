@@ -8,9 +8,10 @@ import { useNavigate } from 'react-router-dom';
 interface IProps {
     data: any;
     chooseFile: Function;
+    setIsSelectDoc: any;
 }
 
-const SelectDocument = ({ data, chooseFile }: IProps) => {
+const SelectDocument = ({ data, chooseFile, setIsSelectDoc }: IProps) => {
     const classes = useStyles();
     const navigate = useNavigate();
 
@@ -21,11 +22,13 @@ const SelectDocument = ({ data, chooseFile }: IProps) => {
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setOpen(!open);
         setAnchorEl(event.currentTarget);
+        setIsSelectDoc(true);
     };
 
     const handleClose = () => {
         setOpen(false);
         setAnchorEl(null);
+        setIsSelectDoc(false);
     };
 
     function backToTaskList() {
