@@ -174,6 +174,7 @@ const Home = () => {
                                 headerData={data?.getProjectDetailById}
                                 rowsPerPage={rowsPerPage}
                                 setRowsPerPage={setRowsPerPage}
+                                projectId={projectId}
                             />
                         </>
                     </Box>

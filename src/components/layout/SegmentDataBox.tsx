@@ -110,6 +110,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                         variables: {
                             // sourceSegmentId: selectedRow.id + "",
                             sourceText: source,
+                            projectId: headerData?.id,
                             tl: appState.selectedLanguage,
                             sl: headerData?.sl?.code,
                             engines: parseEngines()
