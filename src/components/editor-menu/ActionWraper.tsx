@@ -74,9 +74,7 @@ const ActionWraper = ({
 
   const [menuItemClicked, setMenuItemClicked]: any = useState(false);
 
-
   useEffect(() => {
-
     document.body.addEventListener("click", () => {
       if (document.body.classList.contains("open")) {
         document.body.classList.remove("fixed-position");
@@ -86,24 +84,21 @@ const ActionWraper = ({
   }, []);
 
   useEffect(() => {
-    if (menuItemClicked) {
+    if (!open) {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("open")
+      }, 1);
+    }
+    if (menuItemClicked || open) {
       setTimeout(function () {
         document.body.removeAttribute("style");
         document.body.classList.add("fixed-position");
         document.body.classList.add("open")
-
       }, 1);
-      // Reset the clicked menu item type
-
-      setMenuItemClicked(true);
-    } else {
-      // console.log(menuItemClicked, "menuItemClicked")
-      document.body.removeAttribute("style");
-      document.body.classList.remove("fixed-position");
-      setMenuItemClicked(false);
     }
-  }, [menuItemClicked]);
-
+  }, [menuItemClicked, open]);
 
 
   const LightTooltip = withStyles((theme: Theme) => ({
