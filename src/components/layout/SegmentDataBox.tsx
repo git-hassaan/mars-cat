@@ -41,6 +41,7 @@ import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import { useTranslation } from "react-i18next";
 import AddIcon from '@material-ui/icons/Add';
 import RemoveIcon from '@material-ui/icons/Remove';
+import { useRenderTags } from "src/helpers";
 
 interface IProps {
     selectedRow: ISegment;
@@ -68,6 +69,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
     const { t } = useTranslation();
     const [expanded, setExpanded]: any = useState(false);
+    const { renderTags } = useRenderTags();
 
     const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
         setExpanded(isExpanded ? panel : false);
@@ -555,7 +557,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                         >
                                                                                             <Box
                                                                                                 className={`${classes.textStyles} panelFont`}>
-                                                                                                {row.translatedText}
+                                                                                                <div
+
+                                                                                                    dangerouslySetInnerHTML={{
+                                                                                                        __html: renderTags(row.translatedText),
+                                                                                                    }}
+                                                                                                />
                                                                                             </Box>
                                                                                         </LightTooltip></Box>
 
@@ -568,19 +575,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             title={
                                                                                                 <React.Fragment>
                                                                                                     <Typography
-                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> 6.5EN-CN
-                                                                                                        Alibaba</Typography>
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> {row?.tmName}</Typography>
                                                                                                     <Typography
-                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row.lastModified}
-                                                                                                    </Typography>
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row?.lastModified}</Typography>
                                                                                                     <Typography
-                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> Amber.Lliuon</Typography>
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> {row?.contributor}</Typography>
                                                                                                     <Typography
-                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> 8/12/2020
-                                                                                                        18:30:32</Typography>
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> {row?.lastModified}</Typography>
                                                                                                     <Typography
-                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}
-                                                                                                    </Typography>
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
                                                                                                 </React.Fragment>
                                                                                             }
                                                                                             placement="bottom-start"

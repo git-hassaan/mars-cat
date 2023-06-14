@@ -8,7 +8,7 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String
         engine
     }
     tMTranslation{
-        
+            tmName
             sourceText
             translatedText
             matchRate
