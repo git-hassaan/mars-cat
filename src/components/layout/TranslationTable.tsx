@@ -67,7 +67,7 @@ interface IProps {
   setcurretPage: any,
   rowsPerPage: any,
   setRowsPerPage: any,
-    projectId: any
+  projectId: any
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId }: IProps) => {
@@ -258,6 +258,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       alert(error);
     }
   });
+
+  useEffect(() => {
+    const handleBodyClick = () => {
+      if (document.body.classList.contains("open")) {
+        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("open");
+      }
+    };
+
+    document.body.addEventListener("click", handleBodyClick);
+
+    return () => {
+      document.body.removeEventListener("click", handleBodyClick);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.add("fixed-position");
+        document.body.classList.add("open");
+      }, 1);
+    } else {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("open");
+      }, 1);
+    }
+  }, [open]);
 
   const changeTab = (id: any) => {
 
@@ -1443,7 +1474,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             </TableContainer>
 
             {translationData && translationData.length > 0 &&
-            <div className={classes.root}>
+              <div className={classes.root}>
 
                 <Box className={classes.pagination}>
                   <Box visibility={'hidden'}>
@@ -1453,15 +1484,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                   <Box>
                     <>
 
-                          <>
-                              {(totalPages && totalPages > 1) ?
-                                  <Pagination
-                                  count={totalPages}
-                                  page={currentPage}
-                                  onChange={handlePage}
-                                  shape="rounded" />:<></>}
+                      <>
+                        {(totalPages && totalPages > 1) ?
+                          <Pagination
+                            count={totalPages}
+                            page={currentPage}
+                            onChange={handlePage}
+                            shape="rounded" /> : <></>}
 
-                        </>
+                      </>
                     </>
                   </Box>
 
@@ -1493,7 +1524,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                   </Box>
                 </Box>
                 {/*: <></>}*/}
-            </div>}
+              </div>}
           </>}
 
         </Box>
