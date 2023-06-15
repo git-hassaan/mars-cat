@@ -14,21 +14,24 @@ interface IProps {
     targetLang: any,
     fileName: string,
     setTargetLang: Function,
-    rowsPerPage: any
+    rowsPerPage: any,
+    setIsSetLang: any,
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang,targetLang,rowsPerPage }: IProps) => {
+const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [language, setLanguage] = useState(targetLang?(languageArray.find((item:any)=> item.code == targetLang)):(languageArray ? languageArray[0] : undefined));
+    const [language, setLanguage] = useState(targetLang ? (languageArray.find((item: any) => item.code == targetLang)) : (languageArray ? languageArray[0] : undefined));
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
+        setIsSetLang(true)
     };
 
     const handleClose = () => {
         setAnchorEl(null);
+        setIsSetLang(false);
     };
 
     const selectLanguage = (val: any) => {
@@ -39,10 +42,10 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     useEffect(() => {
         if (languageArray) {
-            let lang:any = languageArray[0];
+            let lang: any = languageArray[0];
 
-            if(targetLang) {
-                lang = languageArray.find((item:any)=> item.code == targetLang);
+            if (targetLang) {
+                lang = languageArray.find((item: any) => item.code == targetLang);
             }
 
             setLanguage(lang);

@@ -67,38 +67,66 @@ const ActionWraper = ({
 
   const handleModalOpen = () => {
     setOpen(true);
+    // setMenuItemClicked(true);
   };
+
   const handleModalClose = () => {
     setOpen(false);
+    // setMenuItemClicked(false);
   };
 
-  const [menuItemClicked, setMenuItemClicked]: any = useState(false);
+  const [menuItemClicked, setMenuItemClicked] = useState(false);
 
   useEffect(() => {
-    document.body.addEventListener("click", () => {
+    const handleBodyClick = () => {
       if (document.body.classList.contains("open")) {
         document.body.classList.remove("fixed-position");
         document.body.classList.remove("open");
       }
-    });
+    };
+
+    document.body.addEventListener("click", handleBodyClick);
+
+    return () => {
+      document.body.removeEventListener("click", handleBodyClick);
+    };
   }, []);
 
   useEffect(() => {
-    if (!open) {
-      setTimeout(function () {
-        document.body.removeAttribute("style");
-        document.body.classList.remove("fixed-position");
-        document.body.classList.remove("open")
-      }, 1);
-    }
-    if (menuItemClicked || open) {
+    if (menuItemClicked) {
       setTimeout(function () {
         document.body.removeAttribute("style");
         document.body.classList.add("fixed-position");
-        document.body.classList.add("open")
+        document.body.classList.add("open");
+        setMenuItemClicked(true);
+
+      }, 1);
+    } else {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("open");
+        setMenuItemClicked(false);
+
       }, 1);
     }
-  }, [menuItemClicked, open]);
+  }, [menuItemClicked]);
+
+  useEffect(() => {
+    if (open) {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.add("fixed-position");
+        document.body.classList.add("open");
+      }, 1);
+    } else {
+      setTimeout(function () {
+        document.body.removeAttribute("style");
+        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("open");
+      }, 1);
+    }
+  }, [open]);
 
 
   const LightTooltip = withStyles((theme: Theme) => ({
@@ -116,10 +144,8 @@ const ActionWraper = ({
   const handleClick = (
     event: React.MouseEvent<HTMLElement>,
     index: number,
-    val: string | undefined
+    val: any
   ) => {
-    // alert(val)
-
     setMenuItemClicked(val);
 
     if (val === "MACHINE_TRANSLATION") {
@@ -129,6 +155,7 @@ const ActionWraper = ({
     if (val) {
       btnClick(val);
     }
+
     setAnchorEl({ ...anchorEl, [index]: event.currentTarget });
   };
 
