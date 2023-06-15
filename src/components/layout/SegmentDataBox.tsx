@@ -546,7 +546,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                                                                                 <TableCell className={classes.translationCell}>
                                                                                     <Typography className={`${classes.textStyles} panelFont`}>
-                                                                                        {row.sourceText}
+                                                                                        <div
+                                                                                            dangerouslySetInnerHTML={{
+                                                                                                __html: renderTags(row.sourceText),
+                                                                                            }}
+                                                                                        />
                                                                                     </Typography>
 
                                                                                     <Box>
@@ -558,7 +562,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             <Box
                                                                                                 className={`${classes.textStyles} panelFont`}>
                                                                                                 <div
-
                                                                                                     dangerouslySetInnerHTML={{
                                                                                                         __html: renderTags(row.translatedText),
                                                                                                     }}
