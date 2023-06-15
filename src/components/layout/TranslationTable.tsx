@@ -456,7 +456,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitSearchFilters == 1 || appState.hitSearchFilters == 2) {
       handleSearchFilters(1);
-      handleClearFilters(1);
+      // handleClearFilters(1);
     }
     // console.log("-->", appState.filters);
   }, [appState.hitSearchFilters]);
