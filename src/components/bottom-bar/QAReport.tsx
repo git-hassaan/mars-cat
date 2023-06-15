@@ -52,6 +52,8 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
         GET_SEGMENT_REPORTS
     );
 
+    const [toggle, setToggle] = useState(false);
+
     const [category, setCategory] = useState({
         Accuracy: false,
         Language: false,
@@ -75,6 +77,32 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
             alert(error);
         }
     });
+
+    useEffect(() => {
+        document.body.addEventListener("click", () => {
+            if (document.body.classList.contains("open")) {
+                document.body.classList.remove("fixed-position");
+                document.body.classList.remove("open");
+            }
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!showConfirm || !toggle) {
+            setTimeout(function () {
+                document.body.removeAttribute("style");
+                document.body.classList.remove("fixed-position");
+                document.body.classList.remove("open")
+            }, 1);
+        }
+        if (showConfirm || toggle) {
+            setTimeout(function () {
+                document.body.removeAttribute("style");
+                document.body.classList.add("fixed-position");
+                document.body.classList.add("open")
+            }, 1);
+        }
+    }, [showConfirm, toggle]);
 
 
     //  GetSegmentReports API Call
@@ -201,6 +229,14 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
         // setOpenRow(true);
     };
 
+    const handleToggle = () => {
+        setToggle(true);
+    };
+
+    const handleClose = () => {
+        setToggle(false);
+    };
+
     return (
         <TabPanel value={value} index="qaReport">
             <>
@@ -297,6 +333,8 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                                         >
                                                                             <Select
                                                                                 name="category"
+                                                                                onOpen={handleToggle}
+                                                                                onClose={handleClose}
                                                                                 onChange={(e) =>
                                                                                     handleInputChange(e, i)
                                                                                 }
@@ -328,6 +366,8 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                                         >
                                                                             <Select
                                                                                 name="severity"
+                                                                                onOpen={handleToggle}
+                                                                                onClose={handleClose}
                                                                                 onChange={(e) =>
                                                                                     handleInputChange(e, i)
                                                                                 }

@@ -703,7 +703,22 @@ export const useStyles = makeStyles((theme: Theme) =>
             '&.MuiInput-underline::before': {
                 borderBottom: 'none !important'
             }
-        }
+        },
+        tmRecord: {
+            padding: '20px'
+        },
+        tmRecordCell: {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            borderTop: 'none !important',
+            borderBottom: 'none !important',
+            borderRight: 'none !important',
+            borderLeft: 'none !important',
+            padding: '0 !important',
+            minWidth: '88%'
+        },
     }),
 );
 
