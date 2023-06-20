@@ -146,7 +146,10 @@ const ActionWraper = ({
     index: number,
     val: any
   ) => {
-    setMenuItemClicked(val);
+
+    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "VERIFY") {
+      setMenuItemClicked(val);
+    }
 
     if (val === "MACHINE_TRANSLATION") {
       setIsActive(1);
