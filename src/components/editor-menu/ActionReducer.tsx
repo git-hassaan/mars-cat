@@ -213,7 +213,7 @@ export const intialState: IState = {
                 {
                     title: "Engine",
                     value: "engine",
-                    inputValue: "Google",
+                    inputValue: "Google Translate",
                 },
                 {
                     title: "Similarity threshold (%, 50% ~ 100%)",
@@ -291,8 +291,8 @@ const reinitializeTrackChanges = (state: IState, action: IAction) => {
             action.payload.forEach((el: any) => {
                 let row = document.getElementById('custom-editor' + el.id);
                 row?.addEventListener('beforeinput', trackChanges);
-                console.log('row',row);
-                console.log('row1',el.sSegmentId);
+                console.log('row', row);
+                console.log('row1', el.sSegmentId);
             });
 
         }

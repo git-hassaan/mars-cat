@@ -14,7 +14,7 @@ import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
 import { IState } from "./ActionReducer";
 import { useTranslation } from "react-i18next";
-import {IAppState} from "../../interfaces/types/SegmentType";
+import { IAppState } from "../../interfaces/types/SegmentType";
 
 interface IProps {
     actionState: IState;
@@ -185,7 +185,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             setChildValue(temp);
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const handleCheck = (event: any, name: any) => {
@@ -220,7 +220,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const handleExcludeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -238,7 +238,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             setIsAllExcluded(0);
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const handleExclude = (event: any, name: any) => {
@@ -254,7 +254,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             setExcluded(excluded.filter((checkedItem: any) => checkedItem !== name));
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const translationEngine = [

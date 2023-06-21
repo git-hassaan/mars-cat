@@ -146,7 +146,10 @@ const ActionWraper = ({
     index: number,
     val: any
   ) => {
-    setMenuItemClicked(val);
+
+    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "VERIFY") {
+      setMenuItemClicked(val);
+    }
 
     if (val === "MACHINE_TRANSLATION") {
       setIsActive(1);
@@ -160,14 +163,14 @@ const ActionWraper = ({
 
     if (val === "PRE_TRANSLATION") {
 
-        let copyVal = 1;
-        if (appState.hitPreTranslationAllPages == 1) {
-            copyVal = 2
-        } else if (appState.hitPreTranslationAllPages == 2) {
-            copyVal = 1
-        }
+      let copyVal = 1;
+      if (appState.hitPreTranslationAllPages == 1) {
+        copyVal = 2
+      } else if (appState.hitPreTranslationAllPages == 2) {
+        copyVal = 1
+      }
 
-        appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
+      appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
     }
   };
 
@@ -215,24 +218,34 @@ const ActionWraper = ({
           } else {
             trackVal = 2
           }
-
         }
-
         appDispatch({ type: type, payload: trackVal });
       }
     }
     else if (type === "TRANSLATE_SEGMENT") {
-      alert("Translate this Segment");
-    } else if (type === "TRANSLATE_ALL") {
-      alert("Translate all Segments");
-    } else if (type === "COPY_ALL_PAGES") {
+      appDispatch({
+        type: "MACHINE_TRANSLATION",
+        payload: {},
+      });
+    }
+    else if (type === "TRANSLATE_ALL") {
+      let translateAll = 1;
+      if (appState.hitMachineTranslationAllPages == 1) {
+        translateAll = 2
+      }
+      else if (appState.hitMachineTranslationAllPages == 2) {
+        translateAll = 1
+      }
+      appDispatch({ type: 'MACHINE_TRANSLATION_ALL_PAGES', payload: translateAll });
+    }
+    else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;
       if (appState.hitCopyAllPages == 1) {
         copyVal = 2
-      } else if (appState.hitCopyAllPages == 2) {
+      }
+      else if (appState.hitCopyAllPages == 2) {
         copyVal = 1
       }
-
       appDispatch({ type: type, payload: copyVal });
     }
     else {

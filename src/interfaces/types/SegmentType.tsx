@@ -46,6 +46,7 @@ export interface IAppState {
   hitSearchFilters: any;
   hitCopyAllPages: any;
   hitPreTranslationAllPages: any;
+  hitMachineTranslationAllPages: any;
   hitTrackChanges: any;
   translationDataLoading: any;
   expandReplace: any;
