@@ -99,6 +99,7 @@ code {
   /* padding-right: 15px; */
   position: fixed;
   overflow-y: scroll;
+  width: -webkit-fill-available;
 }
 
 .fixed-menu {
