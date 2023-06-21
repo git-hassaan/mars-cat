@@ -30,6 +30,7 @@ export const initialState: IAppState = {
   searchCounts: {},
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
+  hitPreTranslationAllPages: 0,
   hitTrackChanges: 0,
   translationDataLoading: true,
   expandReplace: false,
@@ -335,6 +336,13 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
 
 const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
   state.hitCopyAllPages = action.payload;
+  // alert('sd1');??
+
+  return { ...state };
+};
+
+const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
+  state.hitPreTranslationAllPages = action.payload;
   // alert('sd1');??
 
   return { ...state };
@@ -674,6 +682,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return copyAllSourceToTarget(state, action);
     case "COPY_ALL_PAGES":
       return copyAllPagesSourceToTarget(state, action);
+    case "PRE_TRANSLATION_ALL_PAGES":
+      return preTranslationAllPagesSourceToTarget(state, action);
     case "ACCEPT_ALL_CHANGES":
       return acceptRejectAllSegments(state, action);
     case "REJECT_ALL_CHANGES":
