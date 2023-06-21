@@ -53,6 +53,7 @@ import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegment
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptRejectSegmentsOnAllPages";
 import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
+import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 
 interface IProps {
   appState: IAppState;
@@ -215,6 +216,38 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
   // hitCopyAllPages
 
+  const advance: any = localStorage.getItem("advance");
+
+  const [applyMachineTranslationOnAllPages, { loading: loadingMachineTranslation }] = useMutation(APPLY_MACHINE_TRANSLATION_ALL_PAGES, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        fileId: headerData?.files[0]?.id,
+        tl: appState.selectedLanguage,
+        engine: JSON.parse(advance)[1].children[0].inputValue + " Translate",
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
   useEffect(() => {
     if (appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -230,6 +263,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       createPreTranslation();
     }
   }, [appState.hitPreTranslationAllPages]);
+
+  useEffect(() => {
+    if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
+
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
+      applyMachineTranslationOnAllPages();
+    }
+  }, [appState.hitMachineTranslationAllPages]);
 
 
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
@@ -587,11 +629,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (Array.isArray(rows)) {
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
-        let docContent:any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+        let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
         // target1 = cleanSave(docContent);
 
-        if(typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
-            docContent = '';
+        if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
+          docContent = '';
         }
 
         target1 = docContent;
@@ -617,8 +659,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (docContent) {
         // target1 = cleanSave(docContent);
 
-        if(typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
-            docContent = '';
+        if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
+          docContent = '';
         }
         target1 = docContent;
 
@@ -1122,7 +1164,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     appDispatch({
       type: "SELECTED",
-      payload: { handleProp: handleInput, handleSav: onSaveSegments },
+      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData },
     });
   };
 

@@ -31,6 +31,7 @@ export const initialState: IAppState = {
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
   hitPreTranslationAllPages: 0,
+  hitMachineTranslationAllPages: 0,
   hitTrackChanges: 0,
   translationDataLoading: true,
   expandReplace: false,
@@ -45,11 +46,13 @@ let focus: any;
 
 let handlePropagation: Function;
 let saveSegment: Function;
+let menuData: Function;
 
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
   saveSegment = action?.payload.handleSav;
   focus = state.selected;
+  menuData = action.payload.menuData;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
     state.selectedRow = r;
@@ -341,8 +344,20 @@ const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const editorMachineTranslation = (state: IAppState, action: IAction) => {
+  menuData("machineTranslation");
+  return { ...state }
+}
+
 const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
   state.hitPreTranslationAllPages = action.payload;
+  // alert('sd1');??
+
+  return { ...state };
+};
+
+const applyMachineTranslationOnAllPages = (state: IAppState, action: IAction) => {
+  state.hitMachineTranslationAllPages = action.payload;
   // alert('sd1');??
 
   return { ...state };
@@ -684,6 +699,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return copyAllPagesSourceToTarget(state, action);
     case "PRE_TRANSLATION_ALL_PAGES":
       return preTranslationAllPagesSourceToTarget(state, action);
+    case "MACHINE_TRANSLATION":
+      return editorMachineTranslation(state, action);
+    case "MACHINE_TRANSLATION_ALL_PAGES":
+      return applyMachineTranslationOnAllPages(state, action);
     case "ACCEPT_ALL_CHANGES":
       return acceptRejectAllSegments(state, action);
     case "REJECT_ALL_CHANGES":
