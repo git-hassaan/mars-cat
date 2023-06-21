@@ -225,7 +225,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
-        engine: JSON.parse(advance)[1].children[0].inputValue + " Translate",
+        engine: advance?JSON.parse(advance)[1].children[0].inputValue + " Translate":'Google Translate',
       }
     },
     onCompleted: (data: any) => {
