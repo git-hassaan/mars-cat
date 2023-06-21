@@ -44,15 +44,16 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData }:
     );
 
     useEffect(() => {
-
-        let tSegmentId = appState.selectedRow?.tSegmentId;
-        if (tSegmentId && expanded === true)
+        let sourceSegmentId = appState.selectedRow?.sSegmentId;
+        let tl = appState.selectedLanguage;
+        if (sourceSegmentId && expanded === true)
             GetSegmentHistory({
                 variables: {
-                    tSegmentId: tSegmentId
+                    sourceSegmentId: sourceSegmentId,
+                    tl: tl
                 }
             });
-    }, [expanded, appState.selectedRow]);
+    }, [expanded, appState.selectedRow, appState.selectedLanguage]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {

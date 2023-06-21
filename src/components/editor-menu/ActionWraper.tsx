@@ -160,6 +160,18 @@ const ActionWraper = ({
     }
 
     setAnchorEl({ ...anchorEl, [index]: event.currentTarget });
+
+    if (val === "PRE_TRANSLATION") {
+
+        let copyVal = 1;
+        if (appState.hitPreTranslationAllPages == 1) {
+            copyVal = 2
+        } else if (appState.hitPreTranslationAllPages == 2) {
+            copyVal = 1
+        }
+
+        appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
+    }
   };
 
   const handleClose = (index: number) => {
@@ -584,6 +596,13 @@ const ActionWraper = ({
                     : ""
 
                   }
+                                      ${item.type === "PRE_TRANSLATION" &&
+                    actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+
+                  }
+
                                       ${item.type === "REPLACE" &&
                     appState.expandReplace
                     ? classes.activeBtn

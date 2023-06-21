@@ -52,6 +52,7 @@ import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTra
 import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegmentTranslation";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptRejectSegmentsOnAllPages";
+import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
 
 interface IProps {
   appState: IAppState;
@@ -181,6 +182,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       alert(error);
     }
   });
+
+  const [createPreTranslation, { loading: loadingPRESegments }] = useMutation(CREATE_PRE_TRANSLATION, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        fileId: headerData?.files[0]?.id,
+        tl: appState.selectedLanguage
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+
+
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
   // hitCopyAllPages
 
   useEffect(() => {
@@ -189,6 +221,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       copyAllPagesSegments();
     }
   }, [appState.hitCopyAllPages]);
+
+  useEffect(() => {
+    if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
+
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
+      createPreTranslation();
+    }
+  }, [appState.hitPreTranslationAllPages]);
 
 
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
@@ -546,8 +587,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (Array.isArray(rows)) {
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
-        let docContent = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+        let docContent:any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
         // target1 = cleanSave(docContent);
+
+        if(typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
+            docContent = '';
+        }
+
         target1 = docContent;
 
         data.push({
@@ -570,6 +616,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
       if (docContent) {
         // target1 = cleanSave(docContent);
+
+        if(typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
+            docContent = '';
+        }
         target1 = docContent;
 
         data.push({
