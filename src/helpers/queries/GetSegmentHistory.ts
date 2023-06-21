@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-const SEGMENT_HISTORY = gql`query GetSegmentHistory($tSegmentId:Int!) {
-     getSegmentHistory(tSegmentId: $tSegmentId){
+const SEGMENT_HISTORY = gql`query GetSegmentHistory($sourceSegmentId:Int!, $tl:String!) {
+     getSegmentHistory(sourceSegmentId: $sourceSegmentId, tl: $tl) {
     translation
     state
     user
