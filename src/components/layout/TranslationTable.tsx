@@ -768,7 +768,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const advance: any = localStorage.getItem("advance");
 
     if (advance) {
-      const engine = JSON.parse(advance)[1].expand[0].value;
+      const engine = JSON.parse(advance)[1].children[0].inputValue;
       const machineData = data.getSegmentTranslations.machineTranslation;
       const engineData = machineData?.find((translation: any) => translation.engine === engine + " Translate");
       appDispatch({
