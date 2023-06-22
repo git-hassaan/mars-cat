@@ -226,7 +226,8 @@
         "sourceText": "cn-SOURCE TEXT",
         "targetText": "cn-TARGET TEXT",
         "task": "cn-TASK",
-        "editor": "cn-EDITOR"
+        "editor": "cn-EDITOR",
+        "user": "cn-User"
     },
     "verifyResult": {
         "title": "cn-VERIFY RESULT",

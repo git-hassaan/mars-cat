@@ -42,6 +42,7 @@ import { useTranslation } from "react-i18next";
 import AddIcon from '@material-ui/icons/Add';
 import RemoveIcon from '@material-ui/icons/Remove';
 import { useRenderTags } from "src/helpers";
+import { ClassSharp } from "@material-ui/icons";
 
 interface IProps {
     selectedRow: ISegment;
@@ -546,7 +547,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                                                                                     <TableCell className={classes.translationCell}>
                                                                                         <Typography className={`${classes.textStyles} panelFont`}>
+                                                                                            {/* {JSON.stringify(row.sourceText)} */}
                                                                                             <div
+                                                                                                className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
                                                                                                     __html: renderTags(row.sourceText),
                                                                                                 }}

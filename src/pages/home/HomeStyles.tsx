@@ -719,6 +719,22 @@ export const useStyles = makeStyles((theme: Theme) =>
             padding: '0 !important',
             minWidth: '88%'
         },
+        sourceText: {
+            '& del': {
+                position: 'relative',
+                backgroundColor: '#fdcfcf',
+                textDecoration: 'line-through',
+                textDecorationColor: 'red',
+                color: '#494949',
+            },
+            '& ins': {
+                position: 'relative',
+                backgroundColor: '#d6fdd8',
+                textDecoration: 'underline',
+                textDecorationColor: 'green',
+                color: '#494949',
+            },
+        }
     }),
 );
 

@@ -16,6 +16,10 @@ const HistoryTab = ({ value, data, source }: IProps) => {
 
     const { t } = useTranslation()
 
+    function escapeRegExp(string: any) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+    }
+
     return (
         <TabPanel value={value} index="history">
             <>
@@ -27,7 +31,7 @@ const HistoryTab = ({ value, data, source }: IProps) => {
                                 <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.sourceText')}</TableCell>
                                 <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.targetText')}</TableCell>
                                 <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.task')}</TableCell>
-                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.editor')}</TableCell>
+                                <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('history.user')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -35,7 +39,8 @@ const HistoryTab = ({ value, data, source }: IProps) => {
                                 <TableRow>
                                     <TableCell>{val.date}</TableCell>
                                     <TableCell>{source}</TableCell>
-                                    <TableCell>{val.translation}</TableCell>
+                                    <TableCell>{val.translation?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+                                        ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')}</TableCell>
                                     <TableCell>{val.state}</TableCell>
                                     <TableCell>{val.user}</TableCell>
                                 </TableRow>

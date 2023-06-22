@@ -69,10 +69,11 @@ interface IProps {
   setcurretPage: any,
   rowsPerPage: any,
   setRowsPerPage: any,
-  projectId: any
+  projectId: any,
+  setTempPage: any
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -226,7 +227,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
-        engine: advance?JSON.parse(advance)[1].children[0].inputValue + " Translate":'Google Translate',
+        engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
       }
     },
     onCompleted: (data: any) => {
@@ -864,7 +865,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     advance = advance.find((itm: any) => itm.value == 'advance');
     if (advance) {
-      const engine = (advance && advance.children && typeof advance.children[0].inputValue!="undefined") ? advance.children[0].inputValue:'Google';
+      const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
       const machineData = data.getSegmentTranslations.machineTranslation;
 
       // console.log('engine',engine);
@@ -878,9 +879,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
 
       // setTimeout(()=>{
-        let row: any = appState.data.find((row: any) => row.id === selected);
-        onSaveSegments(row, 1)
-        setIsEngineData(false);
+      let row: any = appState.data.find((row: any) => row.id === selected);
+      onSaveSegments(row, 1)
+      setIsEngineData(false);
       // },1000)
 
     }
@@ -1164,10 +1165,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handleSearchFilters = (e: any) => {
     setcurretPage(1);
 
+    setTempPage(1);
+
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
     appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
-
 
   };
 

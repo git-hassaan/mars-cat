@@ -226,7 +226,8 @@
         "sourceText": "Source Text",
         "targetText": "Target Text",
         "task": "Task",
-        "editor": "Editor"
+        "editor": "Editor",
+        "user": "User"
     },
     "verifyResult": {
         "title": "Verify Result",
