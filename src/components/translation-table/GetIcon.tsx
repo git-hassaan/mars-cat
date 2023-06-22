@@ -14,6 +14,9 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
 
     let value = parseInt(val?.matchRate?.replace('%', ''));
 
+    console.log('val',val);
+    console.log('value',value);
+    
     const icons = [ // Translated
 
         { 'state': 'initial', 'icon': <div className={classes.statusIcon} ></div> },
