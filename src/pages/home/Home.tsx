@@ -167,6 +167,7 @@ const Home = () => {
                                 currentPage={currentPage}
                                 setcurretPage={setcurretPage}
                                 tempPage={tempPage}
+                                setTempPage={setTempPage}
                                 handlePage={handleChangePagination}
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}
