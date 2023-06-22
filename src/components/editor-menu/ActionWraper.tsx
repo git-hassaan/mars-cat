@@ -491,7 +491,12 @@ const ActionWraper = ({
     let isAT = filters.includes(t('filters.autoTranslate')) ? true : false;
     let isContainTags = filters.includes(t('filters.containsTags')) ? true : false;
     let isTrackChanges = filters.includes(t('common.trackChanges')) ? true : false;
-
+    let isHundredMatches = filters.includes(t('filters.hundredMatches')) ? true : false;
+    let fuzzyMatches = filters.includes(t('filters.fuzzyMatches')) ? true : false;
+    let contextMatches = filters.includes(t('filters.contextMatches')) ? true : false;
+      // { name: 'filters.hundredMatches', type: '100%_MATCHES' },
+      // { name: 'filters.fuzzyMatches', type: 'FUZZY_MATCHES' },
+      // { name: 'filters.contextMatches', type: 'CONTEXT_MATCHES' },
     appDispatch({
       type: "SET_SEGMENT_FILTERS",
       payload: {
@@ -509,6 +514,9 @@ const ActionWraper = ({
         isAT: isAT,
         isContainTags: isContainTags,
         isTrackChanges: isTrackChanges,
+        hundredPercentMatch: isHundredMatches,
+        fuzzyMatch: fuzzyMatches,
+        contextMatch: contextMatches,
       }
     });
 
