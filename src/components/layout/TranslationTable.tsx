@@ -222,6 +222,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     variables: {
       data: {
+        sl: headerData?.sl?.code,
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
