@@ -25,10 +25,12 @@ interface IProps {
 	headerData: any,
 	rowsPerPage: any,
 	setRowsPerPage: any,
-	projectId: any
+	projectId: any,
+	expanded: any,
+	setExpanded: any
 }
 
-const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage, setRowsPerPage, projectId }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage, setRowsPerPage, projectId, expanded, setExpanded }: IProps) => {
 
 	useEffect(() => {
 
@@ -40,12 +42,12 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 
 	const classes = useStyles({});
 
-	const [expanded, setExpanded] = useState(false);
+	// const [expanded, setExpanded] = useState(false);
 
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
-				<Grid item xs={8} style={{ padding: '16px 16px 0 16px', marginBottom: expanded ? '130px' : '0' }}>
+				<Grid item xs={8} style={{ padding: '16px 16px 0 16px', marginBottom: expanded ? '0' : '0' }}>
 
 					{/*QE: {appState.searchFilters?.queryExecute?'true':'false'}*/}
 
@@ -78,6 +80,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						tbRowData={tbRowData}
 						headerData={headerData}
 						scrollValue={scrollValue}
+						expand={expanded}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

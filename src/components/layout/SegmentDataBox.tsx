@@ -52,14 +52,15 @@ interface IProps {
     setToggle: Function;
     tbRowData: any;
     headerData: any;
-    scrollValue: any
+    scrollValue: any;
+    expand: any;
 }
 
 function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue }: IProps) => {
+const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand }: IProps) => {
     const [GetSegmentTranslations, { data, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS
     );
@@ -431,7 +432,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
             {/*{JSON.stringify(appState)}*/}
-            <Paper id="parent" className={classes.boxWrap} elevation={1} >
+            <Paper id="parent" className={classes.boxWrap} style={{ height: expand ? `calc(100% + 320px)` : '100%' }} elevation={1}>
                 {appState.selectedService.isAssigned === 1 ?
                     <Box p={3}>
                         <AppBar

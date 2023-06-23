@@ -30,6 +30,8 @@ const Home = () => {
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
     const [scrollValue, setScrollValue]: any = useState(0);
+    const [expanded, setExpanded] = useState(false);
+
 
     let [projectId, setProjectId] = useState("");
 
@@ -153,7 +155,7 @@ const Home = () => {
                         rowsPerPage={rowsPerPage}
                     /> : <div></div>}
 
-                    <Box onKeyDown={handleKeyDown}>
+                    <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
                         <>
                             <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} actionDispatch={actionDispatch}
                                 actionState={actionState} />
@@ -176,6 +178,8 @@ const Home = () => {
                                 rowsPerPage={rowsPerPage}
                                 setRowsPerPage={setRowsPerPage}
                                 projectId={projectId}
+                                expanded={expanded}
+                                setExpanded={setExpanded}
                             />
                         </>
                     </Box>
