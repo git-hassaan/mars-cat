@@ -86,7 +86,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                     sSegmentId: segments.sSegmentId,
                     tl: language?.code,
                     tStatusType: segments.tStatusType,
-                    tStatusValue: segments.tStatusValue!='draft'?segments.tStatusValue:'',
+                    tStatusValue: (segments.tStatusValue!='draft' && segments.tStatusValue!='translated')?segments.tStatusValue:'',
                 }
                 temp.push(segments_data)
             });

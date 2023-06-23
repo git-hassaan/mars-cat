@@ -1,4 +1,4 @@
-FROM node:14.17.1 as build
+FROM node:16.17.0 as build
 
 # set working directory
 # this is the working folder in the container from which the app
