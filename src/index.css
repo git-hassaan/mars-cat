@@ -95,11 +95,21 @@ code {
   background-color: #FFA000 !important;
 }
 
+.sticky-position {
+  position: sticky;
+  overflow-y: scroll;
+  width: -webkit-fill-available;
+}
+
 .fixed-position {
   /* padding-right: 15px; */
   position: fixed;
   overflow-y: scroll;
   width: -webkit-fill-available;
+}
+
+.handleBottom{
+  padding-bottom: 320px
 }
 
 .fixed-menu {

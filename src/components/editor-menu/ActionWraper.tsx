@@ -81,6 +81,7 @@ const ActionWraper = ({
     const handleBodyClick = () => {
       if (document.body.classList.contains("open")) {
         document.body.classList.remove("fixed-position");
+        document.body.classList.remove("sticky-position");
         document.body.classList.remove("open");
       }
     };
@@ -96,7 +97,7 @@ const ActionWraper = ({
     if (menuItemClicked) {
       setTimeout(function () {
         document.body.removeAttribute("style");
-        document.body.classList.add("fixed-position");
+        document.body.classList.add("sticky-position");
         document.body.classList.add("open");
         setMenuItemClicked(true);
 
@@ -104,7 +105,7 @@ const ActionWraper = ({
     } else {
       setTimeout(function () {
         document.body.removeAttribute("style");
-        document.body.classList.remove("fixed-position");
+        document.body.classList.remove("sticky-position");
         document.body.classList.remove("open");
         setMenuItemClicked(false);
 
@@ -494,9 +495,9 @@ const ActionWraper = ({
     let isHundredMatches = filters.includes(t('filters.hundredMatches')) ? true : false;
     let fuzzyMatches = filters.includes(t('filters.fuzzyMatches')) ? true : false;
     let contextMatches = filters.includes(t('filters.contextMatches')) ? true : false;
-      // { name: 'filters.hundredMatches', type: '100%_MATCHES' },
-      // { name: 'filters.fuzzyMatches', type: 'FUZZY_MATCHES' },
-      // { name: 'filters.contextMatches', type: 'CONTEXT_MATCHES' },
+    // { name: 'filters.hundredMatches', type: '100%_MATCHES' },
+    // { name: 'filters.fuzzyMatches', type: 'FUZZY_MATCHES' },
+    // { name: 'filters.contextMatches', type: 'CONTEXT_MATCHES' },
     appDispatch({
       type: "SET_SEGMENT_FILTERS",
       payload: {
@@ -753,7 +754,7 @@ const ActionWraper = ({
                       </Box>
                     ) : (
                       <MenuItem
-                        onClick={() => handleMenuClick(index, option.type)}
+                        onClick={(event: any) => handleMenuClick(index, option.type)}
                         disabled={disableBtn.includes(option.type) && appState.selected === 0 ? true : false}                      >
                         {window?.navigator.userAgent.indexOf("Mac") !== -1
                           ? t(option.name).replace("Ctrl", "Cmd")
