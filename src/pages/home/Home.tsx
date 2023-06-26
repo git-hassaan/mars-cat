@@ -180,6 +180,7 @@ const Home = () => {
                                 projectId={projectId}
                                 expanded={expanded}
                                 setExpanded={setExpanded}
+                                actionState={actionState}
                             />
                         </>
                     </Box>

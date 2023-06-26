@@ -600,7 +600,7 @@ const ActionWraper = ({
                     : classes.singleBtn
                   }
                                       ${item.type === "WHITE_SPACES" &&
-                    appState.showWhiteSpace
+                    actionState.showWhiteSpace
                     ? classes.activeBtn
                     : ""
                   }

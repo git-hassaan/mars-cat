@@ -70,10 +70,12 @@ interface IProps {
   rowsPerPage: any,
   setRowsPerPage: any,
   projectId: any,
-  setTempPage: any
+  setTempPage: any,
+  actionState: any,
+
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -637,6 +639,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
         let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+        docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
@@ -665,6 +668,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
       if (docContent) {
         // target1 = cleanSave(docContent);
+        docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
@@ -723,27 +727,57 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setDraft(!draft);
   }
 
+  function getCurrentCursorPosition(selection: any): number {
+    let currentPosition = 0;
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      const preSelectionRange = range.cloneRange();
+      preSelectionRange.selectNodeContents(range.commonAncestorContainer);
+      preSelectionRange.setEnd(range.startContainer, range.startOffset);
+      currentPosition = preSelectionRange.toString().length;
+    }
+    return currentPosition;
+  }
+
   const handleInput = (
     e: any,
     row: ISegment
   ) => {
     let rowHTML: any;
     let rowState: any;
+    let keyCode: any;
+    let keyName: any;
     if (e !== "isForState")
       row.state = "draft"
     if (e === "clear") {
       row.state = "";
       setDraft(!draft);
     }
-    if (e && e !== "clear" && e !== "isForState") {
+    if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
+      keyCode = e.nativeEvent.data.charCodeAt(0);
+      keyName = String.fromCharCode(keyCode);
+
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
       }
-      rowHTML = e?.target.innerHTML;
-    } else {
-      rowHTML = row.target;
+
+      if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
+        rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
+      }
+      else {
+        rowHTML = e?.target.innerHTML;
+      }
     }
+    else {
+      if (actionState.showWhiteSpace) {
+        rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
+      }
+      else {
+        rowHTML = row.target;
+      }
+    }
+
     rowState = row.state;
 
     const idArray: any = [];
@@ -780,6 +814,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           }
         });
       });
+
+    if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || e === "fromTM") {
+      const currentRow: any = document.getElementById('custom-editor' + row.id);
+      if (currentRow) {
+        const selection: any = window.getSelection();
+        const range: any = document.createRange();
+        const currentPosition: number = getCurrentCursorPosition(selection);
+        currentRow.innerHTML = rowHTML;
+
+        range.setStart(currentRow.childNodes[0], currentPosition);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
 
     if (rowHTML === row.source)
       onSaveSegments(row, 1)

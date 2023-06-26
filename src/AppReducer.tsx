@@ -463,7 +463,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
           doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
         }
 
-        handlePropagation(undefined, row);
+        handlePropagation("fromTM", row);
         saveSegment(row, 1);
       }
     });
