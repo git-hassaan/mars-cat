@@ -146,9 +146,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
             let qaReport = d.qaReport;
 
+
             appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
 
-            if (d && translationDataFlag === true) {
+            if (d) {
+                setTranslationData([]);
+
                 setTranslationDataFlag(false);
                 // let res = translationData.filter((item: any) => item.id === selectedRow.id );
                 let res = translationData.filter(function (item: any) {
@@ -157,14 +160,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                     return true;
                 });
-
-                if (res === undefined || res.length === 0 || appState.isConfirmed != 0) {
-                    temp.push({ id: id, data: d, language: appState.selectedLanguage });
-                    setTranslationData(temp);
-                }
+                // let res:any = [];
+                temp = [];
+                // if (typeof  res === undefined || res.length === 0 || appState.isConfirmed != 0) {
+                temp.push({ id: id, data: d, language: appState.selectedLanguage });
+                setTranslationData(temp);
+                // }
             }
         }
-    }, [data, translationDataFlag, translationData]);
+    }, [data, translationDataFlag]);
 
     const [qlData, setQlData]: any = useState(
         [
@@ -520,6 +524,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                 </Box>
                                 <Box className={classes.tmTbBox}>
                                     <TableContainer>
+                                        {/*{translationData && translationData.length>0 && JSON.stringify(translationData)}*/}
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {

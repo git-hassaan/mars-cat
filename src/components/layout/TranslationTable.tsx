@@ -149,7 +149,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
 
         if(appState.isConfirmed == 1) {
-            appDispatch({type: "CONFIRM_BIT_UPDATE", payload: 2})
+            // setTimeout(() => {
+                appDispatch({type: "CONFIRM_BIT_UPDATE", payload: 2})
+            // },1000);
         }
     }, onError: (error: any) => {
 
