@@ -62,8 +62,9 @@ function Alert(props: AlertProps) {
 
 const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand }: IProps) => {
     const [GetSegmentTranslations, { data, error }] = useLazyQuery(
-        SEGMENT_TRANSLATIONS
+        SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
     );
+
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
     const [qlInput, setQlInput] = useState("");
@@ -100,30 +101,37 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 return true;
             });
 
-            if ((res && res[0])) {
+            if ((res && res[0]) && appState.isConfirmed == 0) {
 
-            } else {
+            } else if( appState.isConfirmed !== 1 ) {
+
                 let sl = selectedRow?.sl;
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
+
                 setTranslationDataFlag(true);
 
                 if (tl && source) {
+
                     GetSegmentTranslations({
                         variables: {
-                            // sourceSegmentId: selectedRow.id + "",
                             sourceText: source,
                             projectId: headerData?.id,
                             tl: appState.selectedLanguage,
                             sl: headerData?.sl?.code,
                             engines: parseEngines()
-                            // [{name: "Google Translate"},{name: "Baidu Translate"}]
                         }
                     });
+
+                    // alert(appState.isConfirmed);
+                    if(appState.isConfirmed == 2) {
+                        appDispatch({type: "CONFIRM_BIT_UPDATE", payload: 0})
+                    }
                 }
             }
         }
-    }, [selectedRow, appState.selectedLanguage]);
+
+    }, [selectedRow, appState.selectedLanguage, appState.isConfirmed]);
 
     useEffect(() => {
         addRow("");
@@ -150,7 +158,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     return true;
                 });
 
-                if (res === undefined || res.length === 0) {
+                if (res === undefined || res.length === 0 || appState.isConfirmed != 0) {
                     temp.push({ id: id, data: d, language: appState.selectedLanguage });
                     setTranslationData(temp);
                 }
@@ -432,6 +440,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
             {/*{JSON.stringify(appState)}*/}
+            {/*appState.isConfirmed = {appState.isConfirmed}*/}
             <Paper id="parent" className={classes.boxWrap} style={{ height: expand ? `calc(100% + 320px)` : '100%' }} elevation={1}>
                 {appState.selectedService.isAssigned === 1 ?
                     <Box p={3}>

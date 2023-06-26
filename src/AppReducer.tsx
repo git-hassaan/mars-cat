@@ -37,7 +37,7 @@ export const initialState: IAppState = {
   expandReplace: false,
   segmentFilters: {},
   currentUser: {},
-  isConfirmed: false,
+  isConfirmed: 0,
   isActionStateChanged: false,
   qaReport: []
 };
@@ -594,7 +594,22 @@ const confirmData = (state: IAppState, action: IAction) => {
       rowsToSave.isConfirmed = true;
     }
   }
+
   saveSegment(rowsToSave, 1);
+
+  state.isConfirmed = 1;
+  return { ...state };
+};
+
+const confirmBitUpdate = (state: IAppState, action: IAction) => {
+
+    // if(state.isConfirmed == 0 || state.isConfirmed == 2) {
+    state.isConfirmed = action.payload;
+    // } else {
+    //     state.isConfirmed = 2;
+    // }
+
+
   return { ...state };
 };
 
@@ -676,6 +691,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       };
     case "CNFIRM_DATA":
       return confirmData(state, action);
+    case "CONFIRM_BIT_UPDATE":
+      return confirmBitUpdate(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
     case "SET_FONT_SIZE":
