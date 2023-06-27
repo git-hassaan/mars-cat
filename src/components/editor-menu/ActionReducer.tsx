@@ -348,8 +348,8 @@ const whiteSpaces = (state: IState, action: IAction) => {
                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
                 let sourceDoc: any = document.getElementById('source-td' + el.id);
                 if (targetDoc || sourceDoc) {
-                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•").replace(/&nbsp;/g, "•");
+                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•").replace(/&nbsp;/g, "•");
                 }
             });
         } else {
