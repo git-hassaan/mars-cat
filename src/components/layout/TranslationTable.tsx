@@ -815,7 +815,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         });
       });
 
-    if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || e === "fromTM") {
+    if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
       const currentRow: any = document.getElementById('custom-editor' + row.id);
       if (currentRow) {
         const selection: any = window.getSelection();
@@ -823,10 +823,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         const currentPosition: number = getCurrentCursorPosition(selection);
         currentRow.innerHTML = rowHTML;
 
-        range.setStart(currentRow.childNodes[0], currentPosition);
-        range.collapse(true);
-        selection.removeAllRanges();
-        selection.addRange(range);
+        if(!(e === "fromTM" && actionState.showWhiteSpace)) {
+            range?.setStart(currentRow.childNodes[0], currentPosition);
+            range?.collapse(true);
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+        } else {
+          // alert('sdsd');
+            translationData.forEach((el: ISegment) => {
+                let targetDoc: any = document.getElementById('custom-editor' + el.id);
+                let sourceDoc: any = document.getElementById('source-td' + el.id);
+                if (targetDoc || sourceDoc) {
+                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+                }
+            });
+            // actionDispatch({type: "WHITE_SPACES", payload: translationData});
+        }
       }
     }
 
