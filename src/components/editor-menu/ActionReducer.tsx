@@ -360,6 +360,9 @@ const whiteSpaces = (state: IState, action: IAction) => {
                 if (targetDoc || sourceDoc) {
                     targetDoc.innerHTML = targetDoc?.textContent?.replace(/\•/g, " ");
                     sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
+
+                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\•/g, " ");
+                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
                 }
             });
         }
