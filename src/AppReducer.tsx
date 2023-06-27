@@ -443,7 +443,7 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    // console.log('action.payload',action.payload);
+    console.log('action.payload',action.payload);
     const text = action.payload.translatedText;
     let from = action.payload?.from;
     const withTags = action.payload?.withTags;
@@ -458,7 +458,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
         row.target = text;
 
         row.tStatusType = flag;
-        let from = (flag === 'AT') ? action.payload.engine : 'TM: '+action.payload?.origin;
+        let from = (flag === 'AT') ? action.payload.engine : 'TM: '+action.payload?.tmName;
         // let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         // console.log(' -=-=->> ', tStatusValue);
         row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
