@@ -760,6 +760,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
+      } else if(row.tStatusType === 'HM') {
+          row.tStatusType = 'cTM';
       }
 
       if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {

@@ -443,7 +443,7 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    console.log('action.payload',action.payload);
+    // console.log('action.payload',action.payload);
     const text = action.payload.translatedText;
     let from = action.payload?.from;
     const withTags = action.payload?.withTags;
