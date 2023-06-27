@@ -351,15 +351,12 @@ const whiteSpaces = (state: IState, action: IAction) => {
                 if (sourceDoc) {
                     var nestedDiv = sourceDoc.querySelector('div');
                     if (nestedDiv) {
-                        // Access the nested div element
                         nestedDiv.innerHTML = nestedDiv?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
                     }
                 }
 
-                // $('#source-td'+).
                 if (targetDoc || sourceDoc) {
                     targetDoc.innerHTML = targetDoc?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
-                    // sourceDoc.innerHTML = sourceDoc?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
                 }
             });
         } else {
@@ -368,11 +365,8 @@ const whiteSpaces = (state: IState, action: IAction) => {
                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
                 let sourceDoc: any = document.getElementById('source-td' + el.id);
                 if (targetDoc || sourceDoc) {
-                    let sR = sourceDoc.innerHTML.replace(/•/g, " ");
-                    let tR = targetDoc.innerHTML.replace(/•/g, " ");
-
-                    targetDoc.innerHTML = tR;
-                    sourceDoc.innerHTML = sR;
+                    targetDoc.innerHTML = targetDoc.innerHTML.replace(/•/g, " ");
+                    sourceDoc.innerHTML = sourceDoc.innerHTML.replace(/•/g, " ");
                 }
             });
 
