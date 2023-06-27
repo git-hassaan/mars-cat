@@ -45,7 +45,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     const classes = useStyles();
     //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
-
+    const [isAddQuery, setIsAddQuery] = useState(false);
     const { t } = useTranslation()
 
     const [GetSegmentReports, { data, error }] = useLazyQuery(
@@ -144,10 +144,27 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                 });
             }
 
+            if (isAddQuery) {
+                const rowId = appState.data.find((item: any) => item.id === appState.selected)?.id
+                const targetText = document.getElementById("custom-editor" + rowId)?.textContent;
+                dataRows.push({
+                    id: qaReport.length > 0 ? qaReport.length + 1 : 1,
+                    translation: targetText,
+                    revision: targetText,
+                    category: "Accuracy",
+                    severity: "Minor",
+                    isSaved: false,
+                    segmentId: rowId,
+                });
+                setTimeout(() => {
+                    setIsAddQuery(false);
+                }, 1000);
+            }
+
             setRows(dataRows);
             // appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
         }
-    }, [data]);
+    }, [data, appState.selected]);
 
 
     const handleInputChange = (e: any, index: any) => {
@@ -203,6 +220,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
             },
         ]);
         // setEdit(true);
+        setIsAddQuery(true);
         setShowConfirm(false);
     };
 
