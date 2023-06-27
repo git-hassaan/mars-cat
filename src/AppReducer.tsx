@@ -377,7 +377,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
     if (row.id === focus && row.isLocked === false) {
       editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        editorHTML.innerHTML = " ";
+        editorHTML.innerHTML = "";
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = "";
