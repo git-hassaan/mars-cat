@@ -363,11 +363,14 @@ const whiteSpaces = (state: IState, action: IAction) => {
                     // targetDoc.innerHTML = targetDoc?.textContent?.replace(/\•/g, " ");
                     // sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
 
-                    console.log('targetDoc?.innerHTML',targetDoc.innerHTML);
-                    console.log('targetDoc.innerHTML1',targetDoc.innerHTML.replace(/\•/g, " "));
+                    let tR = sourceDoc.innerHTML.replace(/\•/g, " ");
+                    let sR = targetDoc.innerHTML.replace(/\•/g, " ");
 
-                    targetDoc.textContent = targetDoc?.innerHTML?.replace(/\•/g, " ");
-                    sourceDoc.textContent = sourceDoc?.innerHTML?.replace(/\•/g, " ");
+                    console.log('targetDoc.innerHTML',tR);
+                    console.log('sourceDoc.innerHTML',sR);
+
+                    targetDoc.innerHTML = tR;
+                    sourceDoc.innerHTML = sR;
                 }
             });
 
