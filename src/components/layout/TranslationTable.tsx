@@ -1316,6 +1316,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }
 
+  const handleCopySourceToTarget = (row: any) => {
+    if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState });
+  };
+
   // const handlePasteText = (e: any) => {
   //   e.preventDefault();
   //   var text = e.clipboardData.getData('text/plain');
@@ -1518,7 +1522,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 __html: renderTags(row.source),
                               }}
                             />
-                            <a onClick={() => { if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState }); }}>
+                            <a onClick={() => {handleCopySourceToTarget(row)}}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
                                 style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}

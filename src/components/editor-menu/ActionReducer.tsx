@@ -357,6 +357,9 @@ const whiteSpaces = (state: IState, action: IAction) => {
 
                 if (targetDoc || sourceDoc) {
                     targetDoc.innerHTML = targetDoc?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
+                    if(targetDoc.innerHTML == '•') {
+                        targetDoc.innerHTML = '';
+                    }
                 }
             });
         } else {
@@ -366,7 +369,14 @@ const whiteSpaces = (state: IState, action: IAction) => {
                 let sourceDoc: any = document.getElementById('source-td' + el.id);
                 if (targetDoc || sourceDoc) {
                     targetDoc.innerHTML = targetDoc.innerHTML.replace(/•/g, " ");
-                    sourceDoc.innerHTML = sourceDoc.innerHTML.replace(/•/g, " ");
+
+                    if (sourceDoc) {
+                        var nestedDiv = sourceDoc.querySelector('div');
+                        if (nestedDiv) {
+                            nestedDiv.innerHTML = nestedDiv?.innerHTML?.replace(/•/g, " ");
+                        }
+                    }
+                    // sourceDoc.innerHTML = sourceDoc.innerHTML.replace(/•/g, " ");
                 }
             });
 
