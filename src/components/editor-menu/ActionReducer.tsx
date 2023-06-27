@@ -348,42 +348,24 @@ const whiteSpaces = (state: IState, action: IAction) => {
                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
                 let sourceDoc: any = document.getElementById('source-td' + el.id);
                 if (targetDoc || sourceDoc) {
-                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•").replace(/&nbsp;/g, "•");
-                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•").replace(/&nbsp;/g, "•");
+                    targetDoc.innerHTML = targetDoc?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
+                    sourceDoc.innerHTML = sourceDoc?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
                 }
             });
         } else {
-
-            console.log('here1',data);
 
             data.forEach((el: ISegment) => {
                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
                 let sourceDoc: any = document.getElementById('source-td' + el.id);
                 if (targetDoc || sourceDoc) {
-                    // targetDoc.innerHTML = targetDoc?.textContent?.replace(/\•/g, " ");
-                    // sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
-
                     let sR = sourceDoc.innerHTML.replace(/•/g, " ");
                     let tR = targetDoc.innerHTML.replace(/•/g, " ");
 
-                    console.log('targetDoc.innerHTML',tR);
-                    console.log('sourceDoc.innerHTML',sR);
-
                     targetDoc.innerHTML = tR;
                     sourceDoc.innerHTML = sR;
-
-                    // var updatedElement = document.createElement("td");
-                    //
-                    // updatedElement.className = 'MuiTableCell-root MuiTableCell-body';
-                    // // Set the updated content by replacing bullet characters with spaces
-                    // updatedElement.innerHTML = sourceDoc.innerHTML.replace(/\•/g, " ");
-                    //
-                    // // Replace the existing element with the updated element
-                    // sourceDoc.parentNode.replaceChild(updatedElement, sourceDoc);
                 }
             });
 
-            console.log('here12',data);
         }
     }
     return toggle;
