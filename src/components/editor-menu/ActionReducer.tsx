@@ -364,6 +364,8 @@ const whiteSpaces = (state: IState, action: IAction) => {
                     // sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
 
                     console.log('targetDoc?.innerHTML',targetDoc?.innerHTML);
+                    console.log('targetDoc?.innerHTML',targetDoc?.innerHTML.replace(/\•/g, " "));
+
                     targetDoc.innerHTML = targetDoc?.innerHTML?.replace(/\•/g, " ");
                     sourceDoc.innerHTML = sourceDoc?.innerHTML?.replace(/\•/g, " ");
                 }
