@@ -458,15 +458,10 @@ const translationMatches = (state: IAppState, action: IAction) => {
         row.target = text;
 
         row.tStatusType = flag;
-        let from = (flag === 'AT') ? action.payload.engine : action.payload.from;
-
-        if(typeof action.payload.tmName !="undefined") {
-            from = 'TM: '+action.payload?.origin;
-        }
-
-        let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
+        let from = (flag === 'AT') ? action.payload.engine : 'TM: '+action.payload?.origin;
+        // let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         // console.log(' -=-=->> ', tStatusValue);
-        row.tStatusValue = tStatusValue;
+        row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
 
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (doc) {
