@@ -12,7 +12,10 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
 
     let val = tValue ? JSON?.parse(tValue) : {};
 
-    let value = parseInt(val?.matchRate?.replace('%', ''));
+    let value:any = '';
+    if(typeof val?.matchRate != "undefined") {
+        value = parseInt((val?.matchRate+"")?.replace('%', ''));
+    }
     //
     // console.log('val',val);
     // console.log('value',value);
