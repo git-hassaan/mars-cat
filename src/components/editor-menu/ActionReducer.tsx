@@ -352,8 +352,10 @@ const whiteSpaces = (state: IState, action: IAction) => {
                     sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
                 }
             });
-        }
-        else {
+        } else {
+
+            console.log('here1',data);
+
             data.forEach((el: ISegment) => {
                 let targetDoc: any = document.getElementById('custom-editor' + el.id);
                 let sourceDoc: any = document.getElementById('source-td' + el.id);
@@ -365,6 +367,8 @@ const whiteSpaces = (state: IState, action: IAction) => {
                     sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\•/g, " ");
                 }
             });
+
+            console.log('here12',data);
         }
     }
     return toggle;
