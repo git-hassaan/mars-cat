@@ -613,15 +613,7 @@ const ActionWraper = ({
                     actionState.trackChanges
                     ? classes.activeBtn
                     : ""
-
                   }
-                                      ${item.type === "PRE_TRANSLATION" &&
-                    actionState.trackChanges
-                    ? classes.activeBtn
-                    : ""
-
-                  }
-
                                       ${item.type === "REPLACE" &&
                     appState.expandReplace
                     ? classes.activeBtn
