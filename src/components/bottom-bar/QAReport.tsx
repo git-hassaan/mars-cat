@@ -48,8 +48,9 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     const [isAddQuery, setIsAddQuery] = useState(false);
     const { t } = useTranslation()
 
+
     const [GetSegmentReports, { data, error }] = useLazyQuery(
-        GET_SEGMENT_REPORTS
+        GET_SEGMENT_REPORTS, { fetchPolicy: 'no-cache' }
     );
 
     const [toggle, setToggle] = useState(false);
