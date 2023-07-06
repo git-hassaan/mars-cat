@@ -150,11 +150,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // setTranslationData()
       // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
 
-        if(appState.isConfirmed == 1) {
-            // setTimeout(() => {
-                appDispatch({type: "CONFIRM_BIT_UPDATE", payload: 2})
-            // },1000);
-        }
+      if (appState.isConfirmed == 1) {
+        // setTimeout(() => {
+        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+        // },1000);
+      }
     }, onError: (error: any) => {
 
       alert(error);
@@ -760,8 +760,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
-      } else if(row.tStatusType === 'HM') {
-          row.tStatusType = 'cTM';
+      } else if (row.tStatusType === 'HM') {
+        row.tStatusType = 'cTM';
       }
 
       if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
@@ -825,22 +825,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         const currentPosition: number = getCurrentCursorPosition(selection);
         currentRow.innerHTML = rowHTML;
 
-        if(!(e === "fromTM" && actionState.showWhiteSpace)) {
-            range?.setStart(currentRow.childNodes[0], currentPosition);
-            range?.collapse(true);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
+        if (!(e === "fromTM" && actionState.showWhiteSpace)) {
+          range?.setStart(currentRow.childNodes[0], currentPosition);
+          range?.collapse(true);
+          selection?.removeAllRanges();
+          selection?.addRange(range);
         } else {
           // alert('sdsd');
-            translationData.forEach((el: ISegment) => {
-                let targetDoc: any = document.getElementById('custom-editor' + el.id);
-                let sourceDoc: any = document.getElementById('source-td' + el.id);
-                if (targetDoc || sourceDoc) {
-                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-                }
-            });
-            // actionDispatch({type: "WHITE_SPACES", payload: translationData});
+          translationData.forEach((el: ISegment) => {
+            let targetDoc: any = document.getElementById('custom-editor' + el.id);
+            let sourceDoc: any = document.getElementById('source-td' + el.id);
+            if (targetDoc || sourceDoc) {
+              targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+              sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+            }
+          });
+          // actionDispatch({type: "WHITE_SPACES", payload: translationData});
         }
       }
     }
@@ -1524,7 +1524,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 __html: renderTags(row.source),
                               }}
                             />
-                            <a onClick={() => {handleCopySourceToTarget(row)}}>
+                            <a onClick={() => { handleCopySourceToTarget(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
                                 style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
@@ -1653,9 +1653,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               </Table>
             </TableContainer>
 
-            {translationData && translationData.length > 0 &&
+            {translationData && translationData.length > 0 && translationData[0].source !== "" &&
               <div className={classes.root}>
-
+                {/* {JSON.stringify(translationData)} */}
                 <Box className={classes.pagination}>
                   <Box visibility={'hidden'}>
                     Rows per page:
