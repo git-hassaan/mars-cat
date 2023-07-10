@@ -30,6 +30,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
+import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 
 
 import { styled } from '@material-ui/styles';
@@ -113,6 +114,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [open, setOpen] = useState(false);
   const [isEngineData, setIsEngineData] = useState(false);
 
+  const [save, setSave] = useState(true);
+  const [load, setLoad] = useState(false);
+  const [lastFocusedRow, setLastFocusedRow] = useState<number | null>(null);
+  const [changedRows, setChangedRows] = useState<number[]>([]);
+
 
   const handleChangeRowsPerPage = (event: any) => {
     console.log(event?.target.value, "VALLLLLLLLLLLLLLL")
@@ -146,6 +152,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     onCompleted: (data: any) => {
       // setData(data);
 
+      // setSave(true);
+      // setLoad(false);
       // console.log('translationData',translationData);
       // setTranslationData()
       // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
@@ -157,6 +165,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }, onError: (error: any) => {
 
+      setSave(false);
       alert(error);
     }
   });
@@ -661,6 +670,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: row.isConfirmed ? true : false
         });
 
+        if (!changedRows.includes(row.id)) {
+          setChangedRows([...changedRows, row.id]);
+        }
 
       });
     } else {
@@ -688,11 +700,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: rows.isConfirmed ? true : false
         });
 
+        if (!changedRows.includes(rows.id)) {
+          setChangedRows([...changedRows, rows.id]);
+        }
 
       }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
-      SaveSegments({ variables: { data: data } });
+      setSave(false);
+      setLoad(true);
+      setTimeout(() => {
+        SaveSegments({ variables: { data: data } })
+          .then(() => {
+            // Save is successful, reset the list of changed rows
+            setChangedRows([]);
+          })
+          .catch((error: any) => {
+            console.error('Save error:', error);
+          });
+        setSave(true);
+        setLoad(false)
+      }, 500);
     }
   };
 
@@ -747,6 +775,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let rowState: any;
     let keyCode: any;
     let keyName: any;
+
+    setSave(false);
+
+    if (!changedRows.includes(row.id)) {
+      setChangedRows([...changedRows, row.id]);
+    }
+
     if (e !== "isForState")
       row.state = "draft"
     if (e === "clear") {
@@ -1242,8 +1277,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   };
 
-
-
   const handlePropagation = () => {
 
     appDispatch({
@@ -1542,15 +1575,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => preventInput(e)}
                             className={classes.hideCursor}
                           >
-                            <Box style={style()}>
+                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={style()}>
                               <Box style={{ float: "left" }}>
                                 {row.isLocked === true
                                   ? GetIcon(classes, "lock", "")
                                   :
                                   GetIcon(classes, row.state, row?.tStatusValue)}
                               </Box>
-                              <Box style={{ float: "right" }}>
 
+                              <Box>
                                 {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
                                   <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                     <div>
@@ -1564,6 +1597,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                     </div>
                                   </LightTooltip>
                                 }
+                              </Box>
+
+                              <Box className="loading" style={{ float: "right" }}>
+
+                                {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
+
+                                  <LightTooltip placement="bottom" title={'Unsaved'}>
+                                    <MoreHorizIcon style={{ color: "#f77d3d" }} />
+                                  </LightTooltip>
+
+                                  // (load && row.id === lastFocusedRow) ? (
+                                ) :
+                                  (load && row.id === lastFocusedRow) ? (
+                                    <LightTooltip placement="bottom" title={'Saving...'}>
+                                      <CircularProgress
+                                        variant="indeterminate"
+                                        disableShrink
+                                        className={classes.top}
+                                        classes={{
+                                          circle: classes.circle,
+                                        }}
+                                        size={20}
+                                        thickness={4}
+                                      />
+                                    </LightTooltip>
+                                  ) : null
+                                }
+
                               </Box>
                             </Box>
                           </TableCell>
@@ -1582,6 +1643,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onBlur={(e) => {
                               e?.preventDefault();
                               onSaveSegments(translationData[ind], 0);
+                              setLastFocusedRow(row.id);
                             }}
                             onInput={(e: any) => {
                               if (row.state !== "draft") {
