@@ -31,6 +31,7 @@ import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
+import SaveIcon from '@material-ui/icons/Save';
 
 
 import { styled } from '@material-ui/styles';
@@ -118,6 +119,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [load, setLoad] = useState(false);
   const [lastFocusedRow, setLastFocusedRow] = useState<number | null>(null);
   const [changedRows, setChangedRows] = useState<number[]>([]);
+  const [saveClickedRow, setSaveClickedRow] = useState(null);
 
 
   const handleChangeRowsPerPage = (event: any) => {
@@ -1576,7 +1578,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             className={classes.hideCursor}
                           >
                             <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={style()}>
-                              <Box style={{ float: "left" }}>
+                              <Box>
                                 {row.isLocked === true
                                   ? GetIcon(classes, "lock", "")
                                   :
@@ -1599,7 +1601,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 }
                               </Box>
 
-                              <Box className="loading" style={{ float: "right" }}>
+                              <Box className="loading">
 
                                 {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
 
@@ -1622,7 +1624,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                         thickness={4}
                                       />
                                     </LightTooltip>
-                                  ) : null
+                                  ) :
+                                    <div
+                                      onClick={() => onSaveSegments(row, 0)}
+                                      style={{ cursor: 'pointer' }}
+                                      title={'Save'}
+                                    >
+                                      <SaveIcon style={{ color: "#f77d3d", cursor: 'pointer' }} />
+                                    </div>
                                 }
 
                               </Box>
