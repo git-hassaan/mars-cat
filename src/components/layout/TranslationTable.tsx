@@ -119,7 +119,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [load, setLoad] = useState(false);
   const [lastFocusedRow, setLastFocusedRow] = useState<number | null>(null);
   const [changedRows, setChangedRows] = useState<number[]>([]);
-  const [saveClickedRow, setSaveClickedRow] = useState(null);
+  const [saveErrors, setSaveErrors] = useState<number[]>([]);
 
 
   const handleChangeRowsPerPage = (event: any) => {
@@ -152,6 +152,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
+
       // setData(data);
 
       // setSave(true);
@@ -166,7 +167,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // },1000);
       }
     }, onError: (error: any) => {
-
+      // setSaveErrors(true);
       setSave(false);
       alert(error);
     }
@@ -715,10 +716,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         SaveSegments({ variables: { data: data } })
           .then(() => {
             // Save is successful, reset the list of changed rows
+            if (!Array.isArray(rows)) {
+              setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
+            }
             setChangedRows([]);
           })
           .catch((error: any) => {
             console.error('Save error:', error);
+            if (!Array.isArray(rows)) {
+              setSaveErrors(prevSaveErrors => [...prevSaveErrors, rows.id]);
+            }
+
           });
         setSave(true);
         setLoad(false)
@@ -1625,13 +1633,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                       />
                                     </LightTooltip>
                                   ) :
-                                    <div
-                                      onClick={() => onSaveSegments(row, 0)}
-                                      style={{ cursor: 'pointer' }}
-                                      title={'Save'}
-                                    >
-                                      <SaveIcon style={{ color: "#f77d3d", cursor: 'pointer' }} />
-                                    </div>
+                                    saveErrors.includes(row.id) ? (
+                                      <div
+                                        onClick={() => onSaveSegments(row, 0)}
+                                        style={{ cursor: 'pointer' }}
+                                        title={'Save'}
+                                      >
+                                        <SaveIcon style={{ color: "#f77d3d", cursor: 'pointer' }} />
+                                      </div>)
+                                      : null
                                 }
 
                               </Box>
