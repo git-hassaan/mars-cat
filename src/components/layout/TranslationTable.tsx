@@ -326,10 +326,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   useEffect(() => {
-    if (appState.hitTrackChanges == 1 || appState.hitTrackChanges == 2 || appState.hitTrackChanges == 3 || appState.hitTrackChanges == 4) {
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      acceptRejectAllPagesSegments();
+    const fetchData = async () => {
+      if ([1, 2, 3, 4].includes(appState.hitTrackChanges)) {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        await acceptRejectAllPagesSegments();
+      }
     }
+    fetchData();
+
   }, [appState.hitTrackChanges]);
 
 

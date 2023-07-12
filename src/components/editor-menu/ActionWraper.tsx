@@ -208,19 +208,25 @@ const ActionWraper = ({
       if (type === "ACCEPT_ALL_CHANGES" || type === "REJECT_ALL_CHANGES") {
         let trackVal = 1;
         if (type === "ACCEPT_ALL_CHANGES") {
-          if (appState.hitTrackChanges == 1) {
+          if (appState.hitTrackChanges == 1 || appState.hitTrackChanges == 2) {
             trackVal = 3;
-          } else {
+          } else if (appState.hitTrackChanges == 3 || appState.hitTrackChanges == 0) {
             trackVal = 1;
           }
+          else if (appState.hitTrackChanges == 4) {
+            trackVal = 3
+          }
         } else if (type === "REJECT_ALL_CHANGES") {
-          if (appState.hitTrackChanges == 1) {
-            trackVal = 4;
-          } else {
+          if (appState.hitTrackChanges == 1 || appState.hitTrackChanges == 3) {
+            trackVal = 2;
+          } else if (appState.hitTrackChanges == 2 || appState.hitTrackChanges == 0) {
+            trackVal = 4
+          }
+          else if (appState.hitTrackChanges == 4) {
             trackVal = 2
           }
         }
-        appDispatch({ type: type, payload: trackVal });
+        appDispatch({ type, payload: trackVal });
       }
     }
     else if (type === "TRANSLATE_SEGMENT") {
