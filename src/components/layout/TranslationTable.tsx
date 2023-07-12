@@ -1609,7 +1609,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 }
                               </Box>
 
-                              <Box className="loading">
+                              <Box className={classes.loading}>
 
                                 {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
 

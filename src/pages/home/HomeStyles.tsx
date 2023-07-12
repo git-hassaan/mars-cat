@@ -745,6 +745,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             strokeLinecap: 'round',
             strokeDasharray: '4 8',
         },
+        loading: {
+            display: 'contents'
+        }
     }),
 );
 
