@@ -55,7 +55,7 @@ export const useStyles = makeStyles((theme: Theme) =>
                     paddingRight: 30
                 },
                 '&:nth-child(3)': {
-                    minWidth: 70
+                    minWidth: 100
                 },
                 '&:nth-child(4)': {
                     width: '47%'
@@ -734,6 +734,19 @@ export const useStyles = makeStyles((theme: Theme) =>
                 textDecorationColor: 'green',
                 color: '#494949',
             },
+        },
+        top: {
+            color: '#1a90ff',
+            animationDuration: '1500ms',
+            left: 0,
+            position: 'relative',
+        },
+        circle: {
+            strokeLinecap: 'round',
+            strokeDasharray: '4 8',
+        },
+        loading: {
+            display: 'contents'
         }
     }),
 );

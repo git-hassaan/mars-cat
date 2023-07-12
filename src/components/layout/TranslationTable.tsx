@@ -30,6 +30,8 @@ import CloseIcon from '@material-ui/icons/Close';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
+import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
+import SaveIcon from '@material-ui/icons/Save';
 
 
 import { styled } from '@material-ui/styles';
@@ -113,6 +115,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [open, setOpen] = useState(false);
   const [isEngineData, setIsEngineData] = useState(false);
 
+  const [save, setSave] = useState(true);
+  const [load, setLoad] = useState(false);
+  const [lastFocusedRow, setLastFocusedRow] = useState<number | null>(null);
+  const [changedRows, setChangedRows] = useState<number[]>([]);
+  const [saveErrors, setSaveErrors] = useState<number[]>([]);
+
 
   const handleChangeRowsPerPage = (event: any) => {
     console.log(event?.target.value, "VALLLLLLLLLLLLLLL")
@@ -144,19 +152,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [SaveSegments, { loading: loadingSegments }] = useMutation(SAVE_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
+
       // setData(data);
 
+      // setSave(true);
+      // setLoad(false);
       // console.log('translationData',translationData);
       // setTranslationData()
       // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
 
-        if(appState.isConfirmed == 1) {
-            // setTimeout(() => {
-                appDispatch({type: "CONFIRM_BIT_UPDATE", payload: 2})
-            // },1000);
-        }
+      if (appState.isConfirmed == 1) {
+        // setTimeout(() => {
+        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+        // },1000);
+      }
     }, onError: (error: any) => {
-
+      // setSaveErrors(true);
+      setSave(false);
       alert(error);
     }
   });
@@ -661,6 +673,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: row.isConfirmed ? true : false
         });
 
+        if (!changedRows.includes(row.id)) {
+          setChangedRows([...changedRows, row.id]);
+        }
 
       });
     } else {
@@ -688,11 +703,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: rows.isConfirmed ? true : false
         });
 
+        if (!changedRows.includes(rows.id)) {
+          setChangedRows([...changedRows, rows.id]);
+        }
 
       }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
-      SaveSegments({ variables: { data: data } });
+      setSave(false);
+      setLoad(true);
+      setTimeout(() => {
+        SaveSegments({ variables: { data: data } })
+          .then(() => {
+            // Save is successful, reset the list of changed rows
+            if (!Array.isArray(rows)) {
+              setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
+            }
+            setChangedRows([]);
+          })
+          .catch((error: any) => {
+            console.error('Save error:', error);
+            if (!Array.isArray(rows)) {
+              setSaveErrors(prevSaveErrors => [...prevSaveErrors, rows.id]);
+            }
+
+          });
+        setSave(true);
+        setLoad(false)
+      }, 500);
     }
   };
 
@@ -747,6 +785,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let rowState: any;
     let keyCode: any;
     let keyName: any;
+
+    setSave(false);
+
+    if (!changedRows.includes(row.id)) {
+      setChangedRows([...changedRows, row.id]);
+    }
+
     if (e !== "isForState")
       row.state = "draft"
     if (e === "clear") {
@@ -760,8 +805,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
         setDraft(!draft);
-      } else if(row.tStatusType === 'HM') {
-          row.tStatusType = 'cTM';
+      } else if (row.tStatusType === 'HM') {
+        row.tStatusType = 'cTM';
       }
 
       if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
@@ -825,22 +870,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         const currentPosition: number = getCurrentCursorPosition(selection);
         currentRow.innerHTML = rowHTML;
 
-        if(!(e === "fromTM" && actionState.showWhiteSpace)) {
-            range?.setStart(currentRow.childNodes[0], currentPosition);
-            range?.collapse(true);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
+        if (!(e === "fromTM" && actionState.showWhiteSpace)) {
+          range?.setStart(currentRow.childNodes[0], currentPosition);
+          range?.collapse(true);
+          selection?.removeAllRanges();
+          selection?.addRange(range);
         } else {
           // alert('sdsd');
-            translationData.forEach((el: ISegment) => {
-                let targetDoc: any = document.getElementById('custom-editor' + el.id);
-                let sourceDoc: any = document.getElementById('source-td' + el.id);
-                if (targetDoc || sourceDoc) {
-                    targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-                    sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-                }
-            });
-            // actionDispatch({type: "WHITE_SPACES", payload: translationData});
+          translationData.forEach((el: ISegment) => {
+            let targetDoc: any = document.getElementById('custom-editor' + el.id);
+            let sourceDoc: any = document.getElementById('source-td' + el.id);
+            if (targetDoc || sourceDoc) {
+              targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+              sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+            }
+          });
+          // actionDispatch({type: "WHITE_SPACES", payload: translationData});
         }
       }
     }
@@ -1242,8 +1287,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   };
 
-
-
   const handlePropagation = () => {
 
     appDispatch({
@@ -1524,7 +1567,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 __html: renderTags(row.source),
                               }}
                             />
-                            <a onClick={() => {handleCopySourceToTarget(row)}}>
+                            <a onClick={() => { handleCopySourceToTarget(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
                                 style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
@@ -1542,15 +1585,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => preventInput(e)}
                             className={classes.hideCursor}
                           >
-                            <Box style={style()}>
-                              <Box style={{ float: "left" }}>
+                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={style()}>
+                              <Box>
                                 {row.isLocked === true
                                   ? GetIcon(classes, "lock", "")
                                   :
                                   GetIcon(classes, row.state, row?.tStatusValue)}
                               </Box>
-                              <Box style={{ float: "right" }}>
 
+                              <Box>
                                 {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
                                   <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                     <div>
@@ -1564,6 +1607,43 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                     </div>
                                   </LightTooltip>
                                 }
+                              </Box>
+
+                              <Box className={classes.loading}>
+
+                                {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
+
+                                  <LightTooltip placement="bottom" title={'Unsaved'}>
+                                    <MoreHorizIcon style={{ color: "#f77d3d" }} />
+                                  </LightTooltip>
+
+                                  // (load && row.id === lastFocusedRow) ? (
+                                ) :
+                                  (load && row.id === lastFocusedRow) ? (
+                                    <LightTooltip placement="bottom" title={'Saving...'}>
+                                      <CircularProgress
+                                        variant="indeterminate"
+                                        disableShrink
+                                        className={classes.top}
+                                        classes={{
+                                          circle: classes.circle,
+                                        }}
+                                        size={20}
+                                        thickness={4}
+                                      />
+                                    </LightTooltip>
+                                  ) :
+                                    saveErrors.includes(row.id) ? (
+                                      <div
+                                        onClick={() => onSaveSegments(row, 0)}
+                                        style={{ cursor: 'pointer' }}
+                                        title={'Save'}
+                                      >
+                                        <SaveIcon style={{ color: "#f77d3d", cursor: 'pointer' }} />
+                                      </div>)
+                                      : null
+                                }
+
                               </Box>
                             </Box>
                           </TableCell>
@@ -1582,6 +1662,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onBlur={(e) => {
                               e?.preventDefault();
                               onSaveSegments(translationData[ind], 0);
+                              setLastFocusedRow(row.id);
                             }}
                             onInput={(e: any) => {
                               if (row.state !== "draft") {
@@ -1653,9 +1734,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               </Table>
             </TableContainer>
 
-            {translationData && translationData.length > 0 &&
+            {translationData && translationData.length > 0 && translationData[0].source !== "" &&
               <div className={classes.root}>
-
+                {/* {JSON.stringify(translationData)} */}
                 <Box className={classes.pagination}>
                   <Box visibility={'hidden'}>
                     Rows per page:
