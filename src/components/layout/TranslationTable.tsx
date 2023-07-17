@@ -56,6 +56,7 @@ import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptRejectSegmentsOnAllPages";
 import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
+import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 
 interface IProps {
   appState: IAppState;
@@ -234,7 +235,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       alert(error);
     }
   });
-  // hitCopyAllPages
+
+  const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
+      errorPolicy: 'all',
+      variables: {
+          data: {
+              projectId: headerData?.id,
+              sl: headerData?.sl?.code,
+              tl: appState.selectedLanguage,
+              sourceTerm: sourceText,
+              targetTerm: targetText,
+              comment: tbComment,
+          }
+      },
+      onCompleted: (data: any) => {
+          // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+
+      }, onError: (error: any) => {
+
+          alert(error);
+      }
+  });
 
   const advance: any = localStorage.getItem("advance");
 
@@ -1323,20 +1345,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const addRow = () => {
+
+    createTermBase();
+
     setTbRowData({
       source: sourceText,
       target: targetText,
       comment: tbComment
     });
     // console.log(sourceText, targetText, tbComment, "VALUES")
-  }
+  };
 
   const handleDrop = (event: any) => {
     let sel = window.getSelection()?.toString();
     if (sel !== "") {
       event.preventDefault();
     }
-  }
+  };
 
   const getCursorPosition = (e: any) => {
     let sel = document.getSelection();

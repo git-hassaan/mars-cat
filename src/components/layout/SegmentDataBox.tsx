@@ -36,13 +36,14 @@ import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
 import MessageIcon from '@material-ui/icons/Message';
 import DeleteIcon from '@material-ui/icons/Delete';
-import { useLazyQuery } from "@apollo/client";
+import {useLazyQuery, useMutation} from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import { useTranslation } from "react-i18next";
 import AddIcon from '@material-ui/icons/Add';
 import RemoveIcon from '@material-ui/icons/Remove';
 import { useRenderTags } from "src/helpers";
 import { ClassSharp } from "@material-ui/icons";
+import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 
 interface IProps {
     selectedRow: ISegment;
@@ -257,6 +258,19 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setToggle({ ...toggle, seg: newValue })
     };
 
+    const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
+        errorPolicy: 'all',
+
+        onCompleted: (data: any) => {
+            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
         if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "")) {
@@ -266,6 +280,17 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
             temp.forEach((item: any) => {
                 if (item.id === selectedRow.id) {
+
+                    createTermBase({variables: {
+                        data: {
+                            projectId: headerData?.id,
+                            sl: headerData?.sl?.code,
+                            tl: appState.selectedLanguage,
+                            sourceTerm: flag === "" ? tbRowData.source : tbSource,
+                            targetTerm: flag === "" ? tbRowData.target : tbTarget,
+                            comment: flag === "" ? tbRowData.comment : tbComment,
+                        }
+                    }});
 
                     let data = JSON.stringify({
                         contributor: "Azam Alvi",
@@ -280,6 +305,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     let tbData = JSON.stringify(item?.data?.tBTranslation);
 
                     let addTbRow: any = tbData.replace(']', ',' + data + ']');
+                    addTbRow = addTbRow.replace('[,{', '[{');
 
                     let row: any = JSON.parse(addTbRow);
 
@@ -296,7 +322,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     // console.log(row, "ROW");
                     // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
-            })
+            });
+
             setTranslationData(tempArr);
             setTbSource("");
             setTbTarget("");
