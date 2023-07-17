@@ -47,12 +47,14 @@ let focus: any;
 let handlePropagation: Function;
 let saveSegment: Function;
 let menuData: Function;
+let isTrackChanges: any;
 
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
   saveSegment = action?.payload.handleSav;
   focus = state.selected;
   menuData = action.payload.menuData;
+  isTrackChanges = action?.payload.isTrackChanges;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
     state.selectedRow = r;
@@ -291,9 +293,12 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
     data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
-        if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace('<br>', '') === "" || editorHTML.innerText.replace('&nbsp;', '') === "" || editorHTML.innerText === " ")) {
-          editorHTML.innerHTML = renderTags(row.source);
-          row.target = row.source;
+        editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
+
+        if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "")) {
+
+          editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+          row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
           row.tStatusType = "";
           row.tStatusValue = "";
           handlePropagation("", row);
@@ -372,21 +377,33 @@ const acceptRejectAllSegments = (state: IAppState, action: IAction) => {
 
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
-  let editorHTML: any;
+  let doc: any;
   data.forEach(async (row: ISegment) => {
     if (row.id === focus && row.isLocked === false) {
-      editorHTML = document.getElementById("custom-editor" + row.id);
-      if (editorHTML) {
-        editorHTML.innerHTML = " ";
+      doc = document.getElementById("custom-editor" + row.id);
+      if (doc) {
+        if (isTrackChanges) {
+          doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+          doc.innerHTML = "<del>" + doc.innerHTML + "</del>";
+          row.target = "<del>" + row.target + "</del>";
+        } else {
+          doc.innerHTML = " ";
+          row.target = "";
+        }
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = "";
         row.state = "draft";
         saveSegment(row, 1);
+        // editorHTML.innerHTML = " ";
+        // row.tStatusType = "";
+        // row.tStatusValue = "";
+        // row.target = "";
+        // row.state = "draft";
+        // saveSegment(row, 1);
       }
     }
   });
-  setFocus(editorHTML)
+  setFocus(doc)
   return { ...state };
 };
 
@@ -449,8 +466,8 @@ const translationMatches = (state: IAppState, action: IAction) => {
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
 
-    if(typeof action.payload.tmName !="undefined") {
-        flag = 'TM';
+    if (typeof action.payload.tmName != "undefined") {
+      flag = 'TM';
     }
 
     state.data.forEach((row: ISegment) => {
@@ -458,14 +475,18 @@ const translationMatches = (state: IAppState, action: IAction) => {
         row.target = text;
 
         row.tStatusType = flag;
-        let from = (flag === 'AT') ? action.payload.engine : 'TM: '+action.payload?.tmName;
+        let from = (flag === 'AT') ? action.payload.engine : 'TM: ' + action.payload?.tmName;
         // let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         // console.log(' -=-=->> ', tStatusValue);
         row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
 
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (doc) {
-          doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+          if (isTrackChanges) {
+            doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
+          } else {
+            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+          }
         }
 
         handlePropagation("fromTM", row);
@@ -608,11 +629,11 @@ const confirmData = (state: IAppState, action: IAction) => {
 
 const confirmBitUpdate = (state: IAppState, action: IAction) => {
 
-    // if(state.isConfirmed == 0 || state.isConfirmed == 2) {
-    state.isConfirmed = action.payload;
-    // } else {
-    //     state.isConfirmed = 2;
-    // }
+  // if(state.isConfirmed == 0 || state.isConfirmed == 2) {
+  state.isConfirmed = action.payload;
+  // } else {
+  //     state.isConfirmed = 2;
+  // }
 
 
   return { ...state };
