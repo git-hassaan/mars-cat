@@ -587,7 +587,9 @@ const ActionWraper = ({
           <Box key={index}>
             <ButtonGroup disableElevation variant="outlined" color="default">
               <Button
-                disabled={((appState.selectedService.isAssigned == 0 && appState.selectedService.code == 'proofreading')) ? true : (appState.selectedService.isAssigned == 1 && appState.selectedService.code !== 'proofreading') && (item.type === "ACCEPT" || item.type === "REJECT")}
+                disabled={((appState.selectedService.isAssigned == 0 && appState.selectedService.code == 'proofreading') || ((item.type === "ACCEPT" || item.type === "REJECT") && actionState.trackChanges == false)) ? true
+                  : (appState.selectedService.isAssigned == 1 && appState.selectedService.code !== 'proofreading')
+                  && (item.type === "ACCEPT" || item.type === "REJECT")}
                 onMouseOver={() => setIsHover(true)}
                 onMouseLeave={() => setIsHover(false)}
                 // style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
