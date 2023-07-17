@@ -515,13 +515,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
   }, [translationData]);
 
-
   useEffect(() => {
     appDispatch({
       type: "SELECTED",
-      payload: { handleProp: handleInput, handleSav: onSaveSegments },
+      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, currentPage: currentPage, isTrackChanges: actionState.trackChanges },
     });
-  }, []);
+  }, [actionState.trackChanges]);
 
   useEffect(() => {
     setTranslationData([]);
@@ -1295,7 +1294,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     appDispatch({
       type: "SELECTED",
-      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData },
+      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, isTrackChanges: actionState.trackChanges },
     });
   };
 

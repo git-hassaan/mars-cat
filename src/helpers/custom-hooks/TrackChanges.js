@@ -1,5 +1,5 @@
 
-export const stringToHTML =  (str) => {
+export const stringToHTML = (str) => {
     var dom = document.createElement('div');
     dom.innerHTML = str;
     return dom.childNodes[0];
@@ -40,7 +40,7 @@ const merge = (node) => {
             continue;
         }
         if (!cn.hasChildNodes()) {
-        // if ((cn.nodeName === "DEL"||cn.nodeName==="INS") && cn.textContent === '') {
+            // if ((cn.nodeName === "DEL"||cn.nodeName==="INS") && cn.textContent === '') {
             //DEL 元素直接删除
             // cn.remove();//这里移除会导致索引变化
             deleted.push(cn);
@@ -142,7 +142,7 @@ export const trackChanges = (evt) => {
                 }
             }
         } else if (evt.inputType.endsWith("Backward")) {//Back键(删除光标左边的内容)
-            if(inDelEl){
+            if (inDelEl) {
                 // console.log("删除左边的元素del")
                 range.insertNode(delFragment);
                 range.setStartBefore(currentElemnet.firstChild);
@@ -161,7 +161,7 @@ export const trackChanges = (evt) => {
             }
         } else {
             //剪切 拖拽
-            if(inDelEl){
+            if (inDelEl) {
                 console.log("拖拽元素del")
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
@@ -211,10 +211,24 @@ export const trackChanges = (evt) => {
         if (mark.parentElement.nodeName === "INS") {
             range.insertNode(inputText)
         } else {
+            // var ins = document.createElement("ins");
+            // ins.innerText = evt.data;//撤销时会显示
+            // range.insertNode(ins);
+            // range.selectNodeContents(ins);//替死鬼
+
             var ins = document.createElement("ins");
-            ins.innerText = evt.data;//撤销时会显示
-            range.insertNode(ins);
-            range.selectNodeContents(ins);//替死鬼
+            if (evt.data === " ") {
+                ins.innerHTML = "&nbsp;";
+                range.insertNode(ins);
+                range.selectNodeContents(ins);//替死鬼
+                range.collapse(false);
+                // ins.innerHTML = ins.innerHTML.replace("&nbsp","")
+                // console.log("ins: <",ins.innerHTML,">")
+            } else {
+                ins.innerText = evt.data;//撤销时会显示
+                range.insertNode(ins);
+                range.selectNodeContents(ins);//替死鬼
+            }
         }
         // range.selectNodeContents(ins);//如果是insertText事件, 那么这部分会被删除(事件无法取消), 如果是paste事件则取消事件行为
         if (evt.inputType === 'insertFromDrop') {
@@ -269,14 +283,14 @@ export const trackChanges = (evt) => {
     }
 }
 
-export default function useTrackChanges(){
+export default function useTrackChanges() {
 
     return {
         trackChanges: trackChanges,
         copyToDelFragment: copyToDelFragment,
         merge: merge,
-        appendChildNodesTo:appendChildNodesTo,
-        stringToHTML:stringToHTML
+        appendChildNodesTo: appendChildNodesTo,
+        stringToHTML: stringToHTML
     }
 
 }
