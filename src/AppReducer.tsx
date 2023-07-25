@@ -462,6 +462,9 @@ const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     // console.log('action.payload',action.payload);
     const text = action.payload.translatedText;
+    const type = action.payload.__typename;
+    const source = action.payload.sourceText;
+
     let from = action.payload?.from;
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
@@ -469,6 +472,8 @@ const translationMatches = (state: IAppState, action: IAction) => {
     if (typeof action.payload.tmName != "undefined") {
       flag = 'TM';
     }
+
+    console.log('ActionPayload', action.payload);
 
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
@@ -485,7 +490,13 @@ const translationMatches = (state: IAppState, action: IAction) => {
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
-            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+            if (doc?.innerHTML?.includes(source) && type?.includes("TBTranslationResponse")) {
+              const replacedText = doc.innerHTML.replaceAll(source, text)
+              doc.innerHTML = withTags ? renderTags(replacedText) : replacedText.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+            }
+            else if (type === "TMTranslationResponse") {
+              doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+            }
           }
         }
 

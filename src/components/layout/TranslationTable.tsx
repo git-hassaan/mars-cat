@@ -237,25 +237,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
-      errorPolicy: 'all',
-      variables: {
-          data: {
-              projectId: headerData?.id,
-              sl: headerData?.sl?.code,
-              tl: appState.selectedLanguage,
-              sourceTerm: sourceText,
-              targetTerm: targetText,
-              comment: tbComment,
-          }
-      },
-      onCompleted: (data: any) => {
-          // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-
-      }, onError: (error: any) => {
-
-          alert(error);
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        sl: headerData?.sl?.code,
+        tl: appState.selectedLanguage,
+        sourceTerm: sourceText,
+        targetTerm: targetText,
+        comment: tbComment,
       }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
   });
 
   const advance: any = localStorage.getItem("advance");
@@ -1443,6 +1443,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     );
   }
 
+  const getLanguageStyle = (str: string) => {
+    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+      'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+    const lang = str.split("-");
+    if (rightLang.find((item: any) => item === lang[0])) {
+      const styl: any = { direction: 'rtl', textAlign: 'right' };
+      return styl;
+    } else {
+      const styl: any = { direction: 'ltr', textAlign: 'left' };
+      return styl;
+    }
+  }
+
   return (
     <Box id="table-id">
 
@@ -1679,6 +1692,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                           <TableCell
                             className="targetText"
                             id={"custom-editor" + row.id}
+                            style={getLanguageStyle(row.tl)}
                             suppressContentEditableWarning={true}
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
