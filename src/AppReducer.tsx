@@ -473,8 +473,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
       flag = 'TM';
     }
 
-    console.log('ActionPayload', action.payload);
-
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
