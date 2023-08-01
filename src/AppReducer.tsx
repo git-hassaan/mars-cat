@@ -70,8 +70,6 @@ const setSelectedService = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-
-
 const setQAReport = (state: IAppState, action: IAction) => {
 
   state.qaReport = action?.payload;
@@ -95,7 +93,6 @@ const setActionStateChanged = (state: IAppState, action: IAction) => {
   state.isActionStateChanged = action?.payload;
   return { ...state };
 };
-
 
 const setSegmentFilters = (state: IAppState, action: IAction) => {
 
@@ -131,7 +128,6 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
 
   return { ...state };
 };
-
 
 const setFilters = (state: IAppState, action: IAction) => {
 
@@ -714,6 +710,18 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   return { ...state }
 }
 
+const setDraft = (state: IAppState, action: IAction) => {
+  const { data, id } = action.payload;
+
+  data?.forEach((row: any) => {
+    if(row.id = id){
+      row.state = "draft";
+    }
+  });
+
+  return { ...state }
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -803,6 +811,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setCurrentUser(state, action);
     case "SET_ACTION_STATE_CHANGED":
       return setActionStateChanged(state, action);
+    case "SET_DRAFT":
+      return setDraft(state, action);
     default:
       return state;
   }

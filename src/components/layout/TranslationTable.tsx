@@ -379,6 +379,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           let doc = document.getElementById("custom-editor" + row.id);
           if (doc) {
             doc.innerHTML = translatedText;
+            appDispatch({type:"SET_DRAFT", payload:{data: appState.data, id:row.id}})
           }
         }
       })
@@ -1251,6 +1252,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     ReplaceSegmentTranslation({ variables: data });
+
+
   };
 
   const handleReplaceAll = async (e: any) => {
