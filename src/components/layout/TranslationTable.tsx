@@ -1285,7 +1285,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       replace: replaceValue
     }
 
-    ReplaceSegmentTranslation({ variables: data });
+
+    const result = await ReplaceSegmentTranslation({ variables: data });
+
+  if (result && result.data && result.data.replaceSegmentTranslation) {
+    const replacedData = result.data.replaceSegmentTranslation.data;
+    const newData = appState.data.map((row: any) => {
+      const replacedItem = replacedData.find((item: any) => item.segmentId === row.id);
+      if (replacedItem) {
+        const translatedText = replacedItem.translatedText;
+        row.target = translatedText;
+        row.state = "draft"; // Update the status directly for the row
+      }
+      return row;
+    });
+
+    appDispatch({ type: "SET_DRAFT", payload: { data: newData } });
+    appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: "", case: caseSensitive, isEmpty: appState.hitSearchFilters === 1 } });
+  }
   };
 
   const handleClearFilters = (e: any) => {

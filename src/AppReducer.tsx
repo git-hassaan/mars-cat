@@ -713,13 +713,15 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
 const setDraft = (state: IAppState, action: IAction) => {
   const { data, id } = action.payload;
 
-  data?.forEach((row: any) => {
-    if(row.id = id){
-      row.state = "draft";
+  const newData = state.data.map((row: any) => {
+    if (row.id === id) {
+      return { ...row, state: "draft" };
+    } else {
+      return row;
     }
   });
 
-  return { ...state }
+  return { ...state, data: newData };
 }
 
 const AppReducer = (state: IAppState, action: IAction) => {
