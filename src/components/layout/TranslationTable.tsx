@@ -1736,19 +1736,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onMouseOver={() => { setLock(row.isLocked) }}
                           // onPaste={(e) => handlePasteText(e)}
                           >
-                            {row.isLocked ?
+                            {/* {row.isLocked ?
                               <div
                                 className={'disableInput'}
                                 dangerouslySetInnerHTML={{
                                   __html: renderTags(row.target),
                                 }}
-                              /> :
+                              /> : */}
                               <div
                                 dangerouslySetInnerHTML={{
                                   __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                                 }}
                               />
-                            }
+                            {/* } */}
                           </TableCell>
 
                           <TableCell

@@ -199,14 +199,14 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'translated':
-      if (onRightClickData) {
+      // if (onRightClickData) {
         temp.forEach((element: ISegment) => {
           if (element.id === selected && element.isLocked === false) {
             element.state = 'translated';
           }
         });
         ret = temp;
-      }
+      // }
       break;
 
     case 'draft':
@@ -280,36 +280,30 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'approved':
-      if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected && element.isLocked === false) {
             element.state = 'approved';
           }
         });
         ret = temp;
-      }
       break;
 
     case 'rejected':
-      if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected && element.isLocked === false) {
             element.state = 'rejected';
           }
         });
         ret = temp;
-      }
       break;
 
     case 'reviewed':
-      if (onRightClickData) {
         temp.forEach((element: any) => {
           if (element.id === selected && element.isLocked === false) {
             element.state = 'reviewed';
           }
         });
         ret = temp;
-      }
       break;
 
     default:
