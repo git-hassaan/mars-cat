@@ -19,6 +19,8 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 import { Button, Box, Modal, Divider } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
+import { useMutation } from '@apollo/client';
+import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
 
@@ -48,6 +50,49 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       ? false
       : true;
   let text = window?.getSelection()?.toString();
+
+  const getCurrentSegment:any = () =>{
+    let selected = appState.selectedRow.id;
+    let selectedIndex = appState.data.findIndex((row:any) => row.id === selected);
+    if((selectedIndex + 1) !== appState.data.length){
+      let nextSegment = appState.data[selectedIndex + 1]?.id;
+      // console.log(appState.data.length, "LENTH")
+      // console.log(selected, " selected")
+      // console.log(selectedIndex, " selectedIndex")
+      // console.log(nextSegment, " nextSegment")
+      return [parseInt(selected), parseInt(nextSegment)];
+    }
+    return 0;
+  }
+
+  const [mergeSegment, { loading: loadingMachineTranslation }] = useMutation(MERGE_SEGMENT, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        sourceSegmentId: getCurrentSegment()[0],
+        targetSegmentId: getCurrentSegment()[1],
+        tl: appState.selectedLanguage,
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
 
   const onCut = (e: any) => {
     menuData("cut");
@@ -123,7 +168,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onMergeSegments = (e: any) => {
     e?.preventDefault();
-    menuData("merge");
+    // menuData("merge");
+    if(getCurrentSegment().length > 0){
+      mergeSegment();
+    }
   };
 
   const onExtendSelection = (e: any) => {
@@ -216,7 +264,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         if (item.id === 14 && user_type === false) {
           item.enable = 0
         }
-
         tempArr.push(item);
       });
     }
