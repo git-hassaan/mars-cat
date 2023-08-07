@@ -1719,6 +1719,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onDrop={(e) => handleDrop(e)}
                             onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                            onContextMenu={()=>{appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
                             onBlur={(e) => {
