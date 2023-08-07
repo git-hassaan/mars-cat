@@ -51,11 +51,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       : true;
   let text = window?.getSelection()?.toString();
 
-  const getCurrentSegment = () =>{
+  const getCurrentSegment:any = () =>{
     let selected = appState.selectedRow.id;
     let selectedIndex = appState.data.findIndex((row:any) => row.id === selected);
-    let nextSegment = appState.data[selectedIndex + 1].id;
-    return [parseInt(selected), parseInt(nextSegment)]
+    if((selectedIndex + 1) !== appState.data.length){
+      let nextSegment = appState.data[selectedIndex + 1]?.id;
+      // console.log(appState.data.length, "LENTH")
+      // console.log(selected, " selected")
+      // console.log(selectedIndex, " selectedIndex")
+      // console.log(nextSegment, " nextSegment")
+      return [parseInt(selected), parseInt(nextSegment)];
+    }
+    return 0;
   }
 
   const [mergeSegment, { loading: loadingMachineTranslation }] = useMutation(MERGE_SEGMENT, {
@@ -162,7 +169,9 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   const onMergeSegments = (e: any) => {
     e?.preventDefault();
     // menuData("merge");
-    mergeSegment();
+    if(getCurrentSegment().length > 0){
+      mergeSegment();
+    }
   };
 
   const onExtendSelection = (e: any) => {
@@ -255,7 +264,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         if (item.id === 14 && user_type === false) {
           item.enable = 0
         }
-
         tempArr.push(item);
       });
     }
