@@ -93,6 +93,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [tags, setTags]: any = useState(false);
   const [isReplaceAll, setIsReplaceAll]: any = useState(false);
 
+  const [restrictSave, setRestrictSave]: any = useState(false);
+
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
 
@@ -316,7 +318,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitMachineTranslationAllPages]);
 
-
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
     errorPolicy: 'all',
     variables: {
@@ -379,7 +380,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           let doc = document.getElementById("custom-editor" + row.id);
           if (doc) {
             doc.innerHTML = translatedText;
-            appDispatch({type:"SET_DRAFT", payload:{data: appState.data, id:row.id}})
+            appDispatch({ type: "SET_DRAFT", payload: { data: appState.data, id: row.id } })
           }
         }
       })
@@ -561,6 +562,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     const handleClick = () => {
       setShow(false);
+      setRestrictSave(false);
     };
 
     document.addEventListener("click", handleClick);
@@ -647,9 +649,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       setShow(true);
 
+      setRestrictSave(true);
+
       getCursorPosition(event);
     },
-    [setAnchorPoint, appState.selected, lock]
+    [setAnchorPoint, appState.selected, lock, restrictSave]
   );
 
   const cleanSave = (docContent: any) => {
@@ -1288,21 +1292,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     const result = await ReplaceSegmentTranslation({ variables: data });
 
-  if (result && result.data && result.data.replaceSegmentTranslation) {
-    const replacedData = result.data.replaceSegmentTranslation.data;
-    const newData = appState.data.map((row: any) => {
-      const replacedItem = replacedData.find((item: any) => item.segmentId === row.id);
-      if (replacedItem) {
-        const translatedText = replacedItem.translatedText;
-        row.target = translatedText;
-        row.state = "draft"; // Update the status directly for the row
-      }
-      return row;
-    });
+    if (result && result.data && result.data.replaceSegmentTranslation) {
+      const replacedData = result.data.replaceSegmentTranslation.data;
+      const newData = appState.data.map((row: any) => {
+        const replacedItem = replacedData.find((item: any) => item.segmentId === row.id);
+        if (replacedItem) {
+          const translatedText = replacedItem.translatedText;
+          row.target = translatedText;
+          row.state = "draft"; // Update the status directly for the row
+        }
+        return row;
+      });
 
-    appDispatch({ type: "SET_DRAFT", payload: { data: newData } });
-    appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: "", case: caseSensitive, isEmpty: appState.hitSearchFilters === 1 } });
-  }
+      appDispatch({ type: "SET_DRAFT", payload: { data: newData } });
+      appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: "", case: caseSensitive, isEmpty: appState.hitSearchFilters === 1 } });
+    }
   };
 
   const handleClearFilters = (e: any) => {
@@ -1492,6 +1496,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           show={show}
           setOpen={setOpen}
           setToggle={setToggle}
+          setRestrictSave={setRestrictSave}
         />
       ) : (
         ""
@@ -1550,6 +1555,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
                             className={classes.hideCursor}
+                            onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                           >
                             <Box
                               style={style()}
@@ -1621,6 +1627,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => preventInput(e)}
                             onInput={(e: any) => handleInput(e, row)}
                             onClick={() => { appState.selected = row.id; handlePropagation() }}
+                            onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                           >
                             <div
                               style={style()}
@@ -1645,6 +1652,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onKeyDown={(e: any) => preventInput(e)}
                             className={classes.hideCursor}
+                            onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                           >
                             <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={style()}>
                               <Box>
@@ -1719,13 +1727,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onDrop={(e) => handleDrop(e)}
                             onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
-                            onContextMenu={()=>{appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                            onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
                             onBlur={(e) => {
-                              e?.preventDefault();
-                              onSaveSegments(translationData[ind], 0);
-                              setLastFocusedRow(row.id);
+                              if (restrictSave) {
+                                e?.preventDefault();
+                                setRestrictSave(true);
+                                // console.log("RESTRICT");
+                              }
+                              else {
+                                e?.preventDefault();
+                                setRestrictSave(false);
+                                onSaveSegments(translationData[ind], 0);
+                                setLastFocusedRow(row.id);
+                                // console.log("SAVED")
+                              }
                             }}
                             onInput={(e: any) => {
                               if (row.state !== "draft") {
@@ -1744,11 +1761,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                              <div
-                                dangerouslySetInnerHTML={{
-                                  __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
-                                }}
-                              />
+                            <div
+                              dangerouslySetInnerHTML={{
+                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                              }}
+                            />
                             {/* } */}
                           </TableCell>
 
@@ -1757,6 +1774,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             id={"info-cell" + row.id}
                             onContextMenu={(e: any) => {
+                              appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target);
                               if (appState.selectedService.isAssigned === 0) {
                                 e.stopPropagation();
                                 return;

@@ -24,7 +24,7 @@ import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave }: any) => {
   const classes = useStyles({});
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -51,10 +51,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       : true;
   let text = window?.getSelection()?.toString();
 
-  const getCurrentSegment:any = () =>{
+  const getCurrentSegment: any = () => {
     let selected = appState.selectedRow.id;
-    let selectedIndex = appState.data.findIndex((row:any) => row.id === selected);
-    if((selectedIndex + 1) !== appState.data.length){
+    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
+    if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment = appState.data[selectedIndex + 1]?.id;
       // console.log(appState.data.length, "LENTH")
       // console.log(selected, " selected")
@@ -65,7 +65,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     return 0;
   }
 
-  const [mergeSegment, { loading: loadingMachineTranslation }] = useMutation(MERGE_SEGMENT, {
+  const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
     errorPolicy: 'all',
     variables: {
       data: {
@@ -93,6 +93,15 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       alert(error);
     }
   });
+
+  // useEffect(() => {
+  //   if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
+
+  //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
+  //     applyMachineTranslationOnAllPages();
+  //   }
+  // }, [appState.hitMachineTranslationAllPages]);
 
   const onCut = (e: any) => {
     menuData("cut");
@@ -168,8 +177,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onMergeSegments = (e: any) => {
     e?.preventDefault();
+    setRestrictSave(true);
     // menuData("merge");
-    if(getCurrentSegment().length > 0){
+    if (getCurrentSegment().length > 0) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       mergeSegment();
     }
   };
