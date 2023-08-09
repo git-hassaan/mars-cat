@@ -2,7 +2,7 @@ import React, { useReducer, useEffect } from "react";
 import { Box, Button, ButtonGroup, Card, CardContent } from "@material-ui/core";
 import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
-import ActionReducer, {intialState, IState} from "./ActionReducer";
+import ActionReducer, { intialState, IState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
 import ButtonsList from "./ButtonsList";
 import useStyles from "./EditorMenuStyles";
@@ -12,8 +12,11 @@ interface IProps {
   actionDispatch: Function;
   actionState: IState;
   scrollValue: any;
+  headerData: any;
+  setVerify: any;
+  verify: any;
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify }: IProps) => {
   const classes = useStyles();
   // const [state, dispatch] = useReducer(ActionReducer, intialState);
 
@@ -109,6 +112,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             appState={appState}
             actionDispatch={actionDispatch}
             appDispatch={appDispatch}
+            headerData={headerData}
+            setVerify={setVerify}
+            verify={verify}
             actionButtons={item}
             btnClick={handleClick}
             key={idx1}
@@ -146,6 +152,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             appState={appState}
             actionDispatch={actionDispatch}
             appDispatch={appDispatch}
+            headerData={headerData}
+            setVerify={setVerify}
+            verify={verify}
             actionButtons={item}
             btnClick={handleClick}
             key={idx1}

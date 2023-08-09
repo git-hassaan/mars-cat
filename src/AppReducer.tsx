@@ -8,6 +8,7 @@ interface IAction {
   payload: any;
   pagination: any;
   searchCounts: any;
+  segments: any;
 }
 
 export const initialState: IAppState = {
@@ -15,6 +16,7 @@ export const initialState: IAppState = {
   redoHistory: [],
   data: [],
   pagination: [],
+  segments: [],
   showCode: false,
   showWhiteSpace: false,
   filters: [],
@@ -732,7 +734,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         data: action.payload,
         selectedRow: action.payload[0],
         pagination: action.pagination,
-        searchCounts: action.searchCounts
+        searchCounts: action.searchCounts,
+        segments: action.segments,
       };
     case "CNFIRM_DATA":
       return confirmData(state, action);

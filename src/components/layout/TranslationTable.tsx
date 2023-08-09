@@ -1480,6 +1480,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }
 
+  const getSegmentTitle: any = (id: any) => {
+    const matchedSeg = appState.segments.find((row: any) => row.sSegmentId === id);
+
+    if (matchedSeg) {
+      const messageList = matchedSeg.verifyResult.map((msg: any) => {
+        if (msg.message) return <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }} key={msg.message}>{msg.message}</li>;
+        return null;
+      });
+
+      if (messageList.length > 0) {
+        return (
+          <span>
+            <ul style={{ padding: '0 !important', margin: '0 !important' }}>
+              {messageList}
+            </ul>
+          </span>
+        );
+      }
+    }
+    return null;
+  }
+
   return (
     <Box id="table-id">
 
@@ -1802,7 +1824,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); changeTab(row.id) }}
                                 />
                               </LightTooltip>
-                              <LightTooltipError placement="top-start" title="Mismatch punctuation: .">
+                              <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
                                 <Icons.WarningIcon color="primary" />
                               </LightTooltipError>
                             </Box>
@@ -1820,7 +1842,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 {/* {JSON.stringify(translationData)} */}
                 <Box className={classes.pagination}>
                   <Box visibility={'hidden'}>
-                    Rows per page:
+                    Rows per page:0
                   </Box>
 
                   <Box>

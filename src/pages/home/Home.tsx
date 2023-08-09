@@ -32,6 +32,7 @@ const Home = () => {
     const [scrollValue, setScrollValue]: any = useState(0);
     const [expanded, setExpanded] = useState(false);
 
+    const [verify, setVerify] = useState(false);
 
     let [projectId, setProjectId] = useState("");
 
@@ -153,12 +154,21 @@ const Home = () => {
                         currentPage={currentPage}
                         userType={userType}
                         rowsPerPage={rowsPerPage}
+                        verify={verify}
                     /> : <div></div>}
 
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
                         <>
-                            <EditorMenu scrollValue={scrollValue} appState={state} appDispatch={dispatch} actionDispatch={actionDispatch}
-                                actionState={actionState} />
+                            <EditorMenu
+                                scrollValue={scrollValue}
+                                appState={state}
+                                appDispatch={dispatch}
+                                actionDispatch={actionDispatch}
+                                actionState={actionState}
+                                headerData={data?.getProjectDetailById}
+                                verify={verify}
+                                setVerify={setVerify}
+                            />
                             <Layout
                                 toggle={toggle}
                                 setToggle={setToggle}
