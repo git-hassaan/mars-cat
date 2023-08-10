@@ -30,6 +30,7 @@ export interface IAppState {
   redoHistory: IHistory[];
   data: ISegment[];
   pagination: any;
+  segments: any;
   showCode: boolean;
   showWhiteSpace: boolean;
   filters: any;

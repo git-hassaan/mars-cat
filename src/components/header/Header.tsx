@@ -27,10 +27,11 @@ interface IProps {
     projectId: string
     currentPage: number,
     userType: any,
-    rowsPerPage: any
+    rowsPerPage: any,
+    verify: any,
 }
 
-const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -105,9 +106,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     useEffect(() => {
         //fileId, projectId, targetLang, currentPage
         if (fileId && targetLang) {
-
             if (appState.searchFilters?.queryExecute) {
-
                 appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
                 GetFileSegmentsByLanguage({
                     variables: {
@@ -130,7 +129,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         //     isLocked: appState.searchFilters?.isLocked,
         //     isUnLocked: appState.searchFilters?.isUnLocked
         // }
-    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute]);
+    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);

@@ -30,6 +30,7 @@ import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import VERIFY_USER_SETTINGS from 'src/helpers/mutations/verifyUserSettings';
 import { useTranslation } from "react-i18next";
 import CloseIcon from '@material-ui/icons/Close';
+import VERIFY_SEGMENT from "src/helpers/mutations/verifySegment";
 
 interface IProps {
   actionButtons: IButton[];
@@ -38,6 +39,9 @@ interface IProps {
   btnClick: Function;
   actionDispatch: Function;
   appDispatch: Function;
+  headerData: any,
+  setVerify: any,
+  verify: any,
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -50,6 +54,9 @@ const ActionWraper = ({
   appState,
   actionState,
   appDispatch,
+  headerData,
+  setVerify,
+  verify
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -129,6 +136,36 @@ const ActionWraper = ({
     }
   }, [open]);
 
+  const [verifySegment, { loading: loadingCopySegments }] = useMutation(VERIFY_SEGMENT, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        fileId: headerData?.files[0]?.id,
+        tl: appState.selectedLanguage,
+        segmentIds: []
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      setVerify(!verify);
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
 
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
@@ -154,6 +191,11 @@ const ActionWraper = ({
 
     if (val === "MACHINE_TRANSLATION") {
       setIsActive(1);
+    }
+
+    if (val === "VERIFY") {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      verifySegment();
     }
 
     if (val) {
@@ -265,8 +307,6 @@ const ActionWraper = ({
 
   };
 
-
-
   // const onConfirmSegment = () => {
   //   setSaveAlert('');
   //   let selected = appState.selected;
@@ -367,7 +407,6 @@ const ActionWraper = ({
     }
   }, [saveAlert]);
 
-
   if (data?.saveSegmentTranslation?.status === 'ok' && !loading) {
     if (saveAlert === '')
       setSaveAlert(data?.saveSegmentTranslation?.status);
@@ -424,7 +463,6 @@ const ActionWraper = ({
   const isTag = (text: string) => {
     return /^(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})$/ig.test(text);
   }
-
 
   useEffect(() => {
     const filters: any = state.map((item: any) => item.name);
