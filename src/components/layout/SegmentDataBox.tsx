@@ -36,7 +36,7 @@ import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
 import MessageIcon from '@material-ui/icons/Message';
 import DeleteIcon from '@material-ui/icons/Delete';
-import {useLazyQuery, useMutation} from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
 import { useTranslation } from "react-i18next";
 import AddIcon from '@material-ui/icons/Add';
@@ -44,6 +44,8 @@ import RemoveIcon from '@material-ui/icons/Remove';
 import { useRenderTags } from "src/helpers";
 import { ClassSharp } from "@material-ui/icons";
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
+import CREATE_QUERY_LOG from "src/helpers/mutations/createQueryLog";
+import GET_QUERY_LOGS from "src/helpers/queries/GetQueryLogs";
 
 interface IProps {
     selectedRow: ISegment;
@@ -75,6 +77,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [expanded, setExpanded]: any = useState(false);
     const { renderTags } = useRenderTags();
 
+    const [qlData, setQlData]: any = useState([]);
+
     const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
         setExpanded(isExpanded ? panel : false);
     };
@@ -91,6 +95,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         return parsedEngines;
     };
 
+    const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
+        GET_QUERY_LOGS, { fetchPolicy: 'no-cache' }
+    );
+
     useEffect(() => {
         if (selectedRow) {
             // let res = translationData.filter((item: any) => (item.id === selectedRow.id ));
@@ -104,7 +112,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
             if ((res && res[0]) && appState.isConfirmed == 0) {
 
-            } else if( appState.isConfirmed !== 1 ) {
+            } else if (appState.isConfirmed !== 1) {
 
                 let sl = selectedRow?.sl;
                 let tl = selectedRow?.tl;
@@ -125,8 +133,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     });
 
                     // alert(appState.isConfirmed);
-                    if(appState.isConfirmed == 2) {
-                        appDispatch({type: "CONFIRM_BIT_UPDATE", payload: 0})
+                    if (appState.isConfirmed == 2) {
+                        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 0 })
                     }
                 }
             }
@@ -171,33 +179,79 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }, [data, translationDataFlag]);
 
-    const [qlData, setQlData]: any = useState(
-        [
-            {
-                id: 0,
-                // segId: 1,
-                link: "Translator's name",
-                message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-                date: "2021.07.13 11:20:43",
-                user:
-                    "自己的用户名",
-                isReply: 0,
-                reply: []
-            },
-            {
-                id: 1,
-                // segId: 2,
-                link: "Translator's name",
-                message: "这是一个提问/ 施同會、三入直大軍術、身內來，居體都作月境如得。門樂最服不出力打 元？約沒場著；府致化法我且給細老夫地現聽是傳好哥情值？是感內我……制化英國人只不，一體不會上風大看什高行系土都生病事精高有戲？說過在身、一傷。",
-                date: "2021.07.13 11:20:43",
-                user:
-                    "自己的用户名",
-                isReply: 1,
-                reply: []
+    useEffect(() => {
+        if (appState.selectedRow) {
+
+            let tl: any = appState.selectedRow?.tl;
+
+            if (tl) {
+                GetQueryLogs({
+                    variables: {
+                        projectId: headerData?.id,
+                        fileId: headerData?.files[0]?.id + "",
+                        tl: appState.selectedLanguage,
+                    }
+                });
+            }
+        }
+    }, [appState.selectedRow, appState.selectedLanguage]);
+
+    useEffect(() => {
+        if (queryLogData) {
+            let queryLog = queryLogData.getQueryLogs;
+
+            let dataRows = [];
+
+            for (let i = 0; i < queryLog.length; i++) {
+                dataRows.push({
+                    id: i + 1,
+                    segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
+                    message: queryLog[i].content,
+                    date: queryLog[i].createdAt,
+                    user: queryLog[i].userId,
+                    link: "Translator's name",
+                    isReply: 0,
+                    reply: [],
+                });
+            }
+            setQlData(dataRows);
+        }
+
+    }, [queryLogData, appState.selected]);
+
+    const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                projectId: headerData?.id,
+                fileId: headerData?.files[0]?.id + "",
+                tl: appState.selectedLanguage,
+                segmentId: appState.selected ? appState.selectedRow.id + "" : null,
+                content: qlInput
+            }
+        },
+        onCompleted: (data: any) => {
+            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+                appDispatch({
+                    type: "QUERY_EXECUTE_FILTERS",
+                    payload: 2
+                });
+            } else {
+                appDispatch({
+                    type: "QUERY_EXECUTE_FILTERS",
+                    payload: 1
+                });
             }
 
-        ]
-    );
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+
 
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
@@ -281,16 +335,18 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             temp.forEach((item: any) => {
                 if (item.id === selectedRow.id) {
 
-                    createTermBase({variables: {
-                        data: {
-                            projectId: headerData?.id,
-                            sl: headerData?.sl?.code,
-                            tl: appState.selectedLanguage,
-                            sourceTerm: flag === "" ? tbRowData.source : tbSource,
-                            targetTerm: flag === "" ? tbRowData.target : tbTarget,
-                            comment: flag === "" ? tbRowData.comment : tbComment,
+                    createTermBase({
+                        variables: {
+                            data: {
+                                projectId: headerData?.id,
+                                sl: headerData?.sl?.code,
+                                tl: appState.selectedLanguage,
+                                sourceTerm: flag === "" ? tbRowData.source : tbSource,
+                                targetTerm: flag === "" ? tbRowData.target : tbTarget,
+                                comment: flag === "" ? tbRowData.comment : tbComment,
+                            }
                         }
-                    }});
+                    });
 
                     let data = JSON.stringify({
                         contributor: "Azam Alvi",
@@ -341,6 +397,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const handleAdd = () => {
+        createQueryLog();
+
         const newData = qlInput;
         setQlInput(newData);
         const temp = qlData;

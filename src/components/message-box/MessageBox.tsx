@@ -20,7 +20,7 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
                         <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
                         <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{user}</Box>
                         <Box display={'flex'}>
-                            {segId ?
+                            {segId != 0 ?
                                 <>
                                     <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
                                     <Box ml={1} fontSize={'12px'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segId}</Box>
