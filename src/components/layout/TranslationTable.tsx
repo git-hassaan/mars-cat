@@ -1824,9 +1824,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); changeTab(row.id) }}
                                 />
                               </LightTooltip>
-                              <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
-                                <Icons.WarningIcon color="primary" />
-                              </LightTooltipError>
+
+                              {getSegmentTitle(row.id) &&
+
+                                <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
+                                  <Icons.WarningIcon color="primary" />
+                                </LightTooltipError>
+                              }
                             </Box>
                           </TableCell>
                         </TableRow> : ''}
