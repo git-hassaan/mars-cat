@@ -214,6 +214,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     reply: [],
                 });
             }
+            appDispatch({ payload: dataRows.map((row: any) => row.segId), type: "SET_SEGMENT_ID" })
             setQlData(dataRows);
         }
 
@@ -231,7 +232,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }
         },
         onCompleted: (data: any) => {
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
             if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
                 appDispatch({
@@ -244,6 +244,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     payload: 1
                 });
             }
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
 
         }, onError: (error: any) => {
 
@@ -397,6 +399,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const handleAdd = () => {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
         createQueryLog();
 
         const newData = qlInput;
@@ -1094,7 +1097,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                     reply={val.reply}
                                                 />
                                                 :
-                                                val.segId ?
+                                                val.segId != 0 ?
                                                     <MessageBox
                                                         key={index}
                                                         segId={val?.segId}

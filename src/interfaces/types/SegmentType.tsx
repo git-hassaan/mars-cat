@@ -31,6 +31,7 @@ export interface IAppState {
   data: ISegment[];
   pagination: any;
   segments: any;
+  segmentId: any;
   showCode: boolean;
   showWhiteSpace: boolean;
   filters: any;
