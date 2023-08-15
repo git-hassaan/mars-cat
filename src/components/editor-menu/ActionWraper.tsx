@@ -31,6 +31,7 @@ import VERIFY_USER_SETTINGS from 'src/helpers/mutations/verifyUserSettings';
 import { useTranslation } from "react-i18next";
 import CloseIcon from '@material-ui/icons/Close';
 import VERIFY_SEGMENT from "src/helpers/mutations/verifySegment";
+import SPLIT_SEGMENT from "src/helpers/mutations/splitSegment";
 
 interface IProps {
   actionButtons: IButton[];
@@ -167,6 +168,33 @@ const ActionWraper = ({
     }
   });
 
+  const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        segmentId: appState.selectedRow.id,
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
       backgroundColor: theme.palette.common.white,
@@ -196,6 +224,11 @@ const ActionWraper = ({
     if (val === "VERIFY") {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       verifySegment();
+    }
+
+    if (val === "SPLIT") {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      splitSegment();
     }
 
     if (val) {

@@ -23,7 +23,6 @@ import { useMutation } from '@apollo/client';
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
-
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave }: any) => {
   const classes = useStyles({});
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
@@ -93,15 +92,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       alert(error);
     }
   });
-
-  // useEffect(() => {
-  //   if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
-
-  //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-
-  //     applyMachineTranslationOnAllPages();
-  //   }
-  // }, [appState.hitMachineTranslationAllPages]);
 
   const onCut = (e: any) => {
     menuData("cut");
