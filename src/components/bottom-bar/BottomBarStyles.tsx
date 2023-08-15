@@ -161,7 +161,41 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         btmBarStyles: {
             borderRadius: '0 !important',
-        }
+        },
+        loader: {
+            display: "flex",
+            justifyContent: "center",
+            margin: "5% 0"
+        },
+        noRecordFoundContainer: {
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '150px',
+            color: '#878484',
+            fontSize: '18px',
+            '& svg': {
+                width: '190px',
+                height: '150px'
+            },
+            '& .ant-empty-img-1': {
+                fill: '#aeb8c2',
+            },
+            '& .ant-empty-img-2': {
+                fill: '#f5f5f7'
+            },
+            '& .ant-empty-img-3': {
+                fill: '#dce0e6'
+            },
+            '& .ant-empty-img-4': {
+                fill: '#fff'
+            },
+            '& .ant-empty-img-5': {
+                fillOpacity: '0.8',
+                fill: '#f5f5f5'
+            }
+        },
     }),
 );
 

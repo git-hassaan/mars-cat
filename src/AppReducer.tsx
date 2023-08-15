@@ -17,6 +17,7 @@ export const initialState: IAppState = {
   data: [],
   pagination: [],
   segments: [],
+  segmentId: [],
   showCode: false,
   showWhiteSpace: false,
   filters: [],
@@ -726,6 +727,12 @@ const setDraft = (state: IAppState, action: IAction) => {
   return { ...state, data: newData };
 }
 
+const setSegmentId = (state: IAppState, action: IAction) => {
+  const data = action.payload;
+
+  return { ...state, segmentId: data };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -818,6 +825,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setActionStateChanged(state, action);
     case "SET_DRAFT":
       return setDraft(state, action);
+    case "SET_SEGMENT_ID":
+      return setSegmentId(state, action);
     default:
       return state;
   }
