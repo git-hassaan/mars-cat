@@ -183,6 +183,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData }:
                             value={value}
                             appState={appState}
                             appDispatch={appDispatch}
+                            headerData={headerData}
                         />
                         <HistoryTab
                             value={value}
