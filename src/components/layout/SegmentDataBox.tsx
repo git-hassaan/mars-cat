@@ -8,6 +8,7 @@ import {
     Avatar,
     Box,
     Button,
+    CircularProgress,
     Divider,
     FormControlLabel,
     IconButton,
@@ -46,6 +47,8 @@ import { ClassSharp } from "@material-ui/icons";
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import CREATE_QUERY_LOG from "src/helpers/mutations/createQueryLog";
 import GET_QUERY_LOGS from "src/helpers/queries/GetQueryLogs";
+import TranslateIcon from '@material-ui/icons/Translate';
+import GET_SEGMENT_MACHINE_TRANSLATION from "src/helpers/queries/GetSegmentMachineTranslations";
 
 interface IProps {
     selectedRow: ISegment;
@@ -79,6 +82,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const [qlData, setQlData]: any = useState([]);
 
+    const [engine, setEngine]: any = useState("");
+    const [loading, setLoading]: any = useState(false);
+    const [hidden, setHidden]: any = useState([])
+
+
     const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
         setExpanded(isExpanded ? panel : false);
     };
@@ -97,6 +105,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
         GET_QUERY_LOGS, { fetchPolicy: 'no-cache' }
+    );
+
+    const [GetSegmentMachineTranslations, { data: machineTranslationData, error: machineTranslationDataError }] = useLazyQuery(
+        GET_SEGMENT_MACHINE_TRANSLATION, { fetchPolicy: 'no-cache' }
     );
 
     useEffect(() => {
@@ -139,7 +151,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 }
             }
         }
-
     }, [selectedRow, appState.selectedLanguage, appState.isConfirmed]);
 
     useEffect(() => {
@@ -219,6 +230,62 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
 
     }, [queryLogData, appState.selected]);
+
+    useEffect(() => {
+        if (appState.selectedRow) {
+
+            let tl: any = appState.selectedRow?.tl;
+
+            if (tl && engine) {
+                GetSegmentMachineTranslations({
+                    variables: {
+                        sourceSegmentId: appState.selectedRow.id,
+                        tl: appState.selectedLanguage,
+                        engines: [{ name: engine }]
+                    }
+                });
+            }
+        }
+    }, [appState.selectedRow, appState.selectedLanguage, engine]);
+
+    useEffect(() => {
+        if (machineTranslationData) {
+            const translatedText = machineTranslationData.getSegmentMachineTranslations[0].translatedText;
+
+            console.log("engine: ", machineTranslationData.getSegmentMachineTranslations[0].translatedText);
+            if (translatedText) {
+                const updatedData = translationData.map((el: any) => {
+                    const updatedMachineTranslation = el.data.machineTranslation.map((item: any) => {
+                        if (item.engine === engine && item.translatedText === "") {
+                            return {
+                                ...item,
+                                translatedText: translatedText,
+                            };
+                        }
+                        return item;
+                    });
+
+                    return {
+                        ...el,
+                        data: {
+                            ...el.data,
+                            machineTranslation: updatedMachineTranslation,
+                        },
+                    };
+                });
+                setTranslationData(updatedData);
+            } else {
+                setHidden([...hidden, engine])
+            }
+            setLoading(false);
+        }
+    }, [machineTranslationData]);
+
+
+
+
+
+
 
     const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
         errorPolicy: 'all',
@@ -944,64 +1011,77 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         <Box className={classes.mtBox}>
                                                             {item?.data?.machineTranslation.map((engineItem: any) => (
                                                                 <span>
-                                                                    <Box mb='6px' mt="6px">
+                                                                    <Box mb='6px' mt="6px" display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
                                                                         <Typography className={classes.tabHeading}>
                                                                             {t('common.machineTranslation')} ({engineItem.engine})
                                                                         </Typography>
+                                                                        {engineItem.translatedText === "" && !loading && !hidden.includes(engineItem.engine) &&
+                                                                            <IconButton id={"icon-" + engineItem.engine} onClick={() => { setEngine(engineItem.engine); setLoading(true); }}>
+                                                                                <TranslateIcon color="primary" fontSize="small" />
+                                                                            </IconButton>}
+                                                                        {loading && engineItem.engine === engine && !hidden.includes(engineItem.engine) && < CircularProgress id={"progress-" + engineItem.engine} size={24} />}
                                                                     </Box>
-                                                                    <Table className={classes.tableStyles}>
-                                                                        {parseInt(engineItem.matchRate.replace('%', '')) >= 75 ?
+                                                                    {
+                                                                        engineItem.translatedText !== "" &&
+                                                                        <Table className={classes.tableStyles}>
+                                                                            {parseInt(engineItem.matchRate.replace('%', '')) >= 75 ?
 
-                                                                            <TableBody className={classes.tableBody}>
-                                                                                <TableRow
-                                                                                    onClick={(e) => handleClick(e, engineItem)}
-                                                                                    style={{
-                                                                                        display: 'flex',
-                                                                                        justifyContent: 'center',
-                                                                                        alignItems: 'flex-start'
-                                                                                    }}
-                                                                                >
+                                                                                <TableBody className={classes.tableBody}>
+                                                                                    <TableRow
+                                                                                        onClick={(e) => handleClick(e, engineItem)}
+                                                                                        style={{
+                                                                                            display: 'flex',
+                                                                                            justifyContent: 'center',
+                                                                                            alignItems: 'flex-start'
+                                                                                        }}
+                                                                                    >
 
 
-                                                                                    <TableCell className={classes.statusCell}>
-                                                                                        {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
-                                                                                            <Avatar
-                                                                                                className={`${classes.textStatus} bg_success`}
-                                                                                                variant="square">
-                                                                                                {engineItem.matchRate}
-                                                                                            </Avatar>
-                                                                                            :
-                                                                                            <Avatar
-                                                                                                className={`${classes.textStatus} bg_status_light`}
-                                                                                                variant="square">
-                                                                                                {engineItem.matchRate}
-                                                                                            </Avatar>
-                                                                                        }
-                                                                                    </TableCell>
+                                                                                        <TableCell className={classes.statusCell}>
+                                                                                            {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
+                                                                                                <Avatar
+                                                                                                    className={`${classes.textStatus} bg_success`}
+                                                                                                    variant="square">
+                                                                                                    {engineItem.matchRate}
+                                                                                                </Avatar>
+                                                                                                :
+                                                                                                <Avatar
+                                                                                                    className={`${classes.textStatus} bg_status_light`}
+                                                                                                    variant="square">
+                                                                                                    {engineItem.matchRate}
+                                                                                                </Avatar>
+                                                                                            }
+                                                                                        </TableCell>
 
-                                                                                    <TableCell
-                                                                                        className={classes.translationCell}>
-                                                                                        <Typography
-                                                                                            className={classes.textStyles}>
-                                                                                            {engineItem.sourceText}
-                                                                                        </Typography>
-
-                                                                                        <LightTooltip
-                                                                                            title={t('segmentDataBox.pasteMatches') as any}
-                                                                                            placement="bottom"
-                                                                                            arrow
-                                                                                        >
+                                                                                        <TableCell
+                                                                                            className={classes.translationCell}>
                                                                                             <Typography
                                                                                                 className={classes.textStyles}>
-                                                                                                {engineItem.translatedText}
+                                                                                                {engineItem.sourceText}
                                                                                             </Typography>
-                                                                                        </LightTooltip>
-                                                                                    </TableCell>
-                                                                                </TableRow>
-                                                                            </TableBody>
 
-                                                                            : ''}
-                                                                    </Table>
+                                                                                            <LightTooltip
+                                                                                                title={t('segmentDataBox.pasteMatches') as any}
+                                                                                                placement="bottom"
+                                                                                                arrow
+                                                                                            >
+                                                                                                <Typography
+                                                                                                    className={classes.textStyles}>
+                                                                                                    {engineItem.translatedText}
+                                                                                                </Typography>
+                                                                                            </LightTooltip>
+                                                                                        </TableCell>
+                                                                                    </TableRow>
+                                                                                </TableBody>
+
+                                                                                : ''}
+                                                                        </Table>
+                                                                    }
+                                                                    {
+                                                                        hidden.includes(engineItem.engine) &&
+                                                                        <Box> No Translation found</Box>
+                                                                    }
+
                                                                 </span>
                                                             ))}
 
