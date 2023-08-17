@@ -1011,15 +1011,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         <Box className={classes.mtBox}>
                                                             {item?.data?.machineTranslation.map((engineItem: any) => (
                                                                 <span>
-                                                                    <Box mb='6px' mt="6px" display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
+                                                                    <Box mb='6px' mt="6px" mr="6px" display={'flex'} justifyContent={'space-between'} alignItems={'center'} minHeight={'44px'}>
                                                                         <Typography className={classes.tabHeading}>
                                                                             {t('common.machineTranslation')} ({engineItem.engine})
                                                                         </Typography>
                                                                         {engineItem.translatedText === "" && !loading && !hidden.includes(engineItem.engine) &&
-                                                                            <IconButton id={"icon-" + engineItem.engine} onClick={() => { setEngine(engineItem.engine); setLoading(true); }}>
+                                                                            <IconButton size="small" id={"icon-" + engineItem.engine} onClick={() => { setEngine(engineItem.engine); setLoading(true); }}>
                                                                                 <TranslateIcon color="primary" fontSize="small" />
                                                                             </IconButton>}
-                                                                        {loading && engineItem.engine === engine && !hidden.includes(engineItem.engine) && < CircularProgress id={"progress-" + engineItem.engine} size={24} />}
+                                                                        {loading && engineItem.engine === engine && !hidden.includes(engineItem.engine) && < CircularProgress id={"progress-" + engineItem.engine} size={20} />}
                                                                     </Box>
                                                                     {
                                                                         engineItem.translatedText !== "" &&
@@ -1077,14 +1077,22 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                 : ''}
                                                                         </Table>
                                                                     }
-                                                                    {
-                                                                        hidden.includes(engineItem.engine) &&
-                                                                        <Box> No Translation found</Box>
+                                                                    {hidden.includes(engineItem.engine) &&
+                                                                        <Table className={classes.emptyTableStyles}>
+                                                                            <TableBody className={classes.tableBody}>
+                                                                                <TableRow>
+                                                                                    <TableCell
+                                                                                        className={classes.translationCell}>
+                                                                                        <Typography className={classes.textStyles}>
+                                                                                            No translation found
+                                                                                        </Typography>
+                                                                                    </TableCell>
+                                                                                </TableRow>
+                                                                            </TableBody>
+                                                                        </Table>
                                                                     }
-
                                                                 </span>
                                                             ))}
-
                                                         </Box>
                                                     }
                                                 </span>
