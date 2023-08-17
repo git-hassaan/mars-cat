@@ -79,9 +79,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const { t } = useTranslation();
     const [expanded, setExpanded]: any = useState(false);
     const { renderTags } = useRenderTags();
-
     const [qlData, setQlData]: any = useState([]);
-
     const [engine, setEngine]: any = useState("");
     const [loading, setLoading]: any = useState(false);
     const [hidden, setHidden]: any = useState([])
@@ -159,13 +157,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         if (data) {
-
             let temp = translationData;
             let id = selectedRow?.id;
             let d = data?.getSegmentTranslations;
-
             let qaReport = d.qaReport;
-
 
             appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
 
@@ -281,12 +276,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }, [machineTranslationData]);
 
-
-
-
-
-
-
     const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
         errorPolicy: 'all',
         variables: {
@@ -319,8 +308,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             alert(error);
         }
     });
-
-
 
     const [tbSource, setTbSource]: any = useState("");
     const [tbTarget, setTbTarget]: any = useState("");
@@ -1125,8 +1112,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     </Snackbar>
                                 </Box>
                                 <Box className={classes.queryBox}>
-
-
                                     <Box>
                                         <TextField
                                             id="qlText"
