@@ -563,21 +563,21 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setselectedValue((event.target as HTMLInputElement).value);
     };
 
-    const copyLink = () => {
-        navigator?.clipboard?.writeText(`http://localhost:3000/questions?id=${headerData?.id}`).then(function () {
-            console.log('Async: Copying to clipboard was successful!');
-        }, function (err) {
-            console.error('Async: Could not copy text: ', err);
-        })
-    }
-
     // const copyLink = () => {
-    //     navigator?.clipboard?.writeText("https://marseditorstage.marshub.com/questions").then(function () {
+    //     navigator?.clipboard?.writeText(`http://localhost:3000/questions?id=${headerData?.id}`).then(function () {
     //         console.log('Async: Copying to clipboard was successful!');
     //     }, function (err) {
     //         console.error('Async: Could not copy text: ', err);
     //     })
     // }
+
+    const copyLink = () => {
+        navigator?.clipboard?.writeText(`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`).then(function () {
+            console.log('Async: Copying to clipboard was successful!');
+        }, function (err) {
+            console.error('Async: Could not copy text: ', err);
+        })
+    }
 
     function addTbScroll() {
         document?.querySelector('#tbId')?.scrollIntoView({
