@@ -363,7 +363,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             </Box>
                         </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
-                            <img src="/assets/images/logo.png" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
+                            <img src="/assets/images/logo.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
                         </Box>
                     </Box>
                 </Toolbar>

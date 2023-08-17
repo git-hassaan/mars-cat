@@ -563,8 +563,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setselectedValue((event.target as HTMLInputElement).value);
     };
 
+    // const copyLink = () => {
+    //     navigator?.clipboard?.writeText(`http://localhost:3000/questions?id=${headerData?.id}`).then(function () {
+    //         console.log('Async: Copying to clipboard was successful!');
+    //     }, function (err) {
+    //         console.error('Async: Could not copy text: ', err);
+    //     })
+    // }
+
     const copyLink = () => {
-        navigator?.clipboard?.writeText("https://www.marscat.ai/project/questions?id=20210712103").then(function () {
+        navigator?.clipboard?.writeText(`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`).then(function () {
             console.log('Async: Copying to clipboard was successful!');
         }, function (err) {
             console.error('Async: Could not copy text: ', err);
@@ -1094,7 +1102,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                             <>
                                 <Box mb='6px' mt='6px' display="flex" justifyContent="space-between">
                                     <Typography className={classes.tabHeading}>{t('segmentDataBox.queryLog')}</Typography>
-                                    <Tooltip title="https://www.marscat.ai/project/questions?id=20210712103">
+                                    <Tooltip title={`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`}>
                                         <Link onClick={() => {
                                             copyLink();
                                             handleAlertClick({ vertical: 'bottom', horizontal: 'right' })

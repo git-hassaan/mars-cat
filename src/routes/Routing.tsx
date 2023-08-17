@@ -3,6 +3,7 @@ import ProjectList from 'src/pages/projects/ProjectList';
 import Home from 'src/pages/home/Home';
 import CreateProject from 'src/pages/projects/CreateProject';
 import HomeHeader from 'src/components/header/HomeHeader';
+import AnswerQueryLog from 'src/pages/projects/AnswerQueryLog';
 
 
 function Routing() {
@@ -26,6 +27,7 @@ function Routing() {
                     <Route path="/" element={<ProjectListWithHeader />} />
                     <Route path="/home" element={<Home />} />
                     <Route path="/create-project" element={<CreateProjectWithHeader />} />
+                    <Route path="/questions" element={<AnswerQueryLog />} />
                 </Routes>
             </div>
         </BrowserRouter>
