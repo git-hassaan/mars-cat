@@ -449,6 +449,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderLeft: '1px solid #e0e0e0 !important',
             borderRight: '1px solid #e0e0e0 !important',
         },
+        emptyTableStyles: {
+            borderTop: '1px solid #e0e0e0 !important',
+            borderRight: '1px solid #e0e0e0 !important',
+        },
         tooltipStyles: {
             fontSize: '12px',
             color: '#868686'
