@@ -713,6 +713,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
       if (docContent) {
         // target1 = cleanSave(docContent);
+
+        const isPropagation = propagaionData.some((innerArray: any) => {
+          return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
+        });
+
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
@@ -729,6 +734,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isLocked: rows.isLocked,
           tStatusType: rows.tStatusType,
           tStatusValue: rows.tStatusValue,
+          isPropagationOn: isPropagation,
           isAT: (rows.tStatusType === 'AT' || rows.tStatusType === 'cAT'),
           isConfirmed: rows.isConfirmed ? true : false
         });
@@ -829,8 +835,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       setDraft(!draft);
     }
     if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
-      keyCode = e.nativeEvent.data.charCodeAt(0);
-      keyName = String.fromCharCode(keyCode);
+      if (e?.nativeEvent?.data) {
+        keyCode = e?.nativeEvent?.data?.charCodeAt(0);
+        keyName = String.fromCharCode(keyCode);
+      }
 
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
@@ -872,7 +880,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             for (let i = 0; i < idArray.length; i++) {
               // if (idArray[i] !== row.id) {
               appState.data.forEach((item: any) => {
-                if (item.id === idArray[i]) {
+                if (item.id === idArray[i] && !item.isLocked) {
                   let editorHTML = document.getElementById(
                     "custom-editor" + idArray[i]
                   );
