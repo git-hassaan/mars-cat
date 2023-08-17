@@ -1821,7 +1821,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
                                 <Icons.HelpOutlineRoundedIcon
                                   style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, color: appState.segmentId.includes(row.id + "") ? '#3d80c3' : '' }}
-                                  onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); changeTab(row.id) }}
+                                  onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => { e.stopPropagation(); appState.selected = row.id; handlePropagation(); changeTab(row.id) }}
                                 />
                               </LightTooltip>
 
