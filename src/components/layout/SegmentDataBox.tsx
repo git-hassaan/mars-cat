@@ -214,7 +214,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
                     message: queryLog[i].content,
                     date: queryLog[i].createdAt,
-                    user: queryLog[i].userId,
+                    user: queryLog[i].user,
                     link: "Translator's name",
                     isReply: 0,
                     reply: [],

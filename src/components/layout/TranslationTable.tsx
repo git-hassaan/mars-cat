@@ -75,7 +75,6 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
-
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState }: IProps) => {
@@ -983,7 +982,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (res && res.length > 0) {
         setTranslationData(res);
         let result = res.filter((row: any) => row.id === selected);
-        if (result[0] && result[0]?.target) {
+        if (result[0]) { //  && result[0]?.target
           handleInput('isForState', result[0]);
           onSaveSegments(result[0], 1);
 
