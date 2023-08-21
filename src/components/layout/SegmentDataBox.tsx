@@ -289,18 +289,18 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         },
         onCompleted: (data: any) => {
 
-            if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-                appDispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 2
-                });
-            } else {
-                appDispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 1
-                });
-            }
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+            // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+            //     appDispatch({
+            //         type: "QUERY_EXECUTE_FILTERS",
+            //         payload: 2
+            //     });
+            // } else {
+            //     appDispatch({
+            //         type: "QUERY_EXECUTE_FILTERS",
+            //         payload: 1
+            //     });
+            // }
+            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
 
         }, onError: (error: any) => {
@@ -453,7 +453,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const handleAdd = () => {
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
         createQueryLog();
 
         const newData = qlInput;

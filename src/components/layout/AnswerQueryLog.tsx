@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Paper,
     Table,
@@ -12,45 +12,113 @@ import {
     Typography,
     Box,
 } from '@material-ui/core';
-import useStyles from "../../pages/projects/AnswerQueryLogStyles";
+import useStyles from "../../components/layout/AnswerQueryLogStyles";
 import EditIcon from '@material-ui/icons/Edit';
 import SaveIcon from '@material-ui/icons/Save';
 import { useNavigate } from 'react-router-dom';
+import ANSWER_PUBLIC_QUERY_LOG from 'src/helpers/mutations/answerPublicQueryLog';
+import { useLazyQuery, useMutation } from '@apollo/client';
+import GET_PUBLIC_QUERY_LOGS from 'src/helpers/queries/GetPublicQueryLogs';
 
 
 export default function AnswerQueryLog() {
     const classes = useStyles({});
-
     const [editedIndex, setEditedIndex] = useState(-1);
     const [editedAnswer, setEditedAnswer] = useState('');
+    const [id, setId] = useState('');
+    const [userName, setUserName] = useState('');
 
-    const [queryLog, setQueryLog] = useState([
-        {
-            fileName: 'Test_current-Products-Export-2023-May-29-1232（Content ID199&252).xlsx.sdlxliff',
-            question: 'How are you?',
-            answer: 'hello hi',
+    const [answerPublicQueryLog, { loading: loadingAnswerPublicQueryLog }] = useMutation(ANSWER_PUBLIC_QUERY_LOG, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                questionId: id,
+                answer: editedAnswer,
+                username: userName,
+                type: null,
+            }
         },
-        {
-            fileName: 'Test_current-Products-Export-2023-May-29-1232（Content ID199&252).xlsx.sdlxliff',
-            question: 'How are you?',
-            answer: 'hello hi',
-        },
-        // Add more log entries here
-    ]);
+        onCompleted: (data: any) => {
 
-    const handleEditClick = (index: any, answer: any) => {
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+    const [queryLog, setQueryLog]: any = useState([]);
+
+    const [GetPublicQueryLogs, { data: queryPublicLogData, error: queryPublicLogError }] = useLazyQuery(
+        GET_PUBLIC_QUERY_LOGS, { fetchPolicy: 'no-cache' }
+    );
+
+    useEffect(() => {
+        const currentURL = window.location.href;
+        const projectId = currentURL.substring(currentURL.indexOf('=') + 1);
+
+        if (projectId) {
+
+            GetPublicQueryLogs({
+                variables: {
+                    projectId: projectId,
+                    // segmentId: 'null',
+                }
+            });
+        }
+    }, []);
+
+    useEffect(() => {
+        if (queryPublicLogData) {
+            let queryLog = queryPublicLogData.getPublicQueryLogs;
+
+            let dataRows = [];
+
+            for (let i = 0; i < queryLog.length; i++) {
+                dataRows.push({
+                    id: queryLog[i].id,
+                    segId: queryLog[i].segmentId,
+                    question: queryLog[i].content,
+                    date: queryLog[i].createdAt,
+                    user: queryLog[i].user,
+                    answers: queryLog[i].answers,
+                    fileName: "PENDING"
+                });
+            }
+
+            setQueryLog(dataRows);
+        }
+
+    }, [queryPublicLogData]);
+
+    const handleEditClick = (id: any, userName: any, answer: any, index: any) => {
         setEditedIndex(index);
         setEditedAnswer(answer);
+
+        setId(id);
+        setUserName(userName);
     };
 
-    const handleSaveClick = (index: any) => {
-        // Update the answer in the queryLog array
-        const updatedQueryLog = [...queryLog];
-        updatedQueryLog[index].answer = editedAnswer;
+    const handleSaveClick = (id: any) => {
+        const updatedQueryLog = queryLog.map((question: any) => {
+            if (question.id === id) {
+                return {
+                    ...question,
+                    type: null,
+                    answers: [
+                        ...(question.answers || []),
+                        { answer: editedAnswer }, // Append the edited answer
+                    ],
+                    username: userName,
+                };
+            }
+            return question;
+        });
+
         setQueryLog(updatedQueryLog);
-        // Reset the editedIndex and editedAnswer
         setEditedIndex(-1);
         setEditedAnswer('');
+        answerPublicQueryLog();
+
     };
 
     const navigate = useNavigate();
@@ -87,7 +155,7 @@ export default function AnswerQueryLog() {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {queryLog.map((logEntry, index) => (
+                            {queryLog && queryLog.map((logEntry: any, index: any) => (
                                 <TableRow key={index} className={classes.rowStyles}>
                                     <TableCell style={{ width: '25%' }} className={classes.tblData}>{logEntry.fileName}</TableCell>
                                     <TableCell style={{ width: '35%' }} className={classes.tblData}>{logEntry.question}</TableCell>
@@ -102,17 +170,17 @@ export default function AnswerQueryLog() {
                                                 onChange={(e) => setEditedAnswer(e.target.value)}
                                             />
                                         ) : (
-                                            logEntry.answer
+                                            logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : ''
                                         )}
                                     </TableCell>
                                     <TableCell style={{ width: '5%' }} className={classes.tblData}>
                                         {editedIndex === index ? (
-                                            <IconButton size='medium' onClick={() => handleSaveClick(index)}>
+                                            <IconButton size='medium' onClick={() => handleSaveClick(logEntry.id)}>
                                                 <SaveIcon fontSize='small' />
                                             </IconButton>
                                         ) : (
                                             <IconButton size='medium'
-                                                onClick={() => handleEditClick(index, logEntry.answer)}
+                                                onClick={() => handleEditClick(logEntry.id, logEntry.user, logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : '', index)}
                                             >
                                                 <EditIcon fontSize='small' />
                                             </IconButton>
@@ -127,4 +195,8 @@ export default function AnswerQueryLog() {
         </Box>
 
     );
+}
+
+function appDispatch(arg0: { type: string; payload: number; }) {
+    throw new Error('Function not implemented.');
 }
