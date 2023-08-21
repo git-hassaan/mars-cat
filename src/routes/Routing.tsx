@@ -3,7 +3,7 @@ import ProjectList from 'src/pages/projects/ProjectList';
 import Home from 'src/pages/home/Home';
 import CreateProject from 'src/pages/projects/CreateProject';
 import HomeHeader from 'src/components/header/HomeHeader';
-import AnswerQueryLog from 'src/pages/projects/AnswerQueryLog';
+import AnswerQueryLog from 'src/components/layout/AnswerQueryLog';
 
 
 function Routing() {

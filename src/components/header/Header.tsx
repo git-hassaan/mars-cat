@@ -38,6 +38,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
 
+
     const { t } = useTranslation();
 
     const [openSetting, setOpenSetting] = useState(false);
@@ -129,7 +130,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         //     isLocked: appState.searchFilters?.isLocked,
         //     isUnLocked: appState.searchFilters?.isUnLocked
         // }
-    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
+    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify, appState.selectedService.code]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -152,7 +153,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     // console.log('urlLangVal1',headerData.tl);
 
     const [service, setService] = useState(serviceVal);
-    const currentStatus = userType?.translate ? t('common.translated') : t('common.reviewed');
+    const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
         setOpen((prevOpen) => !prevOpen);
@@ -209,11 +210,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         if (data?.getFileProgress) {
-
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-
-
         }
     }, [data]);
 
@@ -222,7 +219,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
         if (data && data?.getFileProgress) {
-            let segmentPercentage = userType?.translate ? data.getFileProgress?.percentTranslated : data.getFileProgress?.percentReviewed;
+            let segmentPercentage = appState.selectedService.code === "translation" ? data.getFileProgress?.percentTranslated : data.getFileProgress?.percentReviewed;
             //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
             // console.log('convertdata ===> ', data.getFileProgress);
             return <Box width={250} ml={8.5}>
@@ -232,8 +229,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{segmentValue}/{data?.getFileProgress?.totalSegments} {t('common.segments')}</Typography>
                 </Box>
-                {segmentPercentage &&
+                {segmentPercentage ?
                     <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
+                    : segmentPercentage === 0 ?
+                        < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
+                        : ''
                 }
 
             </Box>;

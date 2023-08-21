@@ -5,7 +5,7 @@ const GET_QUERY_LOGS = gql`query GetQueryLogs($projectId: String!, $fileId: Stri
         id
         segmentId
         content
-        userId
+        user
         createdAt
     }
   

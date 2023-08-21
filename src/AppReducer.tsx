@@ -81,7 +81,7 @@ const setQAReport = (state: IAppState, action: IAction) => {
 };
 
 const setTranslationDataLoading = (state: IAppState, action: IAction) => {
-
+  state.selected = 0;
   state.translationDataLoading = action?.payload;
 
   return { ...state };
