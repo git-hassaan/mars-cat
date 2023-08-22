@@ -58,7 +58,7 @@ code {
 }
 
 .bg_success {
-  background-color: #43A047 !important;
+  background-color: #44b545 !important;
 }
 
 .bg_secondary {
@@ -108,7 +108,7 @@ code {
   width: -webkit-fill-available;
 }
 
-.handleBottom{
+.handleBottom {
   padding-bottom: 320px
 }
 
@@ -147,15 +147,15 @@ code {
   color: #F77D3D !important;
 }
 
-.disableInput{
+.disableInput {
   -webkit-user-modify: read-only;
 }
 
-.sourceText{
+.sourceText {
   word-break: break-word !important;
 }
 
-.targetText{
+.targetText {
   word-break: break-word !important;
 
 }

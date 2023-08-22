@@ -113,7 +113,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData }:
                             <Icons.ExpandLessIcon className={classes.expandIcon} />
                         )}
                     </IconButton>
-                    <AppBar position="static" color="default">
+                    <AppBar position="static" color="default" style={{ backgroundColor: 'transparent' }}>
                         <Tabs
                             indicatorColor="primary"
                             textColor="primary"

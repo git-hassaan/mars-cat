@@ -627,7 +627,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         iconStyles: {
-            color: '#3d80c3'
+            color: '#3d80c3',
+            '&.noRipple': {
+                // Disable the ripple effect
+                pointerEvents: 'none',
+            },
         },
         tbTextFeild: {
             width: '100% !important',
@@ -751,7 +755,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         loading: {
             display: 'contents'
-        }
+        },
     }),
 );
 

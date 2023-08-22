@@ -49,6 +49,8 @@ import CREATE_QUERY_LOG from "src/helpers/mutations/createQueryLog";
 import GET_QUERY_LOGS from "src/helpers/queries/GetQueryLogs";
 import TranslateIcon from '@material-ui/icons/Translate';
 import GET_SEGMENT_MACHINE_TRANSLATION from "src/helpers/queries/GetSegmentMachineTranslations";
+import ExpandLessIcon from '@material-ui/icons/ExpandLess';
+import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 
 interface IProps {
     selectedRow: ISegment;
@@ -791,8 +793,17 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         <Accordion className={classes.addTerm} onChange={handleChangeIcon('panel')}>
                                             <AccordionSummary
                                                 expandIcon={expanded === 'panel' ?
-                                                    <RemoveIcon fontSize="small" className={classes.iconStyles} /> :
-                                                    <AddIcon fontSize="small" className={classes.iconStyles} />}
+                                                    <Box>
+                                                        <ExpandMoreIcon fontSize="small" />
+                                                        <RemoveIcon fontSize="small" className={classes.iconStyles} />
+                                                    </Box>
+                                                    :
+                                                    <Box>
+                                                        <AddIcon fontSize="small" className={classes.iconStyles} />
+                                                        <ExpandMoreIcon fontSize="small" />
+
+                                                    </Box>}
+
                                                 aria-controls="panel1a-content"
                                                 id="panel1a-header"
                                             >
@@ -802,6 +813,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                     </Typography>
                                                 </Box>
                                             </AccordionSummary>
+
                                             <AccordionDetails>
                                                 <Box
                                                     className={classes.tbFields}
@@ -941,7 +953,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                         arrow
                                                                                                     >
                                                                                                         <MessageIcon
-                                                                                                            className={classes.commentIcon} />
+                                                                                                            style={{ color: row.comment !== "" ? '#3d80c3' : '#0000008a' }} className={classes.commentIcon} />
                                                                                                     </LightTooltip>
                                                                                                 </Box>
 
