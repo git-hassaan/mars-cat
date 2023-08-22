@@ -1347,7 +1347,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     appDispatch({
       type: "SELECTED",
-      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, isTrackChanges: actionState.trackChanges },
+      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, isTrackChanges: actionState.trackChanges, currentPage: currentPage },
     });
   };
 
