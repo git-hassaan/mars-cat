@@ -42,7 +42,7 @@ export const initialState: IAppState = {
   currentUser: {},
   isConfirmed: 0,
   isActionStateChanged: false,
-  qaReport: []
+  qaReport: [],
 };
 
 let focus: any;
@@ -51,11 +51,13 @@ let handlePropagation: Function;
 let saveSegment: Function;
 let menuData: Function;
 let isTrackChanges: any;
+let currentPage: any;
 
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
   saveSegment = action?.payload.handleSav;
   focus = state.selected;
+  currentPage = action?.payload.currentPage;
   menuData = action.payload.menuData;
   isTrackChanges = action?.payload.isTrackChanges;
   let r: any = state.data.find((item: any) => item.id === focus);
@@ -647,9 +649,10 @@ const confirmBitUpdate = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const moveToNextRange = () => {
+const moveToNextRange = (data: any, nextSegCount: number) => {
+  const currentSegment = data.find((row: any) => row.segmentCount === nextSegCount);
+  const nextSegment = document?.getElementById("custom-editor" + currentSegment.id);
   setTimeout(() => {
-    const nextSegment = document.getElementById(`custom-editor${focus + 1}`);
     if (nextSegment) {
       nextSegment.focus();
       const range = document.createRange();
@@ -658,13 +661,13 @@ const moveToNextRange = () => {
       range.collapse(false);
       selection?.removeAllRanges();
       selection?.addRange(range);
+      focus = currentSegment.id;
     }
-    focus += 1;
   }, 10);
 }
 
-const handleTrackChanges = (row: any, shouldAccept: boolean) => {
-  const div = document.getElementById("custom-editor" + row.id);
+const handleTrackChanges = (id: any, shouldAccept: boolean) => {
+  const div: any = document.getElementById("custom-editor" + id);
   ["ins", "del", "font", "u"].forEach(tag => {
     if (div && div.querySelector(tag) !== null) {
       div.querySelectorAll(tag).forEach((node: any) => {
@@ -677,30 +680,38 @@ const handleTrackChanges = (row: any, shouldAccept: boolean) => {
       });
     }
   })
-  row.target = div?.innerHTML;
-  return row;
+  const updatedSegment = div?.innerHTML;
+  return updatedSegment;
 }
 
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   const { data, isAccept, isMove, toAll } = action.payload;
-  let allowed, rowsToSave: any = [];
+  let allowed: boolean = false, rowsToSave: any = [];
+  let newSegmentCount: number = 0;
+  state.data?.forEach((row: any, index: number) => {
+    if (row.id === state.selectedRow.id) {
 
-  data?.forEach((row: any) => {
-    if (!toAll && !isMove) {
-      let prevRow = row.target;
-      row = handleTrackChanges(row, isAccept);
-      if (prevRow !== row.target) {
-        rowsToSave.push(row);
+      const div = document.getElementById("custom-editor" + row.id);
+
+      if (!toAll && !isMove && div) {
+        const prevHtml = div.innerHTML;
+        const newHtml = handleTrackChanges(row.id, isAccept);
+        console.log(newHtml, " === ", prevHtml)
+
+        if (prevHtml !== newHtml) {
+          rowsToSave.push(row);
+        }
+      } else if (!toAll && isMove && div) {
+        const prevHtml = div.innerHTML;
+        const newHtml = handleTrackChanges(row.id, isAccept);
+        console.log(newHtml, " === ", prevHtml)
+
+        allowed = !row.segmentCount.toString().includes(0);
+        newSegmentCount = index + 2 + (currentPage - 1) * 10;
+        if (prevHtml !== newHtml) {
+          rowsToSave.push(row)
+        }
       }
-    } else if (!toAll && isMove && row.id === focus) {
-      let prevRow = row.target;
-      row = handleTrackChanges(row, isAccept);
-      allowed = row.segmentCount + 1 <= data.length;
-      if (prevRow !== row.target) {
-        rowsToSave.push(row)
-      }
-    } else {
-      // console.log("Work in appReducer for All Changes.\n Thanks :)")
     }
   });
 
@@ -708,7 +719,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
     saveSegment(rowsToSave, 1);
   }
   if (isMove && allowed) {
-    moveToNextRange();
+    moveToNextRange(data, newSegmentCount);
   }
   return { ...state }
 }

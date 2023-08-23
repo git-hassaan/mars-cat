@@ -92,7 +92,10 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         progressTextStyle: {
             fontSize: 13,
-            marginBottom: 2
+            marginBottom: 2,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center'
         },
         modalContentTitle: {
             fontSize: 14,
@@ -159,6 +162,19 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         logoStyle: {
             cursor: 'pointer'
+        },
+        refreshIcon: {
+            width: '16px',
+            height: '16px',
+            display: 'flex',
+        },
+        refreshBtn: {
+            width: '17px !important',
+            height: '17px !important',
+            '&:hover': {
+                width: '17px !important',
+                height: '17px !important',
+            }
         }
     }),
 );

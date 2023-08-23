@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, MouseEvent, useReducer } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import { Trans, useTranslation } from 'react-i18next';
@@ -14,8 +14,9 @@ import { useLazyQuery } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
 import AppReducer, { initialState } from "../../AppReducer";
 import { useNavigate } from 'react-router-dom';
-// import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
+import RefreshIcon from '@material-ui/icons/Refresh';
+import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 
 interface IProps {
     setThemeType: Function,
@@ -45,12 +46,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [openShortcut, setOpenShortcut] = useState(false);
     const [open, setOpen] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
-
+    const [toggleProgress, setToggleProgress] = useState(false);
     const navigate = useNavigate();
 
     const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
         GET_CURRENT_USER_DETAILS
     );
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
+    const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
     const navigatePtojectList = () => {
         navigate('/');
@@ -82,12 +85,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang]);
 
-
-    // let [file1, setFile1] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0] : null);
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
-    // console.log(fileId, ' fileId : projectId ', projectId, ' targetLang; ', targetLang);
 
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
 
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
@@ -96,6 +95,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         getCurrentUserDetails();
+        setTimeout(() => {
+            setToggleProgress(!toggleProgress)
+        }, 20000);
     }, []);
 
     useEffect(() => {
@@ -105,7 +107,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
     useEffect(() => {
-        //fileId, projectId, targetLang, currentPage
         if (fileId && targetLang) {
             if (appState.searchFilters?.queryExecute) {
                 appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -124,13 +125,19 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 })
             }
         }
-        // {
-        //     isEmpty: appState.searchFilters?.isEmpty,
-        //         targetSameAsSource: appState.searchFilters?.targetSameAsSource,
-        //     isLocked: appState.searchFilters?.isLocked,
-        //     isUnLocked: appState.searchFilters?.isUnLocked
-        // }
-    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify, appState.selectedService.code]);
+    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
+
+    useEffect(() => {
+        if (fileId && targetLang) {
+            GetFileProgress({
+                variables: {
+                    projectId: projectId,
+                    fileId: fileId,
+                    tl: targetLang,
+                }
+            })
+        }
+    }, [fileId, targetLang, appState.selectedService.code, toggleProgress]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -193,12 +200,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const status = [
         {
             name: t('common.translated'),
-            value: data?.getFileProgress?.totalTranslated,
+            value: progressData?.getFileProgress?.totalTranslated,
             class: `${classes.translatedProgress}`
         },
         {
             name: t('common.reviewed'),
-            value: data?.getFileProgress?.totalReviewed,
+            value: progressData?.getFileProgress?.totalReviewed,
             class: `${classes.reviewProgress} ${classes.root}`
         },
         {
@@ -227,7 +234,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{currentStatus}</Typography>
                     <Typography component={'span'} variant="body2"
-                        className={classes.progressTextStyle}>{segmentValue}/{data?.getFileProgress?.totalSegments} {t('common.segments')}</Typography>
+                        className={classes.progressTextStyle}><IconButton onClick={() => setToggleProgress(!toggleProgress)} className={classes.refreshBtn}><RefreshIcon className={classes.refreshIcon} /></IconButton>{segmentValue}/{data?.getFileProgress?.totalSegments} {t('common.segments')}</Typography>
                 </Box>
                 {segmentPercentage ?
                     <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
