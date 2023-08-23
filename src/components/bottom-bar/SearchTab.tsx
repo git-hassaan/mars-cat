@@ -113,7 +113,16 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                     searchTerm: text,
                     type: flag === "s" ? "source" : "translation"
                 }
-            });
+            }).then(response => {
+                setTimeout(() => {
+                    setLoading(false);
+                }, 1000);
+            })
+                .catch(error => {
+                    setTimeout(() => {
+                        setLoading(false);
+                    }, 1000);
+                });;
         }
     }
 
@@ -220,6 +229,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                         size="small"
                         variant="contained"
                         color="primary"
+                        disabled={!text}
                         onClick={() => getConcordanceSearch()}
                         disableElevation
                     >

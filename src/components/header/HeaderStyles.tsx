@@ -175,6 +175,15 @@ export const useStyles = makeStyles((theme: Theme) =>
                 width: '17px !important',
                 height: '17px !important',
             }
+        },
+        fileNameBtn: {
+            '& .MuiButton-label': {
+                maxWidth: '150px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                display: 'block'
+            }
         }
     }),
 );
