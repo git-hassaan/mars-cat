@@ -163,12 +163,26 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
     const handleRemoveClick = (id: any) => {
         const list: any = [...rows];
-        const updatedList = list.filter((row: any) => row.id !== id);
+        const updatedList = list.filter((row: any, i:any) => i !== id);
         const currentKeyTerms = actionState.common[8].children;
-        const updatedKeyTerms = currentKeyTerms.filter((row: any) => row.id !== id);
+        const updatedKeyTerms = currentKeyTerms.filter((row: any,  i:any) => i !== id);
         actionState.common[8].children = updatedKeyTerms;
         setRows(updatedList);
         setShowConfirm(false);
+
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        // console.log('actionStateVal',actionStateVal);
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
     };
 
     const handleClearAll = () => {
@@ -178,6 +192,18 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         actionState.common[8].children = [];
         setRows(list);
         setShowConfirm(false);
+
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
     };
 
     const handleConfirm = () => {
@@ -199,19 +225,37 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     };
 
     const handleSave = () => {
-        const result = rows.filter((row: any) => row.term.trim() !== "" || row.translation.trim() !== "");
-        actionState.common[8].expand = result;
+        const result = rows.filter((row: any) => row.title.trim() !== "" || row.value.trim() !== "");
+
+        let filters = [];
+        for(let k = 0; k < result.length; k++) {
+            filters.push({ title: result[k].title, value: result[k].value });
+        }
+
+        actionState.common[8].children = filters;
         setRows(result);
         setEdit(!isEdit);
         setDisable(true);
         setOpenRow(true);
+
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
     };
 
     const handleAdd = () => {
         let uid = rows && rows.length > 0 ? rows[rows.length - 1].id + 1 : 1;
-        setRows((prevRows: Array<{ id: number, term: string, translation: string }>): any => [
+        setRows((prevRows: Array<{ id: number, title: string, value: string }>): any => [
             ...prevRows,
-            { id: uid, term: "", translation: "" }
+            { id: uid, title: "", value: "" }
         ]);
         setEdit(true);
         setClearAll(false);
@@ -280,8 +324,21 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             setIsAllChecked(0);
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        // console.log('actionStateVal',actionStateVal);
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
     };
+
     const handleCheck = (event: any, name: any) => {
         let punctuation = punctuationChild;
         let space = spacesChild;
@@ -335,7 +392,21 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        // console.log('actionStateVal',actionStateVal);
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
+        // appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
     const { t } = useTranslation()
     const common = (
@@ -857,8 +928,8 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                                                     size="small"
                                                                                     //
                                                                                     style={{ width: "100%" }}
-                                                                                    value={row.term}
-                                                                                    name="term"
+                                                                                    value={row.title}
+                                                                                    name="title"
                                                                                     onChange={(e) =>
                                                                                         handleInputChange(e, i)
                                                                                     }
@@ -871,8 +942,8 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                                                     size="small"
                                                                                     //
                                                                                     style={{ width: "100%" }}
-                                                                                    value={row.translation}
-                                                                                    name="translation"
+                                                                                    value={row.value}
+                                                                                    name="value"
                                                                                     onChange={(e) =>
                                                                                         handleInputChange(e, i)
                                                                                     }
@@ -886,7 +957,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                                                 <Link
                                                                                     component="button"
                                                                                     variant="body2"
-                                                                                    onClick={() => handleRemoveClick(row.id)}
+                                                                                    onClick={() => handleRemoveClick(i)}
                                                                                 >
                                                                                     {t('verify.remove')}
                                                                                 </Link>
