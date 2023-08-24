@@ -401,38 +401,43 @@ const ActionWraper = ({
 
   useEffect(() => {
 
-    // console.log('dd','sd');
+    // console.log('dd',appState.isActionStateChanged);
     // alert('sd');
-    verifyUserSettings({
-      variables: {
-        data: [
-          {
-            title: 'Basic',
-            checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
-            value: 'basic',
-            children: actionState.basic
-          }, {
-            title: 'Common',
-            checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
-            value: 'common',
-            children: actionState.common
-          }, {
-            title: 'Advance',
-            checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
-            value: 'advance',
-            children: actionState.advance
-          }, {
-            title: 'Exclude Segments',
-            checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
-            value: 'excludeSegments',
-            children: actionState.excludeSegments
-          }
-        ]
-      }
-    })
 
-    // VERIFY_USER_SETTINGS
-  }, [actionState.basic, actionState.common, actionState.advance, actionState.excludeSegments, appState.isActionStateChanged]);
+      if(appState.isActionStateChanged != 0) {
+          verifyUserSettings({
+              variables: {
+                  data: [
+                      {
+                          title: 'Basic',
+                          checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
+                          value: 'basic',
+                          children: actionState.basic
+                      }, {
+                          title: 'Common',
+                          checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
+                          value: 'common',
+                          children: actionState.common
+                      }, {
+                          title: 'Advance',
+                          checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
+                          value: 'advance',
+                          children: actionState.advance
+                      }, {
+                          title: 'Exclude Segments',
+                          checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
+                          value: 'excludeSegments',
+                          children: actionState.excludeSegments
+                      }
+                  ]
+              }
+          })
+      }
+
+      // actionState.basic, actionState.common, actionState.advance, actionState.excludeSegments,
+
+      // VERIFY_USER_SETTINGS
+  }, [appState.isActionStateChanged]);
 
   useEffect(() => {
     if (saveAlert !== '') {

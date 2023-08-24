@@ -41,7 +41,7 @@ export const initialState: IAppState = {
   segmentFilters: {},
   currentUser: {},
   isConfirmed: 0,
-  isActionStateChanged: false,
+  isActionStateChanged: 0,
   qaReport: [],
 };
 

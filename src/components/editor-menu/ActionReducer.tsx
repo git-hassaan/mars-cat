@@ -213,7 +213,7 @@ export const intialState: IState = {
                 {
                     title: "Engine",
                     value: "engine",
-                    inputValue: "Google Translate",
+                    inputValue: "Google",
                 },
                 {
                     title: "Similarity threshold (%, 50% ~ 100%)",
@@ -228,7 +228,7 @@ export const intialState: IState = {
                 {
                     title: "Show diff",
                     value: "showDiff",
-                    inputValue: false,
+                    checked: false,
                 }
             ],
         },
