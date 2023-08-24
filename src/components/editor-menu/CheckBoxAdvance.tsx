@@ -53,6 +53,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
         let advanceFound: any = appState?.currentUser.settings;
         let excludeFound: any = appState?.currentUser.settings;
 
+        // console.log('advanceFound',advanceFound);
 
         if (advanceFound) {
             let advance: any = JSON.parse(advanceFound);
@@ -99,9 +100,8 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
                         tempChild.similarity = child.inputValue;
                     } else if (child.value === "percentage") {
                         tempChild.percentage = child.inputValue;
-                    }
-                    else if (child.value === "showDiff") {
-                        tempChild.showDiff = child.inputValue;
+                    } else if (child.value === "showDiff") {
+                        tempChild.showDiff = child.checked;
                     }
                 });
             }
@@ -147,6 +147,22 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
         if (temp.percentage > 100) temp.percentage = 100;
         else if (temp.percentage < 1) temp.percentage = 1;
         setChildValue(temp);
+
+
+
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        // console.log('actionStateVal',actionStateVal);
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
     };
 
     const handleChangeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -185,7 +201,19 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             setChildValue(temp);
         }
 
-        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        // console.log('actionStateVal',actionStateVal);
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
     };
 
     const handleCheck = (event: any, name: any) => {
@@ -220,7 +248,20 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             setChecked(checked.filter((checkedItem: any) => checkedItem !== name));
         }
 
-        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
+        let actionStateVal = 1;
+
+        if(appState.isActionStateChanged == 0) {
+            actionStateVal = 1;
+        } else if(appState.isActionStateChanged == 1) {
+            actionStateVal = 2;
+        } else if(appState.isActionStateChanged == 2) {
+            actionStateVal = 1;
+        }
+
+        // console.log('actionStateVal',actionStateVal);
+
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
+        // appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const handleExcludeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -335,11 +376,11 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
         let temp: any = false;
         // console.log(actionState.advance[1].expand[3], "AAAAAAAA")
         if (event.target.checked) {
-            actionState.advance[1].expand[3].value = event.target.checked;
+            actionState.advance[1].children[3].checked = event.target.checked;
             temp = true;
         }
         else {
-            actionState.advance[1].expand[3].value = event.target.checked;
+            actionState.advance[1].children[3].checked = event.target.checked;
             temp = false;
         }
 
@@ -457,7 +498,10 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
                                     <b>{t('verify.engine')}</b>
                                 </InputLabel>
                             </Box>
-                            <TextField
+
+                            {/*{JSON.stringify(childValue)}*/}
+                            {/*e = {childValue.engine}*/}
+                            {childValue.engine != "" && <TextField
                                 id="outlined-select-currency"
                                 select
                                 variant="outlined"
@@ -471,6 +515,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
                                     </MenuItem>
                                 ))}
                             </TextField>
+                            }
 
                             <Box mb={0.5} mt={3}>
                                 <InputLabel shrink>
@@ -509,6 +554,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
                             />
 
                             <Box mt={1}>
+                                {/*sf {childValue.showDiff?'1':'0'}*/}
                                 <FormControlLabel
                                     control={
                                         <Checkbox
