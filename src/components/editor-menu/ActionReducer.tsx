@@ -186,7 +186,7 @@ export const intialState: IState = {
             title: "Camel Case Mismatch",
             value: "forbidden_words",
             checked: false,
-            inputValue: "alpha beta gemma mega gega",
+            inputValue: "",
         },
         {
             title: "Camel Case Mismatch",
@@ -357,7 +357,7 @@ const whiteSpaces = (state: IState, action: IAction) => {
 
                 if (targetDoc || sourceDoc) {
                     targetDoc.innerHTML = targetDoc?.innerHTML?.replace(/\ /g, "•").replace(/\&nbsp;/g, "•");
-                    if(targetDoc.innerHTML == '•') {
+                    if (targetDoc.innerHTML == '•') {
                         targetDoc.innerHTML = '';
                     }
                 }

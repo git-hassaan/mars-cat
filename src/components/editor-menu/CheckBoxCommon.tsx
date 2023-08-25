@@ -28,7 +28,7 @@ import {
     DialogContentText,
 } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
-import {IAppState} from "../../interfaces/types/SegmentType";
+import { IAppState } from "../../interfaces/types/SegmentType";
 interface IProps {
     actionState: IState;
     appState: IAppState;
@@ -60,9 +60,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         let forbid = "";
         let vMissmatch = "";
         let commonArray: any = actionState.common;
-        // let commonFound: any = localStorage.getItem("common");
         let commonFound: any = appState?.currentUser.settings;
-
 
         if (commonFound) {
             let common: any = JSON.parse(commonFound);
@@ -70,15 +68,12 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
             commonArray = common ? common.children : [];
             actionState.common = commonArray;
-        } else localStorage.setItem("common", JSON.stringify(actionState.common));
+        }
 
         commonArray.forEach((parent: any) => {
             if (parent.checked === true) {
                 temp.push(parent.value);
-                if (parent.value === "forbidden_words") forbid = parent.inputValue;
-                else if (parent.value === "variable_missmatch")
-                    vMissmatch = parent.inputValue;
-                else if (parent.value === "punctuation_mismatch") {
+                if (parent.value === "punctuation_mismatch") {
                     parent.children.forEach((child: any) => {
                         if (child.checked === true) {
                             punctuation.push(child.value);
@@ -97,6 +92,11 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                     keyterm.push(row);
                 });
             }
+            else if (parent.value === "variable_missmatch") {
+                vMissmatch = parent.inputValue;
+            } else if (parent.value === "forbidden_words") {
+                forbid = parent.inputValue;
+            }
         });
 
         setChecked(temp);
@@ -108,9 +108,6 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     }, []);
 
     useEffect(() => {
-        let check: any = localStorage.getItem("common");
-        if (check)
-            localStorage.setItem("common", JSON.stringify(actionState.common));
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
     }, [checked, punctuationChild, variable, forbidden, rows]);
@@ -158,25 +155,25 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             });
         }
 
-        appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const handleRemoveClick = (id: any) => {
         const list: any = [...rows];
-        const updatedList = list.filter((row: any, i:any) => i !== id);
+        const updatedList = list.filter((row: any, i: any) => i !== id);
         const currentKeyTerms = actionState.common[8].children;
-        const updatedKeyTerms = currentKeyTerms.filter((row: any,  i:any) => i !== id);
+        const updatedKeyTerms = currentKeyTerms.filter((row: any, i: any) => i !== id);
         actionState.common[8].children = updatedKeyTerms;
         setRows(updatedList);
         setShowConfirm(false);
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -195,11 +192,11 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -228,7 +225,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         const result = rows.filter((row: any) => row.title.trim() !== "" || row.value.trim() !== "");
 
         let filters = [];
-        for(let k = 0; k < result.length; k++) {
+        for (let k = 0; k < result.length; k++) {
             filters.push({ title: result[k].title, value: result[k].value });
         }
 
@@ -240,11 +237,11 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -266,16 +263,29 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         setOpen(true);
     };
     const handleClose = () => {
-        const result = actionState.common[8].children;
-        setRows(result);
+        if (expand === "VO" || expand === "FO") {
+            let actionStateVal = 1;
+
+            if (appState.isActionStateChanged == 0) {
+                actionStateVal = 1;
+            } else if (appState.isActionStateChanged == 1) {
+                actionStateVal = 2;
+            } else if (appState.isActionStateChanged == 2) {
+                actionStateVal = 1;
+            }
+            appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
+        } else {
+            const result = actionState.common[8].children;
+            setRows(result);
+        }
         setOpen(false);
     };
     const handleVariable = (event: any) => {
-        actionState.common[7].value = event.target.value;
+        actionState.common[7].inputValue = event.target.value;
         setVariable(event.target.value);
     };
     const handleForbidden = (event: any) => {
-        actionState.common[11].value = event.target.value;
+        actionState.common[11].inputValue = event.target.value;
         setForbidden(event.target.value);
     };
     const handleChangeAll = (event: any) => {
@@ -326,11 +336,11 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -395,11 +405,11 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -863,6 +873,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                     variant="outlined"
                                     size="small"
                                     defaultValue="\{\d+}"
+                                    value={variable}
                                     onChange={handleVariable}
                                 />
                                 <Box mt={1}>
