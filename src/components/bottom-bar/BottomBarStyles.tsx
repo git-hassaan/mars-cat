@@ -64,17 +64,15 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         QATable: {
             '& thead tr th': {
+                textAlign: 'left',
                 '&:nth-child(1)': {
-                    width: '15%'
+                    width: '8%'
                 },
                 '&:nth-child(2)': {
-                    width: '35%'
+                    width: '72%'
                 },
                 '&:nth-child(3)': {
-                    width: '35%'
-                },
-                '&:nth-child(4)': {
-                    width: '15%'
+                    width: '20%'
                 },
             },
             '& .MuiSvgIcon-root': {
@@ -195,7 +193,7 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fillOpacity: '0.8',
                 fill: '#f5f5f5'
             }
-        },
+        }
     }),
 );
 
