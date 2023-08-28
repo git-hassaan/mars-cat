@@ -229,7 +229,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             let segmentPercentage = appState.selectedService.code === "translation" ? data.getFileProgress?.percentTranslated : data.getFileProgress?.percentReviewed;
             //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
             // console.log('convertdata ===> ', data.getFileProgress);
-            return <Box width={250} ml={8.5}>
+            return <Box width={250} ml={5}>
                 <Box className={classes.progressStatus}>
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{currentStatus}</Typography>
@@ -323,6 +323,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 aria-controls={open ? 'menu-list-grow' : undefined}
                                 aria-haspopup="true"
                                 onClick={handleToggle}
+                                className={classes.fileNameBtn}
                             >
                                 {fileName}
                             </Button>

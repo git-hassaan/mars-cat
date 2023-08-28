@@ -231,7 +231,7 @@
     },
     "verifyResult": {
         "title": "Verify Result",
-        "segment": "Segment",
+        "segment": "Seg.",
         "details": "Details",
         "severity": "Severity",
         "status": "Status"

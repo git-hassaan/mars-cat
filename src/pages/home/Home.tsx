@@ -191,6 +191,8 @@ const Home = () => {
                                 expanded={expanded}
                                 setExpanded={setExpanded}
                                 actionState={actionState}
+                                verify={verify}
+
                             />
                         </>
                     </Box>

@@ -231,9 +231,9 @@
     },
     "verifyResult": {
         "title": "cn-VERIFY RESULT",
-        "segment": "cn-SEGMENT",
-        "details": "cn-DETAILS",
-        "severity": "cn-SEVERITY",
+        "segment": "cn-Seg.",
+        "details": "cn-Details",
+        "severity": "cn-Severity",
         "status": "cn-STATUS"
     },
     "qa": {

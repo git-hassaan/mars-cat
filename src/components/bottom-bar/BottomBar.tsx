@@ -32,9 +32,10 @@ interface IProps {
     expanded: any;
     setExpanded: any;
     headerData: any;
+    verify: any;
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
@@ -191,7 +192,11 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData }:
                             source={appState?.selectedRow?.source}
 
                         />
-                        <VerifyTab value={value} />
+                        <VerifyTab
+                            headerData={headerData}
+                            appState={appState}
+                            verify={verify}
+                            value={value} />
                         <QAReport
                             value={value}
                             appState={appState}
