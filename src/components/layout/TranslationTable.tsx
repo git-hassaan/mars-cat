@@ -212,7 +212,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       data: {
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
-        tl: appState.selectedLanguage
+        tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
