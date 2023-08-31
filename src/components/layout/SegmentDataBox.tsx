@@ -51,6 +51,14 @@ import TranslateIcon from '@material-ui/icons/Translate';
 import GET_SEGMENT_MACHINE_TRANSLATION from "src/helpers/queries/GetSegmentMachineTranslations";
 import ExpandLessIcon from '@material-ui/icons/ExpandLess';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import DELETE_TERM_BASE_DETAIL from "src/helpers/mutations/deleteTermBaseDetail";
+import {
+    Dialog,
+    DialogTitle,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+} from "@material-ui/core";
 
 interface IProps {
     selectedRow: ISegment;
@@ -73,6 +81,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
     );
 
+    const [deleteTermBaseDetail, { loading: deleteTermBase }] = useMutation(DELETE_TERM_BASE_DETAIL, {
+        errorPolicy: 'all',
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
     const [qlInput, setQlInput] = useState("");
@@ -84,7 +102,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [qlData, setQlData]: any = useState([]);
     const [engine, setEngine]: any = useState("");
     const [loading, setLoading]: any = useState(false);
-    const [hidden, setHidden]: any = useState([])
+    const [hidden, setHidden]: any = useState([]);
+    const [recall, setRecall]: any = useState(false);
+    const [showConfirm, setShowConfirm] = React.useState(false);
+    const [removeTbId, setRemoveTbId]: any = useState(null);
 
 
     const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
@@ -113,7 +134,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         if (selectedRow) {
-            // let res = translationData.filter((item: any) => (item.id === selectedRow.id ));
 
             let res = translationData.filter(function (item: any) {
                 if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
@@ -122,10 +142,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 return true;
             });
 
-            if ((res && res[0]) && appState.isConfirmed == 0) {
+            let objectWithUnassignedTbId = res[0]?.data?.tBTranslation?.find((item: any) => !item.tbId);
+
+            if ((res && res[0]) && (appState.isConfirmed == 0) && !objectWithUnassignedTbId) {
 
             } else if (appState.isConfirmed !== 1) {
-
                 let sl = selectedRow?.sl;
                 let tl = selectedRow?.tl;
                 let source = selectedRow?.source;
@@ -133,7 +154,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 setTranslationDataFlag(true);
 
                 if (tl && source) {
-
                     GetSegmentTranslations({
                         variables: {
                             sourceText: source,
@@ -144,14 +164,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                         }
                     });
 
-                    // alert(appState.isConfirmed);
                     if (appState.isConfirmed == 2) {
                         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 0 })
                     }
                 }
             }
         }
-    }, [selectedRow, appState.selectedLanguage, appState.isConfirmed]);
+    }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
         addRow("");
@@ -437,11 +456,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
             });
-
             setTranslationData(tempArr);
             setTbSource("");
             setTbTarget("");
             setTbComment("");
+            setRecall(!recall);
         }
     };
 
@@ -565,14 +584,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setselectedValue((event.target as HTMLInputElement).value);
     };
 
-    // const copyLink = () => {
-    //     navigator?.clipboard?.writeText(`http://localhost:3000/questions?id=${headerData?.id}`).then(function () {
-    //         console.log('Async: Copying to clipboard was successful!');
-    //     }, function (err) {
-    //         console.error('Async: Could not copy text: ', err);
-    //     })
-    // }
-
     const copyLink = () => {
         navigator?.clipboard?.writeText(`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`).then(function () {
             console.log('Async: Copying to clipboard was successful!');
@@ -592,6 +603,38 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             {error?.message}
         </div>
     }
+
+    const handleTbDelete = () => {
+        deleteTermBaseDetail({
+            variables: { id: removeTbId }, // Assuming your mutation takes the id as a variable
+        })
+            .then((response) => {
+                // Check the response for success, and update the state if needed
+                if (response.data && response.data.deleteTermBaseDetail.status === 'ok') {
+                    // Deletion was successful, update the state to reflect the changes
+                    const updatedTranslationData = translationData.map((item: any) => {
+                        if (item.id === selectedRow.id) {
+                            const updatedTBTranslation = item.data.tBTranslation.filter((row: any) => row.tbId !== removeTbId);
+                            return { ...item, data: { ...item.data, tBTranslation: updatedTBTranslation } };
+                        }
+                        return item;
+                    });
+
+                    setTranslationData(updatedTranslationData);
+                } else {
+                    console.error('Failed to delete tBTranslation:', response.data?.deleteTermBaseDetail.error);
+                }
+            })
+            .catch((error) => {
+                // Handle any errors that occur during the mutation
+                console.error('Error deleting tBTranslation:', error);
+            });
+        setShowConfirm(false);
+    }
+
+    const handleNo = () => {
+        setShowConfirm(false);
+    };
 
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
@@ -916,18 +959,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                 {row.sourceText}
                                                                                             </Typography>
 
-                                                                                            {/* <TableCell className={classes.tblStatusCell}>
-
-                                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
-                                                                                            <Avatar className={`${classes.textStatus} bg_success`} variant="square">
-                                                                                                {row.matchRate}
-                                                                                            </Avatar>
-                                                                                            :
-                                                                                            <Avatar className={`${classes.textStatus} bg_status_light`} variant="square">
-                                                                                                {row.matchRate}
-                                                                                            </Avatar>
-                                                                                        }
-                                                                                    </TableCell> */}
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
@@ -956,17 +987,19 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                             style={{ color: row.comment !== "" ? '#3d80c3' : '#0000008a' }} className={classes.commentIcon} />
                                                                                                     </LightTooltip>
                                                                                                 </Box>
-
-                                                                                                <Box display={'flex'}
-                                                                                                    justifyContent={'center'}
-                                                                                                    alignItems={'center'}>
-                                                                                                    <IconButton
-                                                                                                        className={classes.deleteIconButton}
-                                                                                                        size="small">
-                                                                                                        <DeleteIcon
-                                                                                                            className={classes.commentIcon} />
-                                                                                                    </IconButton>
-                                                                                                </Box>
+                                                                                                {row.isOwner &&
+                                                                                                    <Box display={'flex'}
+                                                                                                        justifyContent={'center'}
+                                                                                                        alignItems={'center'}>
+                                                                                                        <IconButton
+                                                                                                            className={classes.deleteIconButton}
+                                                                                                            size="small"
+                                                                                                            onClick={() => { setShowConfirm(true); setRemoveTbId(row.tbId) }}>
+                                                                                                            <DeleteIcon
+                                                                                                                className={classes.commentIcon} />
+                                                                                                        </IconButton>
+                                                                                                    </Box>
+                                                                                                }
                                                                                             </Box>
                                                                                         </Box>
 
@@ -1003,6 +1036,53 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             }
                                             )}
                                     </TableContainer>
+
+                                    {showConfirm && (
+                                        <Box>
+                                            <Dialog
+                                                open={showConfirm}
+                                                onClose={handleNo}
+                                                aria-labelledby="alert-dialog-title"
+                                                aria-describedby="alert-dialog-description"
+                                                classes={{ paper: classes.paper }}
+                                                className={classes.dialogBoxWrap}
+                                                BackdropProps={{
+                                                    style: { backgroundColor: 'transparent', boxShadow: 'none' }
+                                                }}
+                                            >
+                                                <DialogTitle
+                                                    className={classes.dialogTitle}
+                                                    id="alert-dialog-title"
+                                                >
+                                                    {t('qa.confirmDelete')}
+                                                </DialogTitle>
+
+                                                <DialogContent
+                                                    className={classes.dialogContent}
+                                                >
+                                                    <DialogContentText id="alert-dialog-description">
+                                                        {t('verify.areYouSure')}
+                                                    </DialogContentText>
+                                                </DialogContent>
+
+                                                <DialogActions
+                                                    className={classes.dialogActions}
+                                                >
+                                                    <Button
+                                                        onClick={() => handleTbDelete()}
+                                                        color="primary"
+                                                        variant="contained"
+                                                        autoFocus
+                                                    >
+                                                        {t('verify.yes')}
+                                                    </Button>
+                                                    <Button onClick={handleNo} autoFocus>
+                                                        {t('qa.no')}
+                                                    </Button>
+                                                </DialogActions>
+                                            </Dialog>
+                                        </Box>
+                                    )}
                                 </Box>
                             </>
                         </TabPanel>
@@ -1210,10 +1290,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                 </Box>
                             </>
                         </TabPanel>
-                    </Box>
+                    </Box >
                     : ""}
-            </Paper>
-        </Box>
+            </Paper >
+        </Box >
     );
 };
 

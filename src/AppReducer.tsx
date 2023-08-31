@@ -303,6 +303,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           row.tStatusType = "";
           row.tStatusValue = "";
           handlePropagation("", row);
+          isTrackChanges && saveSegment(row, 1);
         }
       }
     });
@@ -619,14 +620,14 @@ const confirmData = (state: IAppState, action: IAction) => {
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (row.isLocked === false) {
-        row.state = 'translated';
+        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         row.isConfirmed = true;
       }
     })
   }
   else {
     if (rowsToSave.id === focus && rowsToSave.isLocked === false) {
-      rowsToSave.state = 'translated';
+      rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
       rowsToSave.isConfirmed = true;
     }
   }

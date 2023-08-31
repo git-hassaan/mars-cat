@@ -32,7 +32,7 @@ import { useMutation } from '@apollo/client';
 import SAVE_QA_REPORT from "src/helpers/mutations/saveQAReport";
 import { useLazyQuery } from "@apollo/client";
 import GET_SEGMENT_REPORTS from "src/helpers/queries/GetSegmentReports";
-
+import DELETE_QA_REPORT from "src/helpers/mutations/deleteQAReport";
 
 interface IProps {
     value: string;
@@ -46,8 +46,9 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [isAddQuery, setIsAddQuery] = useState(false);
-    const { t } = useTranslation()
-
+    const { t } = useTranslation();
+    const [removeIndex, setRemoveIndex]: any = useState(null);
+    const [recall, setRecall] = useState(false);
 
     const [GetSegmentReports, { data, error }] = useLazyQuery(
         GET_SEGMENT_REPORTS, { fetchPolicy: 'no-cache' }
@@ -70,6 +71,16 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     const [rows, setRows]: any = useState([]);
 
     const [saveQAReport, { loading: loadingAcceptRejectSegments }] = useMutation(SAVE_QA_REPORT, {
+        errorPolicy: 'all',
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+    const [deleteQAReport, { loading: deleteLoading }] = useMutation(DELETE_QA_REPORT, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
 
@@ -125,13 +136,15 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
             }
 
         }
-    }, [appState.selectedRow, appState.selectedLanguage]);
+    }, [appState.selectedRow, appState.selectedLanguage, recall]);
 
     useEffect(() => {
         if (data) {
             let qaReport = data?.getSegmentReports;
 
             let dataRows = [];
+
+            console.log(qaReport, "QAREPORT")
 
             for (let i = 0; i < qaReport.length; i++) {
                 dataRows.push({
@@ -142,6 +155,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                     category: qaReport[i].errorCategory,
                     severity: qaReport[i].errorSeverity,
                     isSaved: true,
+                    qaId: qaReport[i].id,
                 });
             }
 
@@ -186,7 +200,8 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
         setRows(list);
     };
 
-    const handleConfirm = () => {
+    const handleConfirm = (i: any) => {
+        setRemoveIndex(i);
         setShowConfirm(true);
     };
 
@@ -194,10 +209,27 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
         setShowConfirm(false);
     };
 
-    const handleRemoveClick = (i: any) => {
-        const list = [...rows];
-        list.splice(i, 1);
-        setRows(list);
+    const handleRemoveClick = () => {
+
+        const rowToDelete = rows[removeIndex];
+
+        if (showConfirm) {
+
+            deleteQAReport({
+                variables: { id: rowToDelete.qaId },
+            })
+                .then((response) => {
+                    const list = [...rows];
+                    list.splice(removeIndex, 1);
+                    setRows(list);
+                })
+                .catch((error) => {
+                    // Handle any errors that occur during the mutation
+                    console.error('Error deleting row:', error);
+                });
+        }
+
+        // Close the confirmation dialog
         setShowConfirm(false);
     };
 
@@ -243,6 +275,8 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
         }
 
         saveQAReport({ variables: { data: data } });
+        setIsAddQuery(false);
+        setRecall(!recall);
 
         // setDisable(true);
         // setOpenRow(true);
@@ -442,7 +476,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                                         // delete icon
                                                                         <IconButton
                                                                             size="medium"
-                                                                            onClick={handleConfirm}
+                                                                            onClick={() => handleConfirm(i)}
                                                                         >
                                                                             <DeleteIcon
                                                                                 fontSize="small"
@@ -452,56 +486,58 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                                     )}
                                                                 </TableCell>
                                                             </>
-
-                                                            {showConfirm && (
-                                                                <Box>
-                                                                    <Dialog
-                                                                        open={showConfirm}
-                                                                        onClose={handleNo}
-                                                                        aria-labelledby="alert-dialog-title"
-                                                                        aria-describedby="alert-dialog-description"
-                                                                        classes={{ paper: classes.paper }}
-                                                                        className={classes.dialogBoxWrap}
-                                                                        BackdropProps={{
-                                                                            style: { backgroundColor: 'transparent', boxShadow: 'none' }
-                                                                        }}
-                                                                    >
-                                                                        <DialogTitle
-                                                                            className={classes.dialogTitle}
-                                                                            id="alert-dialog-title"
-                                                                        >
-                                                                            {t('qa.confirmDelete')}
-                                                                        </DialogTitle>
-
-                                                                        <DialogContent
-                                                                            className={classes.dialogContent}
-                                                                        >
-                                                                            <DialogContentText id="alert-dialog-description">
-                                                                                {t('verify.areYouSure')}
-                                                                            </DialogContentText>
-                                                                        </DialogContent>
-
-                                                                        <DialogActions
-                                                                            className={classes.dialogActions}
-                                                                        >
-                                                                            <Button
-                                                                                onClick={() => handleRemoveClick(i)}
-                                                                                color="primary"
-                                                                                variant="contained"
-                                                                                autoFocus
-                                                                            >
-                                                                                {t('verify.yes')}
-                                                                            </Button>
-                                                                            <Button onClick={handleNo} autoFocus>
-                                                                                {t('qa.no')}
-                                                                            </Button>
-                                                                        </DialogActions>
-                                                                    </Dialog>
-                                                                </Box>
-                                                            )}
                                                         </TableRow>
                                                     );
                                                 })}
+
+                                                {showConfirm && (
+                                                    <Box>
+                                                        <Dialog
+                                                            open={showConfirm}
+                                                            onClose={handleNo}
+                                                            aria-labelledby="alert-dialog-title"
+                                                            aria-describedby="alert-dialog-description"
+                                                            classes={{ paper: classes.paper }}
+                                                            className={classes.dialogBoxWrap}
+                                                            BackdropProps={{
+                                                                style: { backgroundColor: 'transparent', boxShadow: 'none' }
+                                                            }}
+                                                        >
+                                                            <DialogTitle
+                                                                className={classes.dialogTitle}
+                                                                id="alert-dialog-title"
+                                                            >
+                                                                {t('qa.confirmDelete')}
+                                                            </DialogTitle>
+
+                                                            <DialogContent
+                                                                className={classes.dialogContent}
+                                                            >
+                                                                <DialogContentText id="alert-dialog-description">
+                                                                    {t('verify.areYouSure')}
+                                                                </DialogContentText>
+                                                            </DialogContent>
+
+                                                            <DialogActions
+                                                                className={classes.dialogActions}
+                                                            >
+                                                                <Button
+                                                                    onClick={() => handleRemoveClick()}
+                                                                    color="primary"
+                                                                    variant="contained"
+                                                                    autoFocus
+                                                                >
+                                                                    {t('verify.yes')}
+                                                                </Button>
+                                                                <Button onClick={handleNo} autoFocus>
+                                                                    {t('qa.no')}
+                                                                </Button>
+                                                            </DialogActions>
+                                                        </Dialog>
+                                                    </Box>
+                                                )}
+
+
                                             </TableBody>
 
                                             <Box
