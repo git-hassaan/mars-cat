@@ -462,51 +462,29 @@ const mergeSegments = (state: IAppState, action: IAction) => {
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
-    // console.log('action.payload',action.payload);
     const text = action.payload.translatedText;
-    const type = action.payload.__typename;
-    const source = action.payload.sourceText;
-
-    let from = action.payload?.from;
+    let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
-
-    if (typeof action.payload.tmName != "undefined") {
-      flag = 'TM';
-    }
-
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
-
         row.tStatusType = flag;
-        let from = (flag === 'AT') ? action.payload.engine : 'TM: ' + action.payload?.tmName;
-        // let tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
-        // console.log(' -=-=->> ', tStatusValue);
+        let from = (flag === 'AT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
-
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (doc) {
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
-            if (doc?.innerHTML?.includes(source) && type?.includes("TBTranslationResponse")) {
-              const replacedText = doc.innerHTML.replaceAll(source, text)
-              doc.innerHTML = withTags ? renderTags(replacedText) : replacedText.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
-            }
-            else if (type === "TMTranslationResponse") {
-              doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
-            }
+            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
           }
         }
-
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
       }
     });
   }
-
-
   return { ...state };
 };
 
