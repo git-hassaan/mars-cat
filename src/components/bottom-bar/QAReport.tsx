@@ -170,7 +170,6 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                     severity: "Minor",
                     isSaved: false,
                     segmentId: rowId,
-                    // qaId: 
                 });
                 setTimeout(() => {
                     setIsAddQuery(false);
