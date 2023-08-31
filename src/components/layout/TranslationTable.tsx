@@ -1756,7 +1756,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
                             onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
-                            onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                            onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
@@ -1792,6 +1792,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 }}
                               /> : */}
                             <div
+                              style={{ display: 'contents' }}
                               dangerouslySetInnerHTML={{
                                 __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                               }}
@@ -1841,7 +1842,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               }
                             </Box>
                           </TableCell>
-                        </TableRow> : ''}
+                        </TableRow > : ''}
 
                       </>
                     ))}

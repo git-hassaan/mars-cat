@@ -14,8 +14,7 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
     return (
         <Box className={classes.boxWrap}>
             <Box className={classes.commentBoxWrap} height={'auto'} mb={3}>
-                <Typography className="content" component={'span'}>{message}</Typography>
-                <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: message.replace(/\n/g, '<br />') }} />                <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
                     <Box display={'flex'} alignItems={'center'}>
                         <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
                         <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{user}</Box>
@@ -46,8 +45,7 @@ const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, 
             {isReply === 1 && reply.length ?
                 reply.map((item: any) =>
                     <Box className={classes.replyBoxWrap} height={'auto'} mb={3}>
-                        <Typography className="content" component={'span'}>{item.message}</Typography>
-                        <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                        <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: item.message.replace(/\n/g, '<br />') }} />                        <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
                             <Box display={'flex'} alignItems={'center'}>
                                 <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
                                 <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{item.user}</Box>
