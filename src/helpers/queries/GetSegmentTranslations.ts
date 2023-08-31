@@ -26,6 +26,7 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String
             from
             contributor
             lastModified
+            isOwner
     }
   }
   }`;
