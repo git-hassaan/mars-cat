@@ -194,7 +194,7 @@ export const useStyles = makeStyles((theme: Theme) =>
                 filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
             },
             '& .MuiInputBase-root': {
-                padding: '13px 16px'
+                padding: '13px 16px',
             },
             '& .MuiInputLabel-outlined': {
                 transform: 'translate(16px, 13px) scale(1)',
@@ -205,12 +205,43 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
             '& textarea': {
                 fontSize: 13
-            }
+            },
+            '& .MuiOutlinedInput-root.Mui-focused': {
+                '& fieldset': {
+                    border: '1px solid #f77d3d !important',
+                    outline: 'none !important'
+                }
+            },
+            '& .MuiOutlinedInput-root': {
+                '&:hover fieldset': {
+                    borderColor: '#E5E5E5',
+                },
+            },
         },
         addQueryBtn: {
             height: 34,
-            minWidth: 90,
-            marginTop: 16
+            minWidth: 70,
+            marginTop: 16,
+            padding: '4px 8px'
+        },
+        shareBtn: {
+            height: 34,
+            minWidth: 70,
+            marginTop: 16,
+            backgroundColor: '#4b8ac7',
+            color: '#ffffff',
+            marginLeft: '10px',
+            padding: '4px 6px',
+            '&:hover': {
+                backgroundColor: '#146dc3'
+            }
+        },
+        replyIcon: {
+            transform: 'scaleX(-1)',
+            '& svg': {
+                color: '#ffffff',
+                display: 'flex',
+            }
         },
         copyLink: {
             fontSize: 12,
