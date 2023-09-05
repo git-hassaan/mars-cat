@@ -195,6 +195,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
             '& .MuiInputBase-root': {
                 padding: '13px 16px',
+
             },
             '& .MuiInputLabel-outlined': {
                 transform: 'translate(16px, 13px) scale(1)',
@@ -204,7 +205,8 @@ export const useStyles = makeStyles((theme: Theme) =>
                 transform: 'translate(14px, -4px) scale(0.9) !important'
             },
             '& textarea': {
-                fontSize: 13
+                fontSize: 13,
+                padding: '13px 16px',
             },
             '& .MuiOutlinedInput-root.Mui-focused': {
                 '& fieldset': {
@@ -217,17 +219,18 @@ export const useStyles = makeStyles((theme: Theme) =>
                     borderColor: '#E5E5E5',
                 },
             },
+            '& .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-formControl.MuiInputBase-multiline.MuiOutlinedInput-multiline': {
+                padding: 0,
+            }
         },
         addQueryBtn: {
-            height: 34,
+            height: 32,
             minWidth: 70,
-            marginTop: 16,
             padding: '4px 8px'
         },
         shareBtn: {
-            height: 34,
+            height: 32,
             minWidth: 70,
-            marginTop: 16,
             backgroundColor: '#4b8ac7',
             color: '#ffffff',
             marginLeft: '10px',
@@ -242,6 +245,12 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#ffffff',
                 display: 'flex',
             }
+        },
+        sideBarScroll: {
+            width: '100%',
+            height: '100%',
+            overflow: 'hidden',
+            position: 'relative',
         },
         copyLink: {
             fontSize: 12,
@@ -393,19 +402,31 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         qlBox: {
             maxHeight: '280px',
-            overflowY: 'scroll',
             display: 'flex',
             alignItems: 'flex-end',
-            flexDirection: 'column'
+            flexDirection: 'column',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: '-20px',
+            right: '-14.1px',
+            overflowY: 'scroll',
+
         },
         radioWrapper: {
             display: 'flex',
-            flexDirection: 'row'
+            flexDirection: 'row',
+            '& .MuiFormControlLabel-root': {
+                marginLeft: '-7px !important',
+            }
         },
         radioLabel: {
             '& .MuiFormControlLabel-label': {
-                fontSize: '14px',
-                marginRight: '20px'
+                fontSize: '13px',
+                marginRight: '8px',
+            },
+            '& .MuiIconButton-root': {
+                padding: '6px',
             }
         },
         alertIcon: {
@@ -775,7 +796,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
         },
         top: {
-            color: '#1a90ff',
+            color: '#F77D3D',
             animationDuration: '1500ms',
             left: 0,
             position: 'relative',

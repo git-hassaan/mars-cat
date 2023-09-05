@@ -23,7 +23,7 @@ import { useMutation } from '@apollo/client';
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad }: any) => {
   const classes = useStyles({});
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -138,6 +138,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onTranslated = (e: any) => {
+    setLoad(true);
     menuData("translated");
   };
 
