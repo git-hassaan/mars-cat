@@ -24,6 +24,7 @@ import {
     TableRow,
     Tabs,
     TextField,
+    TextareaAutosize,
     Tooltip,
     Typography
 } from "@material-ui/core";
@@ -59,6 +60,8 @@ import {
     DialogContent,
     DialogContentText,
 } from "@material-ui/core";
+import ReplyIcon from '@material-ui/icons/Reply';
+
 
 interface IProps {
     selectedRow: ISegment;
@@ -1192,17 +1195,63 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                         <TabPanel value={value} index="query">
                             <>
-                                <Box mb='6px' mt='6px' display="flex" justifyContent="space-between">
-                                    <Typography className={classes.tabHeading}>{t('segmentDataBox.queryLog')}</Typography>
-                                    <Tooltip title={`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`}>
-                                        <Link onClick={() => {
-                                            copyLink();
-                                            handleAlertClick({ vertical: 'bottom', horizontal: 'right' })
-                                        }} className={`${classes.copyLink} clickable_icon`}>
-                                            {t('segmentDataBox.copyLink')}{" "}
-                                            <Icons.LinkOutlinedIcon style={{ marginLeft: 7 }} />
-                                        </Link>
-                                    </Tooltip>
+                                <Box mt={3} className={classes.queryBox}>
+
+                                    <TextField
+                                        id="qlText"
+                                        className={classes.queryField}
+                                        placeholder={t('segmentDataBox.enterQuery') as any}
+                                        multiline
+                                        minRows={4}
+                                        maxRows={4}
+                                        variant="outlined"
+                                        onChange={(e) => handleInputChange(e)}
+                                        value={qlInput}
+                                        inputRef={toggle.textInput}
+                                    // ref={ref}
+                                    />
+
+                                    <Box pt={2} pb={3} display={'flex'} justifyContent={'space-between'} alignItems={'center'} flexDirection={'row-reverse'}>
+                                        <Box>
+                                            <Button
+                                                size="small"
+                                                variant="contained"
+                                                color="primary"
+                                                className={classes.addQueryBtn}
+                                                disableElevation
+                                                onClick={handleAdd}
+                                                disabled={qlInput === "" ? true : false}
+                                            >
+                                                {isEdit === 0 ? t('segmentDataBox.add') : (isEdit === 1) ? t('segmentDataBox.update') : t('common.reply')}
+                                            </Button>
+
+                                            <LightTooltip title={`Copy link and share now`}>
+                                                <Button
+                                                    size="small"
+                                                    variant="contained"
+                                                    className={classes.shareBtn}
+                                                    disableElevation
+                                                    onClick={() => { copyLink(); handleAlertClick({ vertical: 'bottom', horizontal: 'right' }) }}>
+                                                    <span className={classes.replyIcon}>
+                                                        <ReplyIcon />
+                                                    </span> Share
+                                                </Button>
+                                            </LightTooltip>
+                                        </Box>
+
+                                        <Box>
+                                            <RadioGroup className={classes.radioWrapper} aria-label="gender" name="gender1"
+                                                value={selectedValue} onChange={handleRadioChange}>
+                                                <FormControlLabel className={classes.radioLabel} value="all"
+                                                    control={<Radio disableRipple size="small" />} label={t('segmentDataBox.all')} />
+                                                <FormControlLabel className={classes.radioLabel} value="segments"
+                                                    control={<Radio disableRipple size="small" />} label={t('common.segments')} />
+                                            </RadioGroup>
+                                        </Box>
+                                    </Box>
+
+
+
                                     <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open}
                                         autoHideDuration={2000} onClose={handleClose}>
                                         <Alert className={classes.alertIcon} onClose={handleClose} severity="success"
@@ -1210,67 +1259,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             {t('segmentDataBox.successAlert')}!
                                         </Alert>
                                     </Snackbar>
-                                </Box>
-                                <Box className={classes.queryBox}>
-                                    <Box>
-                                        <TextField
-                                            id="qlText"
-                                            className={classes.queryField}
-                                            label={t('segmentDataBox.enterQuery')}
-                                            multiline
-                                            minRows={6}
-                                            // rows={6}
-                                            variant="outlined"
-                                            onChange={(e) => handleInputChange(e)}
-                                            value={qlInput}
-                                            inputRef={toggle.textInput}
-                                        // ref={ref}
-                                        />
 
-                                        <Button
-                                            size="small"
-                                            variant="contained"
-                                            color="primary"
-                                            className={classes.addQueryBtn}
-                                            disableElevation
-                                            onClick={handleAdd}
-                                            disabled={qlInput === "" ? true : false}
-                                        >
-                                            {isEdit === 0 ? t('segmentDataBox.add') : (isEdit === 1) ? t('segmentDataBox.update') : t('common.reply')}
-                                        </Button>
-                                    </Box>
-                                    <Box py={4}>
-                                        <Divider />
-                                    </Box>
 
-                                    <Box marginBottom={'6px'}>
-                                        <RadioGroup className={classes.radioWrapper} aria-label="gender" name="gender1"
-                                            value={selectedValue} onChange={handleRadioChange}>
-                                            <FormControlLabel className={classes.radioLabel} value="all"
-                                                control={<Radio size="small" />} label={t('segmentDataBox.all')} />
-                                            <FormControlLabel className={classes.radioLabel} value="segments"
-                                                control={<Radio size="small" />} label={t('common.segments')} />
-                                        </RadioGroup>
-                                    </Box>
-
-                                    <Box className={classes.qlBox}>
-                                        {qlData.map((val: any, index: number) => (
-                                            selectedValue === "all" ?
-                                                <MessageBox
-                                                    key={index}
-                                                    segId={val?.segId}
-                                                    id={val.id}
-                                                    date={val.date}
-                                                    message={val.message}
-                                                    user={val.user}
-                                                    handleEdit={handleEdit}
-                                                    handleDelete={handleDelete}
-                                                    handleReply={handleReply}
-                                                    isReply={val.isReply}
-                                                    reply={val.reply}
-                                                />
-                                                :
-                                                val.segId != 0 ?
+                                    <Box className={classes.sideBarScroll}>
+                                        <Box className={classes.qlBox}>
+                                            {qlData.map((val: any, index: number) => (
+                                                selectedValue === "all" ?
                                                     <MessageBox
                                                         key={index}
                                                         segId={val?.segId}
@@ -1283,10 +1277,29 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         handleReply={handleReply}
                                                         isReply={val.isReply}
                                                         reply={val.reply}
-                                                    /> : ''
-                                        ))
-                                        }
+                                                    />
+                                                    :
+                                                    val.segId != 0 ?
+                                                        <MessageBox
+                                                            key={index}
+                                                            segId={val?.segId}
+                                                            id={val.id}
+                                                            date={val.date}
+                                                            message={val.message}
+                                                            user={val.user}
+                                                            handleEdit={handleEdit}
+                                                            handleDelete={handleDelete}
+                                                            handleReply={handleReply}
+                                                            isReply={val.isReply}
+                                                            reply={val.reply}
+                                                        /> : ''
+                                            ))
+                                            }
+                                        </Box>
                                     </Box>
+
+
+
                                 </Box>
                             </>
                         </TabPanel>

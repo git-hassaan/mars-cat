@@ -995,6 +995,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
       if (tl && source) {
+        setLoad(true);
+        setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
             sourceText: source,
@@ -1004,6 +1006,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             engines: parseEngines()
           }
         });
+        // setLoad(false);
         exec.includes("Tags") ? setTags(false) : setTags(true);
         setIsEngineData(true);
       }
@@ -1527,6 +1530,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setOpen={setOpen}
           setToggle={setToggle}
           setRestrictSave={setRestrictSave}
+          setLoad={setLoad}
         />
       ) : (
         ""
