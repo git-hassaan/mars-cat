@@ -77,6 +77,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 let segments_data = {
                     id: segments?.sSegmentId,
                     segmentCount: segmentCount,
+                    isPropagationOn: segments.isPropagationOn,
                     source: segments.source,
                     target: segments.target,
                     state: segments.state,

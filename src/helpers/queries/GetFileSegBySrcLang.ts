@@ -20,6 +20,7 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
         words
         state
         isLocked
+        isPropagationOn
         tStatusType
         tStatusValue
         isAT

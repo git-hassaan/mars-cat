@@ -714,9 +714,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (docContent) {
         // target1 = cleanSave(docContent);
 
-        const isPropagation = propagaionData.some((innerArray: any) => {
-          return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
-        });
+        // const isPropagation = propagaionData.some((innerArray: any) => {
+        //   return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
+        // });
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
@@ -734,7 +734,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isLocked: rows.isLocked,
           tStatusType: rows.tStatusType,
           tStatusValue: rows.tStatusValue,
-          isPropagationOn: isPropagation,
+          isPropagationOn: rows.isPropagationOn,
           isAT: (rows.tStatusType === 'AT' || rows.tStatusType === 'cAT'),
           isConfirmed: rows.isConfirmed ? true : false
         });
@@ -884,7 +884,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                   let editorHTML = document.getElementById(
                     "custom-editor" + idArray[i]
                   );
-                  if (editorHTML) {
+                  if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
                     editorHTML.innerHTML = rowHTML;
                     item.target = rowHTML;
                     item.state = rowState;
@@ -1599,55 +1599,35 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             >
                               <Box textAlign={'center'} className={classes.segId}>{row.segmentCount}</Box>
 
-                              {propagaionData &&
-                                propagaionData.map(
-                                  (item1: any, propIndex: number) =>
-                                    item1.map((item2: any, i: number) => {
-                                      // if (item2.id !== row.id) return null;
-                                      if (item2.id === row.id) {
-                                        if (
-                                          propagaionData[propIndex][i][
-                                          "propagation"
-                                          ] === true ||
-                                          propagaionData[propIndex][i][
-                                          "propagation"
-                                          ] === false
-                                        ) {
-                                          return (
-                                            <Box marginLeft={"4px"} key={i}>
-                                              <IconButton
-                                                style={{ padding: "8px" }}
-                                                onClick={(e) =>
-                                                  ClickPropagationFlow(
-                                                    e,
-                                                    item2.id,
-                                                    propagaionData,
-                                                    setPropagaionData
-                                                  )
-                                                }
-                                              >
-                                                <Icons.LinkOutlinedIcon
-                                                  color={
-                                                    propagaionData[propIndex][i][
-                                                      "propagation"
-                                                    ]
-                                                      ? "primary"
-                                                      : "disabled"
-                                                  }
-                                                  className="font_14"
-                                                />
-                                              </IconButton>
-                                            </Box>
-                                          );
-                                        } else {
-                                          return <></>
-                                        }
-                                      }
-                                      else {
-                                        return <></>
-                                      }
-                                    })
-                                )}
+
+                              {row.isPropagationOn !== 2 &&  <Box marginLeft={"4px"} >
+                                  <IconButton
+                                      style={{ padding: "8px" }}
+                                      onClick={(e) => {
+
+                                          const updatedObjects = translationData.map((obj:any) => ({
+                                              ...obj,
+                                              isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1?0:1): obj.isPropagationOn,
+                                          }));
+
+                                          // Update the state with the new array of objects
+                                          setTranslationData(updatedObjects);
+                                          row.isPropagationOn = row.isPropagationOn == 1?0:1;
+
+                                          onSaveSegments(row, 1)
+                                      }}
+                                  >
+                                      <Icons.LinkOutlinedIcon
+                                          color={
+                                              row.isPropagationOn == 1
+                                                  ? "primary"
+                                                  : "disabled"
+                                          }
+                                          className="font_14"
+                                      />
+                                  </IconButton>
+                              </Box>}
+
                             </Box>
                           </TableCell>
 

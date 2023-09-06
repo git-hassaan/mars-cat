@@ -1,5 +1,6 @@
 export interface ISegment {
   segmentCount: number;
+  isPropagationOn: number;
   target: string;
   source: any;
   id: number;

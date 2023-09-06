@@ -311,6 +311,24 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+
+const handleIsPropagation = (state: IAppState, action: IAction) => {
+    const data = action.payload?.data;
+    const isPropagationOn = action.payload?.isPropagationOn;
+    if (data)
+        data.forEach((row: ISegment) => {
+            if (row.id === focus) {
+
+                row.isPropagationOn = isPropagationOn;
+                handlePropagation("", row);
+
+            }
+        });
+
+    // setFocus(editorHTML);
+    return { ...state };
+};
+
 const copyTranslationDataToData = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   if (data) {
@@ -755,6 +773,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return boldText(state);
     case "COPY":
       return copySourceToTarget(state, action);
+    case "HANDLE_PROPAGATION":
+      return handleIsPropagation(state, action);
     case "COPY_ALL":
       return copyAllSourceToTarget(state, action);
     case "COPY_ALL_PAGES":
