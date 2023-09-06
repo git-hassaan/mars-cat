@@ -834,6 +834,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       row.state = "";
       setDraft(!draft);
     }
+
+    if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
+      row.tStatusType = '';
+      row.tStatusValue = '';
+    }
     if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
       if (e?.nativeEvent?.data) {
         keyCode = e?.nativeEvent?.data?.charCodeAt(0);
@@ -842,6 +847,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
         row.tStatusType = 'c' + row.tStatusType;
+
+        if (row.target == '' || row.target == ' ') {
+
+          row.tStatusType = '';
+          row.tStatusValue = '';
+        }
         setDraft(!draft);
       } else if (row.tStatusType === 'HM') {
         row.tStatusType = 'cTM';
@@ -1600,32 +1611,32 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               <Box textAlign={'center'} className={classes.segId}>{row.segmentCount}</Box>
 
 
-                              {row.isPropagationOn !== 2 &&  <Box marginLeft={"4px"} >
-                                  <IconButton
-                                      style={{ padding: "8px" }}
-                                      onClick={(e) => {
+                              {row.isPropagationOn !== 2 && <Box marginLeft={"4px"} >
+                                <IconButton
+                                  style={{ padding: "8px" }}
+                                  onClick={(e) => {
 
-                                          const updatedObjects = translationData.map((obj:any) => ({
-                                              ...obj,
-                                              isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1?0:1): obj.isPropagationOn,
-                                          }));
+                                    const updatedObjects = translationData.map((obj: any) => ({
+                                      ...obj,
+                                      isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1 ? 0 : 1) : obj.isPropagationOn,
+                                    }));
 
-                                          // Update the state with the new array of objects
-                                          setTranslationData(updatedObjects);
-                                          row.isPropagationOn = row.isPropagationOn == 1?0:1;
+                                    // Update the state with the new array of objects
+                                    setTranslationData(updatedObjects);
+                                    row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1;
 
-                                          onSaveSegments(row, 1)
-                                      }}
-                                  >
-                                      <Icons.LinkOutlinedIcon
-                                          color={
-                                              row.isPropagationOn == 1
-                                                  ? "primary"
-                                                  : "disabled"
-                                          }
-                                          className="font_14"
-                                      />
-                                  </IconButton>
+                                    onSaveSegments(row, 1)
+                                  }}
+                                >
+                                  <Icons.LinkOutlinedIcon
+                                    color={
+                                      row.isPropagationOn == 1
+                                        ? "primary"
+                                        : "disabled"
+                                    }
+                                    className="font_14"
+                                  />
+                                </IconButton>
                               </Box>}
 
                             </Box>
