@@ -287,6 +287,33 @@ const setFocus = (segment: any) => {
   }, 0);
 }
 
+function isTextWithinDel(nodesArray: any) {
+  let insideDel = 0;
+  console.log(nodesArray, "AAAAAAAAAAAAAAAAA")
+  for (const node of nodesArray) {
+    if (node === "DEL") {
+      insideDel++;
+    } else if (node === "/DEL") {
+      insideDel--;
+    } else if (node === "#text" && insideDel === 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function findNodesForDel(node: any, result: any) {
+  if (node.nodeName === "#text" && node.data.trim() !== "") {
+    result.push(node.nodeName);
+  } else if (node.nodeName !== "#text") {
+    result.push(node.nodeName);
+  } node.childNodes.forEach((item: any) => findNodesForDel(item, result))
+  if (node.nodeType === Node.ELEMENT_NODE) {
+    result.push("/" + node.nodeName);
+  }
+  return result;
+}
+
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   let editorHTML: any;
@@ -296,7 +323,10 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         editorHTML = document.getElementById("custom-editor" + row.id);
         editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
 
-        if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "")) {
+        let result: any = [];
+        const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
+
+        if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
 
           editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
           row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
@@ -313,20 +343,20 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
 
 
 const handleIsPropagation = (state: IAppState, action: IAction) => {
-    const data = action.payload?.data;
-    const isPropagationOn = action.payload?.isPropagationOn;
-    if (data)
-        data.forEach((row: ISegment) => {
-            if (row.id === focus) {
+  const data = action.payload?.data;
+  const isPropagationOn = action.payload?.isPropagationOn;
+  if (data)
+    data.forEach((row: ISegment) => {
+      if (row.id === focus) {
 
-                row.isPropagationOn = isPropagationOn;
-                handlePropagation("", row);
+        row.isPropagationOn = isPropagationOn;
+        handlePropagation("", row);
 
-            }
-        });
+      }
+    });
 
-    // setFocus(editorHTML);
-    return { ...state };
+  // setFocus(editorHTML);
+  return { ...state };
 };
 
 const copyTranslationDataToData = (state: IAppState, action: IAction) => {
@@ -721,6 +751,12 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   return { ...state }
 }
 
+const unsetSelection = (state: IAppState) => {
+  state.selected = 0;
+  state.selectedRow = {};
+  return { ...state }
+}
+
 const setDraft = (state: IAppState, action: IAction) => {
   const { data, id } = action.payload;
 
@@ -833,6 +869,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setCurrentUser(state, action);
     case "SET_ACTION_STATE_CHANGED":
       return setActionStateChanged(state, action);
+    case "UNSET_SELECTED":
+      return unsetSelection(state);
     case "SET_DRAFT":
       return setDraft(state, action);
     case "SET_SEGMENT_ID":
