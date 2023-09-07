@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel, TextField } from '@material-ui/core';
 import { ScrollDialog } from 'src/material-ui';
 import useStyles, { PrettoSlider } from './HeaderStyles';
@@ -20,6 +20,20 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     const [laguage, setLanguage] = React.useState("en");
     const { t } = useTranslation();
 
+    useEffect(() => {
+        if (open) {
+            let themeValues: any = localStorage.getItem('themeValues');
+            if (themeValues) {
+                themeValues = JSON.parse(themeValues);
+                const newSize = themeValues.size < 14 ? 14 : themeValues.size;
+                const newPanelSize = themeValues.panelSize < 14 ? 14 : themeValues.panelSize;
+                setSize(newSize);
+                setPanelSize(newPanelSize);
+                setMode(themeValues.mode);
+            }
+        }
+    }, [open]);
+
     const handleLanguageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         // console.log('==>', e?.target?.value);
 
@@ -30,11 +44,27 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     }
 
     const handleSizeChange: any = (e: any) => {
-        setSize(e.target.value)
+        if (e.target.value > 36) {
+            setSize(36);
+        }
+        else {
+            setSize(e.target.value)
+        }
+    }
+
+    const handleKeyDown = (e: any) => {
+        if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+            e.preventDefault();
+        }
     }
 
     const handlePanelSizeChange: any = (e: any) => {
-        setPanelSize(e.target.value)
+        if (e.target.value > 36) {
+            setPanelSize(36);
+        }
+        else {
+            setPanelSize(e.target.value)
+        }
     }
 
     const handleModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -47,6 +77,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
             type: 'SET_FONT_SIZE',
             payload: { size, panelSize }
         })
+        localStorage.setItem('themeValues', JSON.stringify({ size, panelSize, mode }));
     }
 
     return (
@@ -75,6 +106,8 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                             id="outlined-number"
                             type="number"
                             value={size}
+                            defaultValue={14}
+                            onKeyDown={(e) => handleKeyDown(e)}
                             onChange={(e: any) => handleSizeChange(e)}
                             InputProps={{
                                 inputProps: {
@@ -100,6 +133,8 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                             id="outlined-number"
                             type="number"
                             value={panelSize}
+                            defaultValue={14}
+                            onKeyDown={(e) => handleKeyDown(e)}
                             onChange={(e: any) => handlePanelSizeChange(e)}
                             InputProps={{
                                 inputProps: {
