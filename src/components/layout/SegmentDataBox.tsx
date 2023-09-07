@@ -109,6 +109,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [recall, setRecall]: any = useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [removeTbId, setRemoveTbId]: any = useState(null);
+    const [queryLogRecall, setQueryLogRecall]: any = useState(false);
+
 
 
     const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
@@ -224,7 +226,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 });
             }
         }
-    }, [appState.selectedRow, appState.selectedLanguage]);
+    }, [appState.selectedRow, appState.selectedLanguage, queryLogRecall]);
 
     useEffect(() => {
         if (queryLogData) {
@@ -510,6 +512,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             else {
                 temp.push({
                     id: qlData.length + 1,
+                    segId: appState.selected ? appState.selectedRow.id : 0,
                     date: "2021.07.13 11:20:43",
                     message: qlInput,
                     user: "Hamid",
@@ -540,6 +543,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             setEdit(0);
         }
         setToggle({ seg: "query", id: 0 });
+        setQueryLogRecall(!queryLogRecall);
     }
 
     const handleEdit = (i: any) => {
