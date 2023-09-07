@@ -289,7 +289,6 @@ const setFocus = (segment: any) => {
 
 function isTextWithinDel(nodesArray: any) {
   let insideDel = 0;
-  console.log(nodesArray, "AAAAAAAAAAAAAAAAA")
   for (const node of nodesArray) {
     if (node === "DEL") {
       insideDel++;
