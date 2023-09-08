@@ -227,8 +227,14 @@ const ActionWraper = ({
     }
 
     if (val === "SPLIT") {
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      splitSegment();
+      let selectedSegment = appState.selectedRow.source;
+      let dotCount = (selectedSegment.match(/\./g) || []).length;
+      if (dotCount > 1) {
+        // There are more than one dot in the source
+        // Only then you can perform split
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        splitSegment();
+      }
     }
 
     if (val) {
@@ -404,39 +410,39 @@ const ActionWraper = ({
     // console.log('dd',appState.isActionStateChanged);
     // alert('sd');
 
-      if(appState.isActionStateChanged != 0) {
-          verifyUserSettings({
-              variables: {
-                  data: [
-                      {
-                          title: 'Basic',
-                          checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
-                          value: 'basic',
-                          children: actionState.basic
-                      }, {
-                          title: 'Common',
-                          checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
-                          value: 'common',
-                          children: actionState.common
-                      }, {
-                          title: 'Advance',
-                          checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
-                          value: 'advance',
-                          children: actionState.advance
-                      }, {
-                          title: 'Exclude Segments',
-                          checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
-                          value: 'excludeSegments',
-                          children: actionState.excludeSegments
-                      }
-                  ]
-              }
-          })
-      }
+    if (appState.isActionStateChanged != 0) {
+      verifyUserSettings({
+        variables: {
+          data: [
+            {
+              title: 'Basic',
+              checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
+              value: 'basic',
+              children: actionState.basic
+            }, {
+              title: 'Common',
+              checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
+              value: 'common',
+              children: actionState.common
+            }, {
+              title: 'Advance',
+              checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
+              value: 'advance',
+              children: actionState.advance
+            }, {
+              title: 'Exclude Segments',
+              checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
+              value: 'excludeSegments',
+              children: actionState.excludeSegments
+            }
+          ]
+        }
+      })
+    }
 
-      // actionState.basic, actionState.common, actionState.advance, actionState.excludeSegments,
+    // actionState.basic, actionState.common, actionState.advance, actionState.excludeSegments,
 
-      // VERIFY_USER_SETTINGS
+    // VERIFY_USER_SETTINGS
   }, [appState.isActionStateChanged]);
 
   useEffect(() => {

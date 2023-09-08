@@ -60,6 +60,23 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     };
 
     useEffect(() => {
+        let themeValues: any = localStorage.getItem('themeValues');
+        if (themeValues) {
+            themeValues = JSON.parse(themeValues);
+            const size = themeValues.size
+            const panelSize = themeValues.panelSize
+            setTimeout(() => {
+                appDispatch({
+                    type: 'SET_FONT_SIZE',
+                    payload: { size, panelSize }
+                })
+            }, 3500);
+        } else {
+            localStorage.setItem('themeValues', JSON.stringify({ size: 14, panelSize: 14, mode: themeType, }));
+        }
+    }, []);
+
+    useEffect(() => {
         document.body.addEventListener("click", () => {
             if (document.body.classList.contains("open")) {
                 document.body.classList.remove("fixed-position");

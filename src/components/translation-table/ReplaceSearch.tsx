@@ -166,7 +166,7 @@ const ReplaceBody = (
                     </LightTooltip>
                 ) : (
                     <IconButton disabled>
-                        <Icons.CachedRoundedIcon />
+                        <Icons.CachedRoundedIcon style={{ color: "#c5c5c5" }} />
                     </IconButton>
                 )}
                 <LightTooltip title={t("translationTable.removeAllFilters") as any} placement="bottom">

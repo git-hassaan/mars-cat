@@ -55,10 +55,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment = appState.data[selectedIndex + 1]?.id;
-      // console.log(appState.data.length, "LENTH")
-      // console.log(selected, " selected")
-      // console.log(selectedIndex, " selectedIndex")
-      // console.log(nextSegment, " nextSegment")
       return [parseInt(selected), parseInt(nextSegment)];
     }
     return 0;
@@ -266,13 +262,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         if (item.id === 14 && user_type === false) {
           item.enable = 0
         }
+
+        if ((item.id === 6 || item.id === 8) && getCurrentSegment() === 0) {
+          item.enable = 0
+        }
+
         tempArr.push(item);
       });
     }
 
     setMenuItem(tempArr);
 
-  }, [isLocked, user_type]);
+  }, [isLocked, user_type, appState.selectedRow.id]);
 
   const { t } = useTranslation();
 
