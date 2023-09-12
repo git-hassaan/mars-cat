@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { FaLevelDownAlt } from 'react-icons/fa';
 
 
-const MessageBox = ({ id, date, message, user, segId, handleReply, isReply, reply, answers }: any) => {
+const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, reply, answers }: any) => {
 
     const classes = useStyles();
 
@@ -40,7 +40,7 @@ const MessageBox = ({ id, date, message, user, segId, handleReply, isReply, repl
                             }
 
                             <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
-                                {user}
+                                {role.charAt(0).toUpperCase() + role.slice(1)}
                             </Box>
 
                             <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
@@ -85,7 +85,7 @@ const MessageBox = ({ id, date, message, user, segId, handleReply, isReply, repl
                                         <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
                                             <Box display={'flex'} alignItems={'center'}>
                                                 <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
-                                                    {answer.username}
+                                                    {answer.role ? answer.role.charAt(0).toUpperCase() + answer.role.slice(1) : "Client"}
                                                 </Box>
 
                                                 <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />

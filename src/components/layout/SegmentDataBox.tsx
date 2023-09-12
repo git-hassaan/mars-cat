@@ -105,6 +105,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [isEdit, setEdit] = React.useState(0);
     const [commentId, setCommentId] = React.useState();
     const [open, setOpen] = React.useState(false);
+    const [selectedService, setSelectedService] = useState('');
     const [state, setState]: any = useState({
         vertical: 'top',
         horizontal: 'center',
@@ -141,6 +142,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 projectId: headerData?.id,
                 fileId: headerData?.files[0]?.id + "",
                 tl: appState.selectedLanguage,
+                service: appState.selectedService.code,
                 segmentId: appState.selected ? appState.selectedRow.id + "" : null,
                 content: qlInput
             }
@@ -172,6 +174,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             data: {
                 questionId: commentId,
                 answer: qlInput,
+                service: selectedService,
             }
         },
         onCompleted: (data: any) => {
@@ -285,7 +288,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
                     message: queryLog[i].content,
                     date: queryLog[i].createdAt,
+                    service: queryLog[i].service,
                     user: queryLog[i].user,
+                    role: queryLog[i].role,
                     link: "Translator's name",
                     isReply: 1,
                     reply: [],
@@ -353,6 +358,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setQlInput("");
         setEdit(0);
     }, [toggle.seg]);
+
+    useEffect(() => {
+        setSelectedService(appState.selectedService.code)
+    }, [appState.selectedService.code])
 
     const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
         setExpanded(isExpanded ? panel : false);
@@ -1191,7 +1200,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         id={val.id}
                                                         date={val.date}
                                                         message={val.message}
-                                                        user={val.user}
+                                                        role={val.role}
                                                         handleReply={handleReply}
                                                         isReply={val.isReply}
                                                         reply={val.reply}
@@ -1205,7 +1214,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             id={val.id}
                                                             date={val.date}
                                                             message={val.message}
-                                                            user={val.user}
+                                                            role={val.role}
                                                             handleReply={handleReply}
                                                             isReply={val.isReply}
                                                             reply={val.reply}

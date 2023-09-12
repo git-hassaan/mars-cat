@@ -6,10 +6,14 @@ const GET_QUERY_LOGS = gql`query GetQueryLogs($projectId: String!, $fileId: Stri
         segmentId
         content
         user
+        service
+        role
         createdAt
         answers{
           id
           answer
+          service
+          role
           username
           createdAt
         }

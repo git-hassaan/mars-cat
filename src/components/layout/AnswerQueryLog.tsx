@@ -102,25 +102,27 @@ export default function AnswerQueryLog() {
     };
 
     const handleSaveClick = (id: any) => {
-        const updatedQueryLog = queryLog.map((question: any) => {
-            if (question.id === id) {
-                return {
-                    ...question,
-                    type: null,
-                    answers: [
-                        ...(question.answers || []),
-                        { answer: editedAnswer }, // Append the edited answer
-                    ],
-                    username: userName,
-                };
-            }
-            return question;
-        });
+        if (editedAnswer !== "") {
+            const updatedQueryLog = queryLog.map((question: any) => {
+                if (question.id === id) {
+                    return {
+                        ...question,
+                        type: null,
+                        answers: [
+                            ...(question.answers || []),
+                            { answer: editedAnswer }, // Append the edited answer
+                        ],
+                        username: userName,
+                    };
+                }
+                return question;
+            });
 
-        setQueryLog(updatedQueryLog);
+            setQueryLog(updatedQueryLog);
+            setEditedAnswer('');
+            answerPublicQueryLog();
+        }
         setEditedIndex(-1);
-        setEditedAnswer('');
-        answerPublicQueryLog();
 
     };
 
