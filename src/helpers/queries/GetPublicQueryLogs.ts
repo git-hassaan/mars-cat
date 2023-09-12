@@ -4,8 +4,10 @@ const GET_PUBLIC_QUERY_LOGS = gql`query GetPublicQueryLogs($projectId: String!, 
      {
         id
         segmentId
+        sourceText
         content
         user
+        fileName
         createdAt
         answers{
             id

@@ -19,6 +19,8 @@ import { useNavigate } from 'react-router-dom';
 import ANSWER_PUBLIC_QUERY_LOG from 'src/helpers/mutations/answerPublicQueryLog';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_PUBLIC_QUERY_LOGS from 'src/helpers/queries/GetPublicQueryLogs';
+import { FaCheck } from 'react-icons/fa';
+
 
 
 export default function AnswerQueryLog() {
@@ -26,7 +28,7 @@ export default function AnswerQueryLog() {
     const [editedIndex, setEditedIndex] = useState(-1);
     const [editedAnswer, setEditedAnswer] = useState('');
     const [id, setId] = useState('');
-    const [userName, setUserName] = useState('');
+    const [userName, setUserName]: any = useState('');
 
     const [answerPublicQueryLog, { loading: loadingAnswerPublicQueryLog }] = useMutation(ANSWER_PUBLIC_QUERY_LOG, {
         errorPolicy: 'all',
@@ -34,8 +36,8 @@ export default function AnswerQueryLog() {
             data: {
                 questionId: id,
                 answer: editedAnswer,
-                username: userName,
-                type: null,
+                // username: userName,
+                type: "",
             }
         },
         onCompleted: (data: any) => {
@@ -77,11 +79,12 @@ export default function AnswerQueryLog() {
                 dataRows.push({
                     id: queryLog[i].id,
                     segId: queryLog[i].segmentId,
+                    sourceTxt: queryLog[i].sourceText,
                     question: queryLog[i].content,
                     date: queryLog[i].createdAt,
                     user: queryLog[i].user,
                     answers: queryLog[i].answers,
-                    fileName: "PENDING"
+                    fileName: queryLog[i].fileName,
                 });
             }
 
@@ -157,8 +160,20 @@ export default function AnswerQueryLog() {
                         <TableBody>
                             {queryLog && queryLog.map((logEntry: any, index: any) => (
                                 <TableRow key={index} className={classes.rowStyles}>
-                                    <TableCell style={{ width: '25%' }} className={classes.tblData}>{logEntry.fileName}</TableCell>
-                                    <TableCell style={{ width: '35%' }} className={classes.tblData}>{logEntry.question}</TableCell>
+                                    <TableCell style={{ width: '25%' }} className={classes.tblData}>
+                                        {logEntry.fileName}
+                                    </TableCell>
+
+                                    <TableCell style={{ width: '35%' }} className={classes.tblData}>
+                                        {logEntry.sourceTxt.length !== 0 &&
+                                            <div className={classes.qlSource}>
+                                                Source: {logEntry.sourceTxt}
+                                            </div>
+                                        }
+
+                                        {logEntry.question}
+                                    </TableCell>
+
                                     <TableCell style={{ width: '35%' }} className={classes.tblData}>
                                         {editedIndex === index ? (
                                             <TextField
@@ -176,7 +191,7 @@ export default function AnswerQueryLog() {
                                     <TableCell style={{ width: '5%' }} className={classes.tblData}>
                                         {editedIndex === index ? (
                                             <IconButton size='medium' onClick={() => handleSaveClick(logEntry.id)}>
-                                                <SaveIcon fontSize='small' />
+                                                <FaCheck fontSize='medium' color='#3d80c3' />
                                             </IconButton>
                                         ) : (
                                             <IconButton size='medium'

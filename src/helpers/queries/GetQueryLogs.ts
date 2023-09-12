@@ -7,6 +7,12 @@ const GET_QUERY_LOGS = gql`query GetQueryLogs($projectId: String!, $fileId: Stri
         content
         user
         createdAt
+        answers{
+          id
+          answer
+          username
+          createdAt
+        }
     }
   
   }`;
