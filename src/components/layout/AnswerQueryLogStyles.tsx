@@ -67,6 +67,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             '&:hover': {
                 backgroundColor: '#FCF5ED',
             }
+        },
+        qlSource: {
+            display: 'flex',
+            fontSize: '13px',
+            color: '#7d7d7d'
         }
 
     }),

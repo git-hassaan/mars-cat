@@ -61,6 +61,7 @@ import {
     DialogContentText,
 } from "@material-ui/core";
 import ReplyIcon from '@material-ui/icons/Reply';
+import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 
 
 interface IProps {
@@ -80,19 +81,6 @@ function Alert(props: AlertProps) {
 }
 
 const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand }: IProps) => {
-    const [GetSegmentTranslations, { data, error }] = useLazyQuery(
-        SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
-    );
-
-    const [deleteTermBaseDetail, { loading: deleteTermBase }] = useMutation(DELETE_TERM_BASE_DETAIL, {
-        errorPolicy: 'all',
-        onCompleted: (data: any) => {
-
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
-    });
 
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
@@ -110,24 +98,33 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [removeTbId, setRemoveTbId]: any = useState(null);
     const [queryLogRecall, setQueryLogRecall]: any = useState(false);
+    const [tbSource, setTbSource]: any = useState("");
+    const [tbTarget, setTbTarget]: any = useState("");
+    const [tbComment, setTbComment]: any = useState("");
+    const [selectedValue, setselectedValue] = React.useState('all');
+    const [isEdit, setEdit] = React.useState(0);
+    const [commentId, setCommentId] = React.useState();
+    const [open, setOpen] = React.useState(false);
+    const [state, setState]: any = useState({
+        vertical: 'top',
+        horizontal: 'center',
+    });
 
+    const { vertical, horizontal }: any = state;
 
+    const [GetSegmentTranslations, { data, error }] = useLazyQuery(
+        SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
+    );
 
-    const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
-        setExpanded(isExpanded ? panel : false);
-    };
+    const [deleteTermBaseDetail, { loading: deleteTermBase }] = useMutation(DELETE_TERM_BASE_DETAIL, {
+        errorPolicy: 'all',
+        onCompleted: (data: any) => {
 
-    const parseEngines = () => {
-        let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-        let engines = engineResult ? engineResult.engines : [];
-        let parsedEngines = [];
+        }, onError: (error: any) => {
 
-        for (let i = 0; i < engines.length; i++) {
-            parsedEngines.push({ name: engines[i] });
+            alert(error);
         }
-
-        return parsedEngines;
-    };
+    });
 
     const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
         GET_QUERY_LOGS, { fetchPolicy: 'no-cache' }
@@ -136,6 +133,54 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [GetSegmentMachineTranslations, { data: machineTranslationData, error: machineTranslationDataError }] = useLazyQuery(
         GET_SEGMENT_MACHINE_TRANSLATION, { fetchPolicy: 'no-cache' }
     );
+
+    const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                projectId: headerData?.id,
+                fileId: headerData?.files[0]?.id + "",
+                tl: appState.selectedLanguage,
+                segmentId: appState.selected ? appState.selectedRow.id + "" : null,
+                content: qlInput
+            }
+        },
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+    const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
+        errorPolicy: 'all',
+
+        onCompleted: (data: any) => {
+            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+    const [answerQueryLog, { loading: loadingAnswerQueryLog }] = useMutation(ANSWER_QUERY_LOG, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                questionId: commentId,
+                answer: qlInput,
+            }
+        },
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
 
     useEffect(() => {
         if (selectedRow) {
@@ -236,14 +281,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
             for (let i = 0; i < queryLog.length; i++) {
                 dataRows.push({
-                    id: i + 1,
+                    id: queryLog[i].id,
                     segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
                     message: queryLog[i].content,
                     date: queryLog[i].createdAt,
                     user: queryLog[i].user,
                     link: "Translator's name",
-                    isReply: 0,
+                    isReply: 1,
                     reply: [],
+                    answers: queryLog[i].answers,
                 });
             }
             appDispatch({ payload: dataRows.map((row: any) => row.segId), type: "SET_SEGMENT_ID" })
@@ -302,46 +348,27 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }, [machineTranslationData]);
 
-    const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
-        errorPolicy: 'all',
-        variables: {
-            data: {
-                projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
-                tl: appState.selectedLanguage,
-                segmentId: appState.selected ? appState.selectedRow.id + "" : null,
-                content: qlInput
-            }
-        },
-        onCompleted: (data: any) => {
+    useEffect(() => {
+        setValue(toggle.seg);
+        setQlInput("");
+        setEdit(0);
+    }, [toggle.seg]);
 
-            // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-            //     appDispatch({
-            //         type: "QUERY_EXECUTE_FILTERS",
-            //         payload: 2
-            //     });
-            // } else {
-            //     appDispatch({
-            //         type: "QUERY_EXECUTE_FILTERS",
-            //         payload: 1
-            //     });
-            // }
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+    const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
+        setExpanded(isExpanded ? panel : false);
+    };
 
+    const parseEngines = () => {
+        let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+        let engines = engineResult ? engineResult.engines : [];
+        let parsedEngines = [];
 
-        }, onError: (error: any) => {
-
-            alert(error);
+        for (let i = 0; i < engines.length; i++) {
+            parsedEngines.push({ name: engines[i] });
         }
-    });
 
-    const [tbSource, setTbSource]: any = useState("");
-    const [tbTarget, setTbTarget]: any = useState("");
-    const [tbComment, setTbComment]: any = useState("");
-    const [selectedValue, setselectedValue] = React.useState('all');
-    const [isEdit, setEdit] = React.useState(0);
-    const [commentId, setCommentId] = React.useState();
-    const [open, setOpen] = React.useState(false);
+        return parsedEngines;
+    };
 
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
@@ -354,19 +381,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
         setOpen(false);
     };
-
-    const [state, setState]: any = useState({
-        vertical: 'top',
-        horizontal: 'center',
-    });
-
-    const { vertical, horizontal }: any = state;
-
-    useEffect(() => {
-        setValue(toggle.seg);
-        setQlInput("");
-        setEdit(0);
-    }, [toggle.seg]);
 
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
@@ -393,19 +407,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setValue(newValue);
         setToggle({ ...toggle, seg: newValue })
     };
-
-    const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
-        errorPolicy: 'all',
-
-        onCompleted: (data: any) => {
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
-    });
 
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
@@ -479,98 +480,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const handleAdd = () => {
-        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-        createQueryLog();
 
-        const newData = qlInput;
-        setQlInput(newData);
-        const temp = qlData;
+        if (isEdit === 0) {
+            createQueryLog();
+        }
+        else if (isEdit === 1) {
+            answerQueryLog();
+        }
 
-        if (isEdit === 1) {
-            let temp1 = qlData;
-            temp1.forEach((element: any) => {
-                if (element.id === commentId) {
-                    element.message = qlInput;
-                    setEdit(0)
-                }
-            });
-            setQlData(temp1);
-            setQlInput("");
-        }
-        else if (isEdit === 0) {
-            if (toggle?.id !== 0) {
-                temp.push({
-                    id: qlData.length + 1,
-                    segId: toggle.id,
-                    date: "2021.07.13 11:20:43",
-                    message: qlInput,
-                    user: "Hamid",
-                    isReply: 0,
-                    reply: []
-                });
-            }
-            else {
-                temp.push({
-                    id: qlData.length + 1,
-                    segId: appState.selected ? appState.selectedRow.id : 0,
-                    date: "2021.07.13 11:20:43",
-                    message: qlInput,
-                    user: "Hamid",
-                    isReply: 0,
-                    reply: []
-                });
-            }
-            setQlData(temp);
-            setQlInput("");
-        }
-        else if (isEdit === 2) {
-            let temp1 = qlData;
-            temp1.forEach((element: any) => {
-                if (element.id === commentId) {
-                    element.reply.push({
-                        id: element.reply + 1,
-                        date: "2021.07.13 11:20:43",
-                        message: qlInput,
-                        user: "Hamid",
-                        parentId: element.id,
-                        isReply: 0,
-
-                    })
-                }
-            });
-            setQlData(temp1);
-            setQlInput("");
-            setEdit(0);
-        }
-        setToggle({ seg: "query", id: 0 });
+        setQlInput("");
         setQueryLogRecall(!queryLogRecall);
-    }
-
-    const handleEdit = (i: any) => {
-        if (toggle.id !== 1) {
-            setToggle({ seg: "query", id: toggle.id });
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        let temp2 =
-            setTimeout(() => {
-                document.getElementById("qlText")?.focus();
-                clearTimeout(temp2);
-
-            }, 500);
-
-        let temp = qlData;
-        temp.forEach((element: any) => {
-            if (element.id === i) {
-                setQlInput(element.message);
-                setEdit(1);
-                setCommentId(i);
-            }
-        });
-    };
-
-    const handleDelete = (id: any) => {
-        var myNewArray = qlData.filter((item: any) => item.id !== id);
-        setQlData(myNewArray);
     }
 
     const handleReply = (id: any) => {
@@ -583,7 +502,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }, 500);
 
         setCommentId(id);
-        setEdit(2);
+        setEdit(1);
         setQlInput("");
     }
 
@@ -1226,7 +1145,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                 onClick={handleAdd}
                                                 disabled={qlInput === "" ? true : false}
                                             >
-                                                {isEdit === 0 ? t('segmentDataBox.add') : (isEdit === 1) ? t('segmentDataBox.update') : t('common.reply')}
+                                                {isEdit === 0 ? t('segmentDataBox.add') : t('common.reply')}
                                             </Button>
 
                                             <LightTooltip title={`Copy link and share now`}>
@@ -1254,8 +1173,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         </Box>
                                     </Box>
 
-
-
                                     <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open}
                                         autoHideDuration={2000} onClose={handleClose}>
                                         <Alert className={classes.alertIcon} onClose={handleClose} severity="success"
@@ -1263,7 +1180,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             {t('segmentDataBox.successAlert')}!
                                         </Alert>
                                     </Snackbar>
-
 
                                     <Box className={classes.sideBarScroll}>
                                         <Box className={classes.qlBox}>
@@ -1276,11 +1192,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         date={val.date}
                                                         message={val.message}
                                                         user={val.user}
-                                                        handleEdit={handleEdit}
-                                                        handleDelete={handleDelete}
                                                         handleReply={handleReply}
                                                         isReply={val.isReply}
                                                         reply={val.reply}
+                                                        answers={val.answers}
                                                     />
                                                     :
                                                     val.segId != 0 ?
@@ -1291,19 +1206,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             date={val.date}
                                                             message={val.message}
                                                             user={val.user}
-                                                            handleEdit={handleEdit}
-                                                            handleDelete={handleDelete}
                                                             handleReply={handleReply}
                                                             isReply={val.isReply}
                                                             reply={val.reply}
+                                                            answers={val.answers}
                                                         /> : ''
                                             ))
                                             }
                                         </Box>
                                     </Box>
-
-
-
                                 </Box>
                             </>
                         </TabPanel>
