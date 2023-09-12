@@ -71,7 +71,7 @@ export default function AnswerQueryLog() {
 
     useEffect(() => {
         if (queryPublicLogData) {
-            let queryLog = queryPublicLogData.getPublicQueryLogs;
+            let queryLog = queryPublicLogData.getPublicQueryLogs.logs;
 
             let dataRows = [];
 
@@ -143,7 +143,7 @@ export default function AnswerQueryLog() {
             </Box>
 
             <Typography className={classes.projectHeading}>
-                Project Name: <Box ml={1} fontWeight={500} className={classes.projectName}>Trados SDLPPX</Box>
+                Project Name: <Box ml={1} fontWeight={500} className={classes.projectName}>{queryPublicLogData && queryPublicLogData.getPublicQueryLogs.projectName}</Box>
             </Typography>
             <Paper>
 

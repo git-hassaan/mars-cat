@@ -2,6 +2,8 @@ import { gql } from '@apollo/client';
 const GET_PUBLIC_QUERY_LOGS = gql`query GetPublicQueryLogs($projectId: String!, $segmentId: String) {
     getPublicQueryLogs(projectId: $projectId, segmentId: $segmentId)
      {
+      projectName
+      logs{
         id
         segmentId
         sourceText
@@ -15,8 +17,8 @@ const GET_PUBLIC_QUERY_LOGS = gql`query GetPublicQueryLogs($projectId: String!, 
             username
             createdAt
         }
+      }        
     }
-  
   }`;
 
 export default GET_PUBLIC_QUERY_LOGS;

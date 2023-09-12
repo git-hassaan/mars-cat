@@ -31,11 +31,13 @@ const MessageBox = ({ id, date, message, user, segId, handleReply, isReply, repl
                 >
                     <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
                         <Box display={'flex'} alignItems={'center'} justifyContent={'center'}>
-                            <Box display={'flex'} mr={'3px'}>
-                                <Icons.ArrowDropDownIcon
-                                    className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`} fontSize="small"
-                                    onClick={() => handleChange('panel1')} />
-                            </Box>
+                            {answers.length > 0 &&
+                                <Box display={'flex'} mr={'3px'}>
+                                    <Icons.ArrowDropDownIcon
+                                        className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`} fontSize="small"
+                                        onClick={() => handleChange('panel1')} />
+                                </Box>
+                            }
 
                             <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
                                 {user}
@@ -72,34 +74,35 @@ const MessageBox = ({ id, date, message, user, segId, handleReply, isReply, repl
 
                 </AccordionSummary>
 
+                {answers.length > 0 &&
+                    <AccordionDetails className={classes.qlAccordianDetail}>
 
-                <AccordionDetails className={classes.qlAccordianDetail}>
+                        <Box className={classes.answerBoxWrap} height={'auto'}>
+                            {/* Client Answer && Reply*/}
+                            <Box className={classes.replyCellWrap} height={'auto'}>
+                                {answers && answers.map((answer: any, index: any) => (
+                                    <div key={answer.id}>
+                                        <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                                            <Box display={'flex'} alignItems={'center'}>
+                                                <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
+                                                    {answer.username}
+                                                </Box>
 
-                    <Box className={classes.answerBoxWrap} height={'auto'}>
-                        {/* Client Answer && Reply*/}
-                        <Box className={classes.replyCellWrap} height={'auto'}>
-                            {answers && answers.map((answer: any, index: any) => (
-                                <div key={answer.id}>
-                                    <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
-                                        <Box display={'flex'} alignItems={'center'}>
-                                            <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
-                                                {answer.username}
-                                            </Box>
-
-                                            <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
-                                                {answer.createdAt}
+                                                <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
+                                                    {answer.createdAt}
+                                                </Box>
                                             </Box>
                                         </Box>
-                                    </Box>
-                                    <Typography className="content" component={'span'}>
-                                        {answer.answer}
-                                    </Typography>
-                                </div>
-                            ))}
+                                        <Typography className="content" component={'span'}>
+                                            {answer.answer}
+                                        </Typography>
+                                    </div>
+                                ))}
 
+                            </Box>
                         </Box>
-                    </Box>
-                </AccordionDetails>
+                    </AccordionDetails>
+                }
 
             </Accordion>
 
