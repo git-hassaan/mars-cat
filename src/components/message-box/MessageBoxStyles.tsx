@@ -58,6 +58,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         arrowIcon: {
             transition: 'transform 0.3s ease',
+            color: '#4b8ac7'
         },
         rotateUp: {
             transform: 'rotate(180deg)',

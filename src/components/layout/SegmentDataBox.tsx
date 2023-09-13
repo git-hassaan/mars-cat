@@ -261,7 +261,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         if (appState.selectedRow) {
-
             let tl: any = appState.selectedRow?.tl;
 
             if (tl) {
@@ -498,7 +497,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
 
         setQlInput("");
-        setQueryLogRecall(!queryLogRecall);
+        setEdit(0);
+        setTimeout(() => {
+            setQueryLogRecall(!queryLogRecall);
+        }, 0);
     }
 
     const handleReply = (id: any) => {
@@ -861,6 +863,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             }}
                                                             disableElevation
                                                             className={classes.tbAddBtn}
+                                                            disabled={(tbSource === "" || tbTarget === "") ? true : false}
                                                         >
                                                             {t('segmentDataBox.add') as any}
                                                         </Button>
