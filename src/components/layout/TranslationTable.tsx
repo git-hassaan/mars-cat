@@ -1750,7 +1750,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
+                            onKeyDown={(e: any) => { setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
