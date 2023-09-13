@@ -36,8 +36,7 @@ export default function AnswerQueryLog() {
             data: {
                 questionId: id,
                 answer: editedAnswer,
-                // username: userName,
-                type: "",
+                type: editedAnswer ? "update" : "",
             }
         },
         onCompleted: (data: any) => {

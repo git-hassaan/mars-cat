@@ -261,7 +261,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         if (appState.selectedRow) {
-
+            // alert(queryLogRecall)
             let tl: any = appState.selectedRow?.tl;
 
             if (tl) {
@@ -498,7 +498,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
 
         setQlInput("");
-        setQueryLogRecall(!queryLogRecall);
+        setEdit(0);
+        setTimeout(() => {
+            setQueryLogRecall(!queryLogRecall);
+        }, 0);
     }
 
     const handleReply = (id: any) => {

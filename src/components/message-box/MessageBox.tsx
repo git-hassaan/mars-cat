@@ -34,8 +34,9 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                             {answers.length > 0 &&
                                 <Box display={'flex'} mr={'3px'}>
                                     <Icons.ArrowDropDownIcon
-                                        className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`} fontSize="small"
-                                        onClick={() => handleChange('panel1')} />
+                                        className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`} fontSize="medium"
+                                        onClick={() => handleChange('panel1')}
+                                        style={{ color: '#4b8ac7' }} />
                                 </Box>
                             }
 
