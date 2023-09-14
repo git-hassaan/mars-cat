@@ -17,7 +17,6 @@ const TargetKeyDown = (
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     setRestrictSave(true);
-    // menuData("merge");
     if (getCurrentSegment().length > 0) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       mergeSegment();

@@ -477,38 +477,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-// const mergeSegments = (state: IAppState, action: IAction) => {
-//   state.data.forEach((element: ISegment, index: number) => {
-//     if (element.id === focus && element.isLocked === false) {
-//       if (index + 1 < state.data?.length) {
-//         let next_t = element.target + " " + state.data[index + 1]?.target;
-//         let next_s = element.source + " " + state.data[index + 1]?.source;
-//         element.target = next_t;
-//         element.source = next_s;
-//         state.data = state.data.filter(
-//           (item: any) => item.id !== state.data[index + 1].id
-//         );
-
-//         let editorHTML = document.getElementById("custom-editor" + focus);
-//         if (editorHTML?.innerHTML) {
-//           editorHTML.innerHTML =
-//             renderTags(next_t)
-//           element.tStatusType = "";
-//           element.tStatusValue = "";
-//           // + '</span>';
-//         }
-//       }
-//     }
-//   });
-//   return { ...state };
-// };
-
-
-// let editorHTML = document.getElementById("row" + row.id);
-// if (editorHTML) {
-//   editorHTML.style.display = "none";
-// }
-
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.translatedText;
@@ -830,8 +798,6 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return clearTranslation(state, action);
     case "CLEAR_ALL":
       return clearAllTranslation(state, action);
-    // case "MERGE":
-    //   return mergeSegments(state, action);
     case "TM":
       return translationMatches(state, action);
     case "CONCORDANCE_SEARCH":
