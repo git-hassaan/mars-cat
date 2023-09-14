@@ -500,7 +500,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setEdit(0);
         setTimeout(() => {
             setQueryLogRecall(!queryLogRecall);
-        }, 0);
+        }, 500);
     }
 
     const handleReply = (id: any) => {
