@@ -14,7 +14,8 @@ import {
   Button,
   TextField,
   Select,
-  Typography
+  Typography,
+  Snackbar
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -57,6 +58,8 @@ import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptReject
 import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
+import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
+import { Alert } from "@material-ui/lab";
 
 interface IProps {
   appState: IAppState;
@@ -122,6 +125,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [lastFocusedRow, setLastFocusedRow] = useState<number | null>(null);
   const [changedRows, setChangedRows] = useState<number[]>([]);
   const [saveErrors, setSaveErrors] = useState<number[]>([]);
+
+  const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+  const [snackBarState, setSnackBarState]: any = useState({
+    vertical: 'bottom',
+    horizontal: 'right',
+  });
+
+  const { vertical, horizontal }: any = snackBarState;
 
 
   const handleChangeRowsPerPage = (event: any) => {
@@ -271,6 +282,45 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
+  const getCurrentSegment: any = () => {
+    let selected = appState.selectedRow.id;
+    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
+    if ((selectedIndex + 1) !== appState.data.length) {
+      let nextSegment: any = appState.data[selectedIndex + 1]?.id;
+      return [parseInt(selected), parseInt(nextSegment)];
+    }
+    return 0;
+  }
+
+  const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        sourceSegmentId: getCurrentSegment()[0],
+        targetSegmentId: getCurrentSegment()[1],
+        tl: appState.selectedLanguage,
       }
     },
     onCompleted: (data: any) => {
@@ -1428,7 +1478,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle)
+      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen)
     }
     else {
       event.preventDefault();
@@ -1524,6 +1574,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return null;
   }
 
+  const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackBarOpen(false);
+  };
+
   return (
     <Box id="table-id">
 
@@ -1542,6 +1599,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setToggle={setToggle}
           setRestrictSave={setRestrictSave}
           setLoad={setLoad}
+          mergeSegment={mergeSegment}
+          getCurrentSegment={getCurrentSegment}
         />
       ) : (
         ""
@@ -1750,7 +1809,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
+                            onKeyDown={(e: any) => { setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen) }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
@@ -1990,6 +2049,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           </Box>
         </Box>
       </Modal>
+
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
+        </Alert>
+      </Snackbar>
     </Box >
   );
 };

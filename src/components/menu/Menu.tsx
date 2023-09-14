@@ -23,7 +23,7 @@ import { useMutation } from '@apollo/client';
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment }: any) => {
   const classes = useStyles({});
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -49,45 +49,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       ? false
       : true;
   let text = window?.getSelection()?.toString();
-
-  const getCurrentSegment: any = () => {
-    let selected = appState.selectedRow.id;
-    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
-    if ((selectedIndex + 1) !== appState.data.length) {
-      let nextSegment = appState.data[selectedIndex + 1]?.id;
-      return [parseInt(selected), parseInt(nextSegment)];
-    }
-    return 0;
-  }
-
-  const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
-    errorPolicy: 'all',
-    variables: {
-      data: {
-        sourceSegmentId: getCurrentSegment()[0],
-        targetSegmentId: getCurrentSegment()[1],
-        tl: appState.selectedLanguage,
-      }
-    },
-    onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
-  });
 
   const onCut = (e: any) => {
     menuData("cut");

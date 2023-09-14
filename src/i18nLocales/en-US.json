@@ -75,7 +75,9 @@
         "rejectChanges": "Reject Segments Changes",
         "rejectAllChanges": "Reject All Changes",
         "accept": "Accept",
-        "reject": "Reject"
+        "reject": "Reject",
+        "selectToMerge": "Select a Segment to Merge",
+        "lastSegMerge": "Cannot Merge last Segment of page."
     },
     "verify": {
         "listOfChecks": "List of checks",

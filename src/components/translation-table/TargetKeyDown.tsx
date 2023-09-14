@@ -6,14 +6,25 @@ const TargetKeyDown = (
   flag: any,
   menuData: Function,
   setOpen: Function,
-  setToggle: Function
+  setToggle: Function,
+  mergeSegment: any,
+  getCurrentSegment: any,
+  setRestrictSave: any,
+  setSnackBarOpen: any,
 ) => {
   var code = event?.keyCode;
 
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
-    appDispatch({
-      type: "MERGE",
-    });
+    event?.preventDefault();
+    setRestrictSave(true);
+    // menuData("merge");
+    if (getCurrentSegment().length > 0) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      mergeSegment();
+    }
+    else {
+      setSnackBarOpen(true)
+    }
   }
 
   if (code === 73 && (event?.ctrlKey || event.metaKey)) {
