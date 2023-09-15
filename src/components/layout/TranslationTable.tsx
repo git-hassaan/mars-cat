@@ -1081,7 +1081,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     advance = advance.find((itm: any) => itm.value == 'advance');
     if (advance) {
-      const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
+      const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Baidu';
       const machineData = data.getSegmentTranslations.machineTranslation;
 
       // console.log('engine',engine);
