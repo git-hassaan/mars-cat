@@ -160,8 +160,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
         onCompleted: (data: any) => {
             // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-            setRecall(!recall);
-
         }, onError: (error: any) => {
 
             alert(error);
@@ -474,6 +472,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             setTbSource("");
             setTbTarget("");
             setTbComment("");
+            setTimeout(() => {
+                setRecall(!recall);
+            }, 500);
         }
     };
 
