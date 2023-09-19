@@ -688,21 +688,21 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                 </Avatar>
                                                                                             </>
                                                                                             :
-                                                                                        <>
-                                                                                            {parseInt(row.matchRate.replace('%', '')) >= 95 ?
-                                                                                            <Avatar
-                                                                                                className={`${classes.textStatus} bg_success`}
-                                                                                                variant="square">
-                                                                                                {row.matchRate}
-                                                                                            </Avatar>
-                                                                                            :
-                                                                                            <Avatar
-                                                                                                className={`${classes.textStatus} bg_status_light`}
-                                                                                                variant="square">
-                                                                                                {row.matchRate}
-                                                                                            </Avatar>
-                                                                                                                                                                                                                                                       }
-                                                                                                                                                                                                                                                    </>
+                                                                                            <>
+                                                                                                {parseInt(row.matchRate.replace('%', '')) >= 95 ?
+                                                                                                    <Avatar
+                                                                                                        className={`${classes.textStatus} bg_success`}
+                                                                                                        variant="square">
+                                                                                                        {row.matchRate}
+                                                                                                    </Avatar>
+                                                                                                :
+                                                                                                    <Avatar
+                                                                                                        className={`${classes.textStatus} bg_status_light`}
+                                                                                                        variant="square">
+                                                                                                        {row.matchRate}
+                                                                                                    </Avatar>
+                                                                                                                                                                                                                                                                                                       }
+                                                                                                                                                                                                                                                                                                    </>
                                                                                         }
 
                                                                                     </TableCell>
