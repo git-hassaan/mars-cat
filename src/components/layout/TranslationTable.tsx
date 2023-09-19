@@ -195,7 +195,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 }
             });
         });
-        
+
       // setData(data);
 
       // setSave(true);

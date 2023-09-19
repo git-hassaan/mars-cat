@@ -183,6 +183,7 @@ const ActionWraper = ({
     variables: {
       data: {
         segmentId: appState.selectedRow.id,
+        tl: appState.selectedLanguage
       }
     },
     onCompleted: (data: any) => {
