@@ -665,7 +665,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             {item?.data?.tMTranslation.some((row: any) => parseInt(row?.matchRate.replace('%', '')) >= 70) ? (
                                                                 item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
                                                                     <span key={index}>
-                                                                        {parseInt(row?.matchRate.replace('%', '')) >= 70 ?
+                                                                        {/*{parseInt(row?.matchRate.replace('%', '')) >= 70 ?*/}
+                                                                        {row?.matchRate ?
 
                                                                             <TableBody className={classes.tableBody}>
                                                                                 <TableRow
