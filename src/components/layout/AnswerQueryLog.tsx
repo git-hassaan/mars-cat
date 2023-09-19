@@ -27,6 +27,7 @@ export default function AnswerQueryLog() {
     const classes = useStyles({});
     const [editedIndex, setEditedIndex] = useState(-1);
     const [editedAnswer, setEditedAnswer] = useState('');
+    const [predefinedAnswer, setPredefinedAnswer] = useState('');
     const [id, setId] = useState('');
     const [userName, setUserName]: any = useState('');
 
@@ -36,7 +37,7 @@ export default function AnswerQueryLog() {
             data: {
                 questionId: id,
                 answer: editedAnswer,
-                type: editedAnswer !== '' ? "update" : "",
+                type: predefinedAnswer !== '' ? "update" : "",
             }
         },
         onCompleted: (data: any) => {
@@ -95,6 +96,7 @@ export default function AnswerQueryLog() {
     const handleEditClick = (id: any, userName: any, answer: any, index: any) => {
         setEditedIndex(index);
         setEditedAnswer(answer);
+        setPredefinedAnswer(answer);
 
         setId(id);
         setUserName(userName);
