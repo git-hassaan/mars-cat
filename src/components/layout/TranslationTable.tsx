@@ -166,6 +166,36 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
+        const idArray: any = [];
+        propagaionData.forEach((elem: any) => {
+            elem.forEach((el: any) => {
+                if (el.id !== appState.selectedRow.id)
+                    if (el.source === appState.selectedRow.source && el.propagation === true)
+                        idArray.push(el.id);
+            });
+        });
+        propagaionData.forEach((elem: any) => {
+            elem.forEach((el: any) => {
+                if (el.id === appState.selectedRow.id && el.propagation === true) {
+                    for (let i = 0; i < idArray.length; i++) {
+                        // if (idArray[i] !== row.id) {
+                        appState.data.forEach((item: any) => {
+                            if (item.id === idArray[i] && !item.isLocked) {
+
+                                if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1) {
+
+                                    item.tStatusType = 'AP';
+                                    item.tStatusValue = '';
+
+                                }
+                            }
+                        });
+                        // }
+                    }
+                }
+            });
+        });
+        
       // setData(data);
 
       // setSave(true);
@@ -177,6 +207,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (appState.isConfirmed == 1) {
         // setTimeout(() => {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+
+
         // },1000);
       }
     }, onError: (error: any) => {
