@@ -684,7 +684,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                 <Avatar
                                                                                                     className={`${classes.textStatus} ${row.matchRate == 'MT'?'at_primary':''}`}
                                                                                                     variant="square">
-                                                                                                    {row.matchRate}
+                                                                                                    {row.matchRate == 'cMT'?'MT': row.matchRate}
                                                                                                 </Avatar>
                                                                                             </>
                                                                                             :
