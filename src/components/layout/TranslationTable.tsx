@@ -749,6 +749,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isLocked: row.isLocked,
           tStatusType: row.tStatusType,
           tStatusValue: row.tStatusValue,
+          isPropagationOn: row.isPropagationOn,
           isAT: (row.tStatusType === 'AT' || row.tStatusType === 'cAT'),
           isConfirmed: row.isConfirmed ? true : false
         });
