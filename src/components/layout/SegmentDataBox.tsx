@@ -944,7 +944,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                         <Box className={classes.tbMeta}>
                                                                                             <Box mb={'2px'}>
                                                                                                 <Typography
-                                                                                                    className={classes.tooltipStyles}>{t('segmentDataBox.origin')}: {row?.from}</Typography>
+                                                                                                    className={classes.tooltipStyles}>{t('segmentDataBox.origin')}: {row?.tbName}</Typography>
                                                                                             </Box>
 
                                                                                             <Box display={'flex'}>

@@ -20,6 +20,7 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String
     }
     tBTranslation{
             tbId
+            tbName
             sourceText
             translatedText
             matchRate
