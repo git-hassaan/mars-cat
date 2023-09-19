@@ -30,9 +30,9 @@ export const renderTags = (codeText:string) => {
 
     var baseUrl = 'https://mebackendstage.marshub.com';
     if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
-        codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src="+baseUrl+"?name=$2&type=1/>");
-        codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src="+baseUrl+"?name=$2&type=2/>");
-        codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src="+baseUrl+"?name=$2&type=3/>");
+        codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src="+baseUrl+"/tags-images?name=$2&type=1/>");
+        codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src="+baseUrl+"/tags-images?name=$2&type=2/>");
+        codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src="+baseUrl+"/tags-images?name=$2&type=3/>");
     }
     if (codeText.indexOf('del:') >= 0) {
         codeText = codeText.replace(/\[del:]/g, "<del contenteditable='false'>").replace(/\[:del]/g, "</del>");
