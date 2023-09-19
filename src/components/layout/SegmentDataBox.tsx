@@ -679,7 +679,17 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                     onClick={(e) => handleClick(e, row)}
                                                                                 >
                                                                                     <TableCell className={classes.statusCell}>
-                                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
+                                                                                        {row.matchRate == 'cMT' || row.matchRate == 'MT' ?
+                                                                                            <>
+                                                                                                <Avatar
+                                                                                                    className={`${classes.textStatus} ${row.matchRate == 'MT'?'at_primary':''}`}
+                                                                                                    variant="square">
+                                                                                                    {row.matchRate}
+                                                                                                </Avatar>
+                                                                                            </>
+                                                                                            :
+                                                                                        <>
+                                                                                            {parseInt(row.matchRate.replace('%', '')) >= 95 ?
                                                                                             <Avatar
                                                                                                 className={`${classes.textStatus} bg_success`}
                                                                                                 variant="square">
@@ -691,7 +701,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                 variant="square">
                                                                                                 {row.matchRate}
                                                                                             </Avatar>
+                                                                                                                                                                                                                                                       }
+                                                                                                                                                                                                                                                    </>
                                                                                         }
+
                                                                                     </TableCell>
 
                                                                                     <TableCell className={classes.translationCell}>
