@@ -1049,7 +1049,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                     {
                                                                         engineItem.translatedText !== "" &&
                                                                         <Table className={classes.tableStyles}>
-                                                                            {parseInt(engineItem.matchRate.replace('%', '')) >= 75 ?
+                                                                            {/*{parseInt(engineItem.matchRate.replace('%', '')) >= 75 || 1==1 ?*/}
 
                                                                                 <TableBody className={classes.tableBody}>
                                                                                     <TableRow
@@ -1099,7 +1099,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                     </TableRow>
                                                                                 </TableBody>
 
-                                                                                : ''}
+                                                                                {/*: ''}*/}
                                                                         </Table>
                                                                     }
                                                                     {hidden.includes(engineItem.engine) &&
