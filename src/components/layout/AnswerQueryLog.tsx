@@ -36,11 +36,11 @@ export default function AnswerQueryLog() {
             data: {
                 questionId: id,
                 answer: editedAnswer,
-                type: editedAnswer ? "update" : "",
+                type: editedAnswer !== '' ? "update" : "",
             }
         },
         onCompleted: (data: any) => {
-
+            setEditedAnswer('');
         }, onError: (error: any) => {
 
             alert(error);
@@ -118,8 +118,10 @@ export default function AnswerQueryLog() {
             });
 
             setQueryLog(updatedQueryLog);
-            setEditedAnswer('');
+
             answerPublicQueryLog();
+
+
         }
         setEditedIndex(-1);
 
