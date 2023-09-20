@@ -166,35 +166,35 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
-        const idArray: any = [];
-        propagaionData.forEach((elem: any) => {
-            elem.forEach((el: any) => {
-                if (el.id !== appState.selectedRow.id)
-                    if (el.source === appState.selectedRow.source && el.propagation === true)
-                        idArray.push(el.id);
-            });
+      const idArray: any = [];
+      propagaionData.forEach((elem: any) => {
+        elem.forEach((el: any) => {
+          if (el.id !== appState.selectedRow.id)
+            if (el.source === appState.selectedRow.source && el.propagation === true)
+              idArray.push(el.id);
         });
-        propagaionData.forEach((elem: any) => {
-            elem.forEach((el: any) => {
-                if (el.id === appState.selectedRow.id && el.propagation === true) {
-                    for (let i = 0; i < idArray.length; i++) {
-                        // if (idArray[i] !== row.id) {
-                        appState.data.forEach((item: any) => {
-                            if (item.id === idArray[i] && !item.isLocked) {
+      });
+      propagaionData.forEach((elem: any) => {
+        elem.forEach((el: any) => {
+          if (el.id === appState.selectedRow.id && el.propagation === true) {
+            for (let i = 0; i < idArray.length; i++) {
+              // if (idArray[i] !== row.id) {
+              appState.data.forEach((item: any) => {
+                if (item.id === idArray[i] && !item.isLocked) {
 
-                                if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1) {
+                  if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1) {
 
-                                    item.tStatusType = 'AP';
-                                    item.tStatusValue = '';
+                    item.tStatusType = 'AP';
+                    item.tStatusValue = '';
 
-                                }
-                            }
-                        });
-                        // }
-                    }
+                  }
                 }
-            });
+              });
+              // }
+            }
+          }
         });
+      });
 
       // setData(data);
 
@@ -353,6 +353,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         sourceSegmentId: getCurrentSegment()[0],
         targetSegmentId: getCurrentSegment()[1],
         tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
