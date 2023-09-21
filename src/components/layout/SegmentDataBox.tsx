@@ -682,9 +682,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                         {row.matchRate == 'cMT' || row.matchRate == 'MT' ?
                                                                                             <>
                                                                                                 <Avatar
-                                                                                                    className={`${classes.textStatus} ${row.matchRate == 'MT'?'at_primary':''}`}
+                                                                                                    className={`${classes.textStatus} ${row.matchRate == 'MT' ? 'at_primary' : ''}`}
                                                                                                     variant="square">
-                                                                                                    {row.matchRate == 'cMT'?'MT': row.matchRate}
+                                                                                                    {row.matchRate == 'cMT' ? 'MT' : row.matchRate}
                                                                                                 </Avatar>
                                                                                             </>
                                                                                             :
@@ -695,14 +695,14 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                         variant="square">
                                                                                                         {row.matchRate}
                                                                                                     </Avatar>
-                                                                                                :
+                                                                                                    :
                                                                                                     <Avatar
                                                                                                         className={`${classes.textStatus} bg_status_light`}
                                                                                                         variant="square">
                                                                                                         {row.matchRate}
                                                                                                     </Avatar>
-                                                                                                                                                                                                                                                                                                       }
-                                                                                                                                                                                                                                                                                                    </>
+                                                                                                }
+                                                                                            </>
                                                                                         }
 
                                                                                     </TableCell>
@@ -1066,55 +1066,60 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                         <Table className={classes.tableStyles}>
                                                                             {/*{parseInt(engineItem.matchRate.replace('%', '')) >= 75 || 1==1 ?*/}
 
-                                                                                <TableBody className={classes.tableBody}>
-                                                                                    <TableRow
-                                                                                        onClick={(e) => handleClick(e, engineItem)}
-                                                                                        style={{
-                                                                                            display: 'flex',
-                                                                                            justifyContent: 'center',
-                                                                                            alignItems: 'flex-start'
-                                                                                        }}
-                                                                                    >
+                                                                            <TableBody className={classes.tableBody}>
+                                                                                <TableRow
+                                                                                    onClick={(e) => handleClick(e, engineItem)}
+                                                                                    style={{
+                                                                                        display: 'flex',
+                                                                                        justifyContent: 'center',
+                                                                                        alignItems: 'flex-start'
+                                                                                    }}
+                                                                                >
 
 
-                                                                                        <TableCell className={classes.statusCell}>
-                                                                                            {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
-                                                                                                <Avatar
-                                                                                                    className={`${classes.textStatus} bg_success`}
-                                                                                                    variant="square">
-                                                                                                    {engineItem.matchRate}
-                                                                                                </Avatar>
-                                                                                                :
-                                                                                                <Avatar
-                                                                                                    className={`${classes.textStatus} bg_status_light`}
-                                                                                                    variant="square">
-                                                                                                    {engineItem.matchRate}
-                                                                                                </Avatar>
-                                                                                            }
-                                                                                        </TableCell>
+                                                                                    <TableCell className={classes.statusCell}>
+                                                                                        {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
+                                                                                            <Avatar
+                                                                                                className={`${classes.textStatus} bg_success`}
+                                                                                                variant="square">
+                                                                                                {engineItem.matchRate}
+                                                                                            </Avatar>
+                                                                                            :
+                                                                                            <Avatar
+                                                                                                className={`${classes.textStatus} bg_status_light`}
+                                                                                                variant="square">
+                                                                                                {engineItem.matchRate}
+                                                                                            </Avatar>
+                                                                                        }
+                                                                                    </TableCell>
 
-                                                                                        <TableCell
-                                                                                            className={classes.translationCell}>
-                                                                                            <Typography
-                                                                                                className={classes.textStyles}>
-                                                                                                {engineItem.sourceText}
-                                                                                            </Typography>
+                                                                                    <TableCell
+                                                                                        className={classes.translationCell}>
+                                                                                        <div
+                                                                                            className={classes.textStyles}
+                                                                                            dangerouslySetInnerHTML={{
+                                                                                                __html: renderTags(engineItem.sourceText),
+                                                                                            }}
+                                                                                        />
 
-                                                                                            <LightTooltip
-                                                                                                title={t('segmentDataBox.pasteMatches') as any}
-                                                                                                placement="bottom"
-                                                                                                arrow
-                                                                                            >
-                                                                                                <Typography
-                                                                                                    className={classes.textStyles}>
-                                                                                                    {engineItem.translatedText}
-                                                                                                </Typography>
-                                                                                            </LightTooltip>
-                                                                                        </TableCell>
-                                                                                    </TableRow>
-                                                                                </TableBody>
+                                                                                        <LightTooltip
+                                                                                            title={t('segmentDataBox.pasteMatches') as any}
+                                                                                            placement="bottom"
+                                                                                            arrow
+                                                                                        >
 
-                                                                                {/*: ''}*/}
+                                                                                            <div
+                                                                                                className={classes.textStyles}
+                                                                                                dangerouslySetInnerHTML={{
+                                                                                                    __html: renderTags(engineItem.translatedText),
+                                                                                                }}
+                                                                                            />
+                                                                                        </LightTooltip>
+                                                                                    </TableCell>
+                                                                                </TableRow>
+                                                                            </TableBody>
+
+                                                                            {/*: ''}*/}
                                                                         </Table>
                                                                     }
                                                                     {hidden.includes(engineItem.engine) &&
