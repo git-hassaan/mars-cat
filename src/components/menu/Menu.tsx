@@ -129,6 +129,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     // menuData("merge");
     if (getCurrentSegment().length > 0) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
       mergeSegment();
     }
   };
