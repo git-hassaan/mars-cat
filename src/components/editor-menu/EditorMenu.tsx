@@ -83,6 +83,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       if (appState.selected) {
         if (getCurrentSegment().length > 0) {
           appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
           mergeSegment();
         }
         else {

@@ -251,6 +251,7 @@ const ActionWraper = ({
           // There are more than one dot in the source
           // Only then you can perform split
           appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
           splitSegment();
         }
         else {
