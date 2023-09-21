@@ -57,6 +57,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
     const [rows, setRows]: any = useState([]);
+    const [importLoader, setImportLoader]: any = useState(false);
 
     const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
         errorPolicy: 'all',
@@ -649,7 +650,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     );
 
     const handleImport = (values: any) => {
-
+        setImportLoader(true);
         const body = new FormData();
         // body.append("tmId", typeof tmId != "undefined" ? tmId : 0);
         body.append("tmName", values.tmName);
@@ -675,6 +676,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             // setLoading(false);
 
             // alert('sd1');
+            setImportLoader(false);
 
             if (res && res.data.errors && res.data.errors.code == 400) {
                 // setErrorText(res.data.errors.message && res.data.errors.message);
@@ -718,7 +720,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             <div {...getRootProps()}>
                 <input {...getInputProps()} />
                 {
-                    <Button variant="contained" component="label">
+                    <Button variant="contained" component="label" disabled={importLoader}>
                         {t('verify.import')} CSV/Excel
                     </Button>
                 }
