@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
     Box,
     FormControlLabel,
@@ -32,6 +32,9 @@ import { IAppState } from "../../interfaces/types/SegmentType";
 import IMPORT_KEY_TERM_MISMATCH from "src/helpers/mutations/importKeyTermMismatch";
 import { useMutation } from "@apollo/client";
 import Dropzone from "react-dropzone-uploader";
+import { useDropzone } from 'react-dropzone';
+import axios from 'axios';;
+
 interface IProps {
     actionState: IState;
     appState: IAppState;
@@ -645,6 +648,84 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         </Box>
     );
 
+    const handleImport = (values: any) => {
+
+        const body = new FormData();
+        // body.append("tmId", typeof tmId != "undefined" ? tmId : 0);
+        body.append("tmName", values.tmName);
+        body.append("overwrite", values.overwrite);
+        // body.append("sourceLangId", sourceLanguageObj.id);
+
+        let headers = {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+        };
+
+        values.forEach((file: any) => {
+            if (file) {
+                body.append("file", file, file.name);
+            }
+        });
+
+        console.log('body',body);
+
+
+        const req = axios.post('https://mebackendstage.marshub.com' + '/api/import-keyterm-mismatch',
+            body, { headers: headers }).then((res: any) => {
+            // setLoading(false);
+
+            // alert('sd1');
+
+            if (res && res.data.errors && res.data.errors.code == 400) {
+                // setErrorText(res.data.errors.message && res.data.errors.message);
+                // dispatch(showAlert({
+                //     message: res.data.errors.message && res.data.errors.message,
+                //     messageType: 'error',
+                //     showAlertMessage: true
+                // }));
+                // setTmFiles([]);
+            } else {
+
+                // refresh logic here
+                // dispatch(showAlert({
+                //     message: 'TM file uploaded successfully.',
+                //     messageType: 'success',
+                //     showAlertMessage: true
+                // }));
+                // getTmData();
+                // handleModalClose();
+                // setTmFiles([]);
+                // getProjectTM();
+
+            }
+
+        }).catch((err: any) => {
+
+        });
+
+    };
+
+    function TBDropZone() {
+        const onDrop = useCallback((acceptedFiles: any) => {
+
+            handleImport(acceptedFiles);
+
+        }, []);
+
+        const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop })
+
+        return (
+            <div {...getRootProps()}>
+                <input {...getInputProps()} />
+                {
+                    <Button variant="contained" component="label">
+                        {t('verify.import')} CSV/Excel
+                    </Button>
+                }
+            </div>
+        )
+    }
+
     const getUploadParams = ({ meta }: any) => { return { url: 'https://httpbin.org/post' } }
 
     // called every time a file's `status` changes
@@ -1147,16 +1228,17 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                         </Box>
                                                     )}
 
-                                                    <Button variant="contained" component="label">
-                                                        {t('verify.import')} CSV/Excel
-                                                        <Dropzone
-                                                            getUploadParams={getUploadParams}
-                                                            onChangeStatus={handleChangeStatus}
-                                                            onSubmit={handleSubmit}
-                                                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                                                        />
-                                                        {/* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> */}
-                                                    </Button>
+                                                    <TBDropZone />
+                                                    {/*<Button variant="contained" component="label">*/}
+                                                        {/*{t('verify.import')} CSV/Excel*/}
+                                                        {/*<Dropzone*/}
+                                                            {/*getUploadParams={getUploadParams}*/}
+                                                            {/*onChangeStatus={handleChangeStatus}*/}
+                                                            {/*onSubmit={handleSubmit}*/}
+                                                            {/*accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"*/}
+                                                        {/*/>*/}
+                                                        {/*/!* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> *!/*/}
+                                                    {/*</Button>*/}
                                                 </Box>
                                             </Box>
                                         ) : (
@@ -1189,16 +1271,18 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                 </Box>
 
                                                 <Box>
-                                                    <Button variant="contained" component="label">
-                                                        {t('verify.import')} CSV/Excel
-                                                        <Dropzone
-                                                            getUploadParams={getUploadParams}
-                                                            onChangeStatus={handleChangeStatus}
-                                                            onSubmit={handleSubmit}
-                                                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                                                        />
-                                                        {/* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> */}
-                                                    </Button>
+                                                    <TBDropZone />
+
+                                                    {/*<Button variant="contained" component="label">*/}
+                                                        {/*{t('verify.import')} CSV/Excel*/}
+                                                        {/*<Dropzone*/}
+                                                            {/*getUploadParams={getUploadParams}*/}
+                                                            {/*onChangeStatus={handleChangeStatus}*/}
+                                                            {/*onSubmit={handleSubmit}*/}
+                                                            {/*accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"*/}
+                                                        {/*/>*/}
+                                                        {/*/!* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> *!/*/}
+                                                    {/*</Button>*/}
                                                 </Box>
                                             </Box>
                                         )}
