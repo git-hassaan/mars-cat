@@ -57,6 +57,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
     const [rows, setRows]: any = useState([]);
+    const [importLoader, setImportLoader]: any = useState(false);
 
     const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
         errorPolicy: 'all',
@@ -649,7 +650,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     );
 
     const handleImport = (values: any) => {
-
+        setImportLoader(true);
         const body = new FormData();
         // body.append("tmId", typeof tmId != "undefined" ? tmId : 0);
         body.append("tmName", values.tmName);
@@ -670,7 +671,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         const req = axios.post('https://mebackendstage.marshub.com' + '/api/import-keyterm-mismatch',
             body, { headers: headers }).then((res: any) => {
                 // setLoading(false);
-
+                setImportLoader(false);
                 // alert('sd1');
                 setRows(res.data.keyterms)
 
@@ -717,7 +718,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             <div {...getRootProps()}>
                 <input {...getInputProps()} />
                 {
-                    <Button variant="contained" component="label">
+                    <Button variant="contained" component="label" disabled={importLoader}>
                         {t('verify.import')} CSV/Excel
                     </Button>
                 }
