@@ -494,7 +494,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
-            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
           }
         }
         handlePropagation("fromTM", row);

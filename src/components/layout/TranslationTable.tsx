@@ -1108,34 +1108,32 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  if (data && isEngineData) {
-    // const advance: any = localStorage.getItem("advance");
-    const settings = appState?.currentUser.settings;
-    let advance: any = JSON.parse(settings);
+  useEffect(() => {
+    if (data && isEngineData) {
+      // const advance: any = localStorage.getItem("advance");
+      const settings = appState?.currentUser.settings;
+      let advance: any = JSON.parse(settings);
 
-    advance = advance.find((itm: any) => itm.value == 'advance');
-    if (advance) {
-      const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Baidu';
-      const machineData = data.getSegmentTranslations.machineTranslation;
+      advance = advance.find((itm: any) => itm.value == 'advance');
+      if (advance) {
+        const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
+        const machineData = data.getSegmentTranslations.machineTranslation;
+        const engineData = machineData?.find((translation: any) => translation.engine === (engine + " Translate"));
 
-      // console.log('engine',engine);
-      // console.log('machineData',machineData);
+        appDispatch({
+          type: "TM",
+          payload: { ...engineData, withTags: tags }
+        });
 
-      const engineData = machineData?.find((translation: any) => translation.engine === (engine + " Translate"));
+        // setTimeout(()=>{
+        let row: any = appState.data.find((row: any) => row.id === selected);
+        onSaveSegments(row, 1)
+        setIsEngineData(false);
+        // },1000)
 
-      appDispatch({
-        type: "TM",
-        payload: { ...engineData, withTags: tags }
-      });
-
-      // setTimeout(()=>{
-      let row: any = appState.data.find((row: any) => row.id === selected);
-      onSaveSegments(row, 1)
-      setIsEngineData(false);
-      // },1000)
-
+      }
     }
-  }
+  }, [data, isEngineData])
 
   const handleFocus = (
     e: React.ChangeEvent<HTMLInputElement>,
