@@ -1090,7 +1090,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
       if (tl && source) {
-        setLoad(true);
+        // setLoad(true);
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
