@@ -716,7 +716,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         return (
             <div {...getRootProps()}>
-                <input {...getInputProps()} />
+                <input {...getInputProps()} accept=".csv" />
                 {
                     <Button variant="contained" component="label" disabled={importLoader}>
                         {t('verify.import')} CSV/Excel
