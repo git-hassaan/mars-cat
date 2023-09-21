@@ -29,6 +29,9 @@ import {
 } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
 import { IAppState } from "../../interfaces/types/SegmentType";
+import IMPORT_KEY_TERM_MISMATCH from "src/helpers/mutations/importKeyTermMismatch";
+import { useMutation } from "@apollo/client";
+import Dropzone from "react-dropzone-uploader";
 interface IProps {
     actionState: IState;
     appState: IAppState;
@@ -51,6 +54,21 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
     const [rows, setRows]: any = useState([]);
+
+    const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                fileUrl: "",
+            }
+        },
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
 
     useEffect(() => {
         let temp: any = [];
@@ -418,7 +436,8 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
         // appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
-    const { t } = useTranslation()
+    const { t } = useTranslation();
+
     const common = (
         <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
             <Box display={"flex"}>
@@ -625,6 +644,17 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             />
         </Box>
     );
+
+    const getUploadParams = ({ meta }: any) => { return { url: 'https://httpbin.org/post' } }
+
+    // called every time a file's `status` changes
+    const handleChangeStatus = ({ meta, file }: any, status: any) => { console.log(status, meta, file) }
+
+    // receives array of files that are done uploading when submit button is clicked
+    const handleSubmit = (files: any) => {
+
+        console.log(files.map((f: any) => f.meta))
+    }
 
     return (
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
@@ -1119,7 +1149,13 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
                                                     <Button variant="contained" component="label">
                                                         {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
+                                                        <Dropzone
+                                                            getUploadParams={getUploadParams}
+                                                            onChangeStatus={handleChangeStatus}
+                                                            onSubmit={handleSubmit}
+                                                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                                        />
+                                                        {/* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> */}
                                                     </Button>
                                                 </Box>
                                             </Box>
@@ -1155,7 +1191,13 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                 <Box>
                                                     <Button variant="contained" component="label">
                                                         {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
+                                                        <Dropzone
+                                                            getUploadParams={getUploadParams}
+                                                            onChangeStatus={handleChangeStatus}
+                                                            onSubmit={handleSubmit}
+                                                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                                        />
+                                                        {/* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> */}
                                                     </Button>
                                                 </Box>
                                             </Box>
