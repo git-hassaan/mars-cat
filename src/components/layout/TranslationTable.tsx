@@ -1110,7 +1110,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   useEffect(() => {
     if (data && isEngineData) {
-      console.log(data, '<br>', isEngineData, "USEEFFECT")
       // const advance: any = localStorage.getItem("advance");
       const settings = appState?.currentUser.settings;
       let advance: any = JSON.parse(settings);
@@ -1119,10 +1118,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (advance) {
         const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
         const machineData = data.getSegmentTranslations.machineTranslation;
-
-        // console.log('engine',engine);
-        // console.log('machineData',machineData);
-
         const engineData = machineData?.find((translation: any) => translation.engine === (engine + " Translate"));
 
         appDispatch({
