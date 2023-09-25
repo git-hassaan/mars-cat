@@ -25,6 +25,7 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String
             translatedText
             matchRate
             from
+            comment
             contributor
             lastModified
             isOwner
