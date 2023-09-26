@@ -12,10 +12,18 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
 
     let val = tValue ? JSON?.parse(tValue) : {};
 
-    let value:any = '';
-    if(typeof val?.matchRate != "undefined") {
-        value = parseInt((val?.matchRate+"")?.replace('%', ''));
+    let value: any = '';
+    // if (typeof val?.matchRate != "undefined") {
+    //     value = parseInt((val?.matchRate + "")?.replace('%', ''));
+    // }
+
+    let matchRate: string | undefined = '';
+
+    if (typeof val?.matchRate !== "undefined") {
+        value = parseInt((val?.matchRate + "")?.replace('%', '')) || '';
+        matchRate = val?.matchRate || '';
     }
+
     //
     // console.log('val',val);
     // console.log('value',value);
@@ -24,7 +32,7 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
 
         { 'state': 'initial', 'icon': <div className={classes.statusIcon} ></div> },
         { 'state': 'draft', 'icon': <EditIcon className={classes.statusIcon} /> },
-        { 'state': 'TM', 'icon': <Avatar className={`${classes.textStatus} ${value > 94 ? 'tm_primary' : 'tm_secondary'}`} variant="square"> {value}</Avatar> },
+        { 'state': 'TM', 'icon': <Avatar className={`${classes.textStatus} ${value > 94 ? 'tm_primary' : 'tm_secondary'}`} variant="square"> {matchRate?.includes("%") ? value : matchRate}</Avatar> },
         { 'state': 'cTM', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square"> {value}</Avatar> },
         { 'state': 'TB', 'icon': <Avatar className={`${classes.textStatus} ${value > 94 ? 'tm_primary' : 'tm_secondary'}`} variant="square"> {value}</Avatar> },
         { 'state': 'cTB', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square"> {value}</Avatar> },
