@@ -761,7 +761,14 @@ const ActionWraper = ({
                         {item.type === "ALL_SEGMENTS" ? state.length > 0 ? t(state[0].name) : t('filters.segmentFiltering') : t(item.name)}
                       </Typography>
                       {item.options && (
-                        <ArrowDropDownIcon className={classes.actionIcon} />
+                        <ArrowDropDownIcon
+                          className={(
+                            (appState.selectedService.code === 'proofreading'
+                            )
+                              ? (((item.type === "ACCEPT" || item.type === "REJECT") &&
+                                actionState.trackChanges === false) ? classes.disabledActionIcon : classes.actionIcon)
+                              : ((item.type !== "ACCEPT" && item.type !== "REJECT") ? classes.actionIcon : classes.disabledActionIcon)
+                          )} />
                       )}
                     </Box>
                   </LightTooltip>
