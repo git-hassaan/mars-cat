@@ -196,7 +196,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             headerData={headerData}
                             appState={appState}
                             verify={verify}
-                            value={value} />
+                            value={value}
+                            appDispatch={appDispatch} />
                         <QAReport
                             value={value}
                             appState={appState}

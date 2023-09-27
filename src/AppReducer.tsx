@@ -746,6 +746,19 @@ const setSegmentId = (state: IAppState, action: IAction) => {
   return { ...state, segmentId: data };
 }
 
+const setSelectedSegment = (state: IAppState, action: IAction) => {
+
+  const id = action.payload;
+  state.selected = parseInt(id);
+
+  let r: any = state.data.find((item: any) => item.id === parseInt(id));
+  if (r) {
+    state.selectedRow = r;
+  }
+
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -842,6 +855,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setDraft(state, action);
     case "SET_SEGMENT_ID":
       return setSegmentId(state, action);
+    case "SET_SELECTED":
+      return setSelectedSegment(state, action);
     default:
       return state;
   }
