@@ -98,7 +98,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
         );
     }
 
-    const handleClick = async (e: any, row: any) => {
+    const handleClick = (e: any, row: any) => {
         const element = document.getElementById("custom-editor" + row.segment);
         if (element) {
             // Calculate the scroll position of the element
@@ -110,8 +110,9 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
                 behavior: "smooth" // Add smooth scrolling behavior
             });
 
+            appDispatch({ type: "SET_SELECTED", payload: row.segment });
+
             setTimeout(() => {
-                appDispatch({ type: "SET_SELECTED", payload: row.segment });
                 element.focus();
             }, 100);
 

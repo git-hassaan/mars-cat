@@ -161,17 +161,17 @@ const ActionWraper = ({
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setVerify(!verify);
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
+      // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+      //   appDispatch({
+      //     type: "QUERY_EXECUTE_FILTERS",
+      //     payload: 2
+      //   });
+      // } else {
+      //   appDispatch({
+      //     type: "QUERY_EXECUTE_FILTERS",
+      //     payload: 1
+      //   });
+      // }
     }, onError: (error: any) => {
 
       alert(error);
