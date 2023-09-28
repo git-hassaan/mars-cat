@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
@@ -11,9 +11,10 @@ interface IProps {
     verify: any,
     appState: any,
     headerData: any,
+    appDispatch: any,
 }
 
-const VerifyTab = ({ value, verify, appState, headerData }: IProps) => {
+const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
 
@@ -42,6 +43,7 @@ const VerifyTab = ({ value, verify, appState, headerData }: IProps) => {
 
             for (let i = 0; i < verifyData.length; i++) {
                 dataRows.push({
+                    countId: i + 1,
                     segment: verifyData[i].id,
                     details: verifyData[i].message,
                     severity: verifyData[i].level,
@@ -97,6 +99,27 @@ const VerifyTab = ({ value, verify, appState, headerData }: IProps) => {
         );
     }
 
+    const handleClick = (e: any, row: any) => {
+        const element = document.getElementById("custom-editor" + row.segment);
+        if (element) {
+            // Calculate the scroll position of the element
+            const offsetTop = element.offsetTop;
+
+            // Scroll smoothly to the element
+            window.scrollTo({
+                top: offsetTop,
+                behavior: "smooth" // Add smooth scrolling behavior
+            });
+
+            appDispatch({ type: "SET_SELECTED", payload: row.segment });
+
+            setTimeout(() => {
+                element.focus();
+            }, 100);
+
+        }
+    }
+
     return (
         <TabPanel value={value} index="verify">
             <>
@@ -112,8 +135,8 @@ const VerifyTab = ({ value, verify, appState, headerData }: IProps) => {
                             </TableHead>
                             <TableBody>
                                 {tableData.map((row: any, index: any) => (
-                                    <TableRow key={index}>
-                                        <TableCell>{row.segment}</TableCell>
+                                    <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
+                                        <TableCell>{row.countId}</TableCell>
                                         <TableCell>{row.details}</TableCell>
                                         <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
                                     </TableRow>

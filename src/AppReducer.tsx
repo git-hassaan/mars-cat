@@ -326,9 +326,13 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
 
         if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
-
-          editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-          row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+          if (proofreadMode && isTrackChanges) {
+            editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
+            row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
+          } else if (!proofreadMode) {
+            editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+            row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+          }
           row.tStatusType = "";
           row.tStatusValue = "";
           handlePropagation("", row);
@@ -746,6 +750,19 @@ const setSegmentId = (state: IAppState, action: IAction) => {
   return { ...state, segmentId: data };
 }
 
+const setSelectedSegment = (state: IAppState, action: IAction) => {
+
+  const id = action.payload;
+  state.selected = parseInt(id);
+
+  let r: any = state.data.find((item: any) => item.id === parseInt(id));
+  if (r) {
+    state.selectedRow = r;
+  }
+
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -842,6 +859,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setDraft(state, action);
     case "SET_SEGMENT_ID":
       return setSegmentId(state, action);
+    case "SET_SELECTED":
+      return setSelectedSegment(state, action);
     default:
       return state;
   }

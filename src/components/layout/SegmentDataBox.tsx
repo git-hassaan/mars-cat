@@ -112,6 +112,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     });
 
     const { vertical, horizontal }: any = state;
+    const [tbSourceMismatch, setTbSourceMismatch]: any = useState(false);
+
 
     const [GetSegmentTranslations, { data, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
@@ -224,7 +226,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
-        addRow("");
+        if (tbRowData.source !== "" && tbRowData.target !== "") {
+            addRow("");
+        }
     }, [tbRowData]);
 
     useEffect(() => {
@@ -388,6 +392,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setOpen(false);
     };
 
+    const handleTbSourceMismatchClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setTbSourceMismatch(false);
+    };
+
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
             backgroundColor: theme.palette.common.white,
@@ -416,7 +427,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
-        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "")) {
+        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && appState.selectedRow.source.includes(tbSource))) {
             let temp = translationData;
 
             let tempArr: any = [];
@@ -475,6 +486,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             setTimeout(() => {
                 setRecall(!recall);
             }, 500);
+        }
+        else {
+            setTbSourceMismatch(true);
         }
     };
 
@@ -989,6 +1003,14 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             }
                                             )}
                                     </TableContainer>
+
+                                    <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={tbSourceMismatch}
+                                        autoHideDuration={3000} onClose={handleTbSourceMismatchClose}>
+                                        <Alert className={classes.alertIcon} onClose={handleTbSourceMismatchClose} severity="success"
+                                            style={{ backgroundColor: "#F77D3D" }}>
+                                            {t('segmentDataBox.tbSourceNotFound')}
+                                        </Alert>
+                                    </Snackbar>
 
                                     {showConfirm && (
                                         <Box>

@@ -161,17 +161,17 @@ const ActionWraper = ({
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setVerify(!verify);
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
+      // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+      //   appDispatch({
+      //     type: "QUERY_EXECUTE_FILTERS",
+      //     payload: 2
+      //   });
+      // } else {
+      //   appDispatch({
+      //     type: "QUERY_EXECUTE_FILTERS",
+      //     payload: 1
+      //   });
+      // }
     }, onError: (error: any) => {
 
       alert(error);
@@ -761,7 +761,14 @@ const ActionWraper = ({
                         {item.type === "ALL_SEGMENTS" ? state.length > 0 ? t(state[0].name) : t('filters.segmentFiltering') : t(item.name)}
                       </Typography>
                       {item.options && (
-                        <ArrowDropDownIcon className={classes.actionIcon} />
+                        <ArrowDropDownIcon
+                          className={(
+                            (appState.selectedService.code === 'proofreading'
+                            )
+                              ? (((item.type === "ACCEPT" || item.type === "REJECT") &&
+                                actionState.trackChanges === false) ? classes.disabledActionIcon : classes.actionIcon)
+                              : ((item.type !== "ACCEPT" && item.type !== "REJECT") ? classes.actionIcon : classes.disabledActionIcon)
+                          )} />
                       )}
                     </Box>
                   </LightTooltip>

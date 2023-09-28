@@ -126,7 +126,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     useEffect(() => {
         if (fileId && targetLang) {
             if (appState.searchFilters?.queryExecute) {
-                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+                // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
                 GetFileSegmentsByLanguage({
                     variables: {
                         fileId: fileId,

@@ -217,7 +217,8 @@
         "all": "All",
         "successAlert": "Shared link copied successfully",
         "termBase": "Termbase",
-        "translationMemory": "Translation Memory"
+        "translationMemory": "Translation Memory",
+        "tbSourceNotFound": "Please add TB source from selected segment's source"
     },
     "concordanceSearch": {
         "title": "Concordance Search",
