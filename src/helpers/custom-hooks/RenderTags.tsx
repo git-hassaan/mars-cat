@@ -1,26 +1,26 @@
 
 const TAG = {
-    START_TAG_GLOBAL: /(\{([a-zA-Z\d]+):\})/ig,
-    END_TAG_GLOBAL: /(\{:([a-zA-Z\d]+)\})/ig,
-    EMPTY_GLOBAL: /(\{:([a-zA-Z\d]+):\})/ig,
+    START_TAG_GLOBAL: /(\{(\d+):\})/ig,
+    END_TAG_GLOBAL: /(\{:(\d+)\})/ig,
+    EMPTY_GLOBAL: /(\{:(\d+):\})/ig,
     ANY_TAG: /(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})/i,
     ANY_TAG_GLOBAL: /(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})/ig,
     ANY_HTML_TAG_GLOBAL: /(<.+?>)/g,
-    isStartTag: (code:string) => {
+    isStartTag: (code: string) => {
         return /^(\{([a-zA-Z\d]+):\})$/ig.test(code);
     },
-    isEndTag: (code:string) => {
+    isEndTag: (code: string) => {
         return /^(\{:([a-zA-Z\d]+)\})$/ig.test(code);
     },
-    isEmpty: (code:string) => {
+    isEmpty: (code: string) => {
         return /^(\{:([a-zA-Z\d]+):\})$/ig.test(code);
     },
-    isTag: (code:string) => {
+    isTag: (code: string) => {
         return /^(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})$/ig.test(code);
     }
 }
 
-export const renderTags = (codeText:string) => {
+export const renderTags = (codeText: string) => {
     if (typeof codeText === "undefined") {
         return "";
     }
@@ -30,9 +30,9 @@ export const renderTags = (codeText:string) => {
 
     var baseUrl = 'https://mebackendstage.marshub.com';
     if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
-        codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src="+baseUrl+"/tags-images/1?name=$2&type=1/>");
-        codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src="+baseUrl+"/tags-images/2?name=$2&type=2/>");
-        codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src="+baseUrl+"/tags-images/3?name=$2&type=3/>");
+        codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
+        codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
+        codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
     }
     if (codeText.indexOf('del:') >= 0) {
         codeText = codeText.replace(/\[del:]/g, "<del contenteditable='false'>").replace(/\[:del]/g, "</del>");
@@ -49,11 +49,11 @@ export const renderTags = (codeText:string) => {
     return codeText;
 }
 
-export default function useRenderTags(){
+export default function useRenderTags() {
 
     return {
         renderTags: renderTags,
-        TAG:TAG
+        TAG: TAG
     }
 
 }

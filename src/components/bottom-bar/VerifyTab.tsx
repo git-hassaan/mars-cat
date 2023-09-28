@@ -43,6 +43,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
 
             for (let i = 0; i < verifyData.length; i++) {
                 dataRows.push({
+                    countId: i + 1,
                     segment: verifyData[i].id,
                     details: verifyData[i].message,
                     severity: verifyData[i].level,
@@ -135,7 +136,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
                             <TableBody>
                                 {tableData.map((row: any, index: any) => (
                                     <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
-                                        <TableCell>{row.segment}</TableCell>
+                                        <TableCell>{row.countId}</TableCell>
                                         <TableCell>{row.details}</TableCell>
                                         <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
                                     </TableRow>

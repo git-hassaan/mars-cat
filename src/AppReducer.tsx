@@ -326,9 +326,13 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
 
         if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
-
-          editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-          row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+          if (proofreadMode && isTrackChanges) {
+            editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
+            row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
+          } else if (!proofreadMode) {
+            editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+            row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+          }
           row.tStatusType = "";
           row.tStatusValue = "";
           handlePropagation("", row);
