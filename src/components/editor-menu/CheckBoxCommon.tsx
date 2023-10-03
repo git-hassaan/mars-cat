@@ -15,6 +15,7 @@ import {
     TableRow,
     Link,
     Typography,
+    Snackbar,
 } from "@material-ui/core";
 import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
@@ -38,6 +39,7 @@ import Pagination from '@material-ui/lab/Pagination';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import { useLazyQuery } from '@apollo/client';
+import { Alert } from "@material-ui/lab";
 
 interface IProps {
     actionState: IState;
@@ -64,9 +66,27 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [totalPages, setTotalPages] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
     const [currentPageRows, setCurrentPageRows] = useState([]);
+    const [errorMsg, setErrorMsg] = useState('');
     
     const [importLoader, setImportLoader]: any = useState(false);
 
+    
+    const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+    const [snackBarState, setSnackBarState]: any = useState({
+        vertical: 'bottom',
+        horizontal: 'right',
+    });
+
+    const { vertical, horizontal }: any = snackBarState;
+    
+    
+    const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+        return;
+        }
+        setSnackBarOpen(false);
+    };
+    
     const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
         errorPolicy: 'all',
         variables: {
@@ -685,8 +705,13 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         </Box>
     );
 
+    function getFileExtension(fileName:any) {
+        return fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 2);
+    }
+
     const handleImport = (values: any) => {
         setImportLoader(true);
+        setErrorMsg('');
         const body = new FormData();
         // body.append("tmId", typeof tmId != "undefined" ? tmId : 0);
         body.append("tmName", values.tmName);
@@ -698,46 +723,60 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             'Authorization': 'Bearer ' + localStorage.getItem('access_token')
         };
 
+        var invalid = false;
         values.forEach((file: any) => {
             if (file) {
-                body.append("file", file, file.name);
+                const ext = getFileExtension(file.name);
+                if(ext != "xlsx" && ext !='csv') {
+                    invalid = true;
+                } else {
+                // alert(file.name+""+file.extension);
+                    body.append("file", file, file.name);
+                }
             }
         });
 
-        const req = axios.post('https://mebackendstage.marshub.com' + '/api/import-keyterm-mismatch',
-            body, { headers: headers }).then((res: any) => {
-                // setLoading(false);
-                setImportLoader(false);
-                // alert('sd1');
-                setRows(res.data.keyterms)
+        if(!invalid) {
+            const req = axios.post('https://mebackendstage.marshub.com' + '/api/import-keyterm-mismatch',
+                body, { headers: headers }).then((res: any) => {
+                    // setLoading(false);
+                    setImportLoader(false);
+                    // alert('sd1');
+                    setRows(res.data.keyterms)
 
-                if (res && res.data.errors && res.data.errors.code == 400) {
+                    if (res && res.data.errors && res.data.errors.code == 400) {
 
-                    // setErrorText(res.data.errors.message && res.data.errors.message);
-                    // dispatch(showAlert({
-                    //     message: res.data.errors.message && res.data.errors.message,
-                    //     messageType: 'error',
-                    //     showAlertMessage: true
-                    // }));
-                    // setTmFiles([]);
-                } else {
+                        // setErrorText(res.data.errors.message && res.data.errors.message);
+                        // dispatch(showAlert({
+                        //     message: res.data.errors.message && res.data.errors.message,
+                        //     messageType: 'error',
+                        //     showAlertMessage: true
+                        // }));
+                        // setTmFiles([]);
+                    } else {
 
-                    // refresh logic here
-                    // dispatch(showAlert({
-                    //     message: 'TM file uploaded successfully.',
-                    //     messageType: 'success',
-                    //     showAlertMessage: true
-                    // }));
-                    // getTmData();
-                    // handleModalClose();
-                    // setTmFiles([]);
-                    // getProjectTM();
+                        // refresh logic here
+                        // dispatch(showAlert({
+                        //     message: 'TM file uploaded successfully.',
+                        //     messageType: 'success',
+                        //     showAlertMessage: true
+                        // }));
+                        // getTmData();
+                        // handleModalClose();
+                        // setTmFiles([]);
+                        // getProjectTM();
 
-                }
+                    }
 
-            }).catch((err: any) => {
+                }).catch((err: any) => {
 
-            });
+                });
+        } else {
+            // 
+            setImportLoader(false);
+            setErrorMsg('Invalid Extension');
+            setSnackBarOpen(true);
+        }
 
     };
 
@@ -1367,6 +1406,14 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                             {t('verify.close')}
                         </Button>
                     </Box>
+
+                    
+                    <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
+                        autoHideDuration={2000} onClose={handleSnackBarClose}>
+                        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+                            {errorMsg}
+                        </Alert>
+                    </Snackbar>
                 </Box>
             </Modal>
         </Box>

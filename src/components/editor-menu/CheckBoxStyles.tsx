@@ -121,7 +121,18 @@ export const useStyles = makeStyles((theme: Theme) =>
             justifyContent: 'flex-end !important',
             alignItems: 'right',
             marginTop: 10
-        }
+        },
+        snackBarStyles: {
+            '& .MuiAlert-standardError': {
+                backgroundColor: "#f44336",
+                color: '#ffffff',
+            }
+        },
+        alertIcon: {
+            '& .MuiSvgIcon-root': {
+                color: '#ffffff !important'
+            }
+        },
     }),
 );
 
