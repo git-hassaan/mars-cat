@@ -115,7 +115,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [tbSourceMismatch, setTbSourceMismatch]: any = useState(false);
 
 
-    const [GetSegmentTranslations, { data, error }] = useLazyQuery(
+    const [GetSegmentTranslations, { data, loading: translationDataLoading, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
     );
 
@@ -161,7 +161,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         errorPolicy: 'all',
 
         onCompleted: (data: any) => {
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
         }, onError: (error: any) => {
 
             alert(error);
@@ -448,33 +448,33 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                         }
                     });
 
-                    let data = JSON.stringify({
-                        contributor: "Azam Alvi",
-                        from: "Test TB",
-                        lastModified: "2022-11-11 10:55:09",
-                        sourceText: flag === "" ? tbRowData.source : tbSource,
-                        matchRate: "100%",
-                        translatedText: flag === "" ? tbRowData.target : tbTarget,
-                        comment: flag === "" ? tbRowData.comment : tbComment,
-                    });
+                    // let data = JSON.stringify({
+                    //     contributor: "Azam Alvi",
+                    //     from: "Test TB",
+                    //     lastModified: "2022-11-11 10:55:09",
+                    //     sourceText: flag === "" ? tbRowData.source : tbSource,
+                    //     matchRate: "100%",
+                    //     translatedText: flag === "" ? tbRowData.target : tbTarget,
+                    //     comment: flag === "" ? tbRowData.comment : tbComment,
+                    // });
 
-                    let tbData = JSON.stringify(item?.data?.tBTranslation);
+                    // let tbData = JSON.stringify(item?.data?.tBTranslation);
 
-                    let addTbRow: any = tbData.replace(']', ',' + data + ']');
-                    addTbRow = addTbRow.replace('[,{', '[{');
+                    // let addTbRow: any = tbData.replace(']', ',' + data + ']');
+                    // addTbRow = addTbRow.replace('[,{', '[{');
 
-                    let row: any = JSON.parse(addTbRow);
+                    // let row: any = JSON.parse(addTbRow);
 
-                    let d = item;
+                    // let d = item;
 
-                    if (d.data.tBTranslation) {
-                        d.data = {
-                            machineTranslation: item.data.machineTranslation,
-                            tMTranslation: item.data.tMTranslation,
-                            tBTranslation: row
-                        };
-                    }
-                    tempArr.push(d);
+                    // if (d.data.tBTranslation) {
+                    //     d.data = {
+                    //         machineTranslation: item.data.machineTranslation,
+                    //         tMTranslation: item.data.tMTranslation,
+                    //         tBTranslation: row
+                    //     };
+                    // }
+                    // tempArr.push(d);
                     // console.log(row, "ROW");
                     // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
@@ -905,7 +905,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     </Box>
 
                                     <TableContainer>
-                                        {translationData &&
+                                        {loadingAddTermBase || translationDataLoading ?
+                                            <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
+                                                <CircularProgress disableShrink />
+                                            </Box> :
+                                            translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'366px'}>
