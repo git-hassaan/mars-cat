@@ -36,6 +36,8 @@ import { useDropzone } from 'react-dropzone';
 import axios from 'axios';
 import Pagination from '@material-ui/lab/Pagination';
 import CircularProgress from '@material-ui/core/CircularProgress';
+import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
+import { useLazyQuery } from '@apollo/client';
 
 interface IProps {
     actionState: IState;
@@ -303,6 +305,18 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         setExpand(name);
         setOpen(true);
     };
+
+    
+    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+        GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
+    );
+
+    useEffect(() => {
+        if(userData) {
+            appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+        }
+    }, [userData]);
+
     const handleClose = () => {
         if (expand === "VO" || expand === "FO") {
             let actionStateVal = 1;
@@ -319,6 +333,9 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             const result = actionState.common[8].children;
             setRows(result);
         }
+        // alert('sd');
+
+        getCurrentUserDetails();
         setOpen(false);
     };
     const handleVariable = (event: any) => {
