@@ -33,7 +33,8 @@ import IMPORT_KEY_TERM_MISMATCH from "src/helpers/mutations/importKeyTermMismatc
 import { useMutation } from "@apollo/client";
 import Dropzone from "react-dropzone-uploader";
 import { useDropzone } from 'react-dropzone';
-import axios from 'axios';;
+import axios from 'axios';
+import Pagination from '@material-ui/lab/Pagination';
 
 interface IProps {
     actionState: IState;
@@ -57,6 +58,10 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
     const [rows, setRows]: any = useState([]);
+    const [totalPages, setTotalPages] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPageRows, setCurrentPageRows] = useState([]);
+    
     const [importLoader, setImportLoader]: any = useState(false);
 
     const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
@@ -132,7 +137,20 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     useEffect(() => {
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
+
+        setCurrentPage(1);
+        setTotalPages(Math.ceil(rows.length/20));
+
     }, [checked, punctuationChild, variable, forbidden, rows]);
+
+    useEffect(() => {
+        // rows.filter
+        const start_index = 0;
+        const end_index = 20;
+
+        const page_rows = rows.slice(start_index, end_index);
+        setCurrentPageRows(page_rows);
+    },[rows]);
 
     const handleNo = () => {
         setShowConfirm(false);
@@ -737,6 +755,18 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         console.log(files.map((f: any) => f.meta))
     }
 
+    const handlePage = (e: any, value: number) => {
+        // window.scrollTo(0, 0);
+        setCurrentPage(value);
+        // setcurretPage(value);
+     
+        const start_index = (value - 1) * 20;
+        const end_index = value * 20;
+
+        const page_rows = rows.slice(start_index, end_index);
+        setCurrentPageRows(page_rows);
+    }
+
     return (
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
             <Box>
@@ -1041,7 +1071,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                                 </Box>
                                                             </TableRow> :
                                                             <>
-                                                                {rows && rows.map((row: any, i: any) => {
+                                                                {currentPageRows && currentPageRows.map((row: any, i: any) => {
                                                                     return (
                                                                         <TableRow>
                                                                             <TableCell className={classes.cellStyles}>
@@ -1181,9 +1211,28 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                         }
                                                     </TableBody>
                                                 </Table>
+
+                                               
                                             </Box>
                                         </TableBody>
                                     </Table>
+                                    
+                                </Box>
+                                <Box className={classes.pagination}>
+                                        
+                                    <Box>
+                                        
+                                        <>
+                                            {(totalPages && totalPages > 1) ?
+                                            <Pagination
+                                                count={totalPages}
+                                                page={currentPage}
+                                                onChange={handlePage}
+                                                shape="rounded" /> : <></>}
+
+                                        </>
+                                    
+                                    </Box>
                                 </Box>
 
                                 <Box mt={2.5}>

@@ -115,6 +115,12 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         dialogBoxWrap: {
             boxShadow: 'none'
+        },
+        pagination: {
+            display: 'flex',
+            justifyContent: 'flex-end !important',
+            alignItems: 'right',
+            marginTop: 10
         }
     }),
 );
