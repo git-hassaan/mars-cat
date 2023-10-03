@@ -35,6 +35,7 @@ import Dropzone from "react-dropzone-uploader";
 import { useDropzone } from 'react-dropzone';
 import axios from 'axios';
 import Pagination from '@material-ui/lab/Pagination';
+import CircularProgress from '@material-ui/core/CircularProgress';
 
 interface IProps {
     actionState: IState;
@@ -734,10 +735,10 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         return (
             <div {...getRootProps()}>
-                <input {...getInputProps()} accept=".csv" />
+                <input {...getInputProps()} accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
                 {
                     <Button variant="contained" component="label" disabled={importLoader}>
-                        {t('verify.import')} CSV/Excel
+                       {importLoader ?<CircularProgress disableShrink size={24} />:''} {t('verify.import')} CSV/Excel
                     </Button>
                 }
             </div>
