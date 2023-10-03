@@ -26,7 +26,7 @@ import CheckBoxBasic from "./CheckBoxBasic";
 import CheckBoxCommon from "./CheckBoxCommon";
 import CheckBoxAdvance from "./CheckBoxAdvance";
 import { withStyles, Theme } from "@material-ui/core/styles";
-import { useMutation } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import VERIFY_USER_SETTINGS from 'src/helpers/mutations/verifyUserSettings';
 import { useTranslation } from "react-i18next";
@@ -34,6 +34,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import VERIFY_SEGMENT from "src/helpers/mutations/verifySegment";
 import SPLIT_SEGMENT from "src/helpers/mutations/splitSegment";
 import { Alert } from "@material-ui/lab";
+import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 
 interface IProps {
   actionButtons: IButton[];
@@ -88,8 +89,20 @@ const ActionWraper = ({
     // setMenuItemClicked(true);
   };
 
+  const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+      GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
+  );
+
+  useEffect(() => {
+      if(userData) {
+          appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+      }
+  }, [userData]);
+
   const handleModalClose = () => {
     setOpen(false);
+
+    getCurrentUserDetails();
     // setMenuItemClicked(false);
   };
 
