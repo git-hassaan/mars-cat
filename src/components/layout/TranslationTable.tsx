@@ -1877,8 +1877,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                            <div
-                              style={{ display: 'contents' }}
+                            <div style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' }:{}}
                               dangerouslySetInnerHTML={{
                                 __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                               }}
