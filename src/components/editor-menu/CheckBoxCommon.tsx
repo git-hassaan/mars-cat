@@ -791,7 +791,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         return (
             <div {...getRootProps()}>
-                <input {...getInputProps()} accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+                <input {...getInputProps()} accept=".csv, .xlsx" />
                 {
                     <Button variant="contained" component="label" disabled={importLoader}>
                        {importLoader ?<CircularProgress disableShrink size={24} />:''} {t('verify.import')} CSV/Excel
