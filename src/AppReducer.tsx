@@ -487,6 +487,10 @@ const translationMatches = (state: IAppState, action: IAction) => {
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
+
+    if (action.payload.matchRate === "MT") {
+      flag = "AT"
+    }
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
