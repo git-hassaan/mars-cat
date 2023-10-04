@@ -897,6 +897,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return currentPosition;
   }
 
+  const setCorrectCursorPosition = (rowId: any, rowHTML: any) => {
+    const currentRow: any = document.getElementById('custom-editor' + rowId);
+    if (currentRow && rowHTML.length === 1) {
+      currentRow.innerHTML = rowHTML;
+      const selection: any = window.getSelection();
+      const range: any = selection.getRangeAt(0);
+      selection.removeAllRanges();
+      range.setStart(currentRow.firstChild, 1);
+      range.setEnd(currentRow.firstChild, 1);
+      selection.addRange(range);
+    }
+  }
+
   const handleInput = (
     e: any,
     row: ISegment
@@ -905,6 +918,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let rowState: any;
     let keyCode: any;
     let keyName: any;
+    const currentRow: any = document.getElementById('custom-editor' + row.id);
 
     setSave(false);
 
@@ -922,6 +936,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
       row.tStatusType = '';
       row.tStatusValue = '';
+      currentRow.innerHTML = "";
     }
     if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
       if (e?.nativeEvent?.data) {
@@ -958,7 +973,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
 
+    rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
+    rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
     rowState = row.state;
+    setCorrectCursorPosition(row.id, rowHTML);
 
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
@@ -1877,7 +1895,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                            <div style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' }:{}}
+                            <div style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
                                 __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                               }}
