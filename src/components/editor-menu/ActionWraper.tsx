@@ -90,13 +90,13 @@ const ActionWraper = ({
   };
 
   const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-      GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
+    GET_CURRENT_USER_DETAILS, { fetchPolicy: 'no-cache' }
   );
 
   useEffect(() => {
-      if(userData) {
-          appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-      }
+    if (userData) {
+      appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    }
   }, [userData]);
 
   const handleModalClose = () => {
@@ -551,7 +551,7 @@ const ActionWraper = ({
     const filters: any = state.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
-    // console.log(filters)
+    console.log(appState.segments, "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL")
     // !== t('filters.empty')
     if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering'))) {
       dataArray.forEach((row: any, index: number) => {
@@ -585,7 +585,7 @@ const ActionWraper = ({
           //  Unlocked segment units 
           || (filters.some((elem: any) => elem === t('filters.unlocked')) && !row.isLocked)
           //  Error/Warning
-          //  if(waitOverForAPI) error.warning = true
+          || (filters.some((elem: any) => elem === t('filters.errorWarning')) && appState.segments.find((el: any) => el.sSegmentId === row.id).verifyResult.length > 0)
         )
           && !idArray.find((item: any) => item === row.id)
         ) {
@@ -622,6 +622,8 @@ const ActionWraper = ({
     let isHundredMatches = filters.includes(t('filters.hundredMatches')) ? true : false;
     let fuzzyMatches = filters.includes(t('filters.fuzzyMatches')) ? true : false;
     let contextMatches = filters.includes(t('filters.contextMatches')) ? true : false;
+    let errorWarning = filters.includes(t('filters.errorWarning')) ? true : false;
+
     // { name: 'filters.hundredMatches', type: '100%_MATCHES' },
     // { name: 'filters.fuzzyMatches', type: 'FUZZY_MATCHES' },
     // { name: 'filters.contextMatches', type: 'CONTEXT_MATCHES' },
@@ -645,6 +647,7 @@ const ActionWraper = ({
         hundredPercentMatch: isHundredMatches,
         fuzzyMatch: fuzzyMatches,
         contextMatch: contextMatches,
+        isErrorWarning: errorWarning,
       }
     });
 
