@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box } from "@material-ui/core";
+import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box, Select } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 import { useTranslation } from 'react-i18next';
@@ -18,12 +18,27 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
     const classes = useStyles();
     const { t } = useTranslation();
 
+    const [filter, setFilter] = useState("");
+
     // Define your data as an array of objects
     const [tableData, setTableData]: any = useState([]);
+    const [filteredTableData, setFilteredTableData]: any = useState([]);
 
     const [GetVerifyResults, { data: GetVerifyResultsData, error: GetVerifyResultsError }] = useLazyQuery(
         GET_VERIFY_RESULTS, { fetchPolicy: 'no-cache' }
     );
+
+    useEffect(() => {
+        if (filter === "All") {
+            // When "All" is selected, show all rows
+            setFilteredTableData(tableData);
+        } else if (filter !== "") {
+            // When a specific severity is selected, filter the rows
+            const filterDataArray = tableData.filter((dataItem: any) => dataItem.severity === filter);
+            setFilteredTableData(filterDataArray);
+        }
+    }, [filter]);
+
 
     useEffect(() => {
         GetVerifyResults({
@@ -40,7 +55,6 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
             let verifyData = GetVerifyResultsData.getVerifyResults;
 
             let dataRows = [];
-
             for (let i = 0; i < verifyData.length; i++) {
                 dataRows.push({
                     countId: i + 1,
@@ -50,7 +64,26 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
 
                 });
             }
+            for (let i = 0; i < 4; i++) {
+                dataRows.push({
+                    countId: dataRows.length + 1,
+                    segment: "09002333321111111233",
+                    details: "detava as iasns  add",
+                    severity: "Error",
+
+                });
+            }
+            for (let i = 0; i < 4; i++) {
+                dataRows.push({
+                    countId: dataRows.length + 1,
+                    segment: "09002333321111111233",
+                    details: "detava as iasns  add",
+                    severity: "Warning",
+
+                });
+            }
             setTableData(dataRows);
+            setFilteredTableData(dataRows)
         }
 
     }, [GetVerifyResultsData]);
@@ -130,11 +163,29 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
                                 <TableRow>
                                     <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.segment')}</TableCell>
                                     <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.details')}</TableCell>
-                                    <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.severity')}</TableCell>
+                                    <TableCell style={{ textTransform: 'capitalize' }} align="center">
+                                        <Select
+                                            className={classes.filterSelect}
+                                            native
+                                            value={filter}
+                                            onChange={(e: any) => { setFilter(e?.target.value); }}
+                                            label={t('verifyResult.severity')}
+                                            inputProps={{
+                                                name: 'Severity', // Set the name to 'Severity'
+                                                id: 'outlined-age-native-simple',
+                                            }}
+                                        >
+                                            <option style={{ display: 'none' }} value={""} selected>Severity</option>
+                                            <option value={"All"} >All</option>
+                                            <option value={"Error"} >Error</option>
+                                            <option value={"Warning"} >Warning</option>
+                                            <option value={"Note"}>Note</option>
+                                        </Select>
+                                    </TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {tableData.map((row: any, index: any) => (
+                                {filteredTableData.map((row: any, index: any) => (
                                     <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
                                         <TableCell>{row.countId}</TableCell>
                                         <TableCell>{row.details}</TableCell>
@@ -147,7 +198,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
                     : <CustomNoRowsOverlay />
                 }
             </>
-        </TabPanel>
+        </TabPanel >
     )
 }
 
