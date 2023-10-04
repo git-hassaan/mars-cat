@@ -64,24 +64,6 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
 
                 });
             }
-            for (let i = 0; i < 4; i++) {
-                dataRows.push({
-                    countId: dataRows.length + 1,
-                    segment: "09002333321111111233",
-                    details: "detava as iasns  add",
-                    severity: "Error",
-
-                });
-            }
-            for (let i = 0; i < 4; i++) {
-                dataRows.push({
-                    countId: dataRows.length + 1,
-                    segment: "09002333321111111233",
-                    details: "detava as iasns  add",
-                    severity: "Warning",
-
-                });
-            }
             setTableData(dataRows);
             setFilteredTableData(dataRows)
         }
