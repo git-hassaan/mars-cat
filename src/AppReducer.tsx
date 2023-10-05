@@ -672,6 +672,14 @@ const moveToNextRange = (data: any, nextSegCount: number) => {
 
 const handleTrackChanges = (id: any, shouldAccept: boolean) => {
   const div: any = document.getElementById("custom-editor" + id);
+
+  const delElementsWithDiv: any = div?.querySelectorAll('del > div');
+  if (!shouldAccept) {
+    delElementsWithDiv.forEach((node: any) => {
+      node.outerHTML = node?.innerHTML;
+    });
+  }
+
   ["ins", "del", "font", "u"].forEach(tag => {
     if (div && div.querySelector(tag) !== null) {
       div.querySelectorAll(tag).forEach((node: any) => {
@@ -700,7 +708,6 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       if (!toAll && !isMove && div) {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
-        console.log(newHtml, " === ", prevHtml)
 
         if (prevHtml !== newHtml) {
           rowsToSave.push(row);
@@ -708,7 +715,6 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       } else if (!toAll && isMove && div) {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
-        console.log(newHtml, " === ", prevHtml)
 
         allowed = !row.segmentCount.toString().includes(0);
         newSegmentCount = index + 2 + (currentPage - 1) * 10;

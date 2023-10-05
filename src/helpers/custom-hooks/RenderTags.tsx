@@ -30,23 +30,53 @@ export const renderTags = (codeText: string) => {
 
     var baseUrl = 'https://mebackendstage.marshub.com';
     if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
+
         codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
         codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
         codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
     }
+
+    codeText = codeText.replace(/(<del contenteditable='false'>.*?<img .*?>)/g, (match) => {
+        return `<div class='delClass'>${match}</div>`;
+    })
+
+    // Create a temporary div element to parse the HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = codeText;
+
+    // Find all <del> tags with <img> tags inside
+    const delTagsWithImg = tempDiv.querySelectorAll('del img');
+
+    // Wrap each <img> with a <div class='delClass'>
+    delTagsWithImg.forEach((img) => {
+        const div = document.createElement('div');
+        div.className = 'delClass';
+        if (img.parentNode) {
+            img.parentNode.insertBefore(div, img);
+            div.appendChild(img);
+        }
+    });
+
+    // Convert the modified DOM back to HTML
+    let modifiedHTML: any = tempDiv.innerHTML;
+
+    // Clean up the temporary div
+    tempDiv.remove();
+
     if (codeText.indexOf('del:') >= 0) {
-        codeText = codeText.replace(/\[del:]/g, "<del contenteditable='false'>").replace(/\[:del]/g, "</del>");
+        modifiedHTML = modifiedHTML.replace(/\[del:]/g, "<del contenteditable='false'>").replace(/\[:del]/g, "</del>");
     }
     if (codeText.indexOf('ins:') >= 0) {
-        codeText = codeText.replace(/\[ins:]/g, "<ins>").replace(/\[:ins]/g, "</ins>");
+        modifiedHTML = modifiedHTML.replace(/\[ins:]/g, "<ins>").replace(/\[:ins]/g, "</ins>");
     }
     if (codeText.indexOf('em:') >= 0) {
-        codeText = codeText.replace(/\[em:]/g, "<em>").replace(/\[:em]/g, "</em>");
+        modifiedHTML = modifiedHTML.replace(/\[em:]/g, "<em>").replace(/\[:em]/g, "</em>");
     }
     if (codeText.indexOf('code:') >= 0) {
-        codeText = codeText.replace(/\[code:]/g, "<code>").replace(/\[:code]/g, "</code>");
+        modifiedHTML = modifiedHTML.replace(/\[code:]/g, "<code>").replace(/\[:code]/g, "</code>");
     }
-    return codeText;
+
+    return modifiedHTML;
 }
 
 export default function useRenderTags() {
