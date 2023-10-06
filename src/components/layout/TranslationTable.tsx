@@ -1538,11 +1538,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState });
   };
 
-  // const handlePasteText = (e: any) => {
-  //   e.preventDefault();
-  //   var text = e.clipboardData.getData('text/plain');
-  //   document.execCommand('insertText', false, text);
-  // }
+  const handlePasteText = (e: any) => {
+    if (actionState.trackChanges) {
+      e.preventDefault();
+      const text = e.clipboardData.getData('text/plain');
+
+      const selection: any = document.getSelection();
+      const range = selection.getRangeAt(0);
+
+      if (!selection.isCollapsed) {
+        const selectedText = range.extractContents();
+        const isAlreadyMarked = selectedText.querySelector('ins') !== null;
+
+        if (!isAlreadyMarked) {
+          const deletedText = document.createElement("del");
+          deletedText.appendChild(selectedText);
+          range.deleteContents();
+          range.insertNode(deletedText);
+        }
+
+        const pastedNode = document.createElement("ins");
+        pastedNode.innerHTML = text;
+        range.insertNode(pastedNode);
+      } else {
+        // No selection, insert the pasted text with <ins> tags
+        const modifiedText = `<ins>${text}</ins>`;
+        document.execCommand('insertHTML', false, modifiedText);
+      }
+    }
+  }
+
+
 
   function CustomNoRowsOverlay() {
     return (
@@ -1904,7 +1930,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onSelect={() => HandleFormatButtons(row.id, appState)}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                          // onPaste={(e) => handlePasteText(e)}
+                            onPaste={(e) => handlePasteText(e)}
                           >
                             {/* {row.isLocked ?
                               <div
