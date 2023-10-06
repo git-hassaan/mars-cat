@@ -136,7 +136,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
   const handleChangeRowsPerPage = (event: any) => {
-    console.log(event?.target.value, "VALLLLLLLLLLLLLLL")
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
   };
@@ -1539,11 +1538,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState });
   };
 
-  // const handlePasteText = (e: any) => {
-  //   e.preventDefault();
-  //   var text = e.clipboardData.getData('text/plain');
-  //   document.execCommand('insertText', false, text);
-  // }
+  const handlePasteText = (e: any) => {
+    if (actionState.trackChanges) {
+      e.preventDefault();
+      const text = e.clipboardData.getData('text/plain');
+
+      const selection: any = document.getSelection();
+      const range = selection.getRangeAt(0);
+
+      if (!selection.isCollapsed) {
+        const selectedText = range.extractContents();
+        const isAlreadyMarked = selectedText.querySelector('ins') !== null;
+
+        if (!isAlreadyMarked) {
+          const deletedText = document.createElement("del");
+          deletedText.appendChild(selectedText);
+          range.deleteContents();
+          range.insertNode(deletedText);
+        }
+
+        const pastedNode = document.createElement("ins");
+        pastedNode.innerHTML = text;
+        range.insertNode(pastedNode);
+      } else {
+        // No selection, insert the pasted text with <ins> tags
+        const modifiedText = `<ins>${text}</ins>`;
+        document.execCommand('insertHTML', false, modifiedText);
+      }
+    }
+  }
+
+
 
   function CustomNoRowsOverlay() {
     return (
@@ -1631,6 +1656,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setSnackBarOpen(false);
   };
 
+  const handleTrackChange = (event: any, id: any) => {
+    if (event.key === "Backspace" && actionState.trackChanges) {
+      const segment = document.getElementById("custom-editor" + id);
+      if (segment) {
+        setTimeout(() => {
+          const delTagsWithImg = segment.querySelectorAll('del img');
+          delTagsWithImg.forEach((img: any) => {
+            const div = document.createElement('div');
+            div.className = 'delClass';
+            if (img.parentNode) {
+              img.parentNode.insertBefore(div, img);
+              div.appendChild(img);
+            }
+          });
+        }, 200);
+      }
+    }
+  }
+
   return (
     <Box id="table-id">
 
@@ -1704,7 +1748,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             id={"row-id" + row.id}
                             onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
-                            onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                            onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
@@ -1782,7 +1826,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             id={"status-cell" + row.id}
                             onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
-                            onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                            onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onKeyDown={(e: any) => preventInput(e)}
                             className={classes.hideCursor}
@@ -1859,7 +1903,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen) }}
+                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen) }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
@@ -1886,7 +1930,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onSelect={() => HandleFormatButtons(row.id, appState)}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                          // onPaste={(e) => handlePasteText(e)}
+                            onPaste={(e) => handlePasteText(e)}
                           >
                             {/* {row.isLocked ?
                               <div
@@ -1919,7 +1963,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               handleFocusInfo(e, row);
                             }}
                             onKeyDown={(e: any) => preventInput(e)}
-                            onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                            onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); }}
                             className={classes.hideCursor}
                           >
