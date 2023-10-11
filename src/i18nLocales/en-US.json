@@ -79,7 +79,8 @@
         "selectToMerge": "Select a Segment to Merge",
         "lastSegMerge": "Cannot Merge last Segment of page",
         "selectToSplit": "Select a Segment to Split",
-        "noSplit": "Cannot Split a Segment with single sentence"
+        "noSplit": "Cannot Split a Segment with single sentence",
+        "emptyCannotConfirmed": "Empty Segment cannot be Confirmed"
     },
     "verify": {
         "listOfChecks": "List of checks",

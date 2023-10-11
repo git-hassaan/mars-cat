@@ -123,7 +123,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [changedRows, setChangedRows] = useState<number[]>([]);
   const [saveErrors, setSaveErrors] = useState<number[]>([]);
 
-  const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+  const [snackBarOpen, setSnackBarOpen] = useState(false);
+  const [notConfirmed, setNotConfirmed] = useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -1524,7 +1525,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen)
+      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed)
     }
     else {
       event.preventDefault();
@@ -1651,6 +1652,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       return;
     }
     setSnackBarOpen(false);
+    setNotConfirmed(false);
   };
 
   const handleTrackChange = (event: any, id: any) => {
@@ -1900,7 +1902,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen) }}
+                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed) }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
@@ -2145,6 +2147,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.emptyCannotConfirmed')}
         </Alert>
       </Snackbar>
     </Box >
