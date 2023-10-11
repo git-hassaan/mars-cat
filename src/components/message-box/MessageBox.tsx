@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Box, Typography, Avatar, Link, Accordion, AccordionSummary, AccordionDetails } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { FaLevelDownAlt } from 'react-icons/fa';
 
 
-const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, reply, answers }: any) => {
+const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, reply, answers, segmentCount }: any) => {
 
     const classes = useStyles();
 
@@ -18,6 +18,10 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
     const handleChange = (panel: string) => (event: React.ChangeEvent<{}>, isExpanded: boolean) => {
         setExpanded(isExpanded ? panel : false);
     };
+
+    useEffect(() => {
+        console.log(segmentCount)
+    }, [])
 
     return (
         <Box className={classes.boxWrap}>
@@ -53,7 +57,7 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                                 {segId != 0 ?
                                     <>
                                         <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
-                                        <Box ml={1} fontSize={'12px'} fontWeight={'bold'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segId}</Box>
+                                        <Box ml={1} fontSize={'12px'} fontWeight={'bold'} display={'flex'} alignSelf={'center'} color={'#979797'}>{JSON.stringify(segmentCount)}</Box>
                                     </>
                                     : ''}
                             </Box>

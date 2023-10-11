@@ -1254,6 +1254,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         isReply={val.isReply}
                                                         reply={val.reply}
                                                         answers={val.answers}
+                                                        segmentCount = {appState.data.find((row:any)=>row.id==val.segId).segmentCount}
                                                     />
                                                     :
                                                     val.segId != 0 ?
@@ -1268,6 +1269,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             isReply={val.isReply}
                                                             reply={val.reply}
                                                             answers={val.answers}
+                                                            segmentCount = {appState.data.find((row:any)=>row.id==val.segId).segmentCount}
                                                         /> : ''
                                             ))
                                             }
