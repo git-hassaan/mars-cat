@@ -11,6 +11,7 @@ const TargetKeyDown = (
   getCurrentSegment: any,
   setRestrictSave: any,
   setSnackBarOpen: any,
+  setNotConfirmed: any,
 ) => {
   var code = event?.keyCode;
 
@@ -90,10 +91,14 @@ const TargetKeyDown = (
 
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    appDispatch({
-      type: "CNFIRM_DATA",
-      payload: appState.selectedRow
-    });
+    if (appState.selectedRow.target !== "") {
+      appDispatch({
+        type: "CNFIRM_DATA",
+        payload: appState.selectedRow
+      });
+    } else {
+      setNotConfirmed(true);
+    }
   }
 
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
