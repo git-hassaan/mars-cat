@@ -223,6 +223,38 @@ export const useStyles = makeStyles((theme: Theme) =>
                 padding: 0,
             }
         },
+        searchFields: {
+            width: '100%',
+            '& fieldset': {
+                border: '1px solid #E5E5E5',
+                filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
+            },
+            '& .MuiInputLabel-outlined': {
+                transform: 'translate(16px, 13px) scale(1)',
+                fontSize: 12,
+            },
+            '& .MuiInputLabel-outlined.MuiInputLabel-shrink': {
+                transform: 'translate(14px, -4px) scale(0.9) !important'
+            },
+            '& textarea': {
+                fontSize: 13,
+                padding: '13px 16px',
+            },
+            '& .MuiOutlinedInput-root.Mui-focused': {
+                '& fieldset': {
+                    border: '1px solid #f77d3d !important',
+                    outline: 'none !important'
+                }
+            },
+            '& .MuiOutlinedInput-root': {
+                '&:hover fieldset': {
+                    borderColor: '#e8e8e880',
+                },
+            },
+            '& .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-formControl.MuiInputBase-multiline.MuiOutlinedInput-multiline': {
+                padding: 0,
+            }
+        },
         addQueryBtn: {
             height: 32,
             minWidth: 70,
