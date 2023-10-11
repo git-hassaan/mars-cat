@@ -61,6 +61,7 @@ import {
     DialogContentText,
 } from "@material-ui/core";
 import ReplyIcon from '@material-ui/icons/Reply';
+import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 
 
 interface IProps {
@@ -80,19 +81,6 @@ function Alert(props: AlertProps) {
 }
 
 const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand }: IProps) => {
-    const [GetSegmentTranslations, { data, error }] = useLazyQuery(
-        SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
-    );
-
-    const [deleteTermBaseDetail, { loading: deleteTermBase }] = useMutation(DELETE_TERM_BASE_DETAIL, {
-        errorPolicy: 'all',
-        onCompleted: (data: any) => {
-
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
-    });
 
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
@@ -109,23 +97,37 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [recall, setRecall]: any = useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [removeTbId, setRemoveTbId]: any = useState(null);
+    const [queryLogRecall, setQueryLogRecall]: any = useState(false);
+    const [tbSource, setTbSource]: any = useState("");
+    const [tbTarget, setTbTarget]: any = useState("");
+    const [tbComment, setTbComment]: any = useState("");
+    const [selectedValue, setselectedValue] = React.useState('all');
+    const [isEdit, setEdit] = React.useState(0);
+    const [commentId, setCommentId] = React.useState();
+    const [open, setOpen] = React.useState(false);
+    const [selectedService, setSelectedService] = useState('');
+    const [state, setState]: any = useState({
+        vertical: 'top',
+        horizontal: 'center',
+    });
+
+    const { vertical, horizontal }: any = state;
+    const [tbSourceMismatch, setTbSourceMismatch]: any = useState(false);
 
 
-    const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
-        setExpanded(isExpanded ? panel : false);
-    };
+    const [GetSegmentTranslations, { data, loading: translationDataLoading, error }] = useLazyQuery(
+        SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
+    );
 
-    const parseEngines = () => {
-        let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-        let engines = engineResult ? engineResult.engines : [];
-        let parsedEngines = [];
+    const [deleteTermBaseDetail, { loading: deleteTermBase }] = useMutation(DELETE_TERM_BASE_DETAIL, {
+        errorPolicy: 'all',
+        onCompleted: (data: any) => {
 
-        for (let i = 0; i < engines.length; i++) {
-            parsedEngines.push({ name: engines[i] });
+        }, onError: (error: any) => {
+
+            alert(error);
         }
-
-        return parsedEngines;
-    };
+    });
 
     const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
         GET_QUERY_LOGS, { fetchPolicy: 'no-cache' }
@@ -134,6 +136,54 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [GetSegmentMachineTranslations, { data: machineTranslationData, error: machineTranslationDataError }] = useLazyQuery(
         GET_SEGMENT_MACHINE_TRANSLATION, { fetchPolicy: 'no-cache' }
     );
+
+    const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                projectId: headerData?.id,
+                fileId: headerData?.files[0]?.id + "",
+                tl: appState.selectedLanguage,
+                service: appState.selectedService.code,
+                segmentId: appState.selected ? appState.selectedRow.id + "" : null,
+                content: qlInput
+            }
+        },
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+    const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
+        errorPolicy: 'all',
+
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
+
+    const [answerQueryLog, { loading: loadingAnswerQueryLog }] = useMutation(ANSWER_QUERY_LOG, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                questionId: commentId,
+                answer: qlInput,
+                service: selectedService,
+            }
+        },
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
 
     useEffect(() => {
         if (selectedRow) {
@@ -176,7 +226,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
-        addRow("");
+        if (tbRowData.source !== "" && tbRowData.target !== "") {
+            addRow("");
+        }
     }, [tbRowData]);
 
     useEffect(() => {
@@ -211,7 +263,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         if (appState.selectedRow) {
-
             let tl: any = appState.selectedRow?.tl;
 
             if (tl) {
@@ -224,7 +275,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 });
             }
         }
-    }, [appState.selectedRow, appState.selectedLanguage]);
+    }, [appState.selectedRow, appState.selectedLanguage, queryLogRecall]);
 
     useEffect(() => {
         if (queryLogData) {
@@ -234,14 +285,17 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
             for (let i = 0; i < queryLog.length; i++) {
                 dataRows.push({
-                    id: i + 1,
+                    id: queryLog[i].id,
                     segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
                     message: queryLog[i].content,
                     date: queryLog[i].createdAt,
+                    service: queryLog[i].service,
                     user: queryLog[i].user,
+                    role: queryLog[i].role,
                     link: "Translator's name",
-                    isReply: 0,
+                    isReply: 1,
                     reply: [],
+                    answers: queryLog[i].answers,
                 });
             }
             appDispatch({ payload: dataRows.map((row: any) => row.segId), type: "SET_SEGMENT_ID" })
@@ -300,46 +354,31 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }, [machineTranslationData]);
 
-    const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
-        errorPolicy: 'all',
-        variables: {
-            data: {
-                projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
-                tl: appState.selectedLanguage,
-                segmentId: appState.selected ? appState.selectedRow.id + "" : null,
-                content: qlInput
-            }
-        },
-        onCompleted: (data: any) => {
+    useEffect(() => {
+        setValue(toggle.seg);
+        setQlInput("");
+        setEdit(0);
+    }, [toggle.seg]);
 
-            // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-            //     appDispatch({
-            //         type: "QUERY_EXECUTE_FILTERS",
-            //         payload: 2
-            //     });
-            // } else {
-            //     appDispatch({
-            //         type: "QUERY_EXECUTE_FILTERS",
-            //         payload: 1
-            //     });
-            // }
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+    useEffect(() => {
+        setSelectedService(appState.selectedService.code)
+    }, [appState.selectedService.code])
 
+    const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
+        setExpanded(isExpanded ? panel : false);
+    };
 
-        }, onError: (error: any) => {
+    const parseEngines = () => {
+        let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+        let engines = engineResult ? engineResult.engines : [];
+        let parsedEngines = [];
 
-            alert(error);
+        for (let i = 0; i < engines.length; i++) {
+            parsedEngines.push({ name: engines[i] });
         }
-    });
 
-    const [tbSource, setTbSource]: any = useState("");
-    const [tbTarget, setTbTarget]: any = useState("");
-    const [tbComment, setTbComment]: any = useState("");
-    const [selectedValue, setselectedValue] = React.useState('all');
-    const [isEdit, setEdit] = React.useState(0);
-    const [commentId, setCommentId] = React.useState();
-    const [open, setOpen] = React.useState(false);
+        return parsedEngines;
+    };
 
     const handleAlertClick = (newState: SnackbarOrigin) => {
         setOpen(true);
@@ -353,18 +392,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setOpen(false);
     };
 
-    const [state, setState]: any = useState({
-        vertical: 'top',
-        horizontal: 'center',
-    });
-
-    const { vertical, horizontal }: any = state;
-
-    useEffect(() => {
-        setValue(toggle.seg);
-        setQlInput("");
-        setEdit(0);
-    }, [toggle.seg]);
+    const handleTbSourceMismatchClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setTbSourceMismatch(false);
+    };
 
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
@@ -392,22 +425,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setToggle({ ...toggle, seg: newValue })
     };
 
-    const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
-        errorPolicy: 'all',
-
-        onCompleted: (data: any) => {
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
-    });
-
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
-        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "")) {
+        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && appState.selectedRow.source.includes(tbSource))) {
             let temp = translationData;
 
             let tempArr: any = [];
@@ -428,33 +448,33 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                         }
                     });
 
-                    let data = JSON.stringify({
-                        contributor: "Azam Alvi",
-                        from: "Test TB",
-                        lastModified: "2022-11-11 10:55:09",
-                        sourceText: flag === "" ? tbRowData.source : tbSource,
-                        matchRate: "100%",
-                        translatedText: flag === "" ? tbRowData.target : tbTarget,
-                        comment: flag === "" ? tbRowData.comment : tbComment,
-                    });
+                    // let data = JSON.stringify({
+                    //     contributor: "Azam Alvi",
+                    //     from: "Test TB",
+                    //     lastModified: "2022-11-11 10:55:09",
+                    //     sourceText: flag === "" ? tbRowData.source : tbSource,
+                    //     matchRate: "100%",
+                    //     translatedText: flag === "" ? tbRowData.target : tbTarget,
+                    //     comment: flag === "" ? tbRowData.comment : tbComment,
+                    // });
 
-                    let tbData = JSON.stringify(item?.data?.tBTranslation);
+                    // let tbData = JSON.stringify(item?.data?.tBTranslation);
 
-                    let addTbRow: any = tbData.replace(']', ',' + data + ']');
-                    addTbRow = addTbRow.replace('[,{', '[{');
+                    // let addTbRow: any = tbData.replace(']', ',' + data + ']');
+                    // addTbRow = addTbRow.replace('[,{', '[{');
 
-                    let row: any = JSON.parse(addTbRow);
+                    // let row: any = JSON.parse(addTbRow);
 
-                    let d = item;
+                    // let d = item;
 
-                    if (d.data.tBTranslation) {
-                        d.data = {
-                            machineTranslation: item.data.machineTranslation,
-                            tMTranslation: item.data.tMTranslation,
-                            tBTranslation: row
-                        };
-                    }
-                    tempArr.push(d);
+                    // if (d.data.tBTranslation) {
+                    //     d.data = {
+                    //         machineTranslation: item.data.machineTranslation,
+                    //         tMTranslation: item.data.tMTranslation,
+                    //         tBTranslation: row
+                    //     };
+                    // }
+                    // tempArr.push(d);
                     // console.log(row, "ROW");
                     // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
@@ -463,7 +483,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             setTbSource("");
             setTbTarget("");
             setTbComment("");
-            setRecall(!recall);
+            setTimeout(() => {
+                setRecall(!recall);
+            }, 500);
+        }
+        else {
+            setTbSourceMismatch(true);
         }
     };
 
@@ -477,96 +502,19 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const handleAdd = () => {
-        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-        createQueryLog();
 
-        const newData = qlInput;
-        setQlInput(newData);
-        const temp = qlData;
-
-        if (isEdit === 1) {
-            let temp1 = qlData;
-            temp1.forEach((element: any) => {
-                if (element.id === commentId) {
-                    element.message = qlInput;
-                    setEdit(0)
-                }
-            });
-            setQlData(temp1);
-            setQlInput("");
+        if (isEdit === 0) {
+            createQueryLog();
         }
-        else if (isEdit === 0) {
-            if (toggle?.id !== 0) {
-                temp.push({
-                    id: qlData.length + 1,
-                    segId: toggle.id,
-                    date: "2021.07.13 11:20:43",
-                    message: qlInput,
-                    user: "Hamid",
-                    isReply: 0,
-                    reply: []
-                });
-            }
-            else {
-                temp.push({
-                    id: qlData.length + 1,
-                    date: "2021.07.13 11:20:43",
-                    message: qlInput,
-                    user: "Hamid",
-                    isReply: 0,
-                    reply: []
-                });
-            }
-            setQlData(temp);
-            setQlInput("");
+        else if (isEdit === 1) {
+            answerQueryLog();
         }
-        else if (isEdit === 2) {
-            let temp1 = qlData;
-            temp1.forEach((element: any) => {
-                if (element.id === commentId) {
-                    element.reply.push({
-                        id: element.reply + 1,
-                        date: "2021.07.13 11:20:43",
-                        message: qlInput,
-                        user: "Hamid",
-                        parentId: element.id,
-                        isReply: 0,
 
-                    })
-                }
-            });
-            setQlData(temp1);
-            setQlInput("");
-            setEdit(0);
-        }
-        setToggle({ seg: "query", id: 0 });
-    }
-
-    const handleEdit = (i: any) => {
-        if (toggle.id !== 1) {
-            setToggle({ seg: "query", id: toggle.id });
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        let temp2 =
-            setTimeout(() => {
-                document.getElementById("qlText")?.focus();
-                clearTimeout(temp2);
-
-            }, 500);
-
-        let temp = qlData;
-        temp.forEach((element: any) => {
-            if (element.id === i) {
-                setQlInput(element.message);
-                setEdit(1);
-                setCommentId(i);
-            }
-        });
-    };
-
-    const handleDelete = (id: any) => {
-        var myNewArray = qlData.filter((item: any) => item.id !== id);
-        setQlData(myNewArray);
+        setQlInput("");
+        setEdit(0);
+        setTimeout(() => {
+            setQueryLogRecall(!queryLogRecall);
+        }, 500);
     }
 
     const handleReply = (id: any) => {
@@ -579,7 +527,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }, 500);
 
         setCommentId(id);
-        setEdit(2);
+        setEdit(1);
         setQlInput("");
     }
 
@@ -728,10 +676,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'366px'}>
                                                         <Table className={classes.tableStyles}>
-                                                            {item?.data?.tMTranslation.some((row: any) => parseInt(row?.matchRate.replace('%', '')) >= 70) ? (
+                                                            {/*parseInt(row?.matchRate.replace('%', '')) >= 70*/}
+                                                            {item?.data?.tMTranslation.some((row: any) => 1 == 1) ? (
                                                                 item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
                                                                     <span key={index}>
-                                                                        {parseInt(row?.matchRate.replace('%', '')) >= 70 ?
+                                                                        {/*{parseInt(row?.matchRate.replace('%', '')) >= 70 ?*/}
+                                                                        {row?.matchRate ?
 
                                                                             <TableBody className={classes.tableBody}>
                                                                                 <TableRow
@@ -743,19 +693,32 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                     onClick={(e) => handleClick(e, row)}
                                                                                 >
                                                                                     <TableCell className={classes.statusCell}>
-                                                                                        {parseInt(row.matchRate.replace('%', '')) >= 95 ?
-                                                                                            <Avatar
-                                                                                                className={`${classes.textStatus} bg_success`}
-                                                                                                variant="square">
-                                                                                                {row.matchRate}
-                                                                                            </Avatar>
+                                                                                        {row.matchRate == 'cMT' || row.matchRate == 'MT' ?
+                                                                                            <>
+                                                                                                <Avatar
+                                                                                                    className={`${classes.textStatus} ${row.matchRate == 'MT' ? 'at_primary' : ''}`}
+                                                                                                    variant="square">
+                                                                                                    {row.matchRate == 'cMT' ? 'MT' : row.matchRate}
+                                                                                                </Avatar>
+                                                                                            </>
                                                                                             :
-                                                                                            <Avatar
-                                                                                                className={`${classes.textStatus} bg_status_light`}
-                                                                                                variant="square">
-                                                                                                {row.matchRate}
-                                                                                            </Avatar>
+                                                                                            <>
+                                                                                                {parseInt(row.matchRate.replace('%', '')) >= 95 ?
+                                                                                                    <Avatar
+                                                                                                        className={`${classes.textStatus} bg_success`}
+                                                                                                        variant="square">
+                                                                                                        {row.matchRate}
+                                                                                                    </Avatar>
+                                                                                                    :
+                                                                                                    <Avatar
+                                                                                                        className={`${classes.textStatus} bg_status_light`}
+                                                                                                        variant="square">
+                                                                                                        {row.matchRate}
+                                                                                                    </Avatar>
+                                                                                                }
+                                                                                            </>
                                                                                         }
+
                                                                                     </TableCell>
 
                                                                                     <TableCell className={classes.translationCell}>
@@ -929,6 +892,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             }}
                                                             disableElevation
                                                             className={classes.tbAddBtn}
+                                                            disabled={(tbSource === "" || tbTarget === "") ? true : false}
                                                         >
                                                             {t('segmentDataBox.add') as any}
                                                         </Button>
@@ -941,7 +905,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     </Box>
 
                                     <TableContainer>
-                                        {translationData &&
+                                        {loadingAddTermBase || translationDataLoading ?
+                                            <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
+                                                <CircularProgress disableShrink />
+                                            </Box> :
+                                            translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'366px'}>
@@ -1009,7 +977,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                         <Box className={classes.tbMeta}>
                                                                                             <Box mb={'2px'}>
                                                                                                 <Typography
-                                                                                                    className={classes.tooltipStyles}>{t('segmentDataBox.origin')}: {row?.from}</Typography>
+                                                                                                    className={classes.tooltipStyles}>{t('segmentDataBox.origin')}: {row?.tbName}</Typography>
                                                                                             </Box>
 
                                                                                             <Box display={'flex'}>
@@ -1039,6 +1007,14 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             }
                                             )}
                                     </TableContainer>
+
+                                    <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={tbSourceMismatch}
+                                        autoHideDuration={3000} onClose={handleTbSourceMismatchClose}>
+                                        <Alert className={classes.alertIcon} onClose={handleTbSourceMismatchClose} severity="success"
+                                            style={{ backgroundColor: "#F77D3D" }}>
+                                            {t('segmentDataBox.tbSourceNotFound')}
+                                        </Alert>
+                                    </Snackbar>
 
                                     {showConfirm && (
                                         <Box>
@@ -1114,57 +1090,62 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                     {
                                                                         engineItem.translatedText !== "" &&
                                                                         <Table className={classes.tableStyles}>
-                                                                            {parseInt(engineItem.matchRate.replace('%', '')) >= 75 ?
+                                                                            {/*{parseInt(engineItem.matchRate.replace('%', '')) >= 75 || 1==1 ?*/}
 
-                                                                                <TableBody className={classes.tableBody}>
-                                                                                    <TableRow
-                                                                                        onClick={(e) => handleClick(e, engineItem)}
-                                                                                        style={{
-                                                                                            display: 'flex',
-                                                                                            justifyContent: 'center',
-                                                                                            alignItems: 'flex-start'
-                                                                                        }}
-                                                                                    >
+                                                                            <TableBody className={classes.tableBody}>
+                                                                                <TableRow
+                                                                                    onClick={(e) => handleClick(e, engineItem)}
+                                                                                    style={{
+                                                                                        display: 'flex',
+                                                                                        justifyContent: 'center',
+                                                                                        alignItems: 'flex-start'
+                                                                                    }}
+                                                                                >
 
 
-                                                                                        <TableCell className={classes.statusCell}>
-                                                                                            {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
-                                                                                                <Avatar
-                                                                                                    className={`${classes.textStatus} bg_success`}
-                                                                                                    variant="square">
-                                                                                                    {engineItem.matchRate}
-                                                                                                </Avatar>
-                                                                                                :
-                                                                                                <Avatar
-                                                                                                    className={`${classes.textStatus} bg_status_light`}
-                                                                                                    variant="square">
-                                                                                                    {engineItem.matchRate}
-                                                                                                </Avatar>
-                                                                                            }
-                                                                                        </TableCell>
+                                                                                    <TableCell className={classes.statusCell}>
+                                                                                        {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
+                                                                                            <Avatar
+                                                                                                className={`${classes.textStatus} bg_success`}
+                                                                                                variant="square">
+                                                                                                {engineItem.matchRate}
+                                                                                            </Avatar>
+                                                                                            :
+                                                                                            <Avatar
+                                                                                                className={`${classes.textStatus} bg_status_light`}
+                                                                                                variant="square">
+                                                                                                {engineItem.matchRate}
+                                                                                            </Avatar>
+                                                                                        }
+                                                                                    </TableCell>
 
-                                                                                        <TableCell
-                                                                                            className={classes.translationCell}>
-                                                                                            <Typography
-                                                                                                className={classes.textStyles}>
-                                                                                                {engineItem.sourceText}
-                                                                                            </Typography>
+                                                                                    <TableCell
+                                                                                        className={classes.translationCell}>
+                                                                                        <div
+                                                                                            className={classes.textStyles}
+                                                                                            dangerouslySetInnerHTML={{
+                                                                                                __html: renderTags(engineItem.sourceText),
+                                                                                            }}
+                                                                                        />
 
-                                                                                            <LightTooltip
-                                                                                                title={t('segmentDataBox.pasteMatches') as any}
-                                                                                                placement="bottom"
-                                                                                                arrow
-                                                                                            >
-                                                                                                <Typography
-                                                                                                    className={classes.textStyles}>
-                                                                                                    {engineItem.translatedText}
-                                                                                                </Typography>
-                                                                                            </LightTooltip>
-                                                                                        </TableCell>
-                                                                                    </TableRow>
-                                                                                </TableBody>
+                                                                                        <LightTooltip
+                                                                                            title={t('segmentDataBox.pasteMatches') as any}
+                                                                                            placement="bottom"
+                                                                                            arrow
+                                                                                        >
 
-                                                                                : ''}
+                                                                                            <div
+                                                                                                className={classes.textStyles}
+                                                                                                dangerouslySetInnerHTML={{
+                                                                                                    __html: renderTags(engineItem.translatedText),
+                                                                                                }}
+                                                                                            />
+                                                                                        </LightTooltip>
+                                                                                    </TableCell>
+                                                                                </TableRow>
+                                                                            </TableBody>
+
+                                                                            {/*: ''}*/}
                                                                         </Table>
                                                                     }
                                                                     {hidden.includes(engineItem.engine) &&
@@ -1222,7 +1203,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                 onClick={handleAdd}
                                                 disabled={qlInput === "" ? true : false}
                                             >
-                                                {isEdit === 0 ? t('segmentDataBox.add') : (isEdit === 1) ? t('segmentDataBox.update') : t('common.reply')}
+                                                {isEdit === 0 ? t('segmentDataBox.add') : t('common.reply')}
                                             </Button>
 
                                             <LightTooltip title={`Copy link and share now`}>
@@ -1250,8 +1231,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         </Box>
                                     </Box>
 
-
-
                                     <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open}
                                         autoHideDuration={2000} onClose={handleClose}>
                                         <Alert className={classes.alertIcon} onClose={handleClose} severity="success"
@@ -1259,7 +1238,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             {t('segmentDataBox.successAlert')}!
                                         </Alert>
                                     </Snackbar>
-
 
                                     <Box className={classes.sideBarScroll}>
                                         <Box className={classes.qlBox}>
@@ -1271,12 +1249,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         id={val.id}
                                                         date={val.date}
                                                         message={val.message}
-                                                        user={val.user}
-                                                        handleEdit={handleEdit}
-                                                        handleDelete={handleDelete}
+                                                        role={val.role}
                                                         handleReply={handleReply}
                                                         isReply={val.isReply}
                                                         reply={val.reply}
+                                                        answers={val.answers}
                                                     />
                                                     :
                                                     val.segId != 0 ?
@@ -1286,20 +1263,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             id={val.id}
                                                             date={val.date}
                                                             message={val.message}
-                                                            user={val.user}
-                                                            handleEdit={handleEdit}
-                                                            handleDelete={handleDelete}
+                                                            role={val.role}
                                                             handleReply={handleReply}
                                                             isReply={val.isReply}
                                                             reply={val.reply}
+                                                            answers={val.answers}
                                                         /> : ''
                                             ))
                                             }
                                         </Box>
                                     </Box>
-
-
-
                                 </Box>
                             </>
                         </TabPanel>

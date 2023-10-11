@@ -14,7 +14,8 @@ import {
   Button,
   TextField,
   Select,
-  Typography
+  Typography,
+  Snackbar
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -57,6 +58,8 @@ import ACCEPT_REJECT_ALL_PAGES_SEGMENTS from "src/helpers/mutations/acceptReject
 import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
+import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
+import { Alert } from "@material-ui/lab";
 
 interface IProps {
   appState: IAppState;
@@ -123,9 +126,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [changedRows, setChangedRows] = useState<number[]>([]);
   const [saveErrors, setSaveErrors] = useState<number[]>([]);
 
+  const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+  const [snackBarState, setSnackBarState]: any = useState({
+    vertical: 'bottom',
+    horizontal: 'right',
+  });
+
+  const { vertical, horizontal }: any = snackBarState;
+
 
   const handleChangeRowsPerPage = (event: any) => {
-    console.log(event?.target.value, "VALLLLLLLLLLLLLLL")
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
   };
@@ -155,6 +165,36 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
+      const idArray: any = [];
+      propagaionData.forEach((elem: any) => {
+        elem.forEach((el: any) => {
+          if (el.id !== appState.selectedRow.id)
+            if (el.source === appState.selectedRow.source && el.propagation === true)
+              idArray.push(el.id);
+        });
+      });
+      propagaionData.forEach((elem: any) => {
+        elem.forEach((el: any) => {
+          if (el.id === appState.selectedRow.id && el.propagation === true) {
+            for (let i = 0; i < idArray.length; i++) {
+              // if (idArray[i] !== row.id) {
+              appState.data.forEach((item: any) => {
+                if (item.id === idArray[i] && !item.isLocked) {
+
+                  if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1) {
+
+                    item.tStatusType = 'AP';
+                    item.tStatusValue = '';
+
+                  }
+                }
+              });
+              // }
+            }
+          }
+        });
+      });
+
       // setData(data);
 
       // setSave(true);
@@ -166,6 +206,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (appState.isConfirmed == 1) {
         // setTimeout(() => {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+
+
         // },1000);
       }
     }, onError: (error: any) => {
@@ -271,6 +313,46 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
+  const getCurrentSegment: any = () => {
+    let selected = appState.selectedRow.id;
+    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
+    if ((selectedIndex + 1) !== appState.data.length) {
+      let nextSegment: any = appState.data[selectedIndex + 1]?.id;
+      return [parseInt(selected), parseInt(nextSegment)];
+    }
+    return 0;
+  }
+
+  const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        sourceSegmentId: getCurrentSegment()[0],
+        targetSegmentId: getCurrentSegment()[1],
+        tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
@@ -699,6 +781,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isLocked: row.isLocked,
           tStatusType: row.tStatusType,
           tStatusValue: row.tStatusValue,
+          isPropagationOn: row.isPropagationOn,
           isAT: (row.tStatusType === 'AT' || row.tStatusType === 'cAT'),
           isConfirmed: row.isConfirmed ? true : false
         });
@@ -813,6 +896,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return currentPosition;
   }
 
+  const setCorrectCursorPosition = (rowId: any, rowHTML: any) => {
+    const currentRow: any = document.getElementById('custom-editor' + rowId);
+    if (currentRow && rowHTML.length === 1) {
+      currentRow.innerHTML = rowHTML;
+      const selection: any = window.getSelection();
+      const range: any = selection.getRangeAt(0);
+      selection.removeAllRanges();
+      range.setStart(currentRow.firstChild, 1);
+      range.setEnd(currentRow.firstChild, 1);
+      selection.addRange(range);
+    }
+  }
+
   const handleInput = (
     e: any,
     row: ISegment
@@ -821,6 +917,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let rowState: any;
     let keyCode: any;
     let keyName: any;
+    const currentRow: any = document.getElementById('custom-editor' + row.id);
 
     setSave(false);
 
@@ -838,6 +935,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
       row.tStatusType = '';
       row.tStatusValue = '';
+      currentRow.innerHTML = "";
     }
     if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
       if (e?.nativeEvent?.data) {
@@ -874,7 +972,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
 
+    rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
+    rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
     rowState = row.state;
+    setCorrectCursorPosition(row.id, rowHTML);
 
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {
@@ -1006,7 +1107,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
       if (tl && source) {
-        setLoad(true);
+        // setLoad(true);
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
@@ -1024,34 +1125,32 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  if (data && isEngineData) {
-    // const advance: any = localStorage.getItem("advance");
-    const settings = appState?.currentUser.settings;
-    let advance: any = JSON.parse(settings);
+  useEffect(() => {
+    if (data && isEngineData) {
+      // const advance: any = localStorage.getItem("advance");
+      const settings = appState?.currentUser.settings;
+      let advance: any = JSON.parse(settings);
 
-    advance = advance.find((itm: any) => itm.value == 'advance');
-    if (advance) {
-      const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
-      const machineData = data.getSegmentTranslations.machineTranslation;
+      advance = advance.find((itm: any) => itm.value == 'advance');
+      if (advance) {
+        const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
+        const machineData = data.getSegmentTranslations.machineTranslation;
+        const engineData = machineData?.find((translation: any) => translation.engine === (engine + " Translate"));
 
-      // console.log('engine',engine);
-      // console.log('machineData',machineData);
+        appDispatch({
+          type: "TM",
+          payload: { ...engineData, withTags: tags }
+        });
 
-      const engineData = machineData?.find((translation: any) => translation.engine === (engine + " Translate"));
+        // setTimeout(()=>{
+        let row: any = appState.data.find((row: any) => row.id === selected);
+        onSaveSegments(row, 1)
+        setIsEngineData(false);
+        // },1000)
 
-      appDispatch({
-        type: "TM",
-        payload: { ...engineData, withTags: tags }
-      });
-
-      // setTimeout(()=>{
-      let row: any = appState.data.find((row: any) => row.id === selected);
-      onSaveSegments(row, 1)
-      setIsEngineData(false);
-      // },1000)
-
+      }
     }
-  }
+  }, [data, isEngineData])
 
   const handleFocus = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -1428,7 +1527,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle)
+      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen)
     }
     else {
       event.preventDefault();
@@ -1439,11 +1538,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState });
   };
 
-  // const handlePasteText = (e: any) => {
-  //   e.preventDefault();
-  //   var text = e.clipboardData.getData('text/plain');
-  //   document.execCommand('insertText', false, text);
-  // }
+  const handlePasteText = (e: any) => {
+    if (actionState.trackChanges) {
+      e.preventDefault();
+      const text = e.clipboardData.getData('text/plain');
+
+      const selection: any = document.getSelection();
+      const range = selection.getRangeAt(0);
+
+      if (!selection.isCollapsed) {
+        const selectedText = range.extractContents();
+        const isAlreadyMarked = selectedText.querySelector('ins') !== null;
+
+        if (!isAlreadyMarked) {
+          const deletedText = document.createElement("del");
+          deletedText.appendChild(selectedText);
+          range.deleteContents();
+          range.insertNode(deletedText);
+        }
+
+        const pastedNode = document.createElement("ins");
+        pastedNode.innerHTML = text;
+        range.insertNode(pastedNode);
+      } else {
+        // No selection, insert the pasted text with <ins> tags
+        const modifiedText = `<ins>${text}</ins>`;
+        document.execCommand('insertHTML', false, modifiedText);
+      }
+    }
+  }
+
+
 
   function CustomNoRowsOverlay() {
     return (
@@ -1524,6 +1649,32 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return null;
   }
 
+  const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackBarOpen(false);
+  };
+
+  const handleTrackChange = (event: any, id: any) => {
+    if (event.key === "Backspace" && actionState.trackChanges) {
+      const segment = document.getElementById("custom-editor" + id);
+      if (segment) {
+        setTimeout(() => {
+          const delTagsWithImg = segment.querySelectorAll('del img');
+          delTagsWithImg.forEach((img: any) => {
+            const div = document.createElement('div');
+            div.className = 'delClass';
+            if (img.parentNode) {
+              img.parentNode.insertBefore(div, img);
+              div.appendChild(img);
+            }
+          });
+        }, 200);
+      }
+    }
+  }
+
   return (
     <Box id="table-id">
 
@@ -1542,6 +1693,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setToggle={setToggle}
           setRestrictSave={setRestrictSave}
           setLoad={setLoad}
+          mergeSegment={mergeSegment}
+          getCurrentSegment={getCurrentSegment}
         />
       ) : (
         ""
@@ -1595,7 +1748,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             id={"row-id" + row.id}
                             onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
-                            onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                            onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
@@ -1673,7 +1826,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             id={"status-cell" + row.id}
                             onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
-                            onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                            onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onKeyDown={(e: any) => preventInput(e)}
                             className={classes.hideCursor}
@@ -1750,7 +1903,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle) }}
+                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen) }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
@@ -1777,7 +1930,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onSelect={() => HandleFormatButtons(row.id, appState)}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                          // onPaste={(e) => handlePasteText(e)}
+                            onPaste={(e) => handlePasteText(e)}
                           >
                             {/* {row.isLocked ?
                               <div
@@ -1786,8 +1939,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                            <div
-                              style={{ display: 'contents' }}
+                            <div style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
                                 __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
                               }}
@@ -1811,7 +1963,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               handleFocusInfo(e, row);
                             }}
                             onKeyDown={(e: any) => preventInput(e)}
-                            onMouseOver={() => { console.log(row.isLocked); setLock(row.isLocked) }}
+                            onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); }}
                             className={classes.hideCursor}
                           >
@@ -1990,6 +2142,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           </Box>
         </Box>
       </Modal>
+
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
+        </Alert>
+      </Snackbar>
     </Box >
   );
 };

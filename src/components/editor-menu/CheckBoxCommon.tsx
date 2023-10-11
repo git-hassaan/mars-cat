@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
     Box,
     FormControlLabel,
@@ -15,6 +15,7 @@ import {
     TableRow,
     Link,
     Typography,
+    Snackbar,
 } from "@material-ui/core";
 import SettingsIcon from "@material-ui/icons/Settings";
 import useStyles from "./CheckBoxStyles";
@@ -29,6 +30,17 @@ import {
 } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
 import { IAppState } from "../../interfaces/types/SegmentType";
+import IMPORT_KEY_TERM_MISMATCH from "src/helpers/mutations/importKeyTermMismatch";
+import { useMutation } from "@apollo/client";
+import Dropzone from "react-dropzone-uploader";
+import { useDropzone } from 'react-dropzone';
+import axios from 'axios';
+import Pagination from '@material-ui/lab/Pagination';
+import CircularProgress from '@material-ui/core/CircularProgress';
+import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
+import { useLazyQuery } from '@apollo/client';
+import { Alert } from "@material-ui/lab";
+
 interface IProps {
     actionState: IState;
     appState: IAppState;
@@ -51,6 +63,44 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [showConfirm, setShowConfirm] = useState(false);
     const [clearAll, setClearAll] = useState(false);
     const [rows, setRows]: any = useState([]);
+    const [totalPages, setTotalPages] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPageRows, setCurrentPageRows] = useState([]);
+    const [errorMsg, setErrorMsg] = useState('');
+    
+    const [importLoader, setImportLoader]: any = useState(false);
+
+    
+    const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+    const [snackBarState, setSnackBarState]: any = useState({
+        vertical: 'bottom',
+        horizontal: 'right',
+    });
+
+    const { vertical, horizontal }: any = snackBarState;
+    
+    
+    const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+        return;
+        }
+        setSnackBarOpen(false);
+    };
+    
+    const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                fileUrl: "",
+            }
+        },
+        onCompleted: (data: any) => {
+
+        }, onError: (error: any) => {
+
+            alert(error);
+        }
+    });
 
     useEffect(() => {
         let temp: any = [];
@@ -110,7 +160,20 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     useEffect(() => {
         if (checked.length < 1) setIsAllChecked(0);
         else setIsAllChecked(1);
+
+        setCurrentPage(1);
+        setTotalPages(Math.ceil(rows.length/20));
+
     }, [checked, punctuationChild, variable, forbidden, rows]);
+
+    useEffect(() => {
+        // rows.filter
+        const start_index = 0;
+        const end_index = 20;
+
+        const page_rows = rows.slice(start_index, end_index);
+        setCurrentPageRows(page_rows);
+    },[rows]);
 
     const handleNo = () => {
         setShowConfirm(false);
@@ -262,6 +325,18 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         setExpand(name);
         setOpen(true);
     };
+
+    
+    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+        GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
+    );
+
+    useEffect(() => {
+        if(userData) {
+            appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+        }
+    }, [userData]);
+
     const handleClose = () => {
         if (expand === "VO" || expand === "FO") {
             let actionStateVal = 1;
@@ -278,6 +353,9 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             const result = actionState.common[8].children;
             setRows(result);
         }
+        // alert('sd');
+
+        getCurrentUserDetails();
         setOpen(false);
     };
     const handleVariable = (event: any) => {
@@ -418,7 +496,8 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
         // appDispatch({type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged==false?true:false});
     };
-    const { t } = useTranslation()
+    const { t } = useTranslation();
+
     const common = (
         <Box sx={{ display: "flex", flexDirection: "column", ml: 3 }}>
             <Box display={"flex"}>
@@ -625,6 +704,125 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
             />
         </Box>
     );
+
+    function getFileExtension(fileName:any) {
+        return fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 2);
+    }
+
+    const handleImport = (values: any) => {
+        setImportLoader(true);
+        setErrorMsg('');
+        const body = new FormData();
+        // body.append("tmId", typeof tmId != "undefined" ? tmId : 0);
+        body.append("tmName", values.tmName);
+        body.append("overwrite", values.overwrite);
+        // body.append("sourceLangId", sourceLanguageObj.id);
+
+        let headers = {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+        };
+
+        var invalid = false;
+        values.forEach((file: any) => {
+            if (file) {
+                const ext = getFileExtension(file.name);
+                if(ext != "xlsx" && ext !='csv') {
+                    invalid = true;
+                } else {
+                // alert(file.name+""+file.extension);
+                    body.append("file", file, file.name);
+                }
+            }
+        });
+
+        if(!invalid) {
+            const req = axios.post('https://mebackendstage.marshub.com' + '/api/import-keyterm-mismatch',
+                body, { headers: headers }).then((res: any) => {
+                    // setLoading(false);
+                    setImportLoader(false);
+                    // alert('sd1');
+                    setRows(res.data.keyterms)
+
+                    if (res && res.data.errors && res.data.errors.code == 400) {
+
+                        // setErrorText(res.data.errors.message && res.data.errors.message);
+                        // dispatch(showAlert({
+                        //     message: res.data.errors.message && res.data.errors.message,
+                        //     messageType: 'error',
+                        //     showAlertMessage: true
+                        // }));
+                        // setTmFiles([]);
+                    } else {
+
+                        // refresh logic here
+                        // dispatch(showAlert({
+                        //     message: 'TM file uploaded successfully.',
+                        //     messageType: 'success',
+                        //     showAlertMessage: true
+                        // }));
+                        // getTmData();
+                        // handleModalClose();
+                        // setTmFiles([]);
+                        // getProjectTM();
+
+                    }
+
+                }).catch((err: any) => {
+
+                });
+        } else {
+            // 
+            setImportLoader(false);
+            setErrorMsg('Invalid Extension');
+            setSnackBarOpen(true);
+        }
+
+    };
+
+    function TBDropZone() {
+        const onDrop = useCallback((acceptedFiles: any) => {
+
+            handleImport(acceptedFiles);
+
+        }, []);
+
+        const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop })
+
+        return (
+            <div {...getRootProps()}>
+                <input {...getInputProps()} accept=".csv, .xlsx" />
+                {
+                    <Button variant="contained" component="label" disabled={importLoader}>
+                       {importLoader ?<CircularProgress disableShrink size={24} />:''} {t('verify.import')} CSV/Excel
+                    </Button>
+                }
+            </div>
+        )
+    }
+
+    const getUploadParams = ({ meta }: any) => { return { url: 'https://httpbin.org/post' } }
+
+    // called every time a file's `status` changes
+    const handleChangeStatus = ({ meta, file }: any, status: any) => { console.log(status, meta, file) }
+
+    // receives array of files that are done uploading when submit button is clicked
+    const handleSubmit = (files: any) => {
+
+        console.log(files.map((f: any) => f.meta))
+    }
+
+    const handlePage = (e: any, value: number) => {
+        // window.scrollTo(0, 0);
+        setCurrentPage(value);
+        // setcurretPage(value);
+     
+        const start_index = (value - 1) * 20;
+        const end_index = value * 20;
+
+        const page_rows = rows.slice(start_index, end_index);
+        setCurrentPageRows(page_rows);
+    }
 
     return (
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
@@ -930,7 +1128,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                                 </Box>
                                                             </TableRow> :
                                                             <>
-                                                                {rows.map((row: any, i: any) => {
+                                                                {currentPageRows && currentPageRows.map((row: any, i: any) => {
                                                                     return (
                                                                         <TableRow>
                                                                             <TableCell className={classes.cellStyles}>
@@ -1070,9 +1268,28 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                         }
                                                     </TableBody>
                                                 </Table>
+
+                                               
                                             </Box>
                                         </TableBody>
                                     </Table>
+                                    
+                                </Box>
+                                <Box className={classes.pagination}>
+                                        
+                                    <Box>
+                                        
+                                        <>
+                                            {(totalPages && totalPages > 1) ?
+                                            <Pagination
+                                                count={totalPages}
+                                                page={currentPage}
+                                                onChange={handlePage}
+                                                shape="rounded" /> : <></>}
+
+                                        </>
+                                    
+                                    </Box>
                                 </Box>
 
                                 <Box mt={2.5}>
@@ -1117,10 +1334,17 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                         </Box>
                                                     )}
 
-                                                    <Button variant="contained" component="label">
-                                                        {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
-                                                    </Button>
+                                                    <TBDropZone />
+                                                    {/*<Button variant="contained" component="label">*/}
+                                                    {/*{t('verify.import')} CSV/Excel*/}
+                                                    {/*<Dropzone*/}
+                                                    {/*getUploadParams={getUploadParams}*/}
+                                                    {/*onChangeStatus={handleChangeStatus}*/}
+                                                    {/*onSubmit={handleSubmit}*/}
+                                                    {/*accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"*/}
+                                                    {/*/>*/}
+                                                    {/*/!* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> *!/*/}
+                                                    {/*</Button>*/}
                                                 </Box>
                                             </Box>
                                         ) : (
@@ -1142,7 +1366,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                         <Button
                                                             variant="contained"
                                                             onClick={handleConfirmAll}
-                                                            disabled={rows.length < 1 ? true : false}
+                                                            disabled={rows && rows.length < 1 ? true : false}
                                                         >
                                                             {t('verify.clearAll')}
                                                         </Button>
@@ -1153,10 +1377,18 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                 </Box>
 
                                                 <Box>
-                                                    <Button variant="contained" component="label">
-                                                        {t('verify.import')} CSV/Excel
-                                                        <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
-                                                    </Button>
+                                                    <TBDropZone />
+
+                                                    {/*<Button variant="contained" component="label">*/}
+                                                    {/*{t('verify.import')} CSV/Excel*/}
+                                                    {/*<Dropzone*/}
+                                                    {/*getUploadParams={getUploadParams}*/}
+                                                    {/*onChangeStatus={handleChangeStatus}*/}
+                                                    {/*onSubmit={handleSubmit}*/}
+                                                    {/*accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"*/}
+                                                    {/*/>*/}
+                                                    {/*/!* <input type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden /> *!/*/}
+                                                    {/*</Button>*/}
                                                 </Box>
                                             </Box>
                                         )}
@@ -1174,6 +1406,14 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                             {t('verify.close')}
                         </Button>
                     </Box>
+
+                    
+                    <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
+                        autoHideDuration={2000} onClose={handleSnackBarClose}>
+                        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+                            {errorMsg}
+                        </Alert>
+                    </Snackbar>
                 </Box>
             </Modal>
         </Box>

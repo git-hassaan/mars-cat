@@ -8,21 +8,92 @@ export const useStyles = makeStyles((theme: Theme) =>
             flexDirection: 'column',
             justifyContent: 'space-between',
             width: '100%',
-            borderRadius: 4,
+            borderRadius: '4px 4px 0 0',
+            height: 'auto',
+            padding: 0,
+            '& .content': {
+                fontSize: 13,
+                lineHeight: '22px',
+            },
+            '& .boxFooter': {
+                // borderTop: '1px solid #E5E5E5',
+                backgroundColor: theme.palette.grey[50],
+                borderRadius: '4px 4px 0 0'
+            },
+            '& .MuiAccordionSummary-content': {
+                margin: 0,
+                display: 'flex',
+                justifyContent: 'flex-start',
+                flexDirection: 'column',
+                width: '100%',
+            },
+        },
+        answerBoxWrap: {
+            borderLeft: '1px solid #E5E5E5',
+            borderRight: '1px solid #E5E5E5',
+            borderBottom: '1px solid #E5E5E5',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            width: '100%',
+            height: 'auto',
+            padding: 0,
+            borderRadius: '0 0 4px 4px',
+            '& .content': {
+                fontSize: 13,
+                lineHeight: '22px',
+            },
+            '& .boxFooter': {
+                // borderTop: '1px solid #E5E5E5',
+                backgroundColor: theme.palette.grey[50],
+                borderRadius: '4px 4px 0 0'
+            },
+            '& .MuiAccordionSummary-content': {
+                margin: 0,
+                display: 'flex',
+                justifyContent: 'flex-start',
+                flexDirection: 'column',
+                width: '100%',
+            },
+        },
+        arrowIcon: {
+            transition: 'transform 0.3s ease',
+            color: '#4b8ac7'
+        },
+        rotateUp: {
+            transform: 'rotate(180deg)',
+        },
+        questionBox: {
+            padding: '13px 16px'
+        },
+        qlAccordian: {
+            width: '100%'
+        },
+        qlAccordianDetail: {
+            padding: 0,
+        },
+        replyCellWrap: {
+            // borderTop: '1px solid #E5E5E5',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            width: '100%',
+            borderRadius: '0px 0px 0 0',
             '& .content': {
                 fontSize: 13,
                 lineHeight: '22px',
                 padding: '13px 16px',
+                display: 'block'
             },
             '& .boxFooter': {
-                borderTop: '1px solid #E5E5E5',
+                // borderTop: '1px solid #E5E5E5',
                 backgroundColor: theme.palette.grey[50],
-                borderRadius: '0 0 4px 4px'
+                borderRadius: '0'
             }
         },
         infoSmIcon: {
             fontSize: '16px !important',
-            color: theme.palette.grey[400],
+            color: '#7d7d7de8',
             marginBottom: -3,
             marginRight: 2
         },
@@ -59,7 +130,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         transformIcon: {
-            transform: "rotate(270deg)",
+            marginRight: '3px',
             "&:hover": {
                 color: "#F77D3D"
             }
@@ -88,7 +159,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             flexDirection: 'column',
             justifyContent: 'flex-end',
             alignItems: 'flex-end',
-            width: '100%'
+            width: '100%',
+            marginBottom: '24px'
         }
     }),
 );

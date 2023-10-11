@@ -75,7 +75,11 @@
         "rejectChanges": "cn-Reject Segments Changes",
         "rejectAllChanges": "cn-Reject All Changes",
         "accept": "cn-Accept",
-        "reject": "cn-Reject"
+        "reject": "cn-Reject",
+        "selectToMerge": "cn-Select a Segment to Merge",
+        "lastSegMerge": "cn-Cannot Merge last Segment of page",
+        "selectToSplit": "cn-Select a Segment to Split",
+        "noSplit": "cn-Cannot Split a Segment with single sentence"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
@@ -213,7 +217,8 @@
         "all": "cn-All",
         "successAlert": "cn-Shared link copied successfully",
         "termBase": "cn-Termbase",
-        "translationMemory": "cn-Translation Memory"
+        "translationMemory": "cn-Translation Memory",
+        "tbSourceNotFound": "cn-Please add TB source from selected segment's source"
     },
     "concordanceSearch": {
         "title": "cn-CONCORDANCE SEARCH",

@@ -258,12 +258,24 @@ export const intialState: IState = {
 };
 
 const executeCommand = (commandId: string, state: IState) => {
-    if (document)
-        document.execCommand(commandId);
+    if (document) {
+        const selection: any = document.getSelection();
+        if (selection.anchorNode) {
+            const range = selection?.getRangeAt(0);
+            if (range) {
+                const insElement = document.createElement('ins');
+                insElement.appendChild(range.cloneContents());
+                if (state.trackChanges) {
+                    range.deleteContents();
+                    range.insertNode(insElement);
+                }
+                document.execCommand(commandId);
+            }
+        }
+    }
 
     return { ...state };
-
-}
+};
 
 const toggleTrackChanges = (state: IState, action: IAction) => {
     let track = !state.trackChanges;

@@ -193,7 +193,18 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fillOpacity: '0.8',
                 fill: '#f5f5f5'
             }
-        }
+        },
+        filterSelect: {
+            fontSize: '13px',
+            fontWeight: 'bold',
+            color: '#494949',
+            '& .MuiSelect-select.MuiSelect-select': {
+                paddingRight: '15px',
+            },
+            '&.MuiInput-underline::before': {
+                borderBottom: 'none !important'
+            }
+        },
     }),
 );
 

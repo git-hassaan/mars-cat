@@ -429,6 +429,12 @@ export const useStyles = makeStyles((theme: Theme) =>
                 padding: '6px',
             }
         },
+        snackBarStyles: {
+            '& .MuiAlert-standardError': {
+                backgroundColor: "#f44336",
+                color: '#ffffff',
+            }
+        },
         alertIcon: {
             '& .MuiSvgIcon-root': {
                 color: '#ffffff !important'

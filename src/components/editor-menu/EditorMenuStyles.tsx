@@ -42,6 +42,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             color: '#323232',
             marginTop: -1,
         },
+        disabledActionIcon: {
+            color: "#00000042",
+        },
         headerMenu: {
             '& .MuiPaper-root': {
                 filter: 'drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.2))',
@@ -167,6 +170,17 @@ export const useStyles = makeStyles((theme: Theme) =>
             padding: 7,
             '& svg': {
                 color: '#0000004D'
+            }
+        },
+        snackBarStyles: {
+            '& .MuiAlert-standardError': {
+                backgroundColor: "#f44336",
+                color: '#ffffff',
+            }
+        },
+        alertIcon: {
+            '& .MuiSvgIcon-root': {
+                color: '#ffffff !important'
             }
         },
     }),

@@ -37,7 +37,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 	useEffect(() => {
 
 		appDispatch({ type: "QUERY_EXECUTE_FILTERS", payload: true });
-
+		appDispatch({ type: "UNSET_SELECTED", })
 		setcurretPage(tempPage);
 
 	}, [tempPage]);

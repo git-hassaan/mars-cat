@@ -1,11 +1,15 @@
-import React, { useReducer, useEffect } from "react";
-import { Box, Button, ButtonGroup, Card, CardContent } from "@material-ui/core";
+import React, { useReducer, useEffect, useState } from "react";
+import { Box, Button, ButtonGroup, Card, CardContent, Snackbar } from "@material-ui/core";
 import { IButton } from "./Interfaces";
 import { IAppState } from "src/interfaces";
 import ActionReducer, { intialState, IState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
 import ButtonsList from "./ButtonsList";
 import useStyles from "./EditorMenuStyles";
+import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
+import { useMutation } from "@apollo/client";
+import { Alert } from "@material-ui/lab";
+import { t } from "i18next";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -18,10 +22,53 @@ interface IProps {
 }
 const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify }: IProps) => {
   const classes = useStyles();
-  // const [state, dispatch] = useReducer(ActionReducer, intialState);
+  const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+  const [snackBarState, setSnackBarState]: any = useState({
+    vertical: 'bottom',
+    horizontal: 'right',
+  });
 
-  // useEffect(() => {
-  // }, [appState.formatter])
+  const { vertical, horizontal }: any = snackBarState;
+
+  const getCurrentSegment: any = () => {
+    let selected = appState.selectedRow.id;
+    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
+    if ((selectedIndex + 1) !== appState.data.length) {
+      let nextSegment: any = appState.data[selectedIndex + 1]?.id;
+      return [parseInt(selected), parseInt(nextSegment)];
+    }
+    return 0;
+  }
+
+  const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        sourceSegmentId: getCurrentSegment()[0],
+        targetSegmentId: getCurrentSegment()[1],
+        tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
 
   const handleClick = (type: string) => {
     if (
@@ -33,7 +80,19 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       // appState.selected === 0
     }
     else if (type === "MERGE") {
-      appDispatch({ type: type, payload: appState });
+      if (appState.selected) {
+        if (getCurrentSegment().length > 0) {
+          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
+          mergeSegment();
+        }
+        else {
+          setSnackBarOpen(true);
+
+        }
+      } else {
+        setSnackBarOpen(true);
+      }
     }
     else if (type === "WHITE_SPACES") {
       actionDispatch({ type: type, payload: appState.data });
@@ -77,6 +136,14 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
 
     }
   };
+
+  const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackBarOpen(false);
+  };
+
 
   return (
     <Box className={scrollValue < 64 ? classes.sticky : `${classes.stickyShadow} ${classes.sticky}`}>
@@ -162,6 +229,13 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         }
       }
       )}
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

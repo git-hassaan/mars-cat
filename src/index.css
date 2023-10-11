@@ -159,3 +159,69 @@ code {
   word-break: break-word !important;
 
 }
+
+/* {1:} */
+
+.start-pentagonal-arrow {
+  width: 18px;
+  height: 14px;
+  position: relative;
+  background-color: #ee6727;
+  clip-path: polygon(0% 0%, 65% 0%, 100% 50%, 65% 100%, 0% 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.arrow-head {
+  width: 0px;
+  height: 0px;
+  background-color: #fff;
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  transform: translateY(-50%);
+}
+
+.start-number {
+  font-size: 12px;
+  margin-right: 4px;
+  color: #fff;
+}
+
+/* {:1} */
+
+.end-pentagonal-arrow {
+  width: 18px;
+  height: 14px;
+  position: relative;
+  background-color: #ee6727;
+  clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 35% 100%, 0% 50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.end-number {
+  font-size: 12px;
+  margin-left: 4px;
+  color: #fff;
+}
+
+/* {:1:} */
+
+.global-tag {
+  width: 18px;
+  height: 14px;
+  position: relative;
+  background-color: #ee4573;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px
+}
+
+.global-tag-number {
+  font-size: 12px;
+  color: #fff;
+}

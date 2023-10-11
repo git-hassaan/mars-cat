@@ -19,14 +19,17 @@ import { useNavigate } from 'react-router-dom';
 import ANSWER_PUBLIC_QUERY_LOG from 'src/helpers/mutations/answerPublicQueryLog';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_PUBLIC_QUERY_LOGS from 'src/helpers/queries/GetPublicQueryLogs';
+import { FaCheck } from 'react-icons/fa';
+
 
 
 export default function AnswerQueryLog() {
     const classes = useStyles({});
     const [editedIndex, setEditedIndex] = useState(-1);
     const [editedAnswer, setEditedAnswer] = useState('');
+    const [predefinedAnswer, setPredefinedAnswer] = useState('');
     const [id, setId] = useState('');
-    const [userName, setUserName] = useState('');
+    const [userName, setUserName]: any = useState('');
 
     const [answerPublicQueryLog, { loading: loadingAnswerPublicQueryLog }] = useMutation(ANSWER_PUBLIC_QUERY_LOG, {
         errorPolicy: 'all',
@@ -34,12 +37,11 @@ export default function AnswerQueryLog() {
             data: {
                 questionId: id,
                 answer: editedAnswer,
-                username: userName,
-                type: null,
+                type: predefinedAnswer !== '' ? "update" : "",
             }
         },
         onCompleted: (data: any) => {
-
+            setEditedAnswer('');
         }, onError: (error: any) => {
 
             alert(error);
@@ -69,7 +71,7 @@ export default function AnswerQueryLog() {
 
     useEffect(() => {
         if (queryPublicLogData) {
-            let queryLog = queryPublicLogData.getPublicQueryLogs;
+            let queryLog = queryPublicLogData.getPublicQueryLogs.logs;
 
             let dataRows = [];
 
@@ -77,11 +79,12 @@ export default function AnswerQueryLog() {
                 dataRows.push({
                     id: queryLog[i].id,
                     segId: queryLog[i].segmentId,
+                    sourceTxt: queryLog[i].sourceText,
                     question: queryLog[i].content,
                     date: queryLog[i].createdAt,
                     user: queryLog[i].user,
                     answers: queryLog[i].answers,
-                    fileName: "PENDING"
+                    fileName: queryLog[i].fileName,
                 });
             }
 
@@ -93,31 +96,36 @@ export default function AnswerQueryLog() {
     const handleEditClick = (id: any, userName: any, answer: any, index: any) => {
         setEditedIndex(index);
         setEditedAnswer(answer);
+        setPredefinedAnswer(answer);
 
         setId(id);
         setUserName(userName);
     };
 
     const handleSaveClick = (id: any) => {
-        const updatedQueryLog = queryLog.map((question: any) => {
-            if (question.id === id) {
-                return {
-                    ...question,
-                    type: null,
-                    answers: [
-                        ...(question.answers || []),
-                        { answer: editedAnswer }, // Append the edited answer
-                    ],
-                    username: userName,
-                };
-            }
-            return question;
-        });
+        if (editedAnswer !== "") {
+            const updatedQueryLog = queryLog.map((question: any) => {
+                if (question.id === id) {
+                    return {
+                        ...question,
+                        type: null,
+                        answers: [
+                            ...(question.answers || []),
+                            { answer: editedAnswer }, // Append the edited answer
+                        ],
+                        username: userName,
+                    };
+                }
+                return question;
+            });
 
-        setQueryLog(updatedQueryLog);
+            setQueryLog(updatedQueryLog);
+
+            answerPublicQueryLog();
+
+
+        }
         setEditedIndex(-1);
-        setEditedAnswer('');
-        answerPublicQueryLog();
 
     };
 
@@ -140,7 +148,7 @@ export default function AnswerQueryLog() {
             </Box>
 
             <Typography className={classes.projectHeading}>
-                Project Name: <Box ml={1} fontWeight={500} className={classes.projectName}>Trados SDLPPX</Box>
+                Project Name: <Box ml={1} fontWeight={500} className={classes.projectName}>{queryPublicLogData && queryPublicLogData.getPublicQueryLogs.projectName}</Box>
             </Typography>
             <Paper>
 
@@ -157,8 +165,20 @@ export default function AnswerQueryLog() {
                         <TableBody>
                             {queryLog && queryLog.map((logEntry: any, index: any) => (
                                 <TableRow key={index} className={classes.rowStyles}>
-                                    <TableCell style={{ width: '25%' }} className={classes.tblData}>{logEntry.fileName}</TableCell>
-                                    <TableCell style={{ width: '35%' }} className={classes.tblData}>{logEntry.question}</TableCell>
+                                    <TableCell style={{ width: '25%' }} className={classes.tblData}>
+                                        {logEntry.fileName}
+                                    </TableCell>
+
+                                    <TableCell style={{ width: '35%' }} className={classes.tblData}>
+                                        {logEntry.sourceTxt.length !== 0 &&
+                                            <div className={classes.qlSource}>
+                                                Source: {logEntry.sourceTxt}
+                                            </div>
+                                        }
+
+                                        {logEntry.question}
+                                    </TableCell>
+
                                     <TableCell style={{ width: '35%' }} className={classes.tblData}>
                                         {editedIndex === index ? (
                                             <TextField
@@ -176,7 +196,7 @@ export default function AnswerQueryLog() {
                                     <TableCell style={{ width: '5%' }} className={classes.tblData}>
                                         {editedIndex === index ? (
                                             <IconButton size='medium' onClick={() => handleSaveClick(logEntry.id)}>
-                                                <SaveIcon fontSize='small' />
+                                                <FaCheck fontSize='medium' color='#3d80c3' />
                                             </IconButton>
                                         ) : (
                                             <IconButton size='medium'

@@ -287,6 +287,32 @@ const setFocus = (segment: any) => {
   }, 0);
 }
 
+function isTextWithinDel(nodesArray: any) {
+  let insideDel = 0;
+  for (const node of nodesArray) {
+    if (node === "DEL") {
+      insideDel++;
+    } else if (node === "/DEL") {
+      insideDel--;
+    } else if (node === "#text" && insideDel === 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function findNodesForDel(node: any, result: any) {
+  if (node.nodeName === "#text" && node.data.trim() !== "") {
+    result.push(node.nodeName);
+  } else if (node.nodeName !== "#text") {
+    result.push(node.nodeName);
+  } node.childNodes.forEach((item: any) => findNodesForDel(item, result))
+  if (node.nodeType === Node.ELEMENT_NODE) {
+    result.push("/" + node.nodeName);
+  }
+  return result;
+}
+
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   let editorHTML: any;
@@ -296,10 +322,17 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         editorHTML = document.getElementById("custom-editor" + row.id);
         editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
 
-        if (editorHTML && (editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "")) {
+        let result: any = [];
+        const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
 
-          editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-          row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+        if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
+          if (proofreadMode && isTrackChanges) {
+            editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
+            row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
+          } else if (!proofreadMode) {
+            editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+            row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+          }
           row.tStatusType = "";
           row.tStatusValue = "";
           handlePropagation("", row);
@@ -313,20 +346,20 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
 
 
 const handleIsPropagation = (state: IAppState, action: IAction) => {
-    const data = action.payload?.data;
-    const isPropagationOn = action.payload?.isPropagationOn;
-    if (data)
-        data.forEach((row: ISegment) => {
-            if (row.id === focus) {
+  const data = action.payload?.data;
+  const isPropagationOn = action.payload?.isPropagationOn;
+  if (data)
+    data.forEach((row: ISegment) => {
+      if (row.id === focus) {
 
-                row.isPropagationOn = isPropagationOn;
-                handlePropagation("", row);
+        row.isPropagationOn = isPropagationOn;
+        handlePropagation("", row);
 
-            }
-        });
+      }
+    });
 
-    // setFocus(editorHTML);
-    return { ...state };
+  // setFocus(editorHTML);
+  return { ...state };
 };
 
 const copyTranslationDataToData = (state: IAppState, action: IAction) => {
@@ -448,42 +481,16 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const mergeSegments = (state: IAppState, action: IAction) => {
-  state.data.forEach((element: ISegment, index: number) => {
-    if (element.id === focus && element.isLocked === false) {
-      if (index + 1 < state.data?.length) {
-        let next_t = element.target + " " + state.data[index + 1]?.target;
-        let next_s = element.source + " " + state.data[index + 1]?.source;
-        element.target = next_t;
-        element.source = next_s;
-        state.data = state.data.filter(
-          (item: any) => item.id !== state.data[index + 1].id
-        );
-
-        let editorHTML = document.getElementById("custom-editor" + focus);
-        if (editorHTML?.innerHTML) {
-          editorHTML.innerHTML =
-            renderTags(next_t)
-          element.tStatusType = "";
-          element.tStatusValue = "";
-          // + '</span>';
-        }
-      }
-    }
-  });
-  return { ...state };
-};
-// let editorHTML = document.getElementById("row" + row.id);
-// if (editorHTML) {
-//   editorHTML.style.display = "none";
-// }
-
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.translatedText;
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
+
+    if (action.payload.matchRate === "MT") {
+      flag = "AT"
+    }
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
@@ -495,7 +502,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
-            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
           }
         }
         handlePropagation("fromTM", row);
@@ -665,6 +672,14 @@ const moveToNextRange = (data: any, nextSegCount: number) => {
 
 const handleTrackChanges = (id: any, shouldAccept: boolean) => {
   const div: any = document.getElementById("custom-editor" + id);
+
+  const delElementsWithDiv: any = div?.querySelectorAll('del > div');
+  if (!shouldAccept) {
+    delElementsWithDiv.forEach((node: any) => {
+      node.outerHTML = node?.innerHTML;
+    });
+  }
+
   ["ins", "del", "font", "u"].forEach(tag => {
     if (div && div.querySelector(tag) !== null) {
       div.querySelectorAll(tag).forEach((node: any) => {
@@ -693,7 +708,6 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       if (!toAll && !isMove && div) {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
-        console.log(newHtml, " === ", prevHtml)
 
         if (prevHtml !== newHtml) {
           rowsToSave.push(row);
@@ -701,7 +715,6 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       } else if (!toAll && isMove && div) {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
-        console.log(newHtml, " === ", prevHtml)
 
         allowed = !row.segmentCount.toString().includes(0);
         newSegmentCount = index + 2 + (currentPage - 1) * 10;
@@ -718,6 +731,12 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   if (isMove && allowed) {
     moveToNextRange(data, newSegmentCount);
   }
+  return { ...state }
+}
+
+const unsetSelection = (state: IAppState) => {
+  state.selected = 0;
+  state.selectedRow = {};
   return { ...state }
 }
 
@@ -739,6 +758,19 @@ const setSegmentId = (state: IAppState, action: IAction) => {
   const data = action.payload;
 
   return { ...state, segmentId: data };
+}
+
+const setSelectedSegment = (state: IAppState, action: IAction) => {
+
+  const id = action.payload;
+  state.selected = parseInt(id);
+
+  let r: any = state.data.find((item: any) => item.id === parseInt(id));
+  if (r) {
+    state.selectedRow = r;
+  }
+
+  return { ...state };
 }
 
 const AppReducer = (state: IAppState, action: IAction) => {
@@ -793,8 +825,6 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return clearTranslation(state, action);
     case "CLEAR_ALL":
       return clearAllTranslation(state, action);
-    case "MERGE":
-      return mergeSegments(state, action);
     case "TM":
       return translationMatches(state, action);
     case "CONCORDANCE_SEARCH":
@@ -833,10 +863,14 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setCurrentUser(state, action);
     case "SET_ACTION_STATE_CHANGED":
       return setActionStateChanged(state, action);
+    case "UNSET_SELECTED":
+      return unsetSelection(state);
     case "SET_DRAFT":
       return setDraft(state, action);
     case "SET_SEGMENT_ID":
       return setSegmentId(state, action);
+    case "SET_SELECTED":
+      return setSelectedSegment(state, action);
     default:
       return state;
   }

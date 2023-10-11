@@ -1,59 +1,113 @@
 import React from "react";
-import { Box, Typography, Avatar, Link } from "@material-ui/core";
+import { Box, Typography, Avatar, Link, Accordion, AccordionSummary, AccordionDetails } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
 import ReplyIcon from '@material-ui/icons/Reply';
 import { useTranslation } from "react-i18next";
+import { FaLevelDownAlt } from 'react-icons/fa';
 
-const MessageBox = ({ id, date, message, user, handleEdit, handleDelete, segId, handleReply, isReply, reply }: any) => {
+
+const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, reply, answers }: any) => {
 
     const classes = useStyles();
 
     const { t } = useTranslation();
 
+    const [expanded, setExpanded] = React.useState<string | false>(false);
+
+    const handleChange = (panel: string) => (event: React.ChangeEvent<{}>, isExpanded: boolean) => {
+        setExpanded(isExpanded ? panel : false);
+    };
+
     return (
         <Box className={classes.boxWrap}>
-            <Box className={classes.commentBoxWrap} height={'auto'} mb={3}>
-                <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: message.replace(/\n/g, '<br />') }} />                <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
-                    <Box display={'flex'} alignItems={'center'}>
-                        <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
-                        <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{user}</Box>
-                        <Box display={'flex'}>
-                            {segId != 0 ?
-                                <>
-                                    <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
-                                    <Box ml={1} fontSize={'12px'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segId}</Box>
-                                </>
-                                : ''}
-                        </Box>
-                    </Box>
-                    <Box height={18} display={'flex'} alignItems={'center'}>
-
-                        <Icons.CreateIcon onClick={() => handleEdit(id)} className={`${classes.editIcon} clickable_icon`} />
-                        <Icons.DeleteIcon onClick={() => handleDelete(id)} className={`${classes.deleteIcon} clickable_icon`} />
-                        {isReply === 1 &&
-                            <Link className={classes.replyLink} onClick={() => handleReply(id)}>
-                                <ReplyIcon className={classes.transformIcon} fontSize="small" />
-                                {t('common.reply')}
-                            </Link>
-                        }
-                    </Box>
-                </Box>
-            </Box>
 
 
-            {isReply === 1 && reply.length ?
-                reply.map((item: any) =>
-                    <Box className={classes.replyBoxWrap} height={'auto'} mb={3}>
-                        <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: item.message.replace(/\n/g, '<br />') }} />                        <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
-                            <Box display={'flex'} alignItems={'center'}>
-                                <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />{date}</Box>
-                                <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />{item.user}</Box>
+            <Accordion className={classes.qlAccordian} expanded={expanded === 'panel1'} onChange={handleChange('panel1')}>
+                <AccordionSummary
+                    aria-controls="panel1bh-content"
+                    id="panel1bh-header"
+                    className={classes.commentBoxWrap}
+                >
+                    <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                        <Box display={'flex'} alignItems={'center'} justifyContent={'center'}>
+                            {answers.length > 0 &&
+                                <Box display={'flex'} mr={'3px'}>
+                                    <Icons.ArrowDropDownIcon
+                                        className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`}
+                                        fontSize="medium"
+                                        onClick={() => handleChange('panel1')}
+                                    />
+                                </Box>
+                            }
+
+                            <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
+                                {role.charAt(0).toUpperCase() + role.slice(1)}
+                            </Box>
+
+                            <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
+                                {date}
+                            </Box>
+
+                            <Box display={'flex'}>
+                                {segId != 0 ?
+                                    <>
+                                        <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
+                                        <Box ml={1} fontSize={'12px'} fontWeight={'bold'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segId}</Box>
+                                    </>
+                                    : ''}
                             </Box>
                         </Box>
+
+                        <Box height={18} display={'flex'} alignItems={'center'}>
+                            {isReply === 1 &&
+                                <Link className={classes.replyLink} onClick={() => handleReply(id)}>
+                                    <FaLevelDownAlt className={classes.transformIcon} fontSize="small" />
+                                    {t('common.reply')}
+                                </Link>
+                            }
+                        </Box>
                     </Box>
-                )
-                : ''}
+
+                    <Box className={classes.questionBox}>
+                        <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: message.replace(/\n/g, '<br />') }} />
+                    </Box>
+
+
+                </AccordionSummary>
+
+                {answers.length > 0 &&
+                    <AccordionDetails className={classes.qlAccordianDetail}>
+
+                        <Box className={classes.answerBoxWrap} height={'auto'}>
+                            {/* Client Answer && Reply*/}
+                            <Box className={classes.replyCellWrap} height={'auto'}>
+                                {answers && answers.map((answer: any, index: any) => (
+                                    <div key={answer.id}>
+                                        <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
+                                            <Box display={'flex'} alignItems={'center'}>
+                                                <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
+                                                    {answer.role ? answer.role.charAt(0).toUpperCase() + answer.role.slice(1) : "Client"}
+                                                </Box>
+
+                                                <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
+                                                    {answer.createdAt}
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                        <Typography className="content" component={'span'}>
+                                            {answer.answer}
+                                        </Typography>
+                                    </div>
+                                ))}
+
+                            </Box>
+                        </Box>
+                    </AccordionDetails>
+                }
+
+            </Accordion>
+
         </Box>
     );
 }
