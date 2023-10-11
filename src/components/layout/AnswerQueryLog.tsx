@@ -188,6 +188,11 @@ export default function AnswerQueryLog() {
                                                 style={{ width: "100%" }}
                                                 value={editedAnswer}
                                                 onChange={(e) => setEditedAnswer(e.target.value)}
+                                                onKeyDown={(e:any) => {
+                                                    if (e.key === 'Enter') {
+                                                        handleSaveClick(logEntry.id);
+                                                    }
+                                                }}
                                             />
                                         ) : (
                                             logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : ''
