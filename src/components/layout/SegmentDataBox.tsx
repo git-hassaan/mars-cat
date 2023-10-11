@@ -587,6 +587,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setShowConfirm(false);
     };
 
+    const getSegmentCount = (id:any) => {
+        const selectedSegment = appState.data.find((row:any)=> row.id == id );
+        if(selectedSegment && selectedSegment.segmentCount){
+            return selectedSegment.segmentCount
+        } else {
+            return 0;
+        }
+    }
+
+
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
             {/*{JSON.stringify(appState)}*/}
@@ -1254,7 +1264,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         isReply={val.isReply}
                                                         reply={val.reply}
                                                         answers={val.answers}
-                                                        segmentCount = {appState.data.find((row:any)=>row.id==val.segId).segmentCount}
+                                                        segmentCount = {getSegmentCount(val.segId)}
                                                     />
                                                     :
                                                     val.segId != 0 ?
@@ -1269,7 +1279,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             isReply={val.isReply}
                                                             reply={val.reply}
                                                             answers={val.answers}
-                                                            segmentCount = {appState.data.find((row:any)=>row.id==val.segId).segmentCount}
+                                                            segmentCount = {getSegmentCount(val.segId)}
                                                         /> : ''
                                             ))
                                             }
