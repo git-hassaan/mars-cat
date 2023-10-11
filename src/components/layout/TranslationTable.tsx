@@ -348,7 +348,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        targetSegmentId: getCurrentSegment()[1],
+        // targetSegmentId: getCurrentSegment()[1],
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
