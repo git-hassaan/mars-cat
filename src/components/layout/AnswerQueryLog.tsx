@@ -111,7 +111,7 @@ export default function AnswerQueryLog() {
                         type: null,
                         answers: [
                             ...(question.answers || []),
-                            { answer: editedAnswer }, // Append the edited answer
+                            { answer: editedAnswer.replace(/\n/g, '<br />') },
                         ],
                         username: userName,
                     };
@@ -185,12 +185,22 @@ export default function AnswerQueryLog() {
                                                 className={classes.projectFeilds}
                                                 variant="outlined"
                                                 size="small"
+                                                multiline
                                                 style={{ width: "100%" }}
-                                                value={editedAnswer}
+                                                value={editedAnswer.replace(/<br \/>/g, '\n')}
                                                 onChange={(e) => setEditedAnswer(e.target.value)}
+                                                onKeyDown={(e:any) => {
+                                                    if (e.key === 'Enter' && e.shiftKey) {
+                                                        e.preventDefault();
+                                                        setEditedAnswer((prev) => prev + '\n');
+                                                    } else if (e.key === 'Enter') {
+                                                        handleSaveClick(logEntry.id);
+                                                    }
+                                                }}
                                             />
                                         ) : (
-                                            logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : ''
+                                            <div dangerouslySetInnerHTML={{ __html: logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : '' }} />
+                                            // logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : ''
                                         )}
                                     </TableCell>
                                     <TableCell style={{ width: '5%' }} className={classes.tblData}>

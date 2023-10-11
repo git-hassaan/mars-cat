@@ -307,7 +307,7 @@ const ActionWraper = ({
       setSaveAlert('');
       appDispatch({
         type: "CNFIRM_DATA",
-        payload: type === "CONFIRM" ? appState.selectedRow : appState.data,
+        payload: type === "CONFIRM" ? appState.selectedRow : appState.data.filter((row: any) => row.target !== ""),
       });
     } // else if (
     //   type === "COPY" ||
@@ -894,7 +894,9 @@ const ActionWraper = ({
                       ) : (
                         <MenuItem
                           onClick={(event: any) => handleMenuClick(index, option.type)}
-                          disabled={disableBtn.includes(option.type) && appState.selected === 0 ? true : false}                      >
+                          disabled={disableBtn.includes(option.type) && appState.selected === 0 ? true
+                            : (option.type === "CONFIRM" && appState.selectedRow.target === "") ? true : false}
+                        >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
                             ? t(option.name).replace("Ctrl", "Cmd")
                             : t(option.name)}
