@@ -325,7 +325,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         if (machineTranslationData) {
             const translatedText = machineTranslationData.getSegmentMachineTranslations[0].translatedText;
 
-            console.log("engine: ", machineTranslationData.getSegmentMachineTranslations[0].translatedText);
             if (translatedText) {
                 const updatedData = translationData.map((el: any) => {
                     const updatedMachineTranslation = el.data.machineTranslation.map((item: any) => {
@@ -537,7 +536,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const copyLink = () => {
         navigator?.clipboard?.writeText(`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`).then(function () {
-            console.log('Async: Copying to clipboard was successful!');
         }, function (err) {
             console.error('Async: Could not copy text: ', err);
         })
@@ -586,6 +584,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const handleNo = () => {
         setShowConfirm(false);
     };
+
+    const getSegmentCount = (id:any) => {
+        const selectedSegment = appState.data.find((row:any)=> row.id == id );
+        if(selectedSegment && selectedSegment.segmentCount){
+            return selectedSegment.segmentCount
+        } else {
+            return 0;
+        }
+    }
+
 
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
@@ -1254,6 +1262,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         isReply={val.isReply}
                                                         reply={val.reply}
                                                         answers={val.answers}
+                                                        segmentCount = {getSegmentCount(val.segId)}
                                                     />
                                                     :
                                                     val.segId != 0 ?
@@ -1268,6 +1277,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             isReply={val.isReply}
                                                             reply={val.reply}
                                                             answers={val.answers}
+                                                            segmentCount = {getSegmentCount(val.segId)}
                                                         /> : ''
                                             ))
                                             }
