@@ -19,10 +19,6 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
         setExpanded(isExpanded ? panel : false);
     };
 
-    useEffect(() => {
-        console.log(segmentCount)
-    }, [])
-
     return (
         <Box className={classes.boxWrap}>
 
