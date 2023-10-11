@@ -325,7 +325,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         if (machineTranslationData) {
             const translatedText = machineTranslationData.getSegmentMachineTranslations[0].translatedText;
 
-            console.log("engine: ", machineTranslationData.getSegmentMachineTranslations[0].translatedText);
             if (translatedText) {
                 const updatedData = translationData.map((el: any) => {
                     const updatedMachineTranslation = el.data.machineTranslation.map((item: any) => {
@@ -537,7 +536,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const copyLink = () => {
         navigator?.clipboard?.writeText(`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`).then(function () {
-            console.log('Async: Copying to clipboard was successful!');
         }, function (err) {
             console.error('Async: Could not copy text: ', err);
         })
