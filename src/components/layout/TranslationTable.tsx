@@ -516,7 +516,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         clearTimeout(temp);
       }, 400);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   const LightTooltip = withStyles((theme: Theme) => ({
