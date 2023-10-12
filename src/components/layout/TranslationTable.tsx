@@ -348,7 +348,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        targetSegmentId: getCurrentSegment()[1],
+        // targetSegmentId: getCurrentSegment()[1],
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
@@ -517,7 +517,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         clearTimeout(temp);
       }, 400);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   const LightTooltip = withStyles((theme: Theme) => ({

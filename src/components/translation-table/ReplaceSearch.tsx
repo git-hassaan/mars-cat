@@ -70,6 +70,7 @@ const ReplaceBody = (
             <Box className={classes.fieldWrap} display={'flex'} justifyContent={'flex-end'} alignItems={'flex-end'} position="relative">
                 <Box display="flex" justifyContent={'space-between'} style={{ minWidth: '100%' }}>
                     <TextField
+                        className={classes.searchFields}
                         id='searchSourceText'
                         variant="outlined"
                         size="small"
@@ -81,6 +82,7 @@ const ReplaceBody = (
                     />
 
                     <TextField
+                        className={classes.searchFields}
                         id='searchTargetText'
                         variant="outlined"
                         size="small"
@@ -95,10 +97,10 @@ const ReplaceBody = (
                 {appState.expandReplace === true ?
                     <>
                         <TextField
+                            className={`${classes.replaceWithField} ${classes.searchFields}`}
                             variant="outlined"
                             size="small"
                             placeholder={t("translationTable.replaceWith") as any}
-                            className={classes.replaceWithField}
                             onChange={replaceText}
                             disabled={appState.selectedService.isAssigned === 1 ? false : true}
                         />
