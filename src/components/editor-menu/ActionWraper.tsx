@@ -35,6 +35,7 @@ import VERIFY_SEGMENT from "src/helpers/mutations/verifySegment";
 import SPLIT_SEGMENT from "src/helpers/mutations/splitSegment";
 import { Alert } from "@material-ui/lab";
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
+import { createUnparsedSourceFile } from "typescript";
 
 interface IProps {
   actionButtons: IButton[];
@@ -710,6 +711,34 @@ const ActionWraper = ({
     setSnackBarOpen(false);
   };
 
+  useEffect(() => {
+    console.log(appState.selectedService.code)
+    if ((appState.selectedService.code === 'proofreading' && !actionState.trackChanges) || (actionState.trackChanges && actionState.trackChanges)) {
+      actionDispatch({ type: "TRACK_CHANGES", payload: appState.data });
+    }
+  }, [appState.selectedService.isAssigned, appState.selectedService.code])
+
+  const isTrackChangeDisabled = () => {
+    const { selectedService } = appState;
+    const { trackChanges } = actionState;
+
+    if ((selectedService.isAssigned === 0 && selectedService.code === 'proofreading') || trackChanges === false) {
+      return true;
+    }
+
+    return (selectedService.isAssigned === 1 && selectedService.code !== 'proofreading');
+  };
+
+  const determineActionIconClass = () => {
+    const { trackChanges } = actionState;
+
+    if (!trackChanges) {
+      return classes.disabledActionIcon;
+    } else {
+      return classes.actionIcon;
+    }
+  };
+
   return (
     <>
       <Card className={classes.actionWrap}>
@@ -719,12 +748,9 @@ const ActionWraper = ({
             <Box key={index}>
               <ButtonGroup disableElevation variant="outlined" color="default">
                 <Button
-                  disabled={((appState.selectedService.isAssigned == 0 && appState.selectedService.code == 'proofreading') || ((item.type === "ACCEPT" || item.type === "REJECT") && actionState.trackChanges == false)) ? true
-                    : (appState.selectedService.isAssigned == 1 && appState.selectedService.code !== 'proofreading')
-                    && (item.type === "ACCEPT" || item.type === "REJECT")}
+                  // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
                   onMouseOver={() => setIsHover(true)}
                   onMouseLeave={() => setIsHover(false)}
-                  // style={{ opacity: item.type === "MACHINE_TRANSLATION" ? isActive : 1 }}
                   id={
                     item.type === "WHITE_SPACES"
                       ? "toggleSpace"
@@ -778,13 +804,8 @@ const ActionWraper = ({
                       </Typography>
                       {item.options && (
                         <ArrowDropDownIcon
-                          className={(
-                            (appState.selectedService.code === 'proofreading'
-                            )
-                              ? (((item.type === "ACCEPT" || item.type === "REJECT") &&
-                                actionState.trackChanges === false) ? classes.disabledActionIcon : classes.actionIcon)
-                              : ((item.type !== "ACCEPT" && item.type !== "REJECT") ? classes.actionIcon : classes.disabledActionIcon)
-                          )} />
+                        // className={(item.type === "ACCEPT" || item.type === "REJECT") ? determineActionIconClass() : undefined}
+                        />
                       )}
                     </Box>
                   </LightTooltip>
@@ -802,19 +823,21 @@ const ActionWraper = ({
                 // )
               }
 
-              {item.type === "VERIFY" && (
-                <>
-                  <IconButton
-                    disabled={appState.selectedService.isAssigned == 0 ? true : false}
+              {
+                item.type === "VERIFY" && (
+                  <>
+                    <IconButton
+                      disabled={appState.selectedService.isAssigned == 0 ? true : false}
 
-                    onClick={handleModalOpen}
-                    size={"small"}
-                    style={{ position: "absolute", bottom: "0", right: "0" }}
-                  >
-                    <LaunchIcon className={classes.iconBtn} />
-                  </IconButton>
-                </>
-              )}
+                      onClick={handleModalOpen}
+                      size={"small"}
+                      style={{ position: "absolute", bottom: "0", right: "0" }}
+                    >
+                      <LaunchIcon className={classes.iconBtn} />
+                    </IconButton>
+                  </>
+                )
+              }
 
               {anchorEl && item.options && (
                 <Menu
@@ -948,7 +971,7 @@ const ActionWraper = ({
             </Box>
           </Modal>
         </CardContent>
-      </Card>
+      </Card >
 
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
