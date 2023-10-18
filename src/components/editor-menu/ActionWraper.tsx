@@ -712,7 +712,6 @@ const ActionWraper = ({
   };
 
   useEffect(() => {
-    console.log(appState.selectedService.code)
     if ((appState.selectedService.code === 'proofreading' && !actionState.trackChanges) || (actionState.trackChanges && actionState.trackChanges)) {
       actionDispatch({ type: "TRACK_CHANGES", payload: appState.data });
     }
