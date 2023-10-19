@@ -11,6 +11,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderRadius: '4px 4px 0 0',
             height: 'auto',
             padding: 0,
+            cursor: 'auto',
             '& .content': {
                 fontSize: 13,
                 lineHeight: '22px',
@@ -18,7 +19,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .boxFooter': {
                 // borderTop: '1px solid #E5E5E5',
                 backgroundColor: theme.palette.grey[50],
-                borderRadius: '4px 4px 0 0'
+                borderRadius: '4px 4px 0 0',
+                cursor: 'auto',
             },
             '& .MuiAccordionSummary-content': {
                 margin: 0,
@@ -64,10 +66,16 @@ export const useStyles = makeStyles((theme: Theme) =>
             transform: 'rotate(180deg)',
         },
         questionBox: {
-            padding: '13px 16px'
+            padding: '13px 16px',
+            cursor: 'auto',
+            '& .content': {
+                cursor: 'text',
+                userSelect: 'text',
+            },
         },
         qlAccordian: {
-            width: '100%'
+            width: '100%',
+            cursor: 'auto',
         },
         qlAccordianDetail: {
             padding: 0,
@@ -95,7 +103,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             fontSize: '16px !important',
             color: '#7d7d7de8',
             marginBottom: -3,
-            marginRight: 2
+            marginRight: 2,
+            cursor: 'auto',
         },
         editIcon: {
             fontSize: 16,
@@ -111,6 +120,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             display: 'inline-block !important',
             padding: '3px 5px',
             borderRadius: '2px !important',
+            cursor: 'auto',
             '&.transparent': {
                 backgroundColor: '#bdbdbd !important',
                 color: '#ffffff',
@@ -161,6 +171,15 @@ export const useStyles = makeStyles((theme: Theme) =>
             alignItems: 'flex-end',
             width: '100%',
             marginBottom: '24px'
+        },
+        qlCursor: {
+            cursor: 'auto',
+        },
+        qlAccordianIcon: {
+            cursor: 'pointer',
+        },
+        qlRole: {
+            cursor: 'text',
         }
     }),
 );

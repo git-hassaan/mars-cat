@@ -29,12 +29,23 @@ export const renderTags = (codeText: string) => {
     }
 
     var baseUrl = 'https://mebackendstage.marshub.com';
-    if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
-
-        codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
-        codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
-        codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
+    const languageDirection: any = localStorage.getItem('language');
+    if (codeText.includes('{') && codeText.includes('}')) {
+        if (languageDirection === "ltr") {
+            codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
+            codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
+        } else {
+            codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
+            codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
+        }
     }
+
+    // if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
+
+    //     codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
+    //     codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
+    //     codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
+    // }
 
     codeText = codeText.replace(/(<del contenteditable='false'>.*?<img .*?>)/g, (match) => {
         return `<div class='delClass'>${match}</div>`;

@@ -30,9 +30,9 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                     className={classes.commentBoxWrap}
                 >
                     <Box className="boxFooter" display="flex" alignItems="center" justifyContent="space-between" p={1}>
-                        <Box display={'flex'} alignItems={'center'} justifyContent={'center'}>
+                        <Box className={classes.qlCursor} display={'flex'} alignItems={'center'} justifyContent={'center'}>
                             {answers.length > 0 &&
-                                <Box display={'flex'} mr={'3px'}>
+                                <Box className={classes.qlAccordianIcon} display={'flex'} mr={'3px'}>
                                     <Icons.ArrowDropDownIcon
                                         className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`}
                                         fontSize="medium"
@@ -41,19 +41,19 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                                 </Box>
                             }
 
-                            <Box fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
+                            <Box className={classes.qlRole} fontSize={11} mr={2} color="#858585"><Icons.PersonIcon className={classes.infoSmIcon} />
                                 {role.charAt(0).toUpperCase() + role.slice(1)}
                             </Box>
 
-                            <Box fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
+                            <Box className={classes.qlRole} fontSize={11} mr={2} color="#858585"><Icons.CalendarTodayIcon className={classes.infoSmIcon} />
                                 {date}
                             </Box>
 
-                            <Box display={'flex'}>
+                            <Box className={classes.qlCursor} display={'flex'}>
                                 {segId != 0 ?
                                     <>
                                         <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
-                                        <Box ml={1} fontSize={'12px'} fontWeight={'bold'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segmentCount}</Box>
+                                        <Box className={classes.qlRole} ml={1} fontSize={'12px'} fontWeight={'bold'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segmentCount}</Box>
                                     </>
                                     : ''}
                             </Box>
@@ -69,7 +69,7 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                         </Box>
                     </Box>
 
-                    <Box className={classes.questionBox}>
+                    <Box onClick={(e: any) => { e.stopPropagation(); }} className={classes.questionBox}>
                         <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: message.replace(/\n/g, '<br />') }} />
                     </Box>
 

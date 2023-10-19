@@ -200,12 +200,12 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'translated':
       // if (onRightClickData) {
-        temp.forEach((element: ISegment) => {
-          if (element.id === selected && element.isLocked === false) {
-            element.state = 'translated';
-          }
-        });
-        ret = temp;
+      temp.forEach((element: ISegment) => {
+        if (element.id === selected && element.isLocked === false) {
+          element.state = 'translated';
+        }
+      });
+      ret = temp;
       // }
       break;
 
@@ -248,16 +248,75 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       }, 800);
       break;
 
+    // case 'extendSelection':
+    //   temp.forEach((element: any) => {
+    //     if (element.id === selected) {
+    //       const node = document.getElementById('custom-editor' + selected);
+    //       if (node) {
+    //         const selection: any = window.getSelection();
+    //         const range = document.createRange();
+    //         range.selectNodeContents(node);
+    //         selection.removeAllRanges();
+    //         selection.addRange(range);
+    //       }
+    //     }
+    //   });
+    //   break;   
+
+
     case 'extendSelection':
       temp.forEach((element: any) => {
         if (element.id === selected) {
-          const node = document.getElementById('custom-editor' + selected);
+          const node: any = document.getElementById('custom-editor' + selected);
           if (node) {
             const selection: any = window.getSelection();
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            selection.removeAllRanges();
-            selection.addRange(range);
+            if (selection.rangeCount > 0) {
+              const range = selection.getRangeAt(0);
+              const commonAncestor = range.commonAncestorContainer;
+              if (node.contains(commonAncestor)) {
+                console.log("seected element", node)
+                const newRange = document.createRange();
+                newRange.selectNodeContents(commonAncestor);
+                selection.removeAllRanges();
+                selection.addRange(newRange);
+                console.log("Selected Node: ", commonAncestor);
+              }
+              // else is the case when user selects extend selection from right click menu :(
+              // else {
+              //   let pos: any = localStorage.getItem('cursor_position');
+              //   const position: any = JSON.parse(pos);
+              //   const getCordinates: any = localStorage.getItem("coordinates");
+              //   const cordinates: any = JSON.parse(getCordinates);
+              //   let startPos = node.selectionStart;
+
+              //   if (pos || pos === "0") {
+              //     startPos = pos;
+              //   }
+              //   if (cordinates) {
+              //     startPos = cordinates.start;
+              //   }
+
+              //   setTimeout(() => {
+              //     node.focus();
+              //   }, 500);
+
+              //   let range, selection;
+              //   if (document.createRange) {
+              //     range = document.createRange();
+              //     range.selectNodeContents(node);
+              //     let caret = node.textContent.substring(0, startPos).length;
+
+              //     console.log("node: ", node)
+              //     console.log("node.textcontent: ", node.firstChild)
+
+              //     range.setStart(node.firstChild, caret);
+              //     range.setEnd(node.firstChild, caret)
+              //     selection = window.getSelection();
+              //     selection?.removeAllRanges();
+              //     selection?.addRange(range);
+              //   }
+              // }
+            }
           }
         }
       });
@@ -280,30 +339,30 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'approved':
-        temp.forEach((element: any) => {
-          if (element.id === selected && element.isLocked === false) {
-            element.state = 'approved';
-          }
-        });
-        ret = temp;
+      temp.forEach((element: any) => {
+        if (element.id === selected && element.isLocked === false) {
+          element.state = 'approved';
+        }
+      });
+      ret = temp;
       break;
 
     case 'rejected':
-        temp.forEach((element: any) => {
-          if (element.id === selected && element.isLocked === false) {
-            element.state = 'rejected';
-          }
-        });
-        ret = temp;
+      temp.forEach((element: any) => {
+        if (element.id === selected && element.isLocked === false) {
+          element.state = 'rejected';
+        }
+      });
+      ret = temp;
       break;
 
     case 'reviewed':
-        temp.forEach((element: any) => {
-          if (element.id === selected && element.isLocked === false) {
-            element.state = 'reviewed';
-          }
-        });
-        ret = temp;
+      temp.forEach((element: any) => {
+        if (element.id === selected && element.isLocked === false) {
+          element.state = 'reviewed';
+        }
+      });
+      ret = temp;
       break;
 
     default:

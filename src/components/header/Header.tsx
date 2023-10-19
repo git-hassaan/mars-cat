@@ -127,6 +127,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         if (fileId && targetLang) {
             if (appState.searchFilters?.queryExecute) {
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+                if (typeof targetLang !== "undefined") {
+                    const rightLang = ['arc', 'dv', 'fa', 'ha', 'he', 'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar'];
+                    const lang = targetLang.split("-");
+                    const direction = rightLang.find((item: any) => item === lang[0]) ? "rtl" : "ltr";
+                    localStorage.setItem('language', direction);
+                }
+
                 GetFileSegmentsByLanguage({
                     variables: {
                         fileId: fileId,
