@@ -38,6 +38,8 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
         { 'state': 'cTB', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square"> {value}</Avatar> },
         { 'state': 'AT', 'icon': <Avatar className={`${classes.textStatus} at_primary`} variant="square">AT</Avatar> },
         { 'state': 'cAT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">AT</Avatar> },
+        { 'state': 'MT', 'icon': <Avatar className={`${classes.textStatus} at_primary`} variant="square">MT</Avatar> },
+        { 'state': 'cMT', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">MT</Avatar> },
         { 'state': 'match100', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
         { 'state': 'HM', 'icon': <Avatar className={`${classes.textStatus} bg_success`} variant="square">100</Avatar> },
         { 'state': 'match92', 'icon': <Avatar className={`${classes.textStatus} transparent`} variant="square">92</Avatar> },

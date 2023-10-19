@@ -572,7 +572,7 @@ const ActionWraper = ({
           //  Context Matches 
           //  if(waitOverForAPI) contextMatches = true
           //  Segment targets that matches MT 
-          || (filters.some((elem: any) => elem === t('filters.autoTranslate')) && row.tStatusType === 'AT')
+          || (filters.some((elem: any) => elem === t('filters.autoTranslate')) && row.tStatusType === 'MT')
           //  Translated | Reviewed | Rejected | Approved | Draft
           || (filters.some((name: any) => name.toLowerCase() === row.state) && row.isLocked === false)
           //  Unconfirmed segemnt units | Draft or Untranslated
@@ -736,6 +736,18 @@ const ActionWraper = ({
     } else {
       return classes.actionIcon;
     }
+  };
+
+  const isButtonDisabled = (type: any) => {
+    const { selectedRow } = appState;
+    const { selected } = appState;
+
+    const element = document.getElementById("custom-editor" + selected);
+    if ((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && selectedRow.target === "" && element?.textContent === "")) {
+      return true;
+    }
+
+    return false;
   };
 
   return (
@@ -915,9 +927,8 @@ const ActionWraper = ({
                         </Box>
                       ) : (
                         <MenuItem
-                          onClick={(event: any) => handleMenuClick(index, option.type)}
-                          disabled={disableBtn.includes(option.type) && appState.selected === 0 ? true
-                            : (option.type === "CONFIRM" && appState.selectedRow.target === "") ? true : false}
+                          onClick={() => handleMenuClick(index, option.type)}
+                          disabled={isButtonDisabled(option.type)}
                         >
                           {window?.navigator.userAgent.indexOf("Mac") !== -1
                             ? t(option.name).replace("Ctrl", "Cmd")

@@ -486,16 +486,16 @@ const translationMatches = (state: IAppState, action: IAction) => {
     const text = action.payload.translatedText;
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
-    let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "AT"));
+    let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "MT"));
 
     if (action.payload.matchRate === "MT") {
-      flag = "AT"
+      flag = "MT"
     }
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
         row.target = text;
         row.tStatusType = flag;
-        let from = (flag === 'AT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
+        let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (doc) {
@@ -546,7 +546,7 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
         if (element.id === focus && element.isLocked === false) {
           element.target = doc?.textContent;
           element.state = "draft";
-          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'AT') {
+          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'MT') {
             element.tStatusType = 'c' + element.tStatusType;
           }
           handlePropagation(undefined, element);

@@ -780,7 +780,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           tStatusType: row.tStatusType,
           tStatusValue: row.tStatusValue,
           isPropagationOn: row.isPropagationOn,
-          isAT: (row.tStatusType === 'AT' || row.tStatusType === 'cAT'),
+          isAT: (row.tStatusType === 'MT' || row.tStatusType === 'cMT'),
           isConfirmed: row.isConfirmed ? true : false
         });
 
@@ -941,7 +941,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         keyName = String.fromCharCode(keyCode);
       }
 
-      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'AT') {
+      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
         row.tStatusType = 'c' + row.tStatusType;
 
         if (row.target == '' || row.target == ' ') {
@@ -1840,7 +1840,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               </Box>
 
                               <Box>
-                                {(row.tStatusType === 'AT' || row.tStatusType === 'cAT') ?
+                                {(row.tStatusType === 'MT' || row.tStatusType === 'cMT') ?
                                   <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                     <div>
                                       {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
