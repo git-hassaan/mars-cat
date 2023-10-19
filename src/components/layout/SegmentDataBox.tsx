@@ -145,7 +145,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 fileId: headerData?.files[0]?.id + "",
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
-                segmentId: appState.selected ? appState.selectedRow.id + "" : null,
+                segmentId: toggle.id ? toggle.id + "" : null,
+                // segmentId: appState.selected ? appState.selectedRow.id + "" : null,
                 content: qlInput
             }
         },
@@ -504,6 +505,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
         if (isEdit === 0) {
             createQueryLog();
+            setToggle({ ...toggle, id: 0 })
         }
         else if (isEdit === 1) {
             answerQueryLog();
@@ -585,9 +587,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         setShowConfirm(false);
     };
 
-    const getSegmentCount = (id:any) => {
-        const selectedSegment = appState.data.find((row:any)=> row.id == id );
-        if(selectedSegment && selectedSegment.segmentCount){
+    const getSegmentCount = (id: any) => {
+        const selectedSegment = appState.data.find((row: any) => row.id == id);
+        if (selectedSegment && selectedSegment.segmentCount) {
             return selectedSegment.segmentCount
         } else {
             return 0;
@@ -1262,7 +1264,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                         isReply={val.isReply}
                                                         reply={val.reply}
                                                         answers={val.answers}
-                                                        segmentCount = {getSegmentCount(val.segId)}
+                                                        segmentCount={getSegmentCount(val.segId)}
                                                     />
                                                     :
                                                     val.segId != 0 ?
@@ -1277,7 +1279,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                             isReply={val.isReply}
                                                             reply={val.reply}
                                                             answers={val.answers}
-                                                            segmentCount = {getSegmentCount(val.segId)}
+                                                            segmentCount={getSegmentCount(val.segId)}
                                                         /> : ''
                                             ))
                                             }
