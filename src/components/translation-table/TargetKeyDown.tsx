@@ -91,7 +91,8 @@ const TargetKeyDown = (
 
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    if (appState.selectedRow.target !== "") {
+    const element = document.getElementById("custom-editor" + appState.selectedRow.id)
+    if (appState.selectedRow.target !== "" && element?.textContent !== "") {
       appDispatch({
         type: "CNFIRM_DATA",
         payload: appState.selectedRow
