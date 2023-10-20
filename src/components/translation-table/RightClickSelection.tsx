@@ -274,12 +274,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               const range = selection.getRangeAt(0);
               const commonAncestor = range.commonAncestorContainer;
               if (node.contains(commonAncestor)) {
-                console.log("seected element", node)
                 const newRange = document.createRange();
                 newRange.selectNodeContents(commonAncestor);
                 selection.removeAllRanges();
                 selection.addRange(newRange);
-                console.log("Selected Node: ", commonAncestor);
               }
               // else is the case when user selects extend selection from right click menu :(
               // else {
