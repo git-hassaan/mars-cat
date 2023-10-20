@@ -816,7 +816,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           tStatusType: rows.tStatusType,
           tStatusValue: rows.tStatusValue,
           isPropagationOn: rows.isPropagationOn,
-          isAT: (rows.tStatusType === 'AT' || rows.tStatusType === 'cAT'),
+          isAT: (rows.tStatusType === 'MT' || rows.tStatusType === 'cMT'),
           isConfirmed: rows.isConfirmed ? true : false
         });
 
