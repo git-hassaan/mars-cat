@@ -187,6 +187,14 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     });
 
     useEffect(() => {
+        const eventSource = new EventSource("{{ mercure('https://example.com/books/1')|escape('js') }}");
+        eventSource.onmessage = event => {
+            setQueryLogRecall(!queryLogRecall);
+            console.log("Mercuere response: ", JSON.parse(event.data));
+        }
+    }, []);
+
+    useEffect(() => {
         if (selectedRow) {
 
             let res = translationData.filter(function (item: any) {
