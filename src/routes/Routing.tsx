@@ -4,6 +4,7 @@ import Home from 'src/pages/home/Home';
 import CreateProject from 'src/pages/projects/CreateProject';
 import HomeHeader from 'src/components/header/HomeHeader';
 import AnswerQueryLog from 'src/components/layout/AnswerQueryLog';
+import DefaultPage from 'src/pages/defaultPage/DefaultPage';
 
 
 function Routing() {
@@ -18,13 +19,15 @@ function Routing() {
     };
 
     const ProjectListWithHeader = withHomeHeader(ProjectList);
+    const DefaultPageWithHeader = withHomeHeader(DefaultPage);
     const CreateProjectWithHeader = withHomeHeader(CreateProject);
 
     return (
         <BrowserRouter>
             <div>
                 <Routes>
-                    <Route path="/" element={<ProjectListWithHeader />} />
+                    <Route path="/" element={<DefaultPageWithHeader />} />
+                    <Route path="/projectList" element={<ProjectListWithHeader />} />
                     <Route path="/home" element={<Home />} />
                     <Route path="/create-project" element={<CreateProjectWithHeader />} />
                     <Route path="/questions" element={<AnswerQueryLog />} />
