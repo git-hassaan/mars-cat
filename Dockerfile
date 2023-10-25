@@ -11,14 +11,17 @@ ENV PATH /app/node_modules/.bin:$PATH
 # copy package.json file to /app directory for installation prep
 COPY ./package.json /app/
 
+RUN npm install -g npm@6.14.5
 # install dependencies
-RUN yarn --silent
+# RUN yarn --silent
+RUN npm install
 
 # copy everything to /app directory
 COPY . /app
 
 # build the app 
-RUN yarn build
+# RUN yarn build
+RUN npm run build
 
 # STAGE 2 - build the final image using a nginx web server 
 # distribution and copy the react build files
