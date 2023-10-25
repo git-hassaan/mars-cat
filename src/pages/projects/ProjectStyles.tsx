@@ -277,6 +277,10 @@ export const useStyles = makeStyles((theme: Theme) =>
                 transform: 'translate(150px, 0px) !important'
             }
         },
+        defaultPage: {
+            height: '100vh',
+            backgroundColor: '#e5e5e5',
+        },
         // tableRowStyle: {
         //     cursor: 'pointer'
         // }
