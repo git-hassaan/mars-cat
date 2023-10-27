@@ -43,7 +43,7 @@ export const Authentication = (props: any) => {
 
             if (!token) {
                 // setIsRedirecting(true);
-                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.origin);
+                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
             } else {
                 localStorage.setItem('access_token', token);
                 // dispatch(setAuth(token));
