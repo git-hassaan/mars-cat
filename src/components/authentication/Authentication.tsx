@@ -19,7 +19,15 @@ export const Authentication = (props: any) => {
             // console.log(data);
             // setData(data);
             localStorage.setItem('access_token', token);
-            // window.location.href = '/';
+
+            const url = localStorage.getItem('referer');
+            if(url && typeof url != "undefined") {
+                localStorage.removeItem('referer');
+                window.location.href = url;
+            }else{
+                window.location.href = '/';
+            }
+            
         }, onError: (error: any) => {
 
             alert(error);
@@ -43,6 +51,7 @@ export const Authentication = (props: any) => {
 
             if (!token) {
                 // setIsRedirecting(true);
+                localStorage.setItem('referer',window.location.href);
                 window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
             } else {
                 localStorage.setItem('access_token', token);
