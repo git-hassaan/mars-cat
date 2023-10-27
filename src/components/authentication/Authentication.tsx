@@ -19,7 +19,7 @@ export const Authentication = (props: any) => {
             // console.log(data);
             // setData(data);
             localStorage.setItem('access_token', token);
-            window.location.href = '/';
+            // window.location.href = '/';
         }, onError: (error: any) => {
 
             alert(error);
