@@ -552,7 +552,6 @@ const ActionWraper = ({
     const filters: any = state.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
-    console.log(appState.segments, "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL")
     // !== t('filters.empty')
     if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering'))) {
       dataArray.forEach((row: any, index: number) => {
