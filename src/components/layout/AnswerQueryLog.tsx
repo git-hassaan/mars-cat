@@ -176,7 +176,7 @@ export default function AnswerQueryLog() {
                                             </div>
                                         }
 
-                                        {logEntry.question}
+                                        <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: logEntry.question.replace(/\n/g, '<br />') }} />
                                     </TableCell>
 
                                     <TableCell style={{ width: '35%' }} className={classes.tblData}>
@@ -189,7 +189,7 @@ export default function AnswerQueryLog() {
                                                 style={{ width: "100%" }}
                                                 value={editedAnswer.replace(/<br \/>/g, '\n')}
                                                 onChange={(e) => setEditedAnswer(e.target.value)}
-                                                onKeyDown={(e:any) => {
+                                                onKeyDown={(e: any) => {
                                                     if (e.key === 'Enter' && e.shiftKey) {
                                                         e.preventDefault();
                                                         setEditedAnswer((prev) => prev + '\n');
@@ -199,7 +199,7 @@ export default function AnswerQueryLog() {
                                                 }}
                                             />
                                         ) : (
-                                            <div dangerouslySetInnerHTML={{ __html: logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : '' }} />
+                                            <div dangerouslySetInnerHTML={{ __html: logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer.replace(/\n/g, '<br />') : '' }} />
                                             // logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : ''
                                         )}
                                     </TableCell>

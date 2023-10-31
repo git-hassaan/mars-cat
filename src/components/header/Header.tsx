@@ -245,9 +245,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             if (localStorage.getItem('current_segment')) {
                 const localId: any = localStorage.getItem('current_segment');
                 const segmentId = JSON.parse(localId);
-                setTimeout(() => {
-                    appDispatch({ type: "SET_SELECTED", payload: segmentId });
-                }, 2000);
+                // setTimeout(() => {
+                //     appDispatch({ type: "SET_SELECTED", payload: segmentId });
+                // }, 2000);
                 // localStorage.removeItem("current_segment");
             }
         }
