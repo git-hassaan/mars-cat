@@ -157,7 +157,7 @@ code {
 
 .targetText {
   word-break: break-word !important;
-
+  vertical-align: top !important;
 }
 
 /* {1:} */
