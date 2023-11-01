@@ -105,9 +105,7 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                                                 </Box>
                                             </Box>
                                         </Box>
-                                        <Typography className="content" component={'span'}>
-                                            {answer.answer}
-                                        </Typography>
+                                        <Typography className="content" component={'span'} dangerouslySetInnerHTML={{ __html: answer.answer.replace(/\n/g, '<br />') }} />
                                     </div>
                                 ))}
 
