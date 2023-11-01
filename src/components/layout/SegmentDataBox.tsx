@@ -191,7 +191,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         const hubUrl = 'https://mercure-editor.marshub.com/.well-known/mercure';
         const eventSource = new EventSource(hubUrl + topic);
         eventSource.onmessage = function (event) {
-            setQueryLogRecall(!queryLogRecall)
+            setQueryLogRecall((prevState: boolean) => !prevState);
         };
     }, []);
 

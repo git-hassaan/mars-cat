@@ -180,6 +180,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         qlRole: {
             cursor: 'text',
+        },
+        expandIconButton: {
+            padding: '0'
         }
     }),
 );
