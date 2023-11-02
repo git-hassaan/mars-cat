@@ -74,13 +74,14 @@ interface IProps {
     headerData: any;
     scrollValue: any;
     expand: any;
+    actionState: any;
 }
 
 function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand }: IProps) => {
+const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand, actionState }: IProps) => {
 
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
@@ -505,7 +506,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         if (row && e.detail === 2) {
             appDispatch({
                 type: "TM",
-                payload: { ...row, withTags: true },
+                payload: { ...row, withTags: true, isTrackChanges: actionState.trackChanges },
             });
         }
     };

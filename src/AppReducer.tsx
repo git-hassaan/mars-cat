@@ -488,7 +488,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "MT"));
-
+    isTrackChanges = action.payload.isTrackChanges;
     if (action.payload.matchRate === "MT") {
       flag = "MT"
     }
@@ -774,6 +774,13 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const setTrackTM = (state: IAppState, action: IAction) => {
+
+  isTrackChanges = action.payload;
+
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -872,6 +879,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSegmentId(state, action);
     case "SET_SELECTED":
       return setSelectedSegment(state, action);
+    case "TM_TRACK":
+      return setTrackTM(state, action);
     default:
       return state;
   }
