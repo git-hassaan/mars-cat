@@ -445,6 +445,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         }
         row.tStatusType = "";
         row.tStatusValue = "";
+        row.isConfirmed = false;
         row.state = "draft";
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";

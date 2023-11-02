@@ -18,6 +18,10 @@
     /* display: inline-block; */
 }
 
+del {
+    color: #f24822;
+}
+
 ins::after {
     content: "";
     position: absolute;
@@ -34,5 +38,5 @@ ins {
     position: relative;
     text-decoration: none !important;
     z-index: 0;
-    /* display: inline-block; */
+    color: #43a047;
 }
