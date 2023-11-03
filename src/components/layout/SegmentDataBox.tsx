@@ -372,10 +372,23 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         setSelectedService(appState.selectedService.code)
-    }, [appState.selectedService.code])
+    }, [appState.selectedService.code]);
 
-    const handleChangeIcon: any = (panel: any) => (event: any, isExpanded: any) => {
-        setExpanded(isExpanded ? panel : false);
+    useEffect(() => {
+        const temp = appState.addNewTerm;
+        if (temp.flag !== "") {
+            setExpanded(true);
+        }
+        if (temp.flag === 's') {
+            setTbSource(temp.text);
+        }
+        else if (temp.flag === 't') {
+            setTbTarget(temp.text)
+        }
+    }, [appState.addNewTerm.text, appState.addNewTerm.expanded]);
+
+    const handleChangeIcon = () => {
+        setExpanded((prevExpanded: any) => !prevExpanded);
     };
 
     const parseEngines = () => {
@@ -819,19 +832,24 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     </TableContainer>
 
                                     <Box mt={4} mb={2}>
-                                        <Accordion className={classes.addTerm} onChange={handleChangeIcon('panel')}>
+                                        <Accordion className={classes.addTerm} expanded={expanded}>
                                             <AccordionSummary
-                                                expandIcon={expanded === 'panel' ?
-                                                    <Box>
-                                                        <ExpandMoreIcon fontSize="small" />
-                                                        <RemoveIcon fontSize="small" className={classes.iconStyles} />
-                                                    </Box>
+                                                expandIcon={expanded ?
+                                                    <div onClick={handleChangeIcon}>
+                                                        <Box>
+                                                            <ExpandMoreIcon fontSize="small" />
+                                                            <RemoveIcon fontSize="small" className={classes.iconStyles} />
+                                                        </Box>
+                                                    </div>
                                                     :
-                                                    <Box>
-                                                        <AddIcon fontSize="small" className={classes.iconStyles} />
-                                                        <ExpandMoreIcon fontSize="small" />
+                                                    <div onClick={handleChangeIcon}>
+                                                        <Box>
+                                                            <AddIcon fontSize="small" className={classes.iconStyles} />
+                                                            <ExpandMoreIcon fontSize="small" />
 
-                                                    </Box>}
+                                                        </Box>
+                                                    </div>
+                                                }
 
                                                 aria-controls="panel1a-content"
                                                 id="panel1a-header"

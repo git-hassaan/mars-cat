@@ -24,7 +24,7 @@ export const initialState: IAppState = {
   selected: 0,
   formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  addNewTerm: { flag: "s", text: "" },
+  addNewTerm: { expanded: false, flag: "", text: "" },
   user_type: { translate: false },
   selectedRow: {},
   searchFilters: {},
@@ -607,6 +607,7 @@ const boldText = (state: IAppState) => {
 const addNewTerm = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.text;
+    state.addNewTerm.expanded = !state.addNewTerm.expanded;
     if (text !== "") {
       state.addNewTerm.flag = action.payload.flag;
       state.addNewTerm.text = text;

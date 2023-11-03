@@ -2053,7 +2053,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         </Box>
       </Paper >
 
-      <Modal
+      {/* <Modal
         open={open}
         onClose={handleModalClose}
         aria-labelledby="parent-modal-title"
@@ -2140,8 +2140,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             </Button>
           </Box>
         </Box>
-      </Modal>
-
+      </Modal> */}
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.lastSegMerge')} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
