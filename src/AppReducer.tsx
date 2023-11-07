@@ -784,9 +784,7 @@ const setTrackTM = (state: IAppState, action: IAction) => {
 }
 
 const setMultipleSelection = (state: IAppState, action: IAction) => {
-
   state.selectedSegments = action.payload;
-  console.log(action.payload, "PAYLOAD")
   return { ...state };
 }
 
