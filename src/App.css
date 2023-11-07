@@ -18,7 +18,11 @@
     /* display: inline-block; */
 }
 
-ins::after {
+del {
+    color: #f24822;
+}
+
+/* ins::after {
     content: "";
     position: absolute;
     top: 95.5%;
@@ -28,11 +32,16 @@ ins::after {
     background-color: #43a047;
     transform: translateY(-50%);
     z-index: 1;
-}
+} */
 
 ins {
     position: relative;
     text-decoration: none !important;
     z-index: 0;
-    /* display: inline-block; */
+    color: #43a047;
+    border-bottom: 1px solid #43a047;
+}
+
+ins:not(:last-child) {
+    border-bottom: 1px solid #43a047;
 }

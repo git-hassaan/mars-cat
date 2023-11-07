@@ -134,13 +134,13 @@ const TargetKeyDown = (
   }
 
   if (code === 115) {
-    let text = window?.getSelection()?.toString();
-    setToggle({ seg: "tm|tb", id: '', textInput: '' });
+    event?.preventDefault();
+    const text: any = window.getSelection()?.toString();
     appDispatch({
       type: "ADD_NEW_TERM",
       payload: { flag, text },
     });
-    setOpen(true);
+    setToggle({ seg: "tm|tb", id: '', textInput: '' });
   }
 };
 export default TargetKeyDown;
