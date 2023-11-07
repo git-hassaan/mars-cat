@@ -43,6 +43,7 @@ export const initialState: IAppState = {
   isConfirmed: 0,
   isActionStateChanged: 0,
   qaReport: [],
+  selectedSegments: [],
 };
 
 let focus: any;
@@ -782,6 +783,11 @@ const setTrackTM = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const setMultipleSelection = (state: IAppState, action: IAction) => {
+  state.selectedSegments = action.payload;
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -882,6 +888,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelectedSegment(state, action);
     case "TM_TRACK":
       return setTrackTM(state, action);
+    case "MULTIPLE_SELECTION":
+      return setMultipleSelection(state, action);
     default:
       return state;
   }

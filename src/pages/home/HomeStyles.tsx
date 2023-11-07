@@ -43,7 +43,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         translationTable: {
             '& tr.active': {
-                backgroundColor: '#FCF5ED'
+                backgroundColor: '#FCF5ED',
+                borderLeft: '2px solid #F77D3D'
             },
             '& tr td': {
                 '&:nth-child(1)': {
