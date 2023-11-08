@@ -149,7 +149,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "COPY",
       payload: appState,
     });
-    console.log("onCopySourcetoTarget ", e);
   };
 
   const onClearTranslation = (e: any) => {

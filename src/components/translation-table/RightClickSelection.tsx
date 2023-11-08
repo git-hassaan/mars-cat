@@ -1,7 +1,7 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 import { ISegment } from "src/interfaces";
 
-async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
+async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
   // alert(onRightClickData)
   //  let temp= translationData;
@@ -137,7 +137,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'lock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = true;
           let editor: any = document.getElementById("custom-editor" + element.id);
           editor.contentEditable = "true";
@@ -158,6 +158,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             editor.innerHTML = output;
           }
         }
+
       });
       ret = temp;
       break;
@@ -185,7 +186,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'unlock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor.innerHTML.includes('<div class="disableInput">')) {
@@ -201,7 +202,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     case 'translated':
       // if (onRightClickData) {
       temp.forEach((element: ISegment) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'translated';
         }
       });
@@ -212,7 +213,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     case 'draft':
       if (onRightClickData) {
         temp.forEach((element: any) => {
-          if (element.id === selected && element.isLocked === false) {
+          if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
             element.state = 'draft';
           }
         });
@@ -262,7 +263,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     //     }
     //   });
     //   break;   
-
 
     case 'extendSelection':
       temp.forEach((element: any) => {
@@ -338,7 +338,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'approved':
       temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'approved';
         }
       });
@@ -347,7 +347,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'rejected':
       temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'rejected';
         }
       });
@@ -356,7 +356,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'reviewed':
       temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'reviewed';
         }
       });

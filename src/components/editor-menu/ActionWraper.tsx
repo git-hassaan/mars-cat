@@ -83,7 +83,7 @@ const ActionWraper = ({
 
   const { vertical, horizontal }: any = snackBarState;
 
-  const disableBtn = ["CONFIRM", "COPY", "CLEAR", "TRANSLATE_SEGMENT", "ACCEPT_AND_MOVE", "REJECT_AND_MOVE"]
+  const disableBtn = ["COPY", "CLEAR", "TRANSLATE_SEGMENT", "ACCEPT_AND_MOVE", "REJECT_AND_MOVE"]
 
   const handleModalOpen = () => {
     setOpen(true);
@@ -308,7 +308,7 @@ const ActionWraper = ({
       setSaveAlert('');
       appDispatch({
         type: "CNFIRM_DATA",
-        payload: type === "CONFIRM" ? appState.selectedRow : appState.data.filter((row: any) => row.target !== ""),
+        payload: type === "CONFIRM" ? appState.selectedSegments.filter((row: any) => row.target !== "") : appState.data.filter((row: any) => row.target !== ""),
       });
     } // else if (
     //   type === "COPY" ||
@@ -377,7 +377,6 @@ const ActionWraper = ({
       appDispatch({ type: type, payload: copyVal });
     }
     else {
-      // console.log("click");
       appDispatch({
         type: type,
         payload: appState,
@@ -446,10 +445,6 @@ const ActionWraper = ({
   const [verifyUserSettings, { data: verifydata, loading: verifyLoading }] = useMutation(VERIFY_USER_SETTINGS, { errorPolicy: 'all' });
 
   useEffect(() => {
-
-    // console.log('dd',appState.isActionStateChanged);
-    // alert('sd');
-
     if (appState.isActionStateChanged != 0) {
       verifyUserSettings({
         variables: {
@@ -737,15 +732,25 @@ const ActionWraper = ({
     }
   };
 
+  const checkInnerHtmlNotEmpty = () => {
+    let isNotEmpty = true;
+    appState.selectedSegments.forEach((seg: any) => {
+      const element = document.getElementById("custom-editor" + seg.id);
+      if (element && element.textContent !== '') {
+        isNotEmpty = false;
+      }
+    })
+    return isNotEmpty;
+  }
+
+
   const isButtonDisabled = (type: any) => {
     const { selectedRow } = appState;
     const { selected } = appState;
-
     const element = document.getElementById("custom-editor" + selected);
-    if ((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && selectedRow.target === "" && element?.textContent === "")) {
+    if ((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
       return true;
     }
-
     return false;
   };
 
