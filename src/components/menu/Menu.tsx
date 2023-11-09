@@ -23,7 +23,7 @@ import { useMutation } from '@apollo/client';
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert }: any) => {
   const classes = useStyles({});
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -51,28 +51,20 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   let text = window?.getSelection()?.toString();
 
   const onCut = (e: any) => {
-    menuData("cut");
+    document.execCommand('cut');
   };
 
   const onCopy = (e: any) => {
-    let onRightClickData = text ? text : "";
-    if (onRightClickData)
-      navigator?.clipboard?.writeText(onRightClickData)
-        .then(function () {
-          console.log('Async: Copying to clipboard was successful!');
-        }, function (err) {
-          console.error('Async: Could not copy text: ', err);
-        })
+    document.execCommand('copy');
   };
 
-  const onPaste = (e: any) => {
-    menuData("paste");
+  const onPaste = async (e: any) => {
+    setPasteAlert(true)
   };
 
   const onLock = (e: any) => {
     e?.preventDefault();
     menuData("lock");
-    // console.log(isLocked, "isLockedddddddd")
   };
 
   const onUnLock = (e: any) => {
@@ -149,7 +141,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "COPY",
       payload: appState,
     });
-    console.log("onCopySourcetoTarget ", e);
   };
 
   const onClearTranslation = (e: any) => {
@@ -171,7 +162,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onAddNewTerm = (e: any) => {
-    console.log("onAddNewTerm ", e);
     // menuData("addNewTerm");
     // setOpen(true);
     appDispatch({

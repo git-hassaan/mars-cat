@@ -30,9 +30,11 @@ interface IProps {
 	setExpanded: any,
 	actionState: any,
 	verify: any,
+	fromEditorMenu: any,
+	setFromEditorMenu: any,
 }
 
-const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage, setRowsPerPage, projectId, expanded, setExpanded, actionState, verify }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage, setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu }: IProps) => {
 
 	useEffect(() => {
 
@@ -70,7 +72,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						projectId={projectId}
 						setTempPage={setTempPage}
 						actionState={actionState}
-
+						fromEditorMenu={fromEditorMenu}
+						setFromEditorMenu={setFromEditorMenu}
 					/>
 
 				</Grid>

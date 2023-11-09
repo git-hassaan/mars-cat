@@ -1,7 +1,7 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 import { ISegment } from "src/interfaces";
 
-async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function) {
+async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
   // alert(onRightClickData)
   //  let temp= translationData;
@@ -30,9 +30,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           [startPos, endPos] = [endPos, startPos];
         }
       }
-      myField.textContent = myField.textContent.substring(0, startPos)
-        + myValue
-        + myField.textContent.substring(endPos, myField.textContent.length);
+      // myField.textContent = myField.textContent.substring(0, startPos)
+      //   + myValue
+      //   + myField.textContent.substring(endPos, myField.textContent.length);
 
     } else {
       myField.textContent += myValue;
@@ -49,95 +49,15 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       selection = window.getSelection();
       selection?.removeAllRanges();
       selection?.addRange(range);
+
     }
   }
 
   switch (exec) {
 
-    case 'cut':
-      let selectedText: any = localStorage.getItem('selection');
-      let pos: any = localStorage.getItem('cursor_position');
-      const getCordinates: any = localStorage.getItem("coordinates");
-      const cordinates: any = JSON.parse(getCordinates);
-      const myField: any = document.getElementById('custom-editor' + selected);
-
-      if (selectedText !== "" && (myField.selectionStart || myField.selectionStart === '0' || pos)) {
-        var startPos = myField.selectionStart;
-        var endPos = myField.selectionEnd;
-
-        if (pos || pos === "0") {
-          startPos = pos;
-          endPos = pos;
-        }
-        if (cordinates) {
-          startPos = cordinates.start;
-          endPos = cordinates.end;
-          if (startPos > endPos) {
-            [startPos, endPos] = [endPos, startPos];
-          }
-        }
-        navigator?.clipboard?.writeText(selectedText);
-        myField.textContent = myField.textContent.substring(0, startPos)
-          + ""
-          + myField.textContent.substring(endPos, myField.textContent.length);
-      }
-
-      await myField.focus()
-      let range, selection;
-      if (document.createRange) {
-        range = document.createRange();
-        range.selectNodeContents(myField);
-        let caret = myField.textContent.substring(0, startPos).length;
-        range.setStart(myField.firstChild, caret);
-        range.setEnd(myField.firstChild, caret)
-        selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
-      break;
-
-    case 'paste':
-      let userAgent = navigator.userAgent;
-      if (userAgent.match(/firefox|fxios/i)) {
-        alert("Use shortcut key to paste here. (Ctrl + V)")
-      }
-      else {
-        let text = await navigator?.clipboard?.readText();
-        const editorEle: any = document.getElementById('custom-editor' + selected);
-        insertAtCursor(editorEle, text);
-      }
-
-      break;
-
-    // case 'lock':
-    //   if (onRightClickData) {
-    //     temp.forEach((element: ISegment) => {
-
-    //       if (element.id === selected) {
-
-    //         element.isLocked = true;
-    //         let editor: any = document.getElementById("custom-editor" + element.id);
-    //         let name = editor?.childNodes;
-    //         console.log(name, " nameeeeeeeeeee ", name[0]);
-    //         if (!editor.innerHTML.includes('<div class="disableInput">') && editor.innerHTML.includes('div')) {
-    //           let str = editor.innerHTML;
-    //           let output = str.replace('<div>', '<div class="disableInput">');
-    //           editor.innerHTML = output;
-
-    //         } else if (!editor.innerHTML.includes('div') === true) {
-    //           editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
-    //         }
-
-    //       }
-
-    //     });
-    //     ret = temp;
-    //   }
-    //   break;
-
     case 'lock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = true;
           let editor: any = document.getElementById("custom-editor" + element.id);
           editor.contentEditable = "true";
@@ -158,34 +78,14 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             editor.innerHTML = output;
           }
         }
+
       });
       ret = temp;
       break;
 
-    // case 'unlock':
-    //   // console.log(editorJS?.contentEditable,' unlock 2',editorJS);
-    //   if (onRightClickData) {
-    //     temp.forEach((element: ISegment) => {
-    //       if (element.id === selected) {
-    //         element.isLocked = false;
-
-    //         let editor: any = document.getElementById("custom-editor" + element.id);
-    //         if (editor.innerHTML.includes('<div class="disableInput">')) {
-    //           let str = editor.innerHTML;
-    //           let output1 = str.replace('<div class="disableInput">', '');
-    //           let output = output1.replace('</div>', '');
-    //           editor.innerHTML = output;
-    //         }
-
-    //       }
-    //     });
-    //     ret = temp;
-    //   }
-    //   break;
-
     case 'unlock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor.innerHTML.includes('<div class="disableInput">')) {
@@ -199,20 +99,18 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'translated':
-      // if (onRightClickData) {
       temp.forEach((element: ISegment) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'translated';
         }
       });
       ret = temp;
-      // }
       break;
 
     case 'draft':
       if (onRightClickData) {
         temp.forEach((element: any) => {
-          if (element.id === selected && element.isLocked === false) {
+          if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
             element.state = 'draft';
           }
         });
@@ -237,7 +135,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               // + ' </span>';
 
             }
-            console.log(temp[index].target, ' <--pp');
             ret = temp;
           }
         }
@@ -262,7 +159,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     //     }
     //   });
     //   break;   
-
 
     case 'extendSelection':
       temp.forEach((element: any) => {
@@ -303,10 +199,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               //     range = document.createRange();
               //     range.selectNodeContents(node);
               //     let caret = node.textContent.substring(0, startPos).length;
-
-              //     console.log("node: ", node)
-              //     console.log("node.textcontent: ", node.firstChild)
-
               //     range.setStart(node.firstChild, caret);
               //     range.setEnd(node.firstChild, caret)
               //     selection = window.getSelection();
@@ -338,7 +230,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'approved':
       temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'approved';
         }
       });
@@ -347,7 +239,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'rejected':
       temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'rejected';
         }
       });
@@ -356,7 +248,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'reviewed':
       temp.forEach((element: any) => {
-        if (element.id === selected && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'reviewed';
         }
       });
