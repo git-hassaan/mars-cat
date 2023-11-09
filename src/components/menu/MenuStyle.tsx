@@ -17,6 +17,7 @@ export const useStyles = makeStyles((theme: Theme) =>
       },
       // pointerEvents: 'none',
       // opacity: 0.7,
+      userSelect: 'none', // Disable text selection
     },
 
     sourceMenuDiv: {

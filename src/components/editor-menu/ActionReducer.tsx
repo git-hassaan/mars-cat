@@ -257,19 +257,39 @@ export const intialState: IState = {
     ],
 };
 
+// const executeCommand = (commandId: string, state: IState) => {
+//     if (document) {
+//         const selection: any = document.getSelection();
+//         if (selection.anchorNode) {
+//             const range = selection?.getRangeAt(0);
+//             if (range) {
+//                 const insElement = document.createElement('ins');
+//                 insElement.appendChild(range.cloneContents());
+//                 if (state.trackChanges) {
+//                     range.deleteContents();
+//                     range.insertNode(insElement);
+//                 }
+//                 document.execCommand(commandId);
+//             }
+//         }
+//     }
+
+//     return { ...state };
+// };
+
 const executeCommand = (commandId: string, state: IState) => {
     if (document) {
         const selection: any = document.getSelection();
         if (selection.anchorNode) {
+            document.execCommand(commandId);
             const range = selection?.getRangeAt(0);
             if (range) {
-                const insElement = document.createElement('ins');
-                insElement.appendChild(range.cloneContents());
                 if (state.trackChanges) {
+                    const insElement = document.createElement('ins');
+                    insElement.appendChild(range.cloneContents());
                     range.deleteContents();
                     range.insertNode(insElement);
                 }
-                document.execCommand(commandId);
             }
         }
     }
@@ -303,8 +323,6 @@ const reinitializeTrackChanges = (state: IState, action: IAction) => {
             action.payload.forEach((el: any) => {
                 let row = document.getElementById('custom-editor' + el.id);
                 row?.addEventListener('beforeinput', trackChanges);
-                console.log('row', row);
-                console.log('row1', el.sSegmentId);
             });
 
         }

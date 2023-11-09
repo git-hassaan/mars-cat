@@ -70,6 +70,24 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     }
   });
 
+
+  useEffect(() => {
+    const handleKeyDown = (e: any) => {
+      if (e.ctrlKey && e.key === 'b') {
+        e.preventDefault(); // Prevent the browser's default behavior
+        handleClick('BOLD');
+      }
+      if (e.ctrlKey && e.key === 'u') {
+        e.preventDefault();
+        handleClick('UNDERLINE');
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  });
+
   const handleClick = (type: string) => {
     if (
       type === "UNDO" || type === "REDO" || type === "SHOW_CODE"
