@@ -125,6 +125,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [changedRows, setChangedRows] = useState<number[]>([]);
   const [saveErrors, setSaveErrors] = useState<number[]>([]);
 
+  const [pasteAlert, setPasteAlert] = useState(false);
   const [snackBarOpen, setSnackBarOpen] = useState(false);
   const [notConfirmed, setNotConfirmed] = useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -1679,6 +1680,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
     setSnackBarOpen(false);
     setNotConfirmed(false);
+    setPasteAlert(false);
   };
 
   const handleTrackChange = (event: any, id: any) => {
@@ -1762,6 +1764,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setLoad={setLoad}
           mergeSegment={mergeSegment}
           getCurrentSegment={getCurrentSegment}
+          setPasteAlert={setPasteAlert}
         />
       ) : (
         ""
@@ -2221,6 +2224,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.emptyCannotConfirmed')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={pasteAlert}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('menu.pasteShortcut')}
         </Alert>
       </Snackbar>
     </Box >

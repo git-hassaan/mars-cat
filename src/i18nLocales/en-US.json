@@ -193,7 +193,8 @@
         "translationRejected": "Translation Rejected",
         "translationApproved": "Translation Approved",
         "concordanceSearch": "Concordance Search",
-        "addNewTerm": "Add New Term"
+        "addNewTerm": "Add New Term",
+        "pasteShortcut": "Please use the shortcut key: Ctrl+V to paste"
     },
     "segmentDataBox": {
         "tm": "TM",

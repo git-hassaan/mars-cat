@@ -200,7 +200,6 @@ export default function AnswerQueryLog() {
                                             />
                                         ) : (
                                             <div dangerouslySetInnerHTML={{ __html: logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer.replace(/\n/g, '<br />') : '' }} />
-                                            // logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer : ''
                                         )}
                                     </TableCell>
                                     <TableCell style={{ width: '5%' }} className={classes.tblData}>
