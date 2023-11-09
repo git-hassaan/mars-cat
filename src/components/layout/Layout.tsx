@@ -85,6 +85,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						headerData={headerData}
 						scrollValue={scrollValue}
 						expand={expanded}
+						actionState={actionState}
 					/>
 					{/* <CommentBox /> */}
 					{/* <StyleGuideBox /> */}

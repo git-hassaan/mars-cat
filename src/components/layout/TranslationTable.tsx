@@ -133,12 +133,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const { vertical, horizontal }: any = snackBarState;
 
-
+  const [firstSelectedRow, setFirstSelectedRow]: any = useState(null);
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
   };
-
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS
@@ -439,7 +438,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     fetchData();
 
   }, [appState.hitTrackChanges]);
-
 
   const [ReplaceSegmentTranslation, { loading: loadingReplace }] = useMutation(REPLACE_SEGMENT_TRANSLATION, {
     errorPolicy: 'all',
@@ -1181,6 +1179,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     }
     setFlag("t");
+
+    // Multiple Selection
+    appDispatch({
+      type: 'MULTIPLE_SELECTION', payload: [row]
+    });
+    setFirstSelectedRow(row);
   };
 
   const handleFocusRowId = (
@@ -1674,7 +1678,48 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }, 200);
       }
     }
-  }
+  };
+
+  const multipleSelection = (e: any, row: any) => {
+    let temp: any = appState.selectedSegments;
+
+    if (e.ctrlKey) {
+      const isRowSelected = temp.some((item: any) => item.id === row.id);
+      if (isRowSelected) {
+        temp = temp.filter((el: any) => el.id !== row.id);
+      } else {
+        temp.push(row);
+      }
+    } else if (e.shiftKey && firstSelectedRow) {
+      temp = []
+      const firstSelectedIndex = appState.data.findIndex((item: any) => item.id === firstSelectedRow.id);
+      const endIndex = appState.data.findIndex((item: any) => item.id === row.id);
+
+      if (firstSelectedIndex >= 0 && endIndex >= 0) {
+        const start = Math.min(firstSelectedIndex, endIndex);
+        const end = Math.max(firstSelectedIndex, endIndex);
+
+        for (let i = start; i <= end; i++) {
+          const selectedRow = appState.data[i];
+          if (!temp.some((item: any) => item.id === selectedRow.id)) {
+            temp.push(selectedRow);
+          }
+        }
+      }
+    } else {
+      temp = [row];
+    }
+
+    appDispatch({
+      type: 'MULTIPLE_SELECTION',
+      payload: temp,
+    });
+
+    if (!e.ctrlKey) {
+      setFirstSelectedRow(row);
+    }
+  };
+
 
   return (
     <Box id="table-id">
@@ -1741,7 +1786,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                       <>
                         {row.source != "" ? <TableRow
                           key={row.id}
-                          className={`${selected === row.id ? "active" : ""}`}
+                          className={`${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                           id={"row" + row?.id}
                         // onClick={() => appState.selected = row.id}
                         >
@@ -1751,7 +1796,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             id={"row-id" + row.id}
                             onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                            onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                            onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); multipleSelection(e, row) }}
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
                             className={classes.hideCursor}
@@ -1806,7 +1851,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onDrop={(e) => e.preventDefault()}
                             onKeyDown={(e: any) => preventInput(e)}
                             onInput={(e: any) => handleInput(e, row)}
-                            onClick={() => { appState.selected = row.id; handlePropagation() }}
+                            onClick={(e: any) => { appState.selected = row.id; handlePropagation(); multipleSelection(e, row) }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                           >
                             <div
@@ -1829,7 +1874,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             id={"status-cell" + row.id}
                             onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                            onClick={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                            onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); multipleSelection(e, row); }}
                             onKeyDown={(e: any) => preventInput(e)}
                             className={classes.hideCursor}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
@@ -1906,7 +1951,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
                             onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed) }}
-                            onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
+                            onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
@@ -1966,7 +2011,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                            onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); }}
+                            onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); handleFocusInfo(e, row); multipleSelection(e, row); }}
                             className={classes.hideCursor}
                           >
                             <Box
@@ -2056,7 +2101,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         </Box>
       </Paper >
 
-      <Modal
+      {/* <Modal
         open={open}
         onClose={handleModalClose}
         aria-labelledby="parent-modal-title"
@@ -2143,7 +2188,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             </Button>
           </Box>
         </Box>
-      </Modal>
+      </Modal> */}
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.lastSegMerge')} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>

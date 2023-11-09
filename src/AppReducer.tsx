@@ -24,7 +24,7 @@ export const initialState: IAppState = {
   selected: 0,
   formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
-  addNewTerm: { flag: "s", text: "" },
+  addNewTerm: { expanded: false, flag: "", text: "" },
   user_type: { translate: false },
   selectedRow: {},
   searchFilters: {},
@@ -43,6 +43,7 @@ export const initialState: IAppState = {
   isConfirmed: 0,
   isActionStateChanged: 0,
   qaReport: [],
+  selectedSegments: [],
 };
 
 let focus: any;
@@ -445,6 +446,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         }
         row.tStatusType = "";
         row.tStatusValue = "";
+        row.isConfirmed = false;
         row.state = "draft";
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
@@ -487,7 +489,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
     let flag = (from && from.includes("TM") ? "TM" : (from && from.includes("TB") ? "TB" : "MT"));
-
+    isTrackChanges = action.payload.isTrackChanges;
     if (action.payload.matchRate === "MT") {
       flag = "MT"
     }
@@ -606,6 +608,7 @@ const boldText = (state: IAppState) => {
 const addNewTerm = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const text = action.payload.text;
+    state.addNewTerm.expanded = !state.addNewTerm.expanded;
     if (text !== "") {
       state.addNewTerm.flag = action.payload.flag;
       state.addNewTerm.text = text;
@@ -773,6 +776,18 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const setTrackTM = (state: IAppState, action: IAction) => {
+
+  isTrackChanges = action.payload;
+
+  return { ...state };
+}
+
+const setMultipleSelection = (state: IAppState, action: IAction) => {
+  state.selectedSegments = action.payload;
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -871,6 +886,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSegmentId(state, action);
     case "SET_SELECTED":
       return setSelectedSegment(state, action);
+    case "TM_TRACK":
+      return setTrackTM(state, action);
+    case "MULTIPLE_SELECTION":
+      return setMultipleSelection(state, action);
     default:
       return state;
   }

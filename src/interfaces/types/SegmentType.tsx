@@ -58,4 +58,5 @@ export interface IAppState {
   isConfirmed: any;
   isActionStateChanged: any;
   qaReport: any;
+  selectedSegments: any;
 }

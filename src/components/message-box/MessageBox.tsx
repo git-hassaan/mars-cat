@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Box, Typography, Avatar, Link, Accordion, AccordionSummary, AccordionDetails } from "@material-ui/core";
+import { Box, Typography, Avatar, Link, Accordion, AccordionSummary, AccordionDetails, IconButton } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import useStyles from "./MessageBoxStyles";
 import ReplyIcon from '@material-ui/icons/Reply';
@@ -13,17 +13,21 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
 
     const { t } = useTranslation();
 
-    const [expanded, setExpanded] = React.useState<string | false>(false);
+    const [expanded, setExpanded] = React.useState(true);
 
-    const handleChange = (panel: string) => (event: React.ChangeEvent<{}>, isExpanded: boolean) => {
-        setExpanded(isExpanded ? panel : false);
+    // const handleChange = (panel: string) => (event: React.ChangeEvent<{}>, isExpanded: boolean) => {
+    //     setExpanded(isExpanded ? panel : false);
+    // };
+
+    const toggleAccordion = () => {
+        setExpanded((prevExpanded) => !prevExpanded);
     };
 
     return (
         <Box className={classes.boxWrap}>
 
 
-            <Accordion className={classes.qlAccordian} expanded={expanded === 'panel1'} onChange={handleChange('panel1')}>
+            <Accordion defaultExpanded={true} className={classes.qlAccordian} expanded={expanded}>
                 <AccordionSummary
                     aria-controls="panel1bh-content"
                     id="panel1bh-header"
@@ -33,11 +37,17 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                         <Box className={classes.qlCursor} display={'flex'} alignItems={'center'} justifyContent={'center'}>
                             {answers.length > 0 &&
                                 <Box className={classes.qlAccordianIcon} display={'flex'} mr={'3px'}>
-                                    <Icons.ArrowDropDownIcon
+                                    {/* <Icons.ArrowDropDownIcon
                                         className={`${classes.arrowIcon} ${expanded === 'panel1' ? classes.rotateUp : ''}`}
                                         fontSize="medium"
                                         onClick={() => handleChange('panel1')}
-                                    />
+                                    /> */}
+
+                                    <IconButton className={classes.expandIconButton} onClick={toggleAccordion}>
+                                        <Icons.ExpandMoreIcon
+                                            className={`${classes.arrowIcon} ${expanded === true ? classes.rotateUp : ''}`}
+                                        />
+                                    </IconButton>
                                 </Box>
                             }
 
