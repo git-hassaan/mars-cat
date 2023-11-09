@@ -47,6 +47,8 @@ interface IProps {
   headerData: any,
   setVerify: any,
   verify: any,
+  fromEditorMenu: any,
+  setFromEditorMenu: any
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -61,7 +63,9 @@ const ActionWraper = ({
   appDispatch,
   headerData,
   setVerify,
-  verify
+  verify,
+  fromEditorMenu,
+  setFromEditorMenu
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -351,20 +355,24 @@ const ActionWraper = ({
       }
     }
     else if (type === "TRANSLATE_SEGMENT") {
+      // setFromEditorMenu(false);
+
       appDispatch({
         type: "MACHINE_TRANSLATION",
         payload: {},
       });
+
+      appDispatch({ type: 'MACHINE_TRANSLATION_ALL_PAGES', payload: false });
     }
     else if (type === "TRANSLATE_ALL") {
-      let translateAll = 1;
-      if (appState.hitMachineTranslationAllPages == 1) {
-        translateAll = 2
-      }
-      else if (appState.hitMachineTranslationAllPages == 2) {
-        translateAll = 1
-      }
-      appDispatch({ type: 'MACHINE_TRANSLATION_ALL_PAGES', payload: translateAll });
+
+      // setFromEditorMenu(true);
+      appDispatch({
+        type: "MACHINE_TRANSLATION",
+        payload: {},
+      });
+
+      appDispatch({ type: 'MACHINE_TRANSLATION_ALL_PAGES', payload: true });
     }
     else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;

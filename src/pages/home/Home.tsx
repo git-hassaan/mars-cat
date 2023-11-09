@@ -31,7 +31,7 @@ const Home = () => {
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
     const [scrollValue, setScrollValue]: any = useState(0);
     const [expanded, setExpanded] = useState(false);
-
+    const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
 
     let [projectId, setProjectId] = useState("");
@@ -168,6 +168,8 @@ const Home = () => {
                                 headerData={data?.getProjectDetailById}
                                 verify={verify}
                                 setVerify={setVerify}
+                                fromEditorMenu={fromEditorMenu}
+                                setFromEditorMenu={setFromEditorMenu}
                             />
                             <Layout
                                 toggle={toggle}
@@ -192,7 +194,8 @@ const Home = () => {
                                 setExpanded={setExpanded}
                                 actionState={actionState}
                                 verify={verify}
-
+                                fromEditorMenu={fromEditorMenu}
+                                setFromEditorMenu={setFromEditorMenu}
                             />
                         </>
                     </Box>

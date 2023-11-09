@@ -75,9 +75,11 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
+  fromEditorMenu: any,
+  setFromEditorMenu: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState, fromEditorMenu, setFromEditorMenu }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -134,7 +136,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [firstSelectedRow, setFirstSelectedRow]: any = useState(null);
 
-  const [ignoreTag, setIgnoreTag] = useState(false);
+  const [toggleTag, setToggleTag] = useState(false);
 
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
@@ -313,8 +315,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
-        segmentIds: appState.selectedSegments.length > 1 ? appState.selectedSegments.map((segment: any) => segment.id) : [],
-        ignoreTags: true,
+        segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
+        ignoreTags: tags ? false : true,
       }
     },
     onCompleted: (data: any) => {
@@ -378,6 +380,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   useEffect(() => {
+    if (appState.selectedSegments.length > 1 || appState.hitMachineTranslationAllPages) {
+      applyMachineTranslationOnAllPages();
+    }
+  }, [toggleTag])
+
+  useEffect(() => {
     if (appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       copyAllPagesSegments();
@@ -393,14 +401,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitPreTranslationAllPages]);
 
-  useEffect(() => {
-    if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
+  // useEffect(() => {
+  //   if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
 
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+  //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-      applyMachineTranslationOnAllPages();
-    }
-  }, [appState.hitMachineTranslationAllPages]);
+  //     applyMachineTranslationOnAllPages();
+  //   }
+  // }, [appState.hitMachineTranslationAllPages]);
 
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
     errorPolicy: 'all',
@@ -1115,7 +1123,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const selectedRow = translationData.find((row: any) => row.id === selected);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
-      if (tl && source && appState.selectedSegments.length === 1) {
+      // console.log('appState.selectedSegments', appState.selectedSegments);
+      if (tl && source && appState.selectedSegments.length === 1 && !appState.hitMachineTranslationAllPages) {
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
@@ -1130,7 +1139,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setIsEngineData(true);
       }
       else {
-        applyMachineTranslationOnAllPages();
+        exec.includes("Tags") ? setTags(false) : setTags(true);
+        setToggleTag(!toggleTag);
       }
     }
   };
@@ -1720,6 +1730,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       temp = [row];
     }
 
+    // console.log('temp', temp);
     appDispatch({
       type: 'MULTIPLE_SELECTION',
       payload: temp,

@@ -19,8 +19,11 @@ interface IProps {
   headerData: any;
   setVerify: any;
   verify: any;
+  fromEditorMenu: any;
+  setFromEditorMenu: any;
+
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -185,6 +188,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             actionButtons={item}
             btnClick={handleClick}
             key={idx1}
+            fromEditorMenu={fromEditorMenu}
+            setFromEditorMenu={setFromEditorMenu}
           />
         }
       }
@@ -225,6 +230,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             actionButtons={item}
             btnClick={handleClick}
             key={idx1}
+            fromEditorMenu={fromEditorMenu}
+            setFromEditorMenu={setFromEditorMenu}
           />
         }
       }
