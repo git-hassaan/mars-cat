@@ -39,8 +39,9 @@ const HistoryTab = ({ value, data, source }: IProps) => {
                                 <TableRow>
                                     <TableCell>{val.date}</TableCell>
                                     <TableCell>{source}</TableCell>
-                                    <TableCell>{val.translation?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-                                        ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')}</TableCell>
+                                    {/* <TableCell>{val.translation?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+                                        ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')}</TableCell> */}
+                                    <TableCell dangerouslySetInnerHTML={{ __html: val.translation }} />
                                     <TableCell>{val.state}</TableCell>
                                     <TableCell>{val.user}</TableCell>
                                 </TableRow>
