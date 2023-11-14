@@ -632,20 +632,20 @@ const addNewTerm = (state: IAppState, action: IAction) => {
 
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
-  // if (Array.isArray(rowsToSave)) {
-  rowsToSave.forEach((row: any) => {
-    if (row.isLocked === false) {
-      row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-      row.isConfirmed = true;
+  if (Array.isArray(rowsToSave)) {
+    rowsToSave.forEach((row: any) => {
+      if (row.isLocked === false) {
+        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+        row.isConfirmed = true;
+      }
+    })
+  }
+  else {
+    if ((rowsToSave.id === focus || state.selectedSegments.some((item: any) => item.id === rowsToSave.id)) && rowsToSave.isLocked === false) {
+      rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+      rowsToSave.isConfirmed = true;
     }
-  })
-  // }
-  // else {
-  //   if ((rowsToSave.id === focus || state.selectedSegments.some((item: any) => item.id === rowsToSave.id)) && rowsToSave.isLocked === false) {
-  //     rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-  //     rowsToSave.isConfirmed = true;
-  //   }
-  // }
+  }
 
   saveSegment(rowsToSave, 1);
 
