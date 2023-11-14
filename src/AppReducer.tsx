@@ -54,6 +54,16 @@ let menuData: Function;
 let isTrackChanges: any;
 let currentPage: any;
 
+const setDefaultSelection = (state: IAppState, action: IAction) => {
+  handlePropagation = action?.payload.handleProp;
+  saveSegment = action?.payload.handleSav;
+  currentPage = action?.payload.currentPage;
+  menuData = action.payload.menuData;
+  isTrackChanges = action?.payload.isTrackChanges;
+
+  return { ...state };
+};
+
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
   saveSegment = action?.payload.handleSav;
@@ -319,7 +329,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   let editorHTML: any;
   if (data)
     data.forEach((row: ISegment) => {
-      if (row.id === focus && row.isLocked === false) {
+      if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
         editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
 
@@ -344,7 +354,6 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   setFocus(editorHTML);
   return { ...state };
 };
-
 
 const handleIsPropagation = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
@@ -433,7 +442,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let doc: any;
   data.forEach(async (row: ISegment) => {
-    if (row.id === focus && row.isLocked === false) {
+    if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);
       if (doc) {
         if (isTrackChanges) {
@@ -632,7 +641,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     })
   }
   else {
-    if (rowsToSave.id === focus && rowsToSave.isLocked === false) {
+    if ((rowsToSave.id === focus || state.selectedSegments.some((item: any) => item.id === rowsToSave.id)) && rowsToSave.isLocked === false) {
       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
       rowsToSave.isConfirmed = true;
     }
@@ -704,7 +713,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   state.data?.forEach((row: any, index: number) => {
-    if (row.id === state.selectedRow.id) {
+    if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
 
       const div = document.getElementById("custom-editor" + row.id);
 
@@ -890,6 +899,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setTrackTM(state, action);
     case "MULTIPLE_SELECTION":
       return setMultipleSelection(state, action);
+    case "DEFAULT_SELECTION":
+      return setDefaultSelection(state, action);
     default:
       return state;
   }

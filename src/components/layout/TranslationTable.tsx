@@ -75,9 +75,11 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
+  fromEditorMenu: any,
+  setFromEditorMenu: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState, fromEditorMenu, setFromEditorMenu }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -134,6 +136,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const { vertical, horizontal }: any = snackBarState;
 
   const [firstSelectedRow, setFirstSelectedRow]: any = useState(null);
+
+  const [toggleTag, setToggleTag] = useState(false);
+
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
@@ -311,6 +316,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: headerData?.files[0]?.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
+        segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
+        ignoreTags: tags ? false : true,
       }
     },
     onCompleted: (data: any) => {
@@ -374,6 +381,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   useEffect(() => {
+    if (appState.selectedSegments.length > 1 || appState.hitMachineTranslationAllPages) {
+      applyMachineTranslationOnAllPages();
+    }
+  }, [toggleTag])
+
+  useEffect(() => {
     if (appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       copyAllPagesSegments();
@@ -389,14 +402,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitPreTranslationAllPages]);
 
-  useEffect(() => {
-    if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
+  // useEffect(() => {
+  //   if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
 
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+  //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-      applyMachineTranslationOnAllPages();
-    }
-  }, [appState.hitMachineTranslationAllPages]);
+  //     applyMachineTranslationOnAllPages();
+  //   }
+  // }, [appState.hitMachineTranslationAllPages]);
 
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
     errorPolicy: 'all',
@@ -624,6 +637,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   //     payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, currentPage: currentPage, isTrackChanges: actionState.trackChanges },
   //   });
   // }, [actionState.trackChanges]);
+
+  useEffect(() => {
+    appDispatch({
+      type: "DEFAULT_SELECTION",
+      payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, currentPage: currentPage, isTrackChanges: actionState.trackChanges },
+    });
+  }, [actionState.trackChanges]);
 
   useEffect(() => {
     setTranslationData([]);
@@ -1088,13 +1108,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         selected,
         flag,
         checkPropagation,
+        appState
       );
       if (res && res.length > 0) {
         setTranslationData(res);
-        let result = res.filter((row: any) => row.id === selected);
+        let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
         if (result[0]) { //  && result[0]?.target
           handleInput('isForState', result[0]);
-          onSaveSegments(result[0], 1);
+          onSaveSegments(result, 1);
 
         }
       }
@@ -1103,8 +1124,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const selectedRow = translationData.find((row: any) => row.id === selected);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
-      if (tl && source) {
-        // setLoad(true);
+      // console.log('appState.selectedSegments', appState.selectedSegments);
+      if (tl && source && appState.selectedSegments.length === 1 && !appState.hitMachineTranslationAllPages) {
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
@@ -1115,9 +1136,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             engines: parseEngines()
           }
         });
-        // setLoad(false);
         exec.includes("Tags") ? setTags(false) : setTags(true);
         setIsEngineData(true);
+      }
+      else {
+        exec.includes("Tags") ? setTags(false) : setTags(true);
+        setToggleTag(!toggleTag);
       }
     }
   };
@@ -1571,8 +1595,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }
 
-
-
   function CustomNoRowsOverlay() {
     return (
       <div className={classes.noRecordFoundContainer}>
@@ -1710,6 +1732,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       temp = [row];
     }
 
+    // console.log('temp', temp);
     appDispatch({
       type: 'MULTIPLE_SELECTION',
       payload: temp,
