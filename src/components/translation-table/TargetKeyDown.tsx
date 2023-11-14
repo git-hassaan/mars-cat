@@ -75,6 +75,12 @@ const TargetKeyDown = (
     }
   };
 
+  // Apply Machine Transition 
+  if (code === 112) {
+    event?.preventDefault();
+    menuData('machineTranslation');
+  }
+
   // Lock 
   if (code === 76 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
