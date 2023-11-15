@@ -53,6 +53,12 @@ const TargetKeyDown = (
     });
   }
 
+  // Insert Tag F8
+  if (code === 119) {
+    event?.preventDefault();
+    appDispatch({ type: "SHOW_CODE" });
+  }
+
   // Tab
   if (code === 9) {
     event?.preventDefault();
@@ -74,6 +80,12 @@ const TargetKeyDown = (
       }, 100);
     }
   };
+
+  // Apply Machine Transition F1
+  if (code === 112) {
+    event?.preventDefault();
+    menuData('machineTranslation');
+  }
 
   // Lock 
   if (code === 76 && (event?.ctrlKey || event.metaKey)) {

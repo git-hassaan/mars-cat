@@ -413,7 +413,7 @@ const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
 };
 
 const editorMachineTranslation = (state: IAppState, action: IAction) => {
-  menuData("machineTranslation");
+  menuData("machineTranslation" + action.payload);
   return { ...state }
 }
 
@@ -426,8 +426,6 @@ const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction)
 
 const applyMachineTranslationOnAllPages = (state: IAppState, action: IAction) => {
   state.hitMachineTranslationAllPages = action.payload;
-  // alert('sd1');??
-
   return { ...state };
 };
 
