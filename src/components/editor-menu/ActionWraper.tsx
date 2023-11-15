@@ -36,6 +36,7 @@ import SPLIT_SEGMENT from "src/helpers/mutations/splitSegment";
 import { Alert } from "@material-ui/lab";
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import { createUnparsedSourceFile } from "typescript";
+import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 
 interface IProps {
   actionButtons: IButton[];
@@ -164,6 +165,41 @@ const ActionWraper = ({
       }, 1);
     }
   }, [open]);
+
+  const advance: any = localStorage.getItem("advance");
+  const [applyMachineTranslationOnAllPages, { loading: loadingMachineTranslation }] = useMutation(APPLY_MACHINE_TRANSLATION_ALL_PAGES, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        sl: headerData?.sl?.code,
+        projectId: headerData?.id,
+        fileId: headerData?.files[0]?.id,
+        tl: appState.selectedLanguage,
+        engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
+        segmentIds: [],
+        ignoreTags: false,
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+
+      alert(error);
+    }
+  });
+
 
   const [verifySegment, { loading: loadingCopySegments }] = useMutation(VERIFY_SEGMENT, {
     errorPolicy: 'all',
@@ -355,24 +391,13 @@ const ActionWraper = ({
       }
     }
     else if (type === "TRANSLATE_SEGMENT") {
-      // setFromEditorMenu(false);
-
       appDispatch({
         type: "MACHINE_TRANSLATION",
-        payload: {},
+        payload: appState.selectedSegments.length > 1 ? "all" : "",
       });
-
-      appDispatch({ type: 'MACHINE_TRANSLATION_ALL_PAGES', payload: false });
     }
     else if (type === "TRANSLATE_ALL") {
-
-      // setFromEditorMenu(true);
-      appDispatch({
-        type: "MACHINE_TRANSLATION",
-        payload: {},
-      });
-
-      appDispatch({ type: 'MACHINE_TRANSLATION_ALL_PAGES', payload: true });
+      applyMachineTranslationOnAllPages();
     }
     else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;
