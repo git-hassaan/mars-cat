@@ -213,6 +213,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         // },1000);
       }
+
+      appDispatch({ type: "UPDATE_HISTORY" })
+
     }, onError: (error: any) => {
       // setSaveErrors(true);
       setSave(false);

@@ -145,6 +145,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                     tmName: concordanceData[i].tmName
                 });
             }
+            dataRows = dataRows.filter((item: any) => item.target.includes(text))
             setConcordanceData(dataRows);
             setLoading(false)
         }
@@ -238,7 +239,6 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                 </Box>
 
 
-
                 {
                     loading ?
                         <Box className={classes.loader}>
@@ -292,9 +292,8 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                         placement="bottom"
                                                         arrow
                                                     >
-                                                        <TableCell onClick={(e) => handleClick(e, row)}>
-                                                            {row.target}
-                                                        </TableCell>
+                                                        <TableCell onClick={(e) => handleClick(e, row)}
+                                                            dangerouslySetInnerHTML={{ __html: row.target }} />
                                                     </LightTooltip>
                                                 </TableRow>
                                             ))}
