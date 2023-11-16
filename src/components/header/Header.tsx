@@ -171,14 +171,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setAnchorEl(null);
     };
 
-    const urlServiceVal = window.location.href.split('&service=')[1]?.split('&')[0];
+    const urlServiceVal = window.location.href.split('&type=')[1]?.split('&')[0];
 
     let serviceVal = headerData.services.find((item: any) => item.code == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
 
-    const urlLangVal = window.location.href.split('&lang=')[1]?.split('&')[0];
+    const urlLangVal = window.location.href.split('&tl=')[1]?.split('&')[0];
 
     // console.log('urlLangVal',urlLangVal);
     // console.log('urlLangVal1',headerData.tl);
