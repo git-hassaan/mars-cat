@@ -213,6 +213,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         // },1000);
       }
+
+      appDispatch({ type: "UPDATE_HISTORY" })
+
     }, onError: (error: any) => {
       // setSaveErrors(true);
       setSave(false);
@@ -381,7 +384,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   useEffect(() => {
-    if (appState.selectedSegments.length > 1 || appState.hitMachineTranslationAllPages) {
+    if (appState.selectedSegments.length > 1) {
       applyMachineTranslationOnAllPages();
     }
   }, [toggleTag])
@@ -1125,7 +1128,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
       // console.log('appState.selectedSegments', appState.selectedSegments);
-      if (tl && source && appState.selectedSegments.length === 1 && !appState.hitMachineTranslationAllPages) {
+      if (tl && source && appState.selectedSegments.length === 1 && !exec.includes("all")) {
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
