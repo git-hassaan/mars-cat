@@ -59,4 +59,5 @@ export interface IAppState {
   isActionStateChanged: any;
   qaReport: any;
   selectedSegments: any;
+  hitHistory: boolean;
 }

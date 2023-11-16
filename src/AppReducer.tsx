@@ -44,6 +44,7 @@ export const initialState: IAppState = {
   isActionStateChanged: 0,
   qaReport: [],
   selectedSegments: [],
+  hitHistory: false
 };
 
 let focus: any;
@@ -899,6 +900,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setMultipleSelection(state, action);
     case "DEFAULT_SELECTION":
       return setDefaultSelection(state, action);
+    case "UPDATE_HISTORY":
+      return {
+        ...state,
+        hitHistory: !state.hitHistory
+      }
+
     default:
       return state;
   }

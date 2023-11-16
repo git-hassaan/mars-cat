@@ -41,20 +41,31 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const { t } = useTranslation();
 
     const [GetSegmentHistory, { data, error }] = useLazyQuery(
-        SEGMENT_HISTORY
+        SEGMENT_HISTORY, { fetchPolicy: 'no-cache' }
     );
 
     useEffect(() => {
-        let sourceSegmentId = appState.selectedRow?.sSegmentId;
         let tl = appState.selectedLanguage;
-        if (sourceSegmentId && expanded === true)
-            GetSegmentHistory({
-                variables: {
-                    sourceSegmentId: sourceSegmentId,
-                    tl: tl
-                }
-            });
-    }, [expanded, appState.selectedRow, appState.selectedLanguage]);
+
+        GetSegmentHistory({
+            variables: {
+                sourceSegmentId: 7731443,
+                tl: tl
+            }
+        });
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        console.log("CHutti kro: ", appState.hitHistory)
+        let sourceSegmentId = appState.selectedRow?.sSegmentId;
+        // if (sourceSegmentId && expanded === true)
+
+    }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
