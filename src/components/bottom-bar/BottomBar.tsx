@@ -46,23 +46,14 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     useEffect(() => {
         let tl = appState.selectedLanguage;
+        let sourceSegmentId = appState.selectedRow?.sSegmentId;
 
         GetSegmentHistory({
             variables: {
-                sourceSegmentId: 7731443,
+                sourceSegmentId: sourceSegmentId,
                 tl: tl
             }
         });
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        console.log("CHutti kro: ", appState.hitHistory)
-        let sourceSegmentId = appState.selectedRow?.sSegmentId;
         // if (sourceSegmentId && expanded === true)
 
     }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory]);
