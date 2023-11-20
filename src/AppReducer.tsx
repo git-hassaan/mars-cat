@@ -640,7 +640,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     })
   }
   else {
-    if ((rowsToSave.id === focus || state.selectedSegments.some((item: any) => item.id === rowsToSave.id)) && rowsToSave.isLocked === false) {
+    if (rowsToSave.isLocked === false) {
       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
       rowsToSave.isConfirmed = true;
     }

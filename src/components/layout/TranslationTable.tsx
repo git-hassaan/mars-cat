@@ -77,9 +77,12 @@ interface IProps {
   actionState: any,
   fromEditorMenu: any,
   setFromEditorMenu: any,
+  notConfirmed: any,
+  setNotConfirmed: Function
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState, fromEditorMenu, setFromEditorMenu }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData,
+  setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -127,7 +130,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [pasteAlert, setPasteAlert] = useState(false);
   const [snackBarOpen, setSnackBarOpen] = useState(false);
-  const [notConfirmed, setNotConfirmed] = useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -2230,7 +2232,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         </Alert>
       </Snackbar>
 
-      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={pasteAlert}
+      <Snackbar className={classes.snackBarStyles} key={t('menu.pasteShortcut')} anchorOrigin={{ vertical, horizontal }} open={pasteAlert}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('menu.pasteShortcut')}
