@@ -83,7 +83,7 @@ export default function AnswerQueryLog() {
                     question: queryLog[i].content,
                     date: queryLog[i].createdAt,
                     user: queryLog[i].user,
-                    answers: queryLog[i].answers,
+                    answers: queryLog[i].answers.filter((ans: any) => ans.username === "Client"),
                     fileName: queryLog[i].fileName,
                 });
             }
@@ -120,10 +120,7 @@ export default function AnswerQueryLog() {
             });
 
             setQueryLog(updatedQueryLog);
-
             answerPublicQueryLog();
-
-
         }
         setEditedIndex(-1);
 
@@ -199,7 +196,9 @@ export default function AnswerQueryLog() {
                                                 }}
                                             />
                                         ) : (
-                                            <div dangerouslySetInnerHTML={{ __html: logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer.replace(/\n/g, '<br />') : '' }} />
+                                            <div style={{ whiteSpace: 'pre-wrap' }}
+                                                dangerouslySetInnerHTML={{ __html: logEntry.answers.length ? logEntry.answers[logEntry.answers.length - 1].answer.replace(/\n/g, '<br />') : '' }}
+                                            />
                                         )}
                                     </TableCell>
                                     <TableCell style={{ width: '5%' }} className={classes.tblData}>

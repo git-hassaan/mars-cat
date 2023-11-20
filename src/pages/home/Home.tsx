@@ -33,6 +33,8 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
+    const [notConfirmed, setNotConfirmed] = useState(false);
+
 
     let [projectId, setProjectId] = useState("");
 
@@ -170,6 +172,7 @@ const Home = () => {
                                 setVerify={setVerify}
                                 fromEditorMenu={fromEditorMenu}
                                 setFromEditorMenu={setFromEditorMenu}
+                                setNotConfirmed={setNotConfirmed}
                             />
                             <Layout
                                 toggle={toggle}
@@ -196,6 +199,8 @@ const Home = () => {
                                 verify={verify}
                                 fromEditorMenu={fromEditorMenu}
                                 setFromEditorMenu={setFromEditorMenu}
+                                notConfirmed={notConfirmed}
+                                setNotConfirmed={setNotConfirmed}
                             />
                         </>
                     </Box>
