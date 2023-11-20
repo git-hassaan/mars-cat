@@ -107,15 +107,15 @@ const TargetKeyDown = (
       ? appState.selectedSegments
       : [appState.selectedRow];
 
-    const rowsToConfirm = selectedRows.filter((segment: any) => {
-      const element: any = document.getElementById("custom-editor" + segment.id);
-      return element.textContent.trim() !== "";
-    });
+    // const rowsToConfirm = selectedRows.filter((segment: any) => {
+    //   const element: any = document.getElementById("custom-editor" + segment.id);
+    //   return element.textContent.trim() !== "";
+    // });
 
-    if (rowsToConfirm.length > 0) {
+    if (appState.selectedSegments.length > 0) {
       appDispatch({
         type: "CNFIRM_DATA",
-        payload: rowsToConfirm,
+        payload: selectedRows,
       });
     } else {
       setNotConfirmed(true);
