@@ -630,13 +630,39 @@ const addNewTerm = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+// const confirmData = (state: IAppState, action: IAction) => {
+//   const rowsToSave = action.payload;
+//   if (Array.isArray(rowsToSave)) {
+//     rowsToSave.forEach((row: any) => {
+//       if (row.isLocked === false) {
+//         row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+//         row.isConfirmed = true;
+//       }
+//     })
+//   }
+//   else {
+//     if (rowsToSave.isLocked === false) {
+//       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+//       rowsToSave.isConfirmed = true;
+//     }
+//   }
+
+//   saveSegment(rowsToSave, 1);
+
+//   state.isConfirmed = 1;
+//   return { ...state };
+// };
+
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (row.isLocked === false) {
         row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-        row.isConfirmed = true;
+        const segment = document.getElementById("custom-editor" + row.id)
+        if (segment?.textContent?.trim() !== "") {
+          row.isConfirmed = true;
+        }
       }
     })
   }
@@ -646,12 +672,17 @@ const confirmData = (state: IAppState, action: IAction) => {
       rowsToSave.isConfirmed = true;
     }
   }
-
   saveSegment(rowsToSave, 1);
 
   state.isConfirmed = 1;
   return { ...state };
 };
+
+
+
+
+
+
 
 const confirmBitUpdate = (state: IAppState, action: IAction) => {
 

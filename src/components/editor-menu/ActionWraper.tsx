@@ -361,24 +361,30 @@ const ActionWraper = ({
     if (type === "CONFIRM") {
       setSaveAlert('');
 
-      const selectedRows = appState.selectedSegments.length > 1
-        ? appState.selectedSegments
-        : [appState.selectedRow];
+      // const selectedRows = appState.selectedSegments.length > 1
+      //   ? appState.selectedSegments
+      //   : [appState.selectedRow];
 
-      const rowsToConfirm = selectedRows.filter((segment: any) => {
-        const element: any = document.getElementById("custom-editor" + segment.id);
-        return element.textContent.trim() !== "";
-      });
+      // const rowsToConfirm = selectedRows.filter((segment: any) => {
+      //   const element: any = document.getElementById("custom-editor" + segment.id);
+      //   return element.textContent.trim() !== "";
+      // });
 
-      confirmData(rowsToConfirm);
+      // confirmData(rowsToConfirm);
+
+      confirmData(appState.selectedSegments);
+
 
     } else if (type === "CONFIRM_CURRENT") {
-      const rowsToConfirm = appState.data.filter((segment: any) => {
-        const element: any = document.getElementById("custom-editor" + segment.id);
-        return element.textContent.trim() !== "";
-      });
+      // const rowsToConfirm = appState.data.filter((segment: any) => {
+      //   const element: any = document.getElementById("custom-editor" + segment.id);
+      //   return element.textContent.trim() !== "";
+      // });
 
-      confirmData(rowsToConfirm);
+      // confirmData(rowsToConfirm);
+
+      confirmData(appState.data);
+
     }
 
     // else if (
@@ -809,8 +815,10 @@ const ActionWraper = ({
 
 
   const isButtonDisabled = (type: any) => {
-    const isSelected = appState.selectedSegments.length > 0;
-    if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
+    const { selected } = appState;
+    const isSelected = appState.selectedSegments.length === 0;
+    // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
+    if (((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && isSelected))) {
       return true;
     }
     return false;
