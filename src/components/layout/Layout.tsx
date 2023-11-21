@@ -32,9 +32,13 @@ interface IProps {
 	verify: any,
 	fromEditorMenu: any,
 	setFromEditorMenu: any,
+	notConfirmed: any,
+	setNotConfirmed: Function
 }
 
-const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages, currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage, setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu }: IProps) => {
+const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
+	currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
+	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed }: IProps) => {
 
 	useEffect(() => {
 
@@ -74,6 +78,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						actionState={actionState}
 						fromEditorMenu={fromEditorMenu}
 						setFromEditorMenu={setFromEditorMenu}
+						notConfirmed={notConfirmed}
+						setNotConfirmed={setNotConfirmed}
 					/>
 
 				</Grid>

@@ -21,9 +21,10 @@ interface IProps {
   verify: any;
   fromEditorMenu: any;
   setFromEditorMenu: any;
+  setNotConfirmed: Function;
 
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -208,6 +209,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             key={idx1}
             fromEditorMenu={fromEditorMenu}
             setFromEditorMenu={setFromEditorMenu}
+            setNotConfirmed={setNotConfirmed}
           />
         }
       }
@@ -250,6 +252,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             key={idx1}
             fromEditorMenu={fromEditorMenu}
             setFromEditorMenu={setFromEditorMenu}
+            setNotConfirmed={setNotConfirmed}
           />
         }
       }

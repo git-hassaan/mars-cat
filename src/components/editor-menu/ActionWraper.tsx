@@ -49,7 +49,8 @@ interface IProps {
   setVerify: any,
   verify: any,
   fromEditorMenu: any,
-  setFromEditorMenu: any
+  setFromEditorMenu: any,
+  setNotConfirmed: Function
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -66,7 +67,8 @@ const ActionWraper = ({
   setVerify,
   verify,
   fromEditorMenu,
-  setFromEditorMenu
+  setFromEditorMenu,
+  setNotConfirmed
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -340,17 +342,52 @@ const ActionWraper = ({
     setAnchorEl({ ...anchorEl, [index]: null });
   };
 
+  const confirmData = (rowsToConfirm: any) => {
+    if (rowsToConfirm.length > 0) {
+      appDispatch({
+        type: "CNFIRM_DATA",
+        payload: rowsToConfirm,
+      });
+    } else {
+      setNotConfirmed(true);
+    }
+  };
+
   const handleMenuClick = (index: number, type: string) => {
 
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
-    if (type === "CONFIRM" || type === "CONFIRM_CURRENT") {
+
+    if (type === "CONFIRM") {
       setSaveAlert('');
-      appDispatch({
-        type: "CNFIRM_DATA",
-        payload: type === "CONFIRM" ? appState.selectedSegments.filter((row: any) => row.target !== "") : appState.data.filter((row: any) => row.target !== ""),
-      });
-    } // else if (
+
+      // const selectedRows = appState.selectedSegments.length > 1
+      //   ? appState.selectedSegments
+      //   : [appState.selectedRow];
+
+      // const rowsToConfirm = selectedRows.filter((segment: any) => {
+      //   const element: any = document.getElementById("custom-editor" + segment.id);
+      //   return element.textContent.trim() !== "";
+      // });
+
+      // confirmData(rowsToConfirm);
+
+      confirmData(appState.selectedSegments);
+
+
+    } else if (type === "CONFIRM_CURRENT") {
+      // const rowsToConfirm = appState.data.filter((segment: any) => {
+      //   const element: any = document.getElementById("custom-editor" + segment.id);
+      //   return element.textContent.trim() !== "";
+      // });
+
+      // confirmData(rowsToConfirm);
+
+      confirmData(appState.data);
+
+    }
+
+    // else if (
     //   type === "COPY" ||
     //   type === "COPY_ALL" ||
     //   type === "CLEAR" ||
@@ -768,8 +805,8 @@ const ActionWraper = ({
   const checkInnerHtmlNotEmpty = () => {
     let isNotEmpty = true;
     appState.selectedSegments.forEach((seg: any) => {
-      const element = document.getElementById("custom-editor" + seg.id);
-      if (element && element.textContent !== '') {
+      const element: any = document.getElementById("custom-editor" + seg.id);
+      if (element && element.textContent.trim() !== '') {
         isNotEmpty = false;
       }
     })
@@ -778,10 +815,10 @@ const ActionWraper = ({
 
 
   const isButtonDisabled = (type: any) => {
-    const { selectedRow } = appState;
     const { selected } = appState;
-    const element = document.getElementById("custom-editor" + selected);
-    if ((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
+    const isSelected = appState.selectedSegments.length === 0;
+    // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
+    if (((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && isSelected))) {
       return true;
     }
     return false;
