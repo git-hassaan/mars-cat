@@ -74,6 +74,7 @@ const setSelected = (state: IAppState, action: IAction) => {
   isTrackChanges = action?.payload.isTrackChanges;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
+    state.selectedSegments = [r]
     state.selectedRow = r;
   }
 
@@ -748,6 +749,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
 const unsetSelection = (state: IAppState) => {
   state.selected = 0;
   state.selectedRow = {};
+  state.selectedSegments = []
   return { ...state }
 }
 
@@ -779,6 +781,7 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   let r: any = state.data.find((item: any) => item.id === parseInt(id));
   if (r) {
     state.selectedRow = r;
+    state.selectedSegments = [r]
   }
 
   return { ...state };
