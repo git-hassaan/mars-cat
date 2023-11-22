@@ -1113,7 +1113,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         selected,
         flag,
         checkPropagation,
-        appState
+        appState,
+        appDispatch
       );
       if (res && res.length > 0) {
         setTranslationData(res);

@@ -1,7 +1,7 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 import { ISegment } from "src/interfaces";
 
-async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any) {
+async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any, appDispatch: Function) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
   // alert(onRightClickData)
   //  let temp= translationData;
@@ -224,6 +224,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               behavior: 'smooth'
             });
           }
+          appDispatch({ type: "SET_SELECTED", payload: temp[index + 1]?.id });
         }
       });
       break;
