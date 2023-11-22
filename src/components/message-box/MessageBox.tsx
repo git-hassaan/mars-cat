@@ -60,7 +60,7 @@ const MessageBox = ({ id, date, message, role, segId, handleReply, isReply, repl
                             </Box>
 
                             <Box className={classes.qlCursor} display={'flex'}>
-                                {segId != 0 ?
+                                {segId && segmentCount != 0 ?
                                     <>
                                         <Avatar className={`${classes.textStatus} transparent`} variant="square">Seg.</Avatar>
                                         <Box className={classes.qlRole} ml={1} fontSize={'12px'} fontWeight={'bold'} display={'flex'} alignSelf={'center'} color={'#979797'}>{segmentCount}</Box>

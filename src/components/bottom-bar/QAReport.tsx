@@ -242,8 +242,9 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
         setRows([
             ...rows,
             {
-                id: appState.data.find((item: any) => item.id === target)
-                    ?.segmentCount,
+                // id: appState.data.find((item: any) => item.id === target)
+                //     ?.segmentCount,
+                id: rows.length + 1,
                 translation: targetText,
                 revision: targetText,
                 category: "Accuracy",
@@ -335,7 +336,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                         <TableRow className="tableRow">
                                                             <>
                                                                 <TableCell className={classes.cellStyles}>
-                                                                    <Box>{row.id}</Box>
+                                                                    <Box>{i + 1}</Box>
                                                                 </TableCell>
                                                                 {/* Translation */}
                                                                 <TableCell className={classes.cellStyles}>
