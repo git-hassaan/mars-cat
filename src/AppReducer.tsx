@@ -483,6 +483,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = "";
+        row.isConfirmed = false;
         row.state = "draft";
         rowsToSave.push(row);
       }
