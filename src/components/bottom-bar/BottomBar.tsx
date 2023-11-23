@@ -163,7 +163,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                 }
                                 {...a11yProps("verify")}
                             />
-                            {!appState.user_type.translate && (
+                            {appState.selectedService.code == "proofreading" && (
                                 <Tab
                                     value="qaReport"
                                     label={
