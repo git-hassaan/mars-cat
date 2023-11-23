@@ -465,6 +465,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       if (isReplaceAll) {
         setTargetValue('');
+        setReplaceValue('');
         appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
       }
 
@@ -1466,6 +1467,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handleClearFilters = (e: any) => {
     setValue("");
     setTargetValue("");
+    setReplaceValue("");
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: '', target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
 

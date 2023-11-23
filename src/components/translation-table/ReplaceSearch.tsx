@@ -102,6 +102,7 @@ const ReplaceBody = (
                             size="small"
                             placeholder={t("translationTable.replaceWith") as any}
                             onChange={replaceText}
+                            value={replaceValue}
                             disabled={appState.selectedService.isAssigned === 1 ? false : true}
                         />
 
@@ -160,7 +161,7 @@ const ReplaceBody = (
                     </IconButton>
                 </LightTooltip>
                 {/*onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}*/}
-                {(value || targetValue) ? (
+                {/* {(value || targetValue) ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={handleSearchFilters} >
                             <Icons.CachedRoundedIcon />
@@ -170,7 +171,7 @@ const ReplaceBody = (
                     <IconButton disabled>
                         <Icons.CachedRoundedIcon style={{ color: "#c5c5c5" }} />
                     </IconButton>
-                )}
+                )} */}
                 <LightTooltip title={t("translationTable.removeAllFilters") as any} placement="bottom">
                     <IconButton onClick={handleClearFilters} style={{ width: 48 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
                         <Icons.CleanIcon className="custom_icon" />
