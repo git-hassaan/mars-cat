@@ -104,6 +104,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
 
+    const urlLangVal = window.location.href.split('&tl=')[1]?.split('&')[0];
 
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
@@ -177,9 +178,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
-
-    const urlLangVal = window.location.href.split('&tl=')[1]?.split('&')[0];
-
     // console.log('urlLangVal',urlLangVal);
     // console.log('urlLangVal1',headerData.tl);
 
