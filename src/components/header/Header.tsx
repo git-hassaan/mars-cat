@@ -55,6 +55,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
     const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
     const navigatePtojectList = () => {
         navigate('/');
     };
@@ -104,7 +109,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
 
-    const urlLangVal = window.location.href.split('&tl=')[1]?.split('&')[0];
+    const urlLangVal = getQueryParam('tl');
 
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
@@ -112,11 +117,22 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }
 
     useEffect(() => {
+        const urlFileVal = getQueryParam('fileId');
+        if (urlFileVal) {
+            setFileId(+urlFileVal);
+        }
+
         getCurrentUserDetails();
         setTimeout(() => {
             setToggleProgress(!toggleProgress)
         }, 20000);
     }, []);
+
+    useEffect(() => {
+        if ((headerData?.files && headerData?.files.length > 0)) {
+            setFileName(headerData?.files.find((it: any) => it.id == fileId)?.filename);
+        }
+    }, [headerData, fileId]);
 
     useEffect(() => {
         appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
@@ -172,7 +188,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setAnchorEl(null);
     };
 
-    const urlServiceVal = window.location.href.split('&type=')[1]?.split('&')[0];
+    const urlServiceVal = getQueryParam('type');
 
     let serviceVal = headerData.services.find((item: any) => item.code == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
@@ -191,17 +207,21 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
         }
+
         setFileName(name);
         setFileId(item.id);
 
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}`);
     };
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}`);
     }, [service]);
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}`);
     }, [targetLang]);
 
     const selectService = (val: any) => {
@@ -419,9 +439,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             />
         </>
     )
-
-
-
 }
 
 export default React.memo(Header);
