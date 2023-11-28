@@ -745,18 +745,10 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   state.data?.forEach((row: any, index: number) => {
+    const div = document.getElementById("custom-editor" + row.id);
+
     if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
-
-      const div = document.getElementById("custom-editor" + row.id);
-
-      if (!toAll && !isMove && div) {
-        const prevHtml = div.innerHTML;
-        const newHtml = handleTrackChanges(row.id, isAccept);
-
-        if (prevHtml !== newHtml) {
-          rowsToSave.push(row);
-        }
-      } else if (!toAll && isMove && div) {
+      if (!toAll && isMove && div) {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
 
@@ -765,6 +757,15 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         if (prevHtml !== newHtml) {
           rowsToSave.push(row)
         }
+      }
+    }
+
+    if (!toAll && !isMove && div) {
+      const prevHtml = div.innerHTML;
+      const newHtml = handleTrackChanges(row.id, isAccept);
+
+      if (prevHtml !== newHtml) {
+        rowsToSave.push(row);
       }
     }
   });
