@@ -75,9 +75,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 setSubmitAlert(true);
             }
 
-            console.log(data.submit.error, "PPPPPPPPPPPPPPPPPPPPPPP")
-
-
         }, onError: (error: any) => {
 
             alert(error + "4");
