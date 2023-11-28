@@ -456,7 +456,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusType = "";
         row.tStatusValue = "";
         row.isConfirmed = false;
-        row.state = "draft";
+        row.state = "";
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
@@ -484,7 +484,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
         row.tStatusValue = "";
         row.target = "";
         row.isConfirmed = false;
-        row.state = "draft";
+        row.state = "";
         rowsToSave.push(row);
       }
     }
@@ -656,6 +656,7 @@ const addNewTerm = (state: IAppState, action: IAction) => {
 
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
+  let updateConfirm = false;
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (row.isLocked === false) {
@@ -663,6 +664,9 @@ const confirmData = (state: IAppState, action: IAction) => {
         const segment = document.getElementById("custom-editor" + row.id)
         if (segment?.textContent?.trim() !== "") {
           row.isConfirmed = true;
+          if (row.isConfirmed === true && row.tStatusType === "MT") {
+            updateConfirm = true;
+          }
         }
       }
     })
@@ -671,19 +675,17 @@ const confirmData = (state: IAppState, action: IAction) => {
     if (rowsToSave.isLocked === false) {
       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
       rowsToSave.isConfirmed = true;
+      if (rowsToSave.isConfirmed === true && rowsToSave.tStatusType === "MT") {
+        updateConfirm = true;
+      }
     }
   }
   saveSegment(rowsToSave, 1);
-
-  state.isConfirmed = 1;
+  if (updateConfirm) {
+    state.isConfirmed = 1;
+  }
   return { ...state };
 };
-
-
-
-
-
-
 
 const confirmBitUpdate = (state: IAppState, action: IAction) => {
 
@@ -745,18 +747,10 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   state.data?.forEach((row: any, index: number) => {
+    const div = document.getElementById("custom-editor" + row.id);
+
     if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
-
-      const div = document.getElementById("custom-editor" + row.id);
-
-      if (!toAll && !isMove && div) {
-        const prevHtml = div.innerHTML;
-        const newHtml = handleTrackChanges(row.id, isAccept);
-
-        if (prevHtml !== newHtml) {
-          rowsToSave.push(row);
-        }
-      } else if (!toAll && isMove && div) {
+      if (!toAll && isMove && div) {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
 
@@ -765,6 +759,15 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         if (prevHtml !== newHtml) {
           rowsToSave.push(row)
         }
+      }
+    }
+
+    if (!toAll && !isMove && div) {
+      const prevHtml = div.innerHTML;
+      const newHtml = handleTrackChanges(row.id, isAccept);
+
+      if (prevHtml !== newHtml) {
+        rowsToSave.push(row);
       }
     }
   });

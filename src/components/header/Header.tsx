@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, MouseEvent, useReducer } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import { Trans, useTranslation } from 'react-i18next';
@@ -10,13 +10,15 @@ import useStyles from './HeaderStyles';
 import SettingModal from './SettingModal';
 import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
-import { useLazyQuery } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
 import AppReducer, { initialState } from "../../AppReducer";
 import { useNavigate } from 'react-router-dom';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import RefreshIcon from '@material-ui/icons/Refresh';
 import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
+import SUBMIT from 'src/helpers/mutations/submit';
+import { Alert } from '@material-ui/lab';
 
 interface IProps {
     setThemeType: Function,
@@ -47,11 +49,38 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [open, setOpen] = useState(false);
     const [fileName, setFileName] = useState((headerData?.files && headerData?.files.length > 0) ? headerData?.files[0]?.filename : '');
     const [toggleProgress, setToggleProgress] = useState(false);
+    const [submitAlert, setSubmitAlert] = useState(false);
+    const [showSubmitError, setShowSubmitError] = useState(false);
+
+
     const navigate = useNavigate();
 
     const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
         GET_CURRENT_USER_DETAILS
     );
+
+    const [submit, { data: submitData, loading: loadingSubmit }] = useMutation(SUBMIT, {
+        errorPolicy: 'all',
+        variables: {
+            data: {
+                projectId: headerData?.id,
+                fileId: headerData?.files[0]?.id + "",
+                tl: appState.selectedLanguage,
+            }
+        },
+        onCompleted: (data: any) => {
+
+            if (data.submit.error) {
+                setShowSubmitError(data.submit.error);
+                setSubmitAlert(true);
+            }
+
+        }, onError: (error: any) => {
+
+            alert(error + "4");
+        }
+    });
+
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
     const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
@@ -307,6 +336,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     };
 
+    const handleProjectSubmit = () => {
+        submit();
+    };
+
     if (error) {
         //  console.log('Header error ==> \n ', error);
 
@@ -314,6 +347,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             <h1 style={{ color: 'red' }} >{t('common.error')} {error?.message}</h1>
         </div>
     }
+
+    const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setSubmitAlert(false);
+    };
 
     return (
         <>
@@ -383,7 +423,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     </Box>
 
                     <Box display="flex" alignItems="center">
-                        <Button color="inherit">
+                        <Button onClick={() => handleProjectSubmit()} color="inherit">
                             <Icons.PublishIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2"><Trans i18nKey="header.submit" /></Typography>
@@ -437,6 +477,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 setOpen={setOpenShortcut}
                 open={openShortcut}
             />
+
+            <Snackbar className={classes.snackBarStyles} key={t('menu.pasteShortcut')} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={submitAlert}
+                autoHideDuration={4000} onClose={handleSnackBarClose}>
+                <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+                    {showSubmitError}
+                </Alert>
+            </Snackbar>
         </>
     )
 }

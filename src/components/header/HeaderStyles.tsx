@@ -184,7 +184,18 @@ export const useStyles = makeStyles((theme: Theme) =>
                 whiteSpace: 'nowrap',
                 display: 'block'
             }
-        }
+        },
+        snackBarStyles: {
+            '& .MuiAlert-standardError': {
+                backgroundColor: "#f44336",
+                color: '#ffffff',
+            }
+        },
+        alertIcon: {
+            '& .MuiSvgIcon-root': {
+                color: '#ffffff !important'
+            }
+        },
     }),
 );
 

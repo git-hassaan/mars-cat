@@ -58,7 +58,7 @@ const SelectDocument = ({ data, chooseFile, setIsSelectDoc }: IProps) => {
                     },
                 }}
             >
-                <MenuItem onClick={backToTaskList}><ArrowBackIosIcon fontSize="medium" /> {t('header.backToTaskList')}</MenuItem>
+                {/* <MenuItem onClick={backToTaskList}><ArrowBackIosIcon fontSize="medium" /> {t('header.backToTaskList')}</MenuItem> */}
                 {(data && data?.length > 0) && data?.map((item: any, index: number) =>
                     <MenuItem key={index}
                         // className={classes.item}
