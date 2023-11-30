@@ -31,13 +31,6 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($fileId
         }
     }
   }
-  getFileProgress(projectId: $projectId, fileId: $fileId, tl: $tl){
-    totalSegments
-    totalTranslated
-    totalReviewed
-    percentTranslated
-    percentReviewed
-  }
 }`;
 
 

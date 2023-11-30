@@ -287,25 +287,15 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     ];
 
     useEffect(() => {
-        if (data?.getFileProgress) {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-            if (localStorage.getItem('current_segment')) {
-                const localId: any = localStorage.getItem('current_segment');
-                const segmentId = JSON.parse(localId);
-                // setTimeout(() => {
-                //     appDispatch({ type: "SET_SELECTED", payload: segmentId });
-                // }, 2000);
-                // localStorage.removeItem("current_segment");
-            }
-        }
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
     }, [data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-        if (data && data?.getFileProgress) {
-            let segmentPercentage = appState.selectedService.code === "translation" ? data.getFileProgress?.percentTranslated : data.getFileProgress?.percentReviewed;
+        if (progressData) {
+            let segmentPercentage = appState.selectedService.code === "translation" ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
             //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
             // console.log('convertdata ===> ', data.getFileProgress);
             return <Box width={250} ml={5}>
