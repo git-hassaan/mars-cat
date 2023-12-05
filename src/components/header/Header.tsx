@@ -219,7 +219,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlServiceVal = getQueryParam('type');
 
-    let serviceVal = headerData.services.find((item: any) => item.code == urlServiceVal);
+    let serviceVal = headerData.services.find((item: any) => item.name == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
@@ -303,7 +303,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{currentStatus}</Typography>
                     <Typography component={'span'} variant="body2"
-                        className={classes.progressTextStyle}><IconButton onClick={() => setToggleProgress(!toggleProgress)} className={classes.refreshBtn}><RefreshIcon className={classes.refreshIcon} /></IconButton>{segmentValue}/{data?.getFileProgress?.totalSegments} {t('common.segments')}</Typography>
+                        className={classes.progressTextStyle}>
+                        <IconButton onClick={() => setToggleProgress(!toggleProgress)} className={classes.refreshBtn}>
+                            <RefreshIcon className={classes.refreshIcon} />
+                        </IconButton>{segmentValue}/{progressData?.getFileProgress?.totalSegments} {t('common.segments')}
+                    </Typography>
                 </Box>
                 {segmentPercentage ?
                     <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
@@ -311,9 +315,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
-
             </Box>;
-
         } else {
             return <Box width={250} ml={8.5}>
                 <Box className={classes.progressStatus}>
