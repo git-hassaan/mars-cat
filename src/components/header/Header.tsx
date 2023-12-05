@@ -219,7 +219,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlServiceVal = getQueryParam('type');
 
-    let serviceVal = headerData.services.find((item: any) => item.code == urlServiceVal);
+    let serviceVal = headerData.services.find((item: any) => item.name == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
@@ -287,25 +287,15 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     ];
 
     useEffect(() => {
-        if (data?.getFileProgress) {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-            if (localStorage.getItem('current_segment')) {
-                const localId: any = localStorage.getItem('current_segment');
-                const segmentId = JSON.parse(localId);
-                // setTimeout(() => {
-                //     appDispatch({ type: "SET_SELECTED", payload: segmentId });
-                // }, 2000);
-                // localStorage.removeItem("current_segment");
-            }
-        }
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
     }, [data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
-        if (data && data?.getFileProgress) {
-            let segmentPercentage = appState.selectedService.code === "translation" ? data.getFileProgress?.percentTranslated : data.getFileProgress?.percentReviewed;
+        if (progressData) {
+            let segmentPercentage = appState.selectedService.code === "translation" ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
             //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
             // console.log('convertdata ===> ', data.getFileProgress);
             return <Box width={250} ml={5}>
@@ -313,7 +303,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{currentStatus}</Typography>
                     <Typography component={'span'} variant="body2"
-                        className={classes.progressTextStyle}><IconButton onClick={() => setToggleProgress(!toggleProgress)} className={classes.refreshBtn}><RefreshIcon className={classes.refreshIcon} /></IconButton>{segmentValue}/{data?.getFileProgress?.totalSegments} {t('common.segments')}</Typography>
+                        className={classes.progressTextStyle}>
+                        <IconButton onClick={() => setToggleProgress(!toggleProgress)} className={classes.refreshBtn}>
+                            <RefreshIcon className={classes.refreshIcon} />
+                        </IconButton>{segmentValue}/{progressData?.getFileProgress?.totalSegments} {t('common.segments')}
+                    </Typography>
                 </Box>
                 {segmentPercentage ?
                     <LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
@@ -321,9 +315,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
-
             </Box>;
-
         } else {
             return <Box width={250} ml={8.5}>
                 <Box className={classes.progressStatus}>
