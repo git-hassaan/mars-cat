@@ -1805,7 +1805,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             <TableContainer className={classes.tableContainer}>
               <Table
                 id="translation-table"
-                className={`${classes.translationTable} custom-table`}
+                className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
                 aria-label="simple table"
               >
                 <TableBody id="custom-table">

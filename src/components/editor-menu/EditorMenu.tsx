@@ -117,12 +117,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       }
     }
     else if (type === "WHITE_SPACES") {
-      const table = document.getElementById("translation-table");
-      if (table) {
-        table.classList.toggle('space');
-        actionDispatch({ type: type });
-        // actionDispatch({ type: type, payload: appState.data });
-      }
+      actionDispatch({ type: type });
+      // actionDispatch({ type: type, payload: appState.data });
     } else if (type === "TRACK_CHANGES") {
       actionDispatch({ type: type, payload: appState.data });
     }
