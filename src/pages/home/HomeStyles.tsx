@@ -83,8 +83,15 @@ export const useStyles = makeStyles((theme: Theme) =>
                 border: 'none'
             },
             '& table': {
-                width: '100% !important'
-            }
+                width: '100% !important',
+            },
+        },
+        tableContainer: {
+            '& .space': {
+                '& tr td': {
+                    fontFamily: 'marseditor, Roboto !important',
+                },
+            },
         },
         fieldWrap: {
             width: '100%',
