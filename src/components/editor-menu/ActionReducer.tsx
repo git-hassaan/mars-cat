@@ -455,7 +455,7 @@ const ActionReducer = (state: IState, action: IAction) => {
         case 'WHITE_SPACES':
             return {
                 ...state,
-                showWhiteSpace: whiteSpaces(state, action)
+                showWhiteSpace: !state.showWhiteSpace
             };
         default:
             return state;

@@ -117,7 +117,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       }
     }
     else if (type === "WHITE_SPACES") {
-      actionDispatch({ type: type, payload: appState.data });
+      actionDispatch({ type: type });
+      // actionDispatch({ type: type, payload: appState.data });
     } else if (type === "TRACK_CHANGES") {
       actionDispatch({ type: type, payload: appState.data });
     }
@@ -125,7 +126,6 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
     }
     else {
-
       actionDispatch({ type: type, payload: appState.formatter });
       let x = appState.formatter.format;
       let act: any = appState.formatter.active;
