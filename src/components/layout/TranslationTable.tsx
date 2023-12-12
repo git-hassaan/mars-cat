@@ -979,20 +979,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         row.tStatusType = 'cTM';
       }
 
-      if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
-        rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
-      }
-      else {
-        rowHTML = e?.target.innerHTML;
-      }
+      // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
+      //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
+      // }
+      // else {
+      rowHTML = e?.target.innerHTML;
+      // }
     }
     else {
-      if (actionState.showWhiteSpace) {
-        rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
-      }
-      else {
-        rowHTML = row.target;
-      }
+      // if (actionState.showWhiteSpace) {
+      //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
+      // }
+      // else {
+      rowHTML = row.target;
+      // }
     }
 
     rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
@@ -1035,33 +1035,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         });
       });
 
-    if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
-      const currentRow: any = document.getElementById('custom-editor' + row.id);
-      if (currentRow) {
-        const selection: any = window.getSelection();
-        const range: any = document.createRange();
-        const currentPosition: number = getCurrentCursorPosition(selection);
-        currentRow.innerHTML = rowHTML;
+    // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
+    //   const currentRow: any = document.getElementById('custom-editor' + row.id);
+    //   if (currentRow) {
+    //     const selection: any = window.getSelection();
+    //     const range: any = document.createRange();
+    //     const currentPosition: number = getCurrentCursorPosition(selection);
+    //     currentRow.innerHTML = rowHTML;
 
-        if (!(e === "fromTM" && actionState.showWhiteSpace)) {
-          range?.setStart(currentRow.childNodes[0], currentPosition);
-          range?.collapse(true);
-          selection?.removeAllRanges();
-          selection?.addRange(range);
-        } else {
-          // alert('sdsd');
-          translationData.forEach((el: ISegment) => {
-            let targetDoc: any = document.getElementById('custom-editor' + el.id);
-            let sourceDoc: any = document.getElementById('source-td' + el.id);
-            if (targetDoc || sourceDoc) {
-              targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-              sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-            }
-          });
-          // actionDispatch({type: "WHITE_SPACES", payload: translationData});
-        }
-      }
-    }
+    //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
+    //       range?.setStart(currentRow.childNodes[0], currentPosition);
+    //       range?.collapse(true);
+    //       selection?.removeAllRanges();
+    //       selection?.addRange(range);
+    //     } else {
+    //       // alert('sdsd');
+    //       translationData.forEach((el: ISegment) => {
+    //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
+    //         let sourceDoc: any = document.getElementById('source-td' + el.id);
+    //         if (targetDoc || sourceDoc) {
+    //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+    //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+    //         }
+    //       });
+    //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
+    //     }
+    //   }
+    // }
 
     if (rowHTML === row.source)
       onSaveSegments(row, 1)
@@ -1156,7 +1156,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (data && isEngineData) {
       // const advance: any = localStorage.getItem("advance");
-      const settings = appState?.currentUser.settings;
+      const settings = appState?.projectSettings;
       let advance: any = JSON.parse(settings);
 
       advance = advance.find((itm: any) => itm.value == 'advance');
@@ -1802,9 +1802,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         <Divider />
         <Box p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
-            <TableContainer>
+            <TableContainer className={classes.tableContainer}>
               <Table
-                className={`${classes.translationTable} custom-table`}
+                id="translation-table"
+                className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
                 aria-label="simple table"
               >
                 <TableBody id="custom-table">

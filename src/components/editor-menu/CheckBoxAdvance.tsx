@@ -50,8 +50,8 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
         // const advanceFound: any = localStorage.getItem("advance");
         // const excludeFound: any = localStorage.getItem("exclude");
 
-        let advanceFound: any = appState?.currentUser.settings;
-        let excludeFound: any = appState?.currentUser.settings;
+        let advanceFound: any = appState?.projectSettings;
+        let excludeFound: any = appState?.projectSettings;
 
         // console.log('advanceFound',advanceFound);
 
@@ -152,11 +152,11 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -203,11 +203,11 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 
@@ -250,11 +250,11 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
 
         let actionStateVal = 1;
 
-        if(appState.isActionStateChanged == 0) {
+        if (appState.isActionStateChanged == 0) {
             actionStateVal = 1;
-        } else if(appState.isActionStateChanged == 1) {
+        } else if (appState.isActionStateChanged == 1) {
             actionStateVal = 2;
-        } else if(appState.isActionStateChanged == 2) {
+        } else if (appState.isActionStateChanged == 2) {
             actionStateVal = 1;
         }
 

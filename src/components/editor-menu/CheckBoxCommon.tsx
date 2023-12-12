@@ -40,13 +40,15 @@ import CircularProgress from '@material-ui/core/CircularProgress';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import { useLazyQuery } from '@apollo/client';
 import { Alert } from "@material-ui/lab";
+import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 
 interface IProps {
     actionState: IState;
     appState: IAppState;
     appDispatch: any;
+    projectId: any;
 }
-export default function CheckBoxCommon({ actionState, appState, appDispatch }: IProps) {
+export default function CheckBoxCommon({ actionState, appState, appDispatch, projectId }: IProps) {
     const classes = useStyles();
     const [checked, setChecked]: any = useState([]);
     const [punctuationChild, setPunctuationChild]: any = useState([]);
@@ -67,10 +69,10 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     const [currentPage, setCurrentPage] = useState(1);
     const [currentPageRows, setCurrentPageRows] = useState([]);
     const [errorMsg, setErrorMsg] = useState('');
-    
+
     const [importLoader, setImportLoader]: any = useState(false);
 
-    
+
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [snackBarState, setSnackBarState]: any = useState({
         vertical: 'bottom',
@@ -78,15 +80,15 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
     });
 
     const { vertical, horizontal }: any = snackBarState;
-    
-    
+
+
     const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
         if (reason === 'clickaway') {
-        return;
+            return;
         }
         setSnackBarOpen(false);
     };
-    
+
     const [importKeyTermMismatch, { loading: loadingImportKeyTermMismatchg }] = useMutation(IMPORT_KEY_TERM_MISMATCH, {
         errorPolicy: 'all',
         variables: {
@@ -110,7 +112,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         let forbid = "";
         let vMissmatch = "";
         let commonArray: any = actionState.common;
-        let commonFound: any = appState?.currentUser.settings;
+        let commonFound: any = appState?.projectSettings;
 
         if (commonFound) {
             let common: any = JSON.parse(commonFound);
@@ -162,7 +164,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         else setIsAllChecked(1);
 
         setCurrentPage(1);
-        setTotalPages(Math.ceil(rows.length/20));
+        setTotalPages(Math.ceil(rows.length / 20));
 
     }, [checked, punctuationChild, variable, forbidden, rows]);
 
@@ -173,7 +175,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
 
         const page_rows = rows.slice(start_index, end_index);
         setCurrentPageRows(page_rows);
-    },[rows]);
+    }, [rows]);
 
     const handleNo = () => {
         setShowConfirm(false);
@@ -326,16 +328,24 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         setOpen(true);
     };
 
-    
-    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-        GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
+
+    // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+    //     GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
+    // );
+
+    // useEffect(() => {
+    //     if(userData) {
+    //         appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    //     }
+    // }, [userData]);
+
+    const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
+        PROJECT_DETAIL
     );
 
     useEffect(() => {
-        if(userData) {
-            appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-        }
-    }, [userData]);
+        appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
+    }, [projectSettingsData]);
 
     const handleClose = () => {
         if (expand === "VO" || expand === "FO") {
@@ -355,7 +365,14 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         }
         // alert('sd');
 
-        getCurrentUserDetails();
+        // getCurrentUserDetails();
+
+        GetProjectDetailById({
+            variables: {
+                id: projectId,
+            }
+        });
+
         setOpen(false);
     };
     const handleVariable = (event: any) => {
@@ -705,7 +722,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         </Box>
     );
 
-    function getFileExtension(fileName:any) {
+    function getFileExtension(fileName: any) {
         return fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 2);
     }
 
@@ -727,16 +744,16 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         values.forEach((file: any) => {
             if (file) {
                 const ext = getFileExtension(file.name);
-                if(ext != "xlsx" && ext !='csv') {
+                if (ext != "xlsx" && ext != 'csv') {
                     invalid = true;
                 } else {
-                // alert(file.name+""+file.extension);
+                    // alert(file.name+""+file.extension);
                     body.append("file", file, file.name);
                 }
             }
         });
 
-        if(!invalid) {
+        if (!invalid) {
             const req = axios.post('https://mebackendstage.marshub.com' + '/api/import-keyterm-mismatch',
                 body, { headers: headers }).then((res: any) => {
                     // setLoading(false);
@@ -794,7 +811,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                 <input {...getInputProps()} accept=".csv, .xlsx" />
                 {
                     <Button variant="contained" component="label" disabled={importLoader}>
-                       {importLoader ?<CircularProgress disableShrink size={24} />:''} {t('verify.import')} CSV/Excel
+                        {importLoader ? <CircularProgress disableShrink size={24} /> : ''} {t('verify.import')} CSV/Excel
                     </Button>
                 }
             </div>
@@ -816,7 +833,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
         // window.scrollTo(0, 0);
         setCurrentPage(value);
         // setcurretPage(value);
-     
+
         const start_index = (value - 1) * 20;
         const end_index = value * 20;
 
@@ -1269,26 +1286,26 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                                                     </TableBody>
                                                 </Table>
 
-                                               
+
                                             </Box>
                                         </TableBody>
                                     </Table>
-                                    
+
                                 </Box>
                                 <Box className={classes.pagination}>
-                                        
+
                                     <Box>
-                                        
+
                                         <>
                                             {(totalPages && totalPages > 1) ?
-                                            <Pagination
-                                                count={totalPages}
-                                                page={currentPage}
-                                                onChange={handlePage}
-                                                shape="rounded" /> : <></>}
+                                                <Pagination
+                                                    count={totalPages}
+                                                    page={currentPage}
+                                                    onChange={handlePage}
+                                                    shape="rounded" /> : <></>}
 
                                         </>
-                                    
+
                                     </Box>
                                 </Box>
 
@@ -1407,7 +1424,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch }: I
                         </Button>
                     </Box>
 
-                    
+
                     <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
                         autoHideDuration={2000} onClose={handleSnackBarClose}>
                         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
