@@ -69,23 +69,31 @@ const Home = () => {
         }
     }, [state.pagination]);
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
     useEffect(() => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
-        let id = window.location.search?.split('id=')[1];
+        let id = getQueryParam('id');
+        let isRO = getQueryParam('ro');
         // console.log('link id is ', id);
         if (id) {
             setProjectId(id);
             GetProjectDetailById({
                 variables: {
-                    id: id
+                    id: id,
+                    readonly: isRO?1:0
                 }
             });
 
         } else if (projectId !== "") {
             GetProjectDetailById({
                 variables: {
-                    id: projectId
+                    id: projectId,
+                    readonly: isRO?1:0
                 }
             });
         }
