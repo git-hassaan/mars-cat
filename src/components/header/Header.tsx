@@ -291,6 +291,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}`);
     }, [targetLang]);
 
+    useEffect(() => {
+        if(startVal && endVal) {
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${endVal}`);
+        }
+    }, [startVal, endVal]);
+
     const selectService = (val: any) => {
         setService(val);
         // setTargetLang(val?.code);
