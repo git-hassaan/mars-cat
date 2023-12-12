@@ -209,10 +209,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
 
                 if(typeof startVal != "undefined" && startVal) {
-                    start = startVal;
+                    start = parseInt(startVal);
                 }
                 if(typeof endVal != "undefined" && endVal) {
-                    end = endVal;
+                    end = parseInt(endVal);
                 }
                 
 
