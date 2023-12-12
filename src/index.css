@@ -30,6 +30,10 @@
   src: local('Roboto Black'), url('./shared/fonts/Roboto-Black.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'marseditor';
+  src: local('marseditor'), url('./shared/fonts/marseditor.woff2') format('truetype');
+}
 
 body {
   margin: 0;
@@ -156,7 +160,7 @@ code {
 }
 
 .targetText {
-  /* word-break: break-word !important; */
+  word-break: break-word !important;
   vertical-align: top !important;
 }
 

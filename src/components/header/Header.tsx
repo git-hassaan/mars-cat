@@ -19,6 +19,7 @@ import RefreshIcon from '@material-ui/icons/Refresh';
 import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
+import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 
 interface IProps {
     setThemeType: Function,
@@ -55,8 +56,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const navigate = useNavigate();
 
-    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-        GET_CURRENT_USER_DETAILS
+    // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+    //     GET_CURRENT_USER_DETAILS
+    // );
+
+    const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
+        PROJECT_DETAIL
     );
 
     const [submit, { data: submitData, loading: loadingSubmit }] = useMutation(SUBMIT, {
@@ -155,7 +160,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFileId(+urlFileVal);
         }
 
-        getCurrentUserDetails();
+        // getCurrentUserDetails();
+
+        GetProjectDetailById({
+            variables: {
+                id: headerData?.id
+            }
+        });
+
         setTimeout(() => {
             setToggleProgress(!toggleProgress)
         }, 20000);
@@ -167,9 +179,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     }, [headerData, fileId]);
 
+    // useEffect(() => {
+    //     appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    // }, [userData]);
+
     useEffect(() => {
-        appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-    }, [userData]);
+        appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
+    }, [projectSettingsData]);
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 

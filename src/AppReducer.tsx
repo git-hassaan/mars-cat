@@ -39,7 +39,8 @@ export const initialState: IAppState = {
   translationDataLoading: true,
   expandReplace: false,
   segmentFilters: {},
-  currentUser: {},
+  // currentUser: {},
+  projectSettings: [],
   isConfirmed: 0,
   isActionStateChanged: 0,
   qaReport: [],
@@ -119,9 +120,16 @@ const setSegmentFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const setCurrentUser = (state: IAppState, action: IAction) => {
+// const setCurrentUser = (state: IAppState, action: IAction) => {
 
-  state.currentUser = action?.payload;
+//   state.currentUser = action?.payload;
+
+//   return { ...state };
+// };
+
+const setProjectSettings = (state: IAppState, action: IAction) => {
+
+  state.projectSettings = action?.payload;
 
   return { ...state };
 };
@@ -664,7 +672,7 @@ const confirmData = (state: IAppState, action: IAction) => {
         const segment = document.getElementById("custom-editor" + row.id)
         if (segment?.textContent?.trim() !== "") {
           row.isConfirmed = true;
-          if (row.isConfirmed === true && row.tStatusType === "MT") {
+          if (row.isConfirmed === true) {
             updateConfirm = true;
           }
         }
@@ -675,7 +683,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     if (rowsToSave.isLocked === false) {
       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
       rowsToSave.isConfirmed = true;
-      if (rowsToSave.isConfirmed === true && rowsToSave.tStatusType === "MT") {
+      if (rowsToSave.isConfirmed === true) {
         updateConfirm = true;
       }
     }
@@ -920,8 +928,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":
       return setSegmentFilters(state, action);
-    case "SET_CURRENT_USER":
-      return setCurrentUser(state, action);
+    // case "SET_CURRENT_USER":
+    //   return setCurrentUser(state, action);
+    case "SET_PROJECT_SETTINGS":
+      return setProjectSettings(state, action);
     case "SET_ACTION_STATE_CHANGED":
       return setActionStateChanged(state, action);
     case "UNSET_SELECTED":
