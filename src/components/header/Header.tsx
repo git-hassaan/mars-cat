@@ -140,6 +140,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlLangVal = getQueryParam('tl');
 
+    const startVal = getQueryParam('start');
+
+    const endVal = getQueryParam('end');
+
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
@@ -169,6 +173,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
+    const [start, setStart] = useState(null);
+
+    const [end, setEnd] = useState(null);
+
     useEffect(() => {
         if (fileId && targetLang) {
             if (appState.searchFilters?.queryExecute) {
@@ -180,6 +188,18 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     localStorage.setItem('language', direction);
                 }
 
+                let start = null;
+                let end = null;
+
+
+                if(typeof startVal != "undefined" && startVal) {
+                    start = startVal;
+                }
+                if(typeof endVal != "undefined" && endVal) {
+                    end = endVal;
+                }
+                
+
                 GetFileSegmentsByLanguage({
                     variables: {
                         fileId: fileId,
@@ -190,7 +210,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         source: appState.searchFilters?.source,
                         target: appState.searchFilters?.target,
                         caseSensitive: appState.searchFilters?.case,
-                        segmentFilters: appState.segmentFilters
+                        segmentFilters: appState.segmentFilters,
+                        start: start,
+                        end: end
                     }
                 })
             }
