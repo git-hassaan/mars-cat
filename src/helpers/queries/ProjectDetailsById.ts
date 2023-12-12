@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!, readonly: Int) {
-    getProjectDetailById(id: $id){
+const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!, $readonly: Int) {
+    getProjectDetailById(id: $id, readonly: $readonly) {
       id
       sl {
         code
