@@ -1156,7 +1156,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (data && isEngineData) {
       // const advance: any = localStorage.getItem("advance");
-      const settings = appState?.currentUser.settings;
+      const settings = appState?.projectSettings;
       let advance: any = JSON.parse(settings);
 
       advance = advance.find((itm: any) => itm.value == 'advance');

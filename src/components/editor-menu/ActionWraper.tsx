@@ -28,7 +28,7 @@ import CheckBoxAdvance from "./CheckBoxAdvance";
 import { withStyles, Theme } from "@material-ui/core/styles";
 import { useLazyQuery, useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
-import VERIFY_USER_SETTINGS from 'src/helpers/mutations/verifyUserSettings';
+import UPDATE_PROJECT_SETTINGS from 'src/helpers/mutations/updateProjectSettings';
 import { useTranslation } from "react-i18next";
 import CloseIcon from '@material-ui/icons/Close';
 import VERIFY_SEGMENT from "src/helpers/mutations/verifySegment";
@@ -37,6 +37,7 @@ import { Alert } from "@material-ui/lab";
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import { createUnparsedSourceFile } from "typescript";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
+import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 
 interface IProps {
   actionButtons: IButton[];
@@ -97,20 +98,34 @@ const ActionWraper = ({
     // setMenuItemClicked(true);
   };
 
-  const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-    GET_CURRENT_USER_DETAILS, { fetchPolicy: 'no-cache' }
+  // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+  //   GET_CURRENT_USER_DETAILS, { fetchPolicy: 'no-cache' }
+  // );
+
+  const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
+    PROJECT_DETAIL, { fetchPolicy: 'no-cache' }
   );
+  // useEffect(() => {
+  //   if (userData) {
+  //     appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+  //   }
+  // }, [userData]);
 
   useEffect(() => {
-    if (userData) {
-      appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-    }
-  }, [userData]);
+    appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
+  }, [projectSettingsData]);
 
   const handleModalClose = () => {
     setOpen(false);
 
-    getCurrentUserDetails();
+    // getCurrentUserDetails();
+
+    GetProjectDetailById({
+      variables: {
+        id: headerData?.id
+      }
+    });
+
     // setMenuItemClicked(false);
   };
 
@@ -512,35 +527,39 @@ const ActionWraper = ({
   //   }
   // }
 
-  const [verifyUserSettings, { data: verifydata, loading: verifyLoading }] = useMutation(VERIFY_USER_SETTINGS, { errorPolicy: 'all' });
+  const [updateProjectSettings, { data: verifydata, loading: verifyLoading }] = useMutation(UPDATE_PROJECT_SETTINGS, { errorPolicy: 'all' });
 
   useEffect(() => {
     if (appState.isActionStateChanged != 0) {
-      verifyUserSettings({
+      updateProjectSettings({
         variables: {
-          data: [
-            {
-              title: 'Basic',
-              checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
-              value: 'basic',
-              children: actionState.basic
-            }, {
-              title: 'Common',
-              checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
-              value: 'common',
-              children: actionState.common
-            }, {
-              title: 'Advance',
-              checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
-              value: 'advance',
-              children: actionState.advance
-            }, {
-              title: 'Exclude Segments',
-              checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
-              value: 'excludeSegments',
-              children: actionState.excludeSegments
-            }
-          ]
+          data: {
+            projectId: headerData?.id,
+            settings: [
+              {
+                title: 'Basic',
+                checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'basic',
+                children: actionState.basic
+              }, {
+                title: 'Common',
+                checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'common',
+                children: actionState.common
+              }, {
+                title: 'Advance',
+                checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'advance',
+                children: actionState.advance
+              }, {
+                title: 'Exclude Segments',
+                checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'excludeSegments',
+                children: actionState.excludeSegments
+              }
+            ]
+
+          }
         }
       })
     }
@@ -1038,7 +1057,7 @@ const ActionWraper = ({
                   sx={{ display: "flex", justifyContent: "space-between" }}
                 >
                   <CheckBoxBasic actionState={actionState} appState={appState} appDispatch={appDispatch} />
-                  <CheckBoxCommon actionState={actionState} appState={appState} appDispatch={appDispatch} />
+                  <CheckBoxCommon actionState={actionState} appState={appState} appDispatch={appDispatch} projectId={headerData?.id} />
                   <CheckBoxAdvance actionState={actionState} appState={appState} appDispatch={appDispatch} />
 
                 </Box>

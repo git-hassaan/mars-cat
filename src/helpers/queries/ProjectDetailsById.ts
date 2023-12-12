@@ -20,6 +20,7 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!) {
         url
         id
       }
+      settings
       engines {
           sl
           tl
