@@ -9,9 +9,10 @@ interface IProps {
     data: any;
     chooseFile: Function;
     setIsSelectDoc: any;
+    role: any;
 }
 
-const SelectDocument = ({ data, chooseFile, setIsSelectDoc }: IProps) => {
+const SelectDocument = ({ data, chooseFile, setIsSelectDoc, role }: IProps) => {
     const classes = useStyles();
     const navigate = useNavigate();
 
@@ -20,9 +21,11 @@ const SelectDocument = ({ data, chooseFile, setIsSelectDoc }: IProps) => {
     const [open, setOpen] = React.useState(false);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
-        setOpen(!open);
-        setAnchorEl(event.currentTarget);
-        setIsSelectDoc(true);
+        if (role === "PM") {
+            setOpen(!open);
+            setAnchorEl(event.currentTarget);
+            setIsSelectDoc(true);
+        }
     };
 
     const handleClose = () => {
