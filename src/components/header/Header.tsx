@@ -310,7 +310,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
 
     useEffect(() => {
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal==1)?1:0}`);
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal=="1")?1:0}`);
     }, [roVal]);
 
     useEffect(() => {
