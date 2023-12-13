@@ -149,6 +149,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const endVal = getQueryParam('end');
 
+    const roVal = getQueryParam('ro');
+
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
@@ -175,17 +177,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFileId(+urlFileVal);
         }
 
-        // getCurrentUserDetails();
-
         GetProjectDetailById({
             variables: {
-                id: headerData?.id
+                id: headerData?.id,
+                readonly: roVal?1:0
             }
         });
 
         setTimeout(() => {
             setToggleProgress(!toggleProgress)
         }, 20000);
+        
     }, []);
 
     useEffect(() => {
