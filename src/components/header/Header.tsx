@@ -180,7 +180,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
-                readonly: roVal?1:0
+                readonly: roVal == "1" ? 1 : 0
             }
         });
 
@@ -225,13 +225,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 let end = null;
 
 
-                if(typeof startVal != "undefined" && startVal) {
+                if (typeof startVal != "undefined" && startVal) {
                     start = parseInt(startVal);
                 }
-                if(typeof endVal != "undefined" && endVal) {
+                if (typeof endVal != "undefined" && endVal) {
                     end = parseInt(endVal);
                 }
-                
+
 
                 GetFileSegmentsByLanguage({
                     variables: {
@@ -310,11 +310,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
 
     useEffect(() => {
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal=="1")?1:0}`);
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
     }, [roVal]);
 
     useEffect(() => {
-        if(startVal && endVal) {
+        if (startVal && endVal) {
             navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
         }
     }, [startVal, endVal]);
@@ -422,6 +422,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             data={headerData?.files}
                             chooseFile={handleCloseFile}
                             setIsSelectDoc={setIsSelectDoc}
+                            role={currentRole}
                         />
 
                         <SelectLanguage
@@ -433,6 +434,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             setTargetLang={setTargetLang}
                             rowsPerPage={rowsPerPage}
                             setIsSetLang={setIsSetLang}
+                            role={currentRole}
                         />
 
                         <Box ml={2}>
@@ -448,7 +450,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 className={classes.headerMenu}
                                 anchorEl={anchorEl}
                                 keepMounted
-                                open={Boolean(anchorEl)}
+                                open={currentRole === "PM" ? Boolean(anchorEl) : false}
                                 onClose={handleClose}
                                 TransitionComponent={Fade}
                                 anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}

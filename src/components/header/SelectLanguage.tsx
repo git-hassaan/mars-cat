@@ -16,10 +16,11 @@ interface IProps {
     setTargetLang: Function,
     rowsPerPage: any,
     setIsSetLang: any,
+    role: any
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang }: IProps) => {
+const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [language, setLanguage] = useState(targetLang ? (languageArray.find((item: any) => item.code == targetLang)) : (languageArray ? languageArray[0] : undefined));
@@ -127,7 +128,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 className={classes.headerMenu}
                 anchorEl={anchorEl}
                 keepMounted
-                open={Boolean(anchorEl)}
+                open={role === "PM" ? Boolean(anchorEl) : false}
                 onClose={handleClose}
                 TransitionComponent={Fade}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
