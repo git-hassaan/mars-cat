@@ -187,7 +187,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setTimeout(() => {
             setToggleProgress(!toggleProgress)
         }, 20000);
-        
+
     }, []);
 
     useEffect(() => {
@@ -308,9 +308,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
     }, [targetLang, currentRole]);
 
+
+    useEffect(() => {
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${roVal?1:0}`);
+    }, [roVal]);
+
     useEffect(() => {
         if(startVal && endVal) {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${endVal}`);
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
         }
     }, [startVal, endVal]);
 
