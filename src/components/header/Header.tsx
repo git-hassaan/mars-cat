@@ -154,6 +154,21 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         langVal = headerData?.tl[0];
     }
 
+    let role: any = getQueryParam('role');
+
+    const [currentRole, setCurrentRole]: any = useState(role);
+
+    useEffect(() => {
+        if (role === "translator" || role === "PM") {
+            localStorage.setItem("role", role);
+            setCurrentRole(role);
+        }
+        else {
+            let prevRole = localStorage.getItem("role")
+            setCurrentRole(prevRole);
+        }
+    }, []);
+
     useEffect(() => {
         const urlFileVal = getQueryParam('fileId');
         if (urlFileVal) {
@@ -278,18 +293,18 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setFileName(name);
         setFileId(item.id);
 
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}`);
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
     };
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}`);
-    }, [service]);
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+    }, [service, currentRole]);
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}`);
-    }, [targetLang]);
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+    }, [targetLang, currentRole]);
 
     useEffect(() => {
         if(startVal && endVal) {
