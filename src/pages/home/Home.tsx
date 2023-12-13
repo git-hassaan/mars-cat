@@ -85,7 +85,7 @@ const Home = () => {
             GetProjectDetailById({
                 variables: {
                     id: id,
-                    readonly: isRO?1:0
+                    readonly: isRO == "1" ? 1 : 0
                 }
             });
 
@@ -93,7 +93,7 @@ const Home = () => {
             GetProjectDetailById({
                 variables: {
                     id: projectId,
-                    readonly: isRO?1:0
+                    readonly: isRO == "1" ? 1 : 0
                 }
             });
         }
