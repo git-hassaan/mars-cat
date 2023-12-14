@@ -19,6 +19,7 @@ import RefreshIcon from '@material-ui/icons/Refresh';
 import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
+import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 
 interface IProps {
     setThemeType: Function,
@@ -55,8 +56,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const navigate = useNavigate();
 
-    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-        GET_CURRENT_USER_DETAILS
+    // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+    //     GET_CURRENT_USER_DETAILS
+    // );
+
+    const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
+        PROJECT_DETAIL
     );
 
     const [submit, { data: submitData, loading: loadingSubmit }] = useMutation(SUBMIT, {
@@ -140,10 +145,31 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlLangVal = getQueryParam('tl');
 
+    const startVal = getQueryParam('start');
+
+    const endVal = getQueryParam('end');
+
+    const roVal = getQueryParam('ro');
+
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
+
+    let role: any = getQueryParam('role');
+
+    const [currentRole, setCurrentRole]: any = useState(role);
+
+    useEffect(() => {
+        if (role === "translator" || role === "PM") {
+            localStorage.setItem("role", role);
+            setCurrentRole(role);
+        }
+        else {
+            let prevRole = localStorage.getItem("role")
+            setCurrentRole(prevRole);
+        }
+    }, []);
 
     useEffect(() => {
         const urlFileVal = getQueryParam('fileId');
@@ -151,10 +177,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFileId(+urlFileVal);
         }
 
-        getCurrentUserDetails();
+        GetProjectDetailById({
+            variables: {
+                id: headerData?.id,
+                readonly: roVal == "1" ? 1 : 0
+            }
+        });
+
         setTimeout(() => {
             setToggleProgress(!toggleProgress)
         }, 20000);
+
     }, []);
 
     useEffect(() => {
@@ -163,11 +196,19 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     }, [headerData, fileId]);
 
+    // useEffect(() => {
+    //     appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    // }, [userData]);
+
     useEffect(() => {
-        appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-    }, [userData]);
+        appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
+    }, [projectSettingsData]);
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
+
+    const [start, setStart] = useState(null);
+
+    const [end, setEnd] = useState(null);
 
     useEffect(() => {
         if (fileId && targetLang) {
@@ -180,6 +221,18 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     localStorage.setItem('language', direction);
                 }
 
+                let start = null;
+                let end = null;
+
+
+                if (typeof startVal != "undefined" && startVal) {
+                    start = parseInt(startVal);
+                }
+                if (typeof endVal != "undefined" && endVal) {
+                    end = parseInt(endVal);
+                }
+
+
                 GetFileSegmentsByLanguage({
                     variables: {
                         fileId: fileId,
@@ -190,7 +243,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         source: appState.searchFilters?.source,
                         target: appState.searchFilters?.target,
                         caseSensitive: appState.searchFilters?.case,
-                        segmentFilters: appState.segmentFilters
+                        segmentFilters: appState.segmentFilters,
+                        start: start,
+                        end: end
                     }
                 })
             }
@@ -240,18 +295,29 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setFileName(name);
         setFileId(item.id);
 
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}`);
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
     };
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}`);
-    }, [service]);
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+    }, [service, currentRole]);
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}`);
-    }, [targetLang]);
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+    }, [targetLang, currentRole]);
+
+
+    useEffect(() => {
+        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+    }, [roVal]);
+
+    useEffect(() => {
+        if (startVal && endVal) {
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+        }
+    }, [startVal, endVal]);
 
     const selectService = (val: any) => {
         setService(val);
@@ -356,6 +422,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             data={headerData?.files}
                             chooseFile={handleCloseFile}
                             setIsSelectDoc={setIsSelectDoc}
+                            role={currentRole}
                         />
 
                         <SelectLanguage
@@ -367,6 +434,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             setTargetLang={setTargetLang}
                             rowsPerPage={rowsPerPage}
                             setIsSetLang={setIsSetLang}
+                            role={currentRole}
                         />
 
                         <Box ml={2}>
@@ -382,7 +450,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 className={classes.headerMenu}
                                 anchorEl={anchorEl}
                                 keepMounted
-                                open={Boolean(anchorEl)}
+                                open={currentRole === "PM" ? Boolean(anchorEl) : false}
                                 onClose={handleClose}
                                 TransitionComponent={Fade}
                                 anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}

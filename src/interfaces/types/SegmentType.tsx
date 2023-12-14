@@ -54,7 +54,8 @@ export interface IAppState {
   translationDataLoading: any;
   expandReplace: any;
   segmentFilters: any;
-  currentUser: any;
+  // currentUser: any;
+  projectSettings: any;
   isConfirmed: any;
   isActionStateChanged: any;
   qaReport: any;
