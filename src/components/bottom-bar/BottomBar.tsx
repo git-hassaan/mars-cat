@@ -48,12 +48,15 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         let tl = appState.selectedLanguage;
         let sourceSegmentId = appState.selectedRow?.sSegmentId;
 
-        GetSegmentHistory({
-            variables: {
-                sourceSegmentId: sourceSegmentId,
-                tl: tl
-            }
-        });
+        if (sourceSegmentId) {
+            GetSegmentHistory({
+                variables: {
+                    sourceSegmentId: sourceSegmentId,
+                    tl: tl
+                }
+            });
+        }
+
         // if (sourceSegmentId && expanded === true)
 
     }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory]);
