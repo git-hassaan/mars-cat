@@ -12,6 +12,8 @@ const TargetKeyDown = (
   setRestrictSave: any,
   setSnackBarOpen: any,
   setNotConfirmed: any,
+  headerData: any,
+  setMTAlert: any,
 ) => {
   var code = event?.keyCode;
 
@@ -84,7 +86,11 @@ const TargetKeyDown = (
   // Apply Machine Transition F1
   if (code === 112) {
     event?.preventDefault();
-    menuData('machineTranslation');
+    if (headerData.isMTEnabled) {
+      menuData('machineTranslation');
+    } else {
+      setMTAlert(true);
+    }
   }
 
   // Lock 

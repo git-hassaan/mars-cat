@@ -253,12 +253,26 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
 
     useEffect(() => {
+
+
         if (fileId && targetLang) {
+            let start = null;
+            let end = null;
+
+
+            if (typeof startVal != "undefined" && startVal) {
+                start = parseInt(startVal);
+            }
+            if (typeof endVal != "undefined" && endVal) {
+                end = parseInt(endVal);
+            }
             GetFileProgress({
                 variables: {
                     projectId: projectId,
                     fileId: fileId,
                     tl: targetLang,
+                    start: start,
+                    end: end
                 }
             })
         }

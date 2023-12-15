@@ -137,6 +137,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const { vertical, horizontal }: any = snackBarState;
 
+  const [mtAlert, setMTAlert] = React.useState(false);
+
   const [firstSelectedRow, setFirstSelectedRow]: any = useState(null);
 
   const [toggleTag, setToggleTag] = useState(false);
@@ -1562,7 +1564,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed)
+      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed, headerData, setMTAlert)
     }
     else {
       event.preventDefault();
@@ -1689,6 +1691,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setSnackBarOpen(false);
     setNotConfirmed(false);
     setPasteAlert(false);
+    setMTAlert(false);
   };
 
   const handleTrackChange = (event: any, id: any) => {
@@ -1773,6 +1776,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           mergeSegment={mergeSegment}
           getCurrentSegment={getCurrentSegment}
           setPasteAlert={setPasteAlert}
+          headerData={headerData}
+          setMTAlert={setMTAlert}
         />
       ) : (
         ""
@@ -1982,7 +1987,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed) }}
+                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed, headerData, setMTAlert) }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
@@ -2240,6 +2245,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('menu.pasteShortcut')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.mtEnableAlert')} anchorOrigin={{ vertical, horizontal }} open={mtAlert}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.mtEnableAlert')}
         </Alert>
       </Snackbar>
     </Box >

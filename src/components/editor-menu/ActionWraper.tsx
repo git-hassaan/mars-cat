@@ -82,7 +82,7 @@ const ActionWraper = ({
   const [isHover, setIsHover] = useState(false);
 
   const [isActive, setIsActive] = useState(0.5);
-
+  const [mtAlert, setMTAlert] = React.useState(false);
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
@@ -443,13 +443,21 @@ const ActionWraper = ({
       }
     }
     else if (type === "TRANSLATE_SEGMENT") {
-      appDispatch({
-        type: "MACHINE_TRANSLATION",
-        payload: appState.selectedSegments.length > 1 ? "all" : "",
-      });
+      if (headerData.isMTEnabled) {
+        appDispatch({
+          type: "MACHINE_TRANSLATION",
+          payload: appState.selectedSegments.length > 1 ? "all" : "",
+        });
+      } else {
+        setMTAlert(true)
+      }
     }
     else if (type === "TRANSLATE_ALL") {
-      applyMachineTranslationOnAllPages();
+      if (headerData.isMTEnabled) {
+        applyMachineTranslationOnAllPages();
+      } else {
+        setMTAlert(true)
+      }
     }
     else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;
@@ -792,6 +800,7 @@ const ActionWraper = ({
       return;
     }
     setSnackBarOpen(false);
+    setMTAlert(false);
   };
 
   useEffect(() => {
@@ -1080,6 +1089,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {!(dotCount() > 1) && appState.selected ? t('editorMenu.noSplit') : t('editorMenu.selectToSplit')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.mtEnableAlert')} anchorOrigin={{ vertical, horizontal }} open={mtAlert}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.mtEnableAlert')}
         </Alert>
       </Snackbar>
     </>
