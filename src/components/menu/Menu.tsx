@@ -23,7 +23,7 @@ import { useMutation } from '@apollo/client';
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert }: any) => {
   const classes = useStyles({});
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -104,11 +104,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onApplyMachineTranslation = (e: any) => {
-    menuData('machineTranslation');
+    if (headerData.isMTEnabled) {
+      menuData('machineTranslation');
+    } else {
+      setMTAlert(true);
+    }
   };
 
   const onApplyMachineTranslationWithoutTags = (e: any) => {
-    menuData('machineTranslationWithoutTags');
+    if (headerData.isMTEnabled) {
+      menuData('machineTranslationWithoutTags');
+    } else {
+      setMTAlert(true);
+    }
   };
 
   const onMultiEngineMachineTranslation = (e: any) => {

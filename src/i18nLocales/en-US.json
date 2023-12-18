@@ -80,7 +80,8 @@
         "lastSegMerge": "Cannot Merge last Segment of page",
         "selectToSplit": "Select a Segment to Split",
         "noSplit": "Cannot Split a Segment with single sentence",
-        "emptyCannotConfirmed": "Empty Segment cannot be Confirmed"
+        "emptyCannotConfirmed": "Empty Segment cannot be Confirmed",
+        "mtEnableAlert": "Machine Translation is not allowed"
     },
     "verify": {
         "listOfChecks": "List of checks",
