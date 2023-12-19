@@ -329,7 +329,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     useEffect(() => {
         if (startVal && endVal) {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
         }
     }, [startVal, endVal]);
 

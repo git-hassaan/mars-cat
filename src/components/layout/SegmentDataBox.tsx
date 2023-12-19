@@ -881,7 +881,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                 {t('segmentDataBox.sourceTerm')}
                                                             </Typography>
                                                             <TextField
-                                                                id="tbText"
+                                                                id="tbSource"
                                                                 variant="outlined"
                                                                 size="small"
                                                                 placeholder={t('segmentDataBox.sourceTerm') as any}
@@ -896,6 +896,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                 {t('segmentDataBox.targetTerm')}
                                                             </Typography>
                                                             <TextField
+                                                                id="tbTarget"
                                                                 variant="outlined"
                                                                 size="small"
                                                                 placeholder={t('segmentDataBox.targetTerm') as any}
