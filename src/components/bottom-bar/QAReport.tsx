@@ -13,6 +13,7 @@ import {
     Select,
     MenuItem,
     IconButton,
+    Snackbar,
 } from "@material-ui/core";
 import useStyles from "../../pages/home/HomeStyles";
 import { TabPanel } from "src/material-ui";
@@ -33,6 +34,7 @@ import SAVE_QA_REPORT from "src/helpers/mutations/saveQAReport";
 import { useLazyQuery } from "@apollo/client";
 import GET_SEGMENT_REPORTS from "src/helpers/queries/GetSegmentReports";
 import DELETE_QA_REPORT from "src/helpers/mutations/deleteQAReport";
+import { Alert } from "@material-ui/lab";
 
 interface IProps {
     value: string;
@@ -49,6 +51,8 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     const { t } = useTranslation();
     const [removeIndex, setRemoveIndex]: any = useState(null);
     const [recall, setRecall] = useState(false);
+    const [snackAlert, setSnackAlert] = useState(false);
+    const [snackText, setSnackText] = useState("");
 
     const [GetSegmentReports, { data, error }] = useLazyQuery(
         GET_SEGMENT_REPORTS, { fetchPolicy: 'no-cache' }
@@ -259,28 +263,32 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
     };
 
     const handleSave = (index: any) => {
-        // setEdit(!isEdit);
         const list: any = [...rows];
-        list[index].isSaved = true;
-        setRows(list);
-
-        let data: any = [];
-
-        data = {
-            segmentId: list[index].segmentId,
-            tl: appState.selectedLanguage,
-            translation: list[index].translation,
-            suggestedRevision: list[index].revision,
-            errorCategory: list[index].category,
-            errorSeverity: list[index].severity,
+        if (list[index].segmentId === "" || list[index].segmentId === undefined) {
+            setSnackText(t('qa.selectASegment') as string);
+            setSnackAlert(true);
+        } else if (list[index].translation.trim() === "" || list[index].translation === undefined) {
+            setSnackText(t('qa.translationNotEmpty') as string);
+            setSnackAlert(true);
+        } else if (list[index].revision.trim() === "" || list[index].revision === undefined) {
+            setSnackText(t('qa.revisionNotEmpty') as string);
+            setSnackAlert(true);
         }
+        else {
+            let data: any = [];
+            data = {
+                segmentId: list[index].segmentId,
+                tl: appState.selectedLanguage,
+                translation: list[index].translation,
+                suggestedRevision: list[index].revision,
+                errorCategory: list[index].category,
+                errorSeverity: list[index].severity,
+            }
 
-        saveQAReport({ variables: { data: data } });
-        setIsAddQuery(false);
-        setRecall(!recall);
-
-        // setDisable(true);
-        // setOpenRow(true);
+            saveQAReport({ variables: { data: data } });
+            setIsAddQuery(false);
+            setRecall(!recall);
+        }
     };
 
     const handleToggle = () => {
@@ -289,6 +297,14 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
 
     const handleClose = () => {
         setToggle(false);
+    };
+
+    const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setSnackAlert(false);
+        setSnackText("");
     };
 
     return (
@@ -563,6 +579,12 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
                         </Box>
                     </Paper>
                 </Box>
+                <Snackbar className={classes.snackBarStyles} key={snackText} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={snackAlert}
+                    autoHideDuration={2000} onClose={handleSnackBarClose}>
+                    <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+                        {snackText}
+                    </Alert>
+                </Snackbar>
             </>
         </TabPanel>
     );

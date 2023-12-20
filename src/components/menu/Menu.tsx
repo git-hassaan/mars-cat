@@ -177,6 +177,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       payload: { flag, text },
     });
     setToggle({ seg: "tm|tb", id: '', textInput: '' });
+
+    if (flag === "t") {
+      let tbTarget = document.getElementById("tbTarget");
+      setTimeout(() => {
+        tbTarget?.focus();
+      }, 1000);
+    }
+    else {
+      let tbSource = document.getElementById("tbSource");
+      setTimeout(() => {
+        tbSource?.focus();
+      }, 1000);
+    }
   };
 
   const [menuItem, setMenuItem]: any = useState([

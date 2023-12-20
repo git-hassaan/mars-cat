@@ -257,7 +257,10 @@
         "minor": "Minor",
         "major": "Major",
         "critical": "Critical",
-        "confirmDelete": "Confirm Delete"
+        "confirmDelete": "Confirm Delete",
+        "selectASegment": "Please select a segment to add QA!",
+        "translationNotEmpty":"Translation cannot be empty!",
+        "revisionNotEmpty":"Revision cannot be empty!"
     },
     "common": {
         "copy": "Copy",
