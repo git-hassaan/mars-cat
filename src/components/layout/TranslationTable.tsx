@@ -188,7 +188,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               appState.data.forEach((item: any) => {
                 if (item.id === idArray[i] && !item.isLocked) {
 
-                  if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1) {
+                  if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1 && appState.selectedRow.isConfirmed === true) {
 
                     item.tStatusType = 'AP';
                     item.tStatusValue = '';
@@ -1117,7 +1117,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         flag,
         checkPropagation,
         appState,
-        appDispatch
+        appDispatch,
+        setNotConfirmed
       );
       if (res && res.length > 0) {
         setTranslationData(res);
@@ -1409,7 +1410,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       caseSensitive: false,
       find: targetValue,
       tl: appState.selectedLanguage,
-      replace: replaceValue
+      replace: replaceValue,
+      isTrackOn: actionState.trackChanges
     }
 
     ReplaceSegmentTranslation({ variables: data });
@@ -1443,7 +1445,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       caseSensitive: false,
       find: targetValue,
       tl: appState.selectedLanguage,
-      replace: replaceValue
+      replace: replaceValue,
+      isTrackOn: actionState.trackChanges
     }
 
 
@@ -1714,7 +1717,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const multipleSelection = (e: any, row: any) => {
-    let temp: any = appState.selectedSegments;
+    let temp: any = [...appState.selectedSegments];
 
     if (e.ctrlKey) {
       const isRowSelected = temp.some((item: any) => item.id === row.id);

@@ -1,7 +1,7 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 import { ISegment } from "src/interfaces";
 
-async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any, appDispatch: Function) {
+async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any, appDispatch: Function, setNotConfirmed: any) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
   // alert(onRightClickData)
   //  let temp= translationData;
@@ -53,11 +53,32 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     }
   }
 
+  const propagatedSegStatus = (row: any) => {
+    if (row.isPropagationOn === 1) {
+      // Check if there's a matching row in appState.data
+      const hasMatchingRow = appState.data.some((otherRow: any) => {
+        return (
+          appState.selectedSegments.some((item: any) => item.id === otherRow.id) &&
+          otherRow.id !== row.id &&
+          otherRow.source === row.source &&
+          otherRow.isPropagationOn === 1
+        );
+      });
+
+      if (hasMatchingRow) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  let rowsToConfirm: any = [];
+
   switch (exec) {
 
     case 'lock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
           element.isLocked = true;
           let editor: any = document.getElementById("custom-editor" + element.id);
           editor.contentEditable = "true";
@@ -85,7 +106,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'unlock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor.innerHTML.includes('<div class="disableInput">')) {
@@ -100,17 +121,28 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'translated':
       temp.forEach((element: ISegment) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
           element.state = 'translated';
+          rowsToConfirm.push(element);
         }
       });
+
+      if (rowsToConfirm.length > 0) {
+        appDispatch({
+          type: "CNFIRM_DATA",
+          payload: rowsToConfirm,
+        });
+      } else {
+        setNotConfirmed(true);
+      }
+
       ret = temp;
       break;
 
     case 'draft':
       if (onRightClickData) {
         temp.forEach((element: any) => {
-          if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
+          if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
             element.state = 'draft';
           }
         });
@@ -231,7 +263,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'approved':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
           element.state = 'approved';
         }
       });
@@ -240,7 +272,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'rejected':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
           element.state = 'rejected';
         }
       });
@@ -249,10 +281,18 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'reviewed':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
           element.state = 'reviewed';
         }
       });
+      if (rowsToConfirm.length > 0) {
+        appDispatch({
+          type: "CNFIRM_DATA",
+          payload: rowsToConfirm,
+        });
+      } else {
+        setNotConfirmed(true);
+      }
       ret = temp;
       break;
 

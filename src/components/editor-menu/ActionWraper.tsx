@@ -359,6 +359,24 @@ const ActionWraper = ({
 
   const confirmData = (rowsToConfirm: any) => {
     if (rowsToConfirm.length > 0) {
+
+      rowsToConfirm.forEach((row: any) => {
+        if (row.isPropagationOn === 1) {
+          // Find corresponding rows with the same source and isPropagationOn: 1
+          const matchingRows = appState.data.filter((otherRow: any) =>
+            otherRow.id !== row.id
+            && otherRow.source === row.source
+            && otherRow.isPropagationOn === 1
+          );
+
+          // Add matching rows to rowsToSave
+          rowsToConfirm.push(...matchingRows);
+        }
+      });
+
+
+
+
       appDispatch({
         type: "CNFIRM_DATA",
         payload: rowsToConfirm,
