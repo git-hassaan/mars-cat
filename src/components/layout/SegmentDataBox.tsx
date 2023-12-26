@@ -186,6 +186,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 questionId: commentId,
                 answer: qlInput,
                 service: selectedService,
+                role: role,
             }
         },
         onCompleted: (data: any) => {
