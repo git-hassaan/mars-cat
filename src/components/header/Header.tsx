@@ -71,6 +71,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 projectId: headerData?.id,
                 fileId: headerData?.files[0]?.id + "",
                 tl: appState.selectedLanguage,
+                service: appState.selectedService.code,
             }
         },
         onCompleted: (data: any) => {
