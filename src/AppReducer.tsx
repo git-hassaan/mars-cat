@@ -75,7 +75,7 @@ const setSelected = (state: IAppState, action: IAction) => {
   isTrackChanges = action?.payload.isTrackChanges;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
-    state.selectedSegments = [r]
+    // state.selectedSegments = [r]
     state.selectedRow = r;
   }
 
