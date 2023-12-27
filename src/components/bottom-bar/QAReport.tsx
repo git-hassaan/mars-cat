@@ -41,9 +41,10 @@ interface IProps {
     appState: IAppState;
     appDispatch: Function;
     headerData: any;
+    expanded: any;
 }
 
-const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
+const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps) => {
     const classes = useStyles();
     //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
@@ -125,7 +126,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
 
     useEffect(() => {
 
-        if (appState.selectedRow) {
+        if (appState.selectedRow && expanded && value === "qaReport") {
 
             let tl: any = appState.selectedRow?.tl;
             let source = appState.selectedRow?.source;
@@ -140,7 +141,7 @@ const QAReport = ({ value, appState, appDispatch, headerData }: IProps) => {
             }
 
         }
-    }, [appState.selectedRow, appState.selectedLanguage, recall]);
+    }, [appState.selectedRow, appState.selectedLanguage, recall, expanded]);
 
     useEffect(() => {
         if (data) {

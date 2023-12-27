@@ -283,7 +283,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, [data, translationDataFlag]);
 
     useEffect(() => {
-        if (appState.selectedRow) {
+        if (appState.selectedRow && value === "query") {
             let tl: any = appState.selectedRow?.tl;
 
             if (tl) {
