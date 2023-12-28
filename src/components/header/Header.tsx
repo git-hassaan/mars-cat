@@ -308,8 +308,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
-        setOpen((prevOpen) => !prevOpen);
+        setOpen((prevOpen:any) => !prevOpen);
     };
+    
     const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
@@ -320,25 +321,44 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
         navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
     };
-
+    
+    const [firstTimeLoad, setFirstTimeLoad] = useState(false);
+    
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        if(!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+        
+            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);    
+        }
     }, [service, currentRole]);
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        if(!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        }
     }, [targetLang, currentRole]);
 
 
     useEffect(() => {
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+        if(!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+        }
     }, [roVal]);
 
     useEffect(() => {
-        if (startVal && endVal) {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+        if(!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+            if (startVal && endVal) {
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+            }
         }
     }, [startVal, endVal]);
 
