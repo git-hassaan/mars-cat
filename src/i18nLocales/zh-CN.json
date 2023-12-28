@@ -15,7 +15,8 @@
         "submit": "cn-Submit",
         "segments": "cn-Segments",
         "sure": "确定",
-        "logout": "cn-Logout"
+        "logout": "cn-Logout",
+        "submitProject": "cn-Project Submitted Successfully"
     },
     "shortcuts": {
         "function": "cn-Function",
@@ -259,8 +260,8 @@
         "critical": "cn-Critical",
         "confirmDelete": "cn-Confirm Delete",
         "selectASegment": "cn-Please select a segment to add QA!",
-        "translationNotEmpty":"cn-Translation cannot be empty!",
-        "revisionNotEmpty":"cn-Revision cannot be empty!"
+        "translationNotEmpty": "cn-Translation cannot be empty!",
+        "revisionNotEmpty": "cn-Revision cannot be empty!"
     },
     "common": {
         "copy": "cn-Copy",

@@ -194,6 +194,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         alertIcon: {
             '& .MuiSvgIcon-root': {
                 color: '#ffffff !important'
+            },
+            '& .MuiAlert-message': {
+                color: '#ffffff !important'
             }
         },
     }),
