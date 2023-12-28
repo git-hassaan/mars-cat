@@ -52,7 +52,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [toggleProgress, setToggleProgress] = useState(false);
     const [submitAlert, setSubmitAlert] = useState(false);
     const [showSubmitError, setShowSubmitError] = useState(false);
-
+    const [showSubmitSuccess, setShowSubmitSuccess] = useState(false);
+    const [submittionConfirmed, setSubmittionConfirmed] = useState(false);
 
     const navigate = useNavigate();
 
@@ -72,18 +73,25 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 fileId: headerData?.files[0]?.id + "",
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
+                submittionConfirmed: submittionConfirmed,
             }
         },
         onCompleted: (data: any) => {
 
-            if (data.submit.error) {
+            if (data.submit.error !== "") {
                 setShowSubmitError(data.submit.error);
                 setSubmitAlert(true);
+            } else {
+                if (submittionConfirmed == false) {
+                    setSubmittionConfirmed(true);
+                    submit();
+                } else {
+                    setSubmittionConfirmed(false);
+                    setShowSubmitSuccess(true);
+                }
             }
-
         }, onError: (error: any) => {
-
-            alert(error + "4");
+            alert(error + " Server Error");
         }
     });
 
@@ -446,6 +454,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             return;
         }
         setSubmitAlert(false);
+        setShowSubmitSuccess(false);
     };
 
     return (
@@ -577,6 +586,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 autoHideDuration={4000} onClose={handleSnackBarClose}>
                 <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
                     {showSubmitError}
+                </Alert>
+            </Snackbar>
+
+            <Snackbar className={classes.snackBarStyles} key={t('header.submitProject')} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={showSubmitSuccess}
+                autoHideDuration={4000} onClose={handleSnackBarClose}>
+                <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="success" style={{ backgroundColor: "#F77D3D" }}>
+                    {t('header.submitProject')}
                 </Alert>
             </Snackbar>
         </>

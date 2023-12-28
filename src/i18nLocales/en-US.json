@@ -15,7 +15,8 @@
         "submit": "Submit",
         "segments": "Segments",
         "sure": "OK",
-        "logout": "Logout"
+        "logout": "Logout",
+        "submitProject": "Project Submitted Successfully"
     },
     "shortcuts": {
         "function": "Function",
@@ -259,8 +260,8 @@
         "critical": "Critical",
         "confirmDelete": "Confirm Delete",
         "selectASegment": "Please select a segment to add QA!",
-        "translationNotEmpty":"Translation cannot be empty!",
-        "revisionNotEmpty":"Revision cannot be empty!"
+        "translationNotEmpty": "Translation cannot be empty!",
+        "revisionNotEmpty": "Revision cannot be empty!"
     },
     "common": {
         "copy": "Copy",
