@@ -111,7 +111,8 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                     sl: headerData?.sl?.code,
                     tl: appState.selectedLanguage,
                     searchTerm: text,
-                    type: flag === "s" ? "source" : "translation"
+                    type: flag === "s" ? "source" : "translation",
+                    projectId: headerData?.id,
                 }
             }).then(response => {
                 setTimeout(() => {
