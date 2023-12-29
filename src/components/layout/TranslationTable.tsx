@@ -1025,7 +1025,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                     editorHTML.innerHTML = rowHTML;
                     item.target = rowHTML;
                     item.state = rowState;
-                    item.tStatusType = row.tStatusType;
+                    item.tStatusType = row.tStatusType !== "AP" ? row.tStatusType : "";
                     item.tStatusValue = row.tStatusValue;
                     // console.log("row.id = ", item.id, ", row.target = ", item.target);
                   }
