@@ -123,29 +123,14 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       temp.forEach((element: ISegment) => {
         if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
           element.state = 'translated';
-
-          const segment = document.getElementById("custom-editor" + element.id);
-          const selectedSegment = document.getElementById("custom-editor" + appState.selectedSegments.find((item: any) => item.source === element.source).id)
-
-          if (segment && selectedSegment && element.source === appState.selectedSegments.find((item: any) => item.source === element.source).source) {
-            segment.innerHTML = selectedSegment.innerHTML;
-            element.target = selectedSegment.innerHTML;
-            // element.tStatusType = "AP"
-            // element.tStatusValue = ""
-          }
-
           rowsToConfirm.push(element);
         }
       });
 
-      const uniqueRowsToConfirm = rowsToConfirm.filter(
-        (item: any) => appState.selectedSegments.some((selected: any) => selected.id === item.id)
-      );
-
-      if (uniqueRowsToConfirm.length > 0) {
+      if (rowsToConfirm.length > 0) {
         appDispatch({
           type: "CNFIRM_DATA",
-          payload: uniqueRowsToConfirm,
+          payload: rowsToConfirm,
         });
       } else {
         setNotConfirmed(true);

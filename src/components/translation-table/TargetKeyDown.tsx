@@ -109,24 +109,24 @@ const TargetKeyDown = (
 
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    // const selectedRows = appState.selectedSegments.length > 1
-    //   ? appState.selectedSegments
-    //   : [appState.selectedRow];
+    const selectedRows = appState.selectedSegments.length > 1
+      ? appState.selectedSegments
+      : [appState.selectedRow];
 
     // const rowsToConfirm = selectedRows.filter((segment: any) => {
     //   const element: any = document.getElementById("custom-editor" + segment.id);
     //   return element.textContent.trim() !== "";
     // });
 
-    // if (appState.selectedSegments.length > 0) {
-    //   appDispatch({
-    //     type: "CNFIRM_DATA",
-    //     payload: selectedRows,
-    //   });
-    // } else {
-    //   setNotConfirmed(true);
-    // }
-    menuData('translated')
+    if (appState.selectedSegments.length > 0) {
+      appDispatch({
+        type: "CNFIRM_DATA",
+        payload: selectedRows,
+      });
+    } else {
+      setNotConfirmed(true);
+    }
+
   }
 
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
