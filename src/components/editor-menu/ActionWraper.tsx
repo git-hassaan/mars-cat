@@ -394,18 +394,25 @@ const ActionWraper = ({
     if (type === "CONFIRM") {
       setSaveAlert('');
 
-      // const selectedRows = appState.selectedSegments.length > 1
-      //   ? appState.selectedSegments
-      //   : [appState.selectedRow];
+      const selectedRows = appState.selectedSegments.length > 1
+        ? appState.selectedSegments
+        : [appState.selectedRow];
 
       // const rowsToConfirm = selectedRows.filter((segment: any) => {
       //   const element: any = document.getElementById("custom-editor" + segment.id);
       //   return element.textContent.trim() !== "";
-      // });
+      // });  
 
-      // confirmData(rowsToConfirm);
 
-      confirmData(appState.selectedSegments);
+      if (selectedRows.length > 0) {
+
+        appDispatch({
+          type: "CNFIRM_DATA",
+          payload: selectedRows,
+        });
+      } else {
+        setNotConfirmed(true);
+      }
 
 
     } else if (type === "CONFIRM_CURRENT") {
@@ -416,8 +423,19 @@ const ActionWraper = ({
 
       // confirmData(rowsToConfirm);
 
-      confirmData(appState.data);
+      const temp: any = [];
 
+      const rowsToSave: any = appState.data.map((row: any) => {
+        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source)) {
+          row.tStatusType = 'AP';
+          row.tStatusValue = '';
+        } else {
+          temp.push(row);
+        }
+        return row;
+      })
+
+      confirmData(rowsToSave);
     }
 
     // else if (
