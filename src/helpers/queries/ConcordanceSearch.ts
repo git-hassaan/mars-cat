@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-const CONCORDANCE_SEARCH = gql`query ConcordanceSearch($sl: String!, $tl: String!, $searchTerm:String!,  $type:String!) {
-    concordanceSearch(sl: $sl, tl: $tl, searchTerm: $searchTerm, type: $type)
+const CONCORDANCE_SEARCH = gql`query ConcordanceSearch($sl: String!, $tl: String!, $searchTerm:String!,  $type:String!, $projectId:String!) {
+    concordanceSearch(sl: $sl, tl: $tl, searchTerm: $searchTerm, type: $type, projectId: $projectId)
      {
         tmName
         sourceText
