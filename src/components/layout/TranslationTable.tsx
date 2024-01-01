@@ -173,32 +173,36 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     onCompleted: (data: any) => {
 
       const idArray: any = [];
-      propagaionData.forEach((elem: any) => {
-        elem.forEach((el: any) => {
-          if (el.id !== appState.selectedRow.id)
-            if (el.source === appState.selectedRow.source && el.propagation === true)
-              idArray.push(el.id);
+
+      // Iterate over each selected segment in appState.selectedSegments
+      appState.selectedSegments.forEach((selectedSegment: any) => {
+        propagaionData.forEach((elem: any) => {
+          elem.forEach((el: any) => {
+            if (el.id !== selectedSegment.id)
+              if (el.source === selectedSegment.source && el.propagation === true)
+                idArray.push(el.id);
+          });
         });
-      });
-      propagaionData.forEach((elem: any) => {
-        elem.forEach((el: any) => {
-          if (el.id === appState.selectedRow.id && el.propagation === true) {
-            for (let i = 0; i < idArray.length; i++) {
-              // if (idArray[i] !== row.id) {
-              appState.data.forEach((item: any) => {
-                if (item.id === idArray[i] && !item.isLocked) {
 
-                  if (appState.selectedRow.isPropagationOn == 1 && item.isPropagationOn == 1 && appState.selectedRow.isConfirmed === true) {
-
-                    item.tStatusType = 'AP';
-                    item.tStatusValue = '';
-
+        propagaionData.forEach((elem: any) => {
+          elem.forEach((el: any) => {
+            if (el.id === selectedSegment.id && el.propagation === true) {
+              for (let i = 0; i < idArray.length; i++) {
+                appState.data.forEach((item: any) => {
+                  if (item.id === idArray[i] && !item.isLocked) {
+                    if (
+                      selectedSegment.isPropagationOn == 1 &&
+                      item.isPropagationOn == 1 &&
+                      selectedSegment.isConfirmed === true
+                    ) {
+                      item.tStatusType = 'AP';
+                      item.tStatusValue = '';
+                    }
                   }
-                }
-              });
-              // }
+                });
+              }
             }
-          }
+          });
         });
       });
 

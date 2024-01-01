@@ -126,7 +126,6 @@ const TargetKeyDown = (
     } else {
       setNotConfirmed(true);
     }
-
   }
 
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {

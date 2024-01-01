@@ -667,17 +667,26 @@ const confirmData = (state: IAppState, action: IAction) => {
   let updateConfirm = false;
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
-      if (row.isLocked === false) {
-        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-        const segment = document.getElementById("custom-editor" + row.id)
+      if (!row.isLocked) {
+        if (row.isPropagationOn === 1) {
+          const matchingRows = state.data.filter(
+            otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source) || row.id === otherRow.id
+          );
+
+          matchingRows.forEach(matchingRow => {
+            matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+          });
+        } else {
+          row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+        }
+
+        const segment = document.getElementById("custom-editor" + row.id);
         if (segment?.textContent?.trim() !== "") {
           row.isConfirmed = true;
-          if (row.isConfirmed === true) {
-            updateConfirm = true;
-          }
+          updateConfirm = true;
         }
       }
-    })
+    });
   }
   else {
     if (rowsToSave.isLocked === false) {
