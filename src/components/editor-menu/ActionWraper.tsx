@@ -38,6 +38,7 @@ import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails"
 import { createUnparsedSourceFile } from "typescript";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
+import SplitSegment from "./SplitSegment";
 
 interface IProps {
   actionButtons: IButton[];
@@ -80,7 +81,7 @@ const ActionWraper = ({
 
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
-
+  const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
@@ -317,21 +318,24 @@ const ActionWraper = ({
     }
 
     if (val === "SPLIT") {
-      if (appState.selected) {
-        if (dotCount() > 1) {
-          // There are more than one dot in the source
-          // Only then you can perform split
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
-          splitSegment();
-        }
-        else {
-          setSnackBarOpen(true);
-        }
-      }
-      else {
-        setSnackBarOpen(true);
-      }
+
+      setSplitModalOpen(true);
+
+      // if (appState.selected) {
+      //   if (dotCount() > 1) {
+      //     // There are more than one dot in the source
+      //     // Only then you can perform split
+      //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      //     localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
+      //     splitSegment();
+      //   }
+      //   else {
+      //     setSnackBarOpen(true);
+      //   }
+      // }
+      // else {
+      //   setSnackBarOpen(true);
+      // }
     }
 
     if (val) {
@@ -1119,8 +1123,11 @@ const ActionWraper = ({
             </Box>
           </Modal>
         </CardContent>
-      </Card >
+      </Card>
 
+      {splitModalOpen &&
+        <SplitSegment splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} />
+      }
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
