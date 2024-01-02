@@ -14,6 +14,9 @@ const TargetKeyDown = (
   setNotConfirmed: any,
   headerData: any,
   setMTAlert: any,
+  changeTab: Function,
+  setValue: Function,
+  setTargetValue: Function
 ) => {
   var code = event?.keyCode;
 
@@ -167,6 +170,35 @@ const TargetKeyDown = (
       payload: { flag, text },
     });
     setToggle({ seg: "tm|tb", id: '', textInput: '' });
+  }
+
+  // Add Notes (QueryLog, Alt + M)
+  if (code === 77 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    changeTab(appState.selectedSegments.length > 1 ? 0 : appState.selectedRow.id)
+  }
+
+  // Find and Replace (Alt + S)
+  if (code === 83 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    const text: any = window.getSelection()?.toString();
+    const searchField: any = document.getElementById(flag === 't' ? "searchTargetText" : "searchSourceText")
+    if (searchField) {
+      flag === 't' ? setTargetValue(text) : setValue(text)
+      // searchField?.focus();
+    }
+    appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
+  }
+
+  // Related Search (Alt + F)
+  if (code === 70 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    const text: any = window.getSelection()?.toString();
+    const searchField: any = document.getElementById(flag === 't' ? "searchTargetText" : "searchSourceText")
+    if (searchField) {
+      flag === 't' ? setTargetValue(text) : setValue(text)
+      // searchField?.focus();
+    }
   }
 };
 export default TargetKeyDown;
