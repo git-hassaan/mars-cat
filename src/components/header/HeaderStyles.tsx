@@ -88,6 +88,11 @@ export const useStyles = makeStyles((theme: Theme) =>
                     fontSize: 15,
                     marginRight: 4
                 }
+            },
+            '& .MuiListItem-root:hover': {
+                '& svg': {
+                    color: '#ffffff'
+                }
             }
         },
         progressTextStyle: {
@@ -199,6 +204,10 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#ffffff !important'
             }
         },
+        logoutIcon: {
+            color: "#f24822",
+            marginRight: "8px !important"
+        }
     }),
 );
 

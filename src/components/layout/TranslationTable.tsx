@@ -539,7 +539,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setToggle({ seg: "query", id: id, textInput: toggle.textInput });
         input1?.focus();
         clearTimeout(temp);
-      }, 400);
+      }, 500);
 
     // window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1571,7 +1571,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed, headerData, setMTAlert)
+      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+        setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
     }
     else {
       event.preventDefault();
@@ -1994,7 +1995,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                             onDrop={(e) => handleDrop(e)}
-                            onKeyDown={(e: any) => { handleTrackChange(e, row.id); setLastFocusedRow(row.id); TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave, setSnackBarOpen, setNotConfirmed, headerData, setMTAlert) }}
+                            onKeyDown={(e: any) => {
+                              handleTrackChange(e, row.id); setLastFocusedRow(row.id);
+                              TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+                                setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+                            }}
                             onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
