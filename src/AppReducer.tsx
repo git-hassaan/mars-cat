@@ -39,7 +39,7 @@ export const initialState: IAppState = {
   translationDataLoading: true,
   expandReplace: false,
   segmentFilters: {},
-  // currentUser: {},
+  currentUser: {},
   projectSettings: [],
   isConfirmed: 0,
   isActionStateChanged: 0,
@@ -120,12 +120,12 @@ const setSegmentFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-// const setCurrentUser = (state: IAppState, action: IAction) => {
+const setCurrentUser = (state: IAppState, action: IAction) => {
 
-//   state.currentUser = action?.payload;
+  state.currentUser = action?.payload;
 
-//   return { ...state };
-// };
+  return { ...state };
+};
 
 const setProjectSettings = (state: IAppState, action: IAction) => {
 
@@ -937,8 +937,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":
       return setSegmentFilters(state, action);
-    // case "SET_CURRENT_USER":
-    //   return setCurrentUser(state, action);
+    case "SET_CURRENT_USER":
+      return setCurrentUser(state, action);
     case "SET_PROJECT_SETTINGS":
       return setProjectSettings(state, action);
     case "SET_ACTION_STATE_CHANGED":
