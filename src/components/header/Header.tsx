@@ -57,9 +57,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const navigate = useNavigate();
 
-    // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-    //     GET_CURRENT_USER_DETAILS
-    // );
+    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+        GET_CURRENT_USER_DETAILS
+    );
 
     const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
         PROJECT_DETAIL
@@ -186,6 +186,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFileId(+urlFileVal);
         }
 
+        getCurrentUserDetails();
+
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
@@ -205,9 +207,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     }, [headerData, fileId]);
 
-    // useEffect(() => {
-    //     appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-    // }, [userData]);
+    useEffect(() => {
+        appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    }, [userData]);
 
     useEffect(() => {
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
@@ -308,9 +310,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
-        setOpen((prevOpen:any) => !prevOpen);
+        setOpen((prevOpen: any) => !prevOpen);
     };
-    
+
     const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
@@ -321,22 +323,22 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
         navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
     };
-    
+
     const [firstTimeLoad, setFirstTimeLoad] = useState(false);
-    
+
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
-        if(!firstTimeLoad) {
+        if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
-        
-            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);    
+
+            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
         }
     }, [service, currentRole]);
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
-        if(!firstTimeLoad) {
+        if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
             navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
@@ -345,7 +347,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
 
     useEffect(() => {
-        if(!firstTimeLoad) {
+        if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
             navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
@@ -353,7 +355,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, [roVal]);
 
     useEffect(() => {
-        if(!firstTimeLoad) {
+        if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
             if (startVal && endVal) {
