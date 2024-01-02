@@ -20,6 +20,7 @@ import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
 import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
+import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 
 interface IProps {
     setThemeType: Function,
@@ -39,6 +40,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [anchorElLogout, setAnchorElLogout] = useState<null | HTMLElement>(null);
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
 
@@ -134,21 +136,21 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, []);
 
     useEffect(() => {
-        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc || !isSetLang) {
+        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc || !isSetLang || !anchorElLogout) {
             setTimeout(function () {
                 document.body.removeAttribute("style");
                 document.body.classList.remove("fixed-position");
                 document.body.classList.remove("open")
             }, 1);
         }
-        if (openSetting || openShortcut || anchorEl || isSelectDoc || isSetLang) {
+        if (openSetting || openShortcut || anchorEl || isSelectDoc || isSetLang || anchorElLogout) {
             setTimeout(function () {
                 document.body.removeAttribute("style");
                 document.body.classList.add("fixed-position");
                 document.body.classList.add("open")
             }, 1);
         }
-    }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang]);
+    }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang, anchorElLogout]);
 
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
 
@@ -296,6 +298,16 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const handleClose = () => {
         setAnchorEl(null);
     };
+
+    const handleClickLogout = (event: MouseEvent<HTMLElement>) => {
+        setAnchorElLogout(event.currentTarget);
+    };
+
+    const handleCloseLogout = () => {
+        setAnchorElLogout(null);
+    };
+
+
 
     const urlServiceVal = getQueryParam('type');
 
@@ -535,25 +547,28 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 <Typography component={'span'} variant="body2"><Trans i18nKey="header.submit" /></Typography>
                             </Box>
                         </Button>
+
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>
                             <Icons.SettingsIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2">{t('header.settings')}</Typography>
                             </Box>
                         </Button>
+
                         <Button color="inherit" onClick={() => setOpenShortcut(true)}>
                             <Icons.LayersIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2">{t('header.shortcut')}</Typography>
                             </Box>
                         </Button>
+
                         <Button color="inherit">
                             <Icons.LiveHelpIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
                             </Box>
                         </Button>
-
+                        {/* 
                         <Button color="inherit"
                             onClick={() => {
                                 const token = localStorage.getItem('access_token');
@@ -563,9 +578,43 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             }}>
                             <Icons.SupervisedUserCircle color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">{t('header.logout')}</Typography>
+
+                                <Typography component={'span'} variant="body2">{userData?.getCurrentUserDetails?.name}</Typography>
+                            </Box>
+                        </Button> */}
+
+
+
+
+                        <Button aria-controls="simple-menu" aria-haspopup="true" onClick={handleClickLogout}>
+                            <Icons.SupervisedUserCircle color="action" fontSize="medium" />
+                            <Box ml={0.3}>
+                                {userData?.getCurrentUserDetails?.name}
                             </Box>
                         </Button>
+                        <Menu
+                            className={classes.headerMenu}
+                            id="UserMenu"
+                            anchorEl={anchorElLogout}
+                            keepMounted
+                            open={Boolean(anchorElLogout)}
+                            onClose={handleCloseLogout}
+                            TransitionComponent={Fade}
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+                            PaperProps={{
+                                style: { minWidth: 200 },
+                            }}
+                        >
+                            <MenuItem onClick={() => {
+                                const token = localStorage.getItem('access_token');
+                                localStorage.removeItem('access_token');
+                                let logoutUrl: any = process.env?.REACT_APP_SSO_LOGOUT_URL;
+                                window.location.href = logoutUrl + token;
+                            }}><ExitToAppIcon className={classes.logoutIcon} />{t('header.logout')}</MenuItem>
+
+                        </Menu>
+
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
                             <img src="/assets/images/logo.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
                         </Box>
