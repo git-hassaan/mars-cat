@@ -70,9 +70,6 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         } else {
             setSnackBarOpen(true);
         }
-
-        // setTimeout(() => {
-        // }, 2000);
     };
 
     useEffect(() => {
