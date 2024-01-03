@@ -84,6 +84,7 @@ const ActionWraper = ({
   const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
+  const [splitAlert, setSplitAlert] = React.useState(false);
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
@@ -250,33 +251,33 @@ const ActionWraper = ({
     }
   });
 
-  const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
-    errorPolicy: 'all',
-    variables: {
-      data: {
-        segmentId: appState.selectedRow.id,
-        tl: appState.selectedLanguage
-      }
-    },
-    onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+  // const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
+  //   errorPolicy: 'all',
+  //   variables: {
+  //     data: {
+  //       segmentId: appState.selectedRow.id,
+  //       tl: appState.selectedLanguage
+  //     }
+  //   },
+  //   onCompleted: (data: any) => {
+  //     // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
-    }, onError: (error: any) => {
+  //     if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+  //       appDispatch({
+  //         type: "QUERY_EXECUTE_FILTERS",
+  //         payload: 2
+  //       });
+  //     } else {
+  //       appDispatch({
+  //         type: "QUERY_EXECUTE_FILTERS",
+  //         payload: 1
+  //       });
+  //     }
+  //   }, onError: (error: any) => {
 
-      alert(error);
-    }
-  });
+  //     alert(error);
+  //   }
+  // });
 
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
@@ -319,7 +320,14 @@ const ActionWraper = ({
 
     if (val === "SPLIT") {
 
-      setSplitModalOpen(true);
+      if (appState.selectedSegments.length === 1) {
+        setSplitModalOpen(true);
+      }
+      else if (appState.selectedSegments.length > 1) {
+        setSplitAlert(true);
+      } else {
+        setSnackBarOpen(true);
+      }
 
       // if (appState.selected) {
       //   if (dotCount() > 1) {
@@ -841,6 +849,7 @@ const ActionWraper = ({
     }
     setSnackBarOpen(false);
     setMTAlert(false);
+    setSplitAlert(false);
   };
 
   useEffect(() => {
@@ -1126,7 +1135,7 @@ const ActionWraper = ({
       </Card>
 
       {splitModalOpen &&
-        <SplitSegment splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} />
+        <SplitSegment splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
       }
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
@@ -1139,6 +1148,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.mtEnableAlert')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.splitAlert')} anchorOrigin={{ vertical, horizontal }} open={splitAlert}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.splitAlert')}
         </Alert>
       </Snackbar>
     </>
