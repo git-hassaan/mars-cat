@@ -263,7 +263,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             color: '#494949',
             marginBottom: '2px'
 
-        }
+        },
+        snackbarContainer: {
+            position: 'fixed',
+        },
     }),
 );
 

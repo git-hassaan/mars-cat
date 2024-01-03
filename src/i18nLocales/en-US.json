@@ -82,7 +82,9 @@
         "selectToSplit": "Select a Segment to Split",
         "noSplit": "Cannot Split a Segment with single sentence",
         "emptyCannotConfirmed": "Empty Segment cannot be Confirmed",
-        "mtEnableAlert": "Machine Translation is not allowed"
+        "mtEnableAlert": "Machine Translation is not allowed",
+        "splitAlert": "Multiple segements cannot be splitted",
+        "splitMismatchAlert": "Source segment content not same as current segment and new segment"
     },
     "verify": {
         "listOfChecks": "List of checks",
