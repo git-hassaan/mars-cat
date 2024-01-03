@@ -64,7 +64,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
     const handleSplit = () => {
 
-        if (sourceText && splittedText && sourceText + splittedText === appState.selectedRow.source) {
+        if (sourceText && splittedText && sourceText.trim() + " " + splittedText.trim() === appState.selectedRow.source) {
             splitSegment();
             closeModal();
         } else {
