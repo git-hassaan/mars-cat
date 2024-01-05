@@ -21,6 +21,8 @@ import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
 import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
+import logout from 'src/helpers/custom-hooks/Logout';
+import LOGOUT from 'src/helpers/mutations/logout';
 
 interface IProps {
     setThemeType: Function,
@@ -64,8 +66,22 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     );
 
     const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
-        PROJECT_DETAIL
+        PROJECT_DETAIL,
     );
+
+    const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
+        errorPolicy: 'all',
+        variables: {
+            token: localStorage.getItem("access_token")
+        },
+        onCompleted: (data: any) => {
+            if (logoutData) {
+                logout();
+            }
+        }, onError: (error: any) => {
+            alert(error + " Logout Error");
+        }
+    });
 
     const [submit, { data: submitData, loading: loadingSubmit }] = useMutation(SUBMIT, {
         errorPolicy: 'all',
@@ -606,12 +622,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 style: { minWidth: 200 },
                             }}
                         >
-                            <MenuItem onClick={() => {
-                                const token = localStorage.getItem('access_token');
-                                localStorage.removeItem('access_token');
-                                let logoutUrl: any = process.env?.REACT_APP_SSO_LOGOUT_URL;
-                                window.location.href = logoutUrl + token;
-                            }}><ExitToAppIcon className={classes.logoutIcon} />{t('header.logout')}</MenuItem>
+                            <MenuItem onClick={() => logoutMutation()}>
+                                <ExitToAppIcon className={classes.logoutIcon} />{t('header.logout')}</MenuItem>
 
                         </Menu>
 
