@@ -20,6 +20,11 @@ const TAG = {
     }
 }
 
+function getLanguageDirection(text: any) {
+    const rtlScriptRegex = /[\u0590-\u08FF\u200F\u202A-\u202E\uFB1D-\uFB4F\u0600-\u06FF\u0750-\u077F\u0591-\u05F4]/;
+    return rtlScriptRegex.test(text) ? 'rtl' : 'ltr';
+}
+
 export const renderTags = (codeText: string) => {
     if (typeof codeText === "undefined") {
         return "";
@@ -29,17 +34,21 @@ export const renderTags = (codeText: string) => {
     }
 
     var baseUrl = 'https://mebackendstage.marshub.com';
-    const languageDirection: any = localStorage.getItem('language');
+    // const languageDirection: any = localStorage.getItem('language');
+
+    const langDirection: any = getLanguageDirection(codeText);
+
     if (codeText.includes('{') && codeText.includes('}')) {
-        if (languageDirection === "ltr") {
+        if (langDirection === "ltr") {
             codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
             codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
-        } else {
+        } else if (langDirection === "rtl") {
             codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
             codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
         }
         codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
     }
+
 
     // if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
 
