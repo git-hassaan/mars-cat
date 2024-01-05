@@ -16,7 +16,6 @@ export const Authentication = (props: any) => {
     const [registerUser, { loading: loadingSegments }] = useMutation(REGISTER_USER_GQL, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
-            // console.log(data);
             // setData(data);
             localStorage.setItem('access_token', token);
 
@@ -47,7 +46,6 @@ export const Authentication = (props: any) => {
 
         setToken(accessToken);
         if (!accessToken) {
-            console.log("Token Debug1 -> No access token in URL.")
             const token = localStorage.getItem('access_token');
 
             if (!token) {
@@ -55,7 +53,6 @@ export const Authentication = (props: any) => {
                 localStorage.setItem('referer', window.location.href);
                 window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
             } else {
-                console.log("Token Debug2 -> Setting token in local storage: ", token)
                 localStorage.setItem('access_token', token);
                 // dispatch(setAuth(token));
             }
@@ -64,8 +61,6 @@ export const Authentication = (props: any) => {
             const email = getUrlParameterValue('email');
             const firstName = name;
             const lastName = getUrlParameterValue('last_name');
-            console.log("Token Debug3 -> Access token from url: ", accessToken)
-            console.log("Token Debug3 -> email: ", email)
             registerUser({
                 variables: {
                     firstName: firstName,
