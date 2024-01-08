@@ -400,7 +400,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
       if (editorHTML && editorHTML.textContent?.trim() === "") {
-        editorHTML.innerHTML = renderTags(row.source)
+        editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+        // editorHTML.innerHTML = renderTags(row.source)
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
@@ -486,11 +487,19 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
+        if (isTrackChanges) {
+          editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+          editorHTML.innerHTML = "<del>" + editorHTML.innerHTML + "</del>";
+          row.target = "<del>" + row.target + "</del>";
+        } else {
+          editorHTML.innerHTML = " ";
+          row.target = "";
+        }
         // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = ' ';
+        // editorHTML.innerHTML = ' ';
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = "";
+        // row.target = "";
         row.isConfirmed = false;
         row.state = "";
         rowsToSave.push(row);
