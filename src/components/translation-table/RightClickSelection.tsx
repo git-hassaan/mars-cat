@@ -283,9 +283,11 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       temp.forEach((element: any) => {
         if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
           element.state = 'reviewed';
+          rowsToConfirm.push(element);
         }
       });
       if (rowsToConfirm.length > 0) {
+
         appDispatch({
           type: "CNFIRM_DATA",
           payload: rowsToConfirm,
