@@ -175,7 +175,10 @@ const TargetKeyDown = (
   // Add Notes (QueryLog, Alt + M)
   if (code === 77 && (event?.altKey || event.metaKey)) {
     event?.preventDefault();
-    changeTab(appState.selectedSegments.length > 1 ? 0 : appState.selectedRow.id)
+    changeTab(appState.selectedSegments.length > 1 ? 0 : appState.selectedRow.id);
+    setTimeout(() => {
+      document.getElementById("qlText")?.focus();
+    }, 500);
   }
 
   // Find and Replace (Alt + S)

@@ -20,6 +20,7 @@ import ANSWER_PUBLIC_QUERY_LOG from 'src/helpers/mutations/answerPublicQueryLog'
 import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_PUBLIC_QUERY_LOGS from 'src/helpers/queries/GetPublicQueryLogs';
 import { FaCheck } from 'react-icons/fa';
+import { renderTags } from 'src/helpers';
 
 
 
@@ -169,7 +170,10 @@ export default function AnswerQueryLog() {
                                     <TableCell style={{ width: '35%' }} className={classes.tblData}>
                                         {logEntry.sourceTxt.length !== 0 &&
                                             <div className={classes.qlSource}>
-                                                Source: {logEntry.sourceTxt}
+                                                <div
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: renderTags("Source: " + logEntry.sourceTxt).replace(/<meta[^>]+>/g, ""),
+                                                    }} />
                                             </div>
                                         }
 

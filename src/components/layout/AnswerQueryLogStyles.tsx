@@ -71,9 +71,11 @@ export const useStyles = makeStyles((theme: Theme) =>
         qlSource: {
             display: 'flex',
             fontSize: '13px',
-            color: '#7d7d7d'
-        }
-
+            color: '#7d7d7d',
+            '& img': {
+                marginRight: '1px'
+            }
+        },
     }),
 );
 
