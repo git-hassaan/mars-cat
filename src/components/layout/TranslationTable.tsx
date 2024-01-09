@@ -237,7 +237,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       data: {
         projectId: headerData?.id,
         fileId: headerData?.files[0]?.id,
-        tl: appState.selectedLanguage
+        tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
@@ -1002,7 +1003,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
-    rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
+    // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
     rowState = row.state;
     setCorrectCursorPosition(row.id, rowHTML);
 

@@ -107,9 +107,9 @@ export const trackChanges = (evt) => {
             range.setEnd(tr.endContainer, tr.endOffset);
             // 在INS标签内执行删除操作, 直接删除内容
             if (nn === "INS") {
-                range.deleteContents();
-                evt.preventDefault();
-                evt.stopPropagation();
+                // range.deleteContents();
+                // evt.preventDefault();
+                // evt.stopPropagation();
                 return;
             }
         }
