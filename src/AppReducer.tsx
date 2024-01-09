@@ -465,7 +465,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         if (isTrackChanges) {
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           doc.innerHTML = "<del>" + doc.innerHTML + "</del>";
-          row.target = "<del>" + row.target + "</del>";
+          row.target = "<del>" + doc.innerHTML + "</del>";
         } else {
           doc.innerHTML = " ";
           row.target = "";
@@ -474,6 +474,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusValue = "";
         row.isConfirmed = false;
         row.state = "";
+        handlePropagation("", row);
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
