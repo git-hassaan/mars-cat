@@ -94,9 +94,14 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
 
   const handleClick = (type: string) => {
     if (
-      type === "UNDO" || type === "REDO" || type === "SHOW_CODE"
+      type === "UNDO" || type === "REDO"
     ) {
       appDispatch({ type: type });
+    }
+    else if (type === "SHOW_CODE") {
+      appDispatch({
+        type: "SHOW_CODE", payload: false,
+      });
     }
     else if (type === "CONFIRM" && appState.selected === 0) {
       // appState.selected === 0

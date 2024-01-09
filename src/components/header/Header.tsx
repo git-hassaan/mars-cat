@@ -113,7 +113,20 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     });
 
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
+        fetchPolicy: 'no-cache',
+        onCompleted: (result) => {
+            if (appState.showCode) {
+                setTimeout(() => {
+                    appDispatch({
+                        type: 'SHOW_CODE',
+                        payload: appState.showCode,
+                    })
+                }, 1500);
+            }
+        },
+    });
+
     const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
     const getQueryParam = (parameterName: any) => {
