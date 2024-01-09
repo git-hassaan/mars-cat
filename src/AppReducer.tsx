@@ -30,6 +30,7 @@ export const initialState: IAppState = {
   searchFilters: {},
   selectedService: {},
   selectedLanguage: {},
+  selectedFile: {},
   searchCounts: {},
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
@@ -172,6 +173,13 @@ const setQueryExecutionFilters = (state: IAppState, action: IAction) => {
 const setSelectedLanguage = (state: IAppState, action: IAction) => {
 
   state.selectedLanguage = action?.payload;
+
+  return { ...state };
+};
+
+const setSelectedFile = (state: IAppState, action: IAction) => {
+
+  state.selectedFile = action?.payload;
 
   return { ...state };
 };
@@ -930,6 +938,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelectedService(state, action);
     case "SELECTED_LANGUAGE":
       return setSelectedLanguage(state, action);
+    case "SELECTED_FILE":
+      return setSelectedFile(state, action);
     case "COPY_TRANSLATION_DATA_DATA":
       return copyTranslationDataToData(state, action);
     case "HANDLE_TRACK_CHANGES":
