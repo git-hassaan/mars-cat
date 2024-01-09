@@ -259,9 +259,14 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
   return state;
 };
 
-const showCode = (state: IAppState) => {
-  let showCode = !state.showCode;
-  if (showCode) {
+const showCode = (state: IAppState, action: IAction) => {
+  let showCode = true;
+  let flag = action.payload;
+  if (!flag) {
+    showCode = !state.showCode
+  }
+
+  if (showCode || flag) {
     state.data.forEach((row: ISegment) => {
       let editor: any = document.getElementById("custom-editor" + row.id);
       let imgTag = [...editor?.querySelectorAll("img")];
@@ -893,7 +898,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "REDO":
       return redo(state);
     case "SHOW_CODE":
-      return showCode(state);
+      return showCode(state, action);
     case "WHITE_SPACES":
       // return showWhiteSpace(state);
       return state;
