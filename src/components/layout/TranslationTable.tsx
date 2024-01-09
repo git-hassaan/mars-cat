@@ -998,7 +998,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
       // }
       // else {
-      rowHTML = row.target;
+      rowHTML = renderTags(row.target);
       // }
     }
 
