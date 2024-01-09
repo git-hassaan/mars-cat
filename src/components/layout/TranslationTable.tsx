@@ -236,7 +236,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
@@ -268,7 +268,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
@@ -325,7 +325,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       data: {
         sl: headerData?.sl?.code,
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
@@ -428,7 +428,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3) ? "accept" : "reject"
       }
@@ -1410,7 +1410,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     data = {
       projectId: headerData.id,
-      fileId: headerData?.files[0]?.id,
+      fileId: appState.selectedFile.id,
       isReplaceAll: false,
       caseSensitive: false,
       find: targetValue,
@@ -1445,7 +1445,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     data = {
       projectId: headerData.id,
-      fileId: headerData?.files[0]?.id,
+      fileId: appState.selectedFile.id,
       isReplaceAll: true,
       caseSensitive: false,
       find: targetValue,

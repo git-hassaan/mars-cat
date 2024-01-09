@@ -192,7 +192,7 @@ const ActionWraper = ({
       data: {
         sl: headerData?.sl?.code,
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: [],
@@ -225,7 +225,7 @@ const ActionWraper = ({
     variables: {
       data: {
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         segmentIds: []
       }
