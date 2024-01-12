@@ -793,6 +793,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
         let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
+        let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
@@ -813,7 +814,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           tStatusValue: row.tStatusValue,
           isPropagationOn: row.isPropagationOn,
           isAT: (row.tStatusType === 'MT' || row.tStatusType === 'cMT'),
-          isConfirmed: row.isConfirmed ? true : false
+          // isConfirmed: row.isConfirmed ? true : false,
+          isConfirmed: true,
+          targetPlain: textContent && textContent
         });
 
         if (!changedRows.includes(row.id)) {
@@ -824,6 +827,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     } else {
       // For Single Segment Save
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
+      let textContent = document?.getElementById("custom-editor" + rows.id)?.textContent;
       if (docContent) {
         // target1 = cleanSave(docContent);
 
@@ -849,7 +853,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           tStatusValue: rows.tStatusValue,
           isPropagationOn: rows.isPropagationOn,
           isAT: (rows.tStatusType === 'MT' || rows.tStatusType === 'cMT'),
-          isConfirmed: rows.isConfirmed ? true : false
+          // isConfirmed: rows.isConfirmed ? true : false,
+          isConfirmed: true,
+          targetPlain: textContent
         });
 
         if (!changedRows.includes(rows.id)) {
