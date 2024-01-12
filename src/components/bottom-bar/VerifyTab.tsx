@@ -46,9 +46,10 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
             GetVerifyResults({
                 variables: {
                     projectId: headerData?.id,
-                    fileId: headerData?.files[0]?.id + "",
+                    fileId: appState.selectedFile.id + "",
                     tl: appState.selectedLanguage,
                 }
+                // headerData?.files[0]?.id
             });
         }
     }, [appState.selectedLanguage, verify, expanded]);

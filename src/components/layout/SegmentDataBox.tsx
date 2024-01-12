@@ -151,7 +151,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         variables: {
             data: {
                 projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
+                fileId: appState.selectedFile.id + "",
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 segmentId: toggle.id ? toggle.id + "" : null,
@@ -290,7 +290,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 GetQueryLogs({
                     variables: {
                         projectId: headerData?.id,
-                        fileId: headerData?.files[0]?.id + "",
+                        fileId: appState.selectedFile.id + "",
                         tl: appState.selectedLanguage,
                     }
                 });

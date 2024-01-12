@@ -30,6 +30,7 @@ export const initialState: IAppState = {
   searchFilters: {},
   selectedService: {},
   selectedLanguage: {},
+  selectedFile: {},
   searchCounts: {},
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
@@ -176,6 +177,13 @@ const setSelectedLanguage = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const setSelectedFile = (state: IAppState, action: IAction) => {
+
+  state.selectedFile = action?.payload;
+
+  return { ...state };
+};
+
 const setHitSearchFilters = (state: IAppState, action: IAction) => {
 
   state.hitSearchFilters = action?.payload;
@@ -251,9 +259,14 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
   return state;
 };
 
-const showCode = (state: IAppState) => {
-  let showCode = !state.showCode;
-  if (showCode) {
+const showCode = (state: IAppState, action: IAction) => {
+  let showCode = true;
+  let flag = action.payload;
+  if (!flag) {
+    showCode = !state.showCode
+  }
+
+  if (showCode || flag) {
     state.data.forEach((row: ISegment) => {
       let editor: any = document.getElementById("custom-editor" + row.id);
       let imgTag = [...editor?.querySelectorAll("img")];
@@ -457,7 +470,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         if (isTrackChanges) {
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           doc.innerHTML = "<del>" + doc.innerHTML + "</del>";
-          row.target = "<del>" + row.target + "</del>";
+          row.target = "<del>" + doc.innerHTML + "</del>";
         } else {
           doc.innerHTML = " ";
           row.target = "";
@@ -466,6 +479,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusValue = "";
         row.isConfirmed = false;
         row.state = "";
+        handlePropagation("", row);
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
@@ -884,7 +898,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "REDO":
       return redo(state);
     case "SHOW_CODE":
-      return showCode(state);
+      return showCode(state, action);
     case "WHITE_SPACES":
       // return showWhiteSpace(state);
       return state;
@@ -930,6 +944,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelectedService(state, action);
     case "SELECTED_LANGUAGE":
       return setSelectedLanguage(state, action);
+    case "SELECTED_FILE":
+      return setSelectedFile(state, action);
     case "COPY_TRANSLATION_DATA_DATA":
       return copyTranslationDataToData(state, action);
     case "HANDLE_TRACK_CHANGES":

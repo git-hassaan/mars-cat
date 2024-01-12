@@ -44,6 +44,7 @@ export interface IAppState {
   selectedRow: any;
   selectedService: any;
   selectedLanguage: any;
+  selectedFile: any;
   searchFilters: any;
   searchCounts: any;
   hitSearchFilters: any;

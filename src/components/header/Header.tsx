@@ -88,7 +88,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         variables: {
             data: {
                 projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
+                fileId: "" + appState.selectedFile.id,
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 submittionConfirmed: submittionConfirmed,
@@ -113,7 +113,20 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     });
 
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
+        fetchPolicy: 'no-cache',
+        onCompleted: (result) => {
+            if (appState.showCode) {
+                setTimeout(() => {
+                    appDispatch({
+                        type: 'SHOW_CODE',
+                        payload: appState.showCode,
+                    })
+                }, 1500);
+            }
+        },
+    });
+
     const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
     const getQueryParam = (parameterName: any) => {
@@ -222,6 +235,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {
             setFileName(headerData?.files.find((it: any) => it.id == fileId)?.filename);
+
+            appDispatch({ type: "SELECTED_FILE", payload: headerData?.files.find((it: any) => it.id == fileId) });
         }
     }, [headerData, fileId]);
 
@@ -549,7 +564,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 onClick={handleToggle}
                                 className={classes.fileNameBtn}
                             >
-                                {fileName}
+                                {/* {fileName}  */}
+                                {appState.selectedFile.filename}
                             </Button>
 
                         </Box>
