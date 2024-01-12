@@ -814,8 +814,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           tStatusValue: row.tStatusValue,
           isPropagationOn: row.isPropagationOn,
           isAT: (row.tStatusType === 'MT' || row.tStatusType === 'cMT'),
-          // isConfirmed: row.isConfirmed ? true : false,
-          isConfirmed: true,
+          isConfirmed: row.isConfirmed ? true : false,
           targetPlain: textContent && textContent
         });
 
@@ -853,8 +852,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           tStatusValue: rows.tStatusValue,
           isPropagationOn: rows.isPropagationOn,
           isAT: (rows.tStatusType === 'MT' || rows.tStatusType === 'cMT'),
-          // isConfirmed: rows.isConfirmed ? true : false,
-          isConfirmed: true,
+          isConfirmed: rows.isConfirmed ? true : false,
           targetPlain: textContent
         });
 
