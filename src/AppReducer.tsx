@@ -202,35 +202,52 @@ const appendTargetChild = (t: string, id: string | number) => {
 const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-  undoHistory.forEach((element: IHistory, index: number) => {
-    if (index === undoHistory.length - 1) {
-      redoHistory = [...redoHistory, { id: element.id, history: element.history }];
-      undoHistory = undoHistory.filter((u: IHistory, i: number) => i !== index);
-      appendTargetChild(element.history, element.id);
+
+  console.log(undoHistory, " undoHistory")
+  console.log(redoHistory, " redoHistory")
+
+  if (undoHistory.length > 0) {
+    let lastUndoN: any, lastUndo: any = undoHistory.pop();
+    lastUndoN = lastUndo;
+
+    const row: any = document.getElementById("custom-editor" + lastUndo.id);
+    // const row: any = document.getElementById("custom-editor" + focus);
+    if (row && lastUndo.history == row.innerHTML) {
+      lastUndoN = undoHistory.pop();
     }
-  });
+
+    redoHistory.push({ id: lastUndo.id, history: row.innerHTML });
+    appendTargetChild(lastUndoN.history, lastUndoN.id);
+  }
+
   return {
     ...state,
-    undoHistory: undoHistory,
-    redoHistory: redoHistory,
+    undoHistory,
+    redoHistory,
   };
 };
 
 const redo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-  redoHistory.forEach((element: IHistory, index: number) => {
-    if (index === redoHistory.length - 1) {
-      undoHistory = [...undoHistory, { id: element.id, history: element.history }];
-      appendTargetChild(element.history, element.id);
-      redoHistory = redoHistory.filter((u: IHistory, i: number) => i !== index);
+
+  if (redoHistory.length > 0) {
+    let lastRedoN: any, lastRedo: any = redoHistory.pop();
+    lastRedoN = lastRedo;
+
+    const row: any = document.getElementById("custom-editor" + lastRedo.id);
+    if (row && lastRedoN.history == row.innerHTML) {
+      lastRedoN = redoHistory.pop();
     }
-  });
+
+    undoHistory.push({ id: lastRedo.id, history: row.innerHTML });
+    appendTargetChild(lastRedoN.history, lastRedoN.id);
+  }
 
   return {
     ...state,
-    undoHistory: undoHistory,
-    redoHistory: redoHistory,
+    undoHistory,
+    redoHistory,
   };
 };
 
@@ -302,11 +319,26 @@ const showCode = (state: IAppState, action: IAction) => {
 
 const addHisotry = (state: IAppState, action: IAction) => {
   focus = action.payload.id;
+
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
   if (maxLimit > 10) {
     state.undoHistory.shift();
   }
-  state.undoHistory = [...state.undoHistory, action.payload];
+
+  let historyPayload = action.payload;
+
+  let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
+  if (selectedHistory.length == 0 && historyPayload.history == '<div></div>') {
+    historyPayload.history = " ";
+  }
+  else if (selectedHistory.length > 0 && selectedHistory[selectedHistory.length - 1].history == historyPayload.history) {
+    return state;
+  }
+
+  state.undoHistory = [...state.undoHistory, historyPayload];
+
+  console.log(state.undoHistory, " state.undoHistory")
+
   return state;
 };
 
