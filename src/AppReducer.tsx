@@ -735,11 +735,8 @@ const confirmData = (state: IAppState, action: IAction) => {
           row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         }
 
-        const segment = document.getElementById("custom-editor" + row.id);
-        if (segment?.textContent?.trim() !== "") {
-          row.isConfirmed = true;
-          updateConfirm = true;
-        }
+        row.isConfirmed = true;
+        updateConfirm = true;
       }
     });
   }
