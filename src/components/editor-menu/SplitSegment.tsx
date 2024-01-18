@@ -19,8 +19,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         variables: {
             data: {
                 segmentId: appState.selectedRow.id,
-                current: sourceText,
-                new: splittedText,
+                current: sourceText.trim(),
+                new: splittedText.trim(),
                 tl: appState.selectedLanguage
             }
         },
