@@ -1089,6 +1089,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: {
             id: row.id,
             history: rowHTML,
+            state: row.state
           },
         });
       }
@@ -1218,6 +1219,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: e.target.innerHTML,
+          state: row.state
         },
       });
     }
@@ -1253,6 +1255,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
+          state: row.state
         },
       });
     }
@@ -1282,6 +1285,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
+          state: row.state
         },
       });
     }
@@ -1310,6 +1314,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
+          state: row.state
         },
       });
     }
@@ -1338,12 +1343,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
-      let rowHtml: any = document.getElementById("custom-editor" + row.id)
+      let rowHtml: any = document.getElementById("custom-editor" + row.id);
+      // alert('s');
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
+          state: row.state
         },
       });
     }

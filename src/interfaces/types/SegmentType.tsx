@@ -24,6 +24,7 @@ export interface ISegment {
 export interface IHistory {
   id: string | number;
   history: string;
+  state: string;
 }
 
 export interface IAppState {
