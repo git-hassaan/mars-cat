@@ -1247,11 +1247,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
+      let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: e.target.innerHTML,
+          history: rowHtml.innerHTML,
         },
       });
     }
@@ -1275,11 +1276,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
+      let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: e.target.innerHTML,
+          history: rowHtml.innerHTML,
         },
       });
     }
@@ -1302,11 +1304,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
+      let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: e.target.innerHTML,
+          history: rowHtml.innerHTML,
         },
       });
     }
@@ -1335,11 +1338,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
+      let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: e.target.innerHTML,
+          history: rowHtml.innerHTML,
         },
       });
     }
@@ -1838,6 +1842,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                     translationData.map((row: ISegment, ind: any) => (
                       <>
                         {row.source != "" ? <TableRow
+                          onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
                           key={row.id}
                           className={`${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                           id={"row" + row?.id}

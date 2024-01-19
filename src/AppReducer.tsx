@@ -191,20 +191,22 @@ const setHitSearchFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const appendTargetChild = (t: string, id: string | number) => {
+const appendTargetChild = (t: any, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
-    editor.innerHTML = "";
-    editor.appendChild(stringToHTML(t));
+    console.log((t), " (t)");
+    console.log(stringToHTML(t), " stringToHTML(t)")
+
+
+    editor.innerHTML = t;
+    // editor.innerHTML = "";
+    // editor.appendChild(t);
   }
 };
 
 const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-
-  console.log(undoHistory, " undoHistory")
-  console.log(redoHistory, " redoHistory")
 
   if (undoHistory.length > 0) {
     let lastUndoN: any, lastUndo: any = undoHistory.pop();
@@ -230,6 +232,9 @@ const undo = (state: IAppState) => {
 const redo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  console.log(undoHistory, " undoHistory")
+  console.log(redoHistory, " redoHistory")
 
   if (redoHistory.length > 0) {
     let lastRedoN: any, lastRedo: any = redoHistory.pop();
@@ -337,8 +342,18 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   state.undoHistory = [...state.undoHistory, historyPayload];
 
-  console.log(state.undoHistory, " state.undoHistory")
+  console.log(state.undoHistory, " state.undoHistory");
+  console.log(state.redoHistory, " state.redoHistory")
 
+  return state;
+};
+
+const setHisotry = (state: IAppState, action: IAction) => {
+  let rowId = action.payload;
+  if (state.undoHistory[state.undoHistory.length - 1].id === rowId
+    && state.undoHistory.filter((item: any) => item.id === rowId).length < 2) {
+    state.undoHistory.pop();
+  }
   return state;
 };
 
@@ -920,6 +935,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return confirmBitUpdate(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
+    case "SET_HISTORY":
+      return setHisotry(state, action);
     case "SET_FONT_SIZE":
       return setFontSize(state, action.payload);
     case "UNDO":

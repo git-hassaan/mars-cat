@@ -911,7 +911,8 @@ const ActionWraper = ({
               <ButtonGroup disableElevation variant="outlined" color="default">
                 <Button
                   // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
-                  disabled={appState.selectedService.isAssigned == 0 ? true : false}
+                  disabled={appState.selectedService.isAssigned == 0 || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                    || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                   onMouseLeave={() => setIsHover(false)}
                   id={
                     item.type === "WHITE_SPACES"
@@ -958,7 +959,10 @@ const ActionWraper = ({
                     placement="bottom-start"
                     open={handleTooltip(item)}
                   >
-                    <Box style={{ opacity: appState.selectedService.isAssigned == 0 ? 0.5 : 1 }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
+                    <Box style={{
+                      opacity: appState.selectedService.isAssigned == 0 || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                        || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
+                    }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
                       {item.icon}
                       <Typography variant="body2">
                         {" "}
