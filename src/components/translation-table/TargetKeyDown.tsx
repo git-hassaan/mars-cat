@@ -46,7 +46,8 @@ const TargetKeyDown = (
       payload: {
         id: appState.selectedRow.id,
         history: rowHtml.innerHTML,
-        state: appState.selectedRow.state
+        state: appState.selectedRow.state,
+        isCopy: 1
       },
     });
   }

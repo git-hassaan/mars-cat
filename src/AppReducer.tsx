@@ -351,11 +351,17 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return state;
   }
 
-  if (selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+  const row: any = document.getElementById("custom-editor" + focus);
+  // console.log(row.innerHTML);
+  // if ((row.innerHTML == '<div></div>' || row.innerHTML.trim() == '') && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+  if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+
     state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
   }
 
   state.undoHistory = [...state.undoHistory, historyPayload];
+  const myUndoHistory = state.undoHistory;
+  // console.log("myUndoHistory: ", myUndoHistory)
 
   return { ...state };
 };
@@ -365,6 +371,8 @@ const setHisotry = (state: IAppState, action: IAction) => {
   if (state.undoHistory[state.undoHistory.length - 1].id === rowId
     && state.undoHistory.filter((item: any) => item.id === rowId).length == 1) {
     state.undoHistory.pop();
+    // state.undoHistory.pop();
+    console.log("myUndoHistory: ", state.undoHistory)
   }
   return state;
 };

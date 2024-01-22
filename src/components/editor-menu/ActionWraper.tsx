@@ -518,10 +518,23 @@ const ActionWraper = ({
       appDispatch({ type: type, payload: copyVal });
     }
     else {
+
       appDispatch({
         type: type,
         payload: appState,
       });
+      if (type === "COPY") {
+        let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: appState.selectedRow.id,
+            history: rowHtml.innerHTML,
+            state: appState.selectedRow.state,
+            isCopy: 1
+          },
+        });
+      }
     }
 
   };
