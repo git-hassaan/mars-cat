@@ -1596,7 +1596,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }
 
   const handleCopySourceToTarget = (row: any) => {
-    if (appState.selectedService.isAssigned !== 0 && !row.isLocked) appDispatch({ type: 'COPY', payload: appState });
+    if (appState.selectedService.isAssigned !== 0 && !row.isLocked) {
+      appDispatch({ type: 'COPY', payload: appState });
+
+      let rowHtmlVal: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: row.id,
+          history: rowHtmlVal.innerHTML,
+          state: row.state,
+          isCopy: 1
+        },
+      });
+    }
   };
 
   const handlePasteText = (e: any) => {
