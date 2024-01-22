@@ -204,9 +204,6 @@ const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
 
-  console.log(undoHistory, " undoHistory in UNDO")
-  console.log(redoHistory, " redoHistory in UNDO")
-
   if (undoHistory.length > 0) {
     let lastUndoN: any, lastUndo: any = undoHistory.pop();
     lastUndoN = lastUndo;
@@ -218,15 +215,12 @@ const undo = (state: IAppState) => {
     // Find all img tags and replace them with their alt values using regEx
     rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
 
-    console.log("lastUndo.history: ", lastUndo.history)
-    console.log("rowHtml: ", rowHtml)
-
     // const row: any = document.getElementById("custom-editor" + focus);
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
     }
 
-    redoHistory.push({ id: lastUndo.id, history: rowHtml, state: state.selectedRow.state });
+    redoHistory.push({ id: lastUndo.id, history: rowHtml, state: state.data.find((row: any) => row.id === lastUndo.id)?.state || "" });
     appendTargetChild(lastUndoN.history, lastUndoN.id);
 
     state.data.forEach((item: any) => {
@@ -246,9 +240,6 @@ const undo = (state: IAppState) => {
 const redo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-
-  console.log(undoHistory, " undoHistory")
-  console.log(redoHistory, " redoHistory")
 
   if (redoHistory.length > 0) {
     let lastRedoN: any, lastRedo: any = redoHistory.pop();
@@ -343,7 +334,6 @@ const showCode = (state: IAppState, action: IAction) => {
 };
 
 const addHisotry = (state: IAppState, action: IAction) => {
-  console.log(action.payload, " action.payload");
 
   focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
@@ -361,20 +351,19 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return state;
   }
 
+  if (selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+  }
+
   state.undoHistory = [...state.undoHistory, historyPayload];
 
-
-  // console.log(historyPayload, " shistoryPayload");
-  // console.log(state.undoHistory, " state.undoHistory");
-  // console.log(state.redoHistory, " state.redoHistory")
   return { ...state };
-  // return state;
 };
 
 const setHisotry = (state: IAppState, action: IAction) => {
   let rowId = action.payload;
   if (state.undoHistory[state.undoHistory.length - 1].id === rowId
-    && state.undoHistory.filter((item: any) => item.id === rowId).length < 2) {
+    && state.undoHistory.filter((item: any) => item.id === rowId).length == 1) {
     state.undoHistory.pop();
   }
   return state;
@@ -440,15 +429,13 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           row.tStatusType = "";
           row.tStatusValue = "";
           // addHisotry(state, {id: row.id, history: row.target, state: row.state})
-          state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
+          // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
           handlePropagation("", row);
           isTrackChanges && saveSegment(row, 1);
         }
       }
     });
   setFocus(editorHTML);
-  console.log(state.undoHistory, "UUNUNNUUNNUDDDDDDDDDOOOOOO");
-  console.log(state.redoHistory, "REDDDDDDOOOOOO")
 
   return { ...state };
 };

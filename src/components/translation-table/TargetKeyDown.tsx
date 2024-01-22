@@ -39,6 +39,16 @@ const TargetKeyDown = (
       type: "COPY",
       payload: appState,
     });
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowHtml.innerHTML,
+        state: appState.selectedRow.state
+      },
+    });
   }
 
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {

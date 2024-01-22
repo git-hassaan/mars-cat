@@ -149,6 +149,16 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "COPY",
       payload: appState,
     });
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowHtml.innerHTML,
+        state: appState.selectedRow.state
+      },
+    });
   };
 
   const onClearTranslation = (e: any) => {
