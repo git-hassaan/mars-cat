@@ -305,7 +305,7 @@ const redo = (state: IAppState) => {
     lastRedoN = lastRedo;
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
-    let rowHtml: any = row.innerHTML;
+    let rowHtml: any = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);;
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
@@ -980,6 +980,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return addHisotry(state, action);
     case "SET_HISTORY":
       return setHisotry(state, action);
+    case "RESET_HISTORY":
+      return {
+        ...state,
+        undoHistory: [],
+        redoHistory: [],
+      };
     case "SET_FONT_SIZE":
       return setFontSize(state, action.payload);
     case "UNDO":
