@@ -164,10 +164,25 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onClearTranslation = (e: any) => {
 
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowVal = rowHtml.innerHTML;
+    let rowState = appState.selectedRow.state;
+
     e?.preventDefault();
     appDispatch({
       type: "CLEAR",
       payload: appState,
+    });
+
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowVal == "" ? " " : rowVal,
+        state: rowState,
+        isClear: 1,
+        isRemovePrev: 1
+      },
     });
 
   };

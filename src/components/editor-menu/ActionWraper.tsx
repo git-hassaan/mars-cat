@@ -399,9 +399,12 @@ const ActionWraper = ({
   };
 
   const handleMenuClick = (index: number, type: string) => {
-
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowVal = rowHtml.innerHTML;
+    let rowState = appState.selectedRow.state;
 
     if (type === "CONFIRM") {
       setSaveAlert('');
@@ -518,11 +521,11 @@ const ActionWraper = ({
       appDispatch({ type: type, payload: copyVal });
     }
     else {
-
       appDispatch({
         type: type,
         payload: appState,
       });
+
       if (type === "COPY") {
         let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
         appDispatch({
@@ -535,6 +538,20 @@ const ActionWraper = ({
           },
         });
       }
+
+      if (type === "CLEAR") {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: appState.selectedRow.id,
+            history: rowVal == "" ? " " : rowVal,
+            state: rowState,
+            isClear: 1,
+            isRemovePrev: 1
+          },
+        });
+      }
+
     }
 
   };

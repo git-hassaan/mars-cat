@@ -200,6 +200,62 @@ const appendTargetChild = (t: any, id: string | number) => {
   }
 };
 
+const setHisotry = (state: IAppState, action: IAction) => {
+  let undoHistory = state.undoHistory;
+  let rowId = action.payload;
+  if (undoHistory[undoHistory.length - 1].id === rowId
+    && undoHistory.filter((item: any) => item.id === rowId).length >= 1) {
+    undoHistory.pop();
+  }
+  state.undoHistory = undoHistory;
+  return state;
+};
+
+const addHisotry = (state: IAppState, action: IAction) => {
+
+  focus = action.payload.id;
+  let maxLimit = state.redoHistory.length + state.undoHistory.length;
+  if (maxLimit > 10) {
+    state.undoHistory.shift();
+  }
+
+  let historyPayload = action.payload;
+  let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
+
+  if (selectedHistory.length == 0 && historyPayload.history == '<div></div>') {
+    historyPayload.history = " ";
+  }
+  else if (selectedHistory.length > 0 && selectedHistory[selectedHistory.length - 1].history == historyPayload.history) {
+    return state;
+  }
+
+  if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+  }
+
+  if (historyPayload.isRemovePrev == 1) {
+    state.undoHistory.pop();
+    state.undoHistory.pop();
+  }
+
+  if (historyPayload.isClear === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: historyPayload.history, state: historyPayload.state }];
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    return { ...state };
+  }
+
+  if (historyPayload.history == "") {
+    historyPayload = {
+      id: historyPayload.id,
+      history: " ",
+      state: historyPayload.state
+    };
+  }
+
+  state.undoHistory = [...state.undoHistory, historyPayload];
+  return { ...state };
+};
+
 const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
@@ -215,7 +271,6 @@ const undo = (state: IAppState) => {
     // Find all img tags and replace them with their alt values using regEx
     rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
 
-    // const row: any = document.getElementById("custom-editor" + focus);
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
     }
@@ -227,7 +282,11 @@ const undo = (state: IAppState) => {
       if (item.id === lastUndoN.id) {
         item.state = lastUndoN.state;
       }
-    })
+    });
+
+    const rowToSave = state.data.find((row: any) => row.id === lastUndoN.id);
+    saveSegment(rowToSave, 1);
+
   }
 
   return {
@@ -246,18 +305,23 @@ const redo = (state: IAppState) => {
     lastRedoN = lastRedo;
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
-    if (row && lastRedoN.history == row.innerHTML) {
+    let rowHtml: any = row.innerHTML;
+
+    if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
     }
 
-    undoHistory.push({ id: lastRedo.id, history: row.innerHTML, state: state.selectedRow.state });
+    undoHistory.push({ id: lastRedo.id, history: rowHtml, state: state.selectedRow.state });
     appendTargetChild(lastRedoN.history, lastRedoN.id);
 
     state.data.forEach((item: any) => {
       if (item.id === lastRedoN.id) {
         item.state = lastRedoN.state;
       }
-    })
+    });
+
+    const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
+    saveSegment(rowToSave, 1);
   }
 
   return {
@@ -331,50 +395,6 @@ const showCode = (state: IAppState, action: IAction) => {
     redoHistory: [],
     showCode: showCode,
   };
-};
-
-const addHisotry = (state: IAppState, action: IAction) => {
-
-  focus = action.payload.id;
-  let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 10) {
-    state.undoHistory.shift();
-  }
-
-  let historyPayload = action.payload;
-
-  let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
-  if (selectedHistory.length == 0 && historyPayload.history == '<div></div>') {
-    historyPayload.history = " ";
-  }
-  else if (selectedHistory.length > 0 && selectedHistory[selectedHistory.length - 1].history == historyPayload.history) {
-    return state;
-  }
-
-  const row: any = document.getElementById("custom-editor" + focus);
-  // console.log(row.innerHTML);
-  // if ((row.innerHTML == '<div></div>' || row.innerHTML.trim() == '') && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-  if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
-  }
-
-  state.undoHistory = [...state.undoHistory, historyPayload];
-  const myUndoHistory = state.undoHistory;
-  // console.log("myUndoHistory: ", myUndoHistory)
-
-  return { ...state };
-};
-
-const setHisotry = (state: IAppState, action: IAction) => {
-  let rowId = action.payload;
-  if (state.undoHistory[state.undoHistory.length - 1].id === rowId
-    && state.undoHistory.filter((item: any) => item.id === rowId).length == 1) {
-    state.undoHistory.pop();
-    // state.undoHistory.pop();
-    console.log("myUndoHistory: ", state.undoHistory)
-  }
-  return state;
 };
 
 const setFocus = (segment: any) => {
@@ -549,7 +569,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusValue = "";
         row.isConfirmed = false;
         row.state = "";
-        handlePropagation("", row);
+        handlePropagation("clear", row);
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
