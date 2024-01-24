@@ -305,6 +305,14 @@ const ActionWraper = ({
     val: any
   ) => {
 
+    const resetHistory: any = [
+      'MERGE',
+      'SPLIT',
+      'SHOW_CODE',
+      'PRE_TRANSLATION',
+      'VERIFY',
+    ];
+
     if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "VERIFY") {
       setMenuItemClicked(val);
     }
@@ -363,6 +371,11 @@ const ActionWraper = ({
 
       appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
     }
+
+    if (resetHistory.includes(val)) {
+      appDispatch({ type: "RESET_HISTORY" })
+    }
+
   };
 
   const handleClose = (index: number) => {
@@ -399,9 +412,28 @@ const ActionWraper = ({
   };
 
   const handleMenuClick = (index: number, type: string) => {
-
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
+
+    const resetHistory: any = [
+      'CONFIRM_SEGMENT',
+      'CONFIRM_CURRENT',
+      'COPY_ALL',
+      'COPY_ALL_PAGES',
+      'CLEAR_ALL',
+      'TRANSLATE_SEGMENT',
+      'TRANSLATE_ALL',
+      'ACCEPT_AND_MOVE',
+      'ACCEPT_CHANGES',
+      'ACCEPT_ALL_CHANGES',
+      'REJECT_AND_MOVE',
+      'REJECT_CHANGES',
+      'REJECT_ALL_CHANGES',
+    ];
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowVal = rowHtml.innerHTML;
+    let rowState = appState.selectedRow.state;
 
     if (type === "CONFIRM") {
       setSaveAlert('');
@@ -518,11 +550,11 @@ const ActionWraper = ({
       appDispatch({ type: type, payload: copyVal });
     }
     else {
-
       appDispatch({
         type: type,
         payload: appState,
       });
+
       if (type === "COPY") {
         let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
         appDispatch({
@@ -535,6 +567,24 @@ const ActionWraper = ({
           },
         });
       }
+
+      if (type === "CLEAR") {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: appState.selectedRow.id,
+            history: rowVal == "" ? " " : rowVal,
+            state: rowState,
+            isClear: 1,
+            isRemovePrev: 1
+          },
+        });
+      }
+
+    }
+
+    if (resetHistory.includes(type)) {
+      appDispatch({ type: "RESET_HISTORY" })
     }
 
   };

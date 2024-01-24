@@ -54,9 +54,25 @@ const TargetKeyDown = (
 
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
+
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowVal = rowHtml.innerHTML;
+    let rowState = appState.selectedRow.state;
+
     appDispatch({
       type: "CLEAR",
       payload: appState,
+    });
+
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowVal == "" ? " " : rowVal,
+        state: rowState,
+        isClear: 1
+      },
     });
   }
 

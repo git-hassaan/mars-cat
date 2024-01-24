@@ -1077,7 +1077,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (rowHTML === row.source)
       onSaveSegments(row, 1)
 
-    if (e) {
+    if (e && e !== "clear") {
       let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
       let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
       let redoFound = lastRedoH && lastRedoH.history === rowHTML;
@@ -1846,6 +1846,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         )}
 
         <Divider />
+
         <Box p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
             <TableContainer className={classes.tableContainer}>
