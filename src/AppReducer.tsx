@@ -213,10 +213,9 @@ const setHisotry = (state: IAppState, action: IAction) => {
 
 const addHisotry = (state: IAppState, action: IAction) => {
 
-  console.log(action.payload, "action.payload.id")
   focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 10) {
+  if (maxLimit > 30) {
     state.undoHistory.shift();
   }
 
