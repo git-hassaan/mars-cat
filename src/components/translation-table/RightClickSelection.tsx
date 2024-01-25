@@ -102,6 +102,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
       });
       ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
+
       break;
 
     case 'unlock':
@@ -117,6 +121,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
       ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
       break;
 
     case 'translated':
@@ -135,8 +142,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       } else {
         setNotConfirmed(true);
       }
-
       ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
       break;
 
     case 'draft':
@@ -147,6 +156,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           }
         });
         ret = temp;
+        setTimeout(() => {
+          appDispatch({ type: "RESET_HISTORY" })
+        }, 500);
       }
       break;
 
@@ -168,6 +180,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
             }
             ret = temp;
+            setTimeout(() => {
+              appDispatch({ type: "RESET_HISTORY" })
+            }, 500);
           }
         }
       });
@@ -268,6 +283,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
       ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
       break;
 
     case 'rejected':
@@ -277,6 +295,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
       ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
       break;
 
     case 'reviewed':
@@ -296,6 +317,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         setNotConfirmed(true);
       }
       ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
       break;
 
     default:

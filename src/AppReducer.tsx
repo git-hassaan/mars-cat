@@ -203,7 +203,7 @@ const appendTargetChild = (t: any, id: string | number) => {
 const setHisotry = (state: IAppState, action: IAction) => {
   let undoHistory = state.undoHistory;
   let rowId = action.payload;
-  if (undoHistory[undoHistory.length - 1].id === rowId
+  if (undoHistory.length > 0 && undoHistory[undoHistory.length - 1].id === rowId
     && undoHistory.filter((item: any) => item.id === rowId).length >= 1) {
     undoHistory.pop();
   }
@@ -215,7 +215,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 10) {
+  if (maxLimit > 30) {
     state.undoHistory.shift();
   }
 
@@ -251,6 +251,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
       state: historyPayload.state
     };
   }
+
 
   state.undoHistory = [...state.undoHistory, historyPayload];
   return { ...state };
