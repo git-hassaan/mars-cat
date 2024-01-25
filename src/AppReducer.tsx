@@ -450,7 +450,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           if (proofreadMode && isTrackChanges) {
             editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
             row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
-          } else if (!proofreadMode) {
+          }
+          else {
             editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
             row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
           }
