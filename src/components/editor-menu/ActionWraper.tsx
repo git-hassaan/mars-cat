@@ -227,7 +227,8 @@ const ActionWraper = ({
         projectId: headerData?.id,
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
-        segmentIds: []
+        segmentIds: [],
+        service: appState.selectedService.code,
       }
     },
     onCompleted: (data: any) => {
