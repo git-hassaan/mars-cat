@@ -85,7 +85,10 @@ const Home = () => {
             GetProjectDetailById({
                 variables: {
                     id: id,
-                    readonly: isRO == "1" ? 1 : 0
+                    readonly: isRO == "1" ? 1 : 0,
+                    fileId: state.selectedFile.id + "",
+                    tl: state.selectedLanguage,
+                    service: state.selectedService.code,
                 }
             });
 
@@ -93,7 +96,10 @@ const Home = () => {
             GetProjectDetailById({
                 variables: {
                     id: projectId,
-                    readonly: isRO == "1" ? 1 : 0
+                    readonly: isRO == "1" ? 1 : 0,
+                    fileId: state.selectedFile.id + "",
+                    tl: state.selectedLanguage,
+                    service: state.selectedService.code,
                 }
             });
         }
