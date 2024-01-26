@@ -1607,7 +1607,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           id: row.id,
           history: rowHtmlVal.innerHTML,
           state: row.state,
-          isCopy: 1
+          isCopy: 2
         },
       });
     }
