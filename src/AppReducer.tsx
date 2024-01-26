@@ -194,7 +194,7 @@ const setHitSearchFilters = (state: IAppState, action: IAction) => {
 const appendTargetChild = (t: any, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
-    editor.innerHTML = renderTags(t);
+    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue));
     // editor.innerHTML = "";
     // editor.appendChild(t);
   }
@@ -215,7 +215,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 30) {
+  if (maxLimit > 60) {
     state.undoHistory.shift();
   }
 
@@ -230,6 +230,10 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+  }
+
+  if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
     state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
   }
 
@@ -306,7 +310,7 @@ const redo = (state: IAppState) => {
     lastRedoN = lastRedo;
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
-    let rowHtml: any = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);;
+    let rowHtml: any = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
