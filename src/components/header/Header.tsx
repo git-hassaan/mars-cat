@@ -106,6 +106,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 } else {
                     setSubmittionConfirmed(false);
                     setShowSubmitSuccess(true);
+                    window.location.reload();
                 }
             }
         }, onError: (error: any) => {
