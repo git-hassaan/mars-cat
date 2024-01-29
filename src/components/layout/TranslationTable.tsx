@@ -1213,16 +1213,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     // console.log(isLocked, 'isLockeddddd')
-    if (findRow === undefined) {
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: row.id,
-          history: e.target.innerHTML,
-          state: row.state
-        },
-      });
-    }
+    // if (findRow === undefined) {
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: row.id,
+        history: e.target.innerHTML,
+        state: row.state
+      },
+    });
+    // }
     setFlag("t");
 
     // Multiple Selection
@@ -2035,7 +2035,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
                                 setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
                             }}
-                            onClick={(e) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); }}
+                            onClick={(e: any) => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target); }}
                             onContextMenu={() => { appState.selected = row.id; handlePropagation(); setPreviusTarget(row.target) }}
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}

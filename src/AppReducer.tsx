@@ -218,8 +218,9 @@ const addHisotry = (state: IAppState, action: IAction) => {
   if (maxLimit > 60) {
     state.undoHistory.shift();
   }
-
   let historyPayload = action.payload;
+  console.log("History1: ", historyPayload);
+
   let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
 
   if (selectedHistory.length == 0 && historyPayload.history == '<div></div>') {
@@ -258,6 +259,8 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
 
   state.undoHistory = [...state.undoHistory, historyPayload];
+
+  console.log("History: ", historyPayload, state.undoHistory);
   return { ...state };
 };
 
