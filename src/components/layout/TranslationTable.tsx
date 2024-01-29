@@ -637,6 +637,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     setTranslationData(appState.data);
     checkPropagation();
+    appDispatch({ type: "RESET_HISTORY" })
   }, [appState.data]);
 
   useEffect(() => {
