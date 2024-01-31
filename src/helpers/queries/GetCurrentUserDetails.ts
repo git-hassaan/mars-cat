@@ -4,7 +4,6 @@ const GET_CURRENT_USER_DETAILS = gql`query getCurrentUserDetails {
         id
         name
         email
-        settings
     }
   }`;
 

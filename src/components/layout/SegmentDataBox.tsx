@@ -138,17 +138,26 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         GET_SEGMENT_MACHINE_TRANSLATION, { fetchPolicy: 'no-cache' }
     );
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
+    let role: any = getQueryParam('role');
+
+
     const [createQueryLog, { loading: loadingPRESegments }] = useMutation(CREATE_QUERY_LOG, {
         errorPolicy: 'all',
         variables: {
             data: {
                 projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
+                fileId: appState.selectedFile.id + "",
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 segmentId: toggle.id ? toggle.id + "" : null,
                 // segmentId: appState.selected ? appState.selectedRow.id + "" : null,
-                content: qlInput
+                content: qlInput,
+                role: role,
             }
         },
         onCompleted: (data: any) => {
@@ -177,6 +186,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 questionId: commentId,
                 answer: qlInput,
                 service: selectedService,
+                role: role,
             }
         },
         onCompleted: (data: any) => {
@@ -273,14 +283,14 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, [data, translationDataFlag]);
 
     useEffect(() => {
-        if (appState.selectedRow) {
+        if (appState.selectedRow && value === "query") {
             let tl: any = appState.selectedRow?.tl;
 
             if (tl) {
                 GetQueryLogs({
                     variables: {
                         projectId: headerData?.id,
-                        fileId: headerData?.files[0]?.id + "",
+                        fileId: appState.selectedFile.id + "",
                         tl: appState.selectedLanguage,
                     }
                 });
@@ -881,7 +891,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                 {t('segmentDataBox.sourceTerm')}
                                                             </Typography>
                                                             <TextField
-                                                                id="tbText"
+                                                                id="tbSource"
                                                                 variant="outlined"
                                                                 size="small"
                                                                 placeholder={t('segmentDataBox.sourceTerm') as any}
@@ -896,6 +906,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                 {t('segmentDataBox.targetTerm')}
                                                             </Typography>
                                                             <TextField
+                                                                id="tbTarget"
                                                                 variant="outlined"
                                                                 size="small"
                                                                 placeholder={t('segmentDataBox.targetTerm') as any}

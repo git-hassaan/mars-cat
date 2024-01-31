@@ -24,6 +24,7 @@ export interface ISegment {
 export interface IHistory {
   id: string | number;
   history: string;
+  state: string;
 }
 
 export interface IAppState {
@@ -44,6 +45,7 @@ export interface IAppState {
   selectedRow: any;
   selectedService: any;
   selectedLanguage: any;
+  selectedFile: any;
   searchFilters: any;
   searchCounts: any;
   hitSearchFilters: any;
@@ -54,7 +56,7 @@ export interface IAppState {
   translationDataLoading: any;
   expandReplace: any;
   segmentFilters: any;
-  // currentUser: any;
+  currentUser: any;
   projectSettings: any;
   isConfirmed: any;
   isActionStateChanged: any;

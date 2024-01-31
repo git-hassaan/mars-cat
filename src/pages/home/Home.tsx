@@ -77,15 +77,28 @@ const Home = () => {
     useEffect(() => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
+
+        console.log(state.selectedLanguage, "AAAAAAAAAAAAA")
+
         let id = getQueryParam('id');
         let isRO = getQueryParam('ro');
+
+        let fileId = getQueryParam('fileId');
+        let tl = getQueryParam('tl');
+        let type = getQueryParam('type');
+
+
+
         // console.log('link id is ', id);
         if (id) {
             setProjectId(id);
             GetProjectDetailById({
                 variables: {
                     id: id,
-                    readonly: isRO == "1" ? 1 : 0
+                    readonly: isRO == "1" ? 1 : 0,
+                    fileId: fileId + "",
+                    tl: tl ? tl : "",
+                    service: type?.toLowerCase(),
                 }
             });
 
@@ -93,7 +106,10 @@ const Home = () => {
             GetProjectDetailById({
                 variables: {
                     id: projectId,
-                    readonly: isRO == "1" ? 1 : 0
+                    readonly: isRO == "1" ? 1 : 0,
+                    fileId: fileId + "",
+                    tl: tl ? tl : "",
+                    service: type?.toLowerCase(),
                 }
             });
         }

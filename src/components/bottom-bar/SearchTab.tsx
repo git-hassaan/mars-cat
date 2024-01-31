@@ -111,7 +111,8 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                     sl: headerData?.sl?.code,
                     tl: appState.selectedLanguage,
                     searchTerm: text,
-                    type: flag === "s" ? "source" : "translation"
+                    type: flag === "s" ? "source" : "translation",
+                    projectId: headerData?.id,
                 }
             }).then(response => {
                 setTimeout(() => {
@@ -145,9 +146,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                     tmName: concordanceData[i].tmName
                 });
             }
-            dataRows = dataRows.filter((item: any) => item.target.includes(text))
+            dataRows = dataRows.filter((item: any) => item.target.includes(text) || item.source.includes(text));
             setConcordanceData(dataRows);
-            setLoading(false)
+            setLoading(false);
         }
 
     }, [data, appState.selected]);
@@ -244,7 +245,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                         <Box className={classes.loader}>
                             <CircularProgress />
                         </Box> : (
-                            concordanceData.length > 0 ?
+                            concordanceData && concordanceData.length > 0 ?
                                 <TableContainer>
                                     <Table className={classes.searchTable}>
                                         <TableBody>

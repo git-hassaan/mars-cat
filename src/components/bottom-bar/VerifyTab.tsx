@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box, Select } from "@material-ui/core";
+import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box, Select, CircularProgress } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 import { useTranslation } from 'react-i18next';
@@ -12,9 +12,10 @@ interface IProps {
     appState: any,
     headerData: any,
     appDispatch: any,
+    expanded: any,
 }
 
-const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps) => {
+const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
 
@@ -24,7 +25,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
     const [tableData, setTableData]: any = useState([]);
     const [filteredTableData, setFilteredTableData]: any = useState([]);
 
-    const [GetVerifyResults, { data: GetVerifyResultsData, error: GetVerifyResultsError }] = useLazyQuery(
+    const [GetVerifyResults, { data: GetVerifyResultsData, loading: loadingVerifyTab, error: GetVerifyResultsError }] = useLazyQuery(
         GET_VERIFY_RESULTS, { fetchPolicy: 'no-cache' }
     );
 
@@ -41,14 +42,17 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
 
 
     useEffect(() => {
-        GetVerifyResults({
-            variables: {
-                projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
-                tl: appState.selectedLanguage,
-            }
-        });
-    }, [appState.selectedLanguage, verify]);
+        if (value === "verify" && expanded) {
+            GetVerifyResults({
+                variables: {
+                    projectId: headerData?.id,
+                    fileId: appState.selectedFile.id + "",
+                    tl: appState.selectedLanguage,
+                }
+                // headerData?.files[0]?.id
+            });
+        }
+    }, [appState.selectedLanguage, verify, expanded]);
 
     useEffect(() => {
         if (GetVerifyResultsData) {
@@ -138,46 +142,52 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch }: IProps)
     return (
         <TabPanel value={value} index="verify">
             <>
-                {tableData.length > 0 ?
-                    <TableContainer>
-                        <Table className={classes.QATable}>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.segment')}</TableCell>
-                                    <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.details')}</TableCell>
-                                    <TableCell style={{ textTransform: 'capitalize' }} align="center">
-                                        <Select
-                                            className={classes.filterSelect}
-                                            native
-                                            value={filter}
-                                            onChange={(e: any) => { setFilter(e?.target.value); }}
-                                            label={t('verifyResult.severity')}
-                                            inputProps={{
-                                                name: 'Severity', // Set the name to 'Severity'
-                                                id: 'outlined-age-native-simple',
-                                            }}
-                                        >
-                                            <option style={{ display: 'none' }} value={""} selected>Severity</option>
-                                            <option value={"All"} >All</option>
-                                            <option value={"Error"} >Error</option>
-                                            <option value={"Warning"} >Warning</option>
-                                            <option value={"Note"}>Note</option>
-                                        </Select>
-                                    </TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {filteredTableData.map((row: any, index: any) => (
-                                    <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
-                                        <TableCell>{row.countId}</TableCell>
-                                        <TableCell>{row.details}</TableCell>
-                                        <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
+                {loadingVerifyTab ?
+                    <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
+                        <CircularProgress disableShrink />
+                    </Box> :
+
+                    tableData.length === 0 ?
+                        <CustomNoRowsOverlay /> :
+                        <TableContainer>
+                            <Table className={classes.QATable}>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.segment')}</TableCell>
+                                        <TableCell style={{ textTransform: 'capitalize' }} align="center">{t('verifyResult.details')}</TableCell>
+                                        <TableCell style={{ textTransform: 'capitalize' }} align="center">
+                                            <Select
+                                                className={classes.filterSelect}
+                                                native
+                                                value={filter}
+                                                onChange={(e: any) => { setFilter(e?.target.value); }}
+                                                label={t('verifyResult.severity')}
+                                                inputProps={{
+                                                    name: 'Severity', // Set the name to 'Severity'
+                                                    id: 'outlined-age-native-simple',
+                                                }}
+                                            >
+                                                <option style={{ display: 'none' }} value={""} selected>Severity</option>
+                                                <option value={"All"} >All</option>
+                                                <option value={"Error"} >Error</option>
+                                                <option value={"Warning"} >Warning</option>
+                                                <option value={"Note"}>Note</option>
+                                            </Select>
+                                        </TableCell>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                    : <CustomNoRowsOverlay />
+                                </TableHead>
+                                <TableBody>
+                                    {filteredTableData.map((row: any, index: any) => (
+                                        <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
+                                            <TableCell>{row.countId}</TableCell>
+                                            <TableCell>{row.details}</TableCell>
+                                            <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+
                 }
             </>
         </TabPanel >

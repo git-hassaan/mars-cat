@@ -183,6 +183,90 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#ffffff !important'
             }
         },
+        splitModal: {
+            position: 'absolute' as 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '50%',
+            backgroundColor: '#ffffff',
+            border: '1px solid #dedede',
+            borderRadius: '4px',
+            boxShadow: '24',
+        },
+
+        splitModalTitle: {
+            padding: '16px 20px 16px 20px',
+            borderBottom: '1px solid #dedede',
+            fontSize: '20px',
+            fontWeight: 'bold'
+        },
+        splitModalBody: {
+            padding: '20px',
+        },
+        splitModalFooter: {
+            padding: '16px 20px 16px 20px',
+            borderTop: '1px solid #dedede',
+            display: 'flex',
+            justifyContent: 'right'
+        },
+        textArea: {
+            width: '100%',
+            borderRadius: '4px',
+            borderColor: '#dedede',
+        },
+        footerWrap: {
+            '&.MuiSvgIcon-root': {
+                color: 'red !important',
+                fill: 'red !important'
+            },
+        },
+        splitText: {
+            width: '100%',
+            '& fieldset': {
+                border: '1px solid #E5E5E5',
+                filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
+            },
+            '& .MuiInputBase-root': {
+                padding: '13px 16px',
+
+            },
+            '& .MuiInputLabel-outlined': {
+                transform: 'translate(16px, 13px) scale(1)',
+                fontSize: 12,
+            },
+            '& .MuiInputLabel-outlined.MuiInputLabel-shrink': {
+                transform: 'translate(14px, -4px) scale(0.9) !important'
+            },
+            '& textarea': {
+                fontSize: 13,
+                padding: '13px 16px',
+            },
+            '& .MuiOutlinedInput-root.Mui-focused': {
+                '& fieldset': {
+                    border: '1px solid #f77d3d !important',
+                    outline: 'none !important'
+                }
+            },
+            '& .MuiOutlinedInput-root': {
+                '&:hover fieldset': {
+                    borderColor: '#E5E5E5',
+                },
+            },
+            '& .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-formControl.MuiInputBase-multiline.MuiOutlinedInput-multiline': {
+                padding: 0,
+            }
+        },
+        splitHeading: {
+            fontSize: '14px',
+            fontWeight: 400,
+            color: '#494949',
+            marginBottom: '2px'
+
+        },
+        snackbarContainer: {
+            position: 'fixed',
+        },
     }),
 );
 

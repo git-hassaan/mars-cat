@@ -20,6 +20,9 @@ import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
 import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
+import ExitToAppIcon from '@material-ui/icons/ExitToApp';
+import logout from 'src/helpers/custom-hooks/Logout';
+import LOGOUT from 'src/helpers/mutations/logout';
 
 interface IProps {
     setThemeType: Function,
@@ -39,6 +42,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [anchorElLogout, setAnchorElLogout] = useState<null | HTMLElement>(null);
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
 
@@ -52,41 +56,78 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [toggleProgress, setToggleProgress] = useState(false);
     const [submitAlert, setSubmitAlert] = useState(false);
     const [showSubmitError, setShowSubmitError] = useState(false);
-
+    const [showSubmitSuccess, setShowSubmitSuccess] = useState(false);
+    const [submittionConfirmed, setSubmittionConfirmed] = useState(false);
 
     const navigate = useNavigate();
 
-    // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-    //     GET_CURRENT_USER_DETAILS
-    // );
+    const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
+        GET_CURRENT_USER_DETAILS
+    );
 
     const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
-        PROJECT_DETAIL
+        PROJECT_DETAIL,
     );
+
+    const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
+        errorPolicy: 'all',
+        variables: {
+            token: localStorage.getItem("access_token")
+        },
+        onCompleted: (data: any) => {
+            if (logoutData) {
+                logout();
+            }
+        }, onError: (error: any) => {
+            alert(error + " Logout Error");
+        }
+    });
 
     const [submit, { data: submitData, loading: loadingSubmit }] = useMutation(SUBMIT, {
         errorPolicy: 'all',
         variables: {
             data: {
                 projectId: headerData?.id,
-                fileId: headerData?.files[0]?.id + "",
+                fileId: "" + appState.selectedFile.id,
                 tl: appState.selectedLanguage,
+                service: appState.selectedService.code,
+                submittionConfirmed: submittionConfirmed,
             }
         },
         onCompleted: (data: any) => {
 
-            if (data.submit.error) {
+            if (data.submit.error !== "") {
                 setShowSubmitError(data.submit.error);
                 setSubmitAlert(true);
+            } else {
+                if (submittionConfirmed == false) {
+                    setSubmittionConfirmed(true);
+                    submit();
+                } else {
+                    setSubmittionConfirmed(false);
+                    setShowSubmitSuccess(true);
+                    window.location.reload();
+                }
             }
-
         }, onError: (error: any) => {
-
-            alert(error + "4");
+            alert(error + " Server Error");
         }
     });
 
-    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, { fetchPolicy: 'no-cache' }); // none
+    const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
+        fetchPolicy: 'no-cache',
+        onCompleted: (result) => {
+            if (appState.showCode) {
+                setTimeout(() => {
+                    appDispatch({
+                        type: 'SHOW_CODE',
+                        payload: appState.showCode,
+                    })
+                }, 1500);
+            }
+        },
+    });
+
     const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
     const getQueryParam = (parameterName: any) => {
@@ -125,21 +166,21 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, []);
 
     useEffect(() => {
-        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc || !isSetLang) {
+        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc || !isSetLang || !anchorElLogout) {
             setTimeout(function () {
                 document.body.removeAttribute("style");
                 document.body.classList.remove("fixed-position");
                 document.body.classList.remove("open")
             }, 1);
         }
-        if (openSetting || openShortcut || anchorEl || isSelectDoc || isSetLang) {
+        if (openSetting || openShortcut || anchorEl || isSelectDoc || isSetLang || anchorElLogout) {
             setTimeout(function () {
                 document.body.removeAttribute("style");
                 document.body.classList.add("fixed-position");
                 document.body.classList.add("open")
             }, 1);
         }
-    }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang]);
+    }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang, anchorElLogout]);
 
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
 
@@ -177,6 +218,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFileId(+urlFileVal);
         }
 
+        getCurrentUserDetails();
+
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
@@ -193,12 +236,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {
             setFileName(headerData?.files.find((it: any) => it.id == fileId)?.filename);
+
+            appDispatch({ type: "SELECTED_FILE", payload: headerData?.files.find((it: any) => it.id == fileId) });
         }
     }, [headerData, fileId]);
 
-    // useEffect(() => {
-    //     appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-    // }, [userData]);
+    useEffect(() => {
+        appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
+    }, [userData]);
 
     useEffect(() => {
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
@@ -286,6 +331,16 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setAnchorEl(null);
     };
 
+    const handleClickLogout = (event: MouseEvent<HTMLElement>) => {
+        setAnchorElLogout(event.currentTarget);
+    };
+
+    const handleCloseLogout = () => {
+        setAnchorElLogout(null);
+    };
+
+
+
     const urlServiceVal = getQueryParam('type');
 
     let serviceVal = headerData.services.find((item: any) => item.name == urlServiceVal);
@@ -299,8 +354,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
-        setOpen((prevOpen) => !prevOpen);
+        setOpen((prevOpen: any) => !prevOpen);
     };
+
     const handleCloseFile = (event: React.MouseEvent<EventTarget>, name: string, item: any) => {
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
@@ -312,24 +368,43 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
     };
 
+    const [firstTimeLoad, setFirstTimeLoad] = useState(false);
+
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        if (!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+
+            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        }
     }, [service, currentRole]);
 
     useEffect(() => {
         appDispatch({ type: "SELECTED_LANGUAGE", payload: targetLang, pagination: null });
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        if (!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+        }
     }, [targetLang, currentRole]);
 
 
     useEffect(() => {
-        navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+        if (!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+        }
     }, [roVal]);
 
     useEffect(() => {
-        if (startVal && endVal) {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+        if (!firstTimeLoad) {
+            setFirstTimeLoad(true);
+        } else {
+            if (startVal && endVal) {
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+            }
         }
     }, [startVal, endVal]);
 
@@ -425,6 +500,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             return;
         }
         setSubmitAlert(false);
+        setShowSubmitSuccess(false);
     };
 
     return (
@@ -489,7 +565,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 onClick={handleToggle}
                                 className={classes.fileNameBtn}
                             >
-                                {fileName}
+                                {/* {fileName}  */}
+                                {appState.selectedFile.filename}
                             </Button>
 
                         </Box>
@@ -503,25 +580,28 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 <Typography component={'span'} variant="body2"><Trans i18nKey="header.submit" /></Typography>
                             </Box>
                         </Button>
+
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>
                             <Icons.SettingsIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2">{t('header.settings')}</Typography>
                             </Box>
                         </Button>
+
                         <Button color="inherit" onClick={() => setOpenShortcut(true)}>
                             <Icons.LayersIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2">{t('header.shortcut')}</Typography>
                             </Box>
                         </Button>
+
                         <Button color="inherit">
                             <Icons.LiveHelpIcon color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
                             </Box>
                         </Button>
-
+                        {/* 
                         <Button color="inherit"
                             onClick={() => {
                                 const token = localStorage.getItem('access_token');
@@ -531,9 +611,39 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             }}>
                             <Icons.SupervisedUserCircle color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">{t('header.logout')}</Typography>
+
+                                <Typography component={'span'} variant="body2">{userData?.getCurrentUserDetails?.name}</Typography>
+                            </Box>
+                        </Button> */}
+
+
+
+
+                        <Button aria-controls="simple-menu" aria-haspopup="true" onClick={handleClickLogout}>
+                            <Icons.SupervisedUserCircle color="action" fontSize="medium" />
+                            <Box ml={0.3}>
+                                {userData?.getCurrentUserDetails?.name}
                             </Box>
                         </Button>
+                        <Menu
+                            className={classes.headerMenu}
+                            id="UserMenu"
+                            anchorEl={anchorElLogout}
+                            keepMounted
+                            open={Boolean(anchorElLogout)}
+                            onClose={handleCloseLogout}
+                            TransitionComponent={Fade}
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+                            PaperProps={{
+                                style: { minWidth: 200 },
+                            }}
+                        >
+                            <MenuItem onClick={() => logoutMutation()}>
+                                <ExitToAppIcon className={classes.logoutIcon} />{t('header.logout')}</MenuItem>
+
+                        </Menu>
+
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
                             <img src="/assets/images/logo.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
                         </Box>
@@ -556,6 +666,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 autoHideDuration={4000} onClose={handleSnackBarClose}>
                 <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
                     {showSubmitError}
+                </Alert>
+            </Snackbar>
+
+            <Snackbar className={classes.snackBarStyles} key={t('header.submitProject')} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={showSubmitSuccess}
+                autoHideDuration={4000} onClose={handleSnackBarClose}>
+                <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="success" style={{ backgroundColor: "#F77D3D" }}>
+                    {t('header.submitProject')}
                 </Alert>
             </Snackbar>
         </>

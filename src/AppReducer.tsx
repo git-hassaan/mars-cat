@@ -30,6 +30,7 @@ export const initialState: IAppState = {
   searchFilters: {},
   selectedService: {},
   selectedLanguage: {},
+  selectedFile: {},
   searchCounts: {},
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
@@ -39,7 +40,7 @@ export const initialState: IAppState = {
   translationDataLoading: true,
   expandReplace: false,
   segmentFilters: {},
-  // currentUser: {},
+  currentUser: {},
   projectSettings: [],
   isConfirmed: 0,
   isActionStateChanged: 0,
@@ -75,7 +76,7 @@ const setSelected = (state: IAppState, action: IAction) => {
   isTrackChanges = action?.payload.isTrackChanges;
   let r: any = state.data.find((item: any) => item.id === focus);
   if (r) {
-    state.selectedSegments = [r]
+    // state.selectedSegments = [r]
     state.selectedRow = r;
   }
 
@@ -120,12 +121,12 @@ const setSegmentFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-// const setCurrentUser = (state: IAppState, action: IAction) => {
+const setCurrentUser = (state: IAppState, action: IAction) => {
 
-//   state.currentUser = action?.payload;
+  state.currentUser = action?.payload;
 
-//   return { ...state };
-// };
+  return { ...state };
+};
 
 const setProjectSettings = (state: IAppState, action: IAction) => {
 
@@ -176,6 +177,13 @@ const setSelectedLanguage = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const setSelectedFile = (state: IAppState, action: IAction) => {
+
+  state.selectedFile = action?.payload;
+
+  return { ...state };
+};
+
 const setHitSearchFilters = (state: IAppState, action: IAction) => {
 
   state.hitSearchFilters = action?.payload;
@@ -183,46 +191,151 @@ const setHitSearchFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const appendTargetChild = (t: string, id: string | number) => {
+const appendTargetChild = (t: any, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
-    editor.innerHTML = "";
-    editor.appendChild(stringToHTML(t));
+    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue));
+    // editor.innerHTML = "";
+    // editor.appendChild(t);
   }
+};
+
+const setHisotry = (state: IAppState, action: IAction) => {
+  let undoHistory = state.undoHistory;
+  let rowId = action.payload;
+  if (undoHistory.length > 0 && undoHistory[undoHistory.length - 1].id === rowId
+    && undoHistory.filter((item: any) => item.id === rowId).length >= 1) {
+    undoHistory.pop();
+  }
+  state.undoHistory = undoHistory;
+  return state;
+};
+
+const addHisotry = (state: IAppState, action: IAction) => {
+
+  focus = action.payload.id;
+  let maxLimit = state.redoHistory.length + state.undoHistory.length;
+  if (maxLimit > 60) {
+    state.undoHistory.shift();
+  }
+  let historyPayload = action.payload;
+  console.log("History1: ", historyPayload);
+
+  let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
+
+  if (selectedHistory.length == 0 && historyPayload.history == '<div></div>') {
+    historyPayload.history = " ";
+  }
+  else if (selectedHistory.length > 0 && selectedHistory[selectedHistory.length - 1].history == historyPayload.history) {
+    return state;
+  }
+
+  if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+  }
+
+  if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+  }
+
+  if (historyPayload.isRemovePrev == 1) {
+    state.undoHistory.pop();
+    state.undoHistory.pop();
+  }
+
+  if (historyPayload.isClear === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: historyPayload.history, state: historyPayload.state }];
+    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    return { ...state };
+  }
+
+  if (historyPayload.history == "") {
+    historyPayload = {
+      id: historyPayload.id,
+      history: " ",
+      state: historyPayload.state
+    };
+  }
+
+
+  state.undoHistory = [...state.undoHistory, historyPayload];
+
+  console.log("History: ", historyPayload, state.undoHistory);
+  return { ...state };
 };
 
 const undo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-  undoHistory.forEach((element: IHistory, index: number) => {
-    if (index === undoHistory.length - 1) {
-      redoHistory = [...redoHistory, { id: element.id, history: element.history }];
-      undoHistory = undoHistory.filter((u: IHistory, i: number) => i !== index);
-      appendTargetChild(element.history, element.id);
+
+  if (undoHistory.length > 0) {
+    let lastUndoN: any, lastUndo: any = undoHistory.pop();
+    lastUndoN = lastUndo;
+
+    const row: any = document.getElementById("custom-editor" + lastUndo.id);
+
+    let rowHtml = row.innerHTML;
+
+    // Find all img tags and replace them with their alt values using regEx
+    rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+
+    if (row && lastUndo.history == rowHtml) {
+      lastUndoN = undoHistory.pop();
     }
-  });
+
+    redoHistory.push({ id: lastUndo.id, history: rowHtml, state: state.data.find((row: any) => row.id === lastUndo.id)?.state || "" });
+    appendTargetChild(lastUndoN.history, lastUndoN.id);
+
+    state.data.forEach((item: any) => {
+      if (item.id === lastUndoN.id) {
+        item.state = lastUndoN.state;
+      }
+    });
+
+    const rowToSave = state.data.find((row: any) => row.id === lastUndoN.id);
+    saveSegment(rowToSave, 1);
+
+  }
+
   return {
     ...state,
-    undoHistory: undoHistory,
-    redoHistory: redoHistory,
+    undoHistory,
+    redoHistory,
   };
 };
 
 const redo = (state: IAppState) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
-  redoHistory.forEach((element: IHistory, index: number) => {
-    if (index === redoHistory.length - 1) {
-      undoHistory = [...undoHistory, { id: element.id, history: element.history }];
-      appendTargetChild(element.history, element.id);
-      redoHistory = redoHistory.filter((u: IHistory, i: number) => i !== index);
+
+  if (redoHistory.length > 0) {
+    let lastRedoN: any, lastRedo: any = redoHistory.pop();
+    lastRedoN = lastRedo;
+
+    const row: any = document.getElementById("custom-editor" + lastRedo.id);
+    let rowHtml: any = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+
+    if (row && lastRedoN.history == rowHtml) {
+      lastRedoN = redoHistory.pop();
     }
-  });
+
+    undoHistory.push({ id: lastRedo.id, history: rowHtml, state: state.selectedRow.state });
+    appendTargetChild(lastRedoN.history, lastRedoN.id);
+
+    state.data.forEach((item: any) => {
+      if (item.id === lastRedoN.id) {
+        item.state = lastRedoN.state;
+      }
+    });
+
+    const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
+    saveSegment(rowToSave, 1);
+  }
 
   return {
     ...state,
-    undoHistory: undoHistory,
-    redoHistory: redoHistory,
+    undoHistory,
+    redoHistory,
   };
 };
 
@@ -251,9 +364,14 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
   return state;
 };
 
-const showCode = (state: IAppState) => {
-  let showCode = !state.showCode;
-  if (showCode) {
+const showCode = (state: IAppState, action: IAction) => {
+  let showCode = true;
+  let flag = action.payload;
+  if (!flag) {
+    showCode = !state.showCode
+  }
+
+  if (showCode || flag) {
     state.data.forEach((row: ISegment) => {
       let editor: any = document.getElementById("custom-editor" + row.id);
       let imgTag = [...editor?.querySelectorAll("img")];
@@ -285,16 +403,6 @@ const showCode = (state: IAppState) => {
     redoHistory: [],
     showCode: showCode,
   };
-};
-
-const addHisotry = (state: IAppState, action: IAction) => {
-  focus = action.payload.id;
-  let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 10) {
-    state.undoHistory.shift();
-  }
-  state.undoHistory = [...state.undoHistory, action.payload];
-  return state;
 };
 
 const setFocus = (segment: any) => {
@@ -350,18 +458,22 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           if (proofreadMode && isTrackChanges) {
             editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
             row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
-          } else if (!proofreadMode) {
+          }
+          else {
             editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
             row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
           }
           row.tStatusType = "";
           row.tStatusValue = "";
+          // addHisotry(state, {id: row.id, history: row.target, state: row.state})
+          // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
           handlePropagation("", row);
           isTrackChanges && saveSegment(row, 1);
         }
       }
     });
   setFocus(editorHTML);
+
   return { ...state };
 };
 
@@ -400,7 +512,8 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
       if (editorHTML && editorHTML.textContent?.trim() === "") {
-        editorHTML.innerHTML = renderTags(row.source)
+        editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+        // editorHTML.innerHTML = renderTags(row.source)
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
@@ -456,7 +569,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         if (isTrackChanges) {
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           doc.innerHTML = "<del>" + doc.innerHTML + "</del>";
-          row.target = "<del>" + row.target + "</del>";
+          row.target = "<del>" + doc.innerHTML + "</del>";
         } else {
           doc.innerHTML = " ";
           row.target = "";
@@ -465,6 +578,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusValue = "";
         row.isConfirmed = false;
         row.state = "";
+        handlePropagation("clear", row);
         saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
@@ -486,11 +600,19 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
+        if (isTrackChanges) {
+          editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+          editorHTML.innerHTML = "<del>" + editorHTML.innerHTML + "</del>";
+          row.target = "<del>" + row.target + "</del>";
+        } else {
+          editorHTML.innerHTML = " ";
+          row.target = "";
+        }
         // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        editorHTML.innerHTML = ' ';
+        // editorHTML.innerHTML = ' ';
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = "";
+        // row.target = "";
         row.isConfirmed = false;
         row.state = "";
         rowsToSave.push(row);
@@ -667,17 +789,23 @@ const confirmData = (state: IAppState, action: IAction) => {
   let updateConfirm = false;
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
-      if (row.isLocked === false) {
-        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-        const segment = document.getElementById("custom-editor" + row.id)
-        if (segment?.textContent?.trim() !== "") {
-          row.isConfirmed = true;
-          if (row.isConfirmed === true) {
-            updateConfirm = true;
-          }
+      if (!row.isLocked) {
+        if (row.isPropagationOn === 1) {
+          const matchingRows = state.data.filter(
+            otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source) || row.id === otherRow.id
+          );
+
+          matchingRows.forEach(matchingRow => {
+            matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+          });
+        } else {
+          row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         }
+
+        row.isConfirmed = true;
+        updateConfirm = true;
       }
-    })
+    });
   }
   else {
     if (rowsToSave.isLocked === false) {
@@ -859,6 +987,14 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return confirmBitUpdate(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
+    case "SET_HISTORY":
+      return setHisotry(state, action);
+    case "RESET_HISTORY":
+      return {
+        ...state,
+        undoHistory: [],
+        redoHistory: [],
+      };
     case "SET_FONT_SIZE":
       return setFontSize(state, action.payload);
     case "UNDO":
@@ -866,7 +1002,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "REDO":
       return redo(state);
     case "SHOW_CODE":
-      return showCode(state);
+      return showCode(state, action);
     case "WHITE_SPACES":
       // return showWhiteSpace(state);
       return state;
@@ -912,6 +1048,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setSelectedService(state, action);
     case "SELECTED_LANGUAGE":
       return setSelectedLanguage(state, action);
+    case "SELECTED_FILE":
+      return setSelectedFile(state, action);
     case "COPY_TRANSLATION_DATA_DATA":
       return copyTranslationDataToData(state, action);
     case "HANDLE_TRACK_CHANGES":
@@ -928,8 +1066,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":
       return setSegmentFilters(state, action);
-    // case "SET_CURRENT_USER":
-    //   return setCurrentUser(state, action);
+    case "SET_CURRENT_USER":
+      return setCurrentUser(state, action);
     case "SET_PROJECT_SETTINGS":
       return setProjectSettings(state, action);
     case "SET_ACTION_STATE_CHANGED":

@@ -40,7 +40,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
 
-    const [GetSegmentHistory, { data, error }] = useLazyQuery(
+    const [GetSegmentHistory, { data, loading: loadingHistoryTab, error }] = useLazyQuery(
         SEGMENT_HISTORY, { fetchPolicy: 'no-cache' }
     );
 
@@ -48,7 +48,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         let tl = appState.selectedLanguage;
         let sourceSegmentId = appState.selectedRow?.sSegmentId;
 
-        if (sourceSegmentId) {
+        if (sourceSegmentId && expanded && value === "history") {
             GetSegmentHistory({
                 variables: {
                     sourceSegmentId: sourceSegmentId,
@@ -195,19 +195,22 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             value={value}
                             data={data}
                             source={appState?.selectedRow?.source}
-
+                            loadingHistoryTab={loadingHistoryTab}
                         />
                         <VerifyTab
                             headerData={headerData}
                             appState={appState}
                             verify={verify}
                             value={value}
-                            appDispatch={appDispatch} />
+                            appDispatch={appDispatch}
+                            expanded={expanded}
+                        />
                         <QAReport
                             value={value}
                             appState={appState}
                             appDispatch={appDispatch}
                             headerData={headerData}
+                            expanded={expanded}
                         />
                     </Box>
                 </AccordionDetails>

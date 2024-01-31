@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from "react";
-import {gql, useMutation} from '@apollo/client';
+import React, { useEffect, useState } from "react";
+import { gql, useMutation } from '@apollo/client';
 
 const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastName: String!, $email: String, $accessToken: String){
     registerUser(firstName: $firstName,lastName: $lastName,email: $email, accessToken: $accessToken ) {
@@ -13,21 +13,20 @@ export const Authentication = (props: any) => {
 
     const [token, setToken] = useState('');
 
-    const [registerUser, {loading: loadingSegments}] = useMutation(REGISTER_USER_GQL, {
+    const [registerUser, { loading: loadingSegments }] = useMutation(REGISTER_USER_GQL, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
-            // console.log(data);
             // setData(data);
             localStorage.setItem('access_token', token);
 
             const url = localStorage.getItem('referer');
-            if(url && typeof url != "undefined") {
+            if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
                 window.location.href = url;
-            }else{
+            } else {
                 window.location.href = '/';
             }
-            
+
         }, onError: (error: any) => {
 
             alert(error);
@@ -51,7 +50,7 @@ export const Authentication = (props: any) => {
 
             if (!token) {
                 // setIsRedirecting(true);
-                localStorage.setItem('referer',window.location.href);
+                localStorage.setItem('referer', window.location.href);
                 window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
             } else {
                 localStorage.setItem('access_token', token);

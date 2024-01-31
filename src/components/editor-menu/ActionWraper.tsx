@@ -38,6 +38,7 @@ import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails"
 import { createUnparsedSourceFile } from "typescript";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
+import SplitSegment from "./SplitSegment";
 
 interface IProps {
   actionButtons: IButton[];
@@ -80,9 +81,10 @@ const ActionWraper = ({
 
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
-
+  const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
+  const [splitAlert, setSplitAlert] = React.useState(false);
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
@@ -190,7 +192,7 @@ const ActionWraper = ({
       data: {
         sl: headerData?.sl?.code,
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: [],
@@ -223,9 +225,10 @@ const ActionWraper = ({
     variables: {
       data: {
         projectId: headerData?.id,
-        fileId: headerData?.files[0]?.id,
+        fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
-        segmentIds: []
+        segmentIds: [],
+        service: appState.selectedService.code,
       }
     },
     onCompleted: (data: any) => {
@@ -249,33 +252,33 @@ const ActionWraper = ({
     }
   });
 
-  const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
-    errorPolicy: 'all',
-    variables: {
-      data: {
-        segmentId: appState.selectedRow.id,
-        tl: appState.selectedLanguage
-      }
-    },
-    onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+  // const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
+  //   errorPolicy: 'all',
+  //   variables: {
+  //     data: {
+  //       segmentId: appState.selectedRow.id,
+  //       tl: appState.selectedLanguage
+  //     }
+  //   },
+  //   onCompleted: (data: any) => {
+  //     // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
-    }, onError: (error: any) => {
+  //     if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+  //       appDispatch({
+  //         type: "QUERY_EXECUTE_FILTERS",
+  //         payload: 2
+  //       });
+  //     } else {
+  //       appDispatch({
+  //         type: "QUERY_EXECUTE_FILTERS",
+  //         payload: 1
+  //       });
+  //     }
+  //   }, onError: (error: any) => {
 
-      alert(error);
-    }
-  });
+  //     alert(error);
+  //   }
+  // });
 
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
@@ -303,6 +306,14 @@ const ActionWraper = ({
     val: any
   ) => {
 
+    const resetHistory: any = [
+      'MERGE',
+      'SPLIT',
+      'SHOW_CODE',
+      'PRE_TRANSLATION',
+      'VERIFY',
+    ];
+
     if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "VERIFY") {
       setMenuItemClicked(val);
     }
@@ -317,21 +328,31 @@ const ActionWraper = ({
     }
 
     if (val === "SPLIT") {
-      if (appState.selected) {
-        if (dotCount() > 1) {
-          // There are more than one dot in the source
-          // Only then you can perform split
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
-          splitSegment();
-        }
-        else {
-          setSnackBarOpen(true);
-        }
+
+      if (appState.selectedSegments.length === 1) {
+        setSplitModalOpen(true);
       }
-      else {
+      else if (appState.selectedSegments.length > 1) {
+        setSplitAlert(true);
+      } else {
         setSnackBarOpen(true);
       }
+
+      // if (appState.selected) {
+      //   if (dotCount() > 1) {
+      //     // There are more than one dot in the source
+      //     // Only then you can perform split
+      //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      //     localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
+      //     splitSegment();
+      //   }
+      //   else {
+      //     setSnackBarOpen(true);
+      //   }
+      // }
+      // else {
+      //   setSnackBarOpen(true);
+      // }
     }
 
     if (val) {
@@ -351,6 +372,11 @@ const ActionWraper = ({
 
       appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
     }
+
+    if (resetHistory.includes(val)) {
+      appDispatch({ type: "RESET_HISTORY" })
+    }
+
   };
 
   const handleClose = (index: number) => {
@@ -359,6 +385,24 @@ const ActionWraper = ({
 
   const confirmData = (rowsToConfirm: any) => {
     if (rowsToConfirm.length > 0) {
+
+      rowsToConfirm.forEach((row: any) => {
+        if (row.isPropagationOn === 1) {
+          // Find corresponding rows with the same source and isPropagationOn: 1
+          const matchingRows = appState.data.filter((otherRow: any) =>
+            otherRow.id !== row.id
+            && otherRow.source === row.source
+            && otherRow.isPropagationOn === 1
+          );
+
+          // Add matching rows to rowsToSave
+          rowsToConfirm.push(...matchingRows);
+        }
+      });
+
+
+
+
       appDispatch({
         type: "CNFIRM_DATA",
         payload: rowsToConfirm,
@@ -369,25 +413,51 @@ const ActionWraper = ({
   };
 
   const handleMenuClick = (index: number, type: string) => {
-
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
+
+    const resetHistory: any = [
+      'CONFIRM_SEGMENT',
+      'CONFIRM_CURRENT',
+      'COPY_ALL',
+      'COPY_ALL_PAGES',
+      'CLEAR_ALL',
+      'TRANSLATE_SEGMENT',
+      'TRANSLATE_ALL',
+      'ACCEPT_AND_MOVE',
+      'ACCEPT_CHANGES',
+      'ACCEPT_ALL_CHANGES',
+      'REJECT_AND_MOVE',
+      'REJECT_CHANGES',
+      'REJECT_ALL_CHANGES',
+    ];
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowVal = rowHtml.innerHTML;
+    let rowState = appState.selectedRow.state;
 
     if (type === "CONFIRM") {
       setSaveAlert('');
 
-      // const selectedRows = appState.selectedSegments.length > 1
-      //   ? appState.selectedSegments
-      //   : [appState.selectedRow];
+      const selectedRows = appState.selectedSegments.length > 1
+        ? appState.selectedSegments
+        : [appState.selectedRow];
 
       // const rowsToConfirm = selectedRows.filter((segment: any) => {
       //   const element: any = document.getElementById("custom-editor" + segment.id);
       //   return element.textContent.trim() !== "";
-      // });
+      // });  
 
-      // confirmData(rowsToConfirm);
 
-      confirmData(appState.selectedSegments);
+      if (selectedRows.length > 0) {
+
+        appDispatch({
+          type: "CNFIRM_DATA",
+          payload: selectedRows,
+        });
+      } else {
+        setNotConfirmed(true);
+      }
 
 
     } else if (type === "CONFIRM_CURRENT") {
@@ -398,8 +468,19 @@ const ActionWraper = ({
 
       // confirmData(rowsToConfirm);
 
-      confirmData(appState.data);
+      const temp: any = [];
 
+      const rowsToSave: any = appState.data.map((row: any) => {
+        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source)) {
+          row.tStatusType = 'AP';
+          row.tStatusValue = '';
+        } else {
+          temp.push(row);
+        }
+        return row;
+      })
+
+      confirmData(rowsToSave);
     }
 
     // else if (
@@ -474,6 +555,37 @@ const ActionWraper = ({
         type: type,
         payload: appState,
       });
+
+      if (type === "COPY") {
+        let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: appState.selectedRow.id,
+            history: rowHtml.innerHTML,
+            state: appState.selectedRow.state,
+            isCopy: 1
+          },
+        });
+      }
+
+      if (type === "CLEAR") {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: appState.selectedRow.id,
+            history: rowVal == "" ? " " : rowVal,
+            state: rowState,
+            isClear: 1,
+            isRemovePrev: 1
+          },
+        });
+      }
+
+    }
+
+    if (resetHistory.includes(type)) {
+      appDispatch({ type: "RESET_HISTORY" })
     }
 
   };
@@ -801,6 +913,7 @@ const ActionWraper = ({
     }
     setSnackBarOpen(false);
     setMTAlert(false);
+    setSplitAlert(false);
   };
 
   useEffect(() => {
@@ -862,7 +975,8 @@ const ActionWraper = ({
               <ButtonGroup disableElevation variant="outlined" color="default">
                 <Button
                   // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
-                  disabled={appState.selectedService.isAssigned == 0 ? true : false}
+                  disabled={appState.selectedService.isAssigned == 0 || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                    || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                   onMouseLeave={() => setIsHover(false)}
                   id={
                     item.type === "WHITE_SPACES"
@@ -909,7 +1023,10 @@ const ActionWraper = ({
                     placement="bottom-start"
                     open={handleTooltip(item)}
                   >
-                    <Box style={{ opacity: appState.selectedService.isAssigned == 0 ? 0.5 : 1 }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
+                    <Box style={{
+                      opacity: appState.selectedService.isAssigned == 0 || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                        || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
+                    }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
                       {item.icon}
                       <Typography variant="body2">
                         {" "}
@@ -1083,8 +1200,11 @@ const ActionWraper = ({
             </Box>
           </Modal>
         </CardContent>
-      </Card >
+      </Card>
 
+      {splitModalOpen &&
+        <SplitSegment splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
+      }
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
@@ -1096,6 +1216,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.mtEnableAlert')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.splitAlert')} anchorOrigin={{ vertical, horizontal }} open={splitAlert}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.splitAlert')}
         </Alert>
       </Snackbar>
     </>

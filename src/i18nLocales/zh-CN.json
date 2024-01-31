@@ -15,7 +15,8 @@
         "submit": "cn-Submit",
         "segments": "cn-Segments",
         "sure": "确定",
-        "logout": "cn-Logout"
+        "logout": "cn-Logout",
+        "submitProject": "cn-Project Submitted Successfully"
     },
     "shortcuts": {
         "function": "cn-Function",
@@ -81,7 +82,9 @@
         "selectToSplit": "cn-Select a Segment to Split",
         "noSplit": "cn-Cannot Split a Segment with single sentence",
         "emptyCannotConfirmed": "cn-Empty Segment cannot be Confirmed",
-        "mtEnableAlert": "cn-Machine Translation is not allowed"
+        "mtEnableAlert": "cn-Machine Translation is not allowed",
+        "splitAlert": "cn-Multiple segements cannot be splitted",
+        "splitMismatchAlert": "cn-Source segment content not same as current segment and new segment"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
@@ -257,7 +260,10 @@
         "minor": "cn-Minor",
         "major": "cn-Major",
         "critical": "cn-Critical",
-        "confirmDelete": "cn-Confirm Delete"
+        "confirmDelete": "cn-Confirm Delete",
+        "selectASegment": "cn-Please select a segment to add QA!",
+        "translationNotEmpty": "cn-Translation cannot be empty!",
+        "revisionNotEmpty": "cn-Revision cannot be empty!"
     },
     "common": {
         "copy": "cn-Copy",

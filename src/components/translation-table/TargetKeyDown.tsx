@@ -14,6 +14,9 @@ const TargetKeyDown = (
   setNotConfirmed: any,
   headerData: any,
   setMTAlert: any,
+  changeTab: Function,
+  setValue: Function,
+  setTargetValue: Function
 ) => {
   var code = event?.keyCode;
 
@@ -36,13 +39,40 @@ const TargetKeyDown = (
       type: "COPY",
       payload: appState,
     });
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowHtml.innerHTML,
+        state: appState.selectedRow.state,
+        isCopy: 1
+      },
+    });
   }
 
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
+
+
+    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowVal = rowHtml.innerHTML;
+    let rowState = appState.selectedRow.state;
+
     appDispatch({
       type: "CLEAR",
       payload: appState,
+    });
+
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowVal == "" ? " " : rowVal,
+        state: rowState,
+        isClear: 1
+      },
     });
   }
 
@@ -58,7 +88,9 @@ const TargetKeyDown = (
   // Insert Tag F8
   if (code === 119) {
     event?.preventDefault();
-    appDispatch({ type: "SHOW_CODE" });
+    appDispatch({
+      type: "SHOW_CODE", payload: false,
+    });
   }
 
   // Tab
@@ -126,7 +158,6 @@ const TargetKeyDown = (
     } else {
       setNotConfirmed(true);
     }
-
   }
 
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
@@ -168,6 +199,38 @@ const TargetKeyDown = (
       payload: { flag, text },
     });
     setToggle({ seg: "tm|tb", id: '', textInput: '' });
+  }
+
+  // Add Notes (QueryLog, Alt + M)
+  if (code === 77 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    changeTab(appState.selectedSegments.length > 1 ? 0 : appState.selectedRow.id);
+    setTimeout(() => {
+      document.getElementById("qlText")?.focus();
+    }, 500);
+  }
+
+  // Find and Replace (Alt + S)
+  if (code === 83 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    const text: any = window.getSelection()?.toString();
+    const searchField: any = document.getElementById(flag === 't' ? "searchTargetText" : "searchSourceText")
+    if (searchField) {
+      flag === 't' ? setTargetValue(text) : setValue(text)
+      // searchField?.focus();
+    }
+    appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
+  }
+
+  // Related Search (Alt + F)
+  if (code === 70 && (event?.altKey || event.metaKey)) {
+    event?.preventDefault();
+    const text: any = window.getSelection()?.toString();
+    const searchField: any = document.getElementById(flag === 't' ? "searchTargetText" : "searchSourceText")
+    if (searchField) {
+      flag === 't' ? setTargetValue(text) : setValue(text)
+      // searchField?.focus();
+    }
   }
 };
 export default TargetKeyDown;
