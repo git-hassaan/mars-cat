@@ -81,6 +81,15 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
 
     const { vertical, horizontal }: any = snackBarState;
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
+    let isRO = getQueryParam('ro');
+    let fileId = getQueryParam('fileId');
+    let tl = getQueryParam('tl');
+    let type = getQueryParam('type');
 
     const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
         if (reason === 'clickaway') {
@@ -370,6 +379,10 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
         GetProjectDetailById({
             variables: {
                 id: projectId,
+                readonly: isRO == "1" ? 1 : 0,
+                fileId: fileId + "",
+                tl: tl ? tl : "",
+                service: type?.toLowerCase(),
             }
         });
 
