@@ -192,6 +192,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const roVal = getQueryParam('ro');
 
+    let type = getQueryParam('type');
+
+
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
@@ -223,7 +226,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
-                readonly: roVal == "1" ? 1 : 0
+                readonly: roVal == "1" ? 1 : 0,
+                fileId: fileId + "",
+                tl: urlLangVal ? urlLangVal : "",
+                service: type?.toLowerCase(),
             }
         });
 
