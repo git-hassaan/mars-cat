@@ -826,9 +826,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
+      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || " ";
       let textContent = document?.getElementById("custom-editor" + rows.id)?.textContent;
-      if (docContent) {
+
+      if (docContent || docContent === " ") {
+
         // target1 = cleanSave(docContent);
 
         // const isPropagation = propagaionData.some((innerArray: any) => {
@@ -1010,6 +1012,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
     // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
     rowState = row.state;
+
     setCorrectCursorPosition(row.id, rowHTML);
 
     const idArray: any = [];
