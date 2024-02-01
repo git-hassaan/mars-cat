@@ -570,7 +570,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const copyLink = () => {
-        navigator?.clipboard?.writeText(`https://marseditorstage.marshub.com/questions?id=${headerData?.id}`).then(function () {
+        const link = window.location.origin + `/questions?id=${headerData?.id}`;
+
+        navigator?.clipboard?.writeText(link).then(function () {
         }, function (err) {
             console.error('Async: Could not copy text: ', err);
         })
