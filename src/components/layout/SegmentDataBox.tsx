@@ -199,7 +199,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         const topic = '?topic=' + encodeURIComponent('public-querylog/answer');
-        const hubUrl = 'https://mercure-editor.marshub.com/.well-known/mercure';
+        const hubUrl = process.env.MERCURE_ENDPOINT + '/.well-known/mercure';
         const eventSource = new EventSource(hubUrl + topic);
         eventSource.onmessage = function (event) {
             setQueryLogRecall((prevState: boolean) => !prevState);
