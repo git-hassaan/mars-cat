@@ -105,7 +105,22 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onApplyMachineTranslation = (e: any) => {
     if (headerData.isMTEnabled) {
+
+      let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+
       menuData('machineTranslation');
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: appState.selectedRow.id,
+          history: rowHtml.innerHTML,
+          state: appState.selectedRow.state,
+          tStatusType: appState.selectedRow.tStatusType,
+          tStatusValue: appState.selectedRow.tStatusValue,
+          isMT: 1
+        },
+      });
     } else {
       setMTAlert(true);
     }
@@ -113,7 +128,22 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onApplyMachineTranslationWithoutTags = (e: any) => {
     if (headerData.isMTEnabled) {
+
+      let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+
       menuData('machineTranslationWithoutTags');
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: appState.selectedRow.id,
+          history: rowHtml.innerHTML,
+          state: appState.selectedRow.state,
+          tStatusType: appState.selectedRow.tStatusType,
+          tStatusValue: appState.selectedRow.tStatusValue,
+          isMT: 1
+        },
+      });
     } else {
       setMTAlert(true);
     }
@@ -157,6 +187,8 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         id: appState.selectedRow.id,
         history: rowHtml.innerHTML,
         state: appState.selectedRow.state,
+        tStatusType: appState.selectedRow.tStatusType,
+        tStatusValue: appState.selectedRow.tStatusValue,
         isCopy: 1
       },
     });
@@ -180,6 +212,8 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         id: appState.selectedRow.id,
         history: rowVal == "" ? " " : rowVal,
         state: rowState,
+        tStatusType: appState.selectedRow.tStatusType,
+        tStatusValue: appState.selectedRow.tStatusValue,
         isClear: 1,
         isRemovePrev: 1
       },

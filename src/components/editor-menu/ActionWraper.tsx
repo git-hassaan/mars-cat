@@ -437,7 +437,6 @@ const ActionWraper = ({
       'COPY_ALL',
       'COPY_ALL_PAGES',
       'CLEAR_ALL',
-      'TRANSLATE_SEGMENT',
       'TRANSLATE_ALL',
       'ACCEPT_AND_MOVE',
       'ACCEPT_CHANGES',
@@ -540,13 +539,31 @@ const ActionWraper = ({
     }
     else if (type === "TRANSLATE_SEGMENT") {
       if (headerData.isMTEnabled) {
+
+        let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: appState.selectedRow.id,
+            history: rowHtml.innerHTML,
+            state: appState.selectedRow.state,
+            tStatusType: appState.selectedRow.tStatusType,
+            tStatusValue: appState.selectedRow.tStatusValue,
+            isMT: 1
+          },
+        });
+
         appDispatch({
           type: "MACHINE_TRANSLATION",
           payload: appState.selectedSegments.length > 1 ? "all" : "",
         });
+
       } else {
         setMTAlert(true)
       }
+
+
     }
     else if (type === "TRANSLATE_ALL") {
       if (headerData.isMTEnabled) {
@@ -579,6 +596,8 @@ const ActionWraper = ({
             id: appState.selectedRow.id,
             history: rowHtml.innerHTML,
             state: appState.selectedRow.state,
+            tStatusType: appState.selectedRow.tStatusType,
+            tStatusValue: appState.selectedRow.tStatusValue,
             isCopy: 1
           },
         });
@@ -591,6 +610,8 @@ const ActionWraper = ({
             id: appState.selectedRow.id,
             history: rowVal == "" ? " " : rowVal,
             state: rowState,
+            tStatusType: appState.selectedRow.tStatusType,
+            tStatusValue: appState.selectedRow.tStatusValue,
             isClear: 1,
             isRemovePrev: 1
           },

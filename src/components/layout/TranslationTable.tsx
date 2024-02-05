@@ -149,7 +149,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
-    SEGMENT_TRANSLATIONS
+    SEGMENT_TRANSLATIONS,
   );
 
   const [markOption, setMarkOption]: any = useState({
@@ -1087,13 +1087,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let redoFound = lastRedoH && lastRedoH.history === rowHTML;
       let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-      if (!redoFound && !undoFound && row.tStatusType !== "MT") {
+      //&& row.tStatusType !== "MT"
+
+      if (!redoFound && !undoFound) {
         appDispatch({
           type: "ADD_HISTORY",
           payload: {
             id: row.id,
-            history: rowHTML,
-            state: row.state
+            history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+            state: row.state,
+            tStatusType: row.tStatusType,
+            tStatusValue: row.tStatusValue,
           },
         });
       }
@@ -1147,6 +1151,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const selectedRow = translationData.find((row: any) => row.id === selected);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
+
       // console.log('appState.selectedSegments', appState.selectedSegments);
       if (tl && source && appState.selectedSegments.length === 1 && !exec.includes("all")) {
         setLastFocusedRow(selectedRow.id);
@@ -1222,7 +1227,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       payload: {
         id: row.id,
         history: e.target.innerHTML,
-        state: row.state
+        state: row.state,
+        tStatusType: row.tStatusType,
+        tStatusValue: row.tStatusValue,
       },
     });
     // }
@@ -1258,7 +1265,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
-          state: row.state
+          state: row.state,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
         },
       });
     }
@@ -1288,7 +1297,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
-          state: row.state
+          state: row.state,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
         },
       });
     }
@@ -1317,7 +1328,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
-          state: row.state
+          state: row.state,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
         },
       });
     }
@@ -1353,7 +1366,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         payload: {
           id: row.id,
           history: rowHtml.innerHTML,
-          state: row.state
+          state: row.state,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
         },
       });
     }
@@ -1610,6 +1625,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           id: row.id,
           history: rowHtmlVal.innerHTML,
           state: row.state,
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
           isCopy: 2
         },
       });
