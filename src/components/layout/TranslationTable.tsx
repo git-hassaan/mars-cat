@@ -1088,7 +1088,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
       if (!redoFound && !undoFound && row.tStatusType !== "MT") {
-        alert("AAAA")
         appDispatch({
           type: "ADD_HISTORY",
           payload: {
