@@ -59,7 +59,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
         // if (sourceSegmentId && expanded === true)
 
-    }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory]);
+    }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory, value]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
