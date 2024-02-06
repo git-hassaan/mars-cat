@@ -220,29 +220,29 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       }
       ) : ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
-          return <Card className={classes.actionWrap}
-            key={idx1}
-          >
-            <CardContent>
-              <ButtonGroup
-                className={classes.buttonGroup}
-                variant="outlined"
-                color="default"
-              >
-                {item.map((btn: IButton, idx2: number) => {
-                  return <Button
-                    disabled={appState.selectedService.isAssigned == 0 ? true : false}
-                    id={"btn-id" + btn.type}
-                    className={(appState.formatter.format.includes(btn.type)
-                      && appState.formatter?.active.find((i: any) => { if (i.name === btn.type) return i })?.active) ? "btn-active" : ""}
-                    onClick={(e) => handleClick(btn.type)} key={idx2}>
-                    {btn.icon}
-                  </Button>
-                }
-                )}
-              </ButtonGroup>
-            </CardContent>
-          </Card>
+          // return <Card className={classes.actionWrap}
+          //   key={idx1}
+          // >
+          //   <CardContent>
+          //     <ButtonGroup
+          //       className={classes.buttonGroup}
+          //       variant="outlined"
+          //       color="default"
+          //     >
+          //       {item.map((btn: IButton, idx2: number) => {
+          //         return <Button
+          //           disabled={appState.selectedService.isAssigned == 0 ? true : false}
+          //           id={"btn-id" + btn.type}
+          //           className={(appState.formatter.format.includes(btn.type)
+          //             && appState.formatter?.active.find((i: any) => { if (i.name === btn.type) return i })?.active) ? "btn-active" : ""}
+          //           onClick={(e) => handleClick(btn.type)} key={idx2}>
+          //           {btn.icon}
+          //         </Button>
+          //       }
+          //       )}
+          //     </ButtonGroup>
+          //   </CardContent>
+          // </Card>
         } else {
           return <ActionWraper
             actionState={actionState}
