@@ -25,6 +25,8 @@ export interface IHistory {
   id: string | number;
   history: string;
   state: string;
+  tStatusType: string;
+  tStatusValue: string;
 }
 
 export interface IAppState {

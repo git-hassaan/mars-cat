@@ -8,9 +8,13 @@ import logout from "src/helpers/custom-hooks/Logout";
 // console.log('REACT_APP_ENDPOINT ',process?.env?.REACT_APP_ENDPOINT);
 // http://local.marseditor.com/    local server
 
+let reactAppEndPoint: any = process.env?.REACT_APP_ENDPOINT;
+
 const httpLink = new HttpLink({
   // uri: 'http://localhost:8085/',
-  uri: 'https://mebackend.marshub.com/',
+
+  uri: reactAppEndPoint,
+
   headers: {
     'Content-Type': 'application/json',
     "authorization": 'Bearer ' + localStorage.getItem('access_token')

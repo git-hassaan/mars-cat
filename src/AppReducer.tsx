@@ -219,7 +219,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
     state.undoHistory.shift();
   }
   let historyPayload = action.payload;
-  console.log("History1: ", historyPayload);
 
   let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
 
@@ -231,11 +230,23 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
   }
 
   if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
   }
 
   if (historyPayload.isRemovePrev == 1) {
@@ -244,8 +255,32 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   if (historyPayload.isClear === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: historyPayload.history, state: historyPayload.state }];
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: historyPayload.history,
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
+    }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
+    return { ...state };
+  }
+
+  if (historyPayload.isMT === 1) {
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
+
     return { ...state };
   }
 
@@ -253,10 +288,11 @@ const addHisotry = (state: IAppState, action: IAction) => {
     historyPayload = {
       id: historyPayload.id,
       history: " ",
-      state: historyPayload.state
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
     };
   }
-
 
   state.undoHistory = [...state.undoHistory, historyPayload];
 
@@ -283,14 +319,28 @@ const undo = (state: IAppState) => {
       lastUndoN = undoHistory.pop();
     }
 
-    redoHistory.push({ id: lastUndo.id, history: rowHtml, state: state.data.find((row: any) => row.id === lastUndo.id)?.state || "" });
+    redoHistory.push({
+      id: lastUndo.id,
+      history: rowHtml,
+      state: state.data.find((row: any) => row.id === lastUndo.id)?.state || "",
+      tStatusType: state.data.find((row: any) => row.id === lastUndo.id)?.tStatusType || "",
+      tStatusValue: state.data.find((row: any) => row.id === lastUndo.id)?.tStatusValue || "",
+
+    });
     appendTargetChild(lastUndoN.history, lastUndoN.id);
 
     state.data.forEach((item: any) => {
       if (item.id === lastUndoN.id) {
         item.state = lastUndoN.state;
+        item.tStatusType = lastUndoN.tStatusType;
+        item.tStatusValue = lastUndoN.tStatusValue;
       }
     });
+
+    console.log("UNDO HISTORY 1: ", undoHistory);
+    console.log("REDO HISTORY 1: ", redoHistory);
+
+
 
     const rowToSave = state.data.find((row: any) => row.id === lastUndoN.id);
     saveSegment(rowToSave, 1);
@@ -319,14 +369,25 @@ const redo = (state: IAppState) => {
       lastRedoN = redoHistory.pop();
     }
 
-    undoHistory.push({ id: lastRedo.id, history: rowHtml, state: state.selectedRow.state });
+    undoHistory.push({
+      id: lastRedo.id,
+      history: rowHtml,
+      state: state.selectedRow.state,
+      tStatusType: state.selectedRow.tStatusType,
+      tStatusValue: state.selectedRow.tStatusValue,
+    });
     appendTargetChild(lastRedoN.history, lastRedoN.id);
 
     state.data.forEach((item: any) => {
       if (item.id === lastRedoN.id) {
         item.state = lastRedoN.state;
+        item.tStatusType = lastRedoN.tStatusType;
+        item.tStatusValue = lastRedoN.tStatusValue;
       }
     });
+
+    console.log("UNDO HISTORY 2: ", undoHistory);
+    console.log("REDO HISTORY 2: ", redoHistory);
 
     const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
     saveSegment(rowToSave, 1);
