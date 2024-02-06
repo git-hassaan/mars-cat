@@ -52,7 +52,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                 // headerData?.files[0]?.id
             });
         }
-    }, [appState.selectedLanguage, verify, expanded]);
+    }, [appState.selectedLanguage, verify, expanded, value]);
 
     useEffect(() => {
         if (GetVerifyResultsData) {

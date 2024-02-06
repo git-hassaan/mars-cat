@@ -141,7 +141,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps
             }
 
         }
-    }, [appState.selectedRow, appState.selectedLanguage, recall, expanded]);
+    }, [appState.selectedRow, appState.selectedLanguage, recall, expanded, value]);
 
     useEffect(() => {
         if (data) {
