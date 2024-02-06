@@ -629,8 +629,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       if (doc) {
         if (isTrackChanges) {
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          doc.innerHTML = "<del>" + doc.innerHTML + "</del>";
-          row.target = "<del>" + doc.innerHTML + "</del>";
+          doc.innerHTML = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
+          row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
         } else {
           doc.innerHTML = " ";
           row.target = "";
@@ -663,8 +663,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       if (editorHTML) {
         if (isTrackChanges) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          editorHTML.innerHTML = "<del>" + editorHTML.innerHTML + "</del>";
-          row.target = "<del>" + row.target + "</del>";
+          editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
+          row.target = "<del contenteditable=false>" + row.target + "</del> ";
         } else {
           editorHTML.innerHTML = " ";
           row.target = "";

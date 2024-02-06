@@ -8,7 +8,7 @@ const shortcutList = [
   { name: "shortcuts.addNotes", wkey: "Alt + M", mkey: "Opt + M" },
   { name: "shortcuts.copySourceToTarget", wkey: "Ctrl + I", mkey: "Cmd + I" },
   { name: "shortcuts.clearTranslation", wkey: "Ctrl + D", mkey: "Cmd + D" },
-  { name: "common.mergeSegments", wkey: "Alt + M", mkey: "Opt + M" },
+  { name: "common.mergeSegments", wkey: "Ctrl + M", mkey: "Opt + M" },
   { name: "shortcuts.findReplace", wkey: "Alt + S", mkey: "Opt + S" },
   { name: "shortcuts.relatedSearch", wkey: "Alt + F", mkey: "Opt + F" },
   { name: "shortcuts.selectAll", wkey: "Ctrl + A", mkey: "Cmd + A" },
