@@ -47,6 +47,8 @@ const TargetKeyDown = (
         id: appState.selectedRow.id,
         history: rowHtml.innerHTML,
         state: appState.selectedRow.state,
+        tStatusType: appState.selectedRow.tStatusType,
+        tStatusValue: appState.selectedRow.tStatusValue,
         isCopy: 1
       },
     });
@@ -71,6 +73,8 @@ const TargetKeyDown = (
         id: appState.selectedRow.id,
         history: rowVal == "" ? " " : rowVal,
         state: rowState,
+        tStatusType: appState.selectedRow.tStatusType,
+        tStatusValue: appState.selectedRow.tStatusValue,
         isClear: 1
       },
     });

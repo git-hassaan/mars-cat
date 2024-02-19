@@ -40,13 +40,48 @@ export const renderTags = (codeText: string) => {
 
     if (codeText.includes('{') && codeText.includes('}')) {
         if (langDirection === "ltr") {
-            codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
-            codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
-        } else if (langDirection === "rtl") {
-            codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
-            codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
+
+            codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
+                // Extract the numeric part inside curly braces and keep only the first three digits
+                const numericValue = p2.substring(0, 3);
+                // Replace the numeric part in the match with the modified value
+                const modifiedMatch = match.replace(p2, numericValue);
+                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/1?name=${numericValue}&type=1/>`;
+            });
+
+            codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
+                // Extract the numeric part inside curly braces and keep only the first three digits
+                const numericValue = p2.substring(0, 3);
+                // Replace the numeric part in the match with the modified value
+                const modifiedMatch = match.replace(p2, numericValue);
+                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/2?name=${numericValue}&type=2/>`;
+            });
         }
-        codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
+        else if (langDirection === "rtl") {
+            codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
+                // Extract the numeric part inside curly braces and keep only the first three digits
+                const numericValue = p2.substring(0, 3);
+                // Replace the numeric part in the match with the modified value
+                const modifiedMatch = match.replace(p2, numericValue);
+                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/2?name=${numericValue}&type=2/>`;
+            });
+
+            codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
+                // Extract the numeric part inside curly braces and keep only the first three digits
+                const numericValue = p2.substring(0, 3);
+                // Replace the numeric part in the match with the modified value
+                const modifiedMatch = match.replace(p2, numericValue);
+                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/1?name=${numericValue}&type=1/>`;
+            });
+        }
+
+        codeText = codeText.replace(TAG.EMPTY_GLOBAL, function (match, p1, p2) {
+            // Extract the numeric part inside curly braces and keep only the first three digits
+            const numericValue = p2.substring(0, 3);
+            // Replace the numeric part in the match with the modified value
+            const modifiedMatch = match.replace(p2, numericValue);
+            return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/3?name=${numericValue}&type=3/>`;
+        });
     }
 
 

@@ -580,8 +580,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     </Box>
 
                     <Box display="flex" alignItems="center">
-                        <Button onClick={() => handleProjectSubmit()} color="inherit">
-                            <Icons.PublishIcon color="action" fontSize="medium" />
+                        <Button disabled={appState.selectedService.isAssigned == 1 ? false : true} onClick={() => handleProjectSubmit()} color="inherit">
+                            <Icons.PublishIcon style={{ opacity: appState.selectedService.isAssigned == 1 ? 1 : 0.3 }} color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2"><Trans i18nKey="header.submit" /></Typography>
                             </Box>

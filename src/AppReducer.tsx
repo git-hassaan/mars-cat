@@ -1,5 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
+import { MakePropArray } from "./components";
 
 // import $ from 'jquery';
 
@@ -191,6 +192,66 @@ const setHitSearchFilters = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const checkPropagation = (state: IAppState) => {
+  let temp2: any = [];
+  for (let index = 0; index < state?.data.length; index++) {
+    const element = state.data[index];
+    let propFlag = 0;
+    state.data.forEach((element2: any) => {
+      if (element.source === element2.source) propFlag++;
+    });
+    if (propFlag > 1) {
+      temp2.push({ propagation: true, id: element.id, source: element.source });
+    }
+  }
+  let res = MakePropArray(temp2);
+  return res;
+};
+
+const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
+
+  const propagaionData: any = checkPropagation(state);
+  const idArray: any = [];
+  const row = rowToSave;
+
+  const seg: any = document.getElementById("custom-editor" + row.id);
+  let rowHTML = seg.innerHTML;
+
+  propagaionData.forEach((elem: any) => {
+    elem.forEach((el: any) => {
+      if (el.id !== row.id)
+        if (el.source === row.source && el.propagation === true)
+          idArray.push(el.id);
+    });
+  });
+  if (idArray.length !== 0)
+    propagaionData.forEach((elem: any) => {
+      elem.forEach((el: any) => {
+        if (el.id === row.id && el.propagation === true) {
+          for (let i = 0; i < idArray.length; i++) {
+            // if (idArray[i] !== row.id) {
+            state.data.forEach((item: any) => {
+              if (item.id === idArray[i] && !item.isLocked) {
+                let editorHTML = document.getElementById(
+                  "custom-editor" + idArray[i]
+                );
+                if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
+                  editorHTML.innerHTML = rowHTML;
+                  item.target = rowHTML;
+                  item.state = row.state;
+                  item.tStatusType = row.tStatusType;
+                  item.tStatusValue = row.tStatusValue;
+                  // console.log("row.id = ", item.id, ", row.target = ", item.target);
+                }
+              }
+            });
+            // }
+          }
+        }
+      });
+    });
+}
+
 const appendTargetChild = (t: any, id: string | number) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
@@ -219,7 +280,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
     state.undoHistory.shift();
   }
   let historyPayload = action.payload;
-  console.log("History1: ", historyPayload);
 
   let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
 
@@ -231,12 +291,24 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
   }
 
-  if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
-  }
+  // if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
+  //   state.undoHistory = [...state.undoHistory, {
+  //     id: historyPayload.id,
+  //     history: " ",
+  //     state: "",
+  //     tStatusType: "",
+  //     tStatusValue: "",
+  //   }];
+  // }
 
   if (historyPayload.isRemovePrev == 1) {
     state.undoHistory.pop();
@@ -244,8 +316,32 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   if (historyPayload.isClear === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: historyPayload.history, state: historyPayload.state }];
-    state.undoHistory = [...state.undoHistory, { id: historyPayload.id, history: " ", state: "" }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: historyPayload.history,
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
+    }];
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
+    return { ...state };
+  }
+
+  if (historyPayload.isMT === 1) {
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: " ",
+      state: "",
+      tStatusType: "",
+      tStatusValue: "",
+    }];
+
     return { ...state };
   }
 
@@ -253,14 +349,15 @@ const addHisotry = (state: IAppState, action: IAction) => {
     historyPayload = {
       id: historyPayload.id,
       history: " ",
-      state: historyPayload.state
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
     };
   }
 
-
   state.undoHistory = [...state.undoHistory, historyPayload];
 
-  console.log("History: ", historyPayload, state.undoHistory);
+  console.log("History: ", state.undoHistory);
   return { ...state };
 };
 
@@ -281,18 +378,34 @@ const undo = (state: IAppState) => {
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
+      // alert("SA")
     }
 
-    redoHistory.push({ id: lastUndo.id, history: rowHtml, state: state.data.find((row: any) => row.id === lastUndo.id)?.state || "" });
+    redoHistory.push({
+      id: lastUndo.id,
+      history: rowHtml,
+      state: state.data.find((row: any) => row.id === lastUndo.id)?.state || "",
+      tStatusType: state.data.find((row: any) => row.id === lastUndo.id)?.tStatusType || "",
+      tStatusValue: state.data.find((row: any) => row.id === lastUndo.id)?.tStatusValue || "",
+
+    });
     appendTargetChild(lastUndoN.history, lastUndoN.id);
 
     state.data.forEach((item: any) => {
       if (item.id === lastUndoN.id) {
         item.state = lastUndoN.state;
+        item.tStatusType = lastUndoN.tStatusType;
+        item.tStatusValue = lastUndoN.tStatusValue;
       }
     });
 
-    const rowToSave = state.data.find((row: any) => row.id === lastUndoN.id);
+    // console.log("UNDO HISTORY 1: ", undoHistory);
+    // console.log("REDO HISTORY 1: ", redoHistory);
+
+    const rowToSave: any = state.data.find((row: any) => row.id === lastUndoN.id);
+    console.log(rowToSave, " rowToSave")
+
+    undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
   }
@@ -319,16 +432,30 @@ const redo = (state: IAppState) => {
       lastRedoN = redoHistory.pop();
     }
 
-    undoHistory.push({ id: lastRedo.id, history: rowHtml, state: state.selectedRow.state });
+    undoHistory.push({
+      id: lastRedo.id,
+      history: rowHtml,
+      state: state.selectedRow.state,
+      tStatusType: state.selectedRow.tStatusType,
+      tStatusValue: state.selectedRow.tStatusValue,
+    });
     appendTargetChild(lastRedoN.history, lastRedoN.id);
 
     state.data.forEach((item: any) => {
       if (item.id === lastRedoN.id) {
         item.state = lastRedoN.state;
+        item.tStatusType = lastRedoN.tStatusType;
+        item.tStatusValue = lastRedoN.tStatusValue;
       }
     });
 
+    // console.log("UNDO HISTORY 2: ", undoHistory);
+    // console.log("REDO HISTORY 2: ", redoHistory);
+
     const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
+    // handlePropagation("", rowToSave);
+    undoRedoPropagtion(state, rowToSave)
+
     saveSegment(rowToSave, 1);
   }
 
@@ -568,8 +695,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       if (doc) {
         if (isTrackChanges) {
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          doc.innerHTML = "<del>" + doc.innerHTML + "</del>";
-          row.target = "<del>" + doc.innerHTML + "</del>";
+          doc.innerHTML = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
+          row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
         } else {
           doc.innerHTML = " ";
           row.target = "";
@@ -602,8 +729,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       if (editorHTML) {
         if (isTrackChanges) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          editorHTML.innerHTML = "<del>" + editorHTML.innerHTML + "</del>";
-          row.target = "<del>" + row.target + "</del>";
+          editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
+          row.target = "<del contenteditable=false>" + row.target + "</del> ";
         } else {
           editorHTML.innerHTML = " ";
           row.target = "";
