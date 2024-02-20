@@ -826,9 +826,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML;
+      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || " ";
       let textContent = document?.getElementById("custom-editor" + rows.id)?.textContent;
-      if (docContent) {
+      if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
         // const isPropagation = propagaionData.some((innerArray: any) => {
