@@ -915,8 +915,6 @@ const focusNextUntranslatedSegment = (data: any, currentSegId: any) => {
 
   const currentIndex = data.findIndex((row: any) => row.id === currentSegId);
   let nextIndex = currentIndex + 1;
-  console.log("currentIndex: ", currentIndex)
-  console.log("nextIndex: ", nextIndex)
 
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
