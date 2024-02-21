@@ -641,8 +641,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [appState.data]);
 
   useEffect(() => {
-
     actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+    if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
+      handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+    }
   }, [translationData]);
 
   // useEffect(() => {
@@ -906,7 +908,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handleCaseCheck = () => {
     setCaseSensitive(!caseSensitive);
-    // setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
+    setMarkOption({ ...markOption, caseSensitive: !markOption.caseSensitive });
   };
 
   const checkDraft = (row: ISegment) => {
