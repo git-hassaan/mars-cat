@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableContainer, TableRow, CircularProgress
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 import { useTranslation } from 'react-i18next';
+import { renderTags } from 'src/helpers';
 
 interface IProps {
     value: string;
@@ -93,10 +94,14 @@ const HistoryTab = ({ value, data, source, loadingHistoryTab }: IProps) => {
                                         .map((val: any) => (
                                             <TableRow>
                                                 <TableCell>{val.date}</TableCell>
-                                                <TableCell>{source}</TableCell>
+                                                <TableCell dangerouslySetInnerHTML={{
+                                                    __html: renderTags(source),
+                                                }} />
                                                 {/* <TableCell>{val.translation?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
                                         ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')}</TableCell> */}
-                                                <TableCell dangerouslySetInnerHTML={{ __html: val.translation }} />
+                                                <TableCell dangerouslySetInnerHTML={{
+                                                    __html: renderTags(val.translation),
+                                                }} />
                                                 <TableCell>{val.state}</TableCell>
                                                 <TableCell>{val.user}</TableCell>
                                             </TableRow>
