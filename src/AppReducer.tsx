@@ -7,9 +7,9 @@ import { MakePropArray } from "./components";
 interface IAction {
   type: string;
   payload: any;
-  pagination: any;
-  searchCounts: any;
-  segments: any;
+  pagination?: any;
+  searchCounts?: any;
+  segments?: any;
 }
 
 export const initialState: IAppState = {
@@ -911,15 +911,19 @@ const addNewTerm = (state: IAppState, action: IAction) => {
 //   return { ...state };
 // };
 
-const focusNextUntranslatedSegment = (data: any, currentSegId: any) => {
+const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
+  let data = state.data;
   const currentIndex = data.findIndex((row: any) => row.id === currentSegId);
   let nextIndex = currentIndex + 1;
+
 
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
     if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed") {
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
+      setSelectedSegment(state, { type: 'SET_SELECTED', payload: nextSegment.id });
+
       setTimeout(() => {
         if (nextSegmentElement) {
           nextSegmentElement.focus();
@@ -936,6 +940,8 @@ const focusNextUntranslatedSegment = (data: any, currentSegId: any) => {
     }
     nextIndex++;
   }
+
+
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
@@ -973,7 +979,7 @@ const confirmData = (state: IAppState, action: IAction) => {
       currentSegId = rowsToSave.id;
     }
   }
-  focusNextUntranslatedSegment(state.data, currentSegId);
+  focusNextUntranslatedSegment(state, currentSegId);
   saveSegment(rowsToSave, 1);
   if (updateConfirm) {
     state.isConfirmed = 1;
