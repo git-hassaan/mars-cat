@@ -25,6 +25,7 @@ import ConcordanceSearch from "src/helpers/queries/ConcordanceSearch";
 import CONCORDANCE_SEARCH from "src/helpers/queries/ConcordanceSearch";
 import { useLazyQuery } from "@apollo/client";
 import CircularProgress from '@material-ui/core/CircularProgress';
+import { renderTags } from "src/helpers";
 
 interface IProps {
     value: string;
@@ -147,14 +148,13 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
             for (let i = 0; i < concordanceData.length; i++) {
                 dataRows.push({
                     id: i + 1,
-                    origin: (appState.selected || concordanceData[i].segmentId) ? concordanceData[i].segmentId + "" : 0,
+                    origin: concordanceData[i].from,
                     updated_on: concordanceData[i].lastModified,
                     updated_by: "自己的用户名",
-                    created_on: concordanceData[i].contibuter,
+                    created_on: concordanceData[i].createdAt,
                     created_by: concordanceData[i].contributor,
                     source: concordanceData[i].sourceText,
                     target: concordanceData[i].translatedText,
-                    from: concordanceData[i].from,
                     tmName: concordanceData[i].tmName
                 });
             }
@@ -265,7 +265,11 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                 <TableRow key={index}>
                                                     <TableCell>{row.id}</TableCell>
                                                     <TableCell>
-                                                        <Typography>{row.source}</Typography>
+                                                        <div
+                                                            dangerouslySetInnerHTML={{
+                                                                __html: renderTags(row.source),
+                                                            }}
+                                                        />
                                                         <Box mt={0.5}>
                                                             <LightTooltip
                                                                 title={title(row.id)}
@@ -306,7 +310,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                         arrow
                                                     >
                                                         <TableCell onClick={(e) => handleClick(e, row)}
-                                                            dangerouslySetInnerHTML={{ __html: row.target }} />
+                                                            dangerouslySetInnerHTML={{
+                                                                __html: renderTags(row.target),
+                                                            }} />
                                                     </LightTooltip>
                                                 </TableRow>
                                             ))}

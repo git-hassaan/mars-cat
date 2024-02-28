@@ -7,6 +7,7 @@ const CONCORDANCE_SEARCH = gql`query ConcordanceSearch($sl: String!, $tl: String
         translatedText
         from
         contributor
+        createdAt
         lastModified
     }
   
