@@ -7,9 +7,9 @@ import { MakePropArray } from "./components";
 interface IAction {
   type: string;
   payload: any;
-  pagination: any;
-  searchCounts: any;
-  segments: any;
+  pagination?: any;
+  searchCounts?: any;
+  segments?: any;
 }
 
 export const initialState: IAppState = {
@@ -911,9 +911,43 @@ const addNewTerm = (state: IAppState, action: IAction) => {
 //   return { ...state };
 // };
 
+const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
+
+  let data = state.data;
+  const currentIndex = data.findIndex((row: any) => row.id === currentSegId);
+  let nextIndex = currentIndex + 1;
+
+
+  while (nextIndex < data.length) {
+    const nextSegment = data[nextIndex];
+    if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed") {
+      const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
+      setSelectedSegment(state, { type: 'SET_SELECTED', payload: nextSegment.id });
+
+      setTimeout(() => {
+        if (nextSegmentElement) {
+          nextSegmentElement.focus();
+          const range = document.createRange();
+          const selection = window.getSelection();
+          range.selectNodeContents(nextSegmentElement);
+          range.collapse(false);
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          focus = nextSegment.id;
+        }
+      }, 10);
+      break;
+    }
+    nextIndex++;
+  }
+
+
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
   let updateConfirm = false;
+  let currentSegId = "";
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (!row.isLocked) {
@@ -931,6 +965,7 @@ const confirmData = (state: IAppState, action: IAction) => {
 
         row.isConfirmed = true;
         updateConfirm = true;
+        currentSegId = row.id;
       }
     });
   }
@@ -941,8 +976,10 @@ const confirmData = (state: IAppState, action: IAction) => {
       if (rowsToSave.isConfirmed === true) {
         updateConfirm = true;
       }
+      currentSegId = rowsToSave.id;
     }
   }
+  focusNextUntranslatedSegment(state, currentSegId);
   saveSegment(rowsToSave, 1);
   if (updateConfirm) {
     state.isConfirmed = 1;

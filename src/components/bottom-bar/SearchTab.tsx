@@ -25,6 +25,7 @@ import ConcordanceSearch from "src/helpers/queries/ConcordanceSearch";
 import CONCORDANCE_SEARCH from "src/helpers/queries/ConcordanceSearch";
 import { useLazyQuery } from "@apollo/client";
 import CircularProgress from '@material-ui/core/CircularProgress';
+import { renderTags } from "src/helpers";
 
 interface IProps {
     value: string;
@@ -39,12 +40,14 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
     const [flag, setFlag] = React.useState("");
     const [text, setText] = React.useState("");
     const [loading, setLoading] = useState(false);
+    const [toggleSearch, setToggleSearch] = useState(false);
     const [concordanceData, setConcordanceData] = useState([]);
     const { t } = useTranslation();
 
     const handleChange = (event: any) => {
         setText(event.target.value);
     };
+
     const handleClick = (event: any, row: any) => {
         if (row && event.detail === 2)
             appDispatch({
@@ -52,6 +55,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                 payload: { row, text },
             });
     };
+
     const handleRadio = (event: any) => {
         if (event.target.value === "1") {
             setFlag("s");
@@ -61,6 +65,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
         setText(text);
         setType(event.target.value);
     };
+
     const LightTooltip = withStyles((theme: Theme) => ({
         tooltip: {
             backgroundColor: theme.palette.common.white,
@@ -70,6 +75,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
             margin: "2px 0",
         },
     }))(Tooltip);
+
     const title = (id: any) => {
         let text = "";
         concordanceData.forEach((el: any) => {
@@ -96,7 +102,14 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
         const temp = appState.concordSearch;
         setFlag(temp.flag);
         setText(temp.text);
+        setToggleSearch(!toggleSearch)
     }, [appState.concordSearch.text, appState.concordSearch.flag]);
+
+    useEffect(() => {
+        if (text !== "") {
+            getConcordanceSearch()
+        }
+    }, [toggleSearch])
 
     const [ConcordanceSearch, { data, error }] = useLazyQuery(
         CONCORDANCE_SEARCH, { fetchPolicy: 'no-cache' }
@@ -135,14 +148,13 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
             for (let i = 0; i < concordanceData.length; i++) {
                 dataRows.push({
                     id: i + 1,
-                    origin: (appState.selected || concordanceData[i].segmentId) ? concordanceData[i].segmentId + "" : 0,
+                    origin: concordanceData[i].from,
                     updated_on: concordanceData[i].lastModified,
                     updated_by: "自己的用户名",
-                    created_on: concordanceData[i].contibuter,
+                    created_on: concordanceData[i].createdAt,
                     created_by: concordanceData[i].contributor,
                     source: concordanceData[i].sourceText,
                     target: concordanceData[i].translatedText,
-                    from: concordanceData[i].from,
                     tmName: concordanceData[i].tmName
                 });
             }
@@ -253,7 +265,11 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                 <TableRow key={index}>
                                                     <TableCell>{row.id}</TableCell>
                                                     <TableCell>
-                                                        <Typography>{row.source}</Typography>
+                                                        <div
+                                                            dangerouslySetInnerHTML={{
+                                                                __html: renderTags(row.source),
+                                                            }}
+                                                        />
                                                         <Box mt={0.5}>
                                                             <LightTooltip
                                                                 title={title(row.id)}
@@ -294,7 +310,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                         arrow
                                                     >
                                                         <TableCell onClick={(e) => handleClick(e, row)}
-                                                            dangerouslySetInnerHTML={{ __html: row.target }} />
+                                                            dangerouslySetInnerHTML={{
+                                                                __html: renderTags(row.target),
+                                                            }} />
                                                     </LightTooltip>
                                                 </TableRow>
                                             ))}
