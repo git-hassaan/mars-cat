@@ -652,6 +652,10 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
 
   saveSegment(rowsToSave);
 
+  {/* To add Loader on SaveSegment */ }
+  state.selected = 0;
+  state.translationDataLoading = action?.payload;
+
   return { ...state };
 };
 
@@ -747,6 +751,11 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     }
   });
   saveSegment(rowsToSave);
+
+  {/* To add Loader on SaveSegment */ }
+  state.selected = 0;
+  state.translationDataLoading = action?.payload;
+
   return { ...state };
 };
 

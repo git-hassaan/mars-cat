@@ -146,6 +146,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
+    setTimeout(() => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    }, 500);
   };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
@@ -223,9 +226,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
     }, onError: (error: any) => {
       // setSaveErrors(true);
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setSave(false);
       alert(error);
     }
@@ -346,8 +351,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-    }, onError: (error: any) => {
 
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       alert(error);
     }
   });
@@ -395,6 +403,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.selectedSegments.length > 1) {
       applyMachineTranslationOnAllPages();
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     }
   }, [toggleTag])
 
