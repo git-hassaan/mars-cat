@@ -1169,7 +1169,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
             sl: headerData?.sl?.code,
-            engines: parseEngines()
+            engines: parseEngines(),
+            isTrackOn: actionState.trackChanges
           }
         });
         exec.includes("Tags") ? setTags(false) : setTags(true);
