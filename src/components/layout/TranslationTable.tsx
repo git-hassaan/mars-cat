@@ -335,6 +335,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {

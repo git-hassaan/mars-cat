@@ -212,6 +212,7 @@ const ActionWraper = ({
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: [],
         ignoreTags: false,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
