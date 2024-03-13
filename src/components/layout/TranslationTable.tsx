@@ -143,6 +143,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [toggleTag, setToggleTag] = useState(false);
 
+  const [mergeError, setMergeError] = useState("");
+  const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
@@ -384,6 +387,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     onCompleted: (data: any) => {
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
+      if (data.mergeSegment.error !== "") {
+        setMergeError(data.mergeSegment.error);
+        setMergeErrorSnackBar(true);
+      }
       if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
         appDispatch({
           type: "QUERY_EXECUTE_FILTERS",
@@ -1760,6 +1767,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setNotConfirmed(false);
     setPasteAlert(false);
     setMTAlert(false);
+    setMergeErrorSnackBar(false);
   };
 
   const handleTrackChange = (event: any, id: any) => {
@@ -2329,6 +2337,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.mtEnableAlert')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={mergeErrorSnackBar}
+        autoHideDuration={3000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {mergeError}
         </Alert>
       </Snackbar>
     </Box >
