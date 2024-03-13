@@ -99,7 +99,11 @@ const setQAReport = (state: IAppState, action: IAction) => {
 };
 
 const setTranslationDataLoading = (state: IAppState, action: IAction) => {
-  state.selected = 0;
+
+  if (!(Number(state.selected) > 0)) {
+    state.selected = 0;
+  }
+
   state.translationDataLoading = action?.payload;
 
   return { ...state };
@@ -572,7 +576,8 @@ function findNodesForDel(node: any, result: any) {
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   let editorHTML: any;
-  if (data)
+  let rowsToSave: any = [];
+  if (data) {
     data.forEach((row: ISegment) => {
       if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
@@ -594,11 +599,15 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           row.tStatusValue = "";
           // addHisotry(state, {id: row.id, history: row.target, state: row.state})
           // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
+
+          rowsToSave.push(row);
           handlePropagation("", row);
-          isTrackChanges && saveSegment(row, 1);
         }
       }
     });
+    saveSegment(rowsToSave, 1);
+  }
+
   setFocus(editorHTML);
 
   return { ...state };
@@ -652,6 +661,10 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
 
   saveSegment(rowsToSave);
 
+  {/* To add Loader on SaveSegment */ }
+  state.selected = 0;
+  state.translationDataLoading = action?.payload;
+
   return { ...state };
 };
 
@@ -689,6 +702,7 @@ const acceptRejectAllSegments = (state: IAppState, action: IAction) => {
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let doc: any;
+  let rowsToSave: any = [];
   data.forEach(async (row: ISegment) => {
     if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);
@@ -705,8 +719,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         row.tStatusValue = "";
         row.isConfirmed = false;
         row.state = "";
+        rowsToSave.push(row);
         handlePropagation("clear", row);
-        saveSegment(row, 1);
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
         // row.tStatusValue = "";
@@ -716,6 +730,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       }
     }
   });
+  saveSegment(rowsToSave, 1);
   setFocus(doc)
   return { ...state };
 };
@@ -747,6 +762,11 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
     }
   });
   saveSegment(rowsToSave);
+
+  {/* To add Loader on SaveSegment */ }
+  state.selected = 0;
+  state.translationDataLoading = action?.payload;
+
   return { ...state };
 };
 

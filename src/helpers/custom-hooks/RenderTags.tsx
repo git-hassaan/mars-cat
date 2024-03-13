@@ -38,6 +38,10 @@ export const renderTags = (codeText: string) => {
 
     const langDirection: any = getLanguageDirection(codeText);
 
+    {/* To show spaces in source and target */ }
+    codeText = codeText.replace(/ /g, "&nbsp;");
+
+
     if (codeText.includes('{') && codeText.includes('}')) {
         if (langDirection === "ltr") {
 

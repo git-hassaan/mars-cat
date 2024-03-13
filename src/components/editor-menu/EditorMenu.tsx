@@ -32,6 +32,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     horizontal: 'right',
   });
 
+  const [mergeError, setMergeError] = useState("");
+  const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+
   const { vertical, horizontal }: any = snackBarState;
 
   const getCurrentSegment: any = () => {
@@ -57,6 +60,10 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     onCompleted: (data: any) => {
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
+      if (data.mergeSegment.error !== "") {
+        setMergeError(data.mergeSegment.error);
+        setMergeErrorSnackBar(true);
+      }
       if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
         appDispatch({
           type: "QUERY_EXECUTE_FILTERS",
@@ -169,6 +176,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       return;
     }
     setSnackBarOpen(false);
+    setMergeErrorSnackBar(false);
   };
 
 
@@ -267,6 +275,13 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={mergeErrorSnackBar}
+        autoHideDuration={3000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {mergeError}
         </Alert>
       </Snackbar>
     </Box>
