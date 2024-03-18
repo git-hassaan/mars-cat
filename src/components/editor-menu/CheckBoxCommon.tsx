@@ -337,25 +337,6 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
         setOpen(true);
     };
 
-
-    // const [getCurrentUserDetails, { data: userData, error: userError }] = useLazyQuery(
-    //     GET_CURRENT_USER_DETAILS , { fetchPolicy: 'no-cache' }
-    // );
-
-    // useEffect(() => {
-    //     if(userData) {
-    //         appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
-    //     }
-    // }, [userData]);
-
-    const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
-        PROJECT_DETAIL
-    );
-
-    useEffect(() => {
-        appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
-    }, [projectSettingsData]);
-
     const handleClose = () => {
         if (expand === "VO" || expand === "FO") {
             let actionStateVal = 1;
@@ -372,19 +353,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
             const result = actionState.common[8].children;
             setRows(result);
         }
-        // alert('sd');
 
-        // getCurrentUserDetails();
-
-        GetProjectDetailById({
-            variables: {
-                id: projectId,
-                readonly: isRO == "1" ? 1 : 0,
-                fileId: fileId + "",
-                tl: tl ? tl : "",
-                service: type?.toLowerCase(),
-            }
-        });
 
         setOpen(false);
     };
