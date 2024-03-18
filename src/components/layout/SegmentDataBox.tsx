@@ -234,7 +234,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                             projectId: headerData?.id,
                             tl: appState.selectedLanguage,
                             sl: headerData?.sl?.code,
-                            engines: parseEngines()
+                            engines: parseEngines(),
+                            isTrackOn: actionState.trackChanges
                         }
                     });
 

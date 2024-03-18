@@ -125,6 +125,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     })
                 }, 1500);
             }
+            setTimeout(() => {
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            }, 500);
         },
     });
 

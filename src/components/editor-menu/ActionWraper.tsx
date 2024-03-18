@@ -212,6 +212,7 @@ const ActionWraper = ({
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: [],
         ignoreTags: false,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
@@ -228,8 +229,11 @@ const ActionWraper = ({
           payload: 1
         });
       }
-    }, onError: (error: any) => {
 
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       alert(error);
     }
   });
@@ -568,6 +572,8 @@ const ActionWraper = ({
     else if (type === "TRANSLATE_ALL") {
       if (headerData.isMTEnabled) {
         applyMachineTranslationOnAllPages();
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
       } else {
         setMTAlert(true)
       }
