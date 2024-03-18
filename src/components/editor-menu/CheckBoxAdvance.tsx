@@ -34,31 +34,21 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
         percentage: "",
         showDiff: false,
     });
-    // const [showDiff, setShowDiff]: any = useState([]);
-
 
     useEffect(() => {
         let temp: any = [];
         let tempChild = childValue;
         let exclude = excluded;
 
-        // let tempShowDiff: any = [];
-
         let advanceArray: any = actionState.advance;
         let excludeArray: any = actionState.excludeSegments;
-
-        // const advanceFound: any = localStorage.getItem("advance");
-        // const excludeFound: any = localStorage.getItem("exclude");
 
         let advanceFound: any = appState?.projectSettings;
         let excludeFound: any = appState?.projectSettings;
 
-        // console.log('advanceFound',advanceFound);
-
         if (advanceFound) {
             let advance: any = JSON.parse(advanceFound);
             advance = advance.find((itm: any) => itm.value == 'advance');
-
             advanceArray = advance ? advance.children : [];
             actionState.advance = advanceArray;
         } else localStorage.setItem("advance", JSON.stringify(actionState.advance));
@@ -71,22 +61,6 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
             excludeArray = exclude ? exclude.children : [];
             actionState.excludeSegments = excludeArray;
         } else localStorage.setItem("exclude", JSON.stringify(actionState.excludeSegments));
-
-        // if (advanceFound) {
-        //     const advance: any = JSON.parse(advanceFound);
-        //     advanceArray = advance;
-        //     actionState.advance = advance;
-        // } else localStorage.setItem("advance", JSON.stringify(actionState.advance));
-
-        // if (excludeFound) {
-        //     const excludeSeg: any = JSON.parse(excludeFound);
-        //     excludeArray = excludeSeg;
-        //     actionState.excludeSegments = excludeSeg;
-        // } else
-        //     localStorage.setItem(
-        //         "exclude",
-        //         JSON.stringify(actionState.excludeSegments)
-        //     );
 
         advanceArray.forEach((parent: any) => {
             if (parent.checked === true) {
@@ -260,8 +234,8 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
 
         // console.log('actionStateVal',actionStateVal);
 
-        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
-        // appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
+        // appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
     const handleExcludeAll = (event: React.ChangeEvent<HTMLInputElement>) => {
