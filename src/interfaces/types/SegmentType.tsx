@@ -19,6 +19,7 @@ export interface ISegment {
   name: string;
   code: string;
   isConfirmed: boolean;
+  key: number;
 }
 
 export interface IHistory {
