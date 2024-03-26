@@ -711,6 +711,20 @@ const clearTranslation = (state: IAppState, action: IAction) => {
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           doc.innerHTML = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
           row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
+
+          setTimeout(() => {
+            const delTagsWithImg = doc.querySelectorAll('del img');
+            delTagsWithImg.forEach((img: any) => {
+              const div = document.createElement('div');
+              div.className = 'delClass';
+              if (img.parentNode) {
+                img.parentNode.insertBefore(div, img);
+                div.appendChild(img);
+              }
+            });
+
+            handlePropagation('', state.selectedRow)
+          }, 200);
         } else {
           doc.innerHTML = " ";
           row.target = "";
@@ -743,9 +757,10 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         if (isTrackChanges) {
+
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-          row.target = "<del contenteditable=false>" + row.target + "</del> ";
+          row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
         } else {
           editorHTML.innerHTML = " ";
           row.target = "";

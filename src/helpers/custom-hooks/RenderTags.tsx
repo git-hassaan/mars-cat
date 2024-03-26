@@ -38,8 +38,8 @@ export const renderTags = (codeText: string) => {
 
     const langDirection: any = getLanguageDirection(codeText);
 
-    {/* To show spaces in source and target */ }
-    codeText = codeText.replace(/ /g, "&nbsp;");
+    {/* To show spaces in source and target and restrict &nbsp; to come with del tag */ }
+    codeText = codeText.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;");
 
 
     if (codeText.includes('{') && codeText.includes('}')) {
