@@ -1771,10 +1771,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleTrackChange = (event: any, id: any) => {
-    if (event.key === "Backspace" && actionState.trackChanges) {
+    if ((event.key === "Backspace" || ((event.ctrlKey || event.metaKey) && event.key === "d")) && actionState.trackChanges) {
       const segment: any = document.getElementById("custom-editor" + id);
       if (segment) {
-
         setTimeout(() => {
           const delTagsWithImg = segment.querySelectorAll('del img');
           delTagsWithImg.forEach((img: any) => {
