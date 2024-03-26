@@ -1926,7 +1926,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               justifyContent="space-between"
                               alignItems="baseline"
                             >
-                              <Box textAlign={'center'} className={classes.segId}>{row.segmentCount}</Box>
+                              <Box textAlign={'center'} className={classes.segId}>{row.key}</Box>
 
 
                               {row.isPropagationOn !== 2 && <Box marginLeft={"4px"} >
