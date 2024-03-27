@@ -234,7 +234,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                             projectId: headerData?.id,
                             tl: appState.selectedLanguage,
                             sl: headerData?.sl?.code,
-                            engines: parseEngines()
+                            engines: parseEngines(),
+                            isTrackOn: actionState.trackChanges
                         }
                     });
 
@@ -624,8 +625,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const getSegmentCount = (id: any) => {
         const selectedSegment = appState.data.find((row: any) => row.id == id);
-        if (selectedSegment && selectedSegment.segmentCount) {
-            return selectedSegment.segmentCount
+        if (selectedSegment && selectedSegment.key) {
+            return selectedSegment.key
         } else {
             return 0;
         }

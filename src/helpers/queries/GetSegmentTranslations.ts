@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String! , $tl:String!, $sl:String, $projectId: String, $engines: [Engine]) {
-    getSegmentTranslations(sourceText: $sourceText, tl: $tl, sl: $sl, projectId: $projectId ,engines: $engines) {
+const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($sourceText:String! , $tl:String!, $sl:String, $projectId: String, $engines: [Engine], $isTrackOn: Boolean) {
+    getSegmentTranslations(sourceText: $sourceText, tl: $tl, sl: $sl, projectId: $projectId ,engines: $engines, isTrackOn: $isTrackOn) {
     machineTranslation{
         sourceText
         translatedText

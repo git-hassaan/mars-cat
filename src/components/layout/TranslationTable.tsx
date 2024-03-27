@@ -143,9 +143,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [toggleTag, setToggleTag] = useState(false);
 
+  const [mergeError, setMergeError] = useState("");
+  const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
+    setTimeout(() => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    }, 500);
   };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
@@ -223,9 +229,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
     }, onError: (error: any) => {
       // setSaveErrors(true);
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setSave(false);
       alert(error);
     }
@@ -330,6 +338,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
+        isTrackOn: actionState.trackChanges,
       }
     },
     onCompleted: (data: any) => {
@@ -346,8 +355,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-    }, onError: (error: any) => {
 
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       alert(error);
     }
   });
@@ -375,6 +387,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     onCompleted: (data: any) => {
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
+      if (data.mergeSegment.error !== "") {
+        setMergeError(data.mergeSegment.error);
+        setMergeErrorSnackBar(true);
+      }
       if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
         appDispatch({
           type: "QUERY_EXECUTE_FILTERS",
@@ -395,6 +411,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.selectedSegments.length > 1) {
       applyMachineTranslationOnAllPages();
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     }
   }, [toggleTag])
 
@@ -1160,7 +1177,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
             sl: headerData?.sl?.code,
-            engines: parseEngines()
+            engines: parseEngines(),
+            isTrackOn: actionState.trackChanges
           }
         });
         exec.includes("Tags") ? setTags(false) : setTags(true);
@@ -1749,13 +1767,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setNotConfirmed(false);
     setPasteAlert(false);
     setMTAlert(false);
+    setMergeErrorSnackBar(false);
   };
 
   const handleTrackChange = (event: any, id: any) => {
-    if (event.key === "Backspace" && actionState.trackChanges) {
+    if ((event.key === "Backspace" || ((event.ctrlKey || event.metaKey) && event.key === "d")) && actionState.trackChanges) {
       const segment: any = document.getElementById("custom-editor" + id);
       if (segment) {
-
         setTimeout(() => {
           const delTagsWithImg = segment.querySelectorAll('del img');
           delTagsWithImg.forEach((img: any) => {
@@ -1907,7 +1925,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               justifyContent="space-between"
                               alignItems="baseline"
                             >
-                              <Box textAlign={'center'} className={classes.segId}>{row.segmentCount}</Box>
+                              <Box textAlign={'center'} className={classes.segId}>{row.key}</Box>
 
 
                               {row.isPropagationOn !== 2 && <Box marginLeft={"4px"} >
@@ -2318,6 +2336,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.mtEnableAlert')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={mergeErrorSnackBar}
+        autoHideDuration={3000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {mergeError}
         </Alert>
       </Snackbar>
     </Box >

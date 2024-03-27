@@ -31,6 +31,7 @@ export default function CheckBoxBasic({ actionState, appState, appDispatch }: IP
         let tempChild: any = [];
         let basicArray: any = actionState.basic;
         let basicFound: any = appState?.projectSettings;
+
         if (basicFound) {
             let basic: any = JSON.parse(basicFound);
             basic = basic.find((itm: any) => itm.value == 'basic');
