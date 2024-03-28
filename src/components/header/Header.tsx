@@ -83,6 +83,33 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         }
     });
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
+    const urlLangVal = getQueryParam('tl');
+
+    const startVal = getQueryParam('start');
+
+    const endVal = getQueryParam('end');
+
+    const roVal = getQueryParam('ro');
+
+    let type = getQueryParam('type');
+
+    {/* For sending start and end URL params to SUBMIT Query*/ }
+
+    let startParam: any = null;
+    let endParam: any = null;
+
+    if (typeof startVal != "undefined" && startVal) {
+        startParam = parseInt(startVal);
+    }
+    if (typeof endVal != "undefined" && endVal) {
+        endParam = parseInt(endVal);
+    }
+
     const [submit, { data: submitData, loading: loadingSubmit }] = useMutation(SUBMIT, {
         errorPolicy: 'all',
         variables: {
@@ -92,6 +119,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 submittionConfirmed: submittionConfirmed,
+                start: startParam,
+                end: endParam
             }
         },
         onCompleted: (data: any) => {
@@ -133,11 +162,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     });
 
     const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
-
-    const getQueryParam = (parameterName: any) => {
-        const urlSearchParams = new URLSearchParams(window.location.search);
-        return urlSearchParams.get(parameterName);
-    };
 
     const navigatePtojectList = () => {
         navigate('/');
@@ -187,17 +211,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang, anchorElLogout]);
 
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
-
-    const urlLangVal = getQueryParam('tl');
-
-    const startVal = getQueryParam('start');
-
-    const endVal = getQueryParam('end');
-
-    const roVal = getQueryParam('ro');
-
-    let type = getQueryParam('type');
-
 
     let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
