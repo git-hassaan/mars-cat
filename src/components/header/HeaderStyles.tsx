@@ -77,6 +77,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         logoDivider: {
             borderLeft: '1px solid #E5E5E5',
+            "& img": {
+                maxWidth: '152px'
+            }
         },
         headerMenu: {
             marginTop: 36,
