@@ -47,6 +47,11 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     return 0;
   }
 
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
   const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
     errorPolicy: 'all',
     variables: {
@@ -100,6 +105,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
   });
 
   const handleClick = (type: string) => {
+    let service = getQueryParam('type');
+
     if (
       type === "UNDO" || type === "REDO"
     ) {
@@ -132,7 +139,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       actionDispatch({ type: type });
       // actionDispatch({ type: type, payload: appState.data });
     } else if (type === "TRACK_CHANGES") {
-      actionDispatch({ type: type, payload: appState.data });
+      if (service !== "Proofreading") {
+        actionDispatch({ type: type, payload: appState.data });
+      }
     }
     else if (type === "REPLACE") {
       appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
