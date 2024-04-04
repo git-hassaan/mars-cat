@@ -250,9 +250,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             }
         });
 
-        setTimeout(() => {
-            setToggleProgress(!toggleProgress)
-        }, 20000);
+
 
     }, []);
 
@@ -344,6 +342,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 }
             })
         }
+
+        setTimeout(() => {
+            setToggleProgress(!toggleProgress)
+        }, 20000);
+
     }, [fileId, targetLang, appState.selectedService.code, toggleProgress]);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
