@@ -649,10 +649,12 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
 
       if (editorHTML && editorHTML.textContent?.trim() === "") {
         editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+
         // editorHTML.innerHTML = renderTags(row.source)
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = row.source;
+        row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+        // row.target = row.source;
         row.state = "draft";
       }
       rowsToSave.push(row);
