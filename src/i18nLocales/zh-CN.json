@@ -16,7 +16,10 @@
         "segments": "cn-Segments",
         "sure": "确定",
         "logout": "cn-Logout",
-        "submitProject": "cn-Project Submitted Successfully"
+        "submitProject": "cn-Project Submitted Successfully",
+        "submitTranslation": "cn-Submit Translation",
+        "cancel": "cn-Cancel",
+        "yes": "cn-Yes"
     },
     "shortcuts": {
         "function": "cn-Function",

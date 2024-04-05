@@ -4,6 +4,7 @@ const SUBMIT = gql`mutation submit($data: SubmitRequest){
     submit(data: $data){
       status
       error
+      code
   }
  
   }`;

@@ -107,6 +107,27 @@ export const useStyles = makeStyles((theme: Theme) =>
             borderRadius: '4px',
             boxShadow: '24',
         },
+        submitModalStyles: {
+            position: 'absolute' as 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '30%',
+            backgroundColor: '#ffffff',
+            border: '1px solid #dedede',
+            borderRadius: '4px',
+            boxShadow: '24',
+        },
+        submitModalMsg: {
+            padding: '20px',
+        },
+        cancelButton: {
+            backgroundColor: '#c5c5c5',
+            marginLeft: '8px',
+            '& .MuiButton-label': {
+                color: '#ffffff'
+            }
+        },
         modalTitle: {
             padding: '16px 20px 16px 20px',
             fontSize: '20px',
