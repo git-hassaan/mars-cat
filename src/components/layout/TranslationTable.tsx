@@ -247,6 +247,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
+        service: appState.selectedService.code
       }
     },
     onCompleted: (data: any) => {
@@ -835,7 +836,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isPropagationOn: row.isPropagationOn,
           isAT: (row.tStatusType === 'MT' || row.tStatusType === 'cMT'),
           isConfirmed: row.isConfirmed ? true : false,
-          targetPlain: textContent && textContent
+          targetPlain: textContent && textContent,
+          service: appState.selectedService.code
         });
 
         if (!changedRows.includes(row.id)) {
@@ -873,7 +875,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isPropagationOn: rows.isPropagationOn,
           isAT: (rows.tStatusType === 'MT' || rows.tStatusType === 'cMT'),
           isConfirmed: rows.isConfirmed ? true : false,
-          targetPlain: textContent
+          targetPlain: textContent,
+          service: appState.selectedService.code
         });
 
         if (!changedRows.includes(rows.id)) {

@@ -23,6 +23,7 @@ import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
+import SubmitModal from './SubmitModal';
 
 interface IProps {
     setThemeType: Function,
@@ -58,6 +59,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [showSubmitError, setShowSubmitError] = useState(false);
     const [showSubmitSuccess, setShowSubmitSuccess] = useState(false);
     const [submittionConfirmed, setSubmittionConfirmed] = useState(false);
+    const [forceSubmit, setForceSubmit] = useState(false);
+    const [openSubmit, setOpenSubmit] = useState(false);
+
 
     const navigate = useNavigate();
 
@@ -120,14 +124,19 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 service: appState.selectedService.code,
                 submittionConfirmed: submittionConfirmed,
                 start: startParam,
-                end: endParam
+                end: endParam,
+                forceSubmit: forceSubmit
             }
         },
         onCompleted: (data: any) => {
-
             if (data.submit.error !== "") {
-                setShowSubmitError(data.submit.error);
-                setSubmitAlert(true);
+                if (data.submit.code === 2) {
+                    setOpenSubmit(true);
+                    setShowSubmitError(data.submit.error);
+                } else {
+                    setShowSubmitError(data.submit.error);
+                    setSubmitAlert(true);
+                }
             } else {
                 if (submittionConfirmed == false) {
                     setSubmittionConfirmed(true);
@@ -137,7 +146,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     setShowSubmitSuccess(true);
                     window.location.reload();
                 }
+                setForceSubmit(false);
             }
+
         }, onError: (error: any) => {
             alert(error + " Server Error");
         }
@@ -249,11 +260,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 service: type?.toLowerCase(),
             }
         });
-
-        setTimeout(() => {
-            setToggleProgress(!toggleProgress)
-        }, 20000);
-
     }, []);
 
     useEffect(() => {
@@ -321,8 +327,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
 
     useEffect(() => {
-
-
         if (fileId && targetLang) {
             let start = null;
             let end = null;
@@ -344,7 +348,20 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 }
             })
         }
+
+        setTimeout(() => {
+            setToggleProgress(!toggleProgress)
+        }, 20000);
+
     }, [fileId, targetLang, appState.selectedService.code, toggleProgress]);
+
+    {/* submit modal useEffect */ }
+
+    useEffect(() => {
+        if (!openSubmit && forceSubmit) {
+            submit();
+        }
+    }, [openSubmit])
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -361,8 +378,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const handleCloseLogout = () => {
         setAnchorElLogout(null);
     };
-
-
 
     const urlServiceVal = getQueryParam('type');
 
@@ -507,12 +522,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     };
 
     const handleProjectSubmit = () => {
+        // setOpenSubmit(true);
         submit();
     };
 
     if (error) {
-        //  console.log('Header error ==> \n ', error);
-
         return <div>
             <h1 style={{ color: 'red' }} >{t('common.error')} {error?.message}</h1>
         </div>
@@ -639,9 +653,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                             </Box>
                         </Button> */}
 
-
-
-
                         <Button aria-controls="simple-menu" aria-haspopup="true" onClick={handleClickLogout}>
                             <Icons.SupervisedUserCircle color="action" fontSize="medium" />
                             <Box ml={0.3}>
@@ -668,11 +679,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         </Menu>
 
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
-                            <img src="/assets/images/logo.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
+                            <img src="/assets/images/Marscat.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
                         </Box>
                     </Box>
                 </Toolbar>
             </AppBar>
+
             <SettingModal
                 appDispatch={appDispatch}
                 setThemeType={setThemeType}
@@ -683,6 +695,13 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             <ShortcutModal
                 setOpen={setOpenShortcut}
                 open={openShortcut}
+            />
+
+            <SubmitModal
+                openSubmit={openSubmit}
+                setOpenSubmit={setOpenSubmit}
+                setForceSubmit={setForceSubmit}
+                showSubmitError={showSubmitError}
             />
 
             <Snackbar className={classes.snackBarStyles} key={t('menu.pasteShortcut')} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={submitAlert}

@@ -16,7 +16,10 @@
         "segments": "Segments",
         "sure": "OK",
         "logout": "Logout",
-        "submitProject": "Project Submitted Successfully"
+        "submitProject": "Project Submitted Successfully",
+        "submitTranslation": "Submit Translation",
+        "cancel": "Cancel",
+        "yes": "Yes"
     },
     "shortcuts": {
         "function": "Function",
