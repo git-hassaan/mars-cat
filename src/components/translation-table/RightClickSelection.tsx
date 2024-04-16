@@ -82,22 +82,33 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           element.isLocked = true;
           let editor: any = document.getElementById("custom-editor" + element.id);
           editor.contentEditable = "true";
-          const isEmpty = editor.innerHTML.trim() === "";
-          const hasDiv = editor.innerHTML.includes('<div>');
+          // const isEmpty = editor.innerHTML.trim() === "";
+          const isEmpty = editor.textContent.trim() === "";
+
+          // const hasDiv = editor.innerHTML.includes('<div>');
           const isNotDisable = !editor.innerHTML.includes('<div class="disableInput">');
 
-          if (!hasDiv && isNotDisable) {
+          if (isNotDisable) {
             if (isEmpty) {
               editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
-            } else {
+            }
+            else {
               editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
             }
           }
-          else if (hasDiv && isNotDisable) {
-            let str = editor.innerHTML;
-            let output = str.replace('<div>', '<div class="disableInput">');
-            editor.innerHTML = output;
-          }
+
+          // if (!hasDiv && isNotDisable) {
+          //   if (isEmpty) {
+          //     editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
+          //   } else {
+          //     editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
+          //   }
+          // }
+          // else if (hasDiv && isNotDisable) {
+          //   let str = editor.innerHTML;
+          //   let output = str.replace('<div>', '<div class="disableInput">');
+          //   editor.innerHTML = output;
+          // }
         }
 
       });
