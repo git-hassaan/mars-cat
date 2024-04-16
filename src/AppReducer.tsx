@@ -710,6 +710,11 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       doc = document.getElementById("custom-editor" + row.id);
       if (doc) {
         if (isTrackChanges) {
+
+          {/* To remove div tags to get focus after del tag */ }
+          doc.innerHTML = doc.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           doc.innerHTML = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
           row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
@@ -759,6 +764,13 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         if (isTrackChanges) {
+
+          {/* To remove div tags to get focus after del tag */ }
+          editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+
+          row.target = row.target?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
 
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
