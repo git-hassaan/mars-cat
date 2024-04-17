@@ -91,6 +91,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           if (isNotDisable) {
             if (isEmpty) {
               editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
+              // element.target = '<div class="disableInput">&nbsp;</div>';
             }
             else {
               editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
