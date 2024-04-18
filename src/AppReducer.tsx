@@ -586,15 +586,20 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         let result: any = [];
         const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
 
-        if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
-          if (proofreadMode && isTrackChanges) {
-            editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
-            row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
-          }
-          else {
-            editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-            row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
-          }
+        // if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
+        if (editorHTML) {
+
+          editorHTML.innerHTML = renderTags(row.source);
+          row.target = row.source;
+
+          // if (proofreadMode && isTrackChanges) {
+          // editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
+          // row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
+          // }
+          // else {
+          //   editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+          //   row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+          // }
           row.tStatusType = "";
           row.tStatusValue = "";
           // addHisotry(state, {id: row.id, history: row.target, state: row.state})
