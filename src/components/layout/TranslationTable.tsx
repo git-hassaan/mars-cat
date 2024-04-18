@@ -19,7 +19,7 @@ import {
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
-import { useRenderTags } from "src/helpers";
+import { trackChanges, useRenderTags } from "src/helpers";
 import { IAppState, ISegment } from "src/interfaces";
 import useStyles from "../../pages/home/HomeStyles";
 import Menu from "../../components/menu/Menu";
@@ -1673,11 +1673,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
 
         const pastedNode = document.createElement("ins");
-        pastedNode.innerHTML = text;
+        pastedNode.innerHTML = renderTags(text);
         range.insertNode(pastedNode);
-      } else {
+      }
+      else {
         // No selection, insert the pasted text with <ins> tags
-        const modifiedText = `<ins>${text}</ins>`;
+        const modifiedText = `<ins>${renderTags(text)}</ins>`;
         document.execCommand('insertHTML', false, modifiedText);
       }
     }
