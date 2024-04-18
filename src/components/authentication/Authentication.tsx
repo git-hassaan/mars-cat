@@ -54,6 +54,7 @@ export const Authentication = (props: any) => {
         const accessToken = getUrlParameterValue('accessToken');
 
         const cloudToken = getQueryParam('token');
+        const email = getQueryParam('email');
 
         if (cloudToken) {
             setToken(cloudToken);
@@ -81,7 +82,7 @@ export const Authentication = (props: any) => {
                     variables: {
                         firstName: '',
                         lastName: '',
-                        email: '',
+                        email: email,
                         accessToken: cloudToken
                     }
                 });
