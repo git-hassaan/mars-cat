@@ -109,6 +109,14 @@ export const Authentication = (props: any) => {
             // Save the token to localStorage
             localStorage.setItem('access_token', finalToken);
         }
+
+        // Remove token and email from URL params
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        urlSearchParams.delete('accessToken');
+        urlSearchParams.delete('token');
+        urlSearchParams.delete('email');
+        const newUrl = `${window.location.pathname}?${urlSearchParams.toString()}`;
+        window.history.pushState({}, document.title, newUrl);
     }, []);
 
     return (<></>);
