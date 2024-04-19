@@ -78,6 +78,7 @@ export const Authentication = (props: any) => {
         } else if (!accessToken && cloudToken) {
             if (localStorage.getItem('access_token') != cloudToken) {
                 localStorage.setItem('access_token', cloudToken);
+                localStorage.setItem('referer', window.location.href);
                 registerUser({
                     variables: {
                         firstName: '',
