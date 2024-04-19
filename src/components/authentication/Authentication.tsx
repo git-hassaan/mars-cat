@@ -19,17 +19,17 @@ export const Authentication = (props: any) => {
             // setData(data);
             localStorage.setItem('access_token', token);
 
-            const cloudToken = getQueryParam('token');
+            // const cloudToken = getQueryParam('token');
 
-            if (!cloudToken) {
-                const url = localStorage.getItem('referer');
-                if (url && typeof url != "undefined") {
-                    localStorage.removeItem('referer');
-                    window.location.href = url;
-                } else {
-                    window.location.href = '/';
-                }
+            // if (!cloudToken) {
+            const url = localStorage.getItem('referer');
+            if (url && typeof url != "undefined") {
+                localStorage.removeItem('referer');
+                window.location.href = url;
+            } else {
+                window.location.href = '/';
             }
+            // }
         }, onError: (error: any) => {
 
             alert(error);
