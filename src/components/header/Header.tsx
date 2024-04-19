@@ -249,7 +249,14 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFileId(+urlFileVal);
         }
 
-        getCurrentUserDetails();
+        getCurrentUserDetails({
+            context: {
+                headers: {
+                    'Content-Type': 'application/json',
+                    "authorization": 'Bearer ' + localStorage.getItem('access_token')
+                }
+            }
+        });
 
         GetProjectDetailById({
             variables: {
