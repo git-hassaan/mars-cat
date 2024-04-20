@@ -21,6 +21,7 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!, $readonly: In
         id
       }
       settings
+      mtConverted
       isMTEnabled
       engines {
           sl
