@@ -1888,6 +1888,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Divider />
 
+
+        {headerData?.mtConverted == 0 &&
+          <Box>
+            Machine Translation in progress ...
+          </Box>}
+
         <Box p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
             <TableContainer className={classes.tableContainer}>
