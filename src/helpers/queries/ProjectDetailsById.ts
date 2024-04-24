@@ -19,8 +19,10 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!, $readonly: In
         filename
         url
         id
+        mtConverted
       }
       settings
+      mtConverted
       isMTEnabled
       engines {
           sl
