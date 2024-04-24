@@ -1519,7 +1519,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
     //   }
     // }
+    let startParam: any = null;
+    let endParam: any = null;
 
+    if (typeof start != "undefined" && start) {
+      startParam = parseInt(start);
+    }
+    if (typeof end != "undefined" && end) {
+      endParam = parseInt(end);
+    }
     setIsReplaceAll(true);
 
     let data: any = [];
@@ -1535,8 +1543,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       isTrackOn: actionState.trackChanges,
       perPage: rowsPerPage,
       currentPage: currentPage,
-      start: start,
-      end: end,
+      start: startParam || null,
+      end: endParam || null,
       source: appState.searchFilters?.source,
       target: appState.searchFilters?.target,
       segmentFilters: appState.segmentFilters,
@@ -1925,11 +1933,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
         {appState?.selectedFile?.mtConverted == 0 &&
-          <Box style={{    background: "#cde5f8",
-              padding: "15px",
-              color: "#4949ce",
-              textAlign: "center",
-              textTransform: "uppercase"}}>
+          <Box style={{
+            background: "#cde5f8",
+            padding: "15px",
+            color: "#4949ce",
+            textAlign: "center",
+            textTransform: "uppercase"
+          }}>
             Machine Translation in progress ...
           </Box>}
 
