@@ -1924,8 +1924,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         <Divider />
 
 
-        {headerData?.mtConverted == 0 &&
-          <Box>
+        {appState?.selectedFile?.mtConverted == 0 &&
+          <Box style={{    background: "#cde5f8",
+              padding: "15px",
+              color: "#4949ce",
+              textAlign: "center",
+              textTransform: "uppercase"}}>
             Machine Translation in progress ...
           </Box>}
 
