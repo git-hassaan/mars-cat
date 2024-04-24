@@ -486,7 +486,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
-      let replacedData = data.replaceSegmentTranslation.data;
+      let replacedData = data.replaceSegmentTranslation.getFileSegmentsByLanguage.segments;
 
       if (isReplaceAll) {
         setTargetValue('');
@@ -495,18 +495,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       appState.data.forEach((row: any) => {
-
-        if (replacedData.find((item: any) => item.segmentId === row.id)) {
-
-          let translatedText = replacedData.find((item: any) => item.segmentId === row.id).translatedText;
+        if (replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id)) {
+          let translatedText = replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id).target;
           row.target = translatedText;
-          let doc = document.getElementById("custom-editor" + row.id);
-          if (doc) {
-            doc.innerHTML = translatedText;
-            appDispatch({ type: "SET_DRAFT", payload: { data: appState.data, id: row.id } })
-          }
+          row.state = "draft";
         }
       })
+
+      appDispatch({
+        type: 'CONVERT_DATA',
+        payload: appState.data,
+        pagination: data.replaceSegmentTranslation.getFileSegmentsByLanguage.pagination,
+        searchCounts: data.replaceSegmentTranslation.getFileSegmentsByLanguage.searchCounts,
+        segments: data.replaceSegmentTranslation.getFileSegmentsByLanguage.segments,
+      })
+
 
     }, onError: (error: any) => {
 
@@ -1443,6 +1446,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
   }
 
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
+  const start = getQueryParam('start');
+  const end = getQueryParam('end');
+
   const handleReplaceWith = async (e: any) => {
     // if (targetValue !== "") {
     //   let replacedData: any = await HandleReplaceWith({
@@ -1457,6 +1468,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)
     //   }
     // }
+
+    let startParam: any = null;
+    let endParam: any = null;
+
+    if (typeof start != "undefined" && start) {
+      startParam = parseInt(start);
+    }
+    if (typeof end != "undefined" && end) {
+      endParam = parseInt(end);
+    }
+
     setIsReplaceAll(false);
 
     let data: any = [];
@@ -1469,11 +1491,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
-      isTrackOn: actionState.trackChanges
+      isTrackOn: actionState.trackChanges,
+      perPage: rowsPerPage,
+      currentPage: currentPage,
+      start: start,
+      end: end,
+      source: appState.searchFilters?.source,
+      target: appState.searchFilters?.target,
+      segmentFilters: appState.segmentFilters,
     }
 
     ReplaceSegmentTranslation({ variables: data });
-
 
   };
 
@@ -1504,7 +1532,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
-      isTrackOn: actionState.trackChanges
+      isTrackOn: actionState.trackChanges,
+      perPage: rowsPerPage,
+      currentPage: currentPage,
+      start: start,
+      end: end,
+      source: appState.searchFilters?.source,
+      target: appState.searchFilters?.target,
+      segmentFilters: appState.segmentFilters,
     }
 
 
