@@ -419,13 +419,13 @@ const ActionWraper = ({
         }
       });
 
-
-
-
       appDispatch({
         type: "CNFIRM_DATA",
         payload: rowsToConfirm,
       });
+
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
     } else {
       setNotConfirmed(true);
     }
