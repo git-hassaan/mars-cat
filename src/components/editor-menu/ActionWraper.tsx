@@ -238,6 +238,19 @@ const ActionWraper = ({
     }
   });
 
+  const startVal = getQueryParam('start');
+
+  const endVal = getQueryParam('end');
+
+  let startParam: any = null;
+  let endParam: any = null;
+
+  if (typeof startVal != "undefined" && startVal) {
+    startParam = parseInt(startVal);
+  }
+  if (typeof endVal != "undefined" && endVal) {
+    endParam = parseInt(endVal);
+  }
 
   const [verifySegment, { loading: loadingCopySegments }] = useMutation(VERIFY_SEGMENT, {
     errorPolicy: 'all',
@@ -248,6 +261,8 @@ const ActionWraper = ({
         tl: appState.selectedLanguage,
         segmentIds: [],
         service: appState.selectedService.code,
+        start: startParam,
+        end: endParam,
       }
     },
     onCompleted: (data: any) => {
