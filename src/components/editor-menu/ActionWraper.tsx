@@ -261,8 +261,8 @@ const ActionWraper = ({
         tl: appState.selectedLanguage,
         segmentIds: [],
         service: appState.selectedService.code,
-        start: startParam,
-        end: endParam,
+        start: startParam?startParam:0,
+        end: endParam?endParam:0,
       }
     },
     onCompleted: (data: any) => {
