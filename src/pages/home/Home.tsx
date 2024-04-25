@@ -87,15 +87,17 @@ const Home = () => {
         let tl = getQueryParam('tl');
         let type = getQueryParam('type');
 
-        let start = getQueryParam('start');
+        let startVal = getQueryParam('start');
 
-        let end = getQueryParam('end');
+        let endVal = getQueryParam('end');
 
-        if (typeof start != "undefined" && start) {
-            start = parseInt(start);
+        let start = null;
+        let end = null;
+        if (typeof startVal != "undefined" && startVal) {
+            start = parseInt(startVal);
         }
-        if (typeof end != "undefined" && end) {
-            end = parseInt(end);
+        if (typeof endVal != "undefined" && endVal) {
+            end = parseInt(endVal);
         }
 
         // console.log('link id is ', id);
