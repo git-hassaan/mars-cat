@@ -91,7 +91,12 @@ const Home = () => {
 
         let end = getQueryParam('end');
 
-
+        if (typeof start != "undefined" && start) {
+            start = parseInt(start);
+        }
+        if (typeof end != "undefined" && end) {
+            end = parseInt(end);
+        }
 
         // console.log('link id is ', id);
         if (id) {
