@@ -242,8 +242,8 @@ const ActionWraper = ({
 
   const endVal = getQueryParam('end');
 
-  let startParam: any = null;
-  let endParam: any = null;
+  let startParam: any = 0;
+  let endParam: any = 0;
 
   if (typeof startVal != "undefined" && startVal) {
     startParam = parseInt(startVal);
