@@ -258,6 +258,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             }
         });
 
+        let start = null;
+        let end = null;
+
+
+        if (typeof startVal != "undefined" && startVal) {
+            start = parseInt(startVal);
+        }
+        if (typeof endVal != "undefined" && endVal) {
+            end = parseInt(endVal);
+        }
+
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
@@ -265,6 +276,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 fileId: fileId + "",
                 tl: urlLangVal ? urlLangVal : "",
                 service: type?.toLowerCase(),
+                start: start,
+                end: end
             }
         });
     }, []);

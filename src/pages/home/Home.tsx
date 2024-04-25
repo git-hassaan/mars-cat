@@ -87,6 +87,10 @@ const Home = () => {
         let tl = getQueryParam('tl');
         let type = getQueryParam('type');
 
+        let start = getQueryParam('start');
+
+        let end = getQueryParam('end');
+
 
 
         // console.log('link id is ', id);
@@ -99,6 +103,8 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    start: start,
+                    end: end
                 }
             });
 
@@ -110,6 +116,8 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    start: start,
+                    end: end
                 }
             });
         }
