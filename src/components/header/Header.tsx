@@ -388,8 +388,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlServiceVal = getQueryParam('type');
 
-    const startVal = getQueryParam('start');
-    const endVal = getQueryParam('end');
+    // const startVal = getQueryParam('start');
+    // const endVal = getQueryParam('end');
 
     let serviceVal = headerData.services.find((item: any) => item.name == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
