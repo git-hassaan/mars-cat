@@ -388,6 +388,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const urlServiceVal = getQueryParam('type');
 
+    const startVal = getQueryParam('start');
+    const endVal = getQueryParam('end');
+
     let serviceVal = headerData.services.find((item: any) => item.name == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
@@ -410,7 +413,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setFileName(name);
         setFileId(item.id);
 
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
+        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&start=${startVal}&end=${endVal}`);
     };
 
     const [firstTimeLoad, setFirstTimeLoad] = useState(false);
@@ -421,7 +424,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFirstTimeLoad(true);
         } else {
 
-            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startVal}&end=${endVal}`);
         }
     }, [service, currentRole]);
 
@@ -430,7 +433,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startVal}&end=${endVal}`);
         }
     }, [targetLang, currentRole]);
 
@@ -439,7 +442,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startVal}&end=${endVal}&ro=${(roVal == "1") ? 1 : 0}`);
         }
     }, [roVal]);
 
