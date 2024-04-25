@@ -42,7 +42,7 @@ export const Authentication = (props: any) => {
         const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
         const results = regex.exec(window.location.search);
         return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
-    }
+    };
 
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
@@ -69,9 +69,7 @@ export const Authentication = (props: any) => {
                 // setIsRedirecting(true);
                 localStorage.setItem('referer', window.location.href);
                 window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
-            }
-
-            else {
+            } else {
                 localStorage.setItem('access_token', token);
                 // dispatch(setAuth(token));
             }
