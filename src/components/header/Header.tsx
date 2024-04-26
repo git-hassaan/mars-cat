@@ -258,6 +258,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             }
         });
 
+        let start = null;
+        let end = null;
+
+
+        if (typeof startVal != "undefined" && startVal) {
+            start = parseInt(startVal);
+        }
+        if (typeof endVal != "undefined" && endVal) {
+            end = parseInt(endVal);
+        }
+
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
@@ -265,6 +276,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 fileId: fileId + "",
                 tl: urlLangVal ? urlLangVal : "",
                 service: type?.toLowerCase(),
+                start: start,
+                end: end
             }
         });
     }, []);
@@ -418,13 +431,26 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
     const [firstTimeLoad, setFirstTimeLoad] = useState(false);
 
+    let startV = 0;
+    let endV = 0;
+
+    if (typeof startVal != "undefined" && startVal) {
+        startV = parseInt(startVal);
+    }
+    if (typeof endVal != "undefined" && endVal) {
+        endV = parseInt(endVal);
+    }
+
     useEffect(() => {
         appDispatch({ type: "SELECTED_SERVICE", payload: service, pagination: null });
         if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
-
-            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startVal}&end=${endVal}`);
+            if (startVal && endVal) {
+                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}`);
+            } else {
+                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+            }
         }
     }, [service, currentRole]);
 
@@ -433,7 +459,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startVal}&end=${endVal}`);
+            if (startVal && endVal) {
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}`);
+            } else {
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+            }
         }
     }, [targetLang, currentRole]);
 
@@ -442,7 +472,11 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
-            navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startVal}&end=${endVal}&ro=${(roVal == "1") ? 1 : 0}`);
+            if (startVal && endVal) {
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}&ro=${(roVal == "1") ? 1 : 0}`);
+            }else{
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+            }
         }
     }, [roVal]);
 

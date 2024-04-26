@@ -87,7 +87,18 @@ const Home = () => {
         let tl = getQueryParam('tl');
         let type = getQueryParam('type');
 
+        let startVal = getQueryParam('start');
 
+        let endVal = getQueryParam('end');
+
+        let start = null;
+        let end = null;
+        if (typeof startVal != "undefined" && startVal) {
+            start = parseInt(startVal);
+        }
+        if (typeof endVal != "undefined" && endVal) {
+            end = parseInt(endVal);
+        }
 
         // console.log('link id is ', id);
         if (id) {
@@ -99,6 +110,8 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    start: start,
+                    end: end
                 }
             });
 
@@ -110,6 +123,8 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    start: start,
+                    end: end
                 }
             });
         }

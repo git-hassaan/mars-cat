@@ -242,8 +242,8 @@ const ActionWraper = ({
 
   const endVal = getQueryParam('end');
 
-  let startParam: any = null;
-  let endParam: any = null;
+  let startParam: any = 0;
+  let endParam: any = 0;
 
   if (typeof startVal != "undefined" && startVal) {
     startParam = parseInt(startVal);
@@ -261,8 +261,8 @@ const ActionWraper = ({
         tl: appState.selectedLanguage,
         segmentIds: [],
         service: appState.selectedService.code,
-        start: startParam,
-        end: endParam,
+        start: startParam?startParam:0,
+        end: endParam?endParam:0,
       }
     },
     onCompleted: (data: any) => {
