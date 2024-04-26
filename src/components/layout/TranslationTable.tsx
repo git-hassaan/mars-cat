@@ -810,6 +810,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return newContent.documentElement.outerHTML;
   }
 
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
+  const startVal = getQueryParam('start');
+
+  const endVal = getQueryParam('end');
+
+  let startParam: any = null;
+  let endParam: any = null;
+
+  if (typeof startVal != "undefined" && startVal) {
+    startParam = parseInt(startVal);
+  }
+  if (typeof endVal != "undefined" && endVal) {
+    endParam = parseInt(endVal);
+  }
+
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
     let data: any[] = [];
     let target1;
@@ -840,7 +859,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isAT: (row.tStatusType === 'MT' || row.tStatusType === 'cMT'),
           isConfirmed: row.isConfirmed ? true : false,
           targetPlain: textContent && textContent,
-          service: appState.selectedService.code
+          service: appState.selectedService.code,
+          start: startParam,
+          end: endParam,
         });
 
         if (!changedRows.includes(row.id)) {
@@ -879,7 +900,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isAT: (rows.tStatusType === 'MT' || rows.tStatusType === 'cMT'),
           isConfirmed: rows.isConfirmed ? true : false,
           targetPlain: textContent,
-          service: appState.selectedService.code
+          service: appState.selectedService.code,
+          start: startParam,
+          end: endParam,
         });
 
         if (!changedRows.includes(rows.id)) {
@@ -1445,11 +1468,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
   }
-
-  const getQueryParam = (parameterName: any) => {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return urlSearchParams.get(parameterName);
-  };
 
   const start = getQueryParam('start');
   const end = getQueryParam('end');
