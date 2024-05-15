@@ -33,7 +33,7 @@ export const renderTags = (codeText: string) => {
         return codeText;
     }
 
-    var baseUrl = 'https://mebackendstage.marshub.com';
+    var baseUrl = process.env.REACT_APP_ENDPOINT;
     // const languageDirection: any = localStorage.getItem('language');
 
     const langDirection: any = getLanguageDirection(codeText);
