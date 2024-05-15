@@ -52,7 +52,7 @@ export const renderTags = (codeText: string) => {
                 const numericValue = p2.substring(0, 3);
                 // Replace the numeric part in the match with the modified value
                 const modifiedMatch = match.replace(p2, numericValue);
-                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/1?name=${numericValue}&type=1/>`;
+                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
             });
 
             codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
@@ -60,7 +60,7 @@ export const renderTags = (codeText: string) => {
                 const numericValue = p2.substring(0, 3);
                 // Replace the numeric part in the match with the modified value
                 const modifiedMatch = match.replace(p2, numericValue);
-                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/2?name=${numericValue}&type=2/>`;
+                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
             });
         }
         else if (langDirection === "rtl") {
@@ -69,7 +69,7 @@ export const renderTags = (codeText: string) => {
                 const numericValue = p2.substring(0, 3);
                 // Replace the numeric part in the match with the modified value
                 const modifiedMatch = match.replace(p2, numericValue);
-                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/2?name=${numericValue}&type=2/>`;
+                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
             });
 
             codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
@@ -77,7 +77,7 @@ export const renderTags = (codeText: string) => {
                 const numericValue = p2.substring(0, 3);
                 // Replace the numeric part in the match with the modified value
                 const modifiedMatch = match.replace(p2, numericValue);
-                return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/1?name=${numericValue}&type=1/>`;
+                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
             });
         }
 
@@ -86,7 +86,7 @@ export const renderTags = (codeText: string) => {
             const numericValue = p2.substring(0, 3);
             // Replace the numeric part in the match with the modified value
             const modifiedMatch = match.replace(p2, numericValue);
-            return `<img alt='${modifiedMatch}' src=${baseUrl}/tags-images/3?name=${numericValue}&type=3/>`;
+            return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/3?name=${numericValue}&type=3/>`;
         });
     }
 
