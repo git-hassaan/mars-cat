@@ -400,6 +400,7 @@ const undo = (state: IAppState) => {
         item.state = lastUndoN.state;
         item.tStatusType = lastUndoN.tStatusType;
         item.tStatusValue = lastUndoN.tStatusValue;
+        item.isConfirmed = false;
       }
     });
 
@@ -450,6 +451,7 @@ const redo = (state: IAppState) => {
         item.state = lastRedoN.state;
         item.tStatusType = lastRedoN.tStatusType;
         item.tStatusValue = lastRedoN.tStatusValue;
+        item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
       }
     });
 
@@ -602,6 +604,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           // }
           row.tStatusType = "";
           row.tStatusValue = "";
+          row.isConfirmed = false;
           // addHisotry(state, {id: row.id, history: row.target, state: row.state})
           // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
 
@@ -661,6 +664,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
         row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
         // row.target = row.source;
         row.state = "draft";
+        row.isConfirmed = false;
       }
       rowsToSave.push(row);
     }

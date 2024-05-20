@@ -499,6 +499,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           let translatedText = replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id).target;
           row.target = translatedText;
           row.state = "draft";
+          row.isConfirmed = false;
         }
       })
 
@@ -1009,11 +1010,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     if (e !== "isForState")
-      row.state = "draft"
+      row.state = "draft";
     if (e === "clear") {
       row.state = "";
       setDraft(!draft);
     }
+
+    row.isConfirmed = false;
 
     if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
       row.tStatusType = '';
@@ -1579,6 +1582,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           const translatedText = replacedItem.translatedText;
           row.target = translatedText;
           row.state = "draft"; // Update the status directly for the row
+          row.isConfirmed = false;
         }
         return row;
       });
