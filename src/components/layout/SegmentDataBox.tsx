@@ -786,7 +786,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             >
                                                                                                 <Box
                                                                                                     className={`${classes.textStyles} panelFont`}>
-                                                                                                    <div
+                                                                                                    <div className={classes.boldTarget}
                                                                                                         dangerouslySetInnerHTML={{
                                                                                                             __html: renderTags(row.translatedText),
                                                                                                         }}

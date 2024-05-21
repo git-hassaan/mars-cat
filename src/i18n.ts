@@ -41,7 +41,7 @@ i18n
             zh: { translation: zh },
         },
         lng: "en",
-        debug: true,
+        debug: process.env.REACT_APP_ENABLE_DEBUG === 'true',
         detection: langDetectorOptions,
         interpolation: {
             escapeValue: false, // not needed for react as it escapes by default

@@ -854,6 +854,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         loading: {
             display: 'contents'
         },
+        boldTarget: {
+            fontWeight: "bold",
+        }
     }),
 );
 
