@@ -161,17 +161,16 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       break;
 
     case 'draft':
-      if (onRightClickData) {
-        temp.forEach((element: any) => {
-          if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
-            element.state = 'draft';
-          }
-        });
-        ret = temp;
-        setTimeout(() => {
-          appDispatch({ type: "RESET_HISTORY" })
-        }, 500);
-      }
+      temp.forEach((element: any) => {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
+          element.state = 'draft';
+          element.isConfirmed = false;
+        }
+      });
+      ret = temp;
+      setTimeout(() => {
+        appDispatch({ type: "RESET_HISTORY" })
+      }, 500);
       break;
 
     case 'merge':
@@ -304,6 +303,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       temp.forEach((element: any) => {
         if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
           element.state = 'rejected';
+          element.isConfirmed = false;
         }
       });
       ret = temp;
