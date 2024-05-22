@@ -408,8 +408,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
-    // console.log('urlLangVal',urlLangVal);
-    // console.log('urlLangVal1',headerData.tl);
 
     const [service, setService] = useState(serviceVal);
     const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
@@ -474,7 +472,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         } else {
             if (startVal && endVal) {
                 navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}&ro=${(roVal == "1") ? 1 : 0}`);
-            }else{
+            } else {
                 navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
             }
         }
@@ -533,8 +531,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         let statusClass = status[index].class;
         if (progressData) {
             let segmentPercentage = appState.selectedService.code === "translation" ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
-            //  console.log('convertdata ===> ', JSON.stringify(data.getFileProgress, null, 4));
-            // console.log('convertdata ===> ', data.getFileProgress);
+
             return <Box width={250} ml={5}>
                 <Box className={classes.progressStatus}>
                     <Typography component={'span'} variant="body2"
