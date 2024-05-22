@@ -2158,17 +2158,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
                             onBlur={(e) => {
-                              if (restrictSave) {
+                              if (restrictSave || row.state === "translated" || row.state === "reviewed") {
                                 e?.preventDefault();
                                 setRestrictSave(true);
-                                // console.log("RESTRICT");
                               }
                               else {
                                 e?.preventDefault();
                                 setRestrictSave(false);
                                 onSaveSegments(translationData[ind], 0);
                                 setLastFocusedRow(row.id);
-                                // console.log("SAVED")
                               }
                             }}
                             onInput={(e: any) => {
