@@ -20,7 +20,7 @@ const ButtonsList: any = [
         options: [
             { name: 'editorMenu.copySourceTargetShort', type: 'COPY' },
             { name: 'editorMenu.copyAllSource', type: 'COPY_ALL' },
-            { name: 'editorMenu.copySourceToTargetAllPages', type: 'COPY_ALL_PAGES' },
+            // { name: 'editorMenu.copySourceToTargetAllPages', type: 'COPY_ALL_PAGES' },//TODO need to optimize
         ]
     },
     {

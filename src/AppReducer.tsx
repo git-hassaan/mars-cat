@@ -978,7 +978,7 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
-    if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed") {
+    if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
       setSelectedSegment(state, { type: 'SET_SELECTED', payload: nextSegment.id });
 

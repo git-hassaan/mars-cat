@@ -2158,17 +2158,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             // onMouseEnter={() => { setCaretPos(row); }}
                             // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
                             onBlur={(e) => {
-                              if (restrictSave) {
+                              if (restrictSave || row.state === "translated" || row.state === "reviewed") {
                                 e?.preventDefault();
                                 setRestrictSave(true);
-                                // console.log("RESTRICT");
                               }
                               else {
                                 e?.preventDefault();
                                 setRestrictSave(false);
                                 onSaveSegments(translationData[ind], 0);
                                 setLastFocusedRow(row.id);
-                                // console.log("SAVED")
                               }
                             }}
                             onInput={(e: any) => {
@@ -2290,8 +2288,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                         <option value={25} >25</option>
                         <option value={50}>50</option>
                         <option value={100}>100</option>
-                        <option value={500}>500</option>
-                        <option value={1000}>1000</option>
+                        {/*<option value={500}>500</option>*/}
+                        {/*<option value={1000}>1000</option>*/}
                       </Select>
                     </Box>
                   </Box>
