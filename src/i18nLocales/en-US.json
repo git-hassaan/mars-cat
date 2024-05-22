@@ -87,7 +87,8 @@
         "emptyCannotConfirmed": "Empty Segment cannot be Confirmed",
         "mtEnableAlert": "Machine Translation is not allowed",
         "splitAlert": "Multiple segements cannot be splitted",
-        "splitMismatchAlert": "Source segment content not same as current segment and new segment"
+        "emptySplitAlert": "Place cursor inside source text to split",
+        "splitSegmentHeading": "Place the cursor on the source text where you want to split it."
     },
     "verify": {
         "listOfChecks": "List of checks",

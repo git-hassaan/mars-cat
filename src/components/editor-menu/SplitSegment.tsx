@@ -13,6 +13,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     const [sourceText, setSourceText] = useState("");
     const [splittedText, setSplittedText] = useState("");
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+    const [textFields, setTextFields]: any = useState([{ id: 1, text: appState?.selectedRow?.source }]);
+
 
     const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
         errorPolicy: 'all',
@@ -72,11 +74,44 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         }
     };
 
-    useEffect(() => {
-        if (appState.selectedRow) {
-            setSourceText(appState?.selectedRow?.source);
+    // useEffect(() => {
+    //     if (appState.selectedRow) {
+    //         setSourceText(appState?.selectedRow?.source);
+    //     }
+    // }, []);
+
+    const handleKeyDown = (e: any, id: any) => {
+        if (e.key === 'Enter') {
+            const cursorPosition = e.target.selectionStart;
+            const textBefore = e.target.value.slice(0, cursorPosition);
+            const textAfter = e.target.value.slice(cursorPosition);
+
+            if (textAfter.trim() !== "" && textBefore.trim() !== "") {
+                setTextFields((prevFields: any) => {
+                    const newFields: any = [];
+                    let addedNewField = false;
+
+                    prevFields.forEach((field: any) => {
+                        if (field.id === id) {
+                            newFields.push({ id: field.id, text: textBefore });
+                            newFields.push({ id: Date.now(), text: textAfter });
+                            addedNewField = true;
+                        } else {
+                            newFields.push(field);
+                        }
+                    });
+
+                    return newFields;
+                });
+            }
+            else {
+                setSnackBarOpen(true);
+            }
         }
-    }, []);
+        else {
+            e.preventDefault();
+        }
+    };
 
     return (
         <Box className={classes.snackbarContainer}>
@@ -92,48 +127,32 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                         </IconButton>
                     </Box>
 
-
                     <Box className={classes.splitModalBody}>
-                        <Box>
-                            <Typography className={classes.splitHeading}>
-                                Original Source
-                            </Typography>
 
+                        <Typography className={classes.splitHeading}>
+                            {t('editorMenu.splitSegmentHeading')}
+
+                        </Typography>
+
+                        {textFields.map((field: any, index: number) => (
                             <TextField
+                                key={field.id}
+                                style={{ marginTop: index > 0 ? '12px' : "4px" }}
                                 className={classes.splitText}
-                                placeholder="Cut text to split"
                                 multiline
                                 minRows={4}
                                 variant="outlined"
-                                onChange={(e) => setSourceText(e.target.value)}
-                                value={sourceText}
+                                value={field.text}
+                                onKeyDown={(e) => handleKeyDown(e, field.id)}
                             />
-                        </Box>
-                        <Box mt={2}>
-                            <Typography className={classes.splitHeading}>
-                                Splitted Source
-                            </Typography>
+                        ))}
 
-
-                            <TextField
-                                className={classes.splitText}
-                                placeholder="Paste text here"
-                                multiline
-                                minRows={4}
-                                variant="outlined"
-                                onChange={(e) => setSplittedText(e.target.value)}
-                                value={splittedText}
-                            />
-
-                            <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
-                                autoHideDuration={3000} onClose={handleSnackBarClose}>
-                                <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-                                    {t('editorMenu.splitMismatchAlert')}
-                                </Alert>
-                            </Snackbar>
-                        </Box>
-
-
+                        <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
+                            autoHideDuration={3000} onClose={handleSnackBarClose}>
+                            <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+                                {t('editorMenu.emptySplitAlert')}
+                            </Alert>
+                        </Snackbar>
                     </Box>
 
                     <Box className={classes.splitModalFooter}>
@@ -145,8 +164,5 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
             </Modal>
 
         </Box>
-
-
     )
 }
-
