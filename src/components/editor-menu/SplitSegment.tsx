@@ -21,8 +21,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         variables: {
             data: {
                 segmentId: appState.selectedRow.id,
-                current: sourceText.trim(),
-                new: splittedText.trim(),
+                newSegments: textFields.map((field: any) => field.text.trim()),
                 tl: appState.selectedLanguage
             }
         },
@@ -65,13 +64,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     };
 
     const handleSplit = () => {
-
-        if (sourceText && splittedText && sourceText.trim() + " " + splittedText.trim() === appState.selectedRow.source) {
-            splitSegment();
-            closeModal();
-        } else {
-            setSnackBarOpen(true);
-        }
+        splitSegment();
+        closeModal();
     };
 
     // useEffect(() => {

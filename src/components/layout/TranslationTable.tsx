@@ -1190,7 +1190,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
         if (result[0]) { //  && result[0]?.target
           handleInput('isForState', result[0]);
-          onSaveSegments(result, 1);
+          if (exec !== 'translated' && exec !== 'reviewed') {
+            onSaveSegments(result, 1);
+          }
 
         }
       }
