@@ -280,6 +280,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
+        start: appState.data[0]?.key,
+        end: appState.data[appState.data.length - 1]?.key
       }
     },
     onCompleted: (data: any) => {
@@ -340,6 +342,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
+        start: appState.data[0]?.key,
+        end: appState.data[appState.data.length - 1]?.key
       }
     },
     onCompleted: (data: any) => {
