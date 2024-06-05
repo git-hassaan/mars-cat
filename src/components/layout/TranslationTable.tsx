@@ -1282,7 +1282,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         type: "SELECTED",
         payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, isTrackChanges: actionState.trackChanges, currentPage: currentPage },
       });
-      console.log(selected, " SELCTED")
     }
   };
 
@@ -2029,9 +2028,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
                             onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={(e: any) => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: row.id
-                              });
+                              if (!e.ctrlKey) {
+                                appDispatch({
+                                  type: "SET_SELECTED", payload: row.id
+                                });
+                              }
                               handlePropagation();
                               setPreviusTarget(row.target);
                               multipleSelection(e, row)
@@ -2134,9 +2135,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
                             onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={(e: any) => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: row.id
-                              });
+                              if (!e.ctrlKey) {
+                                appDispatch({
+                                  type: "SET_SELECTED", payload: row.id
+                                });
+                              }
                               handlePropagation();
                               setPreviusTarget(row.target);
                               multipleSelection(e, row);
@@ -2303,9 +2306,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseOver={() => { setLock(row.isLocked) }}
                             onClick={(e: any) => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: row.id
-                              });
+                              if (!e.ctrlKey) {
+                                appDispatch({
+                                  type: "SET_SELECTED", payload: row.id
+                                });
+                              }
                               handlePropagation();
                               setPreviusTarget(row.target);
                               handleFocusInfo(e, row);
