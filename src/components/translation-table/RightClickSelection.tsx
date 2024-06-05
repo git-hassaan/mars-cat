@@ -146,6 +146,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
 
+      if (rowsToConfirm.length > 10) {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      }
+
       if (rowsToConfirm.length > 0) {
         appDispatch({
           type: "CNFIRM_DATA",
@@ -319,6 +323,11 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           rowsToConfirm.push(element);
         }
       });
+
+      if (rowsToConfirm.length > 10) {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      }
+
       if (rowsToConfirm.length > 0) {
 
         appDispatch({
