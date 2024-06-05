@@ -87,7 +87,8 @@
         "emptyCannotConfirmed": "cn-Empty Segment cannot be Confirmed",
         "mtEnableAlert": "cn-Machine Translation is not allowed",
         "splitAlert": "cn-Multiple segements cannot be splitted",
-        "splitMismatchAlert": "cn-Source segment content not same as current segment and new segment"
+        "emptySplitAlert": "cn-Place cursor inside source text to split",
+        "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it."
     },
     "verify": {
         "listOfChecks": "cn-List of checks",

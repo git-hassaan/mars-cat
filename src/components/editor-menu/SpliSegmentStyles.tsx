@@ -108,9 +108,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         splitHeading: {
-            fontSize: '14px',
-            fontWeight: 400,
-            color: '#494949',
+            fontSize: '12px',
+            fontWeight: 600,
+            color: '#f77d3d',
             marginBottom: '2px'
 
         },

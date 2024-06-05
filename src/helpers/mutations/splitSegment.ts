@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
-const SPLIT_SEGMENT = gql`mutation SplitSegment($data: SplitSegmentRequest){
-    splitSegment(data: $data){
+const SPLIT_SEGMENT = gql`mutation splitSegmentNew($data: SplitSegmentNewRequest){
+  splitSegmentNew(data: $data){
       status
       error
   }
