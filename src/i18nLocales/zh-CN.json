@@ -88,7 +88,8 @@
         "mtEnableAlert": "cn-Machine Translation is not allowed",
         "splitAlert": "cn-Multiple segements cannot be splitted",
         "emptySplitAlert": "cn-Place cursor inside source text to split",
-        "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it."
+        "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it.",
+        "preTranslate": "cn-Pre-translate current page"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
