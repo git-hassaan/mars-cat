@@ -54,6 +54,9 @@ const ButtonsList: any = [
         name: 'editorMenu.preTranslation',
         icon: <Icons.TranslateOutlinedIcon />,
         type: 'PRE_TRANSLATION',
+        options: [
+            { name: 'editorMenu.preTranslate', type: 'PRE_TRANSLATION' },
+        ]
     },
     {
         name: 'common.machineTranslation',
