@@ -1145,7 +1145,9 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   let r: any = state.data.find((item: any) => item.id === parseInt(id));
   if (r) {
     state.selectedRow = r;
-    state.selectedSegments = [r]
+    if (state.selectedSegments.length < 2) {
+      state.selectedSegments = [r]
+    }
   }
 
   return { ...state };

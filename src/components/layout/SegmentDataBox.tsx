@@ -117,8 +117,35 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
 
     const [GetSegmentTranslations, { data, loading: translationDataLoading, error }] = useLazyQuery(
-        SEGMENT_TRANSLATIONS, { fetchPolicy: 'no-cache' }
+        SEGMENT_TRANSLATIONS,
+        {
+            fetchPolicy: 'no-cache',
+            onCompleted: (data) => {
+                if (data) {
+                    let temp = translationData;
+                    let id = selectedRow?.id;
+                    let d = data?.getSegmentTranslations;
+                    let qaReport = d.qaReport;
+
+                    appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
+
+                    if (d) {
+                        setTranslationData([]);
+                        setTranslationDataFlag(false);
+
+                        let res = translationData.filter(function (item: any) {
+                            return item.id === selectedRow?.id && item.language === appState.selectedLanguage;
+                        });
+
+                        temp = [];
+                        temp.push({ id: id, data: d, language: appState.selectedLanguage });
+                        setTranslationData(temp);
+                    }
+                }
+            }
+        }
     );
+
 
     const [deleteTermBaseDetail, { loading: deleteTermBase }] = useMutation(DELETE_TERM_BASE_DETAIL, {
         errorPolicy: 'all',
@@ -131,7 +158,36 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     });
 
     const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
-        GET_QUERY_LOGS, { fetchPolicy: 'no-cache' }
+        GET_QUERY_LOGS,
+        {
+            fetchPolicy: 'no-cache',
+            onCompleted: (data) => {
+                if (data) {
+                    let queryLog = data.getQueryLogs;
+
+                    let dataRows = [];
+
+                    for (let i = 0; i < queryLog.length; i++) {
+                        dataRows.push({
+                            id: queryLog[i].id,
+                            segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
+                            message: queryLog[i].content,
+                            date: queryLog[i].createdAt,
+                            service: queryLog[i].service,
+                            user: queryLog[i].user,
+                            role: queryLog[i].role,
+                            link: "Translator's name",
+                            isReply: 1,
+                            reply: [],
+                            answers: queryLog[i].answers,
+                        });
+                    }
+
+                    appDispatch({ payload: dataRows.map((row) => row.segId), type: "SET_SEGMENT_ID" });
+                    setQlData(dataRows);
+                }
+            }
+        }
     );
 
     const [GetSegmentMachineTranslations, { data: machineTranslationData, error: machineTranslationDataError }] = useLazyQuery(
@@ -207,44 +263,46 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, []);
 
     useEffect(() => {
-        if (selectedRow) {
+        const fetchData = async () => {
+            if (selectedRow) {
+                let res = translationData.filter(function (item: any) {
+                    if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
+                        return false;
+                    return true;
+                });
 
-            let res = translationData.filter(function (item: any) {
-                if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
-                    return false;
+                let objectWithUnassignedTbId = res[0]?.data?.tBTranslation?.find((item: any) => !item.tbId);
 
-                return true;
-            });
+                if ((res && res[0]) && (appState.isConfirmed == 0) && !objectWithUnassignedTbId) {
+                    // Handle the case where conditions are met
+                } else if (appState.isConfirmed !== 1) {
+                    let sl = selectedRow?.sl;
+                    let tl = selectedRow?.tl;
+                    let source = selectedRow?.source;
 
-            let objectWithUnassignedTbId = res[0]?.data?.tBTranslation?.find((item: any) => !item.tbId);
+                    setTranslationDataFlag(true);
 
-            if ((res && res[0]) && (appState.isConfirmed == 0) && !objectWithUnassignedTbId) {
+                    if (tl && source) {
+                        await GetSegmentTranslations({
+                            variables: {
+                                sourceText: source,
+                                projectId: headerData?.id,
+                                tl: appState.selectedLanguage,
+                                sl: headerData?.sl?.code,
+                                engines: parseEngines(),
+                                isTrackOn: actionState.trackChanges
+                            }
+                        });
 
-            } else if (appState.isConfirmed !== 1) {
-                let sl = selectedRow?.sl;
-                let tl = selectedRow?.tl;
-                let source = selectedRow?.source;
-
-                setTranslationDataFlag(true);
-
-                if (tl && source) {
-                    GetSegmentTranslations({
-                        variables: {
-                            sourceText: source,
-                            projectId: headerData?.id,
-                            tl: appState.selectedLanguage,
-                            sl: headerData?.sl?.code,
-                            engines: parseEngines(),
-                            isTrackOn: actionState.trackChanges
+                        if (appState.isConfirmed == 2) {
+                            appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 0 });
                         }
-                    });
-
-                    if (appState.isConfirmed == 2) {
-                        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 0 })
                     }
                 }
             }
-        }
+        };
+
+        fetchData();
     }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
@@ -254,77 +312,24 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, [tbRowData]);
 
     useEffect(() => {
-        if (data) {
-            let temp = translationData;
-            let id = selectedRow?.id;
-            let d = data?.getSegmentTranslations;
-            let qaReport = d.qaReport;
+        const fetchQueryLogs = async () => {
+            if (appState.selectedRow) {
+                let tl: any = appState.selectedRow?.tl;
 
-            appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
-
-            if (d) {
-                setTranslationData([]);
-
-                setTranslationDataFlag(false);
-                // let res = translationData.filter((item: any) => item.id === selectedRow.id );
-                let res = translationData.filter(function (item: any) {
-                    if (item.id !== selectedRow?.id || item.language != appState.selectedLanguage)
-                        return false;
-
-                    return true;
-                });
-                // let res:any = [];
-                temp = [];
-                // if (typeof  res === undefined || res.length === 0 || appState.isConfirmed != 0) {
-                temp.push({ id: id, data: d, language: appState.selectedLanguage });
-                setTranslationData(temp);
-                // }
+                if (tl) {
+                    await GetQueryLogs({
+                        variables: {
+                            projectId: headerData?.id,
+                            fileId: appState.selectedFile.id + "",
+                            tl: appState.selectedLanguage,
+                        }
+                    });
+                }
             }
-        }
-    }, [data, translationDataFlag]);
+        };
 
-    useEffect(() => {
-        if (appState.selectedRow) {
-            let tl: any = appState.selectedRow?.tl;
-
-            if (tl) {
-                GetQueryLogs({
-                    variables: {
-                        projectId: headerData?.id,
-                        fileId: appState.selectedFile.id + "",
-                        tl: appState.selectedLanguage,
-                    }
-                });
-            }
-        }
+        fetchQueryLogs();
     }, [appState.selectedRow, appState.selectedLanguage, queryLogRecall]);
-
-    useEffect(() => {
-        if (queryLogData) {
-            let queryLog = queryLogData.getQueryLogs;
-
-            let dataRows = [];
-
-            for (let i = 0; i < queryLog.length; i++) {
-                dataRows.push({
-                    id: queryLog[i].id,
-                    segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
-                    message: queryLog[i].content,
-                    date: queryLog[i].createdAt,
-                    service: queryLog[i].service,
-                    user: queryLog[i].user,
-                    role: queryLog[i].role,
-                    link: "Translator's name",
-                    isReply: 1,
-                    reply: [],
-                    answers: queryLog[i].answers,
-                });
-            }
-            appDispatch({ payload: dataRows.map((row: any) => row.segId), type: "SET_SEGMENT_ID" })
-            setQlData(dataRows);
-        }
-
-    }, [queryLogData, appState.selected]);
 
     useEffect(() => {
         if (appState.selectedRow) {

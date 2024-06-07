@@ -213,6 +213,8 @@ const ActionWraper = ({
         segmentIds: [],
         ignoreTags: false,
         isTrackOn: actionState.trackChanges,
+        start: appState.data[0]?.key,
+        end: appState.data[appState.data.length - 1]?.key
       }
     },
     onCompleted: (data: any) => {
@@ -261,8 +263,8 @@ const ActionWraper = ({
         tl: appState.selectedLanguage,
         segmentIds: [],
         service: appState.selectedService.code,
-        start: startParam?startParam:0,
-        end: endParam?endParam:0,
+        start: startParam ? startParam : 0,
+        end: endParam ? endParam : 0,
       }
     },
     onCompleted: (data: any) => {
@@ -344,7 +346,7 @@ const ActionWraper = ({
       'MERGE',
       'SPLIT',
       'SHOW_CODE',
-      'PRE_TRANSLATION',
+      // 'PRE_TRANSLATION',
       'VERIFY',
     ];
 
@@ -394,18 +396,6 @@ const ActionWraper = ({
     }
 
     setAnchorEl({ ...anchorEl, [index]: event.currentTarget });
-
-    if (val === "PRE_TRANSLATION") {
-
-      let copyVal = 1;
-      if (appState.hitPreTranslationAllPages == 1) {
-        copyVal = 2
-      } else if (appState.hitPreTranslationAllPages == 2) {
-        copyVal = 1
-      }
-
-      appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
-    }
 
     if (resetHistory.includes(val)) {
       appDispatch({ type: "RESET_HISTORY" })
@@ -457,6 +447,7 @@ const ActionWraper = ({
       'COPY_ALL_PAGES',
       'CLEAR_ALL',
       'TRANSLATE_ALL',
+      "PRE_TRANSLATION",
       'ACCEPT_AND_MOVE',
       'ACCEPT_CHANGES',
       'ACCEPT_ALL_CHANGES',
@@ -592,6 +583,17 @@ const ActionWraper = ({
       } else {
         setMTAlert(true)
       }
+    }
+    else if (type === "PRE_TRANSLATION") {
+
+      let copyVal = 1;
+      if (appState.hitPreTranslationAllPages == 1) {
+        copyVal = 2
+      } else if (appState.hitPreTranslationAllPages == 2) {
+        copyVal = 1
+      }
+
+      appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
     }
     else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;

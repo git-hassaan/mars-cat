@@ -326,7 +326,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     end = parseInt(endVal);
                 }
 
-
                 GetFileSegmentsByLanguage({
                     variables: {
                         fileId: fileId,
@@ -347,33 +346,49 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
 
     useEffect(() => {
-        if (fileId && targetLang) {
-            let start = null;
-            let end = null;
+        let isMounted = true; // Flag to track if the component is still mounted
 
+        const fetchFileProgress = async () => {
+            if (fileId && targetLang) {
+                let start = null;
+                let end = null;
 
-            if (typeof startVal != "undefined" && startVal) {
-                start = parseInt(startVal);
-            }
-            if (typeof endVal != "undefined" && endVal) {
-                end = parseInt(endVal);
-            }
-            GetFileProgress({
-                variables: {
-                    projectId: projectId,
-                    fileId: fileId,
-                    tl: targetLang,
-                    start: start,
-                    end: end
+                if (typeof startVal !== "undefined" && startVal) {
+                    start = parseInt(startVal, 10);
                 }
-            })
-        }
+                if (typeof endVal !== "undefined" && endVal) {
+                    end = parseInt(endVal, 10);
+                }
 
-        setTimeout(() => {
-            setToggleProgress(!toggleProgress)
+                await GetFileProgress({
+                    variables: {
+                        projectId: projectId,
+                        fileId: fileId,
+                        tl: targetLang,
+                        start: start,
+                        end: end
+                    }
+                });
+            }
+
+            if (isMounted) {
+                setToggleProgress(prevToggle => !prevToggle);
+            }
+        };
+
+        fetchFileProgress();
+
+        const interval = setInterval(() => {
+            if (isMounted) {
+                fetchFileProgress();
+            }
         }, 20000);
 
-    }, [fileId, targetLang, appState.selectedService.code, toggleProgress]);
+        return () => {
+            isMounted = false;
+            clearInterval(interval);
+        };
+    }, [fileId, targetLang, startVal, endVal, projectId, appState.selectedService.code]);
 
     {/* submit modal useEffect */ }
 
