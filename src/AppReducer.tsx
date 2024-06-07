@@ -973,6 +973,12 @@ const confirmData = (state: IAppState, action: IAction) => {
   let currentSegId = "";
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
+
+      if (row.state === "draft") {
+        const rowTarget = document.getElementById('custom-editor' + row.id)?.innerHTML;
+        row.target = rowTarget;
+      }
+
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
           const matchingRows = state.data.filter(
