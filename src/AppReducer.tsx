@@ -1009,24 +1009,16 @@ const confirmData = (state: IAppState, action: IAction) => {
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (!row.isLocked) {
-        let rowTarget = document.getElementById("custom-editor" + row.id)?.innerHTML;
-
         if (row.isPropagationOn === 1) {
           const matchingRows = state.data.filter(
             otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source) || row.id === otherRow.id
           );
 
           matchingRows.forEach((matchingRow: any) => {
-
             matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-            if (row.target !== state.selectedRow.target) {
-              matchingRow.target = rowTarget;
-            }
-
           });
-        } else {
-          row.target = rowTarget;
-
+        }
+        else {
           row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         }
 
