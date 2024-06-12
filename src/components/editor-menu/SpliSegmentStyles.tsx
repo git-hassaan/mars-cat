@@ -59,6 +59,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         splitModalBody: {
             padding: '20px',
+            maxHeight: '385px',
+            overflowY: 'scroll'
         },
         splitModalFooter: {
             padding: '16px 20px 16px 20px',
