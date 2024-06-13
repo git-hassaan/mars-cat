@@ -245,7 +245,6 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
                   item.state = row.state;
                   item.tStatusType = row.tStatusType;
                   item.tStatusValue = row.tStatusValue;
-                  // console.log("row.id = ", item.id, ", row.target = ", item.target);
                 }
               }
             });
@@ -361,7 +360,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   state.undoHistory = [...state.undoHistory, historyPayload];
 
-  console.log("History: ", state.undoHistory);
   return { ...state };
 };
 
@@ -404,12 +402,7 @@ const undo = (state: IAppState) => {
       }
     });
 
-    // console.log("UNDO HISTORY 1: ", undoHistory);
-    // console.log("REDO HISTORY 1: ", redoHistory);
-
     const rowToSave: any = state.data.find((row: any) => row.id === lastUndoN.id);
-    console.log(rowToSave, " rowToSave")
-
     undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
@@ -454,9 +447,6 @@ const redo = (state: IAppState) => {
         item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
       }
     });
-
-    // console.log("UNDO HISTORY 2: ", undoHistory);
-    // console.log("REDO HISTORY 2: ", redoHistory);
 
     const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
     // handlePropagation("", rowToSave);

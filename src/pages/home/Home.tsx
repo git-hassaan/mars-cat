@@ -60,7 +60,6 @@ const Home = () => {
     }, [scrollValue]);
 
     useEffect(() => {
-        //   console.log("state==> ", JSON.stringify(state.pagination, null, 4));
         if (state?.pagination && state?.pagination[0]) {
             let totalP = state?.pagination[0]?.totalPages;
             let currentP = state.pagination[0].currentPage;
@@ -77,8 +76,6 @@ const Home = () => {
     useEffect(() => {
         // ?id=202209231663918116
         // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
-
-        console.log(state.selectedLanguage, "AAAAAAAAAAAAA")
 
         let id = getQueryParam('id');
         let isRO = getQueryParam('ro');
@@ -100,7 +97,6 @@ const Home = () => {
             end = parseInt(endVal);
         }
 
-        // console.log('link id is ', id);
         if (id) {
             setProjectId(id);
             GetProjectDetailById({
@@ -157,9 +153,6 @@ const Home = () => {
     };
 
     if (error && error?.message) {
-        // console.log('error mes: ', error?.message);
-        // console.log('error nt: ', error?.networkError);
-        // console.log('error gr: ', error?.graphQLErrors);
         return <div>
             Error {error?.message}
         </div>
