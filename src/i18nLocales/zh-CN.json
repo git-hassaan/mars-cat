@@ -157,7 +157,8 @@
         "contextMatch": "cn-Context Match",
         "close": "cn-Close",
         "clearAll": "cn-Clear All",
-        "save": "cn-Save"
+        "save": "cn-Save",
+        "doesntExist": "cn-This segment does not exist on this page."
     },
     "filters": {
         "segmentFiltering": "cn-Segement filtering",

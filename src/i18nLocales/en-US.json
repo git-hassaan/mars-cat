@@ -157,7 +157,8 @@
         "contextMatch": "Context Matches",
         "close": "Close",
         "clearAll": "Clear All",
-        "save": "Save"
+        "save": "Save",
+        "doesntExist": "This segment does not exist on this page."
     },
     "filters": {
         "segmentFiltering": "Segement filtering",
