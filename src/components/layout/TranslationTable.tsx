@@ -1938,6 +1938,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
+  const colorTheTags = (match: string) => {
+    return `<span style="color:red">${match}</span>`
+  }
+
+  const getFormattedSource = (source: any) => {
+    const tagRegex = /<\/?[^>]+>/g;
+    return renderTags(source).replaceAll("&nbsp;", " ")
+  }
 
   return (
     <Box id="table-id">
@@ -2118,12 +2126,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               setPreviusTarget(row.target)
                             }}
                           >
-                            <div
+                            {/* <div
                               style={style()}
                               dangerouslySetInnerHTML={{
                                 __html: renderTags(row.source),
                               }}
-                            />
+                            /> */}
+                            <div style={style()}>
+                              {getFormattedSource(row.source)}
+                            </div>
                             <a onClick={() => { handleCopySourceToTarget(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}

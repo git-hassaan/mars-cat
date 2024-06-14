@@ -776,7 +776,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                                                                                     <TableCell className={classes.translationCell}>
                                                                                         <Typography className={`${classes.textStyles} panelFont`}>
-                                                                                            {/* {JSON.stringify(row.sourceText)} */}
                                                                                             <div
                                                                                                 className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
