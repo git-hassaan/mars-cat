@@ -982,13 +982,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                             >
                                                                                 <TableCell className={classes.tbCell}>
                                                                                     <Box className={classes.tbContainer}>
-                                                                                        <Box id="tbId" mb={2}
-                                                                                            className={classes.tbData}>
+                                                                                        <Box id="tbId" mb={2} className={classes.tbData}>
                                                                                             <Typography
                                                                                                 className={classes.tbSourceText}>
-                                                                                                {row.sourceText}
+                                                                                                <div
+                                                                                                    dangerouslySetInnerHTML={{
+                                                                                                        __html: renderTags(row.sourceText),
+                                                                                                    }}
+                                                                                                />
                                                                                             </Typography>
-
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
@@ -996,7 +998,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             >
                                                                                                 <Typography
                                                                                                     className={classes.tbTargetText}>
-                                                                                                    {row.translatedText}
+                                                                                                    <div
+                                                                                                        dangerouslySetInnerHTML={{
+                                                                                                            __html: renderTags(row.translatedText),
+                                                                                                        }}
+                                                                                                    />
                                                                                                 </Typography>
                                                                                             </LightTooltip>
 

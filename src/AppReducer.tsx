@@ -815,12 +815,14 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         let doc: any = document.getElementById('custom-editor' + row.id);
-        if (doc) {
+        if (doc && from !== "TB") {
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
             doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
           }
+        } else if (doc && from === "TB") {
+          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + "<ins>" + renderTags(text) + "</ins>" : " " + doc.innerHTML + renderTags(text)
         }
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
