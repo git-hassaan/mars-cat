@@ -89,7 +89,8 @@
         "splitAlert": "cn-Multiple segements cannot be splitted",
         "emptySplitAlert": "cn-Place cursor inside source text to split",
         "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it.",
-        "preTranslate": "cn-Pre-translate current page"
+        "preTranslate": "cn-Pre-translate current page",
+        "splitLocked": "cn-Cannot split locked segments"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
@@ -157,7 +158,8 @@
         "contextMatch": "cn-Context Match",
         "close": "cn-Close",
         "clearAll": "cn-Clear All",
-        "save": "cn-Save"
+        "save": "cn-Save",
+        "doesntExist": "cn-This segment does not exist on this page."
     },
     "filters": {
         "segmentFiltering": "cn-Segement filtering",
