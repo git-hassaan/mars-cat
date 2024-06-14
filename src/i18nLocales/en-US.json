@@ -89,7 +89,8 @@
         "splitAlert": "Multiple segements cannot be splitted",
         "emptySplitAlert": "Place cursor inside source text to split",
         "splitSegmentHeading": "Place the cursor on the source text where you want to split it.",
-        "preTranslate": "Pre-translate current page"
+        "preTranslate": "Pre-translate current page",
+        "splitLocked": "Cannot split locked segments"
     },
     "verify": {
         "listOfChecks": "List of checks",

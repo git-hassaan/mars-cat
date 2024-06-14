@@ -85,6 +85,8 @@ const ActionWraper = ({
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
+  const [splitLock, setSplitLock] = React.useState(false);
+
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
@@ -365,12 +367,16 @@ const ActionWraper = ({
 
     if (val === "SPLIT") {
 
-      if (appState.selectedSegments.length === 1) {
+      if (appState.selectedSegments.length > 1) {
+        setSplitAlert(true);
+      }
+      else if (appState.selectedRow.isLocked) {
+        setSplitLock(true);
+      }
+      else if (appState.selectedSegments.length === 1) {
         setSplitModalOpen(true);
       }
-      else if (appState.selectedSegments.length > 1) {
-        setSplitAlert(true);
-      } else {
+      else {
         setSnackBarOpen(true);
       }
 
@@ -903,6 +909,7 @@ const ActionWraper = ({
     setSnackBarOpen(false);
     setMTAlert(false);
     setSplitAlert(false);
+    setSplitLock(false);
   };
 
   useEffect(() => {
@@ -1212,6 +1219,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.splitAlert')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.splitLocked')} anchorOrigin={{ vertical, horizontal }} open={splitLock}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.splitLocked')}
         </Alert>
       </Snackbar>
     </>
