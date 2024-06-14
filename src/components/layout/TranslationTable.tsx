@@ -2126,15 +2126,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               setPreviusTarget(row.target)
                             }}
                           >
-                            {/* <div
+                            <div
                               style={style()}
                               dangerouslySetInnerHTML={{
                                 __html: renderTags(row.source),
                               }}
-                            /> */}
-                            <div style={style()}>
+                            />
+                            {/* <div style={style()}>
                               {getFormattedSource(row.source)}
-                            </div>
+                            </div> */}
                             <a onClick={() => { handleCopySourceToTarget(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
