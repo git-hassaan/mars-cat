@@ -90,12 +90,12 @@ const TargetKeyDown = (
   }
 
   // Insert Tag F8
-  if (code === 119) {
-    event?.preventDefault();
-    appDispatch({
-      type: "SHOW_CODE", payload: false,
-    });
-  }
+  // if (code === 119) {
+  //   event?.preventDefault();
+  //   appDispatch({
+  //     type: "SHOW_CODE", payload: false,
+  //   });
+  // }
 
   // Tab
   if (code === 9) {

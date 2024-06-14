@@ -514,8 +514,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     //     };
                     // }
                     // tempArr.push(d);
-                    // console.log(row, "ROW");
-                    // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
             });
             setTranslationData(tempArr);
@@ -537,6 +535,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 type: "TM",
                 payload: { ...row, withTags: true, isTrackChanges: actionState.trackChanges },
             });
+            // TM, TB, MT Double click will reset
+            setTimeout(() => {
+                appDispatch({ type: "RESET_HISTORY" })
+            }, 200);
         }
     };
 

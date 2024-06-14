@@ -179,7 +179,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                                 <TableBody>
                                     {filteredTableData.map((row: any, index: any) => (
                                         <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
-                                            <TableCell>{row.countId}</TableCell>
+                                            <TableCell>{row.segment}</TableCell>
                                             <TableCell>{row.details}</TableCell>
                                             <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
                                         </TableRow>

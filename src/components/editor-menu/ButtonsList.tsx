@@ -44,7 +44,8 @@ const ButtonsList: any = [
         { name: 'editorMenu.merge', icon: <Icons.MergeTypeOutlinedIcon />, type: 'MERGE' },
         { name: 'editorMenu.split', icon: <Icons.CallSplitOutlinedIcon />, type: 'SPLIT' }
     ],
-    [{ name: 'editorMenu.insertTag', icon: <Icons.CodeIcon />, type: 'SHOW_CODE' }],
+    // MCE-899
+    // [{ name: 'editorMenu.insertTag', icon: <Icons.CodeIcon />, type: 'SHOW_CODE' }],
     [
         { name: 'editorMenu.undo', icon: <Icons.UndoOutlinedIcon />, type: 'UNDO' },
         { name: 'editorMenu.next', icon: <Icons.RedoOutlinedIcon />, type: 'REDO' }
