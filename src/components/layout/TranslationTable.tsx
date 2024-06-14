@@ -1087,7 +1087,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
     // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
     rowState = row.state;
-    setCorrectCursorPosition(row.id, rowHTML);
+    // setCorrectCursorPosition(row.id, rowHTML);
 
     const idArray: any = [];
     propagaionData.forEach((elem: any) => {

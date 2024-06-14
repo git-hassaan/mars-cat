@@ -148,9 +148,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
             for (let i = 0; i < concordanceData.length; i++) {
                 dataRows.push({
                     id: i + 1,
-                    origin: concordanceData[i].from,
+                    origin: concordanceData[i].tmName,
                     updated_on: concordanceData[i].lastModified,
-                    updated_by: "自己的用户名",
+                    updated_by: concordanceData[i].contributor,
                     created_on: concordanceData[i].createdAt,
                     created_by: concordanceData[i].contributor,
                     source: concordanceData[i].sourceText,
