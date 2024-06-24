@@ -493,7 +493,7 @@ const ActionWraper = ({
       const temp: any = [];
 
       const rowsToSave: any = appState.data.map((row: any) => {
-        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source)) {
+        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
           row.tStatusType = 'AP';
           row.tStatusValue = '';
         } else {
