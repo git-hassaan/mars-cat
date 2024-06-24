@@ -57,7 +57,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        // targetSegmentId: getCurrentSegment()[1],
+        key: appState.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
