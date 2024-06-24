@@ -996,18 +996,31 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
+  let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
+
+          // Prevent AP status from appearing to first encountered propagated segments
+          if (!alreadyFoundProp.some((item: any) => item.source === row.source)) {
+            alreadyFoundProp.push(row)
+          }
+
           const matchingRows = state.data.filter(
             otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source) || row.id === otherRow.id
           );
 
           matchingRows.forEach((matchingRow: any) => {
             matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+            if (!alreadyFoundProp.some((item: any) => item.id === matchingRow.id)) {
+              const rowTarget = document.getElementById("custom-editor" + row.id)?.innerHTML;
+              matchingRow.target = rowTarget;
+              matchingRow.tStatusType = "AP";
+              matchingRow.tStatusValue = "";
+            }
           });
         }
         else {
@@ -1187,6 +1200,17 @@ const setMultipleSelection = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const updatePropagation = (state: IAppState, action: IAction) => {
+  const rowId = action.payload;
+  state.data.forEach((row: any) => {
+    if (row.id === rowId) {
+      row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1
+      saveSegment(row, 1);
+    }
+  })
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -1279,6 +1303,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+
+    case "UPDATE_PROPAGATION":
+      return updatePropagation(state, action);
+
     case "SET_QA_REPORT":
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":

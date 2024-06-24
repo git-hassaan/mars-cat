@@ -71,7 +71,7 @@
         "showWhiteSpace": "cn-Show Whitespace Charecter",
         "preTranslation": "cn-Pre-translation",
         "translateThis": "cn-Translate this Segment",
-        "translateAll": "cn-Translate all Segments",
+        "translateAll": "cn-Translate current page",
         "acceptAndMove": "cn-Accept Change and Move to Next (Ctrl+F9)",
         "acceptChanges": "cn-Accept Segments Changes",
         "acceptAllChanges": "cn-Accept All Changes",
