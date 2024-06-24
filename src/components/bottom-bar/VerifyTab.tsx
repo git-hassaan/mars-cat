@@ -129,7 +129,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
     }
 
     const handleClick = (e: any, row: any) => {
-        const rowId = appState.data.find((seg: any) => seg.key === row.segment)?.id;
+        const rowId = appState.data.find((seg: any) => seg.key === parseInt(row.segment))?.id;
         const element = document.getElementById("custom-editor" + rowId);
         if (rowId && element) {
             // Calculate the scroll position of the element
