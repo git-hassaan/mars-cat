@@ -645,14 +645,14 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
-      if (editorHTML && editorHTML.textContent?.trim() === "") {
-        editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-
-        // editorHTML.innerHTML = renderTags(row.source)
+      // if (editorHTML && editorHTML.textContent?.trim() === "") {
+      if (editorHTML) {
+        // editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+        editorHTML.innerHTML = renderTags(row.source);
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
-        // row.target = row.source;
+        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+        row.target = row.source;
         row.state = "draft";
         row.isConfirmed = false;
       }
@@ -760,7 +760,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   let rowsToSave: any = [];
   data.forEach((row: any) => {
     if (row.isLocked === false) {
-      let editorHTML = document.getElementById("custom-editor" + row.id);
+      let editorHTML: any = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
         if (isTrackChanges) {
 
@@ -772,8 +772,11 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
 
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+          row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+
           editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
           row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+
         } else {
           editorHTML.innerHTML = " ";
           row.target = "";
