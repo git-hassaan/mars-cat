@@ -57,7 +57,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        // targetSegmentId: getCurrentSegment()[1],
+        key: appState.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
@@ -139,7 +139,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       actionDispatch({ type: type });
       // actionDispatch({ type: type, payload: appState.data });
     } else if (type === "TRACK_CHANGES") {
-      if (service !== "Proofreading") {
+      if (service !== "proofreading") {
         actionDispatch({ type: type, payload: appState.data });
       }
     }

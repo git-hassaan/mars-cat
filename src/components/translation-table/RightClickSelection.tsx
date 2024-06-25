@@ -158,7 +158,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       } else {
         setNotConfirmed(true);
       }
-      ret = temp;
+      // ret = temp;
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
       }, 500);
@@ -337,7 +337,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       } else {
         setNotConfirmed(true);
       }
-      ret = temp;
+      // ret = temp;
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
       }, 500);

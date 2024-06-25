@@ -181,42 +181,49 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const idArray: any = [];
 
       // Iterate over each selected segment in appState.selectedSegments
-      appState.selectedSegments.forEach((selectedSegment: any) => {
-        propagaionData.forEach((elem: any) => {
-          elem.forEach((el: any) => {
-            if (el.id !== selectedSegment.id)
-              if (el.source === selectedSegment.source && el.propagation === true)
-                idArray.push(el.id);
-          });
-        });
+      // appState.selectedSegments.forEach((selectedSegment: any) => {
+      //   propagaionData.forEach((elem: any) => {
+      //     elem.forEach((el: any) => {
+      //       if (el.id !== selectedSegment.id)
+      //         if (el.source === selectedSegment.source && el.propagation === true)
+      //           idArray.push(el.id);
+      //     });
+      //   });
 
-        propagaionData.forEach((elem: any) => {
-          elem.forEach((el: any) => {
-            if (el.id === selectedSegment.id && el.propagation === true) {
-              for (let i = 0; i < idArray.length; i++) {
-                appState.data.forEach((item: any) => {
-                  if (item.id === idArray[i] && !item.isLocked) {
-                    if (
-                      selectedSegment.isPropagationOn == 1 &&
-                      item.isPropagationOn == 1 &&
-                      selectedSegment.isConfirmed === true
-                    ) {
-                      item.tStatusType = 'AP';
-                      item.tStatusValue = '';
-                    }
-                  }
-                });
-              }
-            }
-          });
-        });
-      });
+      //   propagaionData.forEach((elem: any) => {
+      //     elem.forEach((el: any) => {
+      //       if (el.id === selectedSegment.id && el.propagation === true) {
+      //         for (let i = 0; i < idArray.length; i++) {
+      //           appState.data.forEach((item: any) => {
+      //             if (item.id === idArray[i] && !item.isLocked) {
+      //               if (
+      //                 selectedSegment.isPropagationOn == 1 &&
+      //                 item.isPropagationOn == 1 &&
+      //                 selectedSegment.isConfirmed === true
+      //               ) {
+      //                 item.tStatusType = 'AP';
+      //                 item.tStatusValue = '';
+      //               }
+      //               // else if (
+      //               //   selectedSegment.isPropagationOn == 1 &&
+      //               //   item.isPropagationOn == 1 &&
+      //               //   selectedSegment.isConfirmed === false
+      //               // ) {
+      //               //   item.tStatusType = '';
+      //               //   item.tStatusValue = '';
+      //               // }
+      //             }
+      //           });
+      //         }
+      //       }
+      //     });
+      //   });
+      // });
 
       // setData(data);
 
       // setSave(true);
       // setLoad(false);
-      // console.log('translationData',translationData);
       // setTranslationData()
       // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
 
@@ -384,7 +391,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        // targetSegmentId: getCurrentSegment()[1],
+        key: appState.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
       }
@@ -436,14 +443,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitPreTranslationAllPages]);
 
-  // useEffect(() => {
-  //   if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
+  // To Toggle Track Changes Button according to selected Service
 
-  //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-
-  //     applyMachineTranslationOnAllPages();
-  //   }
-  // }, [appState.hitMachineTranslationAllPages]);
+  useEffect(() => {
+    if ((appState.data && appState.selectedService.code && appState.selectedService.code.toLowerCase() === 'proofreading' && !actionState.trackChanges)) {
+      actionDispatch({ type: "TRACK_CHANGES", payload: appState.data });
+    }
+  }, [appState.selectedService.isAssigned, appState.selectedService.code, appState.data])
 
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
     errorPolicy: 'all',
@@ -1087,42 +1093,48 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
     // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
     rowState = row.state;
-    setCorrectCursorPosition(row.id, rowHTML);
+    // setCorrectCursorPosition(row.id, rowHTML);
 
-    const idArray: any = [];
-    propagaionData.forEach((elem: any) => {
-      elem.forEach((el: any) => {
-        if (el.id !== row.id)
-          if (el.source === row.source && el.propagation === true)
-            idArray.push(el.id);
-      });
-    });
-    if (idArray.length !== 0)
-      propagaionData.forEach((elem: any) => {
-        elem.forEach((el: any) => {
-          if (el.id === row.id && el.propagation === true) {
-            for (let i = 0; i < idArray.length; i++) {
-              // if (idArray[i] !== row.id) {
-              appState.data.forEach((item: any) => {
-                if (item.id === idArray[i] && !item.isLocked) {
-                  let editorHTML = document.getElementById(
-                    "custom-editor" + idArray[i]
-                  );
-                  if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-                    editorHTML.innerHTML = rowHTML;
-                    item.target = rowHTML;
-                    item.state = rowState;
-                    item.tStatusType = row.tStatusType;
-                    item.tStatusValue = row.tStatusValue;
-                    // console.log("row.id = ", item.id, ", row.target = ", item.target);
-                  }
-                }
-              });
-              // }
-            }
-          }
-        });
-      });
+    if (row.tStatusType === "AP") {
+      row.tStatusType = "";
+      row.tStatusValue = "";
+    }
+
+    // const idArray: any = [];
+    // propagaionData.forEach((elem: any) => {
+    //   elem.forEach((el: any) => {
+    //     if (el.id !== row.id)
+    //       if (el.source === row.source && el.propagation === true)
+    //         idArray.push(el.id);
+    //   });
+    // });
+    // if (idArray.length !== 0)
+    //   propagaionData.forEach((elem: any) => {
+    //     elem.forEach((el: any) => {
+    //       if (el.id === row.id && el.propagation === true) {
+    //         for (let i = 0; i < idArray.length; i++) {
+    //           // if (idArray[i] !== row.id) {
+    //           appState.data.forEach((item: any) => {
+    //             if (item.id === idArray[i] && !item.isLocked) {
+    //               let editorHTML = document.getElementById(
+    //                 "custom-editor" + idArray[i]
+    //               );
+    //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
+    //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
+    //                 editorHTML.innerHTML = rowHTML;
+    //                 item.target = rowHTML;
+    //                 item.state = rowState;
+    //                 item.tStatusType = row.tStatusType;
+    //                 item.tStatusValue = row.tStatusValue;
+    //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
+    //               }
+    //             }
+    //           });
+    //           // }
+    //         }
+    //       }
+    //     });
+    //   });
 
     // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
     //   const currentRow: any = document.getElementById('custom-editor' + row.id);
@@ -1228,7 +1240,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
-      // console.log('appState.selectedSegments', appState.selectedSegments);
       if (tl && source && appState.selectedSegments.length === 1 && !exec.includes("all")) {
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
@@ -1310,7 +1321,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // });
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    // console.log(isLocked, 'isLockeddddd')
     // if (findRow === undefined) {
     appDispatch({
       type: "ADD_HISTORY",
@@ -1347,7 +1357,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
@@ -1379,7 +1388,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
@@ -1413,7 +1421,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     let oldUndoH = [...appState.undoHistory];
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    // console.log(isLocked, 'isLockeddddd')
     if (findRow === undefined) {
       let rowHtml: any = document.getElementById("custom-editor" + row.id)
       appDispatch({
@@ -1437,7 +1444,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // appState.selected = row.id;
     setFlag("s");
     setSelected(row.id);
-    // console.log(row.isLocked, "RoW.islOckedddd")
     setIsLocked(row.isLocked);
     handlePropagation();
     // setOnRightClickData(row.source);
@@ -1697,7 +1703,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       target: targetText,
       comment: tbComment
     });
-    // console.log(sourceText, targetText, tbComment, "VALUES")
   };
 
   const handleDrop = (event: any) => {
@@ -1927,7 +1932,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       temp = [row];
     }
 
-    // console.log('temp', temp);
     appDispatch({
       type: 'MULTIPLE_SELECTION',
       payload: temp,
@@ -1938,6 +1942,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
+  const colorTheTags = (match: string) => {
+    return `<span style="color:red">${match}</span>`
+  }
+
+  const getFormattedSource = (source: any) => {
+    const tagRegex = /<\/?[^>]+>/g;
+    return renderTags(source).replaceAll("&nbsp;", " ")
+  }
 
   return (
     <Box id="table-id">
@@ -2066,16 +2078,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   style={{ padding: "8px" }}
                                   onClick={(e) => {
 
-                                    const updatedObjects = translationData.map((obj: any) => ({
-                                      ...obj,
-                                      isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1 ? 0 : 1) : obj.isPropagationOn,
-                                    }));
+                                    // const updatedObjects = translationData.map((obj: any) => ({
+                                    //   ...obj,
+                                    //   isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1 ? 0 : 1) : obj.isPropagationOn,
+                                    // }));
 
-                                    // Update the state with the new array of objects
-                                    setTranslationData(updatedObjects);
-                                    row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1;
+                                    // // Update the state with the new array of objects
+                                    // setTranslationData(updatedObjects);
+                                    appDispatch({
+                                      type: "UPDATE_PROPAGATION", payload: row.id
+                                    });
+                                    // row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1;
 
-                                    onSaveSegments(row, 1)
+                                    // onSaveSegments(row, 1)
                                   }}
                                 >
                                   <Icons.LinkOutlinedIcon
@@ -2124,6 +2139,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 __html: renderTags(row.source),
                               }}
                             />
+                            {/* <div style={style()}>
+                              {getFormattedSource(row.source)}
+                            </div> */}
                             <a onClick={() => { handleCopySourceToTarget(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
@@ -2166,21 +2184,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   GetIcon(classes, row.state, row?.tStatusValue)}
                               </Box>
 
-                              <Box>
-                                {(row.tStatusType === 'MT' || row.tStatusType === 'cMT') ?
-                                  <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
-                                    <div>
-                                      {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
-                                    </div>
-                                  </LightTooltip>
-                                  :
-                                  <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
-                                    <div>
-                                      {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
-                                    </div>
-                                  </LightTooltip>
-                                }
-                              </Box>
+                              {!load &&
+                                <Box>
+                                  {(row.tStatusType === 'MT' || row.tStatusType === 'cMT') ?
+                                    <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
+                                      <div>
+                                        {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                      </div>
+                                    </LightTooltip>
+                                    :
+                                    <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
+                                      <div>
+                                        {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                      </div>
+                                    </LightTooltip>
+                                  }
+                                </Box>
+                              }
 
                               <Box className={classes.loading}>
 
@@ -2249,7 +2269,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               setPreviusTarget(row.target)
                             }}
                             // onMouseEnter={() => { setCaretPos(row); }}
-                            // onKeyUp={(e: any) => { e?.preventDefault(); console.log('Caret at: ', e.target.selectionStart); }}
+                            // onKeyUp={(e: any) => { e?.preventDefault(); }}
                             onBlur={async (e) => {
                               if (restrictSave || row.state === "translated" || row.state === "reviewed") {
                                 e?.preventDefault();

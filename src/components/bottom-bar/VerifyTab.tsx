@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box, Select, CircularProgress } from "@material-ui/core";
+import { TableHead, Table, TableBody, TableCell, TableContainer, TableRow, Box, Select, CircularProgress, Snackbar } from "@material-ui/core";
 import { TabPanel } from 'src/material-ui';
 import useStyles from './BottomBarStyles';
 import { useTranslation } from 'react-i18next';
 import GET_VERIFY_RESULTS from 'src/helpers/queries/GetVerifyResults';
 import { useLazyQuery } from '@apollo/client';
+import { Alert } from '@material-ui/lab';
 
 interface IProps {
     value: string,
@@ -24,6 +25,8 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
     // Define your data as an array of objects
     const [tableData, setTableData]: any = useState([]);
     const [filteredTableData, setFilteredTableData]: any = useState([]);
+    const [snackAlert, setSnackAlert] = useState(false);
+
 
     const [GetVerifyResults, { data: GetVerifyResultsData, loading: loadingVerifyTab, error: GetVerifyResultsError }] = useLazyQuery(
         GET_VERIFY_RESULTS, { fetchPolicy: 'no-cache' }
@@ -74,6 +77,13 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
 
     }, [GetVerifyResultsData]);
 
+    const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setSnackAlert(false);
+    };
+
     const CustomNoRowsOverlay = () => {
         return (
             <div style={{ marginTop: '30px' }} className={classes.noRecordFoundContainer}>
@@ -119,8 +129,9 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
     }
 
     const handleClick = (e: any, row: any) => {
-        const element = document.getElementById("custom-editor" + row.segment);
-        if (element) {
+        const rowId = appState.data.find((seg: any) => seg.key === parseInt(row.segment))?.id;
+        const element = document.getElementById("custom-editor" + rowId);
+        if (rowId && element) {
             // Calculate the scroll position of the element
             const offsetTop = element.offsetTop;
 
@@ -130,12 +141,14 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                 behavior: "smooth" // Add smooth scrolling behavior
             });
 
-            appDispatch({ type: "SET_SELECTED", payload: row.segment });
+            appDispatch({ type: "SET_SELECTED", payload: rowId });
 
             setTimeout(() => {
                 element.focus();
             }, 100);
 
+        } else {
+            setSnackAlert(true);
         }
     }
 
@@ -179,7 +192,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                                 <TableBody>
                                     {filteredTableData.map((row: any, index: any) => (
                                         <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
-                                            <TableCell>{row.countId}</TableCell>
+                                            <TableCell>{row.segment}</TableCell>
                                             <TableCell>{row.details}</TableCell>
                                             <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
                                         </TableRow>
@@ -189,6 +202,12 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                         </TableContainer>
 
                 }
+                <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={snackAlert}
+                    autoHideDuration={2000} onClose={handleSnackBarClose}>
+                    <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+                        {t('verify.doesntExist')}
+                    </Alert>
+                </Snackbar>
             </>
         </TabPanel >
     )

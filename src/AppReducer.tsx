@@ -359,6 +359,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   state.undoHistory = [...state.undoHistory, historyPayload];
+
   return { ...state };
 };
 
@@ -402,7 +403,6 @@ const undo = (state: IAppState) => {
     });
 
     const rowToSave: any = state.data.find((row: any) => row.id === lastUndoN.id);
-
     undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
@@ -449,7 +449,9 @@ const redo = (state: IAppState) => {
     });
 
     const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
+    // handlePropagation("", rowToSave);
     undoRedoPropagtion(state, rowToSave)
+
     saveSegment(rowToSave, 1);
   }
 
@@ -813,12 +815,14 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         let doc: any = document.getElementById('custom-editor' + row.id);
-        if (doc) {
+        if (doc && from !== "TB") {
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
             doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
           }
+        } else if (doc && from === "TB") {
+          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + "<ins>" + renderTags(text) + "</ins>" : " " + doc.innerHTML + renderTags(text)
         }
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
@@ -934,6 +938,29 @@ const addNewTerm = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+// const confirmData = (state: IAppState, action: IAction) => {
+//   const rowsToSave = action.payload;
+//   if (Array.isArray(rowsToSave)) {
+//     rowsToSave.forEach((row: any) => {
+//       if (row.isLocked === false) {
+//         row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+//         row.isConfirmed = true;
+//       }
+//     })
+//   }
+//   else {
+//     if (rowsToSave.isLocked === false) {
+//       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+//       rowsToSave.isConfirmed = true;
+//     }
+//   }
+
+//   saveSegment(rowsToSave, 1);
+
+//   state.isConfirmed = 1;
+//   return { ...state };
+// };
+
 const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
   let data = state.data;
@@ -969,26 +996,34 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
+  let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
-
-      if (row.state === "draft") {
-        const rowTarget = document.getElementById('custom-editor' + row.id)?.innerHTML;
-        row.target = rowTarget;
-      }
-
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
+
+          // Prevent AP status from appearing to first encountered propagated segments
+          if (!alreadyFoundProp.some((item: any) => item.source === row.source)) {
+            alreadyFoundProp.push(row)
+          }
+
           const matchingRows = state.data.filter(
             otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source) || row.id === otherRow.id
           );
 
-          matchingRows.forEach(matchingRow => {
+          matchingRows.forEach((matchingRow: any) => {
             matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+            if (!alreadyFoundProp.some((item: any) => item.id === matchingRow.id)) {
+              const rowTarget = document.getElementById("custom-editor" + row.id)?.innerHTML;
+              matchingRow.target = rowTarget;
+              matchingRow.tStatusType = "AP";
+              matchingRow.tStatusValue = "";
+            }
           });
-        } else {
+        }
+        else {
           row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         }
 
@@ -1165,6 +1200,17 @@ const setMultipleSelection = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const updatePropagation = (state: IAppState, action: IAction) => {
+  const rowId = action.payload;
+  state.data.forEach((row: any) => {
+    if (row.id === rowId) {
+      row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1
+      saveSegment(row, 1);
+    }
+  })
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -1257,6 +1303,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+
+    case "UPDATE_PROPAGATION":
+      return updatePropagation(state, action);
+
     case "SET_QA_REPORT":
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":

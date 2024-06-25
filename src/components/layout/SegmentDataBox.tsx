@@ -514,8 +514,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     //     };
                     // }
                     // tempArr.push(d);
-                    // console.log(row, "ROW");
-                    // console.log(item?.data?.tBTranslation?.translation, "DTA")
                 }
             });
             setTranslationData(tempArr);
@@ -537,6 +535,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 type: "TM",
                 payload: { ...row, withTags: true, isTrackChanges: actionState.trackChanges },
             });
+            // TM, TB, MT Double click will reset
+            setTimeout(() => {
+                appDispatch({ type: "RESET_HISTORY" })
+            }, 200);
         }
     };
 
@@ -774,7 +776,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
                                                                                     <TableCell className={classes.translationCell}>
                                                                                         <Typography className={`${classes.textStyles} panelFont`}>
-                                                                                            {/* {JSON.stringify(row.sourceText)} */}
                                                                                             <div
                                                                                                 className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
@@ -980,13 +981,15 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                             >
                                                                                 <TableCell className={classes.tbCell}>
                                                                                     <Box className={classes.tbContainer}>
-                                                                                        <Box id="tbId" mb={2}
-                                                                                            className={classes.tbData}>
+                                                                                        <Box id="tbId" mb={2} className={classes.tbData}>
                                                                                             <Typography
                                                                                                 className={classes.tbSourceText}>
-                                                                                                {row.sourceText}
+                                                                                                <div
+                                                                                                    dangerouslySetInnerHTML={{
+                                                                                                        __html: renderTags(row.sourceText),
+                                                                                                    }}
+                                                                                                />
                                                                                             </Typography>
-
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
@@ -994,7 +997,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             >
                                                                                                 <Typography
                                                                                                     className={classes.tbTargetText}>
-                                                                                                    {row.translatedText}
+                                                                                                    <div
+                                                                                                        dangerouslySetInnerHTML={{
+                                                                                                            __html: renderTags(row.translatedText),
+                                                                                                        }}
+                                                                                                    />
                                                                                                 </Typography>
                                                                                             </LightTooltip>
 

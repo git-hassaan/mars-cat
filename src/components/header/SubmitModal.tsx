@@ -49,16 +49,16 @@ const SubmitModal = ({ openSubmit, setOpenSubmit, setForceSubmit, showSubmitErro
                 <Box className={classes.modalFooter} key={2}>
                     <Button
                         variant="contained"
-                        color="primary"
                         onClick={handleModalClose}
+                        className={classes.cancelButton}
+
                     >
                         {t('header.cancel')}
                     </Button>
-
                     <Button
                         variant="contained"
-                        className={classes.cancelButton}
                         onClick={handleSubmit}
+                        color="primary"
                     >
                         {t('header.yes')}
                     </Button>

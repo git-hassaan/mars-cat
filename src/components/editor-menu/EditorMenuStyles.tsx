@@ -123,7 +123,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         cancelButton: {
             backgroundColor: '#c5c5c5',
-            marginLeft: '8px',
+            marginRight: '8px',
             '& .MuiButton-label': {
                 color: '#ffffff'
             }

@@ -85,6 +85,8 @@ const ActionWraper = ({
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
+  const [splitLock, setSplitLock] = React.useState(false);
+
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
@@ -365,12 +367,16 @@ const ActionWraper = ({
 
     if (val === "SPLIT") {
 
-      if (appState.selectedSegments.length === 1) {
+      if (appState.selectedSegments.length > 1) {
+        setSplitAlert(true);
+      }
+      else if (appState.selectedRow.isLocked) {
+        setSplitLock(true);
+      }
+      else if (appState.selectedSegments.length === 1) {
         setSplitModalOpen(true);
       }
-      else if (appState.selectedSegments.length > 1) {
-        setSplitAlert(true);
-      } else {
+      else {
         setSnackBarOpen(true);
       }
 
@@ -418,6 +424,13 @@ const ActionWraper = ({
             && otherRow.source === row.source
             && otherRow.isPropagationOn === 1
           );
+
+          // Update matching segments target in propagation
+          matchingRows.forEach((matchingRow: any) => {
+            const rowDoc = document.getElementById("custom-editor" + matchingRow.id);
+            const rowTarget = rowDoc?.innerHTML;
+            matchingRow.target = rowTarget;
+          })
 
           // Add matching rows to rowsToSave
           rowsToConfirm.push(...matchingRows);
@@ -467,14 +480,7 @@ const ActionWraper = ({
         ? appState.selectedSegments
         : [appState.selectedRow];
 
-      // const rowsToConfirm = selectedRows.filter((segment: any) => {
-      //   const element: any = document.getElementById("custom-editor" + segment.id);
-      //   return element.textContent.trim() !== "";
-      // });  
-
-
       if (selectedRows.length > 0) {
-
         appDispatch({
           type: "CNFIRM_DATA",
           payload: selectedRows,
@@ -483,41 +489,25 @@ const ActionWraper = ({
         setNotConfirmed(true);
       }
 
-
     } else if (type === "CONFIRM_CURRENT") {
-      // const rowsToConfirm = appState.data.filter((segment: any) => {
-      //   const element: any = document.getElementById("custom-editor" + segment.id);
-      //   return element.textContent.trim() !== "";
-      // });
-
-      // confirmData(rowsToConfirm);
-
       const temp: any = [];
 
       const rowsToSave: any = appState.data.map((row: any) => {
-        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source)) {
+        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
           row.tStatusType = 'AP';
           row.tStatusValue = '';
         } else {
+          //To update row target before loader
+          const rowDoc = document.getElementById("custom-editor" + row.id);
+          const rowTarget = rowDoc?.innerHTML;
+          row.target = rowTarget;
           temp.push(row);
         }
         return row;
       })
-
       confirmData(rowsToSave);
     }
 
-    // else if (
-    //   type === "COPY" ||
-    //   type === "COPY_ALL" ||
-    //   type === "CLEAR" ||
-    //   type === "CLEAR_ALL"
-    // ) {
-    //   appDispatch({
-    //     type: type,
-    //     payload: appState,
-    //   });
-    // }
     else if (track.includes(type)) {
       appDispatch({
         type: "HANDLE_TRACK_CHANGES",
@@ -547,6 +537,7 @@ const ActionWraper = ({
         appDispatch({ type, payload: trackVal });
       }
     }
+
     else if (type === "TRANSLATE_SEGMENT") {
       if (headerData.isMTEnabled) {
 
@@ -575,6 +566,7 @@ const ActionWraper = ({
 
 
     }
+
     else if (type === "TRANSLATE_ALL") {
       if (headerData.isMTEnabled) {
         applyMachineTranslationOnAllPages();
@@ -584,8 +576,8 @@ const ActionWraper = ({
         setMTAlert(true)
       }
     }
-    else if (type === "PRE_TRANSLATION") {
 
+    else if (type === "PRE_TRANSLATION") {
       let copyVal = 1;
       if (appState.hitPreTranslationAllPages == 1) {
         copyVal = 2
@@ -595,6 +587,7 @@ const ActionWraper = ({
 
       appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
     }
+
     else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;
       if (appState.hitCopyAllPages == 1) {
@@ -605,6 +598,7 @@ const ActionWraper = ({
       }
       appDispatch({ type: type, payload: copyVal });
     }
+
     else {
       appDispatch({
         type: type,
@@ -646,65 +640,7 @@ const ActionWraper = ({
     if (resetHistory.includes(type)) {
       appDispatch({ type: "RESET_HISTORY" })
     }
-
   };
-
-  // const onConfirmSegment = () => {
-  //   setSaveAlert('');
-  //   let selected = appState.selected;
-  //   let data1 = appState.data;
-  //   let filterData = data1.filter((item: any) => item.id === selected);
-  //   if (filterData[0]) {
-  //     let row = filterData[0];
-  //     let abc = row?.target?.replace(new RegExp(escapeRegExp('<br>'), 'g'), '');
-  //     let xyz = abc?.replace(new RegExp(escapeRegExp('</br>'), 'g'), '');
-  //     let target1 = xyz;
-  //     let data = [
-  //       {
-  //         target: target1,
-  //         tSegmentId: row.tSegmentId !== null ? row.tSegmentId : 0,
-  //         sSegmentId: row.sSegmentId,
-  //         tl: row.tl,
-  //         state: row.state,
-  //         isLocked: row.isLocked,
-  //         tStatusType: row.tStatusType,
-  //         tStatusValue: row.tStatusValue
-  //       }
-  //     ];
-  //     SaveSegments({
-  //       variables: {
-  //         data: data
-  //       }
-  //     });
-
-  //   }
-
-  // }
-
-  // const confirmAllSegments = () => {
-  //   setSaveAlert('');
-  //   let d = appState.data;
-  //   const data = d.map(({
-  //     segmentCount,
-  //     source,
-  //     id,
-  //     sl,
-  //     words,
-  //     propagation,
-  //     propagationId,
-  //     name,
-  //     code,
-  //     tStatusType,
-  //     tStatusValue,
-  //     ...rest }) => ({ ...rest }));
-  //   if (data && data.length) {
-  //     SaveSegments({
-  //       variables: {
-  //         data: data
-  //       }
-  //     });
-  //   }
-  // }
 
   const [updateProjectSettings, { data: verifydata, loading: verifyLoading }] = useMutation(UPDATE_PROJECT_SETTINGS, { errorPolicy: 'all' });
 
@@ -973,13 +909,8 @@ const ActionWraper = ({
     setSnackBarOpen(false);
     setMTAlert(false);
     setSplitAlert(false);
+    setSplitLock(false);
   };
-
-  useEffect(() => {
-    if ((appState.selectedService.code === 'proofreading' && !actionState.trackChanges) || (actionState.trackChanges && actionState.trackChanges)) {
-      actionDispatch({ type: "TRACK_CHANGES", payload: appState.data });
-    }
-  }, [appState.selectedService.isAssigned, appState.selectedService.code])
 
   const isTrackChangeDisabled = () => {
     const { selectedService } = appState;
@@ -1282,6 +1213,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.splitAlert')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.splitLocked')} anchorOrigin={{ vertical, horizontal }} open={splitLock}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.splitLocked')}
         </Alert>
       </Snackbar>
     </>

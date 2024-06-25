@@ -71,7 +71,7 @@
         "showWhiteSpace": "Show Whitespace Charecter",
         "preTranslation": "Pre-translation ",
         "translateThis": "Translate this Segment",
-        "translateAll": "Translate Current Page",
+        "translateAll": "Translate current page",
         "acceptAndMove": "Accept Change and Move to Next (Ctrl+F9)",
         "acceptChanges": "Accept Segments Changes",
         "acceptAllChanges": "Accept All Changes",
@@ -89,7 +89,8 @@
         "splitAlert": "Multiple segements cannot be splitted",
         "emptySplitAlert": "Place cursor inside source text to split",
         "splitSegmentHeading": "Place the cursor on the source text where you want to split it.",
-        "preTranslate": "Pre-translate current page"
+        "preTranslate": "Pre-translate current page",
+        "splitLocked": "Cannot split locked segments"
     },
     "verify": {
         "listOfChecks": "List of checks",
@@ -157,7 +158,8 @@
         "contextMatch": "Context Matches",
         "close": "Close",
         "clearAll": "Clear All",
-        "save": "Save"
+        "save": "Save",
+        "doesntExist": "This segment does not exist on this page."
     },
     "filters": {
         "segmentFiltering": "Segement filtering",

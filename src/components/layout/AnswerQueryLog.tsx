@@ -137,7 +137,7 @@ export default function AnswerQueryLog() {
         <Box px={5} py={5}>
             <Box pb={5} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
                 <Box className={classes.logoStyles}>
-                    <img style={{ cursor: 'pointer' }} src="/assets/images/Marscat.svg" alt="MarsCat" onClick={navigatePtojectList} />
+                    <img style={{ cursor: 'pointer', maxWidth: '180px' }} src="/assets/images/Marscat.svg" alt="MarsCat" onClick={navigatePtojectList} />
                 </Box>
 
                 <Typography className={classes.qlHeading}>

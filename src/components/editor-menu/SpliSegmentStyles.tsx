@@ -59,6 +59,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         splitModalBody: {
             padding: '20px',
+            maxHeight: '385px',
+            overflowY: 'scroll'
         },
         splitModalFooter: {
             padding: '16px 20px 16px 20px',
@@ -73,38 +75,49 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         splitText: {
             width: '100%',
-            '& fieldset': {
-                border: '1px solid #E5E5E5',
-                filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
-            },
-            '& .MuiInputBase-root': {
-                padding: '13px 16px',
+            outline: 'none',
+            // '& fieldset': {
+            //     border: '1px solid #E5E5E5',
+            //     filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'
+            // },
+            // '& .MuiInputBase-root': {
+            //     padding: '13px 16px',
 
-            },
-            '& .MuiInputLabel-outlined': {
-                transform: 'translate(16px, 13px) scale(1)',
-                fontSize: 12,
-            },
-            '& .MuiInputLabel-outlined.MuiInputLabel-shrink': {
-                transform: 'translate(14px, -4px) scale(0.9) !important'
-            },
-            '& textarea': {
-                fontSize: 13,
-                padding: '13px 16px',
-            },
-            '& .MuiOutlinedInput-root.Mui-focused': {
-                '& fieldset': {
-                    border: '1px solid #f77d3d !important',
-                    outline: 'none !important'
-                }
-            },
-            '& .MuiOutlinedInput-root': {
-                '&:hover fieldset': {
-                    borderColor: '#E5E5E5',
-                },
-            },
-            '& .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-formControl.MuiInputBase-multiline.MuiOutlinedInput-multiline': {
-                padding: 0,
+            // },
+            // '& .MuiInputLabel-outlined': {
+            //     transform: 'translate(16px, 13px) scale(1)',
+            //     fontSize: 12,
+            // },
+            // '& .MuiInputLabel-outlined.MuiInputLabel-shrink': {
+            //     transform: 'translate(14px, -4px) scale(0.9) !important'
+            // },
+            // '& textarea': {
+            //     fontSize: 13,
+            //     padding: '13px 16px',
+            // },
+            // '& .MuiOutlinedInput-root.Mui-focused': {
+            //     '& fieldset': {
+            //         border: '1px solid #f77d3d !important',
+            //         outline: 'none !important'
+            //     }
+            // },
+            // '& .MuiOutlinedInput-root': {
+            //     '&:hover fieldset': {
+            //         borderColor: '#E5E5E5',
+            //     },
+            // },
+            // '& .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-formControl.MuiInputBase-multiline.MuiOutlinedInput-multiline': {
+            //     padding: 0,
+            // }
+        },
+        splittedChunks: {
+            border: '1px solid #E5E5E5',
+            boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.07)',
+            padding: '13px 16px',
+            fontSize: '13px',
+            marginBottom: '20px',
+            '&:focus': {
+                outline: '1px solid #f77d3d !important'
             }
         },
         splitHeading: {
