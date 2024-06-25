@@ -1174,7 +1174,7 @@ const ActionWraper = ({
                 >
                   <CheckBoxBasic actionState={actionState} appState={appState} appDispatch={appDispatch} />
                   <CheckBoxCommon actionState={actionState} appState={appState} appDispatch={appDispatch} projectId={headerData?.id} />
-                  <CheckBoxAdvance actionState={actionState} appState={appState} appDispatch={appDispatch} />
+                  <CheckBoxAdvance headerData={headerData} actionState={actionState} appState={appState} appDispatch={appDispatch} />
 
                 </Box>
               </Box>
