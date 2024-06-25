@@ -912,12 +912,6 @@ const ActionWraper = ({
     setSplitLock(false);
   };
 
-  useEffect(() => {
-    if ((appState.selectedService.code === 'proofreading' && !actionState.trackChanges) || (actionState.trackChanges && actionState.trackChanges)) {
-      actionDispatch({ type: "TRACK_CHANGES", payload: appState.data });
-    }
-  }, [appState.selectedService.isAssigned, appState.selectedService.code])
-
   const isTrackChangeDisabled = () => {
     const { selectedService } = appState;
     const { trackChanges } = actionState;

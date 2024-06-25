@@ -419,7 +419,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     // const startVal = getQueryParam('start');
     // const endVal = getQueryParam('end');
 
-    let serviceVal = headerData.services.find((item: any) => item.name == urlServiceVal);
+    let serviceVal = headerData.services.find((item: any) => item.name.toLowerCase() == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
@@ -460,9 +460,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFirstTimeLoad(true);
         } else {
             if (startVal && endVal) {
-                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}`);
+                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}`);
             } else {
-                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}`);
             }
         }
     }, [service, currentRole]);
@@ -473,9 +473,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFirstTimeLoad(true);
         } else {
             if (startVal && endVal) {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}`);
             } else {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}`);
             }
         }
     }, [targetLang, currentRole]);
@@ -486,9 +486,9 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFirstTimeLoad(true);
         } else {
             if (startVal && endVal) {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}&ro=${(roVal == "1") ? 1 : 0}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}&ro=${(roVal == "1") ? 1 : 0}`);
             } else {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
             }
         }
     }, [roVal]);
@@ -498,7 +498,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             setFirstTimeLoad(true);
         } else {
             if (startVal && endVal) {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name}&fileId=${fileId}&role=${currentRole}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&start=${parseInt(startVal)}&end=${parseInt(endVal)}`);
             }
         }
     }, [startVal, endVal]);
@@ -643,7 +643,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 }}
                             >
                                 {(headerData?.services && headerData?.services.length > 0) && headerData.services.map((item: any, idx: number) => {
-                                    return <MenuItem key={idx} disabled={service === item?.name} onClick={() => selectService(item)}>{item?.name}</MenuItem>
+                                    return <MenuItem key={idx} disabled={service === item?.name.toLowerCase()} onClick={() => selectService(item)}>{item?.name}</MenuItem>
                                 })}
                             </Menu>
 
