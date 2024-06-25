@@ -78,7 +78,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'lock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
+        // if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = true;
           let editor: any = document.getElementById("custom-editor" + element.id);
           editor.contentEditable = "true";
@@ -122,7 +123,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'unlock':
       temp.forEach((element: ISegment) => {
-        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
+        if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor.innerHTML.includes('<div class="disableInput">')) {
@@ -140,7 +141,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'translated':
       temp.forEach((element: ISegment) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
+        // if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'translated';
           rowsToConfirm.push(element);
         }
@@ -166,7 +168,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'draft':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false || propagatedSegStatus(element)) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'draft';
           element.isConfirmed = false;
         }
@@ -293,7 +295,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'approved':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'approved';
         }
       });
@@ -305,7 +307,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'rejected':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'rejected';
           element.isConfirmed = false;
         }
@@ -318,7 +320,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
     case 'reviewed':
       temp.forEach((element: any) => {
-        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
+        // if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id) || propagatedSegStatus(element)) && element.isLocked === false) {
+        if ((element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'reviewed';
           rowsToConfirm.push(element);
         }

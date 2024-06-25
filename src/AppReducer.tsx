@@ -1007,23 +1007,40 @@ const confirmData = (state: IAppState, action: IAction) => {
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
 
+          const currentRow: any = document.getElementById('custom-editor' + row.id);
+
+
           // Prevent AP status from appearing to first encountered propagated segments
           if (!alreadyFoundProp.some((item: any) => item.source === row.source)) {
             alreadyFoundProp.push(row)
           }
 
           const matchingRows = state.data.filter(
-            otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source) || row.id === otherRow.id
+            otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source && !otherRow.isLocked) || row.id === otherRow.id
           );
 
           matchingRows.forEach((matchingRow: any) => {
             matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-            if (!alreadyFoundProp.some((item: any) => item.id === matchingRow.id)) {
-              const rowTarget = document.getElementById("custom-editor" + row.id)?.innerHTML;
-              matchingRow.target = rowTarget;
+            // if (!alreadyFoundProp.some((item: any) => item.id === matchingRow.id)) {
+            // const rowTarget = document.getElementById("custom-editor" + row.id)?.innerHTML;
+            // matchingRow.target = rowTarget;
+
+            let editorHTML: any = document.getElementById(
+              "custom-editor" + matchingRow.id
+            );
+
+            editorHTML.innerHTML = currentRow.innerHTML;
+            matchingRow.target = currentRow.innerHTML;
+            // matchingRow.state = row.state;
+            // matchingRow.tStatusType = row.tStatusType;
+
+            if (row.id !== matchingRow.id) {
+              matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
-              matchingRow.tStatusValue = "";
             }
+
+            // matchingRow.tStatusValue = "";
+            // }
           });
         }
         else {
