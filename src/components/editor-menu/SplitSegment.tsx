@@ -11,8 +11,6 @@ import { renderTags } from 'src/helpers';
 export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch }: any) {
 
     const classes = useStyles();
-    const [sourceText, setSourceText] = useState("");
-    const [splittedText, setSplittedText] = useState("");
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [textFields, setTextFields]: any = useState([{}]);
 
@@ -65,15 +63,13 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     };
 
     const handleSplit = () => {
-        splitSegment();
-        closeModal();
+        if (textFields.length > 1) {
+            splitSegment();
+            closeModal();
+        } else {
+            setSnackBarOpen(true);
+        }
     };
-
-    // useEffect(() => {
-    //     if (appState.selectedRow) {
-    //         setSourceText(appState?.selectedRow?.source);
-    //     }
-    // }, []);
 
     const handleKeyDown = (e: any) => {
         if (e.key === 'Enter') {
@@ -161,7 +157,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                         <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
                             autoHideDuration={3000} onClose={handleSnackBarClose}>
                             <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-                                {t('editorMenu.emptySplitAlert')}
+                                {t('editorMenu.singleSplitAlert')}
                             </Alert>
                         </Snackbar>
                     </Box>
