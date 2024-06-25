@@ -443,14 +443,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitPreTranslationAllPages]);
 
-  // useEffect(() => {
-  //   if (appState.hitMachineTranslationAllPages == 1 || appState.hitMachineTranslationAllPages == 2) {
+  // To Toggle Track Changes Button according to selected Service
 
-  //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-
-  //     applyMachineTranslationOnAllPages();
-  //   }
-  // }, [appState.hitMachineTranslationAllPages]);
+  useEffect(() => {
+    if ((appState.data && appState.selectedService.code && appState.selectedService.code.toLowerCase() === 'proofreading' && !actionState.trackChanges)) {
+      actionDispatch({ type: "TRACK_CHANGES", payload: appState.data });
+    }
+  }, [appState.selectedService.isAssigned, appState.selectedService.code, appState.data])
 
   const [acceptRejectAllPagesSegments, { loading: loadingAcceptRejectSegments }] = useMutation(ACCEPT_REJECT_ALL_PAGES_SEGMENTS, {
     errorPolicy: 'all',
