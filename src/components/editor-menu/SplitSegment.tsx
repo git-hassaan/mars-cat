@@ -96,10 +96,27 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     };
 
     const handleKeyUp = (e: any) => {
+
         const splittedChunks: any = document.getElementsByClassName('chunks');
 
         if (splittedChunks) {
-            const splitArray = Array.from(splittedChunks).map((chunk: any) => chunk.innerHTML);
+            const splitArray = Array.from(splittedChunks).map((chunk: any) => {
+                let innerHTML = chunk.innerHTML;
+
+                // Create a temporary DOM element to manipulate the innerHTML
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = innerHTML;
+
+                // Find all img tags and replace them with their alt values
+                const imgTags: any = tempDiv.getElementsByTagName('img');
+                for (let img of imgTags) {
+                    const altText = img.alt;
+                    img.replaceWith(document.createTextNode(altText));
+                }
+
+                return tempDiv.innerHTML;
+            });
+
             setTextFields(splitArray);
         }
     }
@@ -127,6 +144,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
                         <Box
                             contentEditable={true}
+                            suppressContentEditableWarning={true}
                             className={classes.splitText}
                             onKeyDown={(e: any) => handleKeyDown(e)}
                             onKeyUp={(e: any) => handleKeyUp(e)}
