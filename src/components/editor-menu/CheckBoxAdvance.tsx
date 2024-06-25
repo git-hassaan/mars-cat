@@ -20,8 +20,9 @@ interface IProps {
     actionState: IState;
     appState: IAppState;
     appDispatch: any;
+    headerData: any;
 }
-export default function CheckBoxAdvance({ actionState, appState, appDispatch }: IProps) {
+export default function CheckBoxAdvance({ actionState, appState, appDispatch, headerData }: IProps) {
     const classes = useStyles();
     const [open, setOpen] = useState(false);
     const [checked, setChecked]: any = useState([]);
@@ -272,24 +273,40 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch }: 
         appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: appState.isActionStateChanged == false ? true : false });
     };
 
-    const translationEngine = [
-        {
-            value: "Google",
-            label: "Google Translate",
-        },
-        {
-            value: "Microsoft",
-            label: "Microsoft Translate",
-        },
-        {
-            value: "Baidu",
-            label: "Baidu Translate",
-        },
-        {
-            value: "Pseudo",
-            label: "Pseudo Translate",
-        },
-    ];
+    const parseEngines = () => {
+        let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+        let engines = engineResult ? engineResult.engines : [];
+        let parsedEngines = [];
+
+        for (let i = 0; i < engines.length; i++) {
+            parsedEngines.push({ name: engines[i] });
+        }
+        return parsedEngines;
+    };
+
+    const translationEngine = parseEngines().map(engine => ({
+        value: engine.name.replace(' Translate', ''),
+        label: engine.name
+    }));
+
+    // const translationEngine = [
+    //     {
+    //         value: "Google",
+    //         label: "Google Translate",
+    //     },
+    //     {
+    //         value: "Microsoft",
+    //         label: "Microsoft Translate",
+    //     },
+    //     {
+    //         value: "Baidu",
+    //         label: "Baidu Translate",
+    //     },
+    //     {
+    //         value: "Pseudo",
+    //         label: "Pseudo Translate",
+    //     },
+    // ];
 
     const handleEngine = (event: any) => {
         actionState.advance[1].children[0].inputValue = event.target.value;
