@@ -87,8 +87,8 @@
         "emptyCannotConfirmed": "Empty Segment cannot be Confirmed",
         "mtEnableAlert": "Machine Translation is not allowed",
         "splitAlert": "Multiple segements cannot be splitted",
-        "emptySplitAlert": "Place cursor inside source text to split",
-        "splitSegmentHeading": "Place the cursor on the source text where you want to split it.",
+        "singleSplitAlert": "Place the cursor on the source text where you want to split it",
+        "splitSegmentHeading": "Place the cursor on the source text where you want to split it and press enter.",
         "preTranslate": "Pre-translate current page",
         "splitLocked": "Cannot split locked segments"
     },
