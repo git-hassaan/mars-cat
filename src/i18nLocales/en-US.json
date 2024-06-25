@@ -69,7 +69,7 @@
         "clearTranslationShort": "Clear Translation (Ctrl+D)",
         "whitespace": "Whitespace",
         "showWhiteSpace": "Show Whitespace Charecter",
-        "preTranslation": "Pre-translation",
+        "preTranslation": "Pre-translation ",
         "translateThis": "Translate this Segment",
         "translateAll": "Translate current page",
         "acceptAndMove": "Accept Change and Move to Next (Ctrl+F9)",
