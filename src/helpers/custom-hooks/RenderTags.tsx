@@ -32,14 +32,6 @@ const handleHtmlParsedTags = (source: any) => {
     return replacedSource;
 };
 
-const markXMLTags = (inputString: any) => {
-    let outputString = inputString.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
-    outputString = outputString.replace(/&lt;&sol;p&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;p&gt;</span>');
-    outputString = outputString.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
-    outputString = outputString.replace(/&lt;&sol;strong&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;strong&gt;</span>');
-    return outputString;
-};
-
 export const renderTags = (codeText: string) => {
     if (typeof codeText === "undefined") {
         return "";
@@ -57,10 +49,6 @@ export const renderTags = (codeText: string) => {
 
     {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
     codeText = handleHtmlParsedTags(codeText);
-
-    {/* To mark out XML tags (p and strong): */ }
-    codeText = markXMLTags(codeText);
-
 
     if (codeText.includes('{') && codeText.includes('}')) {
         if (langDirection === "ltr") {
