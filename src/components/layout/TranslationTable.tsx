@@ -1942,8 +1942,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  const colorTheTags = (match: string) => {
-    return `<span style="color:red">${match}</span>`
+  const handleXMLParsedSource = (source: any) => {
+
+    {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
+    let replacedSource = source.replace(/&lbrace;/g, '{').replace(/&rcub;/g, '}').replace(/&colon;/g, ':');
+
+    {/* To mark out XML tags (p and strong): */ }
+    replacedSource = replacedSource.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
+    replacedSource = replacedSource.replace(/&lt;&sol;p&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;p&gt;</span>');
+    replacedSource = replacedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
+    replacedSource = replacedSource.replace(/&lt;&sol;strong&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;strong&gt;</span>');
+
+    return replacedSource;
   }
 
   return (
@@ -2131,7 +2141,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             <div
                               style={style()}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(row.source),
+                                __html: renderTags(handleXMLParsedSource(row.source)),
                               }}
                             />
                             <a onClick={() => { handleCopySourceToTarget(row) }}>
