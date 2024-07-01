@@ -2175,11 +2175,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   :
                                   GetIcon(classes, row.state, row?.tStatusValue)}
                               </Box>
-
                               {!load &&
                                 <Box>
                                   {(row.tStatusType === 'MT' || row.tStatusType === 'cMT') ?
-                                    <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
+                                    <LightTooltip placement="bottom" title={headerData && headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage)).engines[0]}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
@@ -2426,7 +2425,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           </>}
 
         </Box>
-      </Paper>
+      </Paper >
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.lastSegMerge')} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
