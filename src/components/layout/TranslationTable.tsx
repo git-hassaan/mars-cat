@@ -1942,18 +1942,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  const handleXMLParsedSource = (source: any) => {
+  {/* To mark out XML tags (p and strong) in source: */ }
+  const markXMLTags = (source: any) => {
 
-    {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
-    let replacedSource = source.replace(/&lbrace;/g, '{').replace(/&rcub;/g, '}').replace(/&colon;/g, ':');
+    let updatedSource = source.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;\/p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;\/strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
 
-    {/* To mark out XML tags (p and strong): */ }
-    replacedSource = replacedSource.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
-    replacedSource = replacedSource.replace(/&lt;&sol;p&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;p&gt;</span>');
-    replacedSource = replacedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
-    replacedSource = replacedSource.replace(/&lt;&sol;strong&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;strong&gt;</span>');
-
-    return replacedSource;
+    return updatedSource;
   }
 
   return (
@@ -2141,7 +2138,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             <div
                               style={style()}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(handleXMLParsedSource(row.source)),
+                                __html: markXMLTags(renderTags(row.source)),
                               }}
                             />
                             <a onClick={() => { handleCopySourceToTarget(row) }}>
