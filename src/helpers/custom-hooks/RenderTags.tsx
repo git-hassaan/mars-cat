@@ -25,6 +25,21 @@ function getLanguageDirection(text: any) {
     return rtlScriptRegex.test(text) ? 'rtl' : 'ltr';
 }
 
+const handleHtmlParsedTags = (source: any) => {
+    let replacedSource = source.replace(/&lbrace;/g, '{');
+    replacedSource = replacedSource.replace(/&rcub;/g, '}');
+    replacedSource = replacedSource.replace(/&colon;/g, ':');
+    return replacedSource;
+};
+
+const markXMLTags = (inputString: any) => {
+    let outputString = inputString.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
+    outputString = outputString.replace(/&lt;&sol;p&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;p&gt;</span>');
+    outputString = outputString.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
+    outputString = outputString.replace(/&lt;&sol;strong&gt;/g, '<span style="color:#b4b4b4">&lt;&sol;strong&gt;</span>');
+    return outputString;
+};
+
 export const renderTags = (codeText: string) => {
     if (typeof codeText === "undefined") {
         return "";
@@ -34,13 +49,18 @@ export const renderTags = (codeText: string) => {
     }
 
     var baseUrl = process.env.REACT_APP_ENDPOINT;
-    // const languageDirection: any = localStorage.getItem('language');
-
     const langDirection: any = getLanguageDirection(codeText);
 
     {/* To show spaces in source and target and restrict &nbsp; to come with del tag */ }
     // codeText = codeText.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;");
     codeText = codeText.replace(/(?<!<(del|div)[^>]*.*?) (?![^>]*?<\/(del|div)>)/g, "&nbsp;&#8203;");
+
+    {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
+    codeText = handleHtmlParsedTags(codeText);
+
+    {/* To mark out XML tags (p and strong): */ }
+    codeText = markXMLTags(codeText);
+
 
     if (codeText.includes('{') && codeText.includes('}')) {
         if (langDirection === "ltr") {
