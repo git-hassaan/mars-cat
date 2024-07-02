@@ -286,7 +286,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   let selectedHistory = state.undoHistory.filter((it: any) => it.id == focus);
 
-  if (selectedHistory.length == 0 && historyPayload.history == '<div></div>') {
+  if (selectedHistory.length == 0 && (historyPayload.history == '<div></div>' || historyPayload.history == '<span></span>')) {
     historyPayload.history = " ";
   }
   else if (selectedHistory.length > 0 && selectedHistory[selectedHistory.length - 1].history == historyPayload.history) {
@@ -829,19 +829,19 @@ const translationMatches = (state: IAppState, action: IAction) => {
     }
     state.data.forEach((row: ISegment) => {
       if (row.id === focus && row.isLocked === false) {
-        row.target = text;
-        row.tStatusType = flag;
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
-        row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (doc && from !== "TB") {
+          row.target = text;
+          row.tStatusType = flag;
+          row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
           if (isTrackChanges) {
             doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
           } else {
             doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
           }
         } else if (doc && from === "TB") {
-          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + "<ins>" + renderTags(text) + "</ins>" : " " + doc.innerHTML + renderTags(text)
+          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}/ins>` : " " + doc.innerHTML + renderTags(text);
         }
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
