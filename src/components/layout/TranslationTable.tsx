@@ -1942,16 +1942,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  {/* To mark out XML tags (p and strong) in source: */ }
+  {/* To mark out XML tags in source: */ }
   const markXMLTags = (source: any) => {
 
     let updatedSource = source.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
     updatedSource = updatedSource.replace(/&lt;\/p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
     updatedSource = updatedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
     updatedSource = updatedSource.replace(/&lt;\/strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
-
+    updatedSource = updatedSource.replace(/&lt;br&gt;/g, '<span style="color:#b4b4b4">&lt;br&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;\/br&gt;/g, '<span style="color:#b4b4b4">&lt;\/br&gt;</span>');
     return updatedSource;
   }
+
+  {/* To remove XML tags in target: */ }
+  const renderXMLTags = (target: any) => {
+
+    let updatedTarget = target.replace(/&lt;p&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;\/p&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;\/strong&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;\/br&gt;/g, '');
+
+    return updatedTarget.trim();
+  }
+
 
   return (
     <Box id="table-id">
@@ -2300,7 +2315,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               /> : */}
                             <div style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
                               }}
                             />
                             {/* } */}

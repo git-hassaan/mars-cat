@@ -581,7 +581,23 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         // if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
         if (editorHTML) {
 
-          editorHTML.innerHTML = renderTags(row.source);
+          // Uncomment if you want to render XML tags in target
+          // let updatedTarget = row.source.replace(/&lt;p&gt;/g, '<p>');
+          // updatedTarget = updatedTarget.replace(/&lt;&sol;p&gt;/g, '<\/p>');
+          // updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '<strong>');
+          // updatedTarget = updatedTarget.replace(/&lt;&sol;strong&gt;/g, '<\/strong>');
+          // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '<br>');
+          // updatedTarget = updatedTarget.replace(/&lt;&sol;br&gt;/g, '<\/br');
+
+          // Uncomment if you dont want to render XML tags in target
+          let updatedTarget = row.source.replace(/&lt;p&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;&sol;p&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;&sol;strong&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;&sol;br&gt;/g, '').trim();
+
+          editorHTML.innerHTML = renderTags(updatedTarget);
           row.target = row.source;
 
           // if (proofreadMode && isTrackChanges) {
