@@ -799,7 +799,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         pagination: {
             display: 'flex',
-            justifyContent: 'space-between !important',
+            justifyContent: 'center !important',
             alignItems: 'center'
         },
         paginationSelect: {

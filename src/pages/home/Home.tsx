@@ -25,7 +25,7 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage]: any = React.useState(10);
+    const [rowsPerPage, setRowsPerPage]: any = React.useState(50);
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
