@@ -2394,28 +2394,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
             {translationData && translationData.length > 0 && translationData[0].source !== "" &&
               <div className={classes.root}>
-                {/* {JSON.stringify(translationData)} */}
                 <Box className={classes.pagination}>
-                  <Box visibility={'hidden'}>
+                  {/* <Box visibility={'hidden'}>
                     Rows per page:0
-                  </Box>
+                  </Box> */}
 
                   <Box>
                     <>
-
-                      <>
-                        {(totalPages && totalPages > 1) ?
-                          <Pagination
-                            count={totalPages}
-                            page={currentPage}
-                            onChange={handlePage}
-                            shape="rounded" /> : <></>}
-
-                      </>
+                      {(totalPages && totalPages > 1) ?
+                        <Pagination
+                          count={totalPages}
+                          page={currentPage}
+                          onChange={handlePage}
+                          shape="rounded" /> : <></>}
                     </>
                   </Box>
 
-                  <Box>
+                  {/* <Box>
                     <Box display={'flex'} alignItems={'center'}>
                       <Typography className={classes.perPage}>
                         Rows per page:
@@ -2436,11 +2431,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                         <option value={25} >25</option>
                         <option value={50}>50</option>
                         <option value={100}>100</option>
-                        {/*<option value={500}>500</option>*/}
-                        {/*<option value={1000}>1000</option>*/}
                       </Select>
                     </Box>
-                  </Box>
+                  </Box> */}
                 </Box>
                 {/*: <></>}*/}
               </div>}
