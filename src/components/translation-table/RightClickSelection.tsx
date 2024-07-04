@@ -148,7 +148,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
 
-      if (rowsToConfirm.length > 10) {
+      if (rowsToConfirm.length > 4) {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       }
 
@@ -327,7 +327,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
 
-      if (rowsToConfirm.length > 10) {
+      if (rowsToConfirm.length > 4) {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
       }
 

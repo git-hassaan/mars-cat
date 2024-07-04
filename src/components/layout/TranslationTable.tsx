@@ -57,6 +57,7 @@ import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMach
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 import { Alert } from "@material-ui/lab";
+import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
 
 interface IProps {
   appState: IAppState;
@@ -171,6 +172,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       else {
         setTranslationDataCount(0);
       }
+    }
+  });
+
+  const [ConfirmSegments, { loading: confirmLoading }] = useMutation(CONFIRM_SEGMENTS, {
+    errorPolicy: 'all',
+    onCompleted: (data: any) => {
+
+      if (appState.isConfirmed == 1) {
+        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+      }
+
+      appDispatch({ type: "UPDATE_HISTORY" })
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+    }, onError: (error: any) => {
+      // setSaveErrors(true);
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      alert(error);
     }
   });
 
@@ -840,7 +859,41 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     endParam = parseInt(endVal);
   }
 
+  const handleConfirmSegments = (rows: any) => {
+    const rowsToConfirm = rows.map((row: any) => row.id);
+    const projectId = getQueryParam('projectId');
+    const targetLanguage = getQueryParam('tl');
+
+    const confirmRows = async () => {
+      try {
+        await ConfirmSegments({
+          variables: {
+            data: {
+              segmentIds: rowsToConfirm,
+              tl: targetLanguage?.toString(),
+              projectId: headerData?.id || projectId?.toString()
+            }
+          }
+        });
+      } catch (error: any) {
+        console.error('Save error:', error);
+      } finally {
+        console.log("data: ", data)
+      }
+    };
+
+    // Call the async function directly
+    confirmRows();
+  }
+
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
+
+    // Conditionally handle confirm all or confirm 5 or more segments
+    if (flag === 2) {
+      handleConfirmSegments(rows);
+      return;
+    }
+
     let data: any[] = [];
     let target1;
     if (Array.isArray(rows)) {

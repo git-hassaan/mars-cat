@@ -1080,7 +1080,15 @@ const confirmData = (state: IAppState, action: IAction) => {
     }
   }
   focusNextUntranslatedSegment(state, currentSegId);
-  saveSegment(rowsToSave, 1);
+
+  // Conditionally handle confirm all or confirm 5 or more segments
+  if (rowsToSave.length === state.data.length || rowsToSave.length > 4) {
+    saveSegment(rowsToSave, 2);
+  }
+  else {
+    saveSegment(rowsToSave, 1);
+  }
+
   if (updateConfirm) {
     state.isConfirmed = 1;
   }
