@@ -230,9 +230,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (appState.isConfirmed == 1) {
         // setTimeout(() => {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
-
-
         // },1000);
+      }
+
+      if (actionState.trackChanges) {
+        setTimeout(() => {
+          actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+        }, 500);
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
