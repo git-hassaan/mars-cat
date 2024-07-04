@@ -249,9 +249,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (appState.isConfirmed == 1) {
         // setTimeout(() => {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
-
-
         // },1000);
+      }
+
+      if (actionState.trackChanges) {
+        setTimeout(() => {
+          actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+        }, 500);
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
@@ -2447,28 +2451,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
             {translationData && translationData.length > 0 && translationData[0].source !== "" &&
               <div className={classes.root}>
-                {/* {JSON.stringify(translationData)} */}
                 <Box className={classes.pagination}>
-                  <Box visibility={'hidden'}>
+                  {/* <Box visibility={'hidden'}>
                     Rows per page:0
-                  </Box>
+                  </Box> */}
 
                   <Box>
                     <>
-
-                      <>
-                        {(totalPages && totalPages > 1) ?
-                          <Pagination
-                            count={totalPages}
-                            page={currentPage}
-                            onChange={handlePage}
-                            shape="rounded" /> : <></>}
-
-                      </>
+                      {(totalPages && totalPages > 1) ?
+                        <Pagination
+                          count={totalPages}
+                          page={currentPage}
+                          onChange={handlePage}
+                          shape="rounded" /> : <></>}
                     </>
                   </Box>
 
-                  <Box>
+                  {/* <Box>
                     <Box display={'flex'} alignItems={'center'}>
                       <Typography className={classes.perPage}>
                         Rows per page:
@@ -2489,11 +2488,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                         <option value={25} >25</option>
                         <option value={50}>50</option>
                         <option value={100}>100</option>
-                        {/*<option value={500}>500</option>*/}
-                        {/*<option value={1000}>1000</option>*/}
                       </Select>
                     </Box>
-                  </Box>
+                  </Box> */}
                 </Box>
                 {/*: <></>}*/}
               </div>}

@@ -41,6 +41,9 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed }: IProps) => {
 
 	useEffect(() => {
+		setTimeout(() => {
+			appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+		}, 500);
 
 		appDispatch({ type: "QUERY_EXECUTE_FILTERS", payload: true });
 		appDispatch({ type: "UNSET_SELECTED", })
