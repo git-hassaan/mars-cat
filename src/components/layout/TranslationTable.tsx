@@ -1764,6 +1764,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
+  const handleIconClick = (row: any) => {
+    appDispatch({
+      type: "SET_SELECTED",
+      payload: row.id,
+    });
+
+    // Using a setTimeout to ensure the state is updated before calling the function
+    setTimeout(() => handleCopySourceToTarget(row), 0);
+  };
+
   const handlePasteText = (e: any) => {
     if (actionState.trackChanges) {
       e.preventDefault();
@@ -2160,7 +2170,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 __html: markXMLTags(renderTags(row.source)),
                               }}
                             />
-                            <a onClick={() => { handleCopySourceToTarget(row) }}>
+                            <a
+                              id={"copy" + row?.id}
+                              onClick={() => { handleIconClick(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
                                 style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
