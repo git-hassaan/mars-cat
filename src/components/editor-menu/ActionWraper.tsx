@@ -604,7 +604,6 @@ const ActionWraper = ({
         type: type,
         payload: appState,
       });
-
       if (type === "COPY") {
         let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
         appDispatch({
@@ -949,7 +948,13 @@ const ActionWraper = ({
     const { selected } = appState;
     const isSelected = appState.selectedSegments.length === 0;
     // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
-    if (((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && isSelected))) {
+    if (((disableBtn.includes(type) && selected === 0)
+      || (type === "CONFIRM" && isSelected)
+      || (type === "COPY" && !appState.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR" && !appState.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "COPY_ALL" && !appState.data.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR_ALL" && !appState.data.some((item: any) => item.isLocked === false)
+      ))) {
       return true;
     }
     return false;

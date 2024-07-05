@@ -190,6 +190,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       alert(error);
+      setSave(false);
     }
   });
 
@@ -867,6 +868,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const rowsToConfirm = rows.map((row: any) => row.id);
     const projectId = getQueryParam('projectId');
     const targetLanguage = getQueryParam('tl');
+    const service = getQueryParam('type');
 
     const confirmRows = async () => {
       try {
@@ -875,14 +877,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             data: {
               segmentIds: rowsToConfirm,
               tl: targetLanguage?.toString(),
-              projectId: headerData?.id || projectId?.toString()
+              projectId: headerData?.id || projectId?.toString(),
+              state: service === 'proofreading' ? 'reviewed' : 'translated'
             }
           }
         });
       } catch (error: any) {
         console.error('Save error:', error);
       } finally {
-        console.log("data: ", data)
+        setLoad(false);
       }
     };
 

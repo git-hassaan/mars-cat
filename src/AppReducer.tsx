@@ -774,45 +774,48 @@ const clearTranslation = (state: IAppState, action: IAction) => {
 const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let rowsToSave: any = [];
-  data.forEach((row: any) => {
-    if (row.isLocked === false) {
-      let editorHTML: any = document.getElementById("custom-editor" + row.id);
-      if (editorHTML) {
-        if (isTrackChanges) {
+  if (data.some((item: any) => item.isLocked === false)) {
+    data.forEach((row: any) => {
+      if (row.isLocked === false) {
+        let editorHTML: any = document.getElementById("custom-editor" + row.id);
+        if (editorHTML) {
+          if (isTrackChanges) {
 
-          {/* To remove div tags to get focus after del tag */ }
-          editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+            {/* To remove div tags to get focus after del tag */ }
+            editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+              ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
 
-          row.target = row.target?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+            row.target = row.target?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+              ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
 
-          editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+            editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+            row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
 
-          editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-          row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+            editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
+            row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
-        } else {
-          editorHTML.innerHTML = " ";
-          row.target = "";
+          } else {
+            editorHTML.innerHTML = " ";
+            row.target = "";
+          }
+          // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+          // editorHTML.innerHTML = ' ';
+          row.tStatusType = "";
+          row.tStatusValue = "";
+          // row.target = "";
+          row.isConfirmed = false;
+          row.state = "";
+          rowsToSave.push(row);
         }
-        // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        // editorHTML.innerHTML = ' ';
-        row.tStatusType = "";
-        row.tStatusValue = "";
-        // row.target = "";
-        row.isConfirmed = false;
-        row.state = "";
-        rowsToSave.push(row);
       }
-    }
-  });
-  saveSegment(rowsToSave);
+    });
 
-  {/* To add Loader on SaveSegment */ }
-  state.selected = 0;
-  state.translationDataLoading = action?.payload;
+    saveSegment(rowsToSave);
+
+    {/* To add Loader on SaveSegment */ }
+    state.selected = 0;
+    state.translationDataLoading = action?.payload;
+  }
 
   return { ...state };
 };
@@ -1081,9 +1084,12 @@ const confirmData = (state: IAppState, action: IAction) => {
   }
   focusNextUntranslatedSegment(state, currentSegId);
 
-  // Conditionally handle confirm all or confirm 5 or more segments
-  if (rowsToSave.length === state.data.length || rowsToSave.length > 4) {
+  // Conditionally handle confirm all or confirm 11 or more segments
+  if (rowsToSave.length > 10) {
     saveSegment(rowsToSave, 2);
+    // To add Loader on ConfirmSegment
+    state.selected = 0;
+    state.translationDataLoading = action?.payload;
   }
   else {
     saveSegment(rowsToSave, 1);
@@ -1092,6 +1098,9 @@ const confirmData = (state: IAppState, action: IAction) => {
   if (updateConfirm) {
     state.isConfirmed = 1;
   }
+
+
+
   return { ...state };
 };
 
