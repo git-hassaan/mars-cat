@@ -39,6 +39,8 @@ import { createUnparsedSourceFile } from "typescript";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import SplitSegment from "./SplitSegment";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 
 interface IProps {
   actionButtons: IButton[];
@@ -86,6 +88,13 @@ const ActionWraper = ({
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
   const [splitLock, setSplitLock] = React.useState(false);
+
+  const {
+    gqlError,
+    gqlErrorSnackBar,
+    handleErrorSnackBarClose,
+    handleError,
+  } = useErrorHandler();
 
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -238,7 +247,9 @@ const ActionWraper = ({
 
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-      alert(error);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -284,10 +295,7 @@ const ActionWraper = ({
       //     payload: 1
       //   });
       // }
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   // const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
@@ -1227,6 +1235,12 @@ const ActionWraper = ({
           {t('editorMenu.splitLocked')}
         </Alert>
       </Snackbar>
+
+      <CustomSnackbar
+        error={gqlError}
+        open={gqlErrorSnackBar}
+        onClose={handleErrorSnackBarClose}
+      />
     </>
   );
 };

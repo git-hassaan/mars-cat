@@ -1,7 +1,6 @@
 import { ApolloClient, ApolloLink, InMemoryCache, HttpLink } from "@apollo/client";
+import { errorControl } from "../helpers/errorHandler";
 
-import { onError } from "@apollo/client/link/error";
-import logout from "src/helpers/custom-hooks/Logout";
 
 // import { RestLink } from "apollo-link-rest";
 // import { env } from "process";
@@ -23,22 +22,6 @@ const httpLink = new HttpLink({
     // 'Accept': '*/*',
   },
   // useGETForQueries:true,
-});
-
-const errorControl = onError(({ networkError, graphQLErrors }) => {
-  if (graphQLErrors) {
-    graphQLErrors.map(({ message, locations, path }) => {
-      if (message == 'You are not authorized') {
-        logout();
-      } else {
-        console.log("[GraphQL error]: Message", message, ",\n Location: ", locations, ",\n Path: ", path)
-      }
-    });
-  }
-  if (networkError) {
-    console.log(" [Network error]:", networkError)
-  };
-
 });
 
 export const client = new ApolloClient({

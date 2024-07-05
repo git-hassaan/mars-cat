@@ -7,6 +7,8 @@ import { Alert } from '@material-ui/lab';
 import { t } from 'i18next';
 import CloseIcon from '@material-ui/icons/Close';
 import { renderTags } from 'src/helpers';
+import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
+import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 
 export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch }: any) {
 
@@ -14,6 +16,12 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [textFields, setTextFields]: any = useState([{}]);
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
         errorPolicy: 'all',
@@ -38,10 +46,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     payload: 1
                 });
             }
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
+        }, onError: handleError
     });
 
     const [snackBarState, setSnackBarState]: any = useState({
@@ -168,8 +173,13 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                         </Button>
                     </Box>
                 </Box>
-            </Modal >
+            </Modal>
 
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </Box >
     )
 }
