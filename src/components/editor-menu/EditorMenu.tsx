@@ -10,6 +10,8 @@ import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 import { useMutation } from "@apollo/client";
 import { Alert } from "@material-ui/lab";
 import { t } from "i18next";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -31,6 +33,13 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     vertical: 'bottom',
     horizontal: 'right',
   });
+
+  const {
+    gqlError,
+    gqlErrorSnackBar,
+    handleErrorSnackBarClose,
+    handleError,
+  } = useErrorHandler();
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
@@ -80,10 +89,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
           payload: 1
         });
       }
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
 
@@ -293,6 +299,12 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
           {mergeError}
         </Alert>
       </Snackbar>
+
+      <CustomSnackbar
+        error={gqlError}
+        open={gqlErrorSnackBar}
+        onClose={handleErrorSnackBarClose}
+      />
     </Box>
   );
 };

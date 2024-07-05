@@ -21,7 +21,8 @@ import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_PUBLIC_QUERY_LOGS from 'src/helpers/queries/GetPublicQueryLogs';
 import { FaCheck } from 'react-icons/fa';
 import { renderTags } from 'src/helpers';
-
+import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
+import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 
 
 export default function AnswerQueryLog() {
@@ -31,6 +32,13 @@ export default function AnswerQueryLog() {
     const [predefinedAnswer, setPredefinedAnswer] = useState('');
     const [id, setId] = useState('');
     const [userName, setUserName]: any = useState('');
+
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const [answerPublicQueryLog, { loading: loadingAnswerPublicQueryLog }] = useMutation(ANSWER_PUBLIC_QUERY_LOG, {
         errorPolicy: 'all',
@@ -43,10 +51,7 @@ export default function AnswerQueryLog() {
         },
         onCompleted: (data: any) => {
             setEditedAnswer('');
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
+        }, onError: handleError
     });
 
     const [queryLog, setQueryLog]: any = useState([]);
@@ -224,6 +229,12 @@ export default function AnswerQueryLog() {
                     </Table>
                 </TableContainer>
             </Paper>
+
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </Box>
 
     );
