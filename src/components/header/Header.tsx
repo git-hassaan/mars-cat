@@ -24,6 +24,9 @@ import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
 import SubmitModal from './SubmitModal';
+import { handleErrors } from 'src/helpers/errorHandler';
+import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
+import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 
 interface IProps {
     setThemeType: Function,
@@ -62,6 +65,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [forceSubmit, setForceSubmit] = useState(false);
     const [openSubmit, setOpenSubmit] = useState(false);
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const navigate = useNavigate();
 
@@ -82,9 +91,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             if (logoutData) {
                 logout();
             }
-        }, onError: (error: any) => {
-            alert(error + " Logout Error");
-        }
+        }, onError: handleError
     });
 
     const getQueryParam = (parameterName: any) => {
@@ -149,9 +156,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 setForceSubmit(false);
             }
 
-        }, onError: (error: any) => {
-            alert(error + " Server Error");
-        }
+        }, onError: handleError
     });
 
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
@@ -773,6 +778,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     {t('header.submitProject')}
                 </Alert>
             </Snackbar>
+
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </>
     )
 }

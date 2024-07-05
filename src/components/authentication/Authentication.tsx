@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { gql, useMutation } from '@apollo/client';
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 
 const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastName: String!, $email: String, $accessToken: String){
     registerUser(firstName: $firstName,lastName: $lastName,email: $email, accessToken: $accessToken ) {
@@ -12,6 +14,13 @@ const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastNam
 export const Authentication = (props: any) => {
 
     const [token, setToken] = useState('');
+
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const [registerUser, { loading: loadingSegments }] = useMutation(REGISTER_USER_GQL, {
         errorPolicy: 'all',
@@ -30,10 +39,8 @@ export const Authentication = (props: any) => {
                 window.location.href = '/';
             }
             // }
-        }, onError: (error: any) => {
+        }, onError: handleError
 
-            alert(error);
-        }
     });
 
     const getUrlParameterValue = (name: any) => {
@@ -117,5 +124,9 @@ export const Authentication = (props: any) => {
         window.history.pushState({}, document.title, newUrl);
     }, []);
 
-    return (<></>);
+    return (<><CustomSnackbar
+        error={gqlError}
+        open={gqlErrorSnackBar}
+        onClose={handleErrorSnackBarClose}
+    /></>);
 };

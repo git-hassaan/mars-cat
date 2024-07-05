@@ -57,6 +57,9 @@ import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMach
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 import { Alert } from "@material-ui/lab";
+import { handleErrors } from "src/helpers/errorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 
 interface IProps {
   appState: IAppState;
@@ -145,6 +148,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+
+  const {
+    gqlError,
+    gqlErrorSnackBar,
+    handleErrorSnackBarClose,
+    handleError,
+  } = useErrorHandler();
 
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
@@ -246,7 +256,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setSave(false);
-      alert(error);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+
+      // alert(error);
     }
   });
 
@@ -275,12 +289,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-
-
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   const [createPreTranslation, { loading: loadingPRESegments }] = useMutation(CREATE_PRE_TRANSLATION, {
@@ -311,10 +320,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
 
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
@@ -333,10 +339,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
 
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   const advance: any = localStorage.getItem("advance");
@@ -376,7 +379,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-      alert(error);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -418,10 +423,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   useEffect(() => {
@@ -479,10 +481,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
 
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   useEffect(() => {
@@ -526,10 +525,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       })
 
 
-    }, onError: (error: any) => {
-
-      alert(error);
-    }
+    }, onError: handleError
   });
 
   useEffect(() => {
@@ -1764,6 +1760,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
+  const handleIconClick = (row: any) => {
+    appDispatch({
+      type: "SET_SELECTED",
+      payload: row.id,
+    });
+
+    // Using a setTimeout to ensure the state is updated before calling the function
+    setTimeout(() => handleCopySourceToTarget(row), 0);
+  };
+
   const handlePasteText = (e: any) => {
     if (actionState.trackChanges) {
       e.preventDefault();
@@ -2160,7 +2166,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 __html: markXMLTags(renderTags(row.source)),
                               }}
                             />
-                            <a onClick={() => { handleCopySourceToTarget(row) }}>
+                            <a
+                              id={"copy" + row?.id}
+                              onClick={() => { handleIconClick(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
                                 style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
@@ -2480,6 +2488,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           {mergeError}
         </Alert>
       </Snackbar>
+
+      <CustomSnackbar
+        error={gqlError}
+        open={gqlErrorSnackBar}
+        onClose={handleErrorSnackBarClose}
+      />
     </Box >
   );
 };

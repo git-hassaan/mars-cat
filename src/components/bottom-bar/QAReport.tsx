@@ -35,6 +35,8 @@ import { useLazyQuery } from "@apollo/client";
 import GET_SEGMENT_REPORTS from "src/helpers/queries/GetSegmentReports";
 import DELETE_QA_REPORT from "src/helpers/mutations/deleteQAReport";
 import { Alert } from "@material-ui/lab";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 
 interface IProps {
     value: string;
@@ -73,26 +75,27 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps
         Critical: false,
     });
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
+
     const [rows, setRows]: any = useState([]);
 
     const [saveQAReport, { loading: loadingAcceptRejectSegments }] = useMutation(SAVE_QA_REPORT, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
 
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
+        }, onError: handleError
     });
 
     const [deleteQAReport, { loading: deleteLoading }] = useMutation(DELETE_QA_REPORT, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
 
-        }, onError: (error: any) => {
-
-            alert(error);
-        }
+        }, onError: handleError
     });
 
     useEffect(() => {
@@ -586,6 +589,12 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps
                         {snackText}
                     </Alert>
                 </Snackbar>
+
+                <CustomSnackbar
+                    error={gqlError}
+                    open={gqlErrorSnackBar}
+                    onClose={handleErrorSnackBarClose}
+                />
             </>
         </TabPanel>
     );
