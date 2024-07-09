@@ -485,9 +485,11 @@ const ActionWraper = ({
         }
       });
 
+      // Remove duplicate propagated ids from rowsToSave
+      const uniqueRowsToSave = Array.from(new Set(rowsToSave));
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: rowsToSave,
+        payload: uniqueRowsToSave,
       });
 
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });

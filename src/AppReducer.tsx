@@ -1072,6 +1072,13 @@ const confirmData = (state: IAppState, action: IAction) => {
         }
         else {
           row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+          // update row target in case of loader
+          if (rowsToSave.length > 10) {
+            let editorHTML: any = document.getElementById(
+              "custom-editor" + row.id
+            );
+            row.target = editorHTML.innerHTML;
+          }
         }
 
         row.isConfirmed = true;
