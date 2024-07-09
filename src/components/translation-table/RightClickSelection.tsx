@@ -150,7 +150,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
       if (rowsToConfirm.length > 0) {
         appDispatch({
-          type: "CNFIRM_DATA",
+          type: "CONFIRM_DATA",
           payload: rowsToConfirm,
         });
       } else {
@@ -329,7 +329,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
 
         appDispatch({
-          type: "CNFIRM_DATA",
+          type: "CONFIRM_DATA",
           payload: rowsToConfirm,
         });
       } else {

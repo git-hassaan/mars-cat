@@ -1016,6 +1016,14 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
 }
 
+const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
+  if ((state.selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
   let alreadyFoundProp: any = [];
@@ -1029,7 +1037,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           const currentRow: any = document.getElementById('custom-editor' + row.id);
 
 
-          // Prevent AP status from appearing to first encountered propagated segments
+          // Prevent AP status from appearing to first encountered propagated segments in selectedSegments
           if (!alreadyFoundProp.some((item: any) => item.source === row.source)) {
             alreadyFoundProp.push(row)
           }
@@ -1053,7 +1061,7 @@ const confirmData = (state: IAppState, action: IAction) => {
             // matchingRow.state = row.state;
             // matchingRow.tStatusType = row.tStatusType;
 
-            if (row.id !== matchingRow.id) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1275,7 +1283,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
         searchCounts: action.searchCounts,
         segments: action.segments,
       };
-    case "CNFIRM_DATA":
+    case "CONFIRM_DATA":
       return confirmData(state, action);
     case "CONFIRM_BIT_UPDATE":
       return confirmBitUpdate(state, action);

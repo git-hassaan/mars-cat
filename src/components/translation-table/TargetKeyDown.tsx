@@ -149,14 +149,9 @@ const TargetKeyDown = (
       ? appState.selectedSegments
       : [appState.selectedRow];
 
-    // const rowsToConfirm = selectedRows.filter((segment: any) => {
-    //   const element: any = document.getElementById("custom-editor" + segment.id);
-    //   return element.textContent.trim() !== "";
-    // });
-
     if (appState.selectedSegments.length > 0) {
       appDispatch({
-        type: "CNFIRM_DATA",
+        type: "CONFIRM_DATA",
         payload: selectedRows,
       });
     } else {

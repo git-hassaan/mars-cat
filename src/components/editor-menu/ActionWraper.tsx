@@ -421,10 +421,50 @@ const ActionWraper = ({
     setAnchorEl({ ...anchorEl, [index]: null });
   };
 
-  const confirmData = (rowsToConfirm: any) => {
-    if (rowsToConfirm.length > 0) {
+  const confirmSelectedSegments = (flag: number) => {
+    setSaveAlert('');
+    let selectedRows: any;
 
-      rowsToConfirm.forEach((row: any) => {
+    // Flag to confirm selected rows or data shorter than 11 rows.
+    if (flag === 0) {
+      selectedRows = appState.selectedSegments.length > 1
+        ? appState.selectedSegments
+        : [appState.selectedRow];
+    } else {
+      selectedRows = appState.data;
+    }
+
+    if (selectedRows.length > 0) {
+      appDispatch({
+        type: "CONFIRM_DATA",
+        payload: selectedRows,
+      });
+    } else {
+      setNotConfirmed(true);
+    }
+
+  }
+
+  const confirmAllSegments = () => {
+    const temp: any = [];
+
+    const rowsToSave: any = appState.data.map((row: any) => {
+      if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
+        row.tStatusType = 'AP';
+        row.tStatusValue = '';
+      } else {
+        //To update row target before loader
+        const rowDoc = document.getElementById("custom-editor" + row.id);
+        const rowTarget = rowDoc?.innerHTML;
+        row.target = rowTarget;
+        temp.push(row);
+      }
+      return row;
+    })
+
+    if (rowsToSave.length > 0) {
+
+      rowsToSave.forEach((row: any) => {
         if (row.isPropagationOn === 1) {
           // Find corresponding rows with the same source and isPropagationOn: 1
           const matchingRows = appState.data.filter((otherRow: any) =>
@@ -441,13 +481,13 @@ const ActionWraper = ({
           })
 
           // Add matching rows to rowsToSave
-          rowsToConfirm.push(...matchingRows);
+          rowsToSave.push(...matchingRows);
         }
       });
 
       appDispatch({
-        type: "CNFIRM_DATA",
-        payload: rowsToConfirm,
+        type: "CONFIRM_DATA",
+        payload: rowsToSave,
       });
 
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -455,7 +495,7 @@ const ActionWraper = ({
     } else {
       setNotConfirmed(true);
     }
-  };
+  }
 
   const handleMenuClick = (index: number, type: string) => {
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
@@ -482,38 +522,12 @@ const ActionWraper = ({
     let rowState = appState.selectedRow.state;
 
     if (type === "CONFIRM") {
-      setSaveAlert('');
-
-      const selectedRows = appState.selectedSegments.length > 1
-        ? appState.selectedSegments
-        : [appState.selectedRow];
-
-      if (selectedRows.length > 0) {
-        appDispatch({
-          type: "CNFIRM_DATA",
-          payload: selectedRows,
-        });
-      } else {
-        setNotConfirmed(true);
-      }
-
-    } else if (type === "CONFIRM_CURRENT") {
-      const temp: any = [];
-
-      const rowsToSave: any = appState.data.map((row: any) => {
-        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
-          row.tStatusType = 'AP';
-          row.tStatusValue = '';
-        } else {
-          //To update row target before loader
-          const rowDoc = document.getElementById("custom-editor" + row.id);
-          const rowTarget = rowDoc?.innerHTML;
-          row.target = rowTarget;
-          temp.push(row);
-        }
-        return row;
-      })
-      confirmData(rowsToSave);
+      confirmSelectedSegments(0)
+    } else if (type === "CONFIRM_CURRENT" && appState.data.length > 10) {
+      confirmAllSegments()
+    } else if (type === "CONFIRM_CURRENT" && appState.data.length <= 10) {
+      // handle confirm all segments if rows less than 11
+      confirmSelectedSegments(1)
     }
 
     else if (track.includes(type)) {
