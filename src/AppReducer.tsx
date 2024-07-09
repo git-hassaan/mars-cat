@@ -774,45 +774,48 @@ const clearTranslation = (state: IAppState, action: IAction) => {
 const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let rowsToSave: any = [];
-  data.forEach((row: any) => {
-    if (row.isLocked === false) {
-      let editorHTML: any = document.getElementById("custom-editor" + row.id);
-      if (editorHTML) {
-        if (isTrackChanges) {
+  if (data.some((item: any) => item.isLocked === false)) {
+    data.forEach((row: any) => {
+      if (row.isLocked === false) {
+        let editorHTML: any = document.getElementById("custom-editor" + row.id);
+        if (editorHTML) {
+          if (isTrackChanges) {
 
-          {/* To remove div tags to get focus after del tag */ }
-          editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+            {/* To remove div tags to get focus after del tag */ }
+            editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+              ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
 
-          row.target = row.target?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+            row.target = row.target?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
+              ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
 
-          editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+            editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+            row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
 
-          editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-          row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+            editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
+            row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
-        } else {
-          editorHTML.innerHTML = " ";
-          row.target = "";
+          } else {
+            editorHTML.innerHTML = " ";
+            row.target = "";
+          }
+          // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+          // editorHTML.innerHTML = ' ';
+          row.tStatusType = "";
+          row.tStatusValue = "";
+          // row.target = "";
+          row.isConfirmed = false;
+          row.state = "";
+          rowsToSave.push(row);
         }
-        // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-        // editorHTML.innerHTML = ' ';
-        row.tStatusType = "";
-        row.tStatusValue = "";
-        // row.target = "";
-        row.isConfirmed = false;
-        row.state = "";
-        rowsToSave.push(row);
       }
-    }
-  });
-  saveSegment(rowsToSave);
+    });
 
-  {/* To add Loader on SaveSegment */ }
-  state.selected = 0;
-  state.translationDataLoading = action?.payload;
+    saveSegment(rowsToSave);
+
+    {/* To add Loader on SaveSegment */ }
+    state.selected = 0;
+    state.translationDataLoading = action?.payload;
+  }
 
   return { ...state };
 };
@@ -1013,6 +1016,14 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
 
 }
 
+const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
+  if ((state.selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToSave = action.payload;
   let alreadyFoundProp: any = [];
@@ -1026,7 +1037,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           const currentRow: any = document.getElementById('custom-editor' + row.id);
 
 
-          // Prevent AP status from appearing to first encountered propagated segments
+          // Prevent AP status from appearing to first encountered propagated segments in selectedSegments
           if (!alreadyFoundProp.some((item: any) => item.source === row.source)) {
             alreadyFoundProp.push(row)
           }
@@ -1050,7 +1061,7 @@ const confirmData = (state: IAppState, action: IAction) => {
             // matchingRow.state = row.state;
             // matchingRow.tStatusType = row.tStatusType;
 
-            if (row.id !== matchingRow.id) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1080,10 +1091,24 @@ const confirmData = (state: IAppState, action: IAction) => {
     }
   }
   focusNextUntranslatedSegment(state, currentSegId);
-  saveSegment(rowsToSave, 1);
+
+  // Conditionally handle confirm all or confirm 11 or more segments
+  if (rowsToSave.length > 10) {
+    saveSegment(rowsToSave, 2);
+    // To add Loader on ConfirmSegment
+    state.selected = 0;
+    state.translationDataLoading = action?.payload;
+  }
+  else {
+    saveSegment(rowsToSave, 1);
+  }
+
   if (updateConfirm) {
     state.isConfirmed = 1;
   }
+
+
+
   return { ...state };
 };
 
@@ -1258,7 +1283,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
         searchCounts: action.searchCounts,
         segments: action.segments,
       };
-    case "CNFIRM_DATA":
+    case "CONFIRM_DATA":
       return confirmData(state, action);
     case "CONFIRM_BIT_UPDATE":
       return confirmBitUpdate(state, action);
