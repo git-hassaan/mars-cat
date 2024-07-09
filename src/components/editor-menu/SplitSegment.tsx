@@ -122,6 +122,12 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         }
     }
 
+    const handleSelection = () => {
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed) {
+            selection.removeAllRanges();
+        }
+    }
 
     return (
         <Box className={classes.snackbarContainer}>
@@ -149,7 +155,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             className={classes.splitText}
                             onKeyDown={(e: any) => handleKeyDown(e)}
                             onKeyUp={(e: any) => handleKeyUp(e)}
-
+                            onContextMenu={(e: any) => e.preventDefault()}
+                            onSelect={() => handleSelection()}
                         >
                             <div
                                 className={`${classes.splittedChunks} chunks`}
@@ -173,7 +180,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                         </Button>
                     </Box>
                 </Box>
-            </Modal>
+            </Modal >
 
             <CustomSnackbar
                 error={gqlError}
