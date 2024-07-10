@@ -57,6 +57,7 @@ import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMach
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 import { Alert } from "@material-ui/lab";
+import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
 import { handleErrors } from "src/helpers/errorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
@@ -181,6 +182,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       else {
         setTranslationDataCount(0);
       }
+    }
+  });
+
+  const [ConfirmSegments, { loading: confirmLoading }] = useMutation(CONFIRM_SEGMENTS, {
+    errorPolicy: 'all',
+    onCompleted: (data: any) => {
+
+      if (appState.isConfirmed == 1) {
+        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+      }
+
+      appDispatch({ type: "UPDATE_HISTORY" })
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+    }, onError: (error: any) => {
+      // setSaveErrors(true);
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      alert(error);
+      setSave(false);
     }
   });
 
@@ -840,7 +860,43 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     endParam = parseInt(endVal);
   }
 
+  const handleConfirmSegments = (rows: any) => {
+    const rowsToConfirm = rows.map((row: any) => row.id);
+    const projectId = getQueryParam('projectId');
+    const targetLanguage = getQueryParam('tl');
+    const service = getQueryParam('type');
+
+    const confirmRows = async () => {
+      try {
+        await ConfirmSegments({
+          variables: {
+            data: {
+              segmentIds: rowsToConfirm,
+              tl: targetLanguage?.toString(),
+              projectId: headerData?.id || projectId?.toString(),
+              state: service === 'proofreading' ? 'reviewed' : 'translated'
+            }
+          }
+        });
+      } catch (error: any) {
+        console.error('Save error:', error);
+      } finally {
+        setLoad(false);
+      }
+    };
+
+    // Call the async function directly
+    confirmRows();
+  }
+
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
+
+    // Conditionally handle confirm all or confirm 5 or more segments
+    if (flag === 2) {
+      handleConfirmSegments(rows);
+      return;
+    }
+
     let data: any[] = [];
     let target1;
     if (Array.isArray(rows)) {
@@ -1956,11 +2012,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const markXMLTags = (source: any) => {
 
     let updatedSource = source.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;\/p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
     updatedSource = updatedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;\/strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
     updatedSource = updatedSource.replace(/&lt;br&gt;/g, '<span style="color:#b4b4b4">&lt;br&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;\/br&gt;/g, '<span style="color:#b4b4b4">&lt;\/br&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)br&gt;/g, '<span style="color:#b4b4b4">&lt;\/br&gt;</span>');
     return updatedSource;
   }
 
@@ -1968,11 +2024,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const renderXMLTags = (target: any) => {
 
     let updatedTarget = target.replace(/&lt;p&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;\/p&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
     updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;\/strong&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
     updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;\/br&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '');
 
     return updatedTarget.trim();
   }
