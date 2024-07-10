@@ -583,19 +583,19 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
 
           // Uncomment if you want to render XML tags in target
           // let updatedTarget = row.source.replace(/&lt;p&gt;/g, '<p>');
-          // updatedTarget = updatedTarget.replace(/&lt;&sol;p&gt;/g, '<\/p>');
+          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '<\/p>');
           // updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '<strong>');
-          // updatedTarget = updatedTarget.replace(/&lt;&sol;strong&gt;/g, '<\/strong>');
+          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '<\/strong>');
           // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '<br>');
-          // updatedTarget = updatedTarget.replace(/&lt;&sol;br&gt;/g, '<\/br');
+          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '<\/br');
 
           // Uncomment if you dont want to render XML tags in target
           let updatedTarget = row.source.replace(/&lt;p&gt;/g, '');
-          updatedTarget = updatedTarget.replace(/&lt;&sol;p&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
           updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
-          updatedTarget = updatedTarget.replace(/&lt;&sol;strong&gt;/g, '');
+          updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
           updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
-          updatedTarget = updatedTarget.replace(/&lt;&sol;br&gt;/g, '').trim();
+          updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '').trim();
 
           editorHTML.innerHTML = renderTags(updatedTarget);
           row.target = row.source;
