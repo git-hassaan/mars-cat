@@ -2209,23 +2209,38 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   :
                                   GetIcon(classes, row.state, row?.tStatusValue)}
                               </Box>
-                              {!load &&
-                                <Box>
-                                  {(row.tStatusType === 'MT' || row.tStatusType === 'cMT') ?
+
+                              <Box>
+                                {/* Conditionally render the loading icon */}
+                                {load && row.id === lastFocusedRow && changedRows.includes(row.id) ? (
+                                  <LightTooltip placement="bottom" title={'Saving...'}>
+                                    <CircularProgress
+                                      variant="indeterminate"
+                                      disableShrink
+                                      className={classes.top}
+                                      classes={{
+                                        circle: classes.circle,
+                                      }}
+                                      size={20}
+                                      thickness={4}
+                                    />
+                                  </LightTooltip>
+                                ) : (
+                                  row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
                                     <LightTooltip placement="bottom" title={headerData && headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage)).engines[0]}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
                                     </LightTooltip>
-                                    :
+                                  ) : (
                                     <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
                                     </LightTooltip>
-                                  }
-                                </Box>
-                              }
+                                  )
+                                )}
+                              </Box>
 
                               <Box className={classes.loading}>
 
@@ -2237,7 +2252,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
                                   // (load && row.id === lastFocusedRow) ? (
                                 ) :
-                                  (load && row.id === lastFocusedRow) ? (
+                                  (load && row.id === lastFocusedRow && !changedRows.includes(row.id)) ? (
                                     <LightTooltip placement="bottom" title={'Saving...'}>
                                       <CircularProgress
                                         variant="indeterminate"
