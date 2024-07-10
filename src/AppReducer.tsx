@@ -1178,6 +1178,9 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   const { data, isAccept, isMove, toAll } = action.payload;
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
+  const totalSegments = state.data?.length || 0;
+
+
   state.data?.forEach((row: any, index: number) => {
     const div = document.getElementById("custom-editor" + row.id);
 
@@ -1186,8 +1189,9 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
 
-        allowed = !row.segmentCount.toString().includes(0);
-        newSegmentCount = index + 2 + (currentPage - 1) * 10;
+        allowed = index + 1 < totalSegments; // Check if there is a next segment
+        newSegmentCount = index + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
+
         if (prevHtml !== newHtml) {
           rowsToSave.push(row)
         }
