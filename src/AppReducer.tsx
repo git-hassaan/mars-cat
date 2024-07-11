@@ -767,7 +767,9 @@ const clearTranslation = (state: IAppState, action: IAction) => {
     }
   });
   saveSegment(rowsToSave, 1);
-  setFocus(doc)
+  if (doc) {
+    setFocus(doc)
+  }
   return { ...state };
 };
 

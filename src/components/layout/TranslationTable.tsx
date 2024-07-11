@@ -1085,163 +1085,165 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e: any,
     row: ISegment
   ) => {
-    let rowHTML: any;
-    let rowState: any;
-    let keyCode: any;
-    let keyName: any;
-    const currentRow: any = document.getElementById('custom-editor' + row.id);
+    if (row.isLocked === false) {
+      let rowHTML: any;
+      let rowState: any;
+      let keyCode: any;
+      let keyName: any;
+      const currentRow: any = document.getElementById('custom-editor' + row.id);
 
-    setSave(false);
+      setSave(false);
 
-    if (!changedRows.includes(row.id)) {
-      setChangedRows([...changedRows, row.id]);
-    }
-
-    if (e !== "isForState")
-      row.state = "draft";
-    if (e === "clear") {
-      row.state = "";
-      setDraft(!draft);
-    }
-
-    row.isConfirmed = false;
-
-    if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
-      row.tStatusType = '';
-      row.tStatusValue = '';
-      currentRow.innerHTML = "";
-    }
-    if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
-      if (e?.nativeEvent?.data) {
-        keyCode = e?.nativeEvent?.data?.charCodeAt(0);
-        keyName = String.fromCharCode(keyCode);
+      if (!changedRows.includes(row.id)) {
+        setChangedRows([...changedRows, row.id]);
       }
 
-      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
-        row.tStatusType = 'c' + row.tStatusType;
-
-        if (row.target == '' || row.target == ' ') {
-
-          row.tStatusType = '';
-          row.tStatusValue = '';
-        }
+      if (e !== "isForState")
+        row.state = "draft";
+      if (e === "clear") {
+        row.state = "";
         setDraft(!draft);
-      } else if (row.tStatusType === 'HM') {
-        row.tStatusType = 'cTM';
       }
 
-      // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
-      //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
+      row.isConfirmed = false;
+
+      if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
+        row.tStatusType = '';
+        row.tStatusValue = '';
+        currentRow.innerHTML = "";
+      }
+      if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
+        if (e?.nativeEvent?.data) {
+          keyCode = e?.nativeEvent?.data?.charCodeAt(0);
+          keyName = String.fromCharCode(keyCode);
+        }
+
+        if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
+          row.tStatusType = 'c' + row.tStatusType;
+
+          if (row.target == '' || row.target == ' ') {
+
+            row.tStatusType = '';
+            row.tStatusValue = '';
+          }
+          setDraft(!draft);
+        } else if (row.tStatusType === 'HM') {
+          row.tStatusType = 'cTM';
+        }
+
+        // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
+        //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
+        // }
+        // else {
+        rowHTML = e?.target.innerHTML;
+        // }
+      }
+      else {
+        // if (actionState.showWhiteSpace) {
+        //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
+        // }
+        // else {
+        rowHTML = renderTags(row.target);
+        // }
+      }
+
+      rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
+      // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
+      rowState = row.state;
+      // setCorrectCursorPosition(row.id, rowHTML);
+
+      if (row.tStatusType === "AP") {
+        row.tStatusType = "";
+        row.tStatusValue = "";
+      }
+
+      // const idArray: any = [];
+      // propagaionData.forEach((elem: any) => {
+      //   elem.forEach((el: any) => {
+      //     if (el.id !== row.id)
+      //       if (el.source === row.source && el.propagation === true)
+      //         idArray.push(el.id);
+      //   });
+      // });
+      // if (idArray.length !== 0)
+      //   propagaionData.forEach((elem: any) => {
+      //     elem.forEach((el: any) => {
+      //       if (el.id === row.id && el.propagation === true) {
+      //         for (let i = 0; i < idArray.length; i++) {
+      //           // if (idArray[i] !== row.id) {
+      //           appState.data.forEach((item: any) => {
+      //             if (item.id === idArray[i] && !item.isLocked) {
+      //               let editorHTML = document.getElementById(
+      //                 "custom-editor" + idArray[i]
+      //               );
+      //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
+      //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
+      //                 editorHTML.innerHTML = rowHTML;
+      //                 item.target = rowHTML;
+      //                 item.state = rowState;
+      //                 item.tStatusType = row.tStatusType;
+      //                 item.tStatusValue = row.tStatusValue;
+      //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
+      //               }
+      //             }
+      //           });
+      //           // }
+      //         }
+      //       }
+      //     });
+      //   });
+
+      // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
+      //   const currentRow: any = document.getElementById('custom-editor' + row.id);
+      //   if (currentRow) {
+      //     const selection: any = window.getSelection();
+      //     const range: any = document.createRange();
+      //     const currentPosition: number = getCurrentCursorPosition(selection);
+      //     currentRow.innerHTML = rowHTML;
+
+      //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
+      //       range?.setStart(currentRow.childNodes[0], currentPosition);
+      //       range?.collapse(true);
+      //       selection?.removeAllRanges();
+      //       selection?.addRange(range);
+      //     } else {
+      //       // alert('sdsd');
+      //       translationData.forEach((el: ISegment) => {
+      //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
+      //         let sourceDoc: any = document.getElementById('source-td' + el.id);
+      //         if (targetDoc || sourceDoc) {
+      //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+      //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+      //         }
+      //       });
+      //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
+      //     }
+      //   }
       // }
-      // else {
-      rowHTML = e?.target.innerHTML;
-      // }
-    }
-    else {
-      // if (actionState.showWhiteSpace) {
-      //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
-      // }
-      // else {
-      rowHTML = renderTags(row.target);
-      // }
-    }
 
-    rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
-    // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
-    rowState = row.state;
-    // setCorrectCursorPosition(row.id, rowHTML);
+      if (rowHTML === row.source)
+        onSaveSegments(row, 1)
 
-    if (row.tStatusType === "AP") {
-      row.tStatusType = "";
-      row.tStatusValue = "";
-    }
+      if (e && e !== "clear") {
+        let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
+        let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
+        let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+        let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-    // const idArray: any = [];
-    // propagaionData.forEach((elem: any) => {
-    //   elem.forEach((el: any) => {
-    //     if (el.id !== row.id)
-    //       if (el.source === row.source && el.propagation === true)
-    //         idArray.push(el.id);
-    //   });
-    // });
-    // if (idArray.length !== 0)
-    //   propagaionData.forEach((elem: any) => {
-    //     elem.forEach((el: any) => {
-    //       if (el.id === row.id && el.propagation === true) {
-    //         for (let i = 0; i < idArray.length; i++) {
-    //           // if (idArray[i] !== row.id) {
-    //           appState.data.forEach((item: any) => {
-    //             if (item.id === idArray[i] && !item.isLocked) {
-    //               let editorHTML = document.getElementById(
-    //                 "custom-editor" + idArray[i]
-    //               );
-    //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-    //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
-    //                 editorHTML.innerHTML = rowHTML;
-    //                 item.target = rowHTML;
-    //                 item.state = rowState;
-    //                 item.tStatusType = row.tStatusType;
-    //                 item.tStatusValue = row.tStatusValue;
-    //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
-    //               }
-    //             }
-    //           });
-    //           // }
-    //         }
-    //       }
-    //     });
-    //   });
+        //&& row.tStatusType !== "MT"
 
-    // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
-    //   const currentRow: any = document.getElementById('custom-editor' + row.id);
-    //   if (currentRow) {
-    //     const selection: any = window.getSelection();
-    //     const range: any = document.createRange();
-    //     const currentPosition: number = getCurrentCursorPosition(selection);
-    //     currentRow.innerHTML = rowHTML;
-
-    //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
-    //       range?.setStart(currentRow.childNodes[0], currentPosition);
-    //       range?.collapse(true);
-    //       selection?.removeAllRanges();
-    //       selection?.addRange(range);
-    //     } else {
-    //       // alert('sdsd');
-    //       translationData.forEach((el: ISegment) => {
-    //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
-    //         let sourceDoc: any = document.getElementById('source-td' + el.id);
-    //         if (targetDoc || sourceDoc) {
-    //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-    //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-    //         }
-    //       });
-    //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
-    //     }
-    //   }
-    // }
-
-    if (rowHTML === row.source)
-      onSaveSegments(row, 1)
-
-    if (e && e !== "clear") {
-      let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
-      let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-      let redoFound = lastRedoH && lastRedoH.history === rowHTML;
-      let undoFound = lastUndoH && lastUndoH.history === rowHTML;
-
-      //&& row.tStatusType !== "MT"
-
-      if (!redoFound && !undoFound) {
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: row.id,
-            history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-            state: row.state,
-            tStatusType: row.tStatusType,
-            tStatusValue: row.tStatusValue,
-          },
-        });
+        if (!redoFound && !undoFound) {
+          appDispatch({
+            type: "ADD_HISTORY",
+            payload: {
+              id: row.id,
+              history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+              state: row.state,
+              tStatusType: row.tStatusType,
+              tStatusValue: row.tStatusValue,
+            },
+          });
+        }
       }
     }
   };
