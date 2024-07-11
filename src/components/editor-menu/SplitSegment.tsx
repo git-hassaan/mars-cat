@@ -157,6 +157,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             onKeyUp={(e: any) => handleKeyUp(e)}
                             onContextMenu={(e: any) => e.preventDefault()}
                             onSelect={() => handleSelection()}
+                            onDrop={(e) => e.preventDefault()}
                         >
                             <div
                                 className={`${classes.splittedChunks} chunks`}
