@@ -569,6 +569,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
+                {progressData?.getFileProgress?.totalSegments !== progressData?.getFileProgress?.totalSegmentsOriginal &&
+                    <Box className={classes.loadingProgressStatus}>
+                        <Typography component={'span'} variant="body2"
+                            className={classes.loadingStyle}>Loading Segments...</Typography>
+                        <Typography component={'span'} variant="body2"
+                            className={classes.loadingSegStyle}>
+                            {progressData?.getFileProgress?.totalSegments}/{progressData?.getFileProgress?.totalSegmentsOriginal}
+                        </Typography>
+                    </Box>
+                }
+
             </Box>;
         } else {
             return <Box width={250} ml={8.5}>
