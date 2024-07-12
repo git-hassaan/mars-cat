@@ -1769,6 +1769,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   };
 
+  // This function will allow only tags to drop 
   const handleDrop = (event: any) => {
     let sel = window.getSelection()?.toString();
     if (sel !== "") {
