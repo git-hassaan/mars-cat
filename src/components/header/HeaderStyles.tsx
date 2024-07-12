@@ -210,7 +210,27 @@ export const useStyles = makeStyles((theme: Theme) =>
         logoutIcon: {
             color: "#f24822",
             marginRight: "8px !important"
-        }
+        },
+        loadingStyle: {
+            fontSize: 10,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            color: '#3d80c3',
+            marginRight: '8px'
+        },
+        loadingProgressStatus: {
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginTop: '2px'
+        },
+        loadingSegStyle: {
+            fontSize: 10,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+
     }),
 );
 
