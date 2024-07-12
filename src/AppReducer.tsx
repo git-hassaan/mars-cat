@@ -846,7 +846,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
             doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
           }
         } else if (doc && from === "TB") {
-          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}/ins>` : " " + doc.innerHTML + renderTags(text);
+          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
         }
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
