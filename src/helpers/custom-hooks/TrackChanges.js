@@ -1,3 +1,4 @@
+import { renderTags } from "./RenderTags";
 
 export const stringToHTML = (str) => {
     var dom = document.createElement('div');
@@ -25,13 +26,11 @@ const copyToDelFragment = (node, fragment) => {
         }
     }
     merge(fragment);
-    // console.log(node.textContent+" -> "+fragment.textContent)
 }
 
 const merge = (node) => {
     //http://localhost:8080/doc/20210203145124130254.tr-TR?mode=review
     //node.acceptNode
-    //console.log("merge 之前: "+node.innerHTML);
     var preNode = null;
     var deleted = [];
     for (let cn of node.childNodes) {
@@ -65,21 +64,54 @@ const appendChildNodesTo = (from, node) => {
     }
 }
 
+const isTag = (text) => {
+    return /^(\{[a-zA-Z\d]+:\})|(\{:[a-zA-Z\d]+\})|(\{:[a-zA-Z\d]+:\})$/ig.test(text);
+}
+
+const isImageSource = (text) => {
+    return text.includes(`${process.env?.REACT_APP_ENDPOINT}tags-images/`);
+}
+
+const stringToNodes = (htmlString) => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlString, 'text/html');
+    const fragment = document.createDocumentFragment();
+
+    Array.from(doc.body.childNodes).forEach(node => {
+        fragment.appendChild(node);
+    });
+
+    return fragment;
+}
+
+const getImageAlt = (tagSource) => {
+    // Extract parameters from URL made by tagSource
+    const url = new URL(tagSource);
+    const params = new URLSearchParams(url.search);
+    const name = params.get('name');
+    const type = params.get('type').replace('/', "");
+
+    // Determine alt value based on extracted parameters
+    let altValue = '';
+    if (type === '1') {
+        altValue = `{${name}:}`;
+    } else if (type === '2') {
+        altValue = `{:${name}}`;
+    } else if (type === '3') {
+        altValue = `{:${name}:}`;
+    }
+
+    return altValue;
+}
+
 export const trackChanges = (evt) => {
-    // if (!this.track) {
-    //     return;
-    // }
+
     var selection = document.getSelection();
     if (selection.rangeCount == 0) {
         return;
     }
     var range = selection.getRangeAt(0);
-    // console.log(range.toString())
-    // var selectionText = range.tostring();
-    // console.log("range text: " + selectionText);
-    // console.log("cancelable: " + evt.cancelable)
     var ptag = range.startContainer.parentElement.localName;
-
     var rangeContents = range.cloneContents();
 
     if (evt.inputType === 'deleteContentForward' || evt.inputType === 'deleteContentBackward'
@@ -174,7 +206,6 @@ export const trackChanges = (evt) => {
                 }
             }
         }
-        // console.log("merge1");
         // var mp = mark.parentElement;
         mark.remove();
         // merge(mp);//TODO
@@ -207,38 +238,55 @@ export const trackChanges = (evt) => {
         //如果拖动的是图片且仅有图片(非选中状态下), text会返回图片链接, 否则会返回alt属性中的内容
         var _data = evt.data || evt.dataTransfer.getData("text/plain");
         var inputText = document.createTextNode(_data);
+        const tagSource = evt.dataTransfer?.getData("text/plain");
+
         // 如果在ins里面, 这直接插入文本
         if (mark.parentElement.nodeName === "INS") {
-            range.insertNode(inputText)
+            // if tag is dropped inside <ins> as image source
+            if (evt.inputType === 'insertFromDrop' && isImageSource(tagSource)) {
+                const imgElement = document.createElement("img");
+                imgElement.src = tagSource;
+                imgElement.alt = getImageAlt(tagSource);
+                range.insertNode(imgElement);
+            } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
+                // if tag is dropped inside <ins> as alt value i.e. {1:}
+                range.insertNode(stringToNodes(renderTags(tagSource)));
+            } else {
+                range.insertNode(inputText)
+            }
         } else {
-            // var ins = document.createElement("ins");
-            // ins.innerText = evt.data;//撤销时会显示
-            // range.insertNode(ins);
-            // range.selectNodeContents(ins);//替死鬼
-
             var ins = document.createElement("ins");
             if (evt.data === " ") {
                 ins.innerHTML = "&nbsp;";
                 range.insertNode(ins);
                 range.selectNodeContents(ins);//替死鬼
                 range.collapse(false);
-                // ins.innerHTML = ins.innerHTML.replace("&nbsp","")
-                // console.log("ins: <",ins.innerHTML,">")
             } else {
-                ins.innerText = evt.data;//撤销时会显示
-                range.insertNode(ins);
+                // if tag is dropped as image source
+                if (evt.inputType === 'insertFromDrop' && isImageSource(tagSource)) {
+                    const imgElement = document.createElement("img");
+                    imgElement.src = tagSource;
+                    imgElement.alt = getImageAlt(tagSource);
+                    ins.appendChild(imgElement);
+                    range.insertNode(ins);
+                } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
+                    // if tag is dropped as alt value i.e. {1:}
+                    ins.appendChild(stringToNodes(renderTags(tagSource)));
+                    range.insertNode(ins);
+                } else {
+                    ins.innerText = evt.data;//撤销时会显示
+                    range.insertNode(ins);
+                }
                 range.selectNodeContents(ins);//替死鬼
             }
         }
         // range.selectNodeContents(ins);//如果是insertText事件, 那么这部分会被删除(事件无法取消), 如果是paste事件则取消事件行为
         if (evt.inputType === 'insertFromDrop') {
-            //TODO: bug 如果取消默认行为, 图片就不会自动处理; 如果不取消就没法给新的文本加上ins标签
+            //REOSLVED: bug 如果取消默认行为, 图片就不会自动处理; 如果不取消就没法给新的文本加上ins标签
             evt.preventDefault();
         }
-        // console.log("merge");
         // merge(mark.parentElement);//TODO
         mark.remove();
-        //console.log("编辑后: "+$editor.innerHTML);
         return;
     }
     if (evt.inputType === 'insertCompositionText') {//每输入一个字符会导致range选择的内容改变
