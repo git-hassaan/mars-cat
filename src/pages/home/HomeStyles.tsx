@@ -858,7 +858,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             fontWeight: "bold",
         },
         spanStyle: {
-            display: 'inline-block',
+            lineHeight: 0
         }
     }),
 );
