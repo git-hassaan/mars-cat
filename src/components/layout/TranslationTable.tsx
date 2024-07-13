@@ -193,12 +193,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
       }
 
-      if (actionState.trackChanges) {
-        setTimeout(() => {
-          actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
-        }, 500);
-      }
-
       appDispatch({ type: "UPDATE_HISTORY" })
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -1776,9 +1770,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.preventDefault();
     } else {
       // After the tag is dropped
-      handleInput('', row);
       appDispatch({
-        type: "SET_SELECTED", payload: row.id
+        type: "TAG_DROPPED", payload: row.id
       });
     }
   };

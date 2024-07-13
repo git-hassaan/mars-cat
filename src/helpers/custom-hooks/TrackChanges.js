@@ -117,6 +117,7 @@ export const trackChanges = (evt) => {
     if (evt.inputType === 'deleteContentForward' || evt.inputType === 'deleteContentBackward'
         || evt.inputType === 'deleteWordForward' || evt.inputType === 'deleteWordBackward'
         || evt.inputType === 'deleteByDrag' || evt.inputType === 'deleteByCut') {
+        alert(evt.inputType)
         // @ts-ignore
         var range = document.getSelection().getRangeAt(0);
         // 如果用户没有选择中内容执行删除, 则设置选中
@@ -245,8 +246,8 @@ export const trackChanges = (evt) => {
             // if tag is dropped inside <ins> as image source
             if (evt.inputType === 'insertFromDrop' && isImageSource(tagSource)) {
                 const imgElement = document.createElement("img");
-                imgElement.src = tagSource;
                 imgElement.alt = getImageAlt(tagSource);
+                imgElement.src = tagSource;
                 range.insertNode(imgElement);
             } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
@@ -265,8 +266,8 @@ export const trackChanges = (evt) => {
                 // if tag is dropped as image source
                 if (evt.inputType === 'insertFromDrop' && isImageSource(tagSource)) {
                     const imgElement = document.createElement("img");
-                    imgElement.src = tagSource;
                     imgElement.alt = getImageAlt(tagSource);
+                    imgElement.src = tagSource;
                     ins.appendChild(imgElement);
                     range.insertNode(ins);
                 } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
