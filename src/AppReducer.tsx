@@ -726,9 +726,9 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       if (doc) {
         if (isTrackChanges) {
 
-          {/* To remove div tags to get focus after del tag */ }
-          doc.innerHTML = doc.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-            ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+          {/* To remove span tags to get focus after del tag */ }
+          doc.innerHTML = doc.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+            ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
           doc.innerHTML = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
@@ -773,6 +773,23 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const convertImgToAlt = (rowHTML: string): string => {
+  // Create a temporary DOM element to manipulate the innerHTML
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = rowHTML;
+
+  // Convert NodeList to an array to avoid live collection issues
+  const imgTags = Array.from(tempDiv.getElementsByTagName('img'));
+
+  // Replace all img tags with their alt values
+  imgTags.forEach(img => {
+    const altText = img.alt;
+    img.replaceWith(document.createTextNode(altText));
+  });
+
+  return tempDiv.innerHTML;
+}
+
 const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let rowsToSave: any = [];
@@ -783,12 +800,12 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
         if (editorHTML) {
           if (isTrackChanges) {
 
-            {/* To remove div tags to get focus after del tag */ }
-            editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-              ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+            {/* To remove span tags to get focus after del tag */ }
+            editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+              ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
-            row.target = row.target?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
-              ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')
+            row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+              ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
             editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
             row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
@@ -796,7 +813,12 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
             row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
-          } else {
+            // Convert img tags to alt values
+            const updatedHTML = convertImgToAlt(editorHTML.innerHTML);
+            editorHTML.innerHTML = updatedHTML;
+            row.target = updatedHTML;
+          }
+          else {
             editorHTML.innerHTML = " ";
             row.target = "";
           }
@@ -807,6 +829,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
           // row.target = "";
           row.isConfirmed = false;
           row.state = "";
+
+
           rowsToSave.push(row);
         }
       }
@@ -1150,15 +1174,33 @@ const moveToNextRange = (data: any, nextSegCount: number) => {
   }, 10);
 }
 
+const processDelTags = (element: HTMLElement, accept: boolean) => {
+  const delElements: NodeListOf<HTMLElement> = element.querySelectorAll('del');
+  delElements.forEach((delElement: HTMLElement) => {
+    if (accept) {
+      delElement.parentNode?.removeChild(delElement);
+    } else {
+      const nestedDivElements: NodeListOf<HTMLElement> = delElement.querySelectorAll('div');
+      nestedDivElements.forEach((nestedDiv: HTMLElement) => {
+        nestedDiv.outerHTML = nestedDiv.innerHTML;
+      });
+      delElement.outerHTML = delElement.innerHTML;
+    }
+  });
+};
+
+
 const handleTrackChanges = (id: any, shouldAccept: boolean) => {
   const div: any = document.getElementById("custom-editor" + id);
 
-  const delElementsWithDiv: any = div?.querySelectorAll('del > div');
-  if (!shouldAccept) {
-    delElementsWithDiv.forEach((node: any) => {
-      node.outerHTML = node?.innerHTML;
-    });
-  }
+  // const delElementsWithDiv: any = div?.querySelectorAll('del > div');
+  // if (!shouldAccept) {
+  //   delElementsWithDiv.forEach((node: any) => {
+  //     node.outerHTML = node?.innerHTML;
+  //   });
+  // }
+
+  processDelTags(div, shouldAccept);
 
   ["ins", "del", "font", "u"].forEach(tag => {
     if (div && div.querySelector(tag) !== null) {
