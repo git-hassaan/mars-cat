@@ -89,7 +89,12 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
           payload: 1
         });
       }
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
 

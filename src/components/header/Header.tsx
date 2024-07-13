@@ -91,7 +91,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             if (logoutData) {
                 logout();
             }
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const getQueryParam = (parameterName: any) => {
@@ -156,7 +161,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 setForceSubmit(false);
             }
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {

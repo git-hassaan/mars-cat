@@ -295,7 +295,12 @@ const ActionWraper = ({
       //     payload: 1
       //   });
       // }
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   // const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {

@@ -160,7 +160,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         errorPolicy: 'all',
         onCompleted: (data: any) => {
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
@@ -224,7 +229,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         },
         onCompleted: (data: any) => {
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
@@ -232,7 +242,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
         onCompleted: (data: any) => {
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const [answerQueryLog, { loading: loadingAnswerQueryLog }] = useMutation(ANSWER_QUERY_LOG, {
@@ -247,7 +262,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         },
         onCompleted: (data: any) => {
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     useEffect(() => {

@@ -311,7 +311,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   const [createPreTranslation, { loading: loadingPRESegments }] = useMutation(CREATE_PRE_TRANSLATION, {
@@ -342,7 +347,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
 
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   const [createTermBase, { loading: loadingAddTermBase }] = useMutation(CREATE_SINGLE_TERM_BASE, {
@@ -361,7 +371,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
 
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   const advance: any = localStorage.getItem("advance");
@@ -445,7 +460,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   useEffect(() => {
@@ -503,7 +523,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
 
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   useEffect(() => {
@@ -547,7 +572,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       })
 
 
-    }, onError: handleError
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
   });
 
   useEffect(() => {
