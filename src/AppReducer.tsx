@@ -1327,6 +1327,27 @@ const updatePropagation = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const handleTagDropped = (state: IAppState, action: IAction) => {
+  const rowId = action.payload;
+  state.data.forEach((row: any) => {
+    if (row.id === rowId) {
+      row.state = "draft";
+      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
+        row.tStatusType = 'c' + row.tStatusType;
+
+        if (row.target.trim == '') {
+          row.tStatusType = '';
+          row.tStatusValue = '';
+        }
+      } else if (row.tStatusType === 'HM') {
+        row.tStatusType = 'cTM';
+      }
+    }
+  })
+  setSelectedSegment(state, { type: 'SET_SELECTED', payload: rowId });
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -1447,6 +1468,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setMultipleSelection(state, action);
     case "DEFAULT_SELECTION":
       return setDefaultSelection(state, action);
+    case "TAG_DROPPED":
+      return handleTagDropped(state, action);
     case "UPDATE_HISTORY":
       return {
         ...state,
