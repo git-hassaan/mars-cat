@@ -794,7 +794,7 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
 
             editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-            row.target = "<del contenteditable=false>" + row.target.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+            row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
           } else {
             editorHTML.innerHTML = " ";
