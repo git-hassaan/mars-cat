@@ -1770,10 +1770,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   // This function will allow only tags to drop 
-  const handleDrop = (event: any) => {
+  const handleDrop = (event: any, row: any) => {
     let sel = window.getSelection()?.toString();
     if (sel !== "") {
       event.preventDefault();
+    } else {
+      // After the tag is dropped
+      handleInput('', row);
+      appDispatch({
+        type: "SET_SELECTED", payload: row.id
+      });
     }
   };
 
@@ -2353,7 +2359,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                            onDrop={(e) => handleDrop(e)}
+                            onDrop={(e) => handleDrop(e, row)}
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
