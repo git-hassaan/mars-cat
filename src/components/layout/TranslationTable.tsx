@@ -199,8 +199,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }, onError: (error: any) => {
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-      alert(error);
       setSave(false);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -879,7 +881,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           }
         });
       } catch (error: any) {
-        console.error('Save error:', error);
       } finally {
         setLoad(false);
       }
@@ -2404,7 +2405,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                            <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
+                            <span style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
                                 __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
                               }}
