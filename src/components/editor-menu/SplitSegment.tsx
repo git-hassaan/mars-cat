@@ -46,7 +46,12 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     payload: 1
                 });
             }
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const [snackBarState, setSnackBarState]: any = useState({

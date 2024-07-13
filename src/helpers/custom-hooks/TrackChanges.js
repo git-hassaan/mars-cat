@@ -117,7 +117,6 @@ export const trackChanges = (evt) => {
     if (evt.inputType === 'deleteContentForward' || evt.inputType === 'deleteContentBackward'
         || evt.inputType === 'deleteWordForward' || evt.inputType === 'deleteWordBackward'
         || evt.inputType === 'deleteByDrag' || evt.inputType === 'deleteByCut') {
-        alert(evt.inputType)
         // @ts-ignore
         var range = document.getSelection().getRangeAt(0);
         // 如果用户没有选择中内容执行删除, 则设置选中

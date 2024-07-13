@@ -88,14 +88,24 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps
         errorPolicy: 'all',
         onCompleted: (data: any) => {
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     const [deleteQAReport, { loading: deleteLoading }] = useMutation(DELETE_QA_REPORT, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
 
-        }, onError: handleError
+        }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
     });
 
     useEffect(() => {
