@@ -113,12 +113,14 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = innerHTML;
 
-                // Find all img tags and replace them with their alt values
-                const imgTags: any = tempDiv.getElementsByTagName('img');
-                for (let img of imgTags) {
+                // Convert NodeList to an array to avoid live collection issues
+                const imgTags = Array.from(tempDiv.getElementsByTagName('img'));
+
+                // Replace all img tags with their alt values
+                imgTags.forEach(img => {
                     const altText = img.alt;
                     img.replaceWith(document.createTextNode(altText));
-                }
+                });
 
                 return tempDiv.innerHTML;
             });
