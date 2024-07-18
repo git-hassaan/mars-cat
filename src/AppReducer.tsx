@@ -1330,7 +1330,7 @@ const updatePropagation = (state: IAppState, action: IAction) => {
 const handleTagDropped = (state: IAppState, action: IAction) => {
   const rowId = action.payload;
   state.data.forEach((row: any) => {
-    if (row.id === rowId) {
+    if (row.id === rowId && !row.isLocked) {
       row.state = "draft";
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
         row.tStatusType = 'c' + row.tStatusType;
