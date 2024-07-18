@@ -39,6 +39,8 @@ import { createUnparsedSourceFile } from "typescript";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import SplitSegment from "./SplitSegment";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 
 interface IProps {
   actionButtons: IButton[];
@@ -86,6 +88,13 @@ const ActionWraper = ({
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
   const [splitLock, setSplitLock] = React.useState(false);
+
+  const {
+    gqlError,
+    gqlErrorSnackBar,
+    handleErrorSnackBarClose,
+    handleError,
+  } = useErrorHandler();
 
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -238,7 +247,9 @@ const ActionWraper = ({
 
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-      alert(error);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -285,8 +296,10 @@ const ActionWraper = ({
       //   });
       // }
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -413,10 +426,50 @@ const ActionWraper = ({
     setAnchorEl({ ...anchorEl, [index]: null });
   };
 
-  const confirmData = (rowsToConfirm: any) => {
-    if (rowsToConfirm.length > 0) {
+  const confirmSelectedSegments = (flag: number) => {
+    setSaveAlert('');
+    let selectedRows: any;
 
-      rowsToConfirm.forEach((row: any) => {
+    // Flag to confirm selected rows or data shorter than 11 rows.
+    if (flag === 0) {
+      selectedRows = appState.selectedSegments.length > 1
+        ? appState.selectedSegments
+        : [appState.selectedRow];
+    } else {
+      selectedRows = appState.data;
+    }
+
+    if (selectedRows.length > 0) {
+      appDispatch({
+        type: "CONFIRM_DATA",
+        payload: selectedRows,
+      });
+    } else {
+      setNotConfirmed(true);
+    }
+
+  }
+
+  const confirmAllSegments = () => {
+    const temp: any = [];
+
+    const rowsToSave: any = appState.data.map((row: any) => {
+      if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
+        row.tStatusType = 'AP';
+        row.tStatusValue = '';
+      } else {
+        //To update row target before loader
+        const rowDoc = document.getElementById("custom-editor" + row.id);
+        const rowTarget = rowDoc?.innerHTML;
+        row.target = rowTarget;
+        temp.push(row);
+      }
+      return row;
+    })
+
+    if (rowsToSave.length > 0) {
+
+      rowsToSave.forEach((row: any) => {
         if (row.isPropagationOn === 1) {
           // Find corresponding rows with the same source and isPropagationOn: 1
           const matchingRows = appState.data.filter((otherRow: any) =>
@@ -433,13 +486,15 @@ const ActionWraper = ({
           })
 
           // Add matching rows to rowsToSave
-          rowsToConfirm.push(...matchingRows);
+          rowsToSave.push(...matchingRows);
         }
       });
 
+      // Remove duplicate propagated ids from rowsToSave
+      const uniqueRowsToSave = Array.from(new Set(rowsToSave));
       appDispatch({
-        type: "CNFIRM_DATA",
-        payload: rowsToConfirm,
+        type: "CONFIRM_DATA",
+        payload: uniqueRowsToSave,
       });
 
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -447,7 +502,7 @@ const ActionWraper = ({
     } else {
       setNotConfirmed(true);
     }
-  };
+  }
 
   const handleMenuClick = (index: number, type: string) => {
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
@@ -474,38 +529,12 @@ const ActionWraper = ({
     let rowState = appState.selectedRow.state;
 
     if (type === "CONFIRM") {
-      setSaveAlert('');
-
-      const selectedRows = appState.selectedSegments.length > 1
-        ? appState.selectedSegments
-        : [appState.selectedRow];
-
-      if (selectedRows.length > 0) {
-        appDispatch({
-          type: "CNFIRM_DATA",
-          payload: selectedRows,
-        });
-      } else {
-        setNotConfirmed(true);
-      }
-
-    } else if (type === "CONFIRM_CURRENT") {
-      const temp: any = [];
-
-      const rowsToSave: any = appState.data.map((row: any) => {
-        if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
-          row.tStatusType = 'AP';
-          row.tStatusValue = '';
-        } else {
-          //To update row target before loader
-          const rowDoc = document.getElementById("custom-editor" + row.id);
-          const rowTarget = rowDoc?.innerHTML;
-          row.target = rowTarget;
-          temp.push(row);
-        }
-        return row;
-      })
-      confirmData(rowsToSave);
+      confirmSelectedSegments(0)
+    } else if (type === "CONFIRM_CURRENT" && appState.data.length > 10) {
+      confirmAllSegments()
+    } else if (type === "CONFIRM_CURRENT" && appState.data.length <= 10) {
+      // handle confirm all segments if rows less than 11
+      confirmSelectedSegments(1)
     }
 
     else if (track.includes(type)) {
@@ -604,7 +633,6 @@ const ActionWraper = ({
         type: type,
         payload: appState,
       });
-
       if (type === "COPY") {
         let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
         appDispatch({
@@ -949,7 +977,13 @@ const ActionWraper = ({
     const { selected } = appState;
     const isSelected = appState.selectedSegments.length === 0;
     // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
-    if (((disableBtn.includes(type) && selected === 0) || (type === "CONFIRM" && isSelected))) {
+    if (((disableBtn.includes(type) && selected === 0)
+      || (type === "CONFIRM" && isSelected)
+      || (type === "COPY" && !appState.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR" && !appState.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "COPY_ALL" && !appState.data.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR_ALL" && !appState.data.some((item: any) => item.isLocked === false)
+      ))) {
       return true;
     }
     return false;
@@ -1222,6 +1256,12 @@ const ActionWraper = ({
           {t('editorMenu.splitLocked')}
         </Alert>
       </Snackbar>
+
+      <CustomSnackbar
+        error={gqlError}
+        open={gqlErrorSnackBar}
+        onClose={handleErrorSnackBarClose}
+      />
     </>
   );
 };

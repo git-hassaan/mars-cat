@@ -158,7 +158,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                     tmName: concordanceData[i].tmName
                 });
             }
-            dataRows = dataRows.filter((item: any) => item.target.includes(text) || item.source.includes(text));
+
+            if (headerData?.sl?.code.includes('zh-'))
+                dataRows = dataRows.filter((item: any) => item.target.includes(text) || item.source.includes(text));
             setConcordanceData(dataRows);
             setLoading(false);
         }

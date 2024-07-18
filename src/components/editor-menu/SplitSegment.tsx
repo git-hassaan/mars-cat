@@ -7,6 +7,8 @@ import { Alert } from '@material-ui/lab';
 import { t } from 'i18next';
 import CloseIcon from '@material-ui/icons/Close';
 import { renderTags } from 'src/helpers';
+import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
+import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 
 export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch }: any) {
 
@@ -14,6 +16,12 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [textFields, setTextFields]: any = useState([{}]);
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
         errorPolicy: 'all',
@@ -39,8 +47,10 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 });
             }
         }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            alert(error);
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -117,6 +127,12 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         }
     }
 
+    const handleSelection = () => {
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed) {
+            selection.removeAllRanges();
+        }
+    }
 
     return (
         <Box className={classes.snackbarContainer}>
@@ -144,7 +160,9 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             className={classes.splitText}
                             onKeyDown={(e: any) => handleKeyDown(e)}
                             onKeyUp={(e: any) => handleKeyUp(e)}
-
+                            onContextMenu={(e: any) => e.preventDefault()}
+                            onSelect={() => handleSelection()}
+                            onDrop={(e) => e.preventDefault()}
                         >
                             <div
                                 className={`${classes.splittedChunks} chunks`}
@@ -170,6 +188,11 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 </Box>
             </Modal >
 
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </Box >
     )
 }

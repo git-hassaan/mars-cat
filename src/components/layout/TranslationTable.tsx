@@ -57,6 +57,10 @@ import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMach
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
 import { Alert } from "@material-ui/lab";
+import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
+import { handleErrors } from "src/helpers/errorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 
 interface IProps {
   appState: IAppState;
@@ -146,6 +150,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
 
+  const {
+    gqlError,
+    gqlErrorSnackBar,
+    handleErrorSnackBarClose,
+    handleError,
+  } = useErrorHandler();
+
   const handleChangeRowsPerPage = (event: any) => {
     setRowsPerPage(parseInt(event?.target.value));
     setcurretPage(1);
@@ -171,6 +182,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       else {
         setTranslationDataCount(0);
       }
+    }
+  });
+
+  const [ConfirmSegments, { loading: confirmLoading }] = useMutation(CONFIRM_SEGMENTS, {
+    errorPolicy: 'all',
+    onCompleted: (data: any) => {
+
+      if (appState.isConfirmed == 1) {
+        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+      }
+
+      appDispatch({ type: "UPDATE_HISTORY" })
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+    }, onError: (error: any) => {
+      // setSaveErrors(true);
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      setSave(false);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -230,9 +262,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (appState.isConfirmed == 1) {
         // setTimeout(() => {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
-
-
         // },1000);
+      }
+
+      if (actionState.trackChanges) {
+        setTimeout(() => {
+          actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+        }, 500);
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
@@ -242,7 +278,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setSave(false);
-      alert(error);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+
+      // alert(error);
     }
   });
 
@@ -271,11 +311,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
-
-
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -308,8 +348,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -330,8 +372,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -372,7 +416,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-      alert(error);
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -415,8 +461,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         });
       }
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -476,8 +524,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -523,8 +573,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
     }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      alert(error);
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -840,7 +892,42 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     endParam = parseInt(endVal);
   }
 
+  const handleConfirmSegments = (rows: any) => {
+    const rowsToConfirm = rows.map((row: any) => row.id);
+    const projectId = getQueryParam('projectId');
+    const targetLanguage = getQueryParam('tl');
+    const service = getQueryParam('type');
+
+    const confirmRows = async () => {
+      try {
+        await ConfirmSegments({
+          variables: {
+            data: {
+              segmentIds: rowsToConfirm,
+              tl: targetLanguage?.toString(),
+              projectId: headerData?.id || projectId?.toString(),
+              state: service === 'proofreading' ? 'reviewed' : 'translated'
+            }
+          }
+        });
+      } catch (error: any) {
+      } finally {
+        setLoad(false);
+      }
+    };
+
+    // Call the async function directly
+    confirmRows();
+  }
+
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
+
+    // Conditionally handle confirm all or confirm 5 or more segments
+    if (flag === 2) {
+      handleConfirmSegments(rows);
+      return;
+    }
+
     let data: any[] = [];
     let target1;
     if (Array.isArray(rows)) {
@@ -1029,163 +1116,165 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e: any,
     row: ISegment
   ) => {
-    let rowHTML: any;
-    let rowState: any;
-    let keyCode: any;
-    let keyName: any;
-    const currentRow: any = document.getElementById('custom-editor' + row.id);
+    if (row.isLocked === false) {
+      let rowHTML: any;
+      let rowState: any;
+      let keyCode: any;
+      let keyName: any;
+      const currentRow: any = document.getElementById('custom-editor' + row.id);
 
-    setSave(false);
+      setSave(false);
 
-    if (!changedRows.includes(row.id)) {
-      setChangedRows([...changedRows, row.id]);
-    }
-
-    if (e !== "isForState")
-      row.state = "draft";
-    if (e === "clear") {
-      row.state = "";
-      setDraft(!draft);
-    }
-
-    row.isConfirmed = false;
-
-    if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
-      row.tStatusType = '';
-      row.tStatusValue = '';
-      currentRow.innerHTML = "";
-    }
-    if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
-      if (e?.nativeEvent?.data) {
-        keyCode = e?.nativeEvent?.data?.charCodeAt(0);
-        keyName = String.fromCharCode(keyCode);
+      if (!changedRows.includes(row.id)) {
+        setChangedRows([...changedRows, row.id]);
       }
 
-      if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
-        row.tStatusType = 'c' + row.tStatusType;
-
-        if (row.target == '' || row.target == ' ') {
-
-          row.tStatusType = '';
-          row.tStatusValue = '';
-        }
+      if (e !== "isForState")
+        row.state = "draft";
+      if (e === "clear") {
+        row.state = "";
         setDraft(!draft);
-      } else if (row.tStatusType === 'HM') {
-        row.tStatusType = 'cTM';
       }
 
-      // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
-      //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
+      row.isConfirmed = false;
+
+      if ((e?.target?.innerHTML == '' || e?.target?.innerHTML == ' ' || e?.target?.innerHTML == '<br>')) {
+        row.tStatusType = '';
+        row.tStatusValue = '';
+        currentRow.innerHTML = "";
+      }
+      if (e && e !== "clear" && e !== "isForState" && e !== "fromTM") {
+        if (e?.nativeEvent?.data) {
+          keyCode = e?.nativeEvent?.data?.charCodeAt(0);
+          keyName = String.fromCharCode(keyCode);
+        }
+
+        if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
+          row.tStatusType = 'c' + row.tStatusType;
+
+          if (row.target == '' || row.target == ' ') {
+
+            row.tStatusType = '';
+            row.tStatusValue = '';
+          }
+          setDraft(!draft);
+        } else if (row.tStatusType === 'HM') {
+          row.tStatusType = 'cTM';
+        }
+
+        // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
+        //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
+        // }
+        // else {
+        rowHTML = e?.target.innerHTML;
+        // }
+      }
+      else {
+        // if (actionState.showWhiteSpace) {
+        //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
+        // }
+        // else {
+        rowHTML = renderTags(row.target);
+        // }
+      }
+
+      rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
+      // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
+      rowState = row.state;
+      // setCorrectCursorPosition(row.id, rowHTML);
+
+      if (row.tStatusType === "AP") {
+        row.tStatusType = "";
+        row.tStatusValue = "";
+      }
+
+      // const idArray: any = [];
+      // propagaionData.forEach((elem: any) => {
+      //   elem.forEach((el: any) => {
+      //     if (el.id !== row.id)
+      //       if (el.source === row.source && el.propagation === true)
+      //         idArray.push(el.id);
+      //   });
+      // });
+      // if (idArray.length !== 0)
+      //   propagaionData.forEach((elem: any) => {
+      //     elem.forEach((el: any) => {
+      //       if (el.id === row.id && el.propagation === true) {
+      //         for (let i = 0; i < idArray.length; i++) {
+      //           // if (idArray[i] !== row.id) {
+      //           appState.data.forEach((item: any) => {
+      //             if (item.id === idArray[i] && !item.isLocked) {
+      //               let editorHTML = document.getElementById(
+      //                 "custom-editor" + idArray[i]
+      //               );
+      //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
+      //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
+      //                 editorHTML.innerHTML = rowHTML;
+      //                 item.target = rowHTML;
+      //                 item.state = rowState;
+      //                 item.tStatusType = row.tStatusType;
+      //                 item.tStatusValue = row.tStatusValue;
+      //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
+      //               }
+      //             }
+      //           });
+      //           // }
+      //         }
+      //       }
+      //     });
+      //   });
+
+      // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
+      //   const currentRow: any = document.getElementById('custom-editor' + row.id);
+      //   if (currentRow) {
+      //     const selection: any = window.getSelection();
+      //     const range: any = document.createRange();
+      //     const currentPosition: number = getCurrentCursorPosition(selection);
+      //     currentRow.innerHTML = rowHTML;
+
+      //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
+      //       range?.setStart(currentRow.childNodes[0], currentPosition);
+      //       range?.collapse(true);
+      //       selection?.removeAllRanges();
+      //       selection?.addRange(range);
+      //     } else {
+      //       // alert('sdsd');
+      //       translationData.forEach((el: ISegment) => {
+      //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
+      //         let sourceDoc: any = document.getElementById('source-td' + el.id);
+      //         if (targetDoc || sourceDoc) {
+      //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
+      //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
+      //         }
+      //       });
+      //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
+      //     }
+      //   }
       // }
-      // else {
-      rowHTML = e?.target.innerHTML;
-      // }
-    }
-    else {
-      // if (actionState.showWhiteSpace) {
-      //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
-      // }
-      // else {
-      rowHTML = renderTags(row.target);
-      // }
-    }
 
-    rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
-    // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
-    rowState = row.state;
-    // setCorrectCursorPosition(row.id, rowHTML);
+      if (rowHTML === row.source)
+        onSaveSegments(row, 1)
 
-    if (row.tStatusType === "AP") {
-      row.tStatusType = "";
-      row.tStatusValue = "";
-    }
+      if (e && e !== "clear") {
+        let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
+        let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
+        let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+        let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-    // const idArray: any = [];
-    // propagaionData.forEach((elem: any) => {
-    //   elem.forEach((el: any) => {
-    //     if (el.id !== row.id)
-    //       if (el.source === row.source && el.propagation === true)
-    //         idArray.push(el.id);
-    //   });
-    // });
-    // if (idArray.length !== 0)
-    //   propagaionData.forEach((elem: any) => {
-    //     elem.forEach((el: any) => {
-    //       if (el.id === row.id && el.propagation === true) {
-    //         for (let i = 0; i < idArray.length; i++) {
-    //           // if (idArray[i] !== row.id) {
-    //           appState.data.forEach((item: any) => {
-    //             if (item.id === idArray[i] && !item.isLocked) {
-    //               let editorHTML = document.getElementById(
-    //                 "custom-editor" + idArray[i]
-    //               );
-    //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-    //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
-    //                 editorHTML.innerHTML = rowHTML;
-    //                 item.target = rowHTML;
-    //                 item.state = rowState;
-    //                 item.tStatusType = row.tStatusType;
-    //                 item.tStatusValue = row.tStatusValue;
-    //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
-    //               }
-    //             }
-    //           });
-    //           // }
-    //         }
-    //       }
-    //     });
-    //   });
+        //&& row.tStatusType !== "MT"
 
-    // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
-    //   const currentRow: any = document.getElementById('custom-editor' + row.id);
-    //   if (currentRow) {
-    //     const selection: any = window.getSelection();
-    //     const range: any = document.createRange();
-    //     const currentPosition: number = getCurrentCursorPosition(selection);
-    //     currentRow.innerHTML = rowHTML;
-
-    //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
-    //       range?.setStart(currentRow.childNodes[0], currentPosition);
-    //       range?.collapse(true);
-    //       selection?.removeAllRanges();
-    //       selection?.addRange(range);
-    //     } else {
-    //       // alert('sdsd');
-    //       translationData.forEach((el: ISegment) => {
-    //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
-    //         let sourceDoc: any = document.getElementById('source-td' + el.id);
-    //         if (targetDoc || sourceDoc) {
-    //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-    //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-    //         }
-    //       });
-    //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
-    //     }
-    //   }
-    // }
-
-    if (rowHTML === row.source)
-      onSaveSegments(row, 1)
-
-    if (e && e !== "clear") {
-      let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
-      let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-      let redoFound = lastRedoH && lastRedoH.history === rowHTML;
-      let undoFound = lastUndoH && lastUndoH.history === rowHTML;
-
-      //&& row.tStatusType !== "MT"
-
-      if (!redoFound && !undoFound) {
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: row.id,
-            history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-            state: row.state,
-            tStatusType: row.tStatusType,
-            tStatusValue: row.tStatusValue,
-          },
-        });
+        if (!redoFound && !undoFound) {
+          appDispatch({
+            type: "ADD_HISTORY",
+            payload: {
+              id: row.id,
+              history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+              state: row.state,
+              tStatusType: row.tStatusType,
+              tStatusValue: row.tStatusValue,
+            },
+          });
+        }
       }
     }
   };
@@ -1705,10 +1794,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   };
 
-  const handleDrop = (event: any) => {
+  // This function will allow only tags to drop 
+  const handleDrop = (event: any, row: any) => {
     let sel = window.getSelection()?.toString();
     if (sel !== "") {
       event.preventDefault();
+    } else {
+      // After the tag is dropped
+      appDispatch({
+        type: "TAG_DROPPED", payload: row.id
+      });
     }
   };
 
@@ -1758,6 +1853,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         },
       });
     }
+  };
+
+  const handleIconClick = (row: any) => {
+    appDispatch({
+      type: "SET_SELECTED",
+      payload: row.id,
+    });
+
+    // Using a setTimeout to ensure the state is updated before calling the function
+    setTimeout(() => handleCopySourceToTarget(row), 0);
   };
 
   const handlePasteText = (e: any) => {
@@ -1942,14 +2047,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  const colorTheTags = (match: string) => {
-    return `<span style="color:red">${match}</span>`
+  {/* To mark out XML tags in source: */ }
+  const markXMLTags = (source: any) => {
+
+    let updatedSource = source.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;br&gt;/g, '<span style="color:#b4b4b4">&lt;br&gt;</span>');
+    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)br&gt;/g, '<span style="color:#b4b4b4">&lt;\/br&gt;</span>');
+    return updatedSource;
   }
 
-  const getFormattedSource = (source: any) => {
-    const tagRegex = /<\/?[^>]+>/g;
-    return renderTags(source).replaceAll("&nbsp;", " ")
+  {/* To remove XML tags in target: */ }
+  const renderXMLTags = (target: any) => {
+
+    let updatedTarget = target.replace(/&lt;p&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
+    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '');
+
+    return updatedTarget.trim();
   }
+
 
   return (
     <Box id="table-id">
@@ -2136,13 +2258,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             <div
                               style={style()}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(row.source),
+                                __html: markXMLTags(renderTags(row.source)),
                               }}
                             />
-                            {/* <div style={style()}>
-                              {getFormattedSource(row.source)}
-                            </div> */}
-                            <a onClick={() => { handleCopySourceToTarget(row) }}>
+                            <a
+                              id={"copy" + row?.id}
+                              onClick={() => { handleIconClick(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
                                 style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
@@ -2183,23 +2304,38 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   :
                                   GetIcon(classes, row.state, row?.tStatusValue)}
                               </Box>
-                              {!load &&
-                                <Box>
-                                  {(row.tStatusType === 'MT' || row.tStatusType === 'cMT') ?
+
+                              <Box>
+                                {/* Conditionally render the loading icon */}
+                                {load && row.id === lastFocusedRow && changedRows.includes(row.id) ? (
+                                  <LightTooltip placement="bottom" title={'Saving...'}>
+                                    <CircularProgress
+                                      variant="indeterminate"
+                                      disableShrink
+                                      className={classes.top}
+                                      classes={{
+                                        circle: classes.circle,
+                                      }}
+                                      size={20}
+                                      thickness={4}
+                                    />
+                                  </LightTooltip>
+                                ) : (
+                                  row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
                                     <LightTooltip placement="bottom" title={headerData && headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage)).engines[0]}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
                                     </LightTooltip>
-                                    :
+                                  ) : (
                                     <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
                                     </LightTooltip>
-                                  }
-                                </Box>
-                              }
+                                  )
+                                )}
+                              </Box>
 
                               <Box className={classes.loading}>
 
@@ -2211,7 +2347,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
                                   // (load && row.id === lastFocusedRow) ? (
                                 ) :
-                                  (load && row.id === lastFocusedRow) ? (
+                                  (load && row.id === lastFocusedRow && !changedRows.includes(row.id)) ? (
                                     <LightTooltip placement="bottom" title={'Saving...'}>
                                       <CircularProgress
                                         variant="indeterminate"
@@ -2247,7 +2383,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             suppressContentEditableWarning={true}
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                            onDrop={(e) => handleDrop(e)}
+                            onDrop={(e) => handleDrop(e, row)}
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
@@ -2299,9 +2435,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                            <div style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
+                            <span style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
                               }}
                             />
                             {/* } */}
@@ -2380,28 +2516,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
             {translationData && translationData.length > 0 && translationData[0].source !== "" &&
               <div className={classes.root}>
-                {/* {JSON.stringify(translationData)} */}
                 <Box className={classes.pagination}>
-                  <Box visibility={'hidden'}>
+                  {/* <Box visibility={'hidden'}>
                     Rows per page:0
-                  </Box>
+                  </Box> */}
 
                   <Box>
                     <>
-
-                      <>
-                        {(totalPages && totalPages > 1) ?
-                          <Pagination
-                            count={totalPages}
-                            page={currentPage}
-                            onChange={handlePage}
-                            shape="rounded" /> : <></>}
-
-                      </>
+                      {(totalPages && totalPages > 1) ?
+                        <Pagination
+                          count={totalPages}
+                          page={currentPage}
+                          onChange={handlePage}
+                          shape="rounded" /> : <></>}
                     </>
                   </Box>
 
-                  <Box>
+                  {/* <Box>
                     <Box display={'flex'} alignItems={'center'}>
                       <Typography className={classes.perPage}>
                         Rows per page:
@@ -2422,11 +2553,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                         <option value={25} >25</option>
                         <option value={50}>50</option>
                         <option value={100}>100</option>
-                        {/*<option value={500}>500</option>*/}
-                        {/*<option value={1000}>1000</option>*/}
                       </Select>
                     </Box>
-                  </Box>
+                  </Box> */}
                 </Box>
                 {/*: <></>}*/}
               </div>}
@@ -2469,6 +2598,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           {mergeError}
         </Alert>
       </Snackbar>
+
+      <CustomSnackbar
+        error={gqlError}
+        open={gqlErrorSnackBar}
+        onClose={handleErrorSnackBarClose}
+      />
     </Box >
   );
 };

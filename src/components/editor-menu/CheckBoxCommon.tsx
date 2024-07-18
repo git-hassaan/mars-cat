@@ -41,6 +41,9 @@ import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails"
 import { useLazyQuery } from '@apollo/client';
 import { Alert } from "@material-ui/lab";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
+import { handleErrors } from "src/helpers/errorHandler";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 
 interface IProps {
     actionState: IState;
@@ -72,6 +75,12 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
 
     const [importLoader, setImportLoader]: any = useState(false);
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [snackBarState, setSnackBarState]: any = useState({
@@ -108,8 +117,10 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
         onCompleted: (data: any) => {
 
         }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            alert(error);
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -1415,6 +1426,12 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
                     </Snackbar>
                 </Box>
             </Modal>
+
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </Box>
     );
 }

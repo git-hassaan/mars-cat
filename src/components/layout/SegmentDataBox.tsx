@@ -62,6 +62,8 @@ import {
 } from "@material-ui/core";
 import ReplyIcon from '@material-ui/icons/Reply';
 import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 
 
 interface IProps {
@@ -112,6 +114,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         horizontal: 'center',
     });
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
+
     const { vertical, horizontal }: any = state;
     const [tbSourceMismatch, setTbSourceMismatch]: any = useState(false);
 
@@ -152,8 +161,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         onCompleted: (data: any) => {
 
         }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            alert(error);
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -219,8 +230,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         onCompleted: (data: any) => {
 
         }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            alert(error);
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -230,8 +243,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         onCompleted: (data: any) => {
 
         }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            alert(error);
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -248,8 +263,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         onCompleted: (data: any) => {
 
         }, onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            alert(error);
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -1351,6 +1368,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     </Box >
                     : ""}
             </Paper >
+
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </Box >
     );
 };

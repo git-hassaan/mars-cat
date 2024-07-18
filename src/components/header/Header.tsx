@@ -24,6 +24,9 @@ import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
 import SubmitModal from './SubmitModal';
+import { handleErrors } from 'src/helpers/errorHandler';
+import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
+import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 
 interface IProps {
     setThemeType: Function,
@@ -62,6 +65,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
     const [forceSubmit, setForceSubmit] = useState(false);
     const [openSubmit, setOpenSubmit] = useState(false);
 
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
     const navigate = useNavigate();
 
@@ -83,7 +92,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 logout();
             }
         }, onError: (error: any) => {
-            alert(error + " Logout Error");
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -150,7 +162,10 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             }
 
         }, onError: (error: any) => {
-            alert(error + " Server Error");
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
         }
     });
 
@@ -564,6 +579,17 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
+                {progressData?.getFileProgress?.totalSegments !== progressData?.getFileProgress?.totalSegmentsOriginal &&
+                    <Box className={classes.loadingProgressStatus}>
+                        <Typography component={'span'} variant="body2"
+                            className={classes.loadingStyle}>Loading Segments...</Typography>
+                        <Typography component={'span'} variant="body2"
+                            className={classes.loadingSegStyle}>
+                            {progressData?.getFileProgress?.totalSegments}/{progressData?.getFileProgress?.totalSegmentsOriginal}
+                        </Typography>
+                    </Box>
+                }
+
             </Box>;
         } else {
             return <Box width={250} ml={8.5}>
@@ -773,6 +799,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     {t('header.submitProject')}
                 </Alert>
             </Snackbar>
+
+            <CustomSnackbar
+                error={gqlError}
+                open={gqlErrorSnackBar}
+                onClose={handleErrorSnackBarClose}
+            />
         </>
     )
 }

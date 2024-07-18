@@ -25,6 +25,13 @@ function getLanguageDirection(text: any) {
     return rtlScriptRegex.test(text) ? 'rtl' : 'ltr';
 }
 
+const handleHtmlParsedTags = (source: any) => {
+    let replacedSource = source.replace(/&lbrace;/g, '{');
+    replacedSource = replacedSource.replace(/&rcub;/g, '}');
+    replacedSource = replacedSource.replace(/&colon;/g, ':');
+    return replacedSource;
+};
+
 export const renderTags = (codeText: string) => {
     if (typeof codeText === "undefined") {
         return "";
@@ -34,13 +41,13 @@ export const renderTags = (codeText: string) => {
     }
 
     var baseUrl = process.env.REACT_APP_ENDPOINT;
-    // const languageDirection: any = localStorage.getItem('language');
-
     const langDirection: any = getLanguageDirection(codeText);
 
-    {/* To show spaces in source and target and restrict &nbsp; to come with del tag */ }
-    // codeText = codeText.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;");
-    codeText = codeText.replace(/(?<!<(del|div)[^>]*.*?) (?![^>]*?<\/(del|div)>)/g, "&nbsp;&#8203;");
+    // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
+    codeText = codeText.replace(/(?<!<(del|div|img)[^>]*.*?) (?![^>]*?<\/(del|div|img)>)/g, "&nbsp;&#8203;");
+
+    {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
+    codeText = handleHtmlParsedTags(codeText);
 
     if (codeText.includes('{') && codeText.includes('}')) {
         if (langDirection === "ltr") {
