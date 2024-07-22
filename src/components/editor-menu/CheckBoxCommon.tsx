@@ -184,7 +184,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
         else setIsAllChecked(1);
 
         setCurrentPage(1);
-        setTotalPages(Math.ceil(rows.length / 20));
+        setTotalPages(Math.ceil(rows?.length / 20));
 
     }, [checked, punctuationChild, variable, forbidden, rows]);
 
@@ -193,7 +193,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
         const start_index = 0;
         const end_index = 20;
 
-        const page_rows = rows.slice(start_index, end_index);
+        const page_rows: any = rows?.slice(start_index, end_index);
         setCurrentPageRows(page_rows);
     }, [rows]);
 
