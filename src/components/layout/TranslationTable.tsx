@@ -944,6 +944,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
+        // Remove <mark> tags
+        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
@@ -983,6 +986,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // const isPropagation = propagaionData.some((innerArray: any) => {
         //   return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
         // });
+
+        // Remove <mark> tags
+        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
@@ -1331,11 +1337,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
     else {
-      const selectedRow = translationData.find((row: any) => row.id === selected);
+      const selectedRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
-      if (tl && source && appState.selectedSegments.length === 1 && !exec.includes("all")) {
+      if (tl && source && !exec.includes("all") && (appState.selectedSegments.length === 1 || exec.includes("1"))) {
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
@@ -1363,7 +1369,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const settings = appState?.projectSettings;
       let advance: any = JSON.parse(settings);
 
-      advance = advance.find((itm: any) => itm.value == 'advance');
+      advance = advance.find((itm: any) => itm.value == 'advance').children[1];
       if (advance) {
         const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
         const machineData = data.getSegmentTranslations.machineTranslation;
@@ -1371,7 +1377,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         appDispatch({
           type: "TM",
-          payload: { ...engineData, withTags: tags }
+          payload: { ...engineData, withTags: tags, isTrackChanges: actionState.trackChanges }
         });
 
         // setTimeout(()=>{
