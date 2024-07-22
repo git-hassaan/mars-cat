@@ -23,8 +23,10 @@ import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
 import { useTranslation } from "react-i18next";
 import SearchIcon from '@material-ui/icons/Search';
 import HistoryIcon from '@material-ui/icons/History';
+import ChatBubbleIcon from '@material-ui/icons/ChatBubble';
 import WarningIcon from '@material-ui/icons/Warning';
 import PlaylistAddCheckOutlinedIcon from '@material-ui/icons/PlaylistAddCheckOutlined';
+import Comments from "./Comments";
 
 interface IProps {
     appState: IAppState;
@@ -180,6 +182,20 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                     {...a11yProps("qa_report")}
                                 />
                             )}
+
+                            {/* make it conditional for projects with comments only */}
+                            <Tab
+                                value="comments"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('comments')}>
+                                        <ChatBubbleIcon fontSize="small" style={{ color: getTabStyle('comments').color }} />
+                                        <span style={getTabLabelStyle('comments')}>
+                                            {t('comments.title')}
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("comments")}
+                            />
                         </Tabs>
                     </AppBar>
                 </AccordionSummary>
@@ -206,6 +222,13 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             expanded={expanded}
                         />
                         <QAReport
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                        />
+                        <Comments
                             value={value}
                             appState={appState}
                             appDispatch={appDispatch}
