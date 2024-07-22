@@ -586,7 +586,7 @@ const ActionWraper = ({
 
         appDispatch({
           type: "MACHINE_TRANSLATION",
-          payload: appState.selectedSegments.length > 1 ? "all" : "",
+          payload: appState.selectedSegments.length > 1 ? "all" : "1",
         });
 
       } else {
