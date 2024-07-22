@@ -944,6 +944,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
+        // Remove <mark> tags
+        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
@@ -983,6 +986,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // const isPropagation = propagaionData.some((innerArray: any) => {
         //   return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
         // });
+
+        // Remove <mark> tags
+        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 

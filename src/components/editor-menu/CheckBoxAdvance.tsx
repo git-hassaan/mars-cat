@@ -91,7 +91,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch, he
         setChecked(temp);
         setChildValue(tempChild);
         setExcluded(exclude);
-    }, []);
+    }, [appState?.projectSettings]);
 
     useEffect(() => {
         const check = localStorage.getItem("advance");
