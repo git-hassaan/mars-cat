@@ -65,19 +65,20 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
-            appState.concordSearch.nav = 0;
             setExpanded(true);
         } else {
             event.stopPropagation();
         }
+
+        appDispatch({ type: 'TOGGLE_CONCORDANCE', payload: newValue === 'search' });
         setValue(newValue);
     };
 
     useEffect(() => {
-        const temp = appState.concordSearch;
-        setExpanded(temp.expanded);
-        if (temp.nav === 1) setValue("search");
-        else setValue(value);
+        if (appState.concordSearch.expanded) {
+            setValue("search");
+            setExpanded(true);
+        }
     }, [appState.concordSearch.text, appState.concordSearch.expanded]);
 
     if (error) {
@@ -103,10 +104,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         <Box className={classes.footerWrap}>
             <Accordion
                 expanded={expanded}
-                onChange={() => {
-                    appState.concordSearch.expanded = !appState.concordSearch.expanded;
-                    return setExpanded(!expanded);
-                }}
+                onChange={() => setExpanded(!expanded)}
                 className={classes.btmBarStyles}
             >
                 <AccordionSummary
