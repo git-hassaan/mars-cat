@@ -302,6 +302,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     if (tl && source) {
                         await GetSegmentTranslations({
                             variables: {
+                                segmentId: appState.selectedRow.id,
                                 sourceText: source,
                                 projectId: headerData?.id,
                                 tl: appState.selectedLanguage,
