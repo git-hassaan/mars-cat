@@ -61,6 +61,9 @@ const ReplaceBody = (
         appState.pagination.totalRecords <= 0 || loadingReplace
     );
 
+    const notSearchButtonDisabled = () => {
+        return appState.selectedService.isAssigned === 1 && (value.trim() !== "" || targetValue.trim() !== "");
+    }
 
     return (
         <Box p={3} display="flex" justifyContent="flex-end" alignItems={'flex-start'}>
@@ -156,8 +159,8 @@ const ReplaceBody = (
                 </LightTooltip>
 
                 <LightTooltip title={t("translationTable.searchSegments") as any} placement="bottom">
-                    <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
-                        <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b' }} />
+                    <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={notSearchButtonDisabled() ? false : true}>
+                        <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b', opacity: notSearchButtonDisabled() ? 1 : 0.6 }} />
                     </IconButton>
                 </LightTooltip>
                 {/*onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}*/}
