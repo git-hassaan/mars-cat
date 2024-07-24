@@ -1345,6 +1345,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
+            segmentId: appState.selectedRow.id,
             sourceText: source,
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
