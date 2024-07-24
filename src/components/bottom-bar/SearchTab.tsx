@@ -99,15 +99,17 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
     };
 
     useEffect(() => {
-        const temp = appState.concordSearch;
-        setFlag(temp.flag);
-        setText(temp.text);
+        const { flag, text } = appState.concordSearch;
+        setFlag(flag);
+        setText(text);
         setToggleSearch(!toggleSearch)
     }, [appState.concordSearch.text, appState.concordSearch.flag]);
 
     useEffect(() => {
-        if (text !== "") {
+        if (text.trim() !== "") {
             getConcordanceSearch()
+        } else {
+            setConcordanceData([])
         }
     }, [toggleSearch])
 

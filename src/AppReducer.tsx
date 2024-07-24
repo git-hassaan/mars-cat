@@ -24,7 +24,7 @@ export const initialState: IAppState = {
   filters: [],
   selected: 0,
   formatter: { format: [], active: [] },
-  concordSearch: { expanded: false, flag: "s", text: "", nav: 0 },
+  concordSearch: { expanded: false, flag: "s", text: "" },
   addNewTerm: { expanded: false, flag: "", text: "" },
   user_type: { translate: false },
   selectedRow: {},
@@ -880,25 +880,22 @@ const translationMatches = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const toggleConcordSearch = (state: IAppState, action: IAction) => {
+  state.concordSearch.expanded = action.payload;
+  return { ...state };
+}
+
 const concordanceSearch = (state: IAppState, action: IAction) => {
-  if (focus !== "") {
-    const text = action.payload.text;
-    const resp = state.data.filter((row: any) => row.id === focus);
-    if (resp.length > 0) {
-      if ((resp[0].target.includes(text)) || (resp[0].source.includes(text) && resp[0].isLocked === false)) {
-        state.concordSearch.expanded = true;
-        if (text !== "") {
-          state.concordSearch.flag = action.payload.flag;
-          state.concordSearch.text = text;
-          state.concordSearch.nav = 1;
-        } else {
-          state.concordSearch.flag = "s";
-          state.concordSearch.text = "";
-          state.concordSearch.nav = 0;
-        }
-      }
-    }
+
+  const { text, flag } = action.payload;
+  const selectedRow = state.selectedRow;
+
+  if (selectedRow.isLocked === false) {
+    state.concordSearch.expanded = true;
+    state.concordSearch.flag = flag;
+    state.concordSearch.text = text || "";
   }
+
   return { ...state };
 };
 
@@ -1410,6 +1407,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return clearAllTranslation(state, action);
     case "TM":
       return translationMatches(state, action);
+    case "TOGGLE_CONCORDANCE":
+      return toggleConcordSearch(state, action);
     case "CONCORDANCE_SEARCH":
       return concordanceSearch(state, action);
     case "CONCORDANCE_REPLACE":
