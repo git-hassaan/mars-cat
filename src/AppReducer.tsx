@@ -1155,8 +1155,8 @@ const confirmBitUpdate = (state: IAppState, action: IAction) => {
 };
 
 const moveToNextRange = (data: any, nextSegCount: number) => {
-  const currentSegment = data.find((row: any) => row.segmentCount === nextSegCount);
-  const nextSegment = document?.getElementById("custom-editor" + currentSegment.id);
+  const currentSegment: any = data.find((row: any) => row.segmentCount === nextSegCount);
+  const nextSegment: any = document?.getElementById("custom-editor" + currentSegment.id);
   setTimeout(() => {
     if (nextSegment) {
       nextSegment.focus();
@@ -1220,9 +1220,11 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
-
+  const currentPage = state.pagination[0].currentPage;
+  const processedRows = (currentPage - 1) * 50; // Assuming 50 rows per page
 
   state.data?.forEach((row: any, index: number) => {
+    const adjustedIndex = index + processedRows; // Adjusting index based on current page
     const div = document.getElementById("custom-editor" + row.id);
 
     if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
@@ -1230,8 +1232,8 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         const prevHtml = div.innerHTML;
         const newHtml = handleTrackChanges(row.id, isAccept);
 
-        allowed = index + 1 < totalSegments; // Check if there is a next segment
-        newSegmentCount = index + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
+        allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 50)); // Check if there is a next segment
+        newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
 
         if (prevHtml !== newHtml) {
           rowsToSave.push(row)
