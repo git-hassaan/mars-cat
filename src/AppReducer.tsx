@@ -1200,17 +1200,21 @@ const handleTrackChanges = (id: any, shouldAccept: boolean) => {
   processDelTags(div, shouldAccept);
 
   ["ins", "del", "font", "u"].forEach(tag => {
-    if (div && div.querySelector(tag) !== null) {
-      div.querySelectorAll(tag).forEach((node: any) => {
-        if (tag === 'del') {
-          shouldAccept ? node?.parentNode.removeChild(node) : node.outerHTML = node?.innerHTML;
-        }
-        if (tag === 'ins' || tag === "u" || tag === 'font') {
-          shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
-        }
-      });
+    if (div) {
+      let nodes = div.querySelectorAll(tag);
+      while (nodes.length) {  // To handle double <ins> or <del> tags
+        nodes.forEach((node: any) => {
+          if (tag === 'del') {
+            shouldAccept ? node?.parentNode.removeChild(node) : node.outerHTML = node?.innerHTML;
+          } else if (tag === 'ins' || tag === "u" || tag === 'font') {
+            shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
+          }
+        });
+        nodes = div.querySelectorAll(tag); // Re-select nodes after modification
+      }
     }
-  })
+  });
+
   const updatedSegment = div?.innerHTML;
   return updatedSegment;
 }
