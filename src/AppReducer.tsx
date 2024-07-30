@@ -1219,12 +1219,17 @@ const handleTrackChanges = (id: any, shouldAccept: boolean) => {
   return updatedSegment;
 }
 
+const removeSpanTags = (html: any) => {
+  // Use a regular expression to remove all <span> tags and their content
+  return html.replace(/<\/?span[^>]*>/gi, '');
+};
+
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   const { data, isAccept, isMove, toAll } = action.payload;
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
-  const currentPage = state.pagination[0].currentPage;
+  const currentPage: any = state.pagination[0]?.currentPage;
   const processedRows = (currentPage - 1) * 50; // Assuming 50 rows per page
 
   state.data?.forEach((row: any, index: number) => {
@@ -1240,6 +1245,12 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
 
         if (prevHtml !== newHtml) {
+          const spanHTML = removeSpanTags(newHtml);
+
+          if (spanHTML.trim() === "") {
+            row.tStatusType = '';
+            row.tStatusValue = '';
+          }
           rowsToSave.push(row)
         }
       }
@@ -1248,8 +1259,13 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
     if (!toAll && !isMove && div) {
       const prevHtml = div.innerHTML;
       const newHtml = handleTrackChanges(row.id, isAccept);
+      const spanHTML = removeSpanTags(newHtml);
 
       if (prevHtml !== newHtml) {
+        if (spanHTML.trim() === "") {
+          row.tStatusType = '';
+          row.tStatusValue = '';
+        }
         rowsToSave.push(row);
       }
     }
