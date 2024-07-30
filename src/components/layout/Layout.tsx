@@ -117,6 +117,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							setExpanded={setExpanded}
 							headerData={headerData}
 							verify={verify}
+							setcurretPage={setcurretPage}
+							setTempPage={setTempPage}
 						/>
 						: ''}
 				</Grid>

@@ -14,9 +14,11 @@ interface IProps {
     headerData: any,
     appDispatch: any,
     expanded: any,
+    setcurretPage: Function;
+    setTempPage: Function;
 }
 
-const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded }: IProps) => {
+const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded, setcurretPage, setTempPage }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
 
@@ -68,6 +70,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                     segment: verifyData[i].id,
                     details: verifyData[i].message,
                     severity: verifyData[i].level,
+                    source: verifyData[i].sourceSegment,
 
                 });
             }
@@ -76,13 +79,6 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
         }
 
     }, [GetVerifyResultsData]);
-
-    const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
-        if (reason === 'clickaway') {
-            return;
-        }
-        setSnackAlert(false);
-    };
 
     const CustomNoRowsOverlay = () => {
         return (
@@ -129,27 +125,34 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
     }
 
     const handleClick = (e: any, row: any) => {
-        const rowId = appState.data.find((seg: any) => seg.key === parseInt(row.segment))?.id;
-        const element = document.getElementById("custom-editor" + rowId);
-        if (rowId && element) {
-            // Calculate the scroll position of the element
-            const offsetTop = element.offsetTop;
+        // Search for and display the segment related to the verification error
+        setcurretPage(1);
+        setTempPage(1);
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: row.source, target: "", case: true, isEmpty: (appState.hitSearchFilters == 1) } });
 
-            // Scroll smoothly to the element
-            window.scrollTo({
-                top: offsetTop,
-                behavior: "smooth" // Add smooth scrolling behavior
-            });
 
-            appDispatch({ type: "SET_SELECTED", payload: rowId });
+        // const rowId = appState.data.find((seg: any) => seg.key === parseInt(row.segment))?.id;
+        // const element = document.getElementById("custom-editor" + rowId);
+        // if (rowId && element) {
+        //     // Calculate the scroll position of the element
+        //     const offsetTop = element.offsetTop;
 
-            setTimeout(() => {
-                element.focus();
-            }, 100);
+        //     // Scroll smoothly to the element
+        //     window.scrollTo({
+        //         top: offsetTop,
+        //         behavior: "smooth" // Add smooth scrolling behavior
+        //     });
 
-        } else {
-            setSnackAlert(true);
-        }
+        //     appDispatch({ type: "SET_SELECTED", payload: rowId });
+
+        //     setTimeout(() => {
+        //         element.focus();
+        //     }, 100);
+
+        // } else {
+        //     setSnackAlert(true);
+        // }
     }
 
     return (
@@ -202,12 +205,6 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded 
                         </TableContainer>
 
                 }
-                <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={snackAlert}
-                    autoHideDuration={2000} onClose={handleSnackBarClose}>
-                    <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-                        {t('verify.doesntExist')}
-                    </Alert>
-                </Snackbar>
             </>
         </TabPanel >
     )
