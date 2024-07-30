@@ -35,9 +35,11 @@ interface IProps {
     setExpanded: any;
     headerData: any;
     verify: any;
+    setcurretPage: Function;
+    setTempPage: Function;
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
@@ -218,6 +220,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             value={value}
                             appDispatch={appDispatch}
                             expanded={expanded}
+                            setcurretPage={setcurretPage}
+                            setTempPage={setTempPage}
                         />
                         <QAReport
                             value={value}
