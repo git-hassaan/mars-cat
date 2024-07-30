@@ -1229,7 +1229,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
-  const currentPage = state.pagination[0].currentPage;
+  const currentPage: any = state.pagination[0]?.currentPage;
   const processedRows = (currentPage - 1) * 50; // Assuming 50 rows per page
 
   state.data?.forEach((row: any, index: number) => {
