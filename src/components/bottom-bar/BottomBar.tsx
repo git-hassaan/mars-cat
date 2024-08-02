@@ -234,8 +234,9 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             value={value}
                             appState={appState}
                             appDispatch={appDispatch}
-                            headerData={headerData}
                             expanded={expanded}
+                            setcurretPage={setcurretPage}
+                            setTempPage={setTempPage}
                         />
                     </Box>
                 </AccordionDetails>
