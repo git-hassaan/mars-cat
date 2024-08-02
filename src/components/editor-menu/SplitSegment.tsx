@@ -10,7 +10,7 @@ import { renderTags } from 'src/helpers';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 
-export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch }: any) {
+export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError }: any) {
 
     const classes = useStyles();
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
@@ -35,6 +35,10 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         onCompleted: (data: any) => {
             // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
+            if (data.splitSegmentNew.error !== "") {
+                setSplitError(data.splitSegmentNew.error)
+                setSplitLimitAlert(true);
+            }
             if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
                 appDispatch({
                     type: "QUERY_EXECUTE_FILTERS",
@@ -46,6 +50,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     payload: 1
                 });
             }
+
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 

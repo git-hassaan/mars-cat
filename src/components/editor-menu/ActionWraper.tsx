@@ -89,6 +89,9 @@ const ActionWraper = ({
   const [splitAlert, setSplitAlert] = React.useState(false);
   const [splitLock, setSplitLock] = React.useState(false);
 
+  const [splitLimitAlert, setSplitLimitAlert] = useState(false);
+  const [splitError, setSplitError] = useState("");
+
   const {
     gqlError,
     gqlErrorSnackBar,
@@ -938,6 +941,7 @@ const ActionWraper = ({
     setMTAlert(false);
     setSplitAlert(false);
     setSplitLock(false);
+    setSplitLimitAlert(false);
   };
 
   const isTrackChangeDisabled = () => {
@@ -1227,7 +1231,7 @@ const ActionWraper = ({
       </Card>
 
       {splitModalOpen &&
-        <SplitSegment splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
+        <SplitSegment setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
       }
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
@@ -1254,6 +1258,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.splitLocked')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={splitLimitAlert}
+        autoHideDuration={4000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {splitError}
         </Alert>
       </Snackbar>
 
