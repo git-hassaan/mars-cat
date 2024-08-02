@@ -24,20 +24,15 @@ interface IProps {
     value: string;
     appState: IAppState;
     appDispatch: Function;
-    headerData: any;
     expanded: any;
+    setcurretPage: Function;
+    setTempPage: Function;
 }
 
-const Comments = ({ value, appState, appDispatch, headerData, expanded }: IProps) => {
+const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTempPage }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
-    const [comments, setComments]: any = useState([
-        { key: 1, details: "Comments details are shown here with tags {1:} or tags {:1} " },
-        { key: 20, details: "Comments details are shown here with tags {2:} or tags {:2} " },
-        { key: 300, details: "Comments details are shown here with tags {3:} or tags {:3} " },
-        { key: 4000, details: "Comments details are shown here with tags {4:} or tags {:4} " },
-        { key: 50000, details: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere commodi, molestiae dolorum unde quod, est perferendis culpa ipsa animi dolores consectetur. Dolorum excepturi rem fuga maiores corrupti nesciunt eos, non distinctio, impedit odio ad? Placeat in impedit soluta. Quidem, dolor? " }
-    ]);
+    const [comments, setComments]: any = useState([]);
 
     const [GetComments, { data, loading: loadingCommentsTab, error }] = useLazyQuery(
         GET_COMMENTS, {
@@ -98,6 +93,7 @@ const Comments = ({ value, appState, appDispatch, headerData, expanded }: IProps
                 dataRows.push({
                     id: comments[i].id,
                     comment: comments[i].comment,
+                    source: comments[i].source_text,
                 });
             }
             setComments(dataRows);
@@ -108,6 +104,13 @@ const Comments = ({ value, appState, appDispatch, headerData, expanded }: IProps
         const urlSearchParams = new URLSearchParams(window.location.search);
         return urlSearchParams.get(parameterName);
     };
+    const handleClick = (e: any, comment: any) => {
+        // Search for and display the segment related to the verification error
+        setcurretPage(1);
+        setTempPage(1);
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: comment.source, target: "", case: true, isEmpty: (appState.hitSearchFilters == 1) } });
+    }
 
     const CustomNoRowsOverlay = () => {
         return (
@@ -172,8 +175,8 @@ const Comments = ({ value, appState, appDispatch, headerData, expanded }: IProps
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {comments.map((val: any) => (
-                                        <TableRow>
+                                    {comments.map((val: any, index: number) => (
+                                        <TableRow onClick={(e: any) => handleClick(e, val)} key={val.key + index}>
                                             <TableCell>{val.id}</TableCell>
                                             <TableCell style={{ wordBreak: 'keep-all' }} dangerouslySetInnerHTML={{
                                                 __html: renderTags(val.comment),
