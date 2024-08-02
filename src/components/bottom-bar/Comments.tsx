@@ -93,7 +93,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTe
                 dataRows.push({
                     id: comments[i].id,
                     comment: comments[i].comment,
-                    source: comments[i].source_text,
+                    source: comments[i].sourceText,
                 });
             }
             setComments(dataRows);
