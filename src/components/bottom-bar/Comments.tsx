@@ -13,12 +13,11 @@ import useStyles from './BottomBarStyles';
 import { TabPanel } from "src/material-ui";
 import { IAppState } from "src/interfaces";
 import { useTranslation } from "react-i18next";
-// import { useMutation } from '@apollo/client';
-// import SAVE_QA_REPORT from "src/helpers/mutations/saveQAReport";
-// import { useLazyQuery } from "@apollo/client";
-// import GET_SEGMENT_REPORTS from "src/helpers/queries/GetSegmentReports";
-// import DELETE_QA_REPORT from "src/helpers/mutations/deleteQAReport";
-// import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import { useMutation } from '@apollo/client';
+
+import { useLazyQuery } from "@apollo/client";
+import GET_COMMENTS from "src/helpers/queries/GetComments";
+import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import { renderTags } from "src/helpers";
 
 interface IProps {
@@ -32,141 +31,83 @@ interface IProps {
 const Comments = ({ value, appState, appDispatch, headerData, expanded }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
-    const [loadingCommentsTab, setLoadingCommentsTab] = React.useState(false);
-    //   const [isEdit, setEdit] = React.useState(false);
-    // const [showConfirm, setShowConfirm] = React.useState(false);
-    // const [isAddQuery, setIsAddQuery] = useState(false);
-    // const [removeIndex, setRemoveIndex]: any = useState(null);
-    // const [recall, setRecall] = useState(false);
-    // const [snackAlert, setSnackAlert] = useState(false);
-    // const [snackText, setSnackText] = useState("");
-
-    const comments = [
+    const [comments, setComments]: any = useState([
         { key: 1, details: "Comments details are shown here with tags {1:} or tags {:1} " },
         { key: 20, details: "Comments details are shown here with tags {2:} or tags {:2} " },
         { key: 300, details: "Comments details are shown here with tags {3:} or tags {:3} " },
         { key: 4000, details: "Comments details are shown here with tags {4:} or tags {:4} " },
         { key: 50000, details: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere commodi, molestiae dolorum unde quod, est perferendis culpa ipsa animi dolores consectetur. Dolorum excepturi rem fuga maiores corrupti nesciunt eos, non distinctio, impedit odio ad? Placeat in impedit soluta. Quidem, dolor? " }
-    ]
+    ]);
 
-    // const [GetSegmentReports, { data, error }] = useLazyQuery(
-    //     GET_SEGMENT_REPORTS, { fetchPolicy: 'no-cache' }
-    // );
+    const [GetComments, { data, loading: loadingCommentsTab, error }] = useLazyQuery(
+        GET_COMMENTS, {
+        fetchPolicy: 'no-cache',
+        onError: (error: any) => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+            {/* To handle GraphQl errors in SnackBar */ }
+            handleError(error);
+        }
+    });
 
-    // const [toggle, setToggle] = useState(false);
+    const {
+        gqlError,
+        gqlErrorSnackBar,
+        handleErrorSnackBarClose,
+        handleError,
+    } = useErrorHandler();
 
-    // const [category, setCategory] = useState({
-    //     Accuracy: false,
-    //     Language: false,
-    //     Instruction: false,
-    // });
+    //  GetComments API Call
+    useEffect(() => {
 
-    // const [severity, setSeverity] = useState({
-    //     Minor: false,
-    //     Major: false,
-    //     Critical: false,
-    // });
+        if (expanded && value === "comments") {
+            let id = getQueryParam('projectId');
+            let fileId = getQueryParam('fileId');
+            let tl = getQueryParam('tl');
+            let startVal = getQueryParam('start');
+            let endVal = getQueryParam('end');
 
-    // const {
-    //     gqlError,
-    //     gqlErrorSnackBar,
-    //     handleErrorSnackBarClose,
-    //     handleError,
-    // } = useErrorHandler();
+            let start = null;
+            let end = null;
 
-    // const [rows, setRows]: any = useState([]);
+            if (startVal && typeof startVal !== "undefined") {
+                start = parseInt(startVal, 10);
+            }
+            if (endVal && typeof endVal !== "undefined") {
+                end = parseInt(endVal, 10);
+            }
 
+            if (tl && fileId && id) {
+                GetComments({
+                    variables: {
+                        projectId: id,
+                        fileId: parseInt(fileId),
+                        tl: tl ? tl : "",
+                        start: start,
+                        end: end
+                    }
+                });
+            }
+        }
+    }, [appState.selectedLanguage, expanded, value]);
 
-    // useEffect(() => {
-    //     document.body.addEventListener("click", () => {
-    //         if (document.body.classList.contains("open")) {
-    //             document.body.classList.remove("fixed-position");
-    //             document.body.classList.remove("open");
-    //         }
-    //     });
-    // }, []);
+    useEffect(() => {
+        if (data) {
+            let dataRows = [];
+            let comments = data?.getComments;
+            for (let i = 0; i < comments.length; i++) {
+                dataRows.push({
+                    id: comments[i].id,
+                    comment: comments[i].comment,
+                });
+            }
+            setComments(dataRows);
+        }
+    }, [data])
 
-    // useEffect(() => {
-    //     if (!showConfirm || !toggle) {
-    //         setTimeout(function () {
-    //             document.body.removeAttribute("style");
-    //             document.body.classList.remove("fixed-position");
-    //             document.body.classList.remove("open")
-    //         }, 1);
-    //     }
-    //     if (showConfirm || toggle) {
-    //         setTimeout(function () {
-    //             document.body.removeAttribute("style");
-    //             document.body.classList.add("fixed-position");
-    //             document.body.classList.add("open")
-    //         }, 1);
-    //     }
-    // }, [showConfirm, toggle]);
-
-
-    // //  GetSegmentReports API Call
-
-    // useEffect(() => {
-
-    //     if (appState.selectedRow && expanded && value === "comments") {
-
-    //         let tl: any = appState.selectedRow?.tl;
-    //         let source = appState.selectedRow?.source;
-
-    //         if (tl && source) {
-    //             GetSegmentReports({
-    //                 variables: {
-    //                     sourceSegmentId: appState.selectedRow.id + "",
-    //                     tl: appState.selectedLanguage,
-    //                 }
-    //             });
-    //         }
-
-    //     }
-    // }, [appState.selectedRow, appState.selectedLanguage, recall, expanded, value]);
-
-    // useEffect(() => {
-    //     // if (data) {
-    //     //     let qaReport = data?.getSegmentReports;
-
-    //     //     let dataRows = [];
-
-    //     //     console.log(qaReport, "QAREPORT")
-
-    //     //     for (let i = 0; i < qaReport.length; i++) {
-    //     //         dataRows.push({
-    //     //             id: i + 1,
-    //     //             segmentId: appState.selectedRow.id,
-    //     //             translation: qaReport[i].translation,
-    //     //             revision: qaReport[i].suggestedRevision,
-    //     //             category: qaReport[i].errorCategory,
-    //     //             severity: qaReport[i].errorSeverity,
-    //     //             isSaved: true,
-    //     //             qaId: qaReport[i].id,
-    //     //         });
-    //     //     }
-
-    //     //     if (isAddQuery) {
-    //     //         const rowId = appState.data.find((item: any) => item.id === appState.selected)?.id
-    //     //         const targetText = document.getElementById("custom-editor" + rowId)?.textContent;
-    //     //         dataRows.push({
-    //     //             id: qaReport.length > 0 ? qaReport.length + 1 : 1,
-    //     //             translation: targetText,
-    //     //             revision: targetText,
-    //     //             category: "Accuracy",
-    //     //             severity: "Minor",
-    //     //             isSaved: false,
-    //     //             segmentId: rowId,
-    //     //         });
-    //     //         setTimeout(() => {
-    //     //             setIsAddQuery(false);
-    //     //         }, 1000);
-    //     //     }
-
-    //     //     setRows(dataRows);
-    //     //     // appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
-    //     // }
-    // }, [data, appState.selected]);
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
 
     const CustomNoRowsOverlay = () => {
         return (
@@ -233,9 +174,9 @@ const Comments = ({ value, appState, appDispatch, headerData, expanded }: IProps
                                 <TableBody>
                                     {comments.map((val: any) => (
                                         <TableRow>
-                                            <TableCell>{val.key}</TableCell>
+                                            <TableCell>{val.id}</TableCell>
                                             <TableCell style={{ wordBreak: 'keep-all' }} dangerouslySetInnerHTML={{
-                                                __html: renderTags(val.details),
+                                                __html: renderTags(val.comment),
                                             }} />
                                         </TableRow>
                                     ))}
