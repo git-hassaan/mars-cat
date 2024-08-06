@@ -448,8 +448,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
       if (data.mergeSegment.error !== "") {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setMergeError(data.mergeSegment.error);
