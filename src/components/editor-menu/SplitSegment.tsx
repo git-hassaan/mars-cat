@@ -1,5 +1,5 @@
 import { Modal, Box, Typography, Button, TextField, Snackbar, IconButton } from '@material-ui/core'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import useStyles from './SpliSegmentStyles';
 import { useMutation } from '@apollo/client';
 import SPLIT_SEGMENT from 'src/helpers/mutations/splitSegment';
@@ -33,24 +33,25 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
             }
         },
         onCompleted: (data: any) => {
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
             if (data.splitSegmentNew.error !== "") {
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
                 setSplitError(data.splitSegmentNew.error)
                 setSplitLimitAlert(true);
-            }
-            if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-                appDispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 2
-                });
             } else {
-                appDispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 1
-                });
+                if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+                    appDispatch({
+                        type: "QUERY_EXECUTE_FILTERS",
+                        payload: 2
+                    });
+                } else {
+                    appDispatch({
+                        type: "QUERY_EXECUTE_FILTERS",
+                        payload: 1
+                    });
+                }
+                // To unselect first segment after loader:
+                appDispatch({ type: "UNSET_SELECTED", })
             }
-
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -79,6 +80,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
     const handleSplit = () => {
         if (textFields.length > 1) {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
             splitSegment();
             closeModal();
         } else {

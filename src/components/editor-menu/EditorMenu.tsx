@@ -1,8 +1,7 @@
 import React, { useReducer, useEffect, useState } from "react";
-import { Box, Button, ButtonGroup, Card, CardContent, Snackbar } from "@material-ui/core";
-import { IButton } from "./Interfaces";
+import { Box, Snackbar } from "@material-ui/core";
 import { IAppState } from "src/interfaces";
-import ActionReducer, { intialState, IState } from "./ActionReducer";
+import { IState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
 import ButtonsList from "./ButtonsList";
 import useStyles from "./EditorMenuStyles";
@@ -75,23 +74,26 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
       if (data.mergeSegment.error !== "") {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
-      }
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
       } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
+        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 2
+          });
+        } else {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 1
+          });
+        }
+        // To unselect first segment after loader:
+        appDispatch({ type: "UNSET_SELECTED", })
       }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
       {/* To handle GraphQl errors in SnackBar */ }
       handleError(error);
     }
@@ -135,15 +137,11 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       if (appState.selected) {
         if (getCurrentSegment().length > 0) {
           appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
           mergeSegment();
         }
         else {
           setSnackBarOpen(true);
-
         }
-      } else {
-        setSnackBarOpen(true);
       }
     }
     else if (type === "WHITE_SPACES") {
@@ -294,7 +292,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-          {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
+          {(!(getCurrentSegment().length > 0) && appState.selected) && t('editorMenu.lastSegMerge')}
         </Alert>
       </Snackbar>
 
