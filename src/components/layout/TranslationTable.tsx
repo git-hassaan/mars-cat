@@ -133,7 +133,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [saveErrors, setSaveErrors] = useState<number[]>([]);
 
   const [pasteAlert, setPasteAlert] = useState(false);
-  const [snackBarOpen, setSnackBarOpen] = useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -449,23 +448,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
       if (data.mergeSegment.error !== "") {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
-      }
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
       } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
+        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 2
+          });
+        } else {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 1
+          });
+        }
+        // To unselect first segment after loader:
+        appDispatch({ type: "UNSET_SELECTED", })
       }
+
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -1841,7 +1843,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
     }
     else {
       event.preventDefault();
@@ -1992,7 +1994,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (reason === 'clickaway') {
       return;
     }
-    setSnackBarOpen(false);
     setNotConfirmed(false);
     setPasteAlert(false);
     setMTAlert(false);
@@ -2400,7 +2401,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
                             }}
                             onClick={(e: any) => {
                               appDispatch({
@@ -2576,13 +2577,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         </Box>
       </Paper >
-
-      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.lastSegMerge')} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
-        autoHideDuration={2000} onClose={handleSnackBarClose}>
-        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-          {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
-        </Alert>
-      </Snackbar>
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
