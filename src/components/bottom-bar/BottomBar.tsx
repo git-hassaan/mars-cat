@@ -37,9 +37,10 @@ interface IProps {
     verify: any;
     setcurretPage: Function;
     setTempPage: Function;
+    setCommentId: Function;
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setCommentId }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
@@ -235,8 +236,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             appState={appState}
                             appDispatch={appDispatch}
                             expanded={expanded}
-                            setcurretPage={setcurretPage}
-                            setTempPage={setTempPage}
+                            setCommentId={setCommentId}
                         />
                     </Box>
                 </AccordionDetails>
