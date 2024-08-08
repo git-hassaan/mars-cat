@@ -32,10 +32,7 @@ import UPDATE_PROJECT_SETTINGS from 'src/helpers/mutations/updateProjectSettings
 import { useTranslation } from "react-i18next";
 import CloseIcon from '@material-ui/icons/Close';
 import VERIFY_SEGMENT from "src/helpers/mutations/verifySegment";
-import SPLIT_SEGMENT from "src/helpers/mutations/splitSegment";
 import { Alert } from "@material-ui/lab";
-import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
-import { createUnparsedSourceFile } from "typescript";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import SplitSegment from "./SplitSegment";
@@ -88,6 +85,9 @@ const ActionWraper = ({
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
   const [splitLock, setSplitLock] = React.useState(false);
+
+  const [splitLimitAlert, setSplitLimitAlert] = useState(false);
+  const [splitError, setSplitError] = useState("");
 
   const {
     gqlError,
@@ -302,34 +302,6 @@ const ActionWraper = ({
       handleError(error);
     }
   });
-
-  // const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
-  //   errorPolicy: 'all',
-  //   variables: {
-  //     data: {
-  //       segmentId: appState.selectedRow.id,
-  //       tl: appState.selectedLanguage
-  //     }
-  //   },
-  //   onCompleted: (data: any) => {
-  //     // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-  //     if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-  //       appDispatch({
-  //         type: "QUERY_EXECUTE_FILTERS",
-  //         payload: 2
-  //       });
-  //     } else {
-  //       appDispatch({
-  //         type: "QUERY_EXECUTE_FILTERS",
-  //         payload: 1
-  //       });
-  //     }
-  //   }, onError: (error: any) => {
-
-  //     alert(error);
-  //   }
-  // });
 
   const LightTooltip = withStyles((theme: Theme) => ({
     tooltip: {
@@ -586,7 +558,7 @@ const ActionWraper = ({
 
         appDispatch({
           type: "MACHINE_TRANSLATION",
-          payload: appState.selectedSegments.length > 1 ? "all" : "",
+          payload: appState.selectedSegments.length > 1 ? "all" : "1",
         });
 
       } else {
@@ -938,6 +910,7 @@ const ActionWraper = ({
     setMTAlert(false);
     setSplitAlert(false);
     setSplitLock(false);
+    setSplitLimitAlert(false);
   };
 
   const isTrackChangeDisabled = () => {
@@ -999,7 +972,10 @@ const ActionWraper = ({
               <ButtonGroup disableElevation variant="outlined" color="default">
                 <Button
                   // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
-                  disabled={appState.selectedService.isAssigned == 0 || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                  disabled={appState.selectedService.isAssigned == 0
+                    || (item.type === "SPLIT" && appState.selected === 0)
+                    || (item.type === "MERGE" && appState.selected === 0)
+                    || (item.type === "UNDO" && appState.undoHistory.length === 0)
                     || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                   onMouseLeave={() => setIsHover(false)}
                   id={
@@ -1048,7 +1024,10 @@ const ActionWraper = ({
                     open={handleTooltip(item)}
                   >
                     <Box style={{
-                      opacity: appState.selectedService.isAssigned == 0 || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                      opacity: appState.selectedService.isAssigned == 0
+                        || (item.type === "SPLIT" && appState.selected === 0)
+                        || (item.type === "MERGE" && appState.selected === 0)
+                        || (item.type === "UNDO" && appState.undoHistory.length === 0)
                         || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
                     }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
                       {item.icon}
@@ -1227,12 +1206,12 @@ const ActionWraper = ({
       </Card>
 
       {splitModalOpen &&
-        <SplitSegment splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
+        <SplitSegment setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
       }
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-          {!(dotCount() > 1) && appState.selected ? t('editorMenu.noSplit') : t('editorMenu.selectToSplit')}
+          {(!(dotCount() > 1) && appState.selected) && t('editorMenu.noSplit')}
         </Alert>
       </Snackbar>
 
@@ -1254,6 +1233,13 @@ const ActionWraper = ({
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
           {t('editorMenu.splitLocked')}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} open={splitLimitAlert}
+        autoHideDuration={4000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {splitError}
         </Alert>
       </Snackbar>
 

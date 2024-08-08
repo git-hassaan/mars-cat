@@ -1,5 +1,5 @@
 import { Modal, Box, Typography, Button, TextField, Snackbar, IconButton } from '@material-ui/core'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import useStyles from './SpliSegmentStyles';
 import { useMutation } from '@apollo/client';
 import SPLIT_SEGMENT from 'src/helpers/mutations/splitSegment';
@@ -10,7 +10,7 @@ import { renderTags } from 'src/helpers';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 
-export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch }: any) {
+export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError }: any) {
 
     const classes = useStyles();
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
@@ -33,18 +33,24 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
             }
         },
         onCompleted: (data: any) => {
-            // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
-            if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-                appDispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 2
-                });
+            if (data.splitSegmentNew.error !== "") {
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+                setSplitError(data.splitSegmentNew.error)
+                setSplitLimitAlert(true);
             } else {
-                appDispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 1
-                });
+                if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+                    appDispatch({
+                        type: "QUERY_EXECUTE_FILTERS",
+                        payload: 2
+                    });
+                } else {
+                    appDispatch({
+                        type: "QUERY_EXECUTE_FILTERS",
+                        payload: 1
+                    });
+                }
+                // To unselect first segment after loader:
+                appDispatch({ type: "UNSET_SELECTED", })
             }
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -74,6 +80,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
     const handleSplit = () => {
         if (textFields.length > 1) {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
             splitSegment();
             closeModal();
         } else {
@@ -113,12 +121,14 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = innerHTML;
 
-                // Find all img tags and replace them with their alt values
-                const imgTags: any = tempDiv.getElementsByTagName('img');
-                for (let img of imgTags) {
+                // Convert NodeList to an array to avoid live collection issues
+                const imgTags = Array.from(tempDiv.getElementsByTagName('img'));
+
+                // Replace all img tags with their alt values
+                imgTags.forEach(img => {
                     const altText = img.alt;
                     img.replaceWith(document.createTextNode(altText));
-                }
+                });
 
                 return tempDiv.innerHTML;
             });

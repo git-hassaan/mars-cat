@@ -82,11 +82,13 @@ interface IProps {
   fromEditorMenu: any,
   setFromEditorMenu: any,
   notConfirmed: any,
-  setNotConfirmed: Function
+  setNotConfirmed: Function,
+  setSearchedId: Function,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData,
-  setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
+  handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -133,7 +135,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [saveErrors, setSaveErrors] = useState<number[]>([]);
 
   const [pasteAlert, setPasteAlert] = useState(false);
-  const [snackBarOpen, setSnackBarOpen] = useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -191,6 +192,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       if (appState.isConfirmed == 1) {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+      }
+
+      if (actionState.trackChanges) {
+        setTimeout(() => {
+          actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+        }, 500);
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
@@ -443,23 +450,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
       if (data.mergeSegment.error !== "") {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
-      }
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
       } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
+        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 2
+          });
+        } else {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 1
+          });
+        }
+        // To unselect first segment after loader:
+        appDispatch({ type: "UNSET_SELECTED", })
       }
+
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -938,6 +948,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
+        // Remove <mark> tags
+        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
@@ -977,6 +990,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // const isPropagation = propagaionData.some((innerArray: any) => {
         //   return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
         // });
+
+        // Remove <mark> tags
+        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
@@ -1280,8 +1296,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const parseEngines = () => {
-    let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-    let engines = engineResult ? engineResult.engines : [];
+    let engineResult = headerData?.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+    let engines = engineResult ? engineResult?.engines : [];
     let parsedEngines = [];
 
     for (let i = 0; i < engines.length; i++) {
@@ -1325,14 +1341,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
     else {
-      const selectedRow = translationData.find((row: any) => row.id === selected);
+      const selectedRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
-      if (tl && source && appState.selectedSegments.length === 1 && !exec.includes("all")) {
+      if (tl && source && !exec.includes("all") && (appState.selectedSegments.length === 1 || exec.includes("1"))) {
         setLastFocusedRow(selectedRow.id);
         GetSegmentTranslations({
           variables: {
+            segmentId: appState.selectedRow.id,
             sourceText: source,
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
@@ -1357,7 +1374,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const settings = appState?.projectSettings;
       let advance: any = JSON.parse(settings);
 
-      advance = advance.find((itm: any) => itm.value == 'advance');
+      advance = advance.find((itm: any) => itm.value == 'advance').children[1];
       if (advance) {
         const engine = (advance && advance.children && typeof advance.children[0].inputValue != "undefined") ? advance.children[0].inputValue : 'Google';
         const machineData = data.getSegmentTranslations.machineTranslation;
@@ -1365,7 +1382,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         appDispatch({
           type: "TM",
-          payload: { ...engineData, withTags: tags }
+          payload: { ...engineData, withTags: tags, isTrackChanges: actionState.trackChanges }
         });
 
         // setTimeout(()=>{
@@ -1715,7 +1732,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (result && result.data && result.data.replaceSegmentTranslation) {
       const replacedData = result.data.replaceSegmentTranslation.data;
       const newData = appState.data.map((row: any) => {
-        const replacedItem = replacedData.find((item: any) => item.segmentId === row.id);
+        const replacedItem = replacedData?.find((item: any) => item.segmentId === row.id);
         if (replacedItem) {
           const translatedText = replacedItem.translatedText;
           row.target = translatedText;
@@ -1731,6 +1748,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleClearFilters = (e: any) => {
+    setSearchedId("")
     setValue("");
     setTargetValue("");
     setReplaceValue("");
@@ -1797,9 +1815,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // This function will allow only tags to drop 
   const handleDrop = (event: any, row: any) => {
     let sel = window.getSelection()?.toString();
-    if (sel !== "") {
+    if (sel !== "" || row.isLocked) {
       event.preventDefault();
-    } else {
+    } else if (!row.isLocked) {
       // After the tag is dropped
       appDispatch({
         type: "TAG_DROPPED", payload: row.id
@@ -1828,7 +1846,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
     }
     else {
       event.preventDefault();
@@ -1979,7 +1997,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (reason === 'clickaway') {
       return;
     }
-    setSnackBarOpen(false);
     setNotConfirmed(false);
     setPasteAlert(false);
     setMTAlert(false);
@@ -2322,7 +2339,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   </LightTooltip>
                                 ) : (
                                   row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
-                                    <LightTooltip placement="bottom" title={headerData && headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage)).engines[0]}>
+                                    <LightTooltip placement="bottom" title={headerData && headerData?.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.engines[0]}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
@@ -2387,7 +2404,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                setSnackBarOpen, setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
                             }}
                             onClick={(e: any) => {
                               appDispatch({
@@ -2435,7 +2452,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
-                            <span style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
+                            <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
                                 __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
                               }}
@@ -2563,13 +2580,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         </Box>
       </Paper >
-
-      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.lastSegMerge')} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
-        autoHideDuration={2000} onClose={handleSnackBarClose}>
-        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-          {!(getCurrentSegment().length > 0) && appState.selected ? t('editorMenu.lastSegMerge') : t('editorMenu.selectToMerge')}
-        </Alert>
-      </Snackbar>
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
         autoHideDuration={2000} onClose={handleSnackBarClose}>

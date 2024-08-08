@@ -40,9 +40,10 @@ interface IProps {
     userType: any,
     rowsPerPage: any,
     verify: any,
+    searchedId: any,
 }
 
-const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify }: IProps) => {
+const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify, searchedId }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -343,6 +344,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
 
                 GetFileSegmentsByLanguage({
                     variables: {
+                        id: searchedId || 0,
                         fileId: fileId,
                         projectId: projectId,
                         tl: targetLang,
@@ -358,7 +360,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                 })
             }
         }
-    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify]);
+    }, [fileId, rowsPerPage, currentPage, targetLang, appState.searchFilters, appState.searchFilters?.queryExecute, verify, searchedId]);
 
     useEffect(() => {
         let isMounted = true; // Flag to track if the component is still mounted

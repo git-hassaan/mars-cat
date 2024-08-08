@@ -23,8 +23,10 @@ import SEGMENT_HISTORY from "src/helpers/queries/GetSegmentHistory";
 import { useTranslation } from "react-i18next";
 import SearchIcon from '@material-ui/icons/Search';
 import HistoryIcon from '@material-ui/icons/History';
+import ChatBubbleIcon from '@material-ui/icons/ChatBubble';
 import WarningIcon from '@material-ui/icons/Warning';
 import PlaylistAddCheckOutlinedIcon from '@material-ui/icons/PlaylistAddCheckOutlined';
+import Comments from "./Comments";
 
 interface IProps {
     appState: IAppState;
@@ -33,9 +35,12 @@ interface IProps {
     setExpanded: any;
     headerData: any;
     verify: any;
+    setcurretPage: Function;
+    setTempPage: Function;
+    setSearchedId: Function;
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
@@ -63,19 +68,20 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
-            appState.concordSearch.nav = 0;
             setExpanded(true);
         } else {
             event.stopPropagation();
         }
+
+        appDispatch({ type: 'TOGGLE_CONCORDANCE', payload: newValue === 'search' });
         setValue(newValue);
     };
 
     useEffect(() => {
-        const temp = appState.concordSearch;
-        setExpanded(temp.expanded);
-        if (temp.nav === 1) setValue("search");
-        else setValue(value);
+        if (appState.concordSearch.expanded) {
+            setValue("search");
+            setExpanded(true);
+        }
     }, [appState.concordSearch.text, appState.concordSearch.expanded]);
 
     if (error) {
@@ -101,10 +107,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         <Box className={classes.footerWrap}>
             <Accordion
                 expanded={expanded}
-                onChange={() => {
-                    appState.concordSearch.expanded = !appState.concordSearch.expanded;
-                    return setExpanded(!expanded);
-                }}
+                onChange={() => setExpanded(!expanded)}
                 className={classes.btmBarStyles}
             >
                 <AccordionSummary
@@ -180,6 +183,20 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                     {...a11yProps("qa_report")}
                                 />
                             )}
+
+                            {/* make it conditional for projects with comments only */}
+                            <Tab
+                                value="comments"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('comments')}>
+                                        <ChatBubbleIcon fontSize="small" style={{ color: getTabStyle('comments').color }} />
+                                        <span style={getTabLabelStyle('comments')}>
+                                            {t('comments.title')}
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("comments")}
+                            />
                         </Tabs>
                     </AppBar>
                 </AccordionSummary>
@@ -204,6 +221,9 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             value={value}
                             appDispatch={appDispatch}
                             expanded={expanded}
+                            setcurretPage={setcurretPage}
+                            setTempPage={setTempPage}
+                            setSearchedId={setSearchedId}
                         />
                         <QAReport
                             value={value}
@@ -211,6 +231,13 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             appDispatch={appDispatch}
                             headerData={headerData}
                             expanded={expanded}
+                        />
+                        <Comments
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            expanded={expanded}
+                            setSearchedId={setSearchedId}
                         />
                     </Box>
                 </AccordionDetails>

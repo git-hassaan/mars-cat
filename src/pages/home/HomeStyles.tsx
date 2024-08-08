@@ -857,6 +857,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         boldTarget: {
             fontWeight: "bold",
         },
+        spanStyle: {
+            display: 'contents',
+        }
     }),
 );
 

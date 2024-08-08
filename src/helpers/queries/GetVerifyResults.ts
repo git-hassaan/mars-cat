@@ -3,6 +3,7 @@ const GET_VERIFY_RESULTS = gql`query GetVerifyResults($projectId: String!, $file
     getVerifyResults(projectId: $projectId, fileId: $fileId, tl: $tl)
      {
         id
+        key
         sourceSegment
         translationSegment
         level

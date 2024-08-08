@@ -101,6 +101,29 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#43a047'
             }
         },
+        commentsTable: {
+            '& thead tr th': {
+                '&:nth-child(1)': {
+                    width: '8%',
+                    textAlign: "left"
+                },
+                '&:nth-child(2)': {
+                    width: '--webkit-fill-available',
+                    textAlign: 'left'
+                },
+
+            },
+            '& .MuiSvgIcon-root': {
+                fontSize: 20
+            },
+            '& del': {
+                color: '#f24822',
+                textDecoration: 'line-through'
+            },
+            ' & ins': {
+                color: '#43a047'
+            }
+        },
         infoSmIcon: {
             fontSize: '16px !important',
             color: theme.palette.grey[400],

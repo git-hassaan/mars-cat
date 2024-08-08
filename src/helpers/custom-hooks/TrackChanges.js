@@ -197,12 +197,24 @@ export const trackChanges = (evt) => {
                 console.log("拖拽元素del")
             } else {
                 if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
+                    // var del = document.createElement("del");
+                    // del.setAttribute('contenteditable', 'false')
+                    // del.appendChild(delFragment);
+                    // range.insertNode(del);
+                    // range.setStartBefore(del);
+                    // range.setEndBefore(del);
+
+                    // Instantly red line on deleted tag
+                    var div = document.createElement("div");
                     var del = document.createElement("del");
                     del.setAttribute('contenteditable', 'false')
                     del.appendChild(delFragment);
-                    range.insertNode(del);
-                    range.setStartBefore(del);
-                    range.setEndBefore(del);
+                    div.appendChild(del);
+                    div.className = 'delClass';
+                    range.insertNode(div);
+                    range.setStartBefore(div);
+                    range.setEndBefore(div);
+
                 }
             }
         }
