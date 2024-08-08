@@ -106,7 +106,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [tbComment, setTbComment]: any = useState("");
     const [selectedValue, setselectedValue] = React.useState('all');
     const [isEdit, setEdit] = React.useState(0);
-    const [commentId, setCommentId] = React.useState();
+    const [searchedId, setSearchedId] = React.useState();
     const [open, setOpen] = React.useState(false);
     const [selectedService, setSelectedService] = useState('');
     const [state, setState]: any = useState({
@@ -254,7 +254,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         errorPolicy: 'all',
         variables: {
             data: {
-                questionId: commentId,
+                questionId: searchedId,
                 answer: qlInput,
                 service: selectedService,
                 role: role,
@@ -586,7 +586,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 clearTimeout(temp);
             }, 500);
 
-        setCommentId(id);
+        setSearchedId(id);
         setEdit(1);
         setQlInput("");
     }

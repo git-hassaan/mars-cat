@@ -8,17 +8,18 @@ import { useLazyQuery } from '@apollo/client';
 import { Alert } from '@material-ui/lab';
 
 interface IProps {
-    value: string,
-    verify: any,
-    appState: any,
-    headerData: any,
-    appDispatch: any,
-    expanded: any,
+    value: string;
+    verify: any;
+    appState: any;
+    headerData: any;
+    appDispatch: any;
+    expanded: any;
     setcurretPage: Function;
     setTempPage: Function;
+    setSearchedId: Function;
 }
 
-const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded, setcurretPage, setTempPage }: IProps) => {
+const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded, setcurretPage, setTempPage, setSearchedId }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
 
@@ -67,7 +68,8 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded,
             for (let i = 0; i < verifyData.length; i++) {
                 dataRows.push({
                     countId: i + 1,
-                    segment: verifyData[i].id,
+                    id: verifyData[i].id,
+                    key: verifyData[i].key,
                     details: verifyData[i].message,
                     severity: verifyData[i].level,
                     source: verifyData[i].sourceSegment,
@@ -124,35 +126,13 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded,
         );
     }
 
-    const handleClick = (e: any, row: any) => {
+    const handleClick = (row: any) => {
         // Search for and display the segment related to the verification error
-        setcurretPage(1);
-        setTempPage(1);
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-        appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: row.source, target: "", case: true, isEmpty: (appState.hitSearchFilters == 1) } });
-
-
-        // const rowId = appState.data.find((seg: any) => seg.key === parseInt(row.segment))?.id;
-        // const element = document.getElementById("custom-editor" + rowId);
-        // if (rowId && element) {
-        //     // Calculate the scroll position of the element
-        //     const offsetTop = element.offsetTop;
-
-        //     // Scroll smoothly to the element
-        //     window.scrollTo({
-        //         top: offsetTop,
-        //         behavior: "smooth" // Add smooth scrolling behavior
-        //     });
-
-        //     appDispatch({ type: "SET_SELECTED", payload: rowId });
-
-        //     setTimeout(() => {
-        //         element.focus();
-        //     }, 100);
-
-        // } else {
-        //     setSnackAlert(true);
-        // }
+        setSearchedId(row.id);
+        // setcurretPage(1);
+        // setTempPage(1);
+        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        // appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: row.source, target: "", case: true, isEmpty: (appState.hitSearchFilters == 1) } });
     }
 
     return (
@@ -194,8 +174,8 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded,
                                 </TableHead>
                                 <TableBody>
                                     {filteredTableData.map((row: any, index: any) => (
-                                        <TableRow onClick={(e: any) => handleClick(e, row)} key={index}>
-                                            <TableCell>{row.segment}</TableCell>
+                                        <TableRow onClick={() => handleClick(row)} key={index}>
+                                            <TableCell>{row.key}</TableCell>
                                             <TableCell>{row.details}</TableCell>
                                             <TableCell style={{ color: row.severity === "Error" ? '#f24444' : '#494949' }}>{row.severity}</TableCell>
                                         </TableRow>

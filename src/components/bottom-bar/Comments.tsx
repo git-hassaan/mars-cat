@@ -25,10 +25,10 @@ interface IProps {
     appState: IAppState;
     appDispatch: Function;
     expanded: any;
-    setCommentId: Function;
+    setSearchedId: Function;
 }
 
-const Comments = ({ value, appState, appDispatch, expanded, setCommentId }: IProps) => {
+const Comments = ({ value, appState, appDispatch, expanded, setSearchedId }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
     const [comments, setComments]: any = useState([]);
@@ -110,7 +110,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setCommentId }: IPro
         if (appState.data.length === 1 && appState.data[0]?.id === comment.id) {
             return
         }
-        setCommentId(comment?.id)
+        setSearchedId(comment?.id)
         // setcurretPage(1);
         // setTempPage(1);
         // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
