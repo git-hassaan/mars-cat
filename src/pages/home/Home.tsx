@@ -33,6 +33,7 @@ const Home = () => {
     const [expanded, setExpanded] = useState(false);
     const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
+    const [commentId, setCommentId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
 
 
@@ -189,6 +190,7 @@ const Home = () => {
                         userType={userType}
                         rowsPerPage={rowsPerPage}
                         verify={verify}
+                        commentId={commentId}
                     /> : <div></div>}
 
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
@@ -233,6 +235,7 @@ const Home = () => {
                                 setFromEditorMenu={setFromEditorMenu}
                                 notConfirmed={notConfirmed}
                                 setNotConfirmed={setNotConfirmed}
+                                setCommentId={setCommentId}
                             />
                         </>
                     </Box>

@@ -82,11 +82,13 @@ interface IProps {
   fromEditorMenu: any,
   setFromEditorMenu: any,
   notConfirmed: any,
-  setNotConfirmed: Function
+  setNotConfirmed: Function,
+  setCommentId: Function,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage, handlePage, setTbRowData, headerData,
-  setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage, actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
+  handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setCommentId }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -1294,8 +1296,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const parseEngines = () => {
-    let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-    let engines = engineResult ? engineResult.engines : [];
+    let engineResult = headerData?.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+    let engines = engineResult ? engineResult?.engines : [];
     let parsedEngines = [];
 
     for (let i = 0; i < engines.length; i++) {
@@ -1746,6 +1748,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleClearFilters = (e: any) => {
+    setCommentId("")
     setValue("");
     setTargetValue("");
     setReplaceValue("");
@@ -2336,7 +2339,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   </LightTooltip>
                                 ) : (
                                   row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
-                                    <LightTooltip placement="bottom" title={headerData && headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage)).engines[0]}>
+                                    <LightTooltip placement="bottom" title={headerData && headerData?.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.engines[0]}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>

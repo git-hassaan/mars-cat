@@ -25,11 +25,10 @@ interface IProps {
     appState: IAppState;
     appDispatch: Function;
     expanded: any;
-    setcurretPage: Function;
-    setTempPage: Function;
+    setCommentId: Function;
 }
 
-const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTempPage }: IProps) => {
+const Comments = ({ value, appState, appDispatch, expanded, setCommentId }: IProps) => {
     const classes = useStyles();
     const { t } = useTranslation();
     const [comments, setComments]: any = useState([]);
@@ -74,6 +73,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTe
             if (tl && fileId && id) {
                 GetComments({
                     variables: {
+                        id: 0,
                         projectId: id,
                         fileId: parseInt(fileId),
                         tl: tl ? tl : "",
@@ -83,7 +83,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTe
                 });
             }
         }
-    }, [appState.selectedLanguage, expanded, value]);
+    }, [appState.selectedLanguage, expanded, value, appState.selectedRow.id]);
 
     useEffect(() => {
         if (data) {
@@ -92,6 +92,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTe
             for (let i = 0; i < comments.length; i++) {
                 dataRows.push({
                     id: comments[i].id,
+                    key: comments[i].key,
                     comment: comments[i].comment,
                     source: comments[i].sourceText,
                 });
@@ -106,10 +107,14 @@ const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTe
     };
     const handleClick = (e: any, comment: any) => {
         // Search for and display the segment related to the verification error
-        setcurretPage(1);
-        setTempPage(1);
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-        appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: comment.source, target: "", case: true, isEmpty: (appState.hitSearchFilters == 1) } });
+        if (appState.data.length === 1 && appState.data[0]?.id === comment.id) {
+            return
+        }
+        setCommentId(comment?.id)
+        // setcurretPage(1);
+        // setTempPage(1);
+        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        // appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: comment.source, target: "", case: true, isEmpty: (appState.hitSearchFilters == 1) } });
     }
 
     const CustomNoRowsOverlay = () => {
@@ -177,7 +182,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setcurretPage, setTe
                                 <TableBody>
                                     {comments.map((val: any, index: number) => (
                                         <TableRow onClick={(e: any) => handleClick(e, val)} key={val.key + index}>
-                                            <TableCell>{val.id}</TableCell>
+                                            <TableCell>{val.key}</TableCell>
                                             <TableCell style={{ wordBreak: 'keep-all' }} dangerouslySetInnerHTML={{
                                                 __html: renderTags(val.comment),
                                             }} />
