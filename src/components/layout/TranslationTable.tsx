@@ -83,12 +83,12 @@ interface IProps {
   setFromEditorMenu: any,
   notConfirmed: any,
   setNotConfirmed: Function,
-  setCommentId: Function,
+  setSearchedId: Function,
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setCommentId }: IProps) => {
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -1748,7 +1748,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleClearFilters = (e: any) => {
-    setCommentId("")
+    setSearchedId("")
     setValue("");
     setTargetValue("");
     setReplaceValue("");
