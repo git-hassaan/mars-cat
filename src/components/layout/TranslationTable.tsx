@@ -2145,7 +2145,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         {appState?.selectedFile?.mtConverted == 0 &&
           <Box style={{
             background: "#cde5f8",
-            padding: "15px",
+            padding: "10px",
+            fontSize: "12px",
             color: "#4949ce",
             textAlign: "center",
             textTransform: "uppercase"
