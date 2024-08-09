@@ -426,14 +426,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const parseEngines = () => {
-        let engineResult = headerData.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-        let engines = engineResult ? engineResult.engines : [];
+        let sameLanguageEngines = headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+        let engines = sameLanguageEngines.find((itm: any) => itm.engines.length > 0)?.engines;
         let parsedEngines = [];
 
         for (let i = 0; i < engines.length; i++) {
             parsedEngines.push({ name: engines[i] });
         }
-
         return parsedEngines;
     };
 
