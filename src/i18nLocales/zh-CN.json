@@ -84,6 +84,7 @@
         "noSplit": "cn-Cannot Split a Segment with single sentence",
         "emptyCannotConfirmed": "cn-Empty Segment cannot be Confirmed",
         "mtEnableAlert": "cn-Machine Translation is not allowed",
+        "noEngineFound": "cn-No engine available for selected pair language.",
         "splitAlert": "cn-Multiple segements cannot be splitted",
         "singleSplitAlert": "cn-Place the cursor on the source text where you want to split it",
         "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it and press enter.",
