@@ -2340,7 +2340,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   </LightTooltip>
                                 ) : (
                                   row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
-                                    <LightTooltip placement="bottom" title={headerData && headerData?.engines.find((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.engines[0]}>
+                                    <LightTooltip placement="bottom" title={headerData && headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.find((itm: any) => itm.engines.length > 0)?.engines[0]}>
                                       <div>
                                         {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                       </div>
