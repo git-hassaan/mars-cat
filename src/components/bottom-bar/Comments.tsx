@@ -73,7 +73,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId }: IPr
             if (tl && fileId && id) {
                 GetComments({
                     variables: {
-                        id: appState.selectedRow?.id || 0,
+                        id: appState?.selected || appState.selectedRow?.id || 0,
                         projectId: id,
                         fileId: parseInt(fileId),
                         tl: tl ? tl : "",
@@ -83,7 +83,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId }: IPr
                 });
             }
         }
-    }, [appState.selectedLanguage, expanded, value, appState.selectedRow.id]);
+    }, [appState.selectedLanguage, expanded, value, appState.selected, appState.selectedRow.id]);
 
     useEffect(() => {
         if (data) {
