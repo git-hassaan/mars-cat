@@ -73,7 +73,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId }: IPr
             if (tl && fileId && id) {
                 GetComments({
                     variables: {
-                        id: appState?.selected || appState.selectedRow?.id || 0,
+                        id: appState?.selected || 0,
                         projectId: id,
                         fileId: parseInt(fileId),
                         tl: tl ? tl : "",
