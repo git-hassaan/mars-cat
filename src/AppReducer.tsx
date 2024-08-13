@@ -1059,7 +1059,6 @@ const confirmData = (state: IAppState, action: IAction) => {
 
           const currentRow: any = document.getElementById('custom-editor' + row.id);
 
-
           // Prevent AP status from appearing to first encountered propagated segments in selectedSegments
           if (!alreadyFoundProp.some((item: any) => item.source === row.source)) {
             alreadyFoundProp.push(row)
@@ -1071,26 +1070,19 @@ const confirmData = (state: IAppState, action: IAction) => {
 
           matchingRows.forEach((matchingRow: any) => {
             matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-            // if (!alreadyFoundProp.some((item: any) => item.id === matchingRow.id)) {
-            // const rowTarget = document.getElementById("custom-editor" + row.id)?.innerHTML;
-            // matchingRow.target = rowTarget;
 
             let editorHTML: any = document.getElementById(
               "custom-editor" + matchingRow.id
             );
 
-            editorHTML.innerHTML = currentRow.innerHTML;
-            matchingRow.target = currentRow.innerHTML;
-            // matchingRow.state = row.state;
-            // matchingRow.tStatusType = row.tStatusType;
+            editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
 
             if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
 
-            // matchingRow.tStatusValue = "";
-            // }
           });
         }
         else {
@@ -1100,7 +1092,7 @@ const confirmData = (state: IAppState, action: IAction) => {
             let editorHTML: any = document.getElementById(
               "custom-editor" + row.id
             );
-            row.target = editorHTML.innerHTML;
+            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
           }
         }
 
