@@ -469,7 +469,7 @@ const ActionWraper = ({
         payload: uniqueRowsToSave,
       });
 
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
     } else {
       setNotConfirmed(true);
