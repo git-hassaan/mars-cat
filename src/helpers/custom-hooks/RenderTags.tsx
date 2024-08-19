@@ -44,8 +44,8 @@ export const renderTags = (codeText: string) => {
     const langDirection: any = getLanguageDirection(codeText);
 
     // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
-    // &nbsp; and ZeroWidthSpace is removed and medium mathematical space is added to prevent double whitespace and line-break issues. 
-    codeText = codeText.replace(/(?<!<(del|div|img|mark|span)[^>]*.*?) (?![^>]*?<\/(del|div|img|mark|span)>)/g, "&#8287;");
+    // &nbsp; and ZeroWidthSpace is removed and "&#32;" space is added to prevent double whitespace and line-break issues. 
+    codeText = codeText.replace(/(?<!<(del|div|img|mark|span)[^>]*.*?) (?![^>]*?<\/(del|div|img|mark|span)>)/g, "&#32;");
 
     {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
     codeText = handleHtmlParsedTags(codeText);
