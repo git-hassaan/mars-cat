@@ -1887,7 +1887,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (actionState.trackChanges) {
       e.preventDefault();
       const text = e.clipboardData.getData('text/plain');
-
       const selection: any = document.getSelection();
       const range = selection.getRangeAt(0);
 
@@ -1907,9 +1906,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         range.insertNode(pastedNode);
       }
       else {
-        // No selection, insert the pasted text with <ins> tags
-        const modifiedText = `<ins>${renderTags(text)}</ins>`;
+        // No selection, insert the pasted text with <ins> tags:
+        // Prevent html tags from being rendered:
+        const escapedText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
+        const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
         document.execCommand('insertHTML', false, modifiedText);
+
       }
     }
   }
