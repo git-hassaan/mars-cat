@@ -2199,7 +2199,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
-                            className={classes.hideCursor}
+                            // className={classes.hideCursor}
+                            className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                             onContextMenu={() => {
                               appDispatch({
                                 type: "SET_SELECTED", payload: row.id
