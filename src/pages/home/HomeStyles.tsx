@@ -636,7 +636,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         textStyles: {
             fontSize: '13px',
             color: '#494949',
-            padding: '6px 8px 6px 8px'
+            padding: '6px 8px 6px 8px',
+            wordBreak: 'break-word'
         },
         statusCell: {
             display: 'flex',
@@ -837,6 +838,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             minWidth: '88%'
         },
         sourceText: {
+            wordBreak: 'break-word',
             '& del': {
                 position: 'relative',
                 backgroundColor: '#fdcfcf',
@@ -867,6 +869,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         boldTarget: {
             fontWeight: "bold",
+            wordBreak: 'break-word'
         },
         spanStyle: {
             display: 'contents',
