@@ -922,7 +922,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                 size="small"
                                                                 placeholder={t('segmentDataBox.sourceTerm') as any}
                                                                 value={tbSource}
-                                                                onChange={(e) => setTbSource(e.target.value.replace(/\u200B/g, ''))}
+                                                                onChange={(e) => setTbSource(e.target.value)}
                                                                 className={classes.tbTextFeild}
                                                             />
                                                         </Box>
