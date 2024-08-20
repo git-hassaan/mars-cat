@@ -1884,9 +1884,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handlePasteText = (e: any) => {
+    e.preventDefault();
+    const text = e.clipboardData.getData('text/plain');
+
+    // Remove span tags with specific color and prevent HTML tags from being rendered
+    const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
+    const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
     if (actionState.trackChanges) {
-      e.preventDefault();
-      const text = e.clipboardData.getData('text/plain');
       const selection: any = document.getSelection();
       const range = selection.getRangeAt(0);
 
@@ -1902,21 +1907,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
 
         const pastedNode = document.createElement("ins");
-        pastedNode.innerHTML = renderTags(text);
+        pastedNode.innerHTML = renderTags(escapedText);
         range.insertNode(pastedNode);
-      }
-      else {
+      } else {
         // No selection, insert the pasted text with <ins> tags:
-        // Prevent html tags from being rendered:
-        const escapedText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
         const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
         const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
-        document.execCommand('insertHTML', false, modifiedText);
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = modifiedText;
+        const nodes = Array.from(tempDiv.childNodes);
 
+        nodes.forEach(node => range.insertNode(node));
       }
+    } else {
+      // When track changes are off, insert plain text
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = escapedText;
+      const nodes = Array.from(tempDiv.childNodes);
+
+      // If there's no selection, insert the text at the cursor position
+      const selection: any = document.getSelection();
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      nodes.forEach(node => range.insertNode(node));
     }
-  }
+  };
+
 
   function CustomNoRowsOverlay() {
     return (
@@ -2070,14 +2087,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   {/* To mark out XML tags in source: */ }
   const markXMLTags = (source: any) => {
-
-    let updatedSource = source.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;br&gt;/g, '<span style="color:#b4b4b4">&lt;br&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)br&gt;/g, '<span style="color:#b4b4b4">&lt;\/br&gt;</span>');
-    return updatedSource;
+    return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
   }
 
   {/* To remove XML tags in target: */ }
