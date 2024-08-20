@@ -2456,7 +2456,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               /> : */}
                             <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
-                                __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
+                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
+
                               }}
                             />
                             {/* } */}
