@@ -289,6 +289,7 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
             variables: {
                 id: headerData?.id,
                 readonly: roVal == "1" ? 1 : 0,
+                role: role,
                 fileId: fileId + "",
                 tl: urlLangVal ? urlLangVal : "",
                 service: type?.toLowerCase(),
