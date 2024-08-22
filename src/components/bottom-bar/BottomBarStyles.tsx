@@ -239,9 +239,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#ffffff !important'
             }
         },
-        searchTab: {
-            display: 'flex'
-        },
         searchCell: {
             wordBreak: 'break-word'
         }
