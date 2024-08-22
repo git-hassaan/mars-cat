@@ -457,7 +457,20 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         setFileName(name);
         setFileId(item.id);
 
-        navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&start=${startVal}&end=${endVal}`);
+        // Check if the current fileName has changed
+        if (fileName !== name) {
+            // If the current `tl` value is present in the `tls` array of the new file
+            if (item.tls.includes(langVal.code)) {
+                // No need to update `tl`, keep the current value
+                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
+            } else {
+                // `tl` not present in the `tls` array, so update `tl` to the first element of `tls`
+                navigate(`/home?projectId=${projectId}&tl=${item.tls[0]}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
+            }
+        } else {
+            // Default case with &start and &end in the URL
+            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&start=${startVal}&end=${endVal}`);
+        }
     };
 
     const [firstTimeLoad, setFirstTimeLoad] = useState(false);
