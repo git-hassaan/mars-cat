@@ -64,6 +64,7 @@ import ReplyIcon from '@material-ui/icons/Reply';
 import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import { diffWords } from "diff";
 
 
 interface IProps {
@@ -656,6 +657,27 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }
 
+    const markDifferencesInTM = (text: any) => {
+
+        // <<<<<<<<<< Confirm color schem of ins and del from faizan bhai >>>>>>>>>>
+
+        const source = appState.selectedRow.source;
+        const diff = diffWords(source, text);
+
+        const updatedText = diff.map((part: any) => {
+            if (part.added) {
+                return `<ins>${part.value}</ins>`;
+            } else if (part.removed) {
+                return `<del>${part.value}</del>`;
+            } else {
+                return part.value;
+            }
+        }).join('');
+
+        return updatedText;
+    }
+
+
 
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
@@ -796,7 +818,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             <div
                                                                                                 className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
-                                                                                                    __html: renderTags(row.sourceText),
+                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText)),
                                                                                                 }}
                                                                                             />
                                                                                         </Typography>
