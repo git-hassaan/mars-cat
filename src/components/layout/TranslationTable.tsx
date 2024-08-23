@@ -2042,8 +2042,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               div.appendChild(img);
             }
           });
-
-          handleInput(event, appState.selectedRow)
+          const selectedRow: any = appState.data?.find((item: any) => item.id === id);
+          handleInput(event, selectedRow)
         }, 200);
       }
     }
