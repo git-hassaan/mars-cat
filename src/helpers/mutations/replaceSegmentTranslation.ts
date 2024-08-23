@@ -51,6 +51,7 @@ const REPLACE_SEGMENT_TRANSLATION = gql`
           tSegmentId
           key
           source
+          sourcePlain
           target
           words
           state

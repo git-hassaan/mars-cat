@@ -81,6 +81,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                     segmentCount: segmentCount,
                     isPropagationOn: segments.isPropagationOn,
                     source: segments.source,
+                    sourcePlain: segments.sourcePlain,
                     target: segments.target,
                     state: segments.state,
                     //  words: segments.words,
