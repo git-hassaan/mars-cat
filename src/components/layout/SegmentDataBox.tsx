@@ -658,9 +658,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }
 
     const markDifferencesInTM = (text: any) => {
-
-        // <<<<<<<<<< Confirm color schem of ins and del from faizan bhai >>>>>>>>>>
-
         const source = appState.selectedRow.source;
         const diff = diffWords(source, text);
 
@@ -673,7 +670,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 return part.value;
             }
         }).join('');
-
         return updatedText;
     }
 

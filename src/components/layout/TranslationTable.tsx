@@ -1891,10 +1891,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
     const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    if (actionState.trackChanges) {
-      const selection: any = document.getSelection();
-      const range = selection.getRangeAt(0);
+    const selection: any = document.getSelection();
+    const range = selection.getRangeAt(0);
 
+    if (actionState.trackChanges) {
       if (!selection.isCollapsed) {
         const selectedText = range.extractContents();
         const isAlreadyMarked = selectedText.querySelector('ins') !== null;
@@ -1923,14 +1923,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // When track changes are off, insert plain text
 
       const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = escapedText;
-      const nodes = Array.from(tempDiv.childNodes);
+      tempDiv.innerHTML = renderTags(escapedText);
+
+      // Handle the insertion carefully to avoid disrupting the content order
+      const fragment = document.createDocumentFragment();
+      while (tempDiv.firstChild) {
+        fragment.appendChild(tempDiv.firstChild);
+      }
 
       // If there's no selection, insert the text at the cursor position
-      const selection: any = document.getSelection();
-      const range = selection.getRangeAt(0);
+
       range.deleteContents();
-      nodes.forEach(node => range.insertNode(node));
+      range.insertNode(fragment);
     }
   };
 
