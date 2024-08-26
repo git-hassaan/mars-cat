@@ -80,6 +80,7 @@ const Home = () => {
 
         let id = getQueryParam('id');
         let isRO = getQueryParam('ro');
+        let role = getQueryParam('role');
 
         let fileId = getQueryParam('fileId');
         let tl = getQueryParam('tl');
@@ -104,6 +105,7 @@ const Home = () => {
                 variables: {
                     id: id,
                     readonly: isRO == "1" ? 1 : 0,
+                    role: role,
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
@@ -117,6 +119,7 @@ const Home = () => {
                 variables: {
                     id: projectId,
                     readonly: isRO == "1" ? 1 : 0,
+                    role: role,
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),

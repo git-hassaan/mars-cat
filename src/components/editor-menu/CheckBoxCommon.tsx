@@ -633,12 +633,12 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
                         />
                     }
                 />
-                <IconButton
+                {/* <IconButton
                     className={classes.iconStyles}
                     onClick={() => handleOpen("GO")}
                 >
                     <SettingsIcon />
-                </IconButton>
+                </IconButton> */}
             </Box>
             <Box display={"flex"}>
                 <FormControlLabel

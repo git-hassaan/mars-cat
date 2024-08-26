@@ -44,11 +44,22 @@ export const useStyles = makeStyles((theme: Theme) =>
         translationTable: {
             '& tr.active': {
                 backgroundColor: '#FCF5ED',
-                borderLeft: '2px solid #F77D3D'
             },
             '& tr td': {
                 '&:nth-child(1)': {
-                    minWidth: 50
+                    minWidth: 50,
+                    position: 'relative', // Ensure the element can properly position the ::before element
+                    '&.active': {
+                        '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: '2px',
+                            backgroundColor: '#F77D3D',
+                        },
+                    },
                 },
                 '&:nth-child(2)': {
                     width: '40%',
@@ -90,7 +101,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .space': {
                 '& tr td': {
                     fontFamily: 'marseditor, Roboto !important',
-                },
+                }
             },
         },
         fieldWrap: {
@@ -625,7 +636,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         textStyles: {
             fontSize: '13px',
             color: '#494949',
-            padding: '6px 8px 6px 8px'
+            padding: '6px 8px 6px 8px',
+            wordBreak: 'break-word'
         },
         statusCell: {
             display: 'flex',
@@ -826,6 +838,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             minWidth: '88%'
         },
         sourceText: {
+            wordBreak: 'break-word',
             '& del': {
                 position: 'relative',
                 backgroundColor: '#fdcfcf',
@@ -856,6 +869,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         boldTarget: {
             fontWeight: "bold",
+            wordBreak: 'break-word'
         },
         spanStyle: {
             display: 'contents',

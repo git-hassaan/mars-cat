@@ -268,7 +268,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                             {concordanceData.map((row: any, index: number) => (
                                                 <TableRow key={index}>
                                                     <TableCell>{row.id}</TableCell>
-                                                    <TableCell>
+                                                    <TableCell className={classes.searchCell}>
                                                         <div
                                                             dangerouslySetInnerHTML={{
                                                                 __html: renderTags(row.source),
@@ -308,16 +308,10 @@ const SearchTab = ({ value, appState, appDispatch, headerData }: IProps) => {
                                                         </Box>
                                                     </TableCell>
 
-                                                    <LightTooltip
-                                                        title={t('segmentDataBox.pasteMatches') as any}
-                                                        placement="bottom"
-                                                        arrow
-                                                    >
-                                                        <TableCell onClick={(e) => handleClick(e, row)}
-                                                            dangerouslySetInnerHTML={{
-                                                                __html: renderTags(row.target),
-                                                            }} />
-                                                    </LightTooltip>
+                                                    <TableCell className={classes.searchCell} onClick={(e) => handleClick(e, row)}
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: renderTags(row.target),
+                                                        }} />
                                                 </TableRow>
                                             ))}
                                         </TableBody>

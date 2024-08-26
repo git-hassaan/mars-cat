@@ -17,6 +17,7 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($id:Int
         tSegmentId
         key
         source
+        sourcePlain
         target
         words
         state

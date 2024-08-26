@@ -64,6 +64,7 @@ import ReplyIcon from '@material-ui/icons/Reply';
 import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import { diffWords } from "diff";
 
 
 interface IProps {
@@ -483,7 +484,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
-        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && appState.selectedRow.source.includes(tbSource))) {
+        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && appState.selectedRow.sourcePlain.includes(tbSource))) {
             let temp = translationData;
 
             let tempArr: any = [];
@@ -656,6 +657,23 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }
 
+    const markDifferencesInTM = (text: any) => {
+        const source = appState.selectedRow.source;
+        const diff = diffWords(source, text);
+
+        const updatedText = diff.map((part: any) => {
+            if (part.added) {
+                return `<ins>${part.value}</ins>`;
+            } else if (part.removed) {
+                return `<del>${part.value}</del>`;
+            } else {
+                return part.value;
+            }
+        }).join('');
+        return updatedText;
+    }
+
+
 
     return (
         <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
@@ -796,7 +814,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             <div
                                                                                                 className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
-                                                                                                    __html: renderTags(row.sourceText),
+                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText)),
                                                                                                 }}
                                                                                             />
                                                                                         </Typography>
@@ -815,36 +833,41 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                         }}
                                                                                                     />
                                                                                                 </Box>
-                                                                                            </LightTooltip></Box>
+                                                                                            </LightTooltip>
+                                                                                        </Box>
 
-                                                                                        <Box className={classes.metaStyles}>
-                                                                                            <Box className={classes.metaText}>
-                                                                                                {row.lastModified}
-                                                                                            </Box>
+                                                                                        <LightTooltip
+                                                                                            title={
+                                                                                                <React.Fragment>
+                                                                                                    <Typography
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> {row?.tmName}</Typography>
+                                                                                                    <Typography
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row?.lastModified}</Typography>
+                                                                                                    <Typography
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> {row?.contributor}</Typography>
+                                                                                                    <Typography
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> {row?.lastModified}</Typography>
+                                                                                                    <Typography
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
+                                                                                                </React.Fragment>
+                                                                                            }
+                                                                                            placement="bottom-end"
+                                                                                            arrow
+                                                                                        >
+                                                                                            <Box className={classes.metaStyles}>
+                                                                                                <Box className={classes.metaText}>
+                                                                                                    {row?.lastModified}
+                                                                                                </Box>
 
-                                                                                            <LightTooltip
-                                                                                                title={
-                                                                                                    <React.Fragment>
-                                                                                                        <Typography
-                                                                                                            className={classes.tooltipStyles}><b>{t('segmentDataBox.origin')}:</b> {row?.tmName}</Typography>
-                                                                                                        <Typography
-                                                                                                            className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedOn')}:</b> {row?.lastModified}</Typography>
-                                                                                                        <Typography
-                                                                                                            className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> {row?.contributor}</Typography>
-                                                                                                        <Typography
-                                                                                                            className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> {row?.lastModified}</Typography>
-                                                                                                        <Typography
-                                                                                                            className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
-                                                                                                    </React.Fragment>
-                                                                                                }
-                                                                                                placement="bottom-start"
-                                                                                                arrow
-                                                                                            >
                                                                                                 <Box className={classes.metaText}>
                                                                                                     {row?.contributor}
                                                                                                 </Box>
-                                                                                            </LightTooltip>
-                                                                                        </Box>
+
+                                                                                                <Box className={classes.metaText}>
+                                                                                                    {row?.tmName}
+                                                                                                </Box>
+                                                                                            </Box>
+                                                                                        </LightTooltip>
 
                                                                                     </TableCell>
                                                                                 </TableRow>

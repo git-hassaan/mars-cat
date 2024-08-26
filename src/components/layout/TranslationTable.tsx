@@ -1884,13 +1884,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handlePasteText = (e: any) => {
+    e.preventDefault();
+    const text = e.clipboardData.getData('text/plain');
+
+    // Remove span tags with specific color and prevent HTML tags from being rendered
+    const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
+    const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const selection: any = document.getSelection();
+    const range = selection.getRangeAt(0);
+
     if (actionState.trackChanges) {
-      e.preventDefault();
-      const text = e.clipboardData.getData('text/plain');
-
-      const selection: any = document.getSelection();
-      const range = selection.getRangeAt(0);
-
       if (!selection.isCollapsed) {
         const selectedText = range.extractContents();
         const isAlreadyMarked = selectedText.querySelector('ins') !== null;
@@ -1903,16 +1907,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
 
         const pastedNode = document.createElement("ins");
-        pastedNode.innerHTML = renderTags(text);
+        pastedNode.innerHTML = renderTags(escapedText);
         range.insertNode(pastedNode);
+      } else {
+        // No selection, insert the pasted text with <ins> tags:
+        const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
+        const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = modifiedText;
+        const nodes = Array.from(tempDiv.childNodes);
+
+        nodes.forEach(node => range.insertNode(node));
       }
-      else {
-        // No selection, insert the pasted text with <ins> tags
-        const modifiedText = `<ins>${renderTags(text)}</ins>`;
-        document.execCommand('insertHTML', false, modifiedText);
+    } else {
+      // When track changes are off, insert plain text
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = renderTags(escapedText);
+
+      // Handle the insertion carefully to avoid disrupting the content order
+      const fragment = document.createDocumentFragment();
+      while (tempDiv.firstChild) {
+        fragment.appendChild(tempDiv.firstChild);
       }
+
+      // If there's no selection, insert the text at the cursor position
+
+      range.deleteContents();
+      range.insertNode(fragment);
     }
-  }
+  };
+
 
   function CustomNoRowsOverlay() {
     return (
@@ -2017,8 +2042,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               div.appendChild(img);
             }
           });
-
-          handleInput(event, appState.selectedRow)
+          const selectedRow: any = appState.data?.find((item: any) => item.id === id);
+          handleInput(event, selectedRow)
         }, 200);
       }
     }
@@ -2066,14 +2091,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   {/* To mark out XML tags in source: */ }
   const markXMLTags = (source: any) => {
-
-    let updatedSource = source.replace(/&lt;p&gt;/g, '<span style="color:#b4b4b4">&lt;p&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)p&gt;/g, '<span style="color:#b4b4b4">&lt;\/p&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;strong&gt;/g, '<span style="color:#b4b4b4">&lt;strong&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)strong&gt;/g, '<span style="color:#b4b4b4">&lt;\/strong&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;br&gt;/g, '<span style="color:#b4b4b4">&lt;br&gt;</span>');
-    updatedSource = updatedSource.replace(/&lt;(\/|&sol;)br&gt;/g, '<span style="color:#b4b4b4">&lt;\/br&gt;</span>');
-    return updatedSource;
+    return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
   }
 
   {/* To remove XML tags in target: */ }
@@ -2195,7 +2213,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onKeyDown={(e: any) => preventInput(e)}
                             onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
-                            className={classes.hideCursor}
+                            // className={classes.hideCursor}
+                            className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                             onContextMenu={() => {
                               appDispatch({
                                 type: "SET_SELECTED", payload: row.id
@@ -2455,7 +2474,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                               /> : */}
                             <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
-                                __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
+                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
+
                               }}
                             />
                             {/* } */}

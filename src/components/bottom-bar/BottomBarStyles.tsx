@@ -239,6 +239,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 color: '#ffffff !important'
             }
         },
+        searchCell: {
+            wordBreak: 'break-word'
+        }
     }),
 );
 
