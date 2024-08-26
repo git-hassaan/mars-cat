@@ -597,8 +597,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
           // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '').trim();
 
-          editorHTML.innerHTML = renderTags(row.source);
-          row.target = row.source;
+          editorHTML.innerHTML = renderTags(row.sourcePlain);
+          row.target = row.sourcePlain;
 
           // if (proofreadMode && isTrackChanges) {
           // editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
