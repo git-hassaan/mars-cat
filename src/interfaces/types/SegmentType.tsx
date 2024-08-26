@@ -3,7 +3,6 @@ export interface ISegment {
   isPropagationOn: number;
   target: string;
   source: any;
-  sourcePlain: any;
   id: number;
   sl: string;
   tl: string;
