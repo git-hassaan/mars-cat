@@ -703,13 +703,15 @@ export const useStyles = makeStyles((theme: Theme) =>
             fontSize: '13px',
             color: '#494949',
             paddingRight: '6px',
-            minWidth: '43%'
+            minWidth: '43%',
+            wordBreak: 'break-word'
         },
         tbTargetText: {
             fontSize: '13px',
             color: '#494949',
             paddingLeft: '6px',
-            minWidth: '43%'
+            minWidth: '43%',
+            wordBreak: 'break-word'
         },
         tbComment: {
             display: 'flex',
