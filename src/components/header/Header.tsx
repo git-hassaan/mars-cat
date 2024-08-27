@@ -685,7 +685,8 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                                 }}
                             >
                                 {(headerData?.services && headerData?.services.length > 0) && headerData.services.map((item: any, idx: number) => {
-                                    return <MenuItem key={idx} disabled={service === item?.name.toLowerCase()} onClick={() => selectService(item)}>{item?.name}</MenuItem>
+                                    if (item.code !== "")
+                                        return <MenuItem key={idx} disabled={service === item?.name.toLowerCase()} onClick={() => selectService(item)}>{item?.name}</MenuItem>
                                 })}
                             </Menu>
 
