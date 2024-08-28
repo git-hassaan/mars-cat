@@ -1986,7 +1986,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const getLanguageStyle = (str: string) => {
     const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
       'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
-    const lang = str.split("-");
+    const lang = str?.split("-");
     if (rightLang.find((item: any) => item === lang[0])) {
       const styl: any = { direction: 'rtl', textAlign: 'right' };
       return styl;
