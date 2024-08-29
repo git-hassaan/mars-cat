@@ -1883,7 +1883,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setTimeout(() => handleCopySourceToTarget(row), 0);
   };
 
-  const handlePasteText = (e: any) => {
+  const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
     const text = e.clipboardData.getData('text/plain');
 
@@ -1936,6 +1936,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       range.deleteContents();
       range.insertNode(fragment);
     }
+
+    const selectedRow = document.getElementById('custom-editor' + row.id);
+    const rowHTML = selectedRow?.innerHTML;
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: appState.selectedRow.id,
+        history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+        state: row.state,
+        tStatusType: row.tStatusType,
+        tStatusValue: row.tStatusValue,
+      },
+    });
   };
 
 
@@ -2463,7 +2476,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onSelect={() => HandleFormatButtons(row.id, appState)}
                             onMouseOver={() => { setLock(row.isLocked) }}
-                            onPaste={(e) => handlePasteText(e)}
+                            onPaste={(e) => handlePasteText(e, row)}
                           >
                             {/* {row.isLocked ?
                               <div
