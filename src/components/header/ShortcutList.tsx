@@ -13,6 +13,8 @@ const shortcutList = [
   { name: "shortcuts.relatedSearch", wkey: "Alt + F", mkey: "Opt + F" },
   { name: "shortcuts.selectAll", wkey: "Ctrl + A", mkey: "Cmd + A" },
   { name: "shortcuts.nextTextRange", wkey: "Tab", mkey: "Tab" },
+  { name: "shortcuts.nextPage", wkey: "Ctrl + ↓", mkey: "Cmd + ↓" },
+  { name: "shortcuts.previousPage", wkey: "Ctrl + ↑", mkey: "Cmd + ↑" },
   { name: "shortcuts.applyMachineTranslation", wkey: "F1", mkey: "F1" },
   { name: "shortcuts.multiEngineMachineTranslation", wkey: "F2", mkey: "F2" },
   { name: "shortcuts.lock", wkey: "Ctrl + L", mkey: "Cmd + L" },
