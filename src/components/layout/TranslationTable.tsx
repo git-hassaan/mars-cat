@@ -1846,7 +1846,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue,setTempPage)
     }
     else {
       event.preventDefault();
@@ -2437,7 +2437,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue)
+                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue,setTempPage)
                             }}
                             onClick={(e: any) => {
                               appDispatch({

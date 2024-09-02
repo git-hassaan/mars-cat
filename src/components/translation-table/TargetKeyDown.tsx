@@ -15,10 +15,22 @@ const TargetKeyDown = (
   setMTAlert: any,
   changeTab: Function,
   setValue: Function,
-  setTargetValue: Function
+  setTargetValue: Function,
+  setTempPage: Function
 ) => {
-  var code = event?.keyCode;
 
+  var code = event?.keyCode;
+  const refreshFocus = (id: any) => {
+    const divToFocus = document.getElementById('custom-editor' + id);
+    if (divToFocus) {
+      setTimeout(() => {
+        divToFocus.blur();
+        divToFocus.focus();
+      }, 100);
+    }
+  };
+
+  // Merge Segments (Ctrl + M)
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     setRestrictSave(true);
@@ -28,6 +40,7 @@ const TargetKeyDown = (
     }
   }
 
+  // Copy Source to Target (Ctrl + I)
   if (code === 73 && (event?.ctrlKey || event.metaKey)) {
     event.preventDefault();
     appDispatch({
@@ -49,19 +62,16 @@ const TargetKeyDown = (
     });
   }
 
+  // Clear Target (Ctrl + D)
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
-
-
     let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
     let rowVal = rowHtml.innerHTML;
     let rowState = appState.selectedRow.state;
-
     appDispatch({
       type: "CLEAR",
       payload: appState,
     });
-
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
@@ -75,6 +85,7 @@ const TargetKeyDown = (
     });
   }
 
+  // Concordance Search (F3)
   if (code === 114) {
     event?.preventDefault();
     const text: any = window.getSelection()?.toString();
@@ -84,15 +95,7 @@ const TargetKeyDown = (
     });
   }
 
-  // Insert Tag F8
-  // if (code === 119) {
-  //   event?.preventDefault();
-  //   appDispatch({
-  //     type: "SHOW_CODE", payload: false,
-  //   });
-  // }
-
-  // Tab
+  // Next Text Range (Tab)
   if (code === 9) {
     event?.preventDefault();
     menuData("next_text_range");
@@ -104,17 +107,7 @@ const TargetKeyDown = (
     menuData("extendSelection");
   }
 
-  const refreshFocus = (id: any) => {
-    const divToFocus = document.getElementById('custom-editor' + id);
-    if (divToFocus) {
-      setTimeout(() => {
-        divToFocus.blur();
-        divToFocus.focus();
-      }, 100);
-    }
-  };
-
-  // Apply Machine Transition F1
+  // Apply Machine Transition (F1)
   if (code === 112) {
     event?.preventDefault();
     if (headerData.isMTEnabled) {
@@ -124,20 +117,21 @@ const TargetKeyDown = (
     }
   }
 
-  // Lock 
+  // Lock Segment (Ctrl + L) 
   if (code === 76 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("lock");
     refreshFocus(appState.selected)
   }
 
-  // Unlock
+  // Unlock Segment (Ctrl + K)
   if (code === 75 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("unlock");
     refreshFocus(appState.selected)
   }
 
+  // Confirm Segment (Ctrl + Enter)
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     const selectedRows = appState.selectedSegments.length > 1
@@ -154,21 +148,25 @@ const TargetKeyDown = (
     }
   }
 
+  // Reviewed Segment (Alt + Enter)
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     menuData("reviewed");
   }
 
+  // Rejected Segment (Alt + P)
   if (code === 80 && (event?.altKey || event.metaKey)) {
     event?.preventDefault();
     menuData("rejected");
   }
 
+  // Approved Segment (Alt + A)
   if (code === 65 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     menuData("approved");
   }
 
+  // Unlock Segment (Ctrl + K)
   if (code === 120 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     appDispatch({
@@ -177,6 +175,7 @@ const TargetKeyDown = (
     });
   }
 
+  // Toggle Trackchanges (Alt + F9)
   if (code === 120 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     appDispatch({
@@ -185,6 +184,7 @@ const TargetKeyDown = (
     });
   }
 
+  // Add New Term in TB (F4)
   if (code === 115) {
     event?.preventDefault();
     const text: any = window.getSelection()?.toString();
@@ -195,7 +195,7 @@ const TargetKeyDown = (
     setToggle({ seg: "tm|tb", id: '', textInput: '' });
   }
 
-  // Add Notes (QueryLog, Alt + M)
+  // Add Notes in Query Log (Alt + M)
   if (code === 77 && (event?.altKey || event.metaKey)) {
     event?.preventDefault();
     changeTab(appState.selectedSegments.length > 1 ? 0 : appState.selectedRow.id);
@@ -226,5 +226,34 @@ const TargetKeyDown = (
       // searchField?.focus();
     }
   }
+
+  // Toggle Pages (Ctrl + ↓ OR Ctrl + ↑)
+  if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey)) {
+
+    event?.preventDefault()
+    const { totalPages, currentPage } = appState.pagination[0];
+
+    if (code === 38 && currentPage !== 1) {
+      // Previous Page
+      setTempPage(currentPage - 1);
+      window.scrollTo(0, 0);
+    } else if (code === 40 && currentPage !== totalPages) {
+      // Next page
+      setTempPage(currentPage + 1);
+      window.scrollTo(0, 0);
+    }
+
+  }
+
+
+
+  // Insert Tag F8
+  // if (code === 119) {
+  //   event?.preventDefault();
+  //   appDispatch({
+  //     type: "SHOW_CODE", payload: false,
+  //   });
+  // }
+
 };
 export default TargetKeyDown;
