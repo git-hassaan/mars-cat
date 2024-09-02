@@ -14,7 +14,8 @@ import {
   FormControlLabel,
   Checkbox,
   Tooltip,
-  Snackbar
+  Snackbar,
+  Divider
 } from "@material-ui/core";
 import { ArrowDropDownIcon } from "src/material-ui";
 import { IButton } from "./Interfaces";
@@ -1124,6 +1125,14 @@ const ActionWraper = ({
                       }
                   }
                 >
+                  {item.type === "BATCH_TASK" &&
+                    <Box>
+                      <Box paddingX={2} marginBottom={0.5} color={'black'} fontSize={13}>
+                        {t('editorMenu.allPagesActions')}
+                      </Box>
+                      <Divider />
+                    </Box>
+                  }
                   {item.options.map((option: any) => (
                     <Box>
                       {item.type === "ALL_SEGMENTS" ? (
@@ -1160,7 +1169,8 @@ const ActionWraper = ({
                         </MenuItem>
                       )}
                     </Box>
-                  ))}
+                  ))
+                  }
                 </Menu>
               )}
             </Box>

@@ -75,10 +75,10 @@
         "translateThis": "cn-Translate this Segment",
         "translateAll": "cn-Translate current page",
         "acceptAndMove": "cn-Accept Change and Move to Next (Ctrl+F9)",
-        "acceptChanges": "cn-Accept Segments Changes",
+        "acceptPageChanges": "cn-Accept Changes on Current Page",
         "acceptAllChanges": "cn-Accept All Changes",
         "rejectAndMove": "cn-Reject Change and Move to Next (Alt+F9)",
-        "rejectChanges": "cn-Reject Segments Changes",
+        "rejectPageChanges": "cn-Reject Changes on Current Page",
         "rejectAllChanges": "cn-Reject All Changes",
         "accept": "cn-Accept",
         "reject": "cn-Reject",
@@ -91,7 +91,9 @@
         "singleSplitAlert": "cn-Place the cursor on the source text where you want to split it",
         "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it and press enter.",
         "preTranslate": "cn-Pre-translate current page",
-        "splitLocked": "cn-Cannot split locked segments"
+        "splitLocked": "cn-Cannot split locked segments",
+        "batchTask":"cn-Batch Tasks",
+        "allPagesActions": "cn-ALL PAGES ACTIONS"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
