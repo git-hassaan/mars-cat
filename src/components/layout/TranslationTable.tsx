@@ -1846,7 +1846,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue,setTempPage)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
     }
     else {
       event.preventDefault();
@@ -1886,69 +1886,74 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
     const text = e.clipboardData.getData('text/plain');
+    if (text !== "") {
+      // Remove span tags with specific color and prevent HTML tags from being rendered
+      const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
+      const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    // Remove span tags with specific color and prevent HTML tags from being rendered
-    const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
-    const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const selection: any = document.getSelection();
+      const range = selection.getRangeAt(0);
 
-    const selection: any = document.getSelection();
-    const range = selection.getRangeAt(0);
+      if (actionState.trackChanges) {
+        if (!selection.isCollapsed) {
+          const selectedText = range.extractContents();
+          const isAlreadyMarked = selectedText.querySelector('ins') !== null;
 
-    if (actionState.trackChanges) {
-      if (!selection.isCollapsed) {
-        const selectedText = range.extractContents();
-        const isAlreadyMarked = selectedText.querySelector('ins') !== null;
+          if (!isAlreadyMarked) {
+            const deletedText = document.createElement("del");
+            deletedText.appendChild(selectedText);
+            range.deleteContents();
+            range.insertNode(deletedText);
+          }
 
-        if (!isAlreadyMarked) {
-          const deletedText = document.createElement("del");
-          deletedText.appendChild(selectedText);
-          range.deleteContents();
-          range.insertNode(deletedText);
+          const pastedNode = document.createElement("ins");
+          pastedNode.innerHTML = renderTags(escapedText);
+          range.insertNode(pastedNode);
+        } else {
+          // No selection, insert the pasted text with <ins> tags:
+          const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
+          const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = modifiedText;
+          const nodes = Array.from(tempDiv.childNodes);
+
+          nodes.forEach(node => range.insertNode(node));
+        }
+      } else {
+        // When track changes are off, insert plain text
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = renderTags(escapedText);
+
+        // Handle the insertion carefully to avoid disrupting the content order
+        const fragment = document.createDocumentFragment();
+        while (tempDiv.firstChild) {
+          fragment.appendChild(tempDiv.firstChild);
         }
 
-        const pastedNode = document.createElement("ins");
-        pastedNode.innerHTML = renderTags(escapedText);
-        range.insertNode(pastedNode);
-      } else {
-        // No selection, insert the pasted text with <ins> tags:
-        const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
-        const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = modifiedText;
-        const nodes = Array.from(tempDiv.childNodes);
+        // If there's no selection, insert the text at the cursor position
 
-        nodes.forEach(node => range.insertNode(node));
-      }
-    } else {
-      // When track changes are off, insert plain text
-
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = renderTags(escapedText);
-
-      // Handle the insertion carefully to avoid disrupting the content order
-      const fragment = document.createDocumentFragment();
-      while (tempDiv.firstChild) {
-        fragment.appendChild(tempDiv.firstChild);
+        range.deleteContents();
+        range.insertNode(fragment);
       }
 
-      // If there's no selection, insert the text at the cursor position
+      if (row.state !== "draft") {
+        checkDraft(row);
+      }
 
-      range.deleteContents();
-      range.insertNode(fragment);
+      const selectedRow = document.getElementById('custom-editor' + row.id);
+      const rowHTML = selectedRow?.innerHTML;
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: appState.selectedRow.id,
+          history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+          state: "draft",
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
+        },
+      });
     }
-
-    const selectedRow = document.getElementById('custom-editor' + row.id);
-    const rowHTML = selectedRow?.innerHTML;
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: appState.selectedRow.id,
-        history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-        state: row.state,
-        tStatusType: row.tStatusType,
-        tStatusValue: row.tStatusValue,
-      },
-    });
   };
 
 
@@ -2437,7 +2442,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue,setTempPage)
+                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                             }}
                             onClick={(e: any) => {
                               appDispatch({
