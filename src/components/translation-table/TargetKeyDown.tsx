@@ -235,7 +235,7 @@ const TargetKeyDown = (
 
     if (code === 38 && currentPage !== 1) {
       // Previous Page
-      console.log("Prev: ", currentPage - 1);
+      setTempPage(currentPage - 1);
       window.scrollTo(0, 0);
     } else if (code === 40 && currentPage !== totalPages) {
       // Next page
