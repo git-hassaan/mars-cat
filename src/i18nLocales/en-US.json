@@ -75,10 +75,10 @@
         "translateThis": "Translate this Segment",
         "translateAll": "Translate current page",
         "acceptAndMove": "Accept Change and Move to Next (Ctrl+F9)",
-        "acceptChanges": "Accept Segments Changes",
+        "acceptPageChanges": "Accept Changes on Current Page",
         "acceptAllChanges": "Accept All Changes",
         "rejectAndMove": "Reject Change and Move to Next (Alt+F9)",
-        "rejectChanges": "Reject Segments Changes",
+        "rejectPageChanges": "Reject Changes on Current Page",
         "rejectAllChanges": "Reject All Changes",
         "accept": "Accept",
         "reject": "Reject",
@@ -91,7 +91,9 @@
         "singleSplitAlert": "Place the cursor on the source text where you want to split it",
         "splitSegmentHeading": "Place the cursor on the source text where you want to split it and press enter.",
         "preTranslate": "Pre-translate current page",
-        "splitLocked": "Cannot split locked segments"
+        "splitLocked": "Cannot split locked segments",
+        "batchTask":"Batch Tasks",
+        "allPagesActions": "ALL PAGES ACTIONS"
     },
     "verify": {
         "listOfChecks": "List of checks",

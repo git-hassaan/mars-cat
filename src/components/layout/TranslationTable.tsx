@@ -34,6 +34,10 @@ import TablePagination from '@material-ui/core/TablePagination';
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
 
+// Pagination icons
+import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
+import PlayArrowOutlinedIcon from '@material-ui/icons/PlayArrowOutlined';
+
 // @ts-ignore
 import Mark from 'mark.js';
 
@@ -70,7 +74,6 @@ interface IProps {
   setToggle: Function;
   totalPages: any,
   currentPage: any,
-  handlePage: any,
   setTbRowData: any,
   headerData: any,
   setcurretPage: any,
@@ -87,7 +90,7 @@ interface IProps {
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
-  handlePage, setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
+  setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
   actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
@@ -116,6 +119,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [targetValue, setTargetValue] = useState("");
 
   const [flag, setFlag]: any = useState();
+  const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
 
@@ -484,6 +488,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     }
   }, [toggleTag])
+
+  useEffect(() => {
+    setSelectedPageNumber(currentPage)
+  }, [currentPage])
 
   useEffect(() => {
     if (appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
@@ -1846,7 +1854,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue,setTempPage)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
     }
     else {
       event.preventDefault();
@@ -1886,69 +1894,74 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
     const text = e.clipboardData.getData('text/plain');
+    if (text !== "") {
+      // Remove span tags with specific color and prevent HTML tags from being rendered
+      const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
+      const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    // Remove span tags with specific color and prevent HTML tags from being rendered
-    const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
-    const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const selection: any = document.getSelection();
+      const range = selection.getRangeAt(0);
 
-    const selection: any = document.getSelection();
-    const range = selection.getRangeAt(0);
+      if (actionState.trackChanges) {
+        if (!selection.isCollapsed) {
+          const selectedText = range.extractContents();
+          const isAlreadyMarked = selectedText.querySelector('ins') !== null;
 
-    if (actionState.trackChanges) {
-      if (!selection.isCollapsed) {
-        const selectedText = range.extractContents();
-        const isAlreadyMarked = selectedText.querySelector('ins') !== null;
+          if (!isAlreadyMarked) {
+            const deletedText = document.createElement("del");
+            deletedText.appendChild(selectedText);
+            range.deleteContents();
+            range.insertNode(deletedText);
+          }
 
-        if (!isAlreadyMarked) {
-          const deletedText = document.createElement("del");
-          deletedText.appendChild(selectedText);
-          range.deleteContents();
-          range.insertNode(deletedText);
+          const pastedNode = document.createElement("ins");
+          pastedNode.innerHTML = renderTags(escapedText);
+          range.insertNode(pastedNode);
+        } else {
+          // No selection, insert the pasted text with <ins> tags:
+          const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
+          const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = modifiedText;
+          const nodes = Array.from(tempDiv.childNodes);
+
+          nodes.forEach(node => range.insertNode(node));
+        }
+      } else {
+        // When track changes are off, insert plain text
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = renderTags(escapedText);
+
+        // Handle the insertion carefully to avoid disrupting the content order
+        const fragment = document.createDocumentFragment();
+        while (tempDiv.firstChild) {
+          fragment.appendChild(tempDiv.firstChild);
         }
 
-        const pastedNode = document.createElement("ins");
-        pastedNode.innerHTML = renderTags(escapedText);
-        range.insertNode(pastedNode);
-      } else {
-        // No selection, insert the pasted text with <ins> tags:
-        const parentNode = range.commonAncestorContainer?.parentElement?.nodeName;
-        const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = modifiedText;
-        const nodes = Array.from(tempDiv.childNodes);
+        // If there's no selection, insert the text at the cursor position
 
-        nodes.forEach(node => range.insertNode(node));
-      }
-    } else {
-      // When track changes are off, insert plain text
-
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = renderTags(escapedText);
-
-      // Handle the insertion carefully to avoid disrupting the content order
-      const fragment = document.createDocumentFragment();
-      while (tempDiv.firstChild) {
-        fragment.appendChild(tempDiv.firstChild);
+        range.deleteContents();
+        range.insertNode(fragment);
       }
 
-      // If there's no selection, insert the text at the cursor position
+      if (row.state !== "draft") {
+        checkDraft(row);
+      }
 
-      range.deleteContents();
-      range.insertNode(fragment);
+      const selectedRow = document.getElementById('custom-editor' + row.id);
+      const rowHTML = selectedRow?.innerHTML;
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: appState.selectedRow.id,
+          history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+          state: "draft",
+          tStatusType: row.tStatusType,
+          tStatusValue: row.tStatusValue,
+        },
+      });
     }
-
-    const selectedRow = document.getElementById('custom-editor' + row.id);
-    const rowHTML = selectedRow?.innerHTML;
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: appState.selectedRow.id,
-        history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-        state: row.state,
-        tStatusType: row.tStatusType,
-        tStatusValue: row.tStatusValue,
-      },
-    });
   };
 
 
@@ -2120,6 +2133,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return updatedTarget.trim();
   }
 
+  const handlePagination = (pageNumber: number) => {
+    setTempPage(pageNumber)
+    window.scrollTo(0, 0);
+  }
+
+  const handlePageEnter = () => {
+    if (selectedPageNumber >= 1 && selectedPageNumber <= totalPages) {
+      setTempPage(Number(selectedPageNumber))
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handlePaginationInput = (e: any) => {
+    const value = e.target.value;
+    const re = /^[0-9\b]+$/;
+    if (value === '') {
+      setSelectedPageNumber("")
+    }
+    if (re.test(value) && value <= totalPages) {
+      setSelectedPageNumber(value)
+    }
+  };
 
   return (
     <Box id="table-id">
@@ -2437,7 +2472,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onKeyDown={(e: any) => {
                               handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                               TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue,setTempPage)
+                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                             }}
                             onClick={(e: any) => {
                               appDispatch({
@@ -2566,50 +2601,67 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               </Table>
             </TableContainer>
 
+            {/* Pagination */}
             {translationData && translationData.length > 0 && translationData[0].source !== "" &&
               <div className={classes.root}>
                 <Box className={classes.pagination}>
-                  {/* <Box visibility={'hidden'}>
-                    Rows per page:0
-                  </Box> */}
-
-                  <Box>
-                    <>
-                      {(totalPages && totalPages > 1) ?
-                        <Pagination
-                          count={totalPages}
-                          page={currentPage}
-                          onChange={handlePage}
-                          shape="rounded" /> : <></>}
-                    </>
-                  </Box>
-
-                  {/* <Box>
-                    <Box display={'flex'} alignItems={'center'}>
-                      <Typography className={classes.perPage}>
-                        Rows per page:
-                      </Typography>
-
-                      <Select
-                        className={classes.paginationSelect}
-                        native
-                        value={rowsPerPage}
-                        onChange={e => { handleChangeRowsPerPage(e) }}
-                        label="Select rows"
-                        inputProps={{
-                          name: 'Rows',
-                          id: 'outlined-age-native-simple',
-                        }}
-                      >
-                        <option value={10} >10</option>
-                        <option value={25} >25</option>
-                        <option value={50}>50</option>
-                        <option value={100}>100</option>
-                      </Select>
+                  <IconButton
+                    size="small"
+                    onClick={() => handlePagination(1)}
+                    disabled={currentPage === 1}
+                    style={{ opacity: currentPage !== 1 ? 1 : 0.5 }}
+                  >
+                    <SkipNextOutlinedIcon style={{ transform: 'rotate(180deg)', fontSize: '24px' }} />
+                  </IconButton>
+                  <Button
+                    style={{ color: "#f77d3d", opacity: currentPage !== 1 ? 1 : 0.5, fontSize: '14px !important' }}
+                    size="small"
+                    disabled={currentPage === 1}
+                    variant="text"
+                    onClick={() => handlePagination(currentPage - 1)}
+                  >
+                    <Box className={classes.paginationBtn}>
+                      <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', transform: 'rotate(180deg)' }} />
+                      <Typography className={classes.paginationLabels}>Previous</Typography>
                     </Box>
-                  </Box> */}
+                  </Button>
+                  <Box className={classes.pagination} paddingX={2}>
+                    <TextField
+                      className={classes.paginagtionInput}
+                      variant="outlined"
+                      value={selectedPageNumber}
+                      onChange={(e: any) => handlePaginationInput(e)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handlePageEnter();
+                        }
+                      }}
+                    />
+                    <Typography style={{ marginRight: 2, fontSize: 12 }}>
+                      of {totalPages}
+                    </Typography>
+                  </Box>
+                  <Button
+                    style={{ color: "#f77d3d", opacity: currentPage !== totalPages ? 1 : 0.5 }}
+                    size="small"
+                    disabled={currentPage === totalPages}
+                    variant="text"
+                    onClick={() => handlePagination(currentPage + 1)}
+                  >
+                    <Box className={classes.paginationBtn}>
+                      <Typography className={classes.paginationLabels}>Next</Typography>
+                      <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', }} />
+                    </Box>
+                  </Button>
+                  <IconButton
+                    size="small"
+                    onClick={() => handlePagination(totalPages)}
+                    disabled={currentPage === totalPages}
+                    style={{ opacity: currentPage !== totalPages ? 1 : 0.5 }}
+                  >
+                    <SkipNextOutlinedIcon style={{ fontSize: '24px' }} />
+                  </IconButton>
                 </Box>
-                {/*: <></>}*/}
               </div>}
           </>}
 

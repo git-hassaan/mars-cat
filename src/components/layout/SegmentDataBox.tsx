@@ -733,7 +733,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     }
                                     {...a11yProps("query")}
                                 />
-                                <Tab
+                                {/* <Tab
                                     value="mt"
                                     label={
                                         <Box
@@ -745,7 +745,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         </Box>
                                     }
                                     {...a11yProps("mt")}
-                                />
+                                /> */}
                             </Tabs>
                         </AppBar>
 
@@ -1170,7 +1170,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                             </>
                         </TabPanel>
 
-                        <TabPanel value={value} index="mt">
+                        {/* <TabPanel value={value} index="mt">
                             <>
                                 <TableContainer>
                                     {translationData &&
@@ -1196,8 +1196,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                         {
                                                                             engineItem.translatedText !== "" &&
                                                                             <Table className={classes.tableStyles}>
-                                                                                {/*{parseInt(engineItem.matchRate.replace('%', '')) >= 75 || 1==1 ?*/}
-
                                                                                 <TableBody className={classes.tableBody}>
                                                                                     <TableRow
                                                                                         onClick={(e) => handleClick(e, engineItem)}
@@ -1207,8 +1205,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             alignItems: 'flex-start'
                                                                                         }}
                                                                                     >
-
-
                                                                                         <TableCell className={classes.statusCell}>
                                                                                             {parseInt(engineItem.matchRate.replace('%', '')) >= 95 ?
                                                                                                 <Avatar
@@ -1233,13 +1229,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                     __html: renderTags(engineItem.sourceText),
                                                                                                 }}
                                                                                             />
-
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
                                                                                                 arrow
                                                                                             >
-
                                                                                                 <div
                                                                                                     className={classes.textStyles}
                                                                                                     dangerouslySetInnerHTML={{
@@ -1250,8 +1244,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                         </TableCell>
                                                                                     </TableRow>
                                                                                 </TableBody>
-
-                                                                                {/*: ''}*/}
                                                                             </Table>
                                                                         }
                                                                         {hidden.includes(engineItem.engine) &&
@@ -1286,7 +1278,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         )}
                                 </TableContainer>
                             </>
-                        </TabPanel>
+                        </TabPanel> */}
 
                         <TabPanel value={value} index="query">
                             <>

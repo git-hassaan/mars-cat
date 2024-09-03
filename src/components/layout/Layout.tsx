@@ -18,7 +18,6 @@ interface IProps {
 	setcurretPage: any,
 	tempPage: any,
 	setTempPage: any,
-	handlePage: any,
 	tbRowData: any,
 	setTbRowData: any,
 	scrollValue: any,
@@ -38,7 +37,7 @@ interface IProps {
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
-	currentPage, handlePage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
+	currentPage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId }: IProps) => {
 
 	useEffect(() => {
@@ -71,7 +70,6 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setToggle={setToggle}
 						totalPages={totalPages}
 						currentPage={currentPage}
-						handlePage={handlePage}
 						setTbRowData={setTbRowData}
 						headerData={headerData}
 						setcurretPage={setcurretPage}
