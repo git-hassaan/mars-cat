@@ -46,7 +46,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
   const { vertical, horizontal }: any = snackBarState;
 
   const getCurrentSegment: any = () => {
-    let selected = appState.selectedRow.id;
+    let selected = appState.selectedRow?.id;
     let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;

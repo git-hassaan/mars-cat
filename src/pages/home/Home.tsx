@@ -162,12 +162,6 @@ const Home = () => {
         </div>
     }
 
-    const handleChangePagination = (e: any, value: number) => {
-        window.scrollTo(0, 0);
-        setTempPage(value);
-        // setcurretPage(value);
-    }
-
     return (
         <Suspense fallback="loading">
             <div className="App">
@@ -222,7 +216,6 @@ const Home = () => {
                                 setcurretPage={setcurretPage}
                                 tempPage={tempPage}
                                 setTempPage={setTempPage}
-                                handlePage={handleChangePagination}
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}
                                 scrollValue={scrollValue}
