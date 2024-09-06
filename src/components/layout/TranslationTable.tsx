@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box,
   Divider,
@@ -163,23 +163,477 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   // Function to load the next set of data
   const loadNextItems = () => {
-      setStartIndex(prev => (prev-5) + itemsPerPage); // Move the slice range forward
+      setStartIndex(prev => (prev-5) + (itemsPerPage+5)); // Move the slice range forward
+
+      document.getElementById('table_container')?.scrollTo({
+          top: 0,
+          behavior: 'smooth',
+      });
   };
 
   // Scroll event listener to detect bottom of the page
-  useEffect(() => {
-      const handleScroll = () => {
-          // Check if the user has scrolled to the bottom
-          if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight) {
-              loadNextItems(); // Load next items when at the bottom
-          }
-      };
+  // useEffect(() => {
+  //   if(translationData.length>0) {
+  //       const handleScroll = () => {
+  //           // Check if the user has scrolled to the bottom
+  //           if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight) {
+  //               loadNextItems(); // Load next items when at the bottom
+  //           }
+  //       };
+  //
+  //       window.addEventListener('scroll', handleScroll);
+  //       return () => window.removeEventListener('scroll', handleScroll); // Cleanup listener on unmount
+  //   }
+  // }, [translationData]);
 
-      window.addEventListener('scroll', handleScroll);
-      return () => window.removeEventListener('scroll', handleScroll); // Cleanup listener on unmount
-  }, []);
+    // import React, { useRef, useState, useEffect, useCallback } from 'react';
 
-  const {
+    const VirtualizedList = ({ data, rowHeight = 50, containerHeight = 400 }:any) => {
+        const containerRef:any = useRef(null); // Ref to track the container element
+        const [scrollTop, setScrollTopState] = useState(0); // Local state to track scroll position
+
+        const totalHeight = data.length * rowHeight;
+        const visibleCount = Math.ceil(containerHeight / rowHeight); // Number of visible rows
+
+        // Function to handle scrolling
+        const handleScroll = useCallback(() => {
+            if (containerRef.current) {
+                const newScrollTop = containerRef.current.scrollTop;
+                setScrollTopState(newScrollTop); // Update the scrollTop state
+            }
+        }, []);
+
+        // Function to programmatically set the scrollTop value using useRef
+        const setScrollTop = (value:any) => {
+            if (containerRef.current) {
+                containerRef.current.scrollTop = value; // Set scrollTop directly
+                setScrollTopState(value); // Also update the local state
+            }
+        };
+
+        const startIndex = Math.floor(scrollTop / rowHeight);
+        const endIndex = Math.min(startIndex + visibleCount, data.length); // Ensure we don't go beyond the data length
+        const offsetY = startIndex * rowHeight;
+
+        useEffect(() => {
+            const container = containerRef.current;
+            if (container) {
+                container.addEventListener('scroll', handleScroll);
+            }
+
+            return () => {
+                if (container) {
+                    container.removeEventListener('scroll', handleScroll); // Cleanup event listener on unmount
+                }
+            };
+        }, [handleScroll]);
+
+        return (
+            <div>
+                {/*<button onClick={() => setScrollTop(100)}>Scroll to 100px</button> /!* Button to trigger scrollTop change *!/*/}
+                <div
+                    ref={containerRef}
+                    style={{
+                        height: `${containerHeight}px`,
+                        overflowY: 'auto',
+                        position: 'relative',
+                    }}
+                >
+                    <div style={{ height: `${totalHeight}px`, position: 'relative' }}>
+                        <div style={{ transform: `translateY(${offsetY}px)` }}>
+                          {/*<Table>*/}
+                            <TableContainer id={'table_container'} className={classes.tableContainer}>
+                                <Table
+                                    id="translation-table"
+                                    className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
+                                    aria-label="simple table"
+                                >
+                                    <TableBody id="custom-table">
+                              {/*<tr key={index} style={{ height: `${rowHeight}px`, borderBottom: '1px solid #ccc' }}>*/}
+
+                              {/*<td>{index}</td>*/}
+                              {/*<td>{item.source}</td>*/}
+                              {/*<td>{item.target}</td>*/}
+                              {/*</tr>*/}
+                            {data.slice(startIndex, endIndex).map((row:any, ind:any) => (
+                                <>
+                                {row.source != "" ? <TableRow
+                                    style={{ height: `${rowHeight}px`, borderBottom: '1px solid #ccc' }}
+                                    onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
+                                    key={row.id}
+                                    className={`${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
+                                    id={"row" + row?.id}
+                                    // onClick={() => appState.selected = row.id}
+                                >
+                                    <TableCell
+                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                        suppressContentEditableWarning={true}
+                                        id={"row-id" + row.id}
+                                        onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
+                                        onMouseOver={() => { setLock(row.isLocked) }}
+                                        onClick={(e: any) => {
+                                            if (!e.ctrlKey) {
+                                                appDispatch({
+                                                    type: "SET_SELECTED", payload: row.id
+                                                });
+                                            }
+                                            handlePropagation();
+                                            setPreviusTarget(row.target);
+                                            multipleSelection(e, row)
+                                        }}
+                                        onKeyDown={(e: any) => preventInput(e)}
+                                        onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
+                                        // className={classes.hideCursor}
+                                        className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
+                                        onContextMenu={() => {
+                                            appDispatch({
+                                                type: "SET_SELECTED", payload: row.id
+                                            });
+                                            handlePropagation();
+                                            setPreviusTarget(row.target)
+                                        }}
+                                    >
+                                        <Box
+                                            style={style()}
+                                            display="flex"
+                                            justifyContent="space-between"
+                                            alignItems="baseline"
+                                        >
+                                            <Box textAlign={'center'} className={classes.segId}>{row.key}</Box>
+
+
+                                            {row.isPropagationOn !== 2 && <Box marginLeft={"4px"} >
+                                                <IconButton
+                                                    style={{ padding: "8px" }}
+                                                    onClick={(e) => {
+
+                                                        // const updatedObjects = translationData.map((obj: any) => ({
+                                                        //   ...obj,
+                                                        //   isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1 ? 0 : 1) : obj.isPropagationOn,
+                                                        // }));
+
+                                                        // // Update the state with the new array of objects
+                                                        // setTranslationData(updatedObjects);
+                                                        appDispatch({
+                                                            type: "UPDATE_PROPAGATION", payload: row.id
+                                                        });
+                                                        // row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1;
+
+                                                        // onSaveSegments(row, 1)
+                                                    }}
+                                                >
+                                                    <Icons.LinkOutlinedIcon
+                                                        color={
+                                                            row.isPropagationOn == 1
+                                                                ? "primary"
+                                                                : "disabled"
+                                                        }
+                                                        className="font_14"
+                                                    />
+                                                </IconButton>
+                                            </Box>}
+
+                                        </Box>
+                                    </TableCell>
+
+                                    <TableCell
+                                        className="sourceText"
+                                        id={"source-td" + row.id}
+                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                        suppressContentEditableWarning={true}
+                                        onFocus={(e: any) => handleFocusSource(e, row)}
+                                        onDrop={(e) => e.preventDefault()}
+                                        onKeyDown={(e: any) => preventInput(e)}
+                                        onInput={(e: any) => handleInput(e, row)}
+                                        onClick={(e: any) => {
+                                            if (!e.ctrlKey) {
+                                                appDispatch({
+                                                    type: "SET_SELECTED", payload: row.id
+                                                });
+                                            }
+                                            handlePropagation();
+                                            multipleSelection(e, row)
+                                        }}
+                                        onContextMenu={() => {
+                                            appDispatch({
+                                                type: "SET_SELECTED", payload: row.id
+                                            });
+                                            handlePropagation();
+                                            setPreviusTarget(row.target)
+                                        }}
+                                    >
+                                        <div
+                                            style={style()}
+                                            dangerouslySetInnerHTML={{
+                                                __html: markXMLTags(renderTags(row.source)),
+                                            }}
+                                        />
+                                        <a
+                                            id={"copy" + row?.id}
+                                            onClick={() => { handleIconClick(row) }}>
+                                            <Icons.LogoutIcon
+                                                className={`${classes.sourceIcon} custom_icon`}
+                                                style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
+                                            />
+                                        </a>
+                                    </TableCell>
+
+                                    <TableCell
+                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                        suppressContentEditableWarning={true}
+                                        id={"status-cell" + row.id}
+                                        onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
+                                        onMouseOver={() => { setLock(row.isLocked) }}
+                                        onClick={(e: any) => {
+                                            if (!e.ctrlKey) {
+                                                appDispatch({
+                                                    type: "SET_SELECTED", payload: row.id
+                                                });
+                                            }
+                                            handlePropagation();
+                                            setPreviusTarget(row.target);
+                                            multipleSelection(e, row);
+                                        }}
+                                        onKeyDown={(e: any) => preventInput(e)}
+                                        className={classes.hideCursor}
+                                        onContextMenu={() => {
+                                            appDispatch({
+                                                type: "SET_SELECTED", payload: row.id
+                                            });
+                                            handlePropagation();
+                                            setPreviusTarget(row.target)
+                                        }}
+                                    >
+                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={style()}>
+                                            <Box>
+                                                {row.isLocked === true
+                                                    ? GetIcon(classes, "lock", "")
+                                                    :
+                                                    GetIcon(classes, row.state, row?.tStatusValue)}
+                                            </Box>
+
+                                            <Box>
+                                                {/* Conditionally render the loading icon */}
+                                                {load && row.id === lastFocusedRow && changedRows.includes(row.id) ? (
+                                                    <LightTooltip placement="bottom" title={'Saving...'}>
+                                                        <CircularProgress
+                                                            variant="indeterminate"
+                                                            disableShrink
+                                                            className={classes.top}
+                                                            classes={{
+                                                                circle: classes.circle,
+                                                            }}
+                                                            size={20}
+                                                            thickness={4}
+                                                        />
+                                                    </LightTooltip>
+                                                ) : (
+                                                    row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
+                                                        <LightTooltip placement="bottom" title={headerData && headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.find((itm: any) => itm.engines.length > 0)?.engines[0]}>
+                                                            <div>
+                                                                {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                                            </div>
+                                                        </LightTooltip>
+                                                    ) : (
+                                                        <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
+                                                            <div>
+                                                                {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
+                                                            </div>
+                                                        </LightTooltip>
+                                                    )
+                                                )}
+                                            </Box>
+
+                                            <Box className={classes.loading}>
+
+                                                {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
+
+                                                        <LightTooltip placement="bottom" title={'Unsaved'}>
+                                                            <MoreHorizIcon style={{ color: "#f77d3d" }} />
+                                                        </LightTooltip>
+
+                                                        // (load && row.id === lastFocusedRow) ? (
+                                                    ) :
+                                                    (load && row.id === lastFocusedRow && !changedRows.includes(row.id)) ? (
+                                                            <LightTooltip placement="bottom" title={'Saving...'}>
+                                                                <CircularProgress
+                                                                    variant="indeterminate"
+                                                                    disableShrink
+                                                                    className={classes.top}
+                                                                    classes={{
+                                                                        circle: classes.circle,
+                                                                    }}
+                                                                    size={20}
+                                                                    thickness={4}
+                                                                />
+                                                            </LightTooltip>
+                                                        ) :
+                                                        saveErrors.includes(row.id) ? (
+                                                                <div
+                                                                    onClick={() => onSaveSegments(row, 0)}
+                                                                    style={{ cursor: 'pointer' }}
+                                                                    title={'Save'}
+                                                                >
+                                                                    <SaveIcon style={{ color: "#f77d3d", cursor: 'pointer' }} />
+                                                                </div>)
+                                                            : null
+                                                }
+
+                                            </Box>
+                                        </Box>
+                                    </TableCell>
+
+                                    <TableCell
+                                        className="targetText"
+                                        id={"custom-editor" + row.id}
+                                        style={getLanguageStyle(row.tl)}
+                                        suppressContentEditableWarning={true}
+                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
+                                        onDrop={(e) => handleDrop(e, row)}
+                                        onKeyDown={(e: any) => {
+                                            handleTrackChange(e, row.id); setLastFocusedRow(row.id);
+                                            TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
+                                        }}
+                                        onClick={(e: any) => {
+                                            appDispatch({
+                                                type: "SET_SELECTED", payload: row.id
+                                            });
+                                            {/*appState.selected = row.id;*/ }
+                                            {/*handlePropagation();*/ }
+                                            setPreviusTarget(row.target);
+                                        }}
+                                        onContextMenu={() => {
+                                            appDispatch({ type: "SET_SELECTED", payload: row.id });
+                                            {/*appState.selected = row.id;*/ }
+                                            handlePropagation();
+                                            setPreviusTarget(row.target)
+                                        }}
+                                        // onMouseEnter={() => { setCaretPos(row); }}
+                                        // onKeyUp={(e: any) => { e?.preventDefault(); }}
+                                        onBlur={async (e) => {
+                                            if (restrictSave || row.state === "translated" || row.state === "reviewed") {
+                                                e?.preventDefault();
+                                                setRestrictSave(true);
+                                            } else {
+                                                e?.preventDefault();
+                                                setRestrictSave(false);
+
+                                                await onSaveSegments(translationData[ind], 0);
+                                                setLastFocusedRow(row.id);
+                                            }
+                                        }}
+
+                                        onInput={(e: any) => {
+                                            if (row.state !== "draft") {
+                                                checkDraft(row);
+                                            }
+                                            handleInput(e, row)
+                                        }}
+                                        onSelect={() => HandleFormatButtons(row.id, appState)}
+                                        onMouseOver={() => { setLock(row.isLocked) }}
+                                        onPaste={(e) => handlePasteText(e, row)}
+                                    >
+                                        {/* {row.isLocked ?
+                              <div
+                                className={'disableInput'}
+                                dangerouslySetInnerHTML={{
+                                  __html: renderTags(row.target),
+                                }}
+                              /> : */}
+                                        <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
+                                              dangerouslySetInnerHTML={{
+                                                  __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                                  // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
+
+                                              }}
+                                        />
+                                        {/* } */}
+                                    </TableCell>
+
+                                    <TableCell
+                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                        suppressContentEditableWarning={true}
+                                        id={"info-cell" + row.id}
+                                        onContextMenu={(e: any) => {
+                                            appDispatch({
+                                                type: "SET_SELECTED", payload: row.id
+                                            });
+                                            handlePropagation();
+                                            setPreviusTarget(row.target);
+                                            if (appState.selectedService.isAssigned === 0) {
+                                                e.stopPropagation();
+                                                return;
+                                            }
+                                            e.stopPropagation();
+                                            e.preventDefault();
+                                            handleContextMenu(e);
+                                            handleFocusInfo(e, row);
+                                        }}
+                                        onKeyDown={(e: any) => preventInput(e)}
+                                        onMouseOver={() => { setLock(row.isLocked) }}
+                                        onClick={(e: any) => {
+                                            if (!e.ctrlKey) {
+                                                appDispatch({
+                                                    type: "SET_SELECTED", payload: row.id
+                                                });
+                                            }
+                                            handlePropagation();
+                                            setPreviusTarget(row.target);
+                                            handleFocusInfo(e, row);
+                                            multipleSelection(e, row);
+                                        }}
+                                        className={classes.hideCursor}
+                                    >
+                                        <Box
+                                            style={style()}
+                                            display="flex"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                            className={classes.qaIcons}
+                                        >
+                                            <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
+                                                <Icons.HelpOutlineRoundedIcon
+                                                    style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, color: appState.segmentId.includes(row.id + "") ? '#3d80c3' : '' }}
+                                                    onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
+                                                        e.stopPropagation();
+                                                        appDispatch({
+                                                            type: "SET_SELECTED", payload: row.id
+                                                        });
+                                                        handlePropagation();
+                                                        changeTab(row.id)
+                                                    }}
+                                                />
+                                            </LightTooltip>
+
+                                            {getSegmentTitle(row.id) &&
+
+                                            <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
+                                                <Icons.WarningIcon color="primary" />
+                                            </LightTooltipError>
+                                            }
+                                        </Box>
+                                    </TableCell>
+                                </TableRow > : ''}
+
+                                </>
+                            ))}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                          {/*</Table>*/}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    // export default VirtualizedList;
+
+
+    const {
     gqlError,
     gqlErrorSnackBar,
     handleErrorSnackBarClose,
@@ -2244,9 +2698,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             Machine Translation in progress ...
           </Box>}
 
+          <VirtualizedList data={translationData}/>
+
         <Box p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
-            <TableContainer className={classes.tableContainer} style={{maxHeight: 400}}>
+            <TableContainer id={'table_container'} className={classes.tableContainer} style={{maxHeight: 400}}>
               <Table
                 id="translation-table"
                 className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
@@ -2257,8 +2713,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
                   {translationData && translationData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay />}
 
-                  {translationData &&
-                    translationData.slice(startIndex, startIndex + itemsPerPage).map((row: ISegment, ind: any) => (
+                  {1!=1 && translationData &&
+                    translationData.map((row: ISegment, ind: any) => (
                       <>
                         {row.source != "" ? <TableRow
                           onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
