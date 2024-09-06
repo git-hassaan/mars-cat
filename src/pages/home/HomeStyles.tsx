@@ -103,6 +103,7 @@ export const useStyles = makeStyles((theme: Theme) =>
                     fontFamily: 'marseditor, Roboto !important',
                 }
             },
+            overflowY:'scroll'
         },
         fieldWrap: {
             width: '100%',

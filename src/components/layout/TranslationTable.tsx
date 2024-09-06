@@ -118,6 +118,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
 
+  const [startIndex, setStartIndex] = useState(0); // Start of the slice range
+
   const [flag, setFlag]: any = useState();
   const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
   const [draft, setDraft]: any = useState(false);
@@ -154,6 +156,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+
+
+
+  const itemsPerPage = 20; // Number of items to show at a time
+
+  // Function to load the next set of data
+  const loadNextItems = () => {
+      setStartIndex(prev => (prev-5) + itemsPerPage); // Move the slice range forward
+  };
+
+  // Scroll event listener to detect bottom of the page
+  useEffect(() => {
+      const handleScroll = () => {
+          // Check if the user has scrolled to the bottom
+          if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight) {
+              loadNextItems(); // Load next items when at the bottom
+          }
+      };
+
+      window.addEventListener('scroll', handleScroll);
+      return () => window.removeEventListener('scroll', handleScroll); // Cleanup listener on unmount
+  }, []);
 
   const {
     gqlError,
@@ -2222,7 +2246,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Box p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
-            <TableContainer className={classes.tableContainer}>
+            <TableContainer className={classes.tableContainer} style={{maxHeight: 400}}>
               <Table
                 id="translation-table"
                 className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
@@ -2234,7 +2258,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                   {translationData && translationData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay />}
 
                   {translationData &&
-                    translationData.map((row: ISegment, ind: any) => (
+                    translationData.slice(startIndex, startIndex + itemsPerPage).map((row: ISegment, ind: any) => (
                       <>
                         {row.source != "" ? <TableRow
                           onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
