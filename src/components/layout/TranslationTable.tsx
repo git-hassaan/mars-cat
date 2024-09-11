@@ -549,6 +549,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+  // Apply keydown event listener to the whole document
+  useEffect(() => {
+    const handlePaginationShortcut = (event: KeyboardEvent) => {
+      const code = event?.keyCode;
+      const { currentPage, totalPages } = appState?.pagination[0];
+
+      if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
+        event?.preventDefault()
+
+        if (currentPage && code === 38 && currentPage !== 1) {
+          // Previous Page               
+          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          setTempPage(currentPage - 1);
+          window.scrollTo(0, 0);
+        }
+        else if (currentPage && code === 40 && currentPage !== totalPages) {
+          // Next Page               
+          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          setTempPage(currentPage + 1);
+          window.scrollTo(0, 0);
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handlePaginationShortcut);
+
+    return () => {
+      document.removeEventListener("keydown", handlePaginationShortcut);
+    };
+  }, [appState.pagination]);
+
   useEffect(() => {
     const fetchData = async () => {
       if ([1, 2, 3, 4].includes(appState.hitTrackChanges)) {

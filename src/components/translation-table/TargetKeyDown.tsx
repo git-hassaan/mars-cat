@@ -107,8 +107,9 @@ const TargetKeyDown = (
     menuData("extendSelection");
   }
 
+  // Stop this functionality if project is MTPE (Temporarily)
   // Apply Machine Transition (F1)
-  if (code === 112) {
+  if (code === 112 && !headerData.isMTEnabled) {
     event?.preventDefault();
     if (headerData.isMTEnabled) {
       menuData('machineTranslation');
