@@ -39,6 +39,7 @@ import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import SplitSegment from "./SplitSegment";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import LOCK_OR_UNLOCK from "src/helpers/mutations/lockOrUnlock";
 
 interface IProps {
   actionButtons: IButton[];
@@ -270,6 +271,16 @@ const ActionWraper = ({
     endParam = parseInt(endVal);
   }
 
+  const [LockOrUnlock, { loading: isLockLoading }] = useMutation(LOCK_OR_UNLOCK, {
+    errorPolicy: 'all',
+    onCompleted: (data: any) => {
+      setVerify(!verify);
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      handleError(error);
+    }
+  });
+
   const [verifySegment, { loading: loadingCopySegments }] = useMutation(VERIFY_SEGMENT, {
     errorPolicy: 'all',
     variables: {
@@ -479,6 +490,20 @@ const ActionWraper = ({
     }
   }
 
+  const handleHundredMatches = (type: string) => {
+    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
+    LockOrUnlock({
+      variables: {
+        data: {
+          fileId: appState.selectedFile.id,
+          tl: appState.selectedLanguage,
+          isLocked: !type.includes("UNLOCK"),
+        },
+      },
+    });
+  }
+
   const handleMenuClick = (index: number, type: string) => {
     const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
     handleClose(index);
@@ -510,9 +535,9 @@ const ActionWraper = ({
     } else if (type === "CONFIRM_CURRENT" && appState.data.length <= 10) {
       // handle confirm all segments if rows less than 11
       confirmSelectedSegments(1)
-    }
-
-    else if (track.includes(type)) {
+    } else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
+      handleHundredMatches(type);
+    } else if (track.includes(type)) {
       appDispatch({
         type: "HANDLE_TRACK_CHANGES",
         payload: { isAccept: type.startsWith("ACCEPT_"), isMove: type.endsWith("AND_MOVE"), toAll: type.endsWith("_ALL_CHANGES"), data: appState.data }
@@ -540,9 +565,7 @@ const ActionWraper = ({
         }
         appDispatch({ type, payload: trackVal });
       }
-    }
-
-    else if (type === "TRANSLATE_SEGMENT") {
+    } else if (type === "TRANSLATE_SEGMENT") {
       if (headerData.isMTEnabled) {
 
         let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
@@ -569,9 +592,7 @@ const ActionWraper = ({
       }
 
 
-    }
-
-    else if (type === "TRANSLATE_ALL") {
+    } else if (type === "TRANSLATE_ALL") {
       if (headerData.isMTEnabled) {
         applyMachineTranslationOnAllPages();
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -579,9 +600,7 @@ const ActionWraper = ({
       } else {
         setMTAlert(true)
       }
-    }
-
-    else if (type === "PRE_TRANSLATION") {
+    } else if (type === "PRE_TRANSLATION") {
       let copyVal = 1;
       if (appState.hitPreTranslationAllPages == 1) {
         copyVal = 2
@@ -590,9 +609,7 @@ const ActionWraper = ({
       }
 
       appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
-    }
-
-    else if (type === "COPY_ALL_PAGES") {
+    } else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;
       if (appState.hitCopyAllPages == 1) {
         copyVal = 2
@@ -601,9 +618,7 @@ const ActionWraper = ({
         copyVal = 1
       }
       appDispatch({ type: type, payload: copyVal });
-    }
-
-    else {
+    } else {
       appDispatch({
         type: type,
         payload: appState,
@@ -1135,7 +1150,7 @@ const ActionWraper = ({
                         <Divider />
                       </Box>
                     }
-                    {item.options.map((option: any) => (
+                    {item.options.map((option: any, index: number) => (
                       <Box>
                         {item.type === "ALL_SEGMENTS" ? (
                           <Box display={"flex"} flexDirection={"row"}>
@@ -1161,14 +1176,17 @@ const ActionWraper = ({
                             />
                           </Box>
                         ) : (
-                          <MenuItem
-                            onClick={() => handleMenuClick(index, option.type)}
-                            disabled={isButtonDisabled(option.type)}
-                          >
-                            {window?.navigator.userAgent.indexOf("Mac") !== -1
-                              ? t(option.name).replace("Ctrl", "Cmd")
-                              : t(option.name)}
-                          </MenuItem>
+                          <>
+                            <MenuItem
+                              onClick={() => handleMenuClick(index, option.type)}
+                              disabled={isButtonDisabled(option.type)}
+                            >
+                              {window?.navigator.userAgent.indexOf("Mac") !== -1
+                                ? t(option.name).replace("Ctrl", "Cmd")
+                                : t(option.name)}
+                            </MenuItem>
+                            {item.type === "BATCH_TASK" && index === 1 ? <Divider /> : null}
+                          </>
                         )}
                       </Box>
                     ))

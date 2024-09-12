@@ -80,6 +80,8 @@
         "rejectAndMove": "Reject Change and Move to Next (Alt+F9)",
         "rejectPageChanges": "Reject Changes on Current Page",
         "rejectAllChanges": "Reject All Changes",
+        "lockHundredMatches": "Lock 100% Matches",
+        "unlockHundredMatches": "Unlock 100% Matches",
         "accept": "Accept",
         "reject": "Reject",
         "lastSegMerge": "Cannot Merge last Segment of page",
@@ -92,7 +94,7 @@
         "splitSegmentHeading": "Place the cursor on the source text where you want to split it and press enter.",
         "preTranslate": "Pre-translate current page",
         "splitLocked": "Cannot split locked segments",
-        "batchTask":"Batch Tasks",
+        "batchTask": "Batch Tasks",
         "allPagesActions": "ALL PAGES ACTIONS"
     },
     "verify": {
