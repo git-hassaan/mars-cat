@@ -80,6 +80,8 @@
         "rejectAndMove": "cn-Reject Change and Move to Next (Alt+F9)",
         "rejectPageChanges": "cn-Reject Changes on Current Page",
         "rejectAllChanges": "cn-Reject All Changes",
+        "lockHundredMatches": "Lock 100% Matches",
+        "unlockHundredMatches": "Unlock 100% Matches",
         "accept": "cn-Accept",
         "reject": "cn-Reject",
         "lastSegMerge": "cn-Cannot Merge last Segment of page",
