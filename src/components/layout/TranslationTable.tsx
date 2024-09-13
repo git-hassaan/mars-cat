@@ -2187,6 +2187,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
+  const check_apply_lock = (row: any, target: any) => {
+
+
+    // Create a temporary DOM element to parse the `target` string
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = target;
+
+    // Check if the `target` contains a div with the `disableInput` class
+    const hasDisableInputDiv :any = tempElement.querySelector('.disableInput') !== null;
+
+
+    // check if there is ni div with class disableInput in target
+    if (row.isLocked == 1 && !hasDisableInputDiv) {
+      return "<div class='disableInput'>" + target + "</div>";
+    }
+
+    return target;
+  };
+
   return (
     <Box id="table-id">
 
@@ -2551,9 +2570,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
+
+
                             <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                __html: renderTags(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))),
                                 // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
 
                               }}
