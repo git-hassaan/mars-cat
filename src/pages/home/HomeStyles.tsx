@@ -816,6 +816,23 @@ export const useStyles = makeStyles((theme: Theme) =>
             justifyContent: 'center !important',
             alignItems: 'center'
         },
+        paginationBtn: {
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center !important',
+            alignItems: 'center',
+        },
+        paginationLabels: {
+            fontSize: '14px',
+        },
+        paginagtionInput: {
+            width: "50px",
+            margin: "0 8px",
+            '& .MuiOutlinedInput-input': {
+                padding: "4px 10px",
+                fontSize: "14px"
+            },
+        },
         paginationSelect: {
             '& .MuiSelect-select.MuiSelect-select': {
                 paddingRight: '15px',

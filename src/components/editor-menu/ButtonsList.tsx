@@ -1,5 +1,6 @@
 import * as Icons from 'src/material-ui';
 import { MdSubscript, MdSuperscript } from 'react-icons/md';
+import { TfiAngleDoubleDown } from "react-icons/tfi";
 import '../../../src/App.css';
 // const classes = useStyles();
 
@@ -79,8 +80,7 @@ const ButtonsList: any = [
         type: 'ACCEPT',
         options: [
             { name: 'editorMenu.acceptAndMove', type: 'ACCEPT_AND_MOVE' },
-            { name: 'editorMenu.acceptChanges', type: 'ACCEPT_CHANGES' },
-            { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
+            { name: 'editorMenu.acceptPageChanges', type: 'ACCEPT_CHANGES' },
         ]
     },
     {
@@ -89,8 +89,7 @@ const ButtonsList: any = [
         type: 'REJECT',
         options: [
             { name: 'editorMenu.rejectAndMove', type: 'REJECT_AND_MOVE' },
-            { name: 'editorMenu.rejectChanges', type: 'REJECT_CHANGES' },
-            { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
+            { name: 'editorMenu.rejectPageChanges', type: 'REJECT_CHANGES' },
         ]
     }],
     [{ name: 'common.replace', icon: <Icons.ListSearchIcon />, type: 'REPLACE' }],
@@ -121,6 +120,17 @@ const ButtonsList: any = [
             { name: 'filters.errorWarning', type: 'ERROR' },
         ]
     }],
+    [{
+        name: 'editorMenu.batchTask',
+        icon: <TfiAngleDoubleDown />,
+        type: 'BATCH_TASK',
+        options: [
+            { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
+            { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
+            { name: 'editorMenu.lockHundredMatches', type: 'LOCK_HUNDRED_MATCHES' },
+            { name: 'editorMenu.unlockHundredMatches', type: 'UNLOCK_HUNDRED_MATCHES' }
+        ]
+    }]
 ];
 
 export default ButtonsList;
