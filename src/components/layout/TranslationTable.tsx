@@ -549,6 +549,37 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+  // Apply keydown event listener to the whole document
+  useEffect(() => {
+    const handlePaginationShortcut = (event: KeyboardEvent) => {
+      const code = event?.keyCode;
+      const { currentPage, totalPages } = appState?.pagination[0];
+
+      if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
+        event?.preventDefault()
+
+        if (currentPage && code === 38 && currentPage !== 1) {
+          // Previous Page               
+          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          setTempPage(currentPage - 1);
+          window.scrollTo(0, 0);
+        }
+        else if (currentPage && code === 40 && currentPage !== totalPages) {
+          // Next Page               
+          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+          setTempPage(currentPage + 1);
+          window.scrollTo(0, 0);
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handlePaginationShortcut);
+
+    return () => {
+      document.removeEventListener("keydown", handlePaginationShortcut);
+    };
+  }, [appState.pagination]);
+
   useEffect(() => {
     const fetchData = async () => {
       if ([1, 2, 3, 4].includes(appState.hitTrackChanges)) {
@@ -2156,6 +2187,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
+  const check_apply_lock = (row: any, target: any) => {
+
+
+    // Create a temporary DOM element to parse the `target` string
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = target;
+
+    // Check if the `target` contains a div with the `disableInput` class
+    const hasDisableInputDiv :any = tempElement.querySelector('.disableInput') !== null;
+
+
+    // check if there is ni div with class disableInput in target
+    if (row.isLocked == 1 && !hasDisableInputDiv) {
+      return "<div class='disableInput'>" + target + "</div>";
+    }
+
+    return target;
+  };
+
   return (
     <Box id="table-id">
 
@@ -2520,9 +2570,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   __html: renderTags(row.target),
                                 }}
                               /> : */}
+
+
                             <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                               dangerouslySetInnerHTML={{
-                                __html: renderTags(row.target).replace(/<meta[^>]+>/g, ""),
+                                __html: renderTags(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))),
                                 // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
 
                               }}

@@ -127,6 +127,8 @@ const ButtonsList: any = [
         options: [
             { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
             { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
+            { name: 'editorMenu.lockHundredMatches', type: 'LOCK_HUNDRED_MATCHES' },
+            { name: 'editorMenu.unlockHundredMatches', type: 'UNLOCK_HUNDRED_MATCHES' }
         ]
     }]
 ];
