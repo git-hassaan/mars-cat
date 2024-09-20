@@ -144,12 +144,12 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
   let sId = action?.payload.sId;
-  let tl = action?.payload.tl;
+  // let tl = action?.payload.tl;
 
   let updatedData: any = [];
   state.data.forEach((row: ISegment) => {
 
-    if (row.sSegmentId == sId && row.tl == tl) {
+    if (row.sSegmentId == sId) {
       row.target = updatedTranslation;
     }
 
