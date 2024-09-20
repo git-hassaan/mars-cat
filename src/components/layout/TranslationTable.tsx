@@ -26,17 +26,11 @@ import Menu from "../../components/menu/Menu";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { DocumentNode, useLazyQuery, useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
-import Pagination from '@material-ui/lab/Pagination';
-import CloseIcon from '@material-ui/icons/Close';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
-
-// Pagination icons
-import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
-import PlayArrowOutlinedIcon from '@material-ui/icons/PlayArrowOutlined';
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -87,11 +81,13 @@ interface IProps {
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
+  expanded: any
+
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId }: IProps) => {
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -488,10 +484,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     }
   }, [toggleTag])
-
-  useEffect(() => {
-    setSelectedPageNumber(currentPage)
-  }, [currentPage])
 
   useEffect(() => {
     if (appState.hitCopyAllPages == 1 || appState.hitCopyAllPages == 2) {
@@ -2164,29 +2156,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return updatedTarget.trim();
   }
 
-  const handlePagination = (pageNumber: number) => {
-    setTempPage(pageNumber)
-    window.scrollTo(0, 0);
-  }
-
-  const handlePageEnter = () => {
-    if (selectedPageNumber >= 1 && selectedPageNumber <= totalPages) {
-      setTempPage(Number(selectedPageNumber))
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const handlePaginationInput = (e: any) => {
-    const value = e.target.value;
-    const re = /^[0-9\b]+$/;
-    if (value === '') {
-      setSelectedPageNumber("")
-    }
-    if (re.test(value) && value <= totalPages) {
-      setSelectedPageNumber(value)
-    }
-  };
-
   const check_apply_lock = (row: any, target: any) => {
 
 
@@ -2195,7 +2164,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     tempElement.innerHTML = target;
 
     // Check if the `target` contains a div with the `disableInput` class
-    const hasDisableInputDiv :any = tempElement.querySelector('.disableInput') !== null;
+    const hasDisableInputDiv: any = tempElement.querySelector('.disableInput') !== null;
 
 
     // check if there is ni div with class disableInput in target
@@ -2265,12 +2234,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             fontSize: "12px",
             color: "#4949ce",
             textAlign: "center",
-            textTransform: "uppercase"
+            textTransform: "uppercase",
           }}>
             Machine Translation in progress ...
           </Box>}
 
-        <Box p={3}>
+        <Box style={{ marginBottom: expanded ? '48px' : '100px' }} p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
             <TableContainer className={classes.tableContainer}>
               <Table
@@ -2652,69 +2621,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 </TableBody>
               </Table>
             </TableContainer>
-
-            {/* Pagination */}
-            {translationData && translationData.length > 0 && translationData[0].source !== "" &&
-              <div className={classes.root}>
-                <Box className={classes.pagination}>
-                  <IconButton
-                    size="small"
-                    onClick={() => handlePagination(1)}
-                    disabled={currentPage === 1}
-                    style={{ opacity: currentPage !== 1 ? 1 : 0.5 }}
-                  >
-                    <SkipNextOutlinedIcon style={{ transform: 'rotate(180deg)', fontSize: '24px' }} />
-                  </IconButton>
-                  <Button
-                    style={{ color: "#f77d3d", opacity: currentPage !== 1 ? 1 : 0.5, fontSize: '14px !important' }}
-                    size="small"
-                    disabled={currentPage === 1}
-                    variant="text"
-                    onClick={() => handlePagination(currentPage - 1)}
-                  >
-                    <Box className={classes.paginationBtn}>
-                      <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', transform: 'rotate(180deg)' }} />
-                      <Typography className={classes.paginationLabels}>Previous</Typography>
-                    </Box>
-                  </Button>
-                  <Box className={classes.pagination} paddingX={2}>
-                    <TextField
-                      className={classes.paginagtionInput}
-                      variant="outlined"
-                      value={selectedPageNumber}
-                      onChange={(e: any) => handlePaginationInput(e)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handlePageEnter();
-                        }
-                      }}
-                    />
-                    <Typography style={{ marginRight: 2, fontSize: 12 }}>
-                      of {totalPages}
-                    </Typography>
-                  </Box>
-                  <Button
-                    style={{ color: "#f77d3d", opacity: currentPage !== totalPages ? 1 : 0.5 }}
-                    size="small"
-                    disabled={currentPage === totalPages}
-                    variant="text"
-                    onClick={() => handlePagination(currentPage + 1)}
-                  >
-                    <Box className={classes.paginationBtn}>
-                      <Typography className={classes.paginationLabels}>Next</Typography>
-                      <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', }} />
-                    </Box>
-                  </Button>
-                  <IconButton
-                    size="small"
-                    onClick={() => handlePagination(totalPages)}
-                    disabled={currentPage === totalPages}
-                    style={{ opacity: currentPage !== totalPages ? 1 : 0.5 }}
-                  >
-                    <SkipNextOutlinedIcon style={{ fontSize: '24px' }} />
-                  </IconButton>
-                </Box>
-              </div>}
           </>}
 
         </Box>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { IconButton, Typography } from "@material-ui/core";
+import { Button, CircularProgress, IconButton, TextField, Typography } from "@material-ui/core";
 import {
     Accordion,
     AccordionDetails,
@@ -28,6 +28,10 @@ import WarningIcon from '@material-ui/icons/Warning';
 import PlaylistAddCheckOutlinedIcon from '@material-ui/icons/PlaylistAddCheckOutlined';
 import Comments from "./Comments";
 
+import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
+import PlayArrowOutlinedIcon from '@material-ui/icons/PlayArrowOutlined';
+
+
 interface IProps {
     appState: IAppState;
     appDispatch: Function;
@@ -38,12 +42,18 @@ interface IProps {
     setcurretPage: Function;
     setTempPage: Function;
     setSearchedId: Function;
+    currentPage: any;
+    totalPages: any;
+
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
+
+    const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
+
 
     const [GetSegmentHistory, { data, loading: loadingHistoryTab, error }] = useLazyQuery(
         SEGMENT_HISTORY, { fetchPolicy: 'no-cache' }
@@ -65,6 +75,15 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         // if (sourceSegmentId && expanded === true)
 
     }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory, value]);
+
+
+
+    useEffect(() => {
+        setSelectedPageNumber(currentPage)
+    }, [currentPage])
+
+
+
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
@@ -103,13 +122,118 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         };
     };
 
+
+
+
+    const handlePagination = (pageNumber: number) => {
+        setTempPage(pageNumber)
+        window.scrollTo(0, 0);
+    }
+
+    const handlePageEnter = () => {
+        if (selectedPageNumber >= 1 && selectedPageNumber <= totalPages) {
+            setTempPage(Number(selectedPageNumber))
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const handlePaginationInput = (e: any) => {
+        const value = e.target.value;
+        const re = /^[0-9\b]+$/;
+        if (value === '') {
+            setSelectedPageNumber("")
+        }
+        if (re.test(value) && value <= totalPages) {
+            setSelectedPageNumber(value)
+        }
+    };
+
+
+
+
     return (
         <Box className={classes.footerWrap}>
+
+
+
+
+
+            {/* Pagination */}
+            {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&
+                <div className={classes.root}>
+                    <Box className={classes.pagination}>
+                        <IconButton
+                            size="small"
+                            onClick={() => handlePagination(1)}
+                            disabled={currentPage === 1}
+                            style={{ opacity: currentPage !== 1 ? 1 : 0.5 }}
+                        >
+                            <SkipNextOutlinedIcon style={{ transform: 'rotate(180deg)', fontSize: '24px' }} />
+                        </IconButton>
+                        <Button
+                            style={{ color: "#f77d3d", opacity: currentPage !== 1 ? 1 : 0.5, fontSize: '14px !important' }}
+                            size="small"
+                            disabled={currentPage === 1}
+                            variant="text"
+                            onClick={() => handlePagination(currentPage - 1)}
+                        >
+                            <Box className={classes.paginationBtn}>
+                                <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', transform: 'rotate(180deg)' }} />
+                                <Typography className={classes.paginationLabels}>Previous</Typography>
+                            </Box>
+                        </Button>
+                        <Box className={classes.pagination} paddingX={2}>
+                            <TextField
+                                className={classes.paginagtionInput}
+                                variant="outlined"
+                                value={selectedPageNumber}
+                                onChange={(e: any) => handlePaginationInput(e)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        handlePageEnter();
+                                    }
+                                }}
+                            />
+                            <Typography style={{ marginRight: 2, fontSize: 12 }}>
+                                of {totalPages}
+                            </Typography>
+                        </Box>
+                        <Button
+                            style={{ color: "#f77d3d", opacity: currentPage !== totalPages ? 1 : 0.5 }}
+                            size="small"
+                            disabled={currentPage === totalPages}
+                            variant="text"
+                            onClick={() => handlePagination(currentPage + 1)}
+                        >
+                            <Box className={classes.paginationBtn}>
+                                <Typography className={classes.paginationLabels}>Next</Typography>
+                                <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', }} />
+                            </Box>
+                        </Button>
+                        <IconButton
+                            size="small"
+                            onClick={() => handlePagination(totalPages)}
+                            disabled={currentPage === totalPages}
+                            style={{ opacity: currentPage !== totalPages ? 1 : 0.5 }}
+                        >
+                            <SkipNextOutlinedIcon style={{ fontSize: '24px' }} />
+                        </IconButton>
+                    </Box>
+                </div>}
+
+
+
+
+
+
+
+
             <Accordion
                 expanded={expanded}
                 onChange={() => setExpanded(!expanded)}
                 className={classes.btmBarStyles}
             >
+
                 <AccordionSummary
                     aria-controls="panel1a-content"
                     id="panel1a-header"
@@ -242,7 +366,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                     </Box>
                 </AccordionDetails>
             </Accordion>
-        </Box>
+        </Box >
     );
 };
 

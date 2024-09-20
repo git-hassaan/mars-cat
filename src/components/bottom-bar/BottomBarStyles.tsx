@@ -182,6 +182,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         btmBarStyles: {
             borderRadius: '0 !important',
+            margin: '0 !important'
         },
         loader: {
             display: "flex",
@@ -241,7 +242,46 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         searchCell: {
             wordBreak: 'break-word'
-        }
+        },
+        pagination: {
+            display: 'flex',
+            justifyContent: 'center !important',
+            alignItems: 'center'
+        },
+        paginationBtn: {
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center !important',
+            alignItems: 'center',
+        },
+        paginationLabels: {
+            fontSize: '14px',
+        },
+        paginagtionInput: {
+            width: "50px",
+            margin: "0 8px",
+            '& .MuiOutlinedInput-input': {
+                padding: "4px 10px",
+                fontSize: "14px"
+            },
+        },
+        paginationSelect: {
+            '& .MuiSelect-select.MuiSelect-select': {
+                paddingRight: '15px',
+            },
+            '&.MuiInput-underline::before': {
+                borderBottom: 'none !important'
+            }
+        },
+        root: {
+            padding: '10px 0 10px 0',
+            backgroundColor: 'white',
+            boxShadow: '0px -2px 4px rgba(0.1, 0, 0, 0.2)',
+            '& > *': {
+                display: 'flex',
+                justifyContent: 'center'
+            },
+        },
     }),
 );
 
