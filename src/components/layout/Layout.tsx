@@ -83,6 +83,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						notConfirmed={notConfirmed}
 						setNotConfirmed={setNotConfirmed}
 						setSearchedId={setSearchedId}
+						expanded={expanded}
+
 					/>
 
 				</Grid>
@@ -120,6 +122,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							setcurretPage={setcurretPage}
 							setTempPage={setTempPage}
 							setSearchedId={setSearchedId}
+							currentPage={currentPage}
+							totalPages={totalPages}
 						/>
 						: ''}
 				</Grid>
