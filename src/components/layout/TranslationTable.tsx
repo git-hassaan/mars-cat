@@ -1968,6 +1968,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         range.insertNode(fragment);
       }
 
+      range.collapse();
+
       if (row.state !== "draft") {
         checkDraft(row);
       }
