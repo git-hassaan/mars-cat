@@ -94,7 +94,7 @@
         "splitSegmentHeading": "cn-Place the cursor on the source text where you want to split it and press enter.",
         "preTranslate": "cn-Pre-translate current page",
         "splitLocked": "cn-Cannot split locked segments",
-        "batchTask":"cn-Batch Tasks",
+        "batchTask": "cn-Batch Tasks",
         "allPagesActions": "cn-ALL PAGES ACTIONS"
     },
     "verify": {
@@ -196,7 +196,9 @@
         "askQuestion": "cn-Ask questions",
         "mismatchPunctuation": "cn-Mismatch punctuation",
         "cancel": "cn-Cancel",
-        "target": "cn-Target"
+        "target": "cn-Target",
+        "dispatchThisJob": "cn-Please return to the job details page on MarsCloud to dispatch this job.",
+        "mtInProgress": "cn-Machine Translation in progress ..."
     },
     "menu": {
         "applyMT": "cn-Apply Machine Translation",

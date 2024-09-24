@@ -16,7 +16,6 @@ import AppReducer, { initialState } from "../../AppReducer";
 import { useNavigate } from 'react-router-dom';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import RefreshIcon from '@material-ui/icons/Refresh';
-import GET_FILE_PROGRESS from 'src/helpers/queries/GetFileProgress';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
 import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
@@ -41,9 +40,11 @@ interface IProps {
     rowsPerPage: any,
     verify: any,
     searchedId: any,
+    GetFileProgress: any,
+    progressData: any,
 }
 
-const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify, searchedId }: IProps) => {
+const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify, searchedId }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -188,7 +189,6 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
         },
     });
 
-    const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
     const navigatePtojectList = () => {
         navigate('/');
@@ -710,12 +710,12 @@ const Header = ({ setThemeType, themeType, appDispatch, appState, headerData, pr
                     </Box>
 
                     <Box display="flex" alignItems="center">
-                        <Button disabled={appState.selectedService.isAssigned == 1 ? false : true} onClick={() => handleProjectSubmit()} color="inherit">
+                        {/* <Button disabled={appState.selectedService.isAssigned == 1 ? false : true} onClick={() => handleProjectSubmit()} color="inherit">
                             <Icons.PublishIcon style={{ opacity: appState.selectedService.isAssigned == 1 ? 1 : 0.3 }} color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
                                 <Typography component={'span'} variant="body2"><Trans i18nKey="header.submit" /></Typography>
                             </Box>
-                        </Button>
+                        </Button> */}
 
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>
                             <Icons.SettingsIcon color="action" fontSize="medium" />
