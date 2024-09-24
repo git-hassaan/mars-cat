@@ -33,12 +33,14 @@ interface IProps {
 	setFromEditorMenu: any,
 	notConfirmed: any,
 	setNotConfirmed: Function,
-	setSearchedId: Function
+	setSearchedId: Function,
+	fileProgress: any
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
 	currentPage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
-	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId }: IProps) => {
+	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
+	notConfirmed, setNotConfirmed, setSearchedId, fileProgress }: IProps) => {
 
 	useEffect(() => {
 		setTimeout(() => {
@@ -63,6 +65,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					{/*QE: {appState.searchFilters?.queryExecute?'true':'false'}*/}
 
 					<TranslationTable
+						fileProgress={fileProgress}
 						appState={appState}
 						appDispatch={appDispatch}
 						actionDispatch={actionDispatch}

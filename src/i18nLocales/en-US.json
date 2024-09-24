@@ -196,7 +196,9 @@
         "askQuestion": "Ask questions",
         "mismatchPunctuation": "Mismatch punctuation",
         "cancel": "Cancel",
-        "target": "Target"
+        "target": "Target",
+        "dispatchThisJob":"Please return to the job details page on MarsCloud to dispatch this job.",
+        "mtInProgress":"Machine Translation in progress ..."
     },
     "menu": {
         "applyMT": "Apply Machine Translation",

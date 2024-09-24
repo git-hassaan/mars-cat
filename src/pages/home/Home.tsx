@@ -12,6 +12,7 @@ import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 import ActionReducer, { intialState } from "../../components/editor-menu/ActionReducer";
+import GET_FILE_PROGRESS from "src/helpers/queries/GetFileProgress";
 
 const Home = () => {
     const [themeType, setThemeType] = useState("light");
@@ -156,6 +157,9 @@ const Home = () => {
         }
     };
 
+    const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
+
+
     if (error && error?.message) {
         return <div>
             Error {error?.message}
@@ -176,6 +180,8 @@ const Home = () => {
                 >
                     <CssBaseline />
                     {(data && data?.getProjectDetailById && data?.getProjectDetailById?.files && projectId) ? <Header
+                        GetFileProgress={GetFileProgress}
+                        progressData={progressData}
                         setThemeType={setThemeType}
                         themeType={themeType}
                         appDispatch={dispatch}
@@ -206,6 +212,7 @@ const Home = () => {
                                 setNotConfirmed={setNotConfirmed}
                             />
                             <Layout
+                                fileProgress={progressData?.getFileProgress?.percentTranslated}
                                 toggle={toggle}
                                 setToggle={setToggle}
                                 appState={state}

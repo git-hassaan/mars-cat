@@ -1075,7 +1075,7 @@ const confirmData = (state: IAppState, action: IAction) => {
               "custom-editor" + matchingRow.id
             );
 
-            editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            editorHTML.innerHTML = currentRow.innerHTML;
             matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
 
             if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {

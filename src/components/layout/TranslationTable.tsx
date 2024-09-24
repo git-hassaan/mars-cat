@@ -81,13 +81,13 @@ interface IProps {
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
-  expanded: any
-
+  expanded: any,
+  fileProgress: any,
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded }: IProps) => {
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded, fileProgress }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -2226,18 +2226,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Divider />
 
-
-        {appState?.selectedFile?.mtConverted == 0 &&
+        {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100) &&
           <Box style={{
             background: "#cde5f8",
             padding: "10px",
             fontSize: "12px",
             color: "#4949ce",
             textAlign: "center",
-            textTransform: "uppercase",
+            textTransform: appState?.selectedFile?.mtConverted == 0 ? "uppercase" : "none",
           }}>
-            Machine Translation in progress ...
+            {
+              fileProgress === 100 ? t('translationTable.dispatchThisJob')
+                : t('translationTable.mtInProgress')
+            }
           </Box>}
+
 
         <Box style={{ marginBottom: expanded ? '48px' : '100px' }} p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
