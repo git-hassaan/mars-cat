@@ -91,6 +91,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					/>
 
 				</Grid>
+
 				<Grid item xs={4} style={{ padding: '16px 16px 0 16px' }}>
 					<SegmentDataBox
 						selectedRow={appState.selectedRow}
@@ -108,6 +109,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					{/* <StyleGuideBox /> */}
 					{/* <QAReport /> */}
 				</Grid>
+
 				<Grid item xs={8} className={classes.bottomGrid} style={{
 					bottom: 0,
 					position: 'fixed',
@@ -130,7 +132,6 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						/>
 						: ''}
 				</Grid>
-
 			</Grid>
 		</Box>
 	);

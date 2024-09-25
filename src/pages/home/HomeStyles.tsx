@@ -5,7 +5,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         boxWrap: {
             borderRadius: '8px 8px 0 0',
             boxShadow: '0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 0px 0px rgb(0 0 0 / 20%), 0px 0px 7px 0px rgb(0 0 0 / 6%) !important',
-            height: "100%"
+            height: "100vh"
         },
         boxWrapTranslation: {
             borderRadius: '8px 8px 0 0',

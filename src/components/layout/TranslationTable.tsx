@@ -151,6 +151,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
 
+
+  const [boxHeight, setBoxHeight] = useState(0);
+
+  // Function to calculate the height dynamically
+  const calculateHeight = () => {
+    // Example: Subtracting 100px for any margin, padding, or other offsets
+    const calculatedHeight = window.innerHeight - 100;
+    setBoxHeight(calculatedHeight);
+  };
+
+  useEffect(() => {
+    // Initial height calculation
+    calculateHeight();
+
+    // Update the height when the window is resized
+    window.addEventListener('resize', calculateHeight);
+
+    // Cleanup the event listener on component unmount
+    return () => window.removeEventListener('resize', calculateHeight);
+  }, []);
+
+
   const {
     gqlError,
     gqlErrorSnackBar,
@@ -545,22 +567,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     const handlePaginationShortcut = (event: KeyboardEvent) => {
       const code = event?.keyCode;
-      const { currentPage, totalPages } = appState?.pagination[0];
+      const { currentPage, totalPages }: any = appState?.pagination[0];
 
-      if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
-        event?.preventDefault()
+      if (currentPage && totalPages) {
+        if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
+          event?.preventDefault()
 
-        if (currentPage && code === 38 && currentPage !== 1) {
-          // Previous Page               
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          setTempPage(currentPage - 1);
-          window.scrollTo(0, 0);
-        }
-        else if (currentPage && code === 40 && currentPage !== totalPages) {
-          // Next Page               
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          setTempPage(currentPage + 1);
-          window.scrollTo(0, 0);
+          if (currentPage && code === 38 && currentPage !== 1) {
+            // Previous Page               
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+            setTempPage(currentPage - 1);
+            window.scrollTo(0, 0);
+          }
+          else if (currentPage && code === 40 && currentPage !== totalPages) {
+            // Next Page               
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+            setTempPage(currentPage + 1);
+            window.scrollTo(0, 0);
+          }
         }
       }
     };
@@ -694,34 +718,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setOpen(false);
   };
 
-  useEffect(() => {
-    let userAgent = navigator.userAgent;
+  // useEffect(() => {
+  //   let userAgent = navigator.userAgent;
 
-    if (userAgent.match(/firefox|fxios/i) && show) {
-      $('body').removeClass("fixed-position");
-      $('body').addClass("fixed-menu");
+  //   if (userAgent.match(/firefox|fxios/i) && show) {
+  //     $('body').removeClass("fixed-position");
+  //     $('body').addClass("fixed-menu");
 
-      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      document.body.style.top = -scrollTop + 'px';
-      setScrollTo(scrollTop);
-      // $('body').addClass("fixed-position");
-      $('#segmentBox').css("height", "87vh");
+  //     var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+  //     document.body.style.top = -scrollTop + 'px';
+  //     setScrollTo(scrollTop);
+  //     // $('body').addClass("fixed-position");
+  //     $('#segmentBox').css("height", "87vh");
 
-    }
-    else if (userAgent.match(/chrome|chromium|crios/i) && show) {
-      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      document.body.style.top = -scrollTop + 'px';
-      setScrollTo(scrollTop);
-      // $('body').addClass("fixed-position");
-      $('#segmentBox').css("height", "87vh");
-    }
-    else {
-      $('body').removeClass("fixed-position");
-      $('body').removeClass("fixed-menu");
-      $('#segmentBox').css("height", "100vh");
-      window.scrollTo(0, scrollTo);
-    }
-  }, [show]);
+  //   }
+  //   else if (userAgent.match(/chrome|chromium|crios/i) && show) {
+  //     var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+  //     document.body.style.top = -scrollTop + 'px';
+  //     setScrollTo(scrollTop);
+  //     // $('body').addClass("fixed-position");
+  //     $('#segmentBox').css("height", "87vh");
+  //   }
+  //   else {
+  //     $('body').removeClass("fixed-position");
+  //     $('body').removeClass("fixed-menu");
+  //     $('#segmentBox').css("height", "100vh");
+  //     window.scrollTo(0, scrollTo);
+  //   }
+  // }, [show]);
 
   // useEffect(() => {
   //   handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
@@ -2244,7 +2268,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           </Box>}
 
 
-        <Box style={{ marginBottom: expanded ? '48px' : '100px' }} p={3}>
+        <Box id="custom-table" style={{ marginBottom: expanded ? '48px' : '100px', overflowY: 'scroll', height: `${expanded ? boxHeight - 512 : boxHeight - 262}px` }} p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
             <TableContainer className={classes.tableContainer}>
               <Table
@@ -2252,7 +2276,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
                 aria-label="simple table"
               >
-                <TableBody id="custom-table">
+                <TableBody >
                   {/*{translationData && JSON.stringify(translationData[0].target)}*/}
 
                   {translationData && translationData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay />}
