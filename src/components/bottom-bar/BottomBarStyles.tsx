@@ -28,7 +28,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         accordionSummary: {
             backgroundColor: '#A6A6A6',
-            color: '#fff'
+            color: '#fff',
         },
         accordionDetails: {
             padding: 0
@@ -194,7 +194,6 @@ export const useStyles = makeStyles((theme: Theme) =>
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            height: '150px',
             color: '#878484',
             fontSize: '18px',
             '& svg': {
