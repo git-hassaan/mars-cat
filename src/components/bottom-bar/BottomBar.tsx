@@ -175,7 +175,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
             const replaceDiv = document.getElementById("replace-search");
             if (replaceDiv) {
                 const replaceDivRect = replaceDiv.getBoundingClientRect();
-                const replaceDivTop = replaceDivRect.top;
+                const replaceDivTop = replaceDivRect.bottom - 37;
                 const newHeight = startHeight + (startY - e.clientY);
                 const allowedMaxHeight = window.innerHeight - replaceDivTop;
                 const calculatedHeight = Math.max(304, Math.min(allowedMaxHeight, newHeight));
@@ -201,7 +201,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         const replaceDiv = document.getElementById("replace-search");
         if (replaceDiv) {
             const replaceDivRect = replaceDiv.getBoundingClientRect();
-            const allowedMaxHeight = window.innerHeight - replaceDivRect.top;
+            const allowedMaxHeight = window.innerHeight - replaceDivRect.bottom - 37;
             setHeight((prevHeight) => Math.min(prevHeight, allowedMaxHeight));
         }
     };
