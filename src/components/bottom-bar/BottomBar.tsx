@@ -53,6 +53,13 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const { t } = useTranslation();
 
     const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
+    const [isMouseDown, setIsMouseDown] = useState(false);
+
+    const [height, setHeight] = useState(305); // initial height
+    const [isResizing, setIsResizing] = useState(false);
+    const [startY, setStartY] = useState(0);
+    const [startHeight, setStartHeight] = useState(305); // initial height
+    const [preventToggle, setPreventToggle] = useState(false); // New state to prevent toggle
 
 
     const [GetSegmentHistory, { data, loading: loadingHistoryTab, error }] = useLazyQuery(
@@ -76,14 +83,16 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory, value]);
 
-
-
     useEffect(() => {
         setSelectedPageNumber(currentPage)
     }, [currentPage])
 
-
-
+    useEffect(() => {
+        if (appState.concordSearch.expanded) {
+            setValue("search");
+            setExpanded(true);
+        }
+    }, [appState.concordSearch.text, appState.concordSearch.expanded]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
@@ -97,15 +106,21 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     };
 
     useEffect(() => {
-        if (appState.concordSearch.expanded) {
-            setValue("search");
-            setExpanded(true);
-        }
-    }, [appState.concordSearch.text, appState.concordSearch.expanded]);
+        window.addEventListener("mousemove", handleMouseMove);
+        window.addEventListener("mouseup", handleMouseUp);
+        return () => {
+            window.removeEventListener("mousemove", handleMouseMove);
+            window.removeEventListener("mouseup", handleMouseUp);
+        };
+    }, [isResizing]);
 
-    if (error) {
-        return <div>Error in History {error?.message}</div>
-    }
+    // Listen for window resize events to adjust height on resolution change or zoom
+    useEffect(() => {
+        window.addEventListener("resize", handleResize);
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, []);
 
     const getTabStyle = (tabValue: any) => {
         return {
@@ -121,9 +136,6 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
             color: value === tabValue ? '#F77D3D' : '#00000099',
         };
     };
-
-
-
 
     const handlePagination = (pageNumber: number) => {
         setTempPage(pageNumber)
@@ -149,12 +161,57 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     };
 
 
+    const handleMouseDown = (e: any) => {
+        if (preventToggle) {
+            setPreventToggle(!preventToggle)
+        }
+        setIsResizing(true);
+        setStartY(e.clientY);
+        setStartHeight(height);
+    };
 
+    const handleMouseMove = (e: any) => {
+        if (isResizing) {
+            const replaceDiv = document.getElementById("replace-search");
+            if (replaceDiv) {
+                const replaceDivRect = replaceDiv.getBoundingClientRect();
+                const replaceDivTop = replaceDivRect.top;
+                const newHeight = startHeight + (startY - e.clientY);
+                const allowedMaxHeight = window.innerHeight - replaceDivTop;
+                const calculatedHeight = Math.max(304, Math.min(allowedMaxHeight, newHeight));
+
+                setHeight(calculatedHeight);
+            }
+        }
+        setPreventToggle(true);
+    };
+
+    const handleMouseUp = () => {
+        setIsResizing(false);
+    };
+
+
+    const handlAccordionChange = () => {
+        if (!isResizing && !preventToggle) {
+            setExpanded(!expanded);
+        }
+    }
+
+    const handleResize = () => {
+        const replaceDiv = document.getElementById("replace-search");
+        if (replaceDiv) {
+            const replaceDivRect = replaceDiv.getBoundingClientRect();
+            const allowedMaxHeight = window.innerHeight - replaceDivRect.top;
+            setHeight((prevHeight) => Math.min(prevHeight, allowedMaxHeight));
+        }
+    };
+
+    if (error) {
+        return <div>Error in History {error?.message}</div>
+    }
 
     return (
         <Box className={classes.footerWrap}>
-
-
 
 
 
@@ -230,14 +287,18 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
             <Accordion
                 expanded={expanded}
-                onChange={() => setExpanded(!expanded)}
+                onChange={() => handlAccordionChange()}
                 className={classes.btmBarStyles}
+                style={{ height: expanded ? height + "px" : "54px" }}
             >
 
                 <AccordionSummary
                     aria-controls="panel1a-content"
                     id="panel1a-header"
                     className={classes.accordionSummary}
+                    onMouseDown={handleMouseDown}
+                    style={{ cursor: expanded ? "n-resize" : "pointer" }}
+
                 >
                     <IconButton>
                         {expanded ? (
@@ -325,18 +386,22 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                     </AppBar>
                 </AccordionSummary>
                 <AccordionDetails className={classes.accordionDetails}>
-                    <Box width="100%" height={250} overflow="auto" pt={0}>
+                    <Box width="100%" pt={0}>
                         <SearchTab
                             value={value}
                             appState={appState}
                             appDispatch={appDispatch}
                             headerData={headerData}
+                            expanded={expanded}
+                            height={height}
                         />
                         <HistoryTab
                             value={value}
                             data={data}
                             source={appState?.selectedRow?.source}
                             loadingHistoryTab={loadingHistoryTab}
+                            expanded={expanded}
+                            height={height}
                         />
                         <VerifyTab
                             headerData={headerData}
@@ -348,6 +413,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             setcurretPage={setcurretPage}
                             setTempPage={setTempPage}
                             setSearchedId={setSearchedId}
+                            height={height}
                         />
                         <QAReport
                             value={value}
@@ -355,6 +421,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             appDispatch={appDispatch}
                             headerData={headerData}
                             expanded={expanded}
+                            height={height}
+
                         />
                         <Comments
                             value={value}
@@ -362,6 +430,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             appDispatch={appDispatch}
                             expanded={expanded}
                             setSearchedId={setSearchedId}
+                            height={height}
                         />
                     </Box>
                 </AccordionDetails>

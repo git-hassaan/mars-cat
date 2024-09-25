@@ -44,9 +44,10 @@ interface IProps {
     appDispatch: Function;
     headerData: any;
     expanded: any;
+    height: any;
 }
 
-const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps) => {
+const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }: IProps) => {
     const classes = useStyles();
     //   const [isEdit, setEdit] = React.useState(false);
     const [showConfirm, setShowConfirm] = React.useState(false);
@@ -323,7 +324,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps
 
     return (
         <TabPanel value={value} index="qaReport">
-            <>
+            <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
                 <Box height="100%">
 
                     <Paper className={classes.boxWrap} elevation={1}>
@@ -605,7 +606,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded }: IProps
                     open={gqlErrorSnackBar}
                     onClose={handleErrorSnackBarClose}
                 />
-            </>
+            </div>
         </TabPanel>
     );
 };
