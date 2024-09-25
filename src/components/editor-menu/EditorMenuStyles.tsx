@@ -172,8 +172,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         sticky: {
             backgroundColor: '#e5e5e5',
-            position: 'sticky',
-            top: 0,
+            // position: 'sticky',
+            // top: 0,
             width: '100%',
             height: 'auto',
             borderBottom: '1px solid #e5e5e5',

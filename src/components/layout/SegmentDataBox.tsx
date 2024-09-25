@@ -676,10 +676,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
 
     return (
-        <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
+        <Box id="segmentBox">
             {/*{JSON.stringify(appState)}*/}
             {/*appState.isConfirmed = {appState.isConfirmed}*/}
-            <Paper id="parent" className={classes.boxWrap} style={{ height: expand ? `calc(100% + 320px)` : '100%' }} elevation={1}>
+            <Paper id="parent" className={classes.boxWrap}>
                 {appState.selectedService.isAssigned === 1 ?
                     <Box p={3}>
                         <AppBar

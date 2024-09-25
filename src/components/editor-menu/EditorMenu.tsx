@@ -199,7 +199,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
 
 
   return (
-    <Box className={scrollValue < 64 ? classes.sticky : `${classes.stickyShadow} ${classes.sticky}`}>
+    <Box className={classes.sticky}>
       {/*{appState.selectedService.isAssigned == 1 && }*/}
       {appState.selectedService.isAssigned == 1 ? ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
