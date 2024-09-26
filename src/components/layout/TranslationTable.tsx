@@ -2268,7 +2268,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           </Box>}
 
 
-        <Box id="custom-table" style={{ marginBottom: expanded ? '48px' : '100px', overflowY: 'scroll', height: `${expanded ? boxHeight - 512 : boxHeight - 262}px` }} p={3}>
+        <Box id="custom-table" style={{ marginBottom: expanded ? '48px' : '100px', overflowY: translationData?.length ? 'scroll' : 'hidden', height: `${expanded ? boxHeight - 512 : boxHeight - 262}px` }} p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
             <TableContainer className={classes.tableContainer}>
               <Table

@@ -281,6 +281,9 @@ export const useStyles = makeStyles((theme: Theme) =>
                 justifyContent: 'center'
             },
         },
+        idCell: {
+            wordBreak: 'normal'
+        }
     }),
 );
 

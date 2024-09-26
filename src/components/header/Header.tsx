@@ -350,7 +350,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         projectId: projectId,
                         tl: targetLang,
                         perPage: rowsPerPage,
-                        currentPage: currentPage,
+                        currentPage: searchedId ? 1 : currentPage,
                         source: appState.searchFilters?.source,
                         target: appState.searchFilters?.target,
                         caseSensitive: appState.searchFilters?.case,

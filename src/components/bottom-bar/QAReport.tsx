@@ -327,7 +327,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
                 <Box height="100%">
 
-                    <Paper className={classes.boxWrap} elevation={1}>
+                    <Paper elevation={0}>
                         <Box className={classes.qaFields} mb={4}>
                             <Table>
                                 <TableBody>

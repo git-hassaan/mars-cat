@@ -226,7 +226,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                                         <TableBody>
                                             {concordanceData.map((row: any, index: number) => (
                                                 <TableRow key={index}>
-                                                    <TableCell>{row.id}</TableCell>
+                                                    <TableCell className={classes.idCell}>{row.id}</TableCell>
                                                     <TableCell className={classes.searchCell}>
                                                         <div
                                                             dangerouslySetInnerHTML={{
