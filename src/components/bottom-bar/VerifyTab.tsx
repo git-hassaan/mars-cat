@@ -95,7 +95,7 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded,
 
     return (
         <TabPanel value={value} index="verify">
-            <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
+            <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: !loadingVerifyTab ? "auto" : "hidden" }}>
                 {loadingVerifyTab ?
                     <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                         <CircularProgress disableShrink />

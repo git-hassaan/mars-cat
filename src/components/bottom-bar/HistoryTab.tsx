@@ -27,7 +27,7 @@ const HistoryTab = ({ value, data, source, loadingHistoryTab, expanded, height }
 
     return (
         <TabPanel value={value} index="history">
-            <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
+            <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: !loadingHistoryTab ? "auto" : "hidden" }}>
                 {data?.getSegmentHistory && data?.getSegmentHistory.length === 0 ?
                     <CustomNoRowsOverlay height={height} /> :
                     loadingHistoryTab ?
