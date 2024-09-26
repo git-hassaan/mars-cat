@@ -765,7 +765,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
-                                                    return <Box key={index} maxHeight={'366px'}>
+                                                    return <Box key={index} maxHeight={'330px'}>
                                                         <Table className={classes.tableStyles}>
                                                             {/*parseInt(row?.matchRate.replace('%', '')) >= 70*/}
                                                             {item?.data?.tMTranslation.some((row: any) => 1 == 1) ? (
@@ -1013,7 +1013,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
-                                                    return <Box key={index} maxHeight={'366px'}>
+                                                    return <Box key={index} maxHeight={'330px'}>
                                                         <Table id="tb" className={classes.tableStyles}>
                                                             {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
                                                                 <span key={index}>
