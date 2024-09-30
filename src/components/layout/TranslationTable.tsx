@@ -794,6 +794,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
       handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
     }
+
+    // To focus the selected segment after clearing filters:
+    const rowId = translationData.find((item: any) => item.key === appState.selectedKey)?.id;
+    const selectedSegment = document.getElementById('custom-editor' + rowId);
+    if (selectedSegment) {
+      selectedSegment.focus();
+    }
+
   }, [translationData]);
 
   // useEffect(() => {
@@ -1571,7 +1579,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   ) => {
     handlePropagation();
     appDispatch({
-      type: "SET_SELECTED", payload: [row.id,row.key]
+      type: "SET_SELECTED", payload: [row.id, row.key]
     });
     // appState.selected = row.id;
     setSelected(row.id);
@@ -1931,7 +1939,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handleIconClick = (row: any) => {
     appDispatch({
       type: "SET_SELECTED",
-      payload: [row.id,row.key],
+      payload: [row.id, row.key],
     });
 
     // Using a setTimeout to ensure the state is updated before calling the function
@@ -2300,7 +2308,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload:[row.id,row.key]
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2313,7 +2321,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                             onContextMenu={() => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: [row.id,row.key]
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2374,7 +2382,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id,row.key]
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2382,7 +2390,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onContextMenu={() => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: [row.id,row.key]
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2413,7 +2421,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id,row.key]
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2424,7 +2432,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             className={classes.hideCursor}
                             onContextMenu={() => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: [row.id,row.key]
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2524,14 +2532,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onClick={(e: any) => {
                               appDispatch({
-                                type: "SET_SELECTED", payload:[row.id,row.key]
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               {/*appState.selected = row.id;*/ }
                               {/*handlePropagation();*/ }
                               setPreviusTarget(row.target);
                             }}
                             onContextMenu={() => {
-                              appDispatch({ type: "SET_SELECTED", payload: [row.id,row.key] });
+                              appDispatch({ type: "SET_SELECTED", payload: [row.id, row.key] });
                               {/*appState.selected = row.id;*/ }
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2586,7 +2594,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             id={"info-cell" + row.id}
                             onContextMenu={(e: any) => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: [row.id,row.key]
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target);
@@ -2604,7 +2612,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id,row.key]
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2627,7 +2635,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
                                     e.stopPropagation();
                                     appDispatch({
-                                      type: "SET_SELECTED", payload: [row.id,row.key]
+                                      type: "SET_SELECTED", payload: [row.id, row.key]
                                     });
                                     handlePropagation();
                                     changeTab(row.id)
