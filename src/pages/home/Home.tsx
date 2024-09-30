@@ -210,6 +210,7 @@ const Home = () => {
                                 fromEditorMenu={fromEditorMenu}
                                 setFromEditorMenu={setFromEditorMenu}
                                 setNotConfirmed={setNotConfirmed}
+                                setTempPage={setTempPage}
                             />
                             <Layout
                                 fileProgress={progressData?.getFileProgress?.percentTranslated}

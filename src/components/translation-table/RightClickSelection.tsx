@@ -284,7 +284,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               behavior: 'smooth'
             });
           }
-          appDispatch({ type: "SET_SELECTED", payload: temp[index + 1]?.id });
+          appDispatch({ type: "SET_SELECTED", payload: [temp[index + 1]?.id,temp[index + 1]?.key] });
         }
       });
       break;

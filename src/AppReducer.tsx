@@ -23,6 +23,7 @@ export const initialState: IAppState = {
   showWhiteSpace: false,
   filters: [],
   selected: 0,
+  selectedKey: 0,
   formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "" },
   addNewTerm: { expanded: false, flag: "", text: "" },
@@ -1017,7 +1018,7 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
     const nextSegment = data[nextIndex];
     if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
-      setSelectedSegment(state, { type: 'SET_SELECTED', payload: nextSegment.id });
+      setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
 
       setTimeout(() => {
         if (nextSegmentElement) {
@@ -1301,8 +1302,10 @@ const setSegmentId = (state: IAppState, action: IAction) => {
 
 const setSelectedSegment = (state: IAppState, action: IAction) => {
 
-  const id = action.payload;
+  const id = action.payload[0];
+  const key = action.payload[1];
   state.selected = parseInt(id);
+  state.selectedKey = parseInt(key);
 
   let r: any = state.data.find((item: any) => item.id === parseInt(id));
   if (r) {
@@ -1340,8 +1343,10 @@ const updatePropagation = (state: IAppState, action: IAction) => {
 
 const handleTagDropped = (state: IAppState, action: IAction) => {
   const rowId = action.payload;
+  let rowKey = 0;
   state.data.forEach((row: any) => {
     if (row.id === rowId && !row.isLocked) {
+      rowKey = row.key;
       row.state = "draft";
       if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
         row.tStatusType = 'c' + row.tStatusType;
@@ -1355,7 +1360,7 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
       }
     }
   })
-  setSelectedSegment(state, { type: 'SET_SELECTED', payload: rowId });
+  setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
   return { ...state };
 }
 
