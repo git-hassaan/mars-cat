@@ -570,6 +570,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   let editorHTML: any;
   let rowsToSave: any = [];
+  focus = state.selected;
   if (data) {
     data.forEach((row: ISegment) => {
       if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
