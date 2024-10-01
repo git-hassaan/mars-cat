@@ -876,7 +876,7 @@ const ActionWraper = ({
     prevFiltersRef.current = currentFilters;
 
     if (lastTurnedOff && (!filters.length || [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0])) && appState.selectedKey > 0) {
-    // To jump on the selected segment page after clearing filters:
+      // To jump on the selected segment page after clearing filters:
       const calculatedPage = Math.ceil(appState.selectedKey / 50);
       setTempPage(calculatedPage);
       handleClose(0);
@@ -1164,7 +1164,7 @@ const ActionWraper = ({
                         <Divider />
                       </Box>
                     }
-                    {item.options.map((option: any, index: number) => (
+                    {item.options.map((option: any, optionIndex: number) => (
                       <Box>
                         {item.type === "ALL_SEGMENTS" ? (
                           <Box display={"flex"} flexDirection={"row"}>
@@ -1175,7 +1175,7 @@ const ActionWraper = ({
                                   checked={currentFilters.some((item) => {
                                     if (item.name === t(option.name)) return true;
                                   })}
-                                  onChange={(e) => handleChange(e, t(option.name), index)}
+                                  onChange={(e) => handleChange(e, t(option.name), optionIndex)}
                                   inputProps={{
                                     "aria-label": "primary checkbox",
                                   }}
@@ -1199,7 +1199,7 @@ const ActionWraper = ({
                                 ? t(option.name).replace("Ctrl", "Cmd")
                                 : t(option.name)}
                             </MenuItem>
-                            {item.type === "BATCH_TASK" && index === 1 ? <Divider /> : null}
+                            {item.type === "BATCH_TASK" && optionIndex === 1 ? <Divider /> : null}
                           </>
                         )}
                       </Box>
