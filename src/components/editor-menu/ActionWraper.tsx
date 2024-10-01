@@ -737,7 +737,8 @@ const ActionWraper = ({
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>,
-    name: string
+    name: string,
+    index: number
   ) => {
     const check = event.target.checked;
     const data: any = { name: name, status: check };
@@ -872,17 +873,13 @@ const ActionWraper = ({
     const lastTurnedOff = prevFiltersRef.current.find((filter: any) =>
       filter.status === true && !currentFilters.some(f => f.name === filter.name && f.status === true)
     );
-
-    // Update the ref with the current filters
     prevFiltersRef.current = currentFilters;
 
-    if (lastTurnedOff && (!filters.length || [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0].name)) && appState.selectedKey > 0) {
-      console.log('appState.selectedKey: ', appState.selectedKey);
+    if (lastTurnedOff && (!filters.length || [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0])) && appState.selectedKey > 0) {
+    // To jump on the selected segment page after clearing filters:
       const calculatedPage = Math.ceil(appState.selectedKey / 50);
-      console.log('calculatedPage: ', calculatedPage);
-      if (calculatedPage <= appState.pagination[0]?.totalPages) {
-        setTempPage(calculatedPage)
-      }
+      setTempPage(calculatedPage);
+      handleClose(0);
     } else {
       if (appState.hitSearchFilters != 1) {
         appDispatch({
@@ -1178,7 +1175,7 @@ const ActionWraper = ({
                                   checked={currentFilters.some((item) => {
                                     if (item.name === t(option.name)) return true;
                                   })}
-                                  onChange={(e) => handleChange(e, t(option.name))}
+                                  onChange={(e) => handleChange(e, t(option.name), index)}
                                   inputProps={{
                                     "aria-label": "primary checkbox",
                                   }}
