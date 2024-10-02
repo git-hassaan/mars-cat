@@ -59,6 +59,7 @@ import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
 import { handleErrors } from "src/helpers/errorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import { AddAlert } from "@material-ui/icons";
 
 interface IProps {
   appState: IAppState;
@@ -523,7 +524,70 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitPreTranslationAllPages]);
 
-  // To Toggle Track Changes Button according to selected Service
+  // To handle WhiteSpace with ZeroWidthSpace
+
+  useEffect(() => {
+    // Iterate over all rows in the data
+    appState.data.forEach((row: any) => {
+      const selectedRow = document.getElementById('custom-editor' + row.id);
+
+      if (selectedRow) {
+        let updatedContent = selectedRow.innerHTML;
+
+        // Log the actual `innerHTML` for debugging
+        console.log(updatedContent, " updatedContent");
+
+        // Parse the stored positions of Zero-Width Spaces
+        let originalZWSPositions = JSON.parse(selectedRow.getAttribute('data-zws-positions') || '[]');
+
+        if (actionState.showWhiteSpace) {
+          // If whiteSpace is ON, replace Zero-Width Spaces with normal spaces and track positions
+          if (originalZWSPositions.length === 0) {
+            // Track positions of Zero-Width Spaces
+            let tempContent = updatedContent;
+            originalZWSPositions = [];
+
+            // Find and replace Zero-Width Spaces with normal spaces, storing the positions
+            updatedContent = updatedContent.replace(/&#8203;|&#x200B;|&ZeroWidthSpace;|\u200B|\uFEFF/g, (match, offset) => {
+              originalZWSPositions.push(offset);
+              return ' '; // Replace with a normal space
+            });
+
+            // Store the positions of the replaced Zero-Width Spaces in the row's attribute
+            selectedRow.setAttribute('data-zws-positions', JSON.stringify(originalZWSPositions));
+          }
+
+          // Mark the row as modified so we know it has been processed
+          selectedRow.setAttribute('data-modified', 'true');
+        } else {
+          // If whiteSpace is OFF, revert spaces back to Zero-Width Spaces based on stored positions
+          if (selectedRow.getAttribute('data-modified') === 'true') {
+            // Convert spaces back to Zero-Width Spaces only at stored positions
+            let splitContent = updatedContent.split('');
+
+            originalZWSPositions.forEach((pos: any) => {
+              if (splitContent[pos] === ' ') {
+                splitContent[pos] = '&#8203;'; // Revert to Zero-Width Space
+              }
+            });
+
+            // Join the content back into a string
+            updatedContent = splitContent.join('');
+
+            // Clear the ZWS positions attribute after reverting
+            selectedRow.setAttribute('data-zws-positions', '[]');
+
+            // Mark the row as unmodified after reverting
+            selectedRow.setAttribute('data-modified', 'false');
+          }
+        }
+
+        // Update the row's innerHTML with the modified content
+        selectedRow.innerHTML = updatedContent;
+      }
+    });
+  }, [actionState.showWhiteSpace, appState.selectedRow.id]);
+
 
   useEffect(() => {
     if ((appState.data && appState.selectedService.code && appState.selectedService.code.toLowerCase() === 'proofreading' && !actionState.trackChanges)) {
@@ -1948,7 +2012,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
-    const text = e.clipboardData.getData('text/plain');
+    const text: any = e.clipboardData.getData('text/plain');
+
     if (text !== "") {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
@@ -2007,6 +2072,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       const selectedRow = document.getElementById('custom-editor' + row.id);
+
       const rowHTML = selectedRow?.innerHTML;
       appDispatch({
         type: "ADD_HISTORY",
