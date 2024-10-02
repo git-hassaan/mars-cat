@@ -2012,15 +2012,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
-    let text: any = e.clipboardData.getData('text/plain');
-
-    // if (actionState.showWhiteSpace) {
-    //   text = text.replaceAll('&ZeroWidthSpace;', ' ').replaceAll('&#8203;', ' ').replaceAll('&#x200B;', ' ');
-    // }
-
-    // const zeroWidthSpaceChar = /\u200B/g; // This is the Zero Width Space character
-    const selectedRow = document.getElementById('custom-editor' + row.id);
-
+    const text: any = e.clipboardData.getData('text/plain');
 
     if (text !== "") {
       // Remove span tags with specific color and prevent HTML tags from being rendered
@@ -2029,10 +2021,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       const selection: any = document.getSelection();
       const range = selection.getRangeAt(0);
-
-      // Store the original raw content (with Unicode characters) in a data attribute
-      // selectedRow?.setAttribute('data-raw-content', selectedRow?.innerHTML);
-
 
       if (actionState.trackChanges) {
         if (!selection.isCollapsed) {
@@ -2083,7 +2071,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         checkDraft(row);
       }
 
-
+      const selectedRow = document.getElementById('custom-editor' + row.id);
 
       const rowHTML = selectedRow?.innerHTML;
       appDispatch({
