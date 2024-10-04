@@ -658,10 +658,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }
 
     const markDifferencesInTM = (text: any, orignalText: any) => {
-        console.log(orignalText, " orignalText")
-
         const diff = diffWords(orignalText, text);
-
 
         const updatedText = diff.map((part: any) => {
             if (part.added) {
