@@ -281,7 +281,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, []);
 
     useEffect(() => {
-        const fetchData = async () => {
+        const fetchData = async (selectedRow: any) => {
             if (selectedRow) {
                 let res = translationData.filter(function (item: any) {
                     if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
@@ -321,7 +321,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }
         };
 
-        fetchData();
+        fetchData(selectedRow);
     }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
@@ -657,9 +657,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }
 
-    const markDifferencesInTM = (text: any) => {
-        const source = appState.selectedRow.source;
-        const diff = diffWords(source, text);
+    const markDifferencesInTM = (text: any, orignalText: any) => {
+        console.log(orignalText, " orignalText")
+
+        const diff = diffWords(orignalText, text);
+
 
         const updatedText = diff.map((part: any) => {
             if (part.added) {
@@ -817,7 +819,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             <div
                                                                                                 className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
-                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText)),
+                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText)),
                                                                                                 }}
                                                                                             />
                                                                                         </Typography>

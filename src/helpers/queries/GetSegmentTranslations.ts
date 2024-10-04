@@ -9,14 +9,13 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($segmentId:Int! , 
     }
     tMTranslation{
             tmName
+            originalText
             sourceText
             translatedText
             matchRate
-       
             from
             contributor
             lastModified
-        
     }
     tBTranslation{
             tbId
