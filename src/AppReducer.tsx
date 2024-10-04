@@ -1305,9 +1305,13 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
 
   const id = action.payload[0];
   const key = action.payload[1];
-  state.selected = parseInt(id);
-  state.selectedKey = parseInt(key);
+  const filters: any = state.segmentFilters;
+  const isAnyFilterTrue = Object.values(filters).some(value => value === true);
 
+  if (isAnyFilterTrue) {
+    state.selectedKey = parseInt(key);
+  }
+  state.selected = parseInt(id);
   let r: any = state.data.find((item: any) => item.id === parseInt(id));
   if (r) {
     state.selectedRow = r;

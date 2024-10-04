@@ -758,8 +758,9 @@ const ActionWraper = ({
     } else if (event.target.checked === false) {
       const updatedFilters = currentFilters.filter((prev) => prev.name !== data.name);
       setCurrentFilters(updatedFilters);
-      if (currentFilters.length === 1)
+      if (currentFilters.length === 1) {
         setCurrentFilters([{ name: t('filters.allSegments'), status: true }]);
+      }
     }
   };
 
@@ -875,7 +876,7 @@ const ActionWraper = ({
     );
     prevFiltersRef.current = currentFilters;
 
-    if (lastTurnedOff && (!filters.length || [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0])) && appState.selectedKey > 0) {
+    if (lastTurnedOff && (!filters.length || (filters.length === 1 && [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0]))) && appState.selectedKey > 0) {
       // To jump on the selected segment page after clearing filters:
       const calculatedPage = Math.ceil(appState.selectedKey / 50);
       setTempPage(calculatedPage);
