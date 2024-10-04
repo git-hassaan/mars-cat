@@ -534,9 +534,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (selectedRow) {
         let updatedContent = selectedRow.innerHTML;
 
-        // Log the actual `innerHTML` for debugging
-        console.log(updatedContent, " updatedContent");
-
         // Parse the stored positions of Zero-Width Spaces
         let originalZWSPositions = JSON.parse(selectedRow.getAttribute('data-zws-positions') || '[]');
 
