@@ -24,7 +24,7 @@ const TargetKeyDown = (
     const divToFocus = document.getElementById('custom-editor' + id);
     if (divToFocus) {
       setTimeout(() => {
-        divToFocus.blur();
+        // divToFocus.blur();
         divToFocus.focus();
       }, 100);
     }
