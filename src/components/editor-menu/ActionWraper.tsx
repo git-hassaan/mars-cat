@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Card,
   CardContent,
@@ -53,7 +53,8 @@ interface IProps {
   verify: any,
   fromEditorMenu: any,
   setFromEditorMenu: any,
-  setNotConfirmed: Function
+  setNotConfirmed: Function;
+  setTempPage: Function;
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -71,7 +72,8 @@ const ActionWraper = ({
   verify,
   fromEditorMenu,
   setFromEditorMenu,
-  setNotConfirmed
+  setNotConfirmed,
+  setTempPage
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -105,6 +107,7 @@ const ActionWraper = ({
   });
 
   const { vertical, horizontal }: any = snackBarState;
+  const prevFiltersRef: any = useRef([]);
 
   const disableBtn = ["COPY", "CLEAR", "TRANSLATE_SEGMENT", "ACCEPT_AND_MOVE", "REJECT_AND_MOVE"]
 
@@ -716,7 +719,7 @@ const ActionWraper = ({
   function escapeRegExp(string: any) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
   }
-  const [state, setState] = useState([
+  const [currentFilters, setCurrentFilters] = useState([
     {
       name: t('filters.segmentFiltering'),
       status: true,
@@ -724,7 +727,7 @@ const ActionWraper = ({
   ]);
 
   useEffect(() => {
-    setState([
+    setCurrentFilters([
       {
         name: t('filters.segmentFiltering'),
         status: true,
@@ -734,30 +737,30 @@ const ActionWraper = ({
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>,
-    name: string
+    name: string,
+    index: number
   ) => {
     const check = event.target.checked;
     const data: any = { name: name, status: check };
     // if (name === t('filters.allSegments') && event.target.checked === false) {
-    //   setState([{ name: t('filters.segmentFiltering'), status: true }]);
+    //   setCurrentFIlters([{ name: t('filters.segmentFiltering'), status: true }]);
     // }
 
     if (name === t('filters.allSegments')) {
-      setState([{ name: t('filters.allSegments'), status: true }]);
+      setCurrentFilters([{ name: t('filters.allSegments'), status: true }]);
     }
     else if (name !== t('filters.allSegments') && event.target.checked === true) {
-      state.push(data);
-      setState((prev) => {
+      currentFilters.push(data);
+      setCurrentFilters((prev) => {
         const newState = prev.filter((prev) => prev.name !== t('filters.allSegments'));
         return newState;
       });
     } else if (event.target.checked === false) {
-      setState((prev) => {
-        const newState = prev.filter((prev) => prev.name !== data.name);
-        return newState;
-      });
-      if (state.length === 1)
-        setState([{ name: t('filters.allSegments'), status: true }]);
+      const updatedFilters = currentFilters.filter((prev) => prev.name !== data.name);
+      setCurrentFilters(updatedFilters);
+      if (currentFilters.length === 1) {
+        setCurrentFilters([{ name: t('filters.allSegments'), status: true }]);
+      }
     }
   };
 
@@ -766,7 +769,7 @@ const ActionWraper = ({
   }
 
   useEffect(() => {
-    const filters: any = state.map((item: any) => item.name);
+    const filters: any = currentFilters.map((item: any) => item.name);
     const dataArray = appState.data;
     const idArray: any = [];
     // !== t('filters.empty')
@@ -868,18 +871,30 @@ const ActionWraper = ({
       }
     });
 
-    if (appState.hitSearchFilters != 1) {
-      appDispatch({
-        type: "SEARCH_HIT_FILTERS",
-        payload: 1
-      });
+    const lastTurnedOff = prevFiltersRef.current.find((filter: any) =>
+      filter.status === true && !currentFilters.some(f => f.name === filter.name && f.status === true)
+    );
+    prevFiltersRef.current = currentFilters;
+
+    if (lastTurnedOff && (!filters.length || (filters.length === 1 && [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0]))) && appState.selectedKey > 0) {
+      // To jump on the selected segment page after clearing filters:
+      const calculatedPage = Math.ceil(appState.selectedKey / 50);
+      setTempPage(calculatedPage);
+      handleClose(0);
     } else {
-      appDispatch({
-        type: "SEARCH_HIT_FILTERS",
-        payload: 2
-      });
+      if (appState.hitSearchFilters != 1) {
+        appDispatch({
+          type: "SEARCH_HIT_FILTERS",
+          payload: 1
+        });
+      } else {
+        appDispatch({
+          type: "SEARCH_HIT_FILTERS",
+          payload: 2
+        });
+      }
     }
-  }, [state]);
+  }, [currentFilters]);
 
   const handleTooltip = (item: any) => {
     if (isHover && item.length === 1) return true;
@@ -1053,7 +1068,7 @@ const ActionWraper = ({
                         {item.icon}
                         <Typography variant="body2">
                           {" "}
-                          {item.type === "ALL_SEGMENTS" ? state.length > 0 ? t(state[0].name) : t('filters.segmentFiltering') : t(item.name)}
+                          {item.type === "ALL_SEGMENTS" ? currentFilters.length > 0 ? t(currentFilters[0].name) : t('filters.segmentFiltering') : t(item.name)}
                         </Typography>
                         {item.options && (
                           <ArrowDropDownIcon
@@ -1150,7 +1165,7 @@ const ActionWraper = ({
                         <Divider />
                       </Box>
                     }
-                    {item.options.map((option: any, index: number) => (
+                    {item.options.map((option: any, optionIndex: number) => (
                       <Box>
                         {item.type === "ALL_SEGMENTS" ? (
                           <Box display={"flex"} flexDirection={"row"}>
@@ -1158,10 +1173,10 @@ const ActionWraper = ({
                               className={classes.labelStyle}
                               control={
                                 <Checkbox
-                                  checked={state.some((item) => {
+                                  checked={currentFilters.some((item) => {
                                     if (item.name === t(option.name)) return true;
                                   })}
-                                  onChange={(e) => handleChange(e, t(option.name))}
+                                  onChange={(e) => handleChange(e, t(option.name), optionIndex)}
                                   inputProps={{
                                     "aria-label": "primary checkbox",
                                   }}
@@ -1185,7 +1200,7 @@ const ActionWraper = ({
                                 ? t(option.name).replace("Ctrl", "Cmd")
                                 : t(option.name)}
                             </MenuItem>
-                            {item.type === "BATCH_TASK" && index === 1 ? <Divider /> : null}
+                            {item.type === "BATCH_TASK" && optionIndex === 1 ? <Divider /> : null}
                           </>
                         )}
                       </Box>

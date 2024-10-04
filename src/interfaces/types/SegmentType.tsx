@@ -41,6 +41,7 @@ export interface IAppState {
   showWhiteSpace: boolean;
   filters: any;
   selected: string | number;
+  selectedKey: number;
   formatter: any;
   concordSearch: any;
   addNewTerm: any;

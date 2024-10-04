@@ -281,7 +281,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, []);
 
     useEffect(() => {
-        const fetchData = async () => {
+        const fetchData = async (selectedRow: any) => {
             if (selectedRow) {
                 let res = translationData.filter(function (item: any) {
                     if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
@@ -321,7 +321,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }
         };
 
-        fetchData();
+        fetchData(selectedRow);
     }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
@@ -657,9 +657,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }
 
-    const markDifferencesInTM = (text: any) => {
-        const source = appState.selectedRow.source;
-        const diff = diffWords(source, text);
+    const markDifferencesInTM = (text: any, orignalText: any) => {
+        const diff = diffWords(orignalText, text);
 
         const updatedText = diff.map((part: any) => {
             if (part.added) {
@@ -676,10 +675,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
 
     return (
-        <Box id="segmentBox" className={scrollValue && scrollValue < 64 ? classes.sideBarStyles : `${classes.sideBarStyles} ${classes.sidebarPosition}`}>
+        <Box id="segmentBox">
             {/*{JSON.stringify(appState)}*/}
             {/*appState.isConfirmed = {appState.isConfirmed}*/}
-            <Paper id="parent" className={classes.boxWrap} style={{ height: expand ? `calc(100% + 320px)` : '100%' }} elevation={1}>
+            <Paper id="parent" className={classes.boxWrap}>
                 {appState.selectedService.isAssigned === 1 ?
                     <Box p={3}>
                         <AppBar
@@ -765,7 +764,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
-                                                    return <Box key={index} maxHeight={'366px'}>
+                                                    return <Box key={index} maxHeight={'330px'}>
                                                         <Table className={classes.tableStyles}>
                                                             {/*parseInt(row?.matchRate.replace('%', '')) >= 70*/}
                                                             {item?.data?.tMTranslation.some((row: any) => 1 == 1) ? (
@@ -817,7 +816,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             <div
                                                                                                 className={classes.sourceText}
                                                                                                 dangerouslySetInnerHTML={{
-                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText)),
+                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText)),
                                                                                                 }}
                                                                                             />
                                                                                         </Typography>
@@ -1013,7 +1012,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             translationData &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
-                                                    return <Box key={index} maxHeight={'366px'}>
+                                                    return <Box key={index} maxHeight={'330px'}>
                                                         <Table id="tb" className={classes.tableStyles}>
                                                             {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
                                                                 <span key={index}>

@@ -59,6 +59,7 @@ import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
 import { handleErrors } from "src/helpers/errorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import { AddAlert } from "@material-ui/icons";
 
 interface IProps {
   appState: IAppState;
@@ -81,13 +82,13 @@ interface IProps {
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
-  expanded: any
-
+  expanded: any,
+  fileProgress: any,
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded }: IProps) => {
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded, fileProgress }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -150,6 +151,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+
+
+  const [boxHeight, setBoxHeight] = useState(0);
+
+  // Function to calculate the height dynamically
+  const calculateHeight = () => {
+    // Example: Subtracting 100px for any margin, padding, or other offsets
+    const calculatedHeight = window.innerHeight - 100;
+    setBoxHeight(calculatedHeight);
+  };
+
+  useEffect(() => {
+    // Initial height calculation
+    calculateHeight();
+
+    // Update the height when the window is resized
+    window.addEventListener('resize', calculateHeight);
+
+    // Cleanup the event listener on component unmount
+    return () => window.removeEventListener('resize', calculateHeight);
+  }, []);
+
 
   const {
     gqlError,
@@ -501,7 +524,67 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   }, [appState.hitPreTranslationAllPages]);
 
-  // To Toggle Track Changes Button according to selected Service
+  // To handle WhiteSpace with ZeroWidthSpace
+
+  useEffect(() => {
+    // Iterate over all rows in the data
+    appState.data.forEach((row: any) => {
+      const selectedRow = document.getElementById('custom-editor' + row.id);
+
+      if (selectedRow) {
+        let updatedContent = selectedRow.innerHTML;
+
+        // Parse the stored positions of Zero-Width Spaces
+        let originalZWSPositions = JSON.parse(selectedRow.getAttribute('data-zws-positions') || '[]');
+
+        if (actionState.showWhiteSpace) {
+          // If whiteSpace is ON, replace Zero-Width Spaces with normal spaces and track positions
+          if (originalZWSPositions.length === 0) {
+            // Track positions of Zero-Width Spaces
+            let tempContent = updatedContent;
+            originalZWSPositions = [];
+
+            // Find and replace Zero-Width Spaces with normal spaces, storing the positions
+            updatedContent = updatedContent.replace(/&#8203;|&#x200B;|&ZeroWidthSpace;|\u200B|\uFEFF/g, (match, offset) => {
+              originalZWSPositions.push(offset);
+              return ' '; // Replace with a normal space
+            });
+
+            // Store the positions of the replaced Zero-Width Spaces in the row's attribute
+            selectedRow.setAttribute('data-zws-positions', JSON.stringify(originalZWSPositions));
+          }
+
+          // Mark the row as modified so we know it has been processed
+          selectedRow.setAttribute('data-modified', 'true');
+        } else {
+          // If whiteSpace is OFF, revert spaces back to Zero-Width Spaces based on stored positions
+          if (selectedRow.getAttribute('data-modified') === 'true') {
+            // Convert spaces back to Zero-Width Spaces only at stored positions
+            let splitContent = updatedContent.split('');
+
+            originalZWSPositions.forEach((pos: any) => {
+              if (splitContent[pos] === ' ') {
+                splitContent[pos] = '&#8203;'; // Revert to Zero-Width Space
+              }
+            });
+
+            // Join the content back into a string
+            updatedContent = splitContent.join('');
+
+            // Clear the ZWS positions attribute after reverting
+            selectedRow.setAttribute('data-zws-positions', '[]');
+
+            // Mark the row as unmodified after reverting
+            selectedRow.setAttribute('data-modified', 'false');
+          }
+        }
+
+        // Update the row's innerHTML with the modified content
+        selectedRow.innerHTML = updatedContent;
+      }
+    });
+  }, [actionState.showWhiteSpace, appState.selectedRow.id]);
+
 
   useEffect(() => {
     if ((appState.data && appState.selectedService.code && appState.selectedService.code.toLowerCase() === 'proofreading' && !actionState.trackChanges)) {
@@ -545,22 +628,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     const handlePaginationShortcut = (event: KeyboardEvent) => {
       const code = event?.keyCode;
-      const { currentPage, totalPages } = appState?.pagination[0];
+      const { currentPage, totalPages }: any = appState?.pagination[0];
 
-      if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
-        event?.preventDefault()
+      if (currentPage && totalPages) {
+        if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
+          event?.preventDefault()
 
-        if (currentPage && code === 38 && currentPage !== 1) {
-          // Previous Page               
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          setTempPage(currentPage - 1);
-          window.scrollTo(0, 0);
-        }
-        else if (currentPage && code === 40 && currentPage !== totalPages) {
-          // Next Page               
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          setTempPage(currentPage + 1);
-          window.scrollTo(0, 0);
+          if (currentPage && code === 38 && currentPage !== 1) {
+            // Previous Page               
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+            setTempPage(currentPage - 1);
+            window.scrollTo(0, 0);
+          }
+          else if (currentPage && code === 40 && currentPage !== totalPages) {
+            // Next Page               
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+            setTempPage(currentPage + 1);
+            window.scrollTo(0, 0);
+          }
         }
       }
     };
@@ -694,34 +779,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setOpen(false);
   };
 
-  useEffect(() => {
-    let userAgent = navigator.userAgent;
+  // useEffect(() => {
+  //   let userAgent = navigator.userAgent;
 
-    if (userAgent.match(/firefox|fxios/i) && show) {
-      $('body').removeClass("fixed-position");
-      $('body').addClass("fixed-menu");
+  //   if (userAgent.match(/firefox|fxios/i) && show) {
+  //     $('body').removeClass("fixed-position");
+  //     $('body').addClass("fixed-menu");
 
-      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      document.body.style.top = -scrollTop + 'px';
-      setScrollTo(scrollTop);
-      // $('body').addClass("fixed-position");
-      $('#segmentBox').css("height", "87vh");
+  //     var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+  //     document.body.style.top = -scrollTop + 'px';
+  //     setScrollTo(scrollTop);
+  //     // $('body').addClass("fixed-position");
+  //     $('#segmentBox').css("height", "87vh");
 
-    }
-    else if (userAgent.match(/chrome|chromium|crios/i) && show) {
-      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      document.body.style.top = -scrollTop + 'px';
-      setScrollTo(scrollTop);
-      // $('body').addClass("fixed-position");
-      $('#segmentBox').css("height", "87vh");
-    }
-    else {
-      $('body').removeClass("fixed-position");
-      $('body').removeClass("fixed-menu");
-      $('#segmentBox').css("height", "100vh");
-      window.scrollTo(0, scrollTo);
-    }
-  }, [show]);
+  //   }
+  //   else if (userAgent.match(/chrome|chromium|crios/i) && show) {
+  //     var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+  //     document.body.style.top = -scrollTop + 'px';
+  //     setScrollTo(scrollTop);
+  //     // $('body').addClass("fixed-position");
+  //     $('#segmentBox').css("height", "87vh");
+  //   }
+  //   else {
+  //     $('body').removeClass("fixed-position");
+  //     $('body').removeClass("fixed-menu");
+  //     $('#segmentBox').css("height", "100vh");
+  //     window.scrollTo(0, scrollTo);
+  //   }
+  // }, [show]);
 
   // useEffect(() => {
   //   handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
@@ -770,6 +855,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
       handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
     }
+
+    // To focus the selected segment after clearing filters:
+    const rowId = translationData.find((item: any) => item.key === appState.selectedKey)?.id;
+    const selectedSegment = document.getElementById('custom-editor' + rowId);
+    if (selectedSegment) {
+      selectedSegment.focus();
+    }
+
   }, [translationData]);
 
   // useEffect(() => {
@@ -1547,7 +1640,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   ) => {
     handlePropagation();
     appDispatch({
-      type: "SET_SELECTED", payload: row.id
+      type: "SET_SELECTED", payload: [row.id, row.key]
     });
     // appState.selected = row.id;
     setSelected(row.id);
@@ -1907,7 +2000,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const handleIconClick = (row: any) => {
     appDispatch({
       type: "SET_SELECTED",
-      payload: row.id,
+      payload: [row.id, row.key],
     });
 
     // Using a setTimeout to ensure the state is updated before calling the function
@@ -1916,7 +2009,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
-    const text = e.clipboardData.getData('text/plain');
+    const text: any = e.clipboardData.getData('text/plain');
+
     if (text !== "") {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
@@ -1968,11 +2062,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         range.insertNode(fragment);
       }
 
+      range.collapse();
+
       if (row.state !== "draft") {
         checkDraft(row);
       }
 
       const selectedRow = document.getElementById('custom-editor' + row.id);
+
       const rowHTML = selectedRow?.innerHTML;
       appDispatch({
         type: "ADD_HISTORY",
@@ -2226,20 +2323,32 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Divider />
 
-
-        {appState?.selectedFile?.mtConverted == 0 &&
+        {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100) &&
           <Box style={{
             background: "#cde5f8",
             padding: "10px",
             fontSize: "12px",
             color: "#4949ce",
             textAlign: "center",
-            textTransform: "uppercase",
+            textTransform: appState?.selectedFile?.mtConverted == 0 ? "uppercase" : "none",
           }}>
-            Machine Translation in progress ...
+            {
+              fileProgress === 100 ? t('translationTable.dispatchThisJob')
+                : t('translationTable.mtInProgress')
+            }
           </Box>}
 
-        <Box style={{ marginBottom: expanded ? '48px' : '100px' }} p={3}>
+
+        <Box id="custom-table" style={{
+          marginBottom: expanded ? '48px' : '100px', overflowY: translationData?.length ? 'scroll' : 'hidden',
+          height: `${expanded ?
+            (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+              boxHeight - 549 :
+              boxHeight - 512) :
+            (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+              boxHeight - 299 :
+              boxHeight - 262)}px`
+        }} p={3}>
           {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
             <TableContainer className={classes.tableContainer}>
               <Table
@@ -2247,7 +2356,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
                 aria-label="simple table"
               >
-                <TableBody id="custom-table">
+                <TableBody >
                   {/*{translationData && JSON.stringify(translationData[0].target)}*/}
 
                   {translationData && translationData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay />}
@@ -2271,7 +2380,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: row.id
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2284,7 +2393,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                             onContextMenu={() => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: row.id
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2345,7 +2454,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: row.id
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2353,7 +2462,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onContextMenu={() => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: row.id
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2384,7 +2493,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: row.id
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2395,7 +2504,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             className={classes.hideCursor}
                             onContextMenu={() => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: row.id
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2495,14 +2604,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                             onClick={(e: any) => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: row.id
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               {/*appState.selected = row.id;*/ }
                               {/*handlePropagation();*/ }
                               setPreviusTarget(row.target);
                             }}
                             onContextMenu={() => {
-                              appDispatch({ type: "SET_SELECTED", payload: row.id });
+                              appDispatch({ type: "SET_SELECTED", payload: [row.id, row.key] });
                               {/*appState.selected = row.id;*/ }
                               handlePropagation();
                               setPreviusTarget(row.target)
@@ -2557,7 +2666,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             id={"info-cell" + row.id}
                             onContextMenu={(e: any) => {
                               appDispatch({
-                                type: "SET_SELECTED", payload: row.id
+                                type: "SET_SELECTED", payload: [row.id, row.key]
                               });
                               handlePropagation();
                               setPreviusTarget(row.target);
@@ -2575,7 +2684,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             onClick={(e: any) => {
                               if (!e.ctrlKey) {
                                 appDispatch({
-                                  type: "SET_SELECTED", payload: row.id
+                                  type: "SET_SELECTED", payload: [row.id, row.key]
                                 });
                               }
                               handlePropagation();
@@ -2598,7 +2707,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                   onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
                                     e.stopPropagation();
                                     appDispatch({
-                                      type: "SET_SELECTED", payload: row.id
+                                      type: "SET_SELECTED", payload: [row.id, row.key]
                                     });
                                     handlePropagation();
                                     changeTab(row.id)

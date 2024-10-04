@@ -66,7 +66,7 @@ const ReplaceBody = (
     }
 
     return (
-        <Box p={3} display="flex" justifyContent="flex-end" alignItems={'flex-start'}>
+        <Box id="replace-search" p={3} display="flex" justifyContent="flex-end" alignItems={'flex-start'}>
             {/*<Box className={classes.searchIcon} mr={2.75}>*/}
             {/*<Icons.ListSearchIcon className="custom_icon" />*/}
             {/*</Box>*/}
