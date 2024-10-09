@@ -116,21 +116,19 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					left: 0,
 					right: 0,
 				}}>
-					{appState.selectedService.isAssigned === 1 ?
-						<BottomBar
-							appState={appState}
-							appDispatch={appDispatch}
-							expanded={expanded}
-							setExpanded={setExpanded}
-							headerData={headerData}
-							verify={verify}
-							setcurretPage={setcurretPage}
-							setTempPage={setTempPage}
-							setSearchedId={setSearchedId}
-							currentPage={currentPage}
-							totalPages={totalPages}
-						/>
-						: ''}
+					<BottomBar
+						appState={appState}
+						appDispatch={appDispatch}
+						expanded={expanded}
+						setExpanded={setExpanded}
+						headerData={headerData}
+						verify={verify}
+						setcurretPage={setcurretPage}
+						setTempPage={setTempPage}
+						setSearchedId={setSearchedId}
+						currentPage={currentPage}
+						totalPages={totalPages}
+					/>
 				</Grid>
 			</Grid>
 		</Box>
