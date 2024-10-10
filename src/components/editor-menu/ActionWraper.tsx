@@ -879,7 +879,7 @@ const ActionWraper = ({
     if (lastTurnedOff && (!filters.length || (filters.length === 1 && [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0]))) && appState.selectedKey > 0) {
       // To jump on the selected segment page after clearing filters:
       const calculatedPage = Math.ceil(appState.selectedKey / 50);
-      setTempPage(calculatedPage);
+      setTempPage(calculatedPage == 1 ? 0 : calculatedPage);
       handleClose(0);
     } else {
       if (appState.hitSearchFilters != 1) {
