@@ -1086,6 +1086,11 @@ const confirmData = (state: IAppState, action: IAction) => {
             }
 
           });
+
+          currentSegId = row.id;
+
+          focusNextUntranslatedSegment(state, currentSegId);
+
         }
         else {
           row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
@@ -1101,6 +1106,8 @@ const confirmData = (state: IAppState, action: IAction) => {
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
+        focusNextUntranslatedSegment(state, currentSegId);
+
       }
     });
   }
@@ -1112,9 +1119,9 @@ const confirmData = (state: IAppState, action: IAction) => {
         updateConfirm = true;
       }
       currentSegId = rowsToSave.id;
+      focusNextUntranslatedSegment(state, currentSegId);
     }
   }
-  focusNextUntranslatedSegment(state, currentSegId);
 
   // Conditionally handle confirm all or confirm 11 or more segments
   if (rowsToSave.length > 10) {

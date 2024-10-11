@@ -860,6 +860,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const rowId = translationData.find((item: any) => item.key === appState.selectedKey)?.id;
     const selectedSegment = document.getElementById('custom-editor' + rowId);
     if (selectedSegment) {
+      selectedSegment.scrollIntoView({
+        behavior: 'smooth', // Optional: smooth scrolling
+        block: 'center',    // Scrolls the element to the center of the viewport
+        inline: 'nearest',  // Horizontal alignment (use 'nearest' to avoid unnecessary horizontal scrolling)
+      });
       selectedSegment.focus();
     }
 
