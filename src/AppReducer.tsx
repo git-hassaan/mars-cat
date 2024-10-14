@@ -48,7 +48,7 @@ export const initialState: IAppState = {
   isActionStateChanged: 0,
   qaReport: [],
   selectedSegments: [],
-  hitHistory: false
+  hitHistory: false,
 };
 
 let focus: any;
@@ -381,7 +381,6 @@ const undo = (state: IAppState) => {
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
-      // alert("SA")
     }
 
     redoHistory.push({
@@ -722,12 +721,17 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let doc: any;
   let rowsToSave: any = [];
+
   data.forEach(async (row: ISegment) => {
     if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);
-      if (doc) {
-        if (isTrackChanges) {
 
+      if (doc) {
+        row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
+        row.previousTStatusValue = row.tStatusValue;
+        row.previousState = row.state;  // Store previous state
+
+        if (isTrackChanges) {
           {/* To remove span tags to get focus after del tag */ }
           doc.innerHTML = doc.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
             ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
@@ -795,13 +799,22 @@ const convertImgToAlt = (rowHTML: string): string => {
 const clearAllTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let rowsToSave: any = [];
+
+  // Store previous states
+  data.forEach((row: any) => {
+    if (row.isLocked === false) {
+      row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
+      row.previousTStatusValue = row.tStatusValue;
+      row.previousState = row.state;  // Store previous state
+    }
+  });
+
   if (data.some((item: any) => item.isLocked === false)) {
     data.forEach((row: any) => {
       if (row.isLocked === false) {
         let editorHTML: any = document.getElementById("custom-editor" + row.id);
         if (editorHTML) {
           if (isTrackChanges) {
-
             {/* To remove span tags to get focus after del tag */ }
             editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
               ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
@@ -1172,7 +1185,7 @@ const moveToNextRange = (data: any, nextSegCount: number) => {
   }, 10);
 }
 
-const processDelTags = (element: HTMLElement, accept: boolean) => {
+const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any) => {
   const delElements: NodeListOf<HTMLElement> = element.querySelectorAll('del');
   delElements.forEach((delElement: HTMLElement) => {
     if (accept) {
@@ -1183,12 +1196,46 @@ const processDelTags = (element: HTMLElement, accept: boolean) => {
         nestedDiv.outerHTML = nestedDiv.innerHTML;
       });
       delElement.outerHTML = delElement.innerHTML;
+
+      if (isMove) {
+        state.data.map((row: any) => {
+          // Restore previous tStatusType and state if rejecting
+          if (row.id === state.selectedRow.id) { // Update only the selected row
+            if (row.previousTStatusType) {
+              row.tStatusType = row.previousTStatusType;
+            }
+            if (row.previousTStatusValue) {
+              row.tStatusValue = row.previousTStatusValue;
+            }
+            if (row.previousState) {
+              row.state = row.previousState;
+            }
+          }
+        });
+      } else {
+        state.data.map((row: any) => {
+          // Restore previous tStatusType and state if rejecting
+          if (row.previousTStatusType) {
+            row.tStatusType = row.previousTStatusType;
+          }
+          if (row.previousTStatusValue) {
+            row.tStatusValue = row.previousTStatusValue;
+          }
+          if (row.previousState) {
+            row.state = row.previousState;
+          }
+        });
+      }
+
+
+
     }
   });
+
 };
 
 
-const handleTrackChanges = (id: any, shouldAccept: boolean) => {
+const handleTrackChanges = (id: any, shouldAccept: boolean, state: IAppState, isMove: any) => {
   const div: any = document.getElementById("custom-editor" + id);
 
   // const delElementsWithDiv: any = div?.querySelectorAll('del > div');
@@ -1198,7 +1245,7 @@ const handleTrackChanges = (id: any, shouldAccept: boolean) => {
   //   });
   // }
 
-  processDelTags(div, shouldAccept);
+  processDelTags(div, shouldAccept, state, isMove);
 
   ["ins", "del", "font", "u"].forEach(tag => {
     if (div) {
@@ -1239,8 +1286,9 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
 
     if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       if (!toAll && isMove && div) {
+
         const prevHtml = div.innerHTML;
-        const newHtml = handleTrackChanges(row.id, isAccept);
+        const newHtml = handleTrackChanges(row.id, isAccept, state, isMove);
 
         allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 50)); // Check if there is a next segment
         newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
@@ -1258,17 +1306,20 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
     }
 
     if (!toAll && !isMove && div) {
+
       const prevHtml = div.innerHTML;
-      const newHtml = handleTrackChanges(row.id, isAccept);
+      const newHtml = handleTrackChanges(row.id, isAccept, state, isMove);
       const spanHTML = removeSpanTags(newHtml);
 
       if (prevHtml !== newHtml) {
         if (spanHTML.trim() === "") {
           row.tStatusType = '';
           row.tStatusValue = '';
+          row.state = '';
         }
         rowsToSave.push(row);
       }
+
     }
   });
 
