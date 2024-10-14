@@ -2450,6 +2450,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                           <TableCell
                             className="sourceText"
                             id={"source-td" + row.id}
+                            style={getLanguageStyle(headerData?.sl?.code)}
                             contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                             suppressContentEditableWarning={true}
                             onFocus={(e: any) => handleFocusSource(e, row)}
@@ -2474,17 +2475,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                             }}
                           >
                             <div
-                              style={style()}
+                              style={{ ...style(), marginRight: getLanguageStyle(headerData?.sl?.code).direction === 'rtl' ? 12 : 0 }}
                               dangerouslySetInnerHTML={{
                                 __html: markXMLTags(renderTags(row.source)),
                               }}
                             />
                             <a
                               id={"copy" + row?.id}
+                              // title={"Copy source to taregt"}
                               onClick={() => { handleIconClick(row) }}>
                               <Icons.LogoutIcon
                                 className={`${classes.sourceIcon} custom_icon`}
-                                style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
+                                style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, }}
                               />
                             </a>
                           </TableCell>
