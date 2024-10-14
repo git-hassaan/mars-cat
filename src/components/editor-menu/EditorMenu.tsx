@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect, useState } from "react";
-import { Box, Snackbar } from "@material-ui/core";
+import { Box, Button, ButtonGroup, Card, CardContent, Snackbar } from "@material-ui/core";
 import { IAppState } from "src/interfaces";
 import { IState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
@@ -11,6 +11,7 @@ import { Alert } from "@material-ui/lab";
 import { t } from "i18next";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import { IButton } from "./Interfaces";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -204,30 +205,33 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       {/*{appState.selectedService.isAssigned == 1 && }*/}
       {appState.selectedService.isAssigned == 1 ? ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
-          // return <Card className={classes.actionWrap}
-          //   key={idx1}
-          // >
-          //   <CardContent>
-          //     <ButtonGroup
-          //       className={classes.buttonGroup}
-          //       variant="outlined"
-          //       color="default"
-          //     >
-          //       {item.map((btn: IButton, idx2: number) => {
-          //         return <Button
-          //           disabled={appState.selectedService.isAssigned == 0 ? true : false}
-          //           id={"btn-id" + btn.type}
-          //           className={(appState.formatter.format.includes(btn.type)
-          //             && appState.formatter?.active.find((i: any) => { if (i.name === btn.type) return i })?.active) ? "btn-active" : ""}
-          //           onClick={(e) => handleClick(btn.type)} key={idx2}>
-          //           {btn.icon}
-          //         </Button>
-          //       }
-          //       )}
-          //     </ButtonGroup>
-          //   </CardContent>
-          // </Card>
-        } else {
+          if (['docx', 'xlsx', 'pptx'].some(ext => appState.selectedFile.filename.endsWith(ext))) {
+            return <Card className={classes.actionWrap}
+              key={idx1}
+            >
+              <CardContent>
+                <ButtonGroup
+                  className={classes.buttonGroup}
+                  variant="outlined"
+                  color="default"
+                >
+                  {item.map((btn: IButton, idx2: number) => {
+                    return <Button
+                      disabled={appState.selectedService.isAssigned == 0 ? true : false}
+                      id={"btn-id" + btn.type}
+                      className={(appState.formatter.format.includes(btn.type)
+                        && appState.formatter?.active.find((i: any) => { if (i.name === btn.type) return i })?.active) ? "btn-active" : ""}
+                      onClick={(e) => handleClick(btn.type)} key={idx2}>
+                      {btn.icon}
+                    </Button>
+                  }
+                  )}
+                </ButtonGroup>
+              </CardContent>
+            </Card>
+          }
+        }
+        else {
           return <ActionWraper
             actionState={actionState}
             appState={appState}
