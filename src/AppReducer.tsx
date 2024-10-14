@@ -1075,8 +1075,10 @@ const confirmData = (state: IAppState, action: IAction) => {
               "custom-editor" + matchingRow.id
             );
 
-            editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
-            matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            if (editorHTML && currentRow) {
+              editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+              matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            }
 
             if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
@@ -1092,7 +1094,8 @@ const confirmData = (state: IAppState, action: IAction) => {
             let editorHTML: any = document.getElementById(
               "custom-editor" + row.id
             );
-            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            if (editorHTML)
+              row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
           }
         }
 

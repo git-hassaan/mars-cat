@@ -31,8 +31,6 @@ import CloseIcon from '@material-ui/icons/Close';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
-import SaveIcon from '@material-ui/icons/Save';
 
 // Pagination icons
 import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
@@ -157,13 +155,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
 
-  
+
   const rowHeight = 50, containerHeight = 400;
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
   const visibleCount = useMemo(() => Math.ceil(containerHeight / rowHeight), [containerHeight, rowHeight]);
   const startIndex = useMemo(() => Math.floor(scrollTop / rowHeight), [scrollTop, rowHeight]);
   const endIndex = useMemo(() => Math.min(startIndex + visibleCount, translationData.length), [startIndex, visibleCount, translationData.length]);
-  
+
   const containerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -494,6 +492,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   useEffect(() => {
+    actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+    if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
+      handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+    }
+  }, [translationData]);
+
+  useEffect(() => {
     if (appState.selectedSegments.length > 1) {
       applyMachineTranslationOnAllPages();
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -748,21 +753,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
-    // alert(translationData.length);
-    if(translationData.length == 0){
-      // setTranslationData(appState.data);
-    }
+    setTranslationData(appState.data);
     checkPropagation();
     appDispatch({ type: "RESET_HISTORY" })
   }, [appState.data]);
 
-  // useEffect(() => {
-    // alert('tt')
-    // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
-    // if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
-    //   handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-    // }
-  // }, [translationData]);
+
 
   // useEffect(() => {
   //   appDispatch({
@@ -779,13 +775,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [actionState.trackChanges]);
 
   useEffect(() => {
-    if(translationData.length == 0){
+    if (translationData.length == 0) {
       setTranslationData([]);
       setTimeout(() => {
         setTranslationData(appState.data);
       }, 1000);
     }
-    
+
     checkPropagation();
   }, [appState.data, appState.selectedLanguage]);
 
@@ -807,27 +803,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     };
   }, [show]);
 
-  
+
   const handleScroll = useCallback(() => {
     if (containerRef.current) {
-        const newScrollTop = containerRef.current.scrollTop;
-        setScrollTopState(newScrollTop);
+      const newScrollTop = containerRef.current.scrollTop;
+      setScrollTopState(newScrollTop);
     }
-}, []);
-  
-    // Effect for scroll event listener
+  }, []);
+
+  // Effect for scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
-        container.addEventListener('scroll', handleScroll);
+      container.addEventListener('scroll', handleScroll);
     }
 
     return () => {
-        if (container) {
-            container.removeEventListener('scroll', handleScroll);
-        }
+      if (container) {
+        container.removeEventListener('scroll', handleScroll);
+      }
     };
-}, [handleScroll]);
+  }, [handleScroll]);
 
   useEffect(() => {
     const temp = appState.addNewTerm;
@@ -1160,8 +1156,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e: any,
     row: ISegment
   ) => {
-    // e.preventDefault();
-    // alert('d');
+
     if (row.isLocked === false) {
       let rowHTML: any;
       let rowState: any;
@@ -1207,117 +1202,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         } else if (row.tStatusType === 'HM') {
           row.tStatusType = 'cTM';
         }
-
-        // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
-        //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
-        // }
-        // else {
         rowHTML = e?.target.innerHTML;
-        // }
       }
       else {
-        // if (actionState.showWhiteSpace) {
-        //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
-        // }
-        // else {
         rowHTML = renderTags(row.target);
-        // }
       }
 
       rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
-      // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
       rowState = row.state;
 
-      // currentRow.innerHTML = rowHTML;
-      // setCorrectCursorPosition(row.id, rowHTML);
+      // const tempRow = row;
+
+      let newTranslationData = translationData.map((item: any) =>
+        item.id === row.id ? { ...row, target: rowHTML } : item // Update the row with matching id
+      );
+      setTranslationData(newTranslationData); // Update state with modified array
+
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
         row.tStatusValue = "";
       }
-
-      // const idArray: any = [];
-      // propagaionData.forEach((elem: any) => {
-      //   elem.forEach((el: any) => {
-      //     if (el.id !== row.id)
-      //       if (el.source === row.source && el.propagation === true)
-      //         idArray.push(el.id);
-      //   });
-      // });
-      // if (idArray.length !== 0)
-      //   propagaionData.forEach((elem: any) => {
-      //     elem.forEach((el: any) => {
-      //       if (el.id === row.id && el.propagation === true) {
-      //         for (let i = 0; i < idArray.length; i++) {
-      //           // if (idArray[i] !== row.id) {
-      //           appState.data.forEach((item: any) => {
-      //             if (item.id === idArray[i] && !item.isLocked) {
-      //               let editorHTML = document.getElementById(
-      //                 "custom-editor" + idArray[i]
-      //               );
-      //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-      //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
-      //                 editorHTML.innerHTML = rowHTML;
-      //                 item.target = rowHTML;
-      //                 item.state = rowState;
-      //                 item.tStatusType = row.tStatusType;
-      //                 item.tStatusValue = row.tStatusValue;
-      //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
-      //               }
-      //             }
-      //           });
-      //           // }
-      //         }
-      //       }
-      //     });
-      //   });
-
-      // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
-      //   const currentRow: any = document.getElementById('custom-editor' + row.id);
-      //   if (currentRow) {
-      //     const selection: any = window.getSelection();
-      //     const range: any = document.createRange();
-      //     const currentPosition: number = getCurrentCursorPosition(selection);
-      //     currentRow.innerHTML = rowHTML;
-
-      //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
-      //       range?.setStart(currentRow.childNodes[0], currentPosition);
-      //       range?.collapse(true);
-      //       selection?.removeAllRanges();
-      //       selection?.addRange(range);
-      //     } else {
-      //       // alert('sdsd');
-      //       translationData.forEach((el: ISegment) => {
-      //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
-      //         let sourceDoc: any = document.getElementById('source-td' + el.id);
-      //         if (targetDoc || sourceDoc) {
-      //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-      //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-      //         }
-      //       });
-      //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
-      //     }
-      //   }
-      // }
-      
-      
-      localStorage.setItem('editorChanges', JSON.stringify({
-        id: row.id,
-        target: rowHTML
-      }));
-
-      // appDispatch({
-      //   type: "UPDATE_TRANSLATION_DATA",
-      //   payload: {
-      //     sId: row.id,
-      //     target: rowHTML
-      //     // history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-      //     // state: row.state,
-      //     // tStatusType: row.tStatusType,
-      //     // tStatusValue: row.tStatusValue,
-      //   },
-      // });
-
 
       if (rowHTML === row.source)
         onSaveSegments(row, 1)
@@ -1328,26 +1233,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         let redoFound = lastRedoH && lastRedoH.history === rowHTML;
         let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-        //&& row.tStatusType !== "MT"
-
         if (!redoFound && !undoFound) {
 
-          let undoRedoHistory:any = localStorage.getItem('undoRedoHistory');
-
-          if(!undoRedoHistory) {
-            undoRedoHistory = '[]';
-          }
-
-          undoRedoHistory = JSON.parse(undoRedoHistory);
-
-          undoRedoHistory?.push({
-            id: row.id,
-            history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-            state: row.state,
-            tStatusType: row.tStatusType,
-            tStatusValue: row.tStatusValue,
-          });
-          localStorage.setItem('undoRedoHistory', JSON.stringify(undoRedoHistory));
           // appDispatch({
           //   type: "ADD_HISTORY",
           //   payload: {
@@ -2274,7 +2161,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             Machine Translation in progress ...
           </Box>}
 
-{startIndex} {endIndex}
+        {startIndex} {endIndex}
         {/* {appState.data && JSON.stringify(appState.data[0])} */}
         <VirtualizedTable
           // data props:
@@ -2295,6 +2182,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           handleBothSearches={handleBothSearches}
           // target focus props:
           handleFocus={handleFocus}
+          handlePropagation={handlePropagation}
+          previousTarget={previousTarget}
           setPreviusTarget={setPreviusTarget}
           // target blur props:
           restrictSave={restrictSave}
@@ -2318,6 +2207,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setMTAlert={setMTAlert}
           changeTab={changeTab}
           setTempPage={setTempPage}
+          setLock={setLock}
+          handlePasteText={handlePasteText}
+
+          load={load}
+          lastFocusedRow={lastFocusedRow}
+          changedRows={changedRows}
+          save={save}
+          saveErrors={saveErrors}
+
+          // id cell props
+          handleFocusRowId={handleFocusRowId}
+
+          // source cell props
+          handleFocusSource={handleFocusSource}
+
+          // status cell props:
+          handleFocusStatusCell={handleFocusStatusCell}
+          multipleSelection={multipleSelection}
+          preventInput={preventInput}
+
+          // info cell props
+          getSegmentTitle={getSegmentTitle}
+          LightTooltipError={LightTooltipError}
+          handleContextMenu={handleContextMenu}
+          handleFocusInfo={handleFocusInfo}
         />
         {/* {JSON.stringify(appState.selectedSegments)} */}
 
