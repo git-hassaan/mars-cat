@@ -20,6 +20,9 @@ export interface ISegment {
   code: string;
   isConfirmed: boolean;
   key: number;
+  previousTStatusType: any;
+  previousTStatusValue: any;
+  previousState: any
 }
 
 export interface IHistory {
