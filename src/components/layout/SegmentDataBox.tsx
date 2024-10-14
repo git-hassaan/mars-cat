@@ -672,7 +672,18 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         return updatedText;
     }
 
-
+    const getLanguageStyle = (str: string) => {
+        const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+            'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+        const lang = str?.split("-");
+        if (rightLang.find((item: any) => item === lang[0])) {
+            const styl: any = { direction: 'rtl', textAlign: 'right' };
+            return styl;
+        } else {
+            const styl: any = { direction: 'ltr', textAlign: 'left' };
+            return styl;
+        }
+    }
 
     return (
         <Box id="segmentBox">
@@ -812,23 +823,25 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                     </TableCell>
 
                                                                                     <TableCell className={classes.translationCell}>
-                                                                                        <Typography className={`${classes.textStyles} panelFont`}>
-                                                                                            <div
-                                                                                                className={classes.sourceText}
-                                                                                                dangerouslySetInnerHTML={{
-                                                                                                    __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText)),
-                                                                                                }}
-                                                                                            />
-                                                                                        </Typography>
 
-                                                                                        <Box>
+                                                                                        <Box style={{ ...getLanguageStyle(headerData?.sl?.code), width: '100%' }}>
+                                                                                            <Typography className={`${classes.textStyles} panelFont`}>
+                                                                                                <div
+                                                                                                    className={classes.sourceText}
+                                                                                                    dangerouslySetInnerHTML={{
+                                                                                                        __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText)),
+                                                                                                    }}
+                                                                                                />
+                                                                                            </Typography>
+                                                                                        </Box>
+
+                                                                                        <Box style={{ ...getLanguageStyle(selectedRow.tl), width: '100%' }}>
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
                                                                                                 arrow
                                                                                             >
-                                                                                                <Box
-                                                                                                    className={`${classes.textStyles} panelFont`}>
+                                                                                                <Box className={`${classes.textStyles} panelFont`}>
                                                                                                     <div className={classes.boldTarget}
                                                                                                         dangerouslySetInnerHTML={{
                                                                                                             __html: renderTags(row.translatedText),
@@ -1025,7 +1038,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                     <Box className={classes.tbContainer}>
                                                                                         <Box id="tbId" mb={2} className={classes.tbData}>
                                                                                             <Typography
-                                                                                                className={classes.tbSourceText}>
+                                                                                                className={classes.tbSourceText}
+                                                                                                style={getLanguageStyle(headerData?.sl?.code)}
+                                                                                            >
                                                                                                 <div
                                                                                                     dangerouslySetInnerHTML={{
                                                                                                         __html: renderTags(row.sourceText),
@@ -1038,7 +1053,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                 arrow
                                                                                             >
                                                                                                 <Typography
-                                                                                                    className={classes.tbTargetText}>
+                                                                                                    className={classes.tbTargetText}
+                                                                                                    style={getLanguageStyle(selectedRow.tl)}
+                                                                                                >
                                                                                                     <div
                                                                                                         dangerouslySetInnerHTML={{
                                                                                                             __html: renderTags(row.translatedText),
