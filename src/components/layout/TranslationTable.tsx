@@ -2277,6 +2277,54 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return target;
   };
 
+  const handleTargetClick = (e: any, row: any) => {
+    // Extract clientX and clientY from the event
+    const { clientX, clientY } = e;
+
+    appDispatch({
+      type: "SET_SELECTED",
+      payload: [row.id, row.key]
+    });
+
+    // Store target
+    setPreviusTarget(row.target);
+
+    setTimeout(() => {
+      // Get the element at clientX, clientY
+      const element = document.elementFromPoint(clientX, clientY);
+
+      // Check if the element exists and is contentEditable
+      if (element && element instanceof HTMLElement && element.isContentEditable) {
+        const selection = window.getSelection();
+        if (selection) {
+          // Create a range object
+          const range = document.createRange();
+
+          // Clear any existing selections
+          selection.removeAllRanges();
+
+          // Get the caret position (range) closest to the click
+          const caretRange: any = document.caretRangeFromPoint(clientX, clientY);
+
+          if (caretRange && caretRange.startContainer) {
+            // Make sure the start container is a text node or contains text
+            if (caretRange.startContainer.nodeType === Node.TEXT_NODE) {
+              range.setStart(caretRange.startContainer, caretRange.startOffset);
+            } else if (caretRange.startContainer.childNodes.length > 0) {
+              // If the container has child nodes, set the range at the first text node
+              range.setStart(caretRange.startContainer.firstChild, 0);
+            } else {
+              return;
+            }
+
+            range.collapse(true); // Collapse to the caret position
+            selection.addRange(range); // Add the range to the selection
+          }
+        }
+      }
+    }, 0);
+  }
+
   return (
     <Box id="table-id">
 
@@ -2610,12 +2658,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                             }}
                             onClick={(e: any) => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: [row.id, row.key]
-                              });
-                              {/*appState.selected = row.id;*/ }
-                              {/*handlePropagation();*/ }
-                              setPreviusTarget(row.target);
+                              if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
+                                handleTargetClick(e, row);
+                              }
                             }}
                             onContextMenu={() => {
                               appDispatch({ type: "SET_SELECTED", payload: [row.id, row.key] });
