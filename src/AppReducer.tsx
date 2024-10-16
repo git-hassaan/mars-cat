@@ -145,12 +145,12 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
   let sId = action?.payload.sId;
-  let tl = action?.payload.tl;
+  // let tl = action?.payload.tl;
 
   let updatedData: any = [];
   state.data.forEach((row: ISegment) => {
 
-    if (row.sSegmentId == sId && row.tl == tl) {
+    if (row.sSegmentId == sId) {
       row.target = updatedTranslation;
     }
 
@@ -1090,8 +1090,10 @@ const confirmData = (state: IAppState, action: IAction) => {
               "custom-editor" + matchingRow.id
             );
 
-            editorHTML.innerHTML = currentRow.innerHTML;
-            matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            if (editorHTML && currentRow) {
+              editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+              matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            }
 
             if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
@@ -1112,7 +1114,8 @@ const confirmData = (state: IAppState, action: IAction) => {
             let editorHTML: any = document.getElementById(
               "custom-editor" + row.id
             );
-            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            if (editorHTML)
+              row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
           }
         }
 
