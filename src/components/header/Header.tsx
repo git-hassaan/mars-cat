@@ -263,7 +263,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         const urlFileVal: any = getQueryParam('fileId');
         if (urlFileVal) {
             setFileId(+urlFileVal);
-            setQueryFileId(+urlFileVal); // Store queryParam fileId in state
+            // setQueryFileId(+urlFileVal); // Store queryParam fileId in state
         }
 
         getCurrentUserDetails({
@@ -286,20 +286,20 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             end = parseInt(endVal);
         }
 
-        if (queryFileId === fileId) {
-            GetProjectDetailById({
-                variables: {
-                    id: headerData?.id,
-                    readonly: roVal == "1" ? 1 : 0,
-                    role: role,
-                    fileId: fileId + "",
-                    tl: urlLangVal ? urlLangVal : "",
-                    service: type?.toLowerCase(),
-                    start: start,
-                    end: end
-                }
-            });
-        }
+        // if (queryFileId === fileId) {
+        GetProjectDetailById({
+            variables: {
+                id: headerData?.id,
+                readonly: roVal == "1" ? 1 : 0,
+                role: role,
+                fileId: fileId + "",
+                tl: urlLangVal ? urlLangVal : "",
+                service: type?.toLowerCase(),
+                start: start,
+                end: end
+            }
+        });
+        // }
 
     }, []);
 
@@ -319,7 +319,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
     }, [projectSettingsData]);
 
-    const [queryFileId, setQueryFileId]: any = useState(null); // State to store fileId from queryParam
+    // const [queryFileId, setQueryFileId]: any = useState(null); // State to store fileId from queryParam
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
@@ -327,8 +327,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const [end, setEnd] = useState(null);
 
+    // && queryFileId === fileId
+
     useEffect(() => {
-        if (fileId && targetLang && queryFileId === fileId) {
+        if (fileId && targetLang) {
             if (appState.searchFilters?.queryExecute) {
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
                 if (typeof targetLang !== "undefined") {
