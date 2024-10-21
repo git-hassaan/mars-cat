@@ -239,7 +239,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     let [fileId, setFileId] = useState(headerData?.files[0]?.id);
 
-    let langVal = headerData.tl.find((item: any) => item.code == urlLangVal);
+    let langVal = headerData?.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
         langVal = headerData?.tl[0];
     }
@@ -260,9 +260,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }, []);
 
     useEffect(() => {
-        const urlFileVal = getQueryParam('fileId');
+        const urlFileVal: any = getQueryParam('fileId');
         if (urlFileVal) {
             setFileId(+urlFileVal);
+            setQueryFileId(+urlFileVal); // Store queryParam fileId in state
         }
 
         getCurrentUserDetails({
@@ -285,18 +286,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             end = parseInt(endVal);
         }
 
-        GetProjectDetailById({
-            variables: {
-                id: headerData?.id,
-                readonly: roVal == "1" ? 1 : 0,
-                role: role,
-                fileId: fileId + "",
-                tl: urlLangVal ? urlLangVal : "",
-                service: type?.toLowerCase(),
-                start: start,
-                end: end
-            }
-        });
+        if (queryFileId === fileId) {
+            GetProjectDetailById({
+                variables: {
+                    id: headerData?.id,
+                    readonly: roVal == "1" ? 1 : 0,
+                    role: role,
+                    fileId: fileId + "",
+                    tl: urlLangVal ? urlLangVal : "",
+                    service: type?.toLowerCase(),
+                    start: start,
+                    end: end
+                }
+            });
+        }
+
     }, []);
 
     useEffect(() => {
@@ -315,6 +319,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
     }, [projectSettingsData]);
 
+    const [queryFileId, setQueryFileId]: any = useState(null); // State to store fileId from queryParam
+
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
     const [start, setStart] = useState(null);
@@ -322,7 +328,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [end, setEnd] = useState(null);
 
     useEffect(() => {
-        if (fileId && targetLang) {
+        if (fileId && targetLang && queryFileId === fileId) {
             if (appState.searchFilters?.queryExecute) {
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
                 if (typeof targetLang !== "undefined") {
@@ -437,7 +443,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     // const startVal = getQueryParam('start');
     // const endVal = getQueryParam('end');
 
-    let serviceVal = headerData.services.find((item: any) => item.name.toLowerCase() == urlServiceVal);
+    let serviceVal = headerData?.services.find((item: any) => item.name.toLowerCase() == urlServiceVal);
     if (!serviceVal || typeof serviceVal == "undefined") {
         serviceVal = headerData?.services[0];
     }
