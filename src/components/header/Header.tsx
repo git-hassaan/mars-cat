@@ -51,8 +51,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [anchorElLogout, setAnchorElLogout] = useState<null | HTMLElement>(null);
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
-
-
     const { t } = useTranslation();
 
     const [openSetting, setOpenSetting] = useState(false);
@@ -189,7 +187,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         },
     });
 
-
     const navigatePtojectList = () => {
         navigate('/');
     };
@@ -237,7 +234,15 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         }
     }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang, anchorElLogout]);
 
-    let [fileId, setFileId] = useState(headerData?.files[0]?.id);
+    const urlFileVal: any = getQueryParam('fileId');
+
+    // If query param exists, find the matching file; otherwise, fall back to the first file.
+    let [fileId, setFileId] = useState(() => {
+        const initialFile = urlFileVal
+            ? headerData?.files.find((file: any) => file.id === +urlFileVal)
+            : headerData?.files[0];  // Default to first file if no query param or match
+        return initialFile?.id;
+    });
 
     let langVal = headerData?.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
@@ -247,6 +252,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     let role: any = getQueryParam('role');
 
     const [currentRole, setCurrentRole]: any = useState(role);
+
+    const [targetLang, setTargetLang] = useState(langVal?.code);
 
     useEffect(() => {
         if (role === "translator" || role === "PM") {
@@ -260,10 +267,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }, []);
 
     useEffect(() => {
-        const urlFileVal: any = getQueryParam('fileId');
         if (urlFileVal) {
             setFileId(+urlFileVal);
-            // setQueryFileId(+urlFileVal); // Store queryParam fileId in state
         }
 
         getCurrentUserDetails({
@@ -286,7 +291,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             end = parseInt(endVal);
         }
 
-        // if (queryFileId === fileId) {
         GetProjectDetailById({
             variables: {
                 id: headerData?.id,
@@ -299,9 +303,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 end: end
             }
         });
-        // }
-
-    }, []);
+    }, [targetLang, fileId]);
 
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {
@@ -319,15 +321,9 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
     }, [projectSettingsData]);
 
-    // const [queryFileId, setQueryFileId]: any = useState(null); // State to store fileId from queryParam
-
-    const [targetLang, setTargetLang] = useState(langVal?.code);
-
     const [start, setStart] = useState(null);
 
     const [end, setEnd] = useState(null);
-
-    // && queryFileId === fileId
 
     useEffect(() => {
         if (fileId && targetLang) {
@@ -472,6 +468,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 // No need to update `tl`, keep the current value
                 navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
             } else {
+                setTargetLang(item.tls[0])
                 // `tl` not present in the `tls` array, so update `tl` to the first element of `tls`
                 navigate(`/home?projectId=${projectId}&tl=${item.tls[0]}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
             }
