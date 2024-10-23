@@ -187,7 +187,7 @@ const Home = () => {
                         appDispatch={dispatch}
                         appState={state}
                         actionDispatch={actionDispatch}
-                        headerData={data?.getProjectDetailById}
+                        headerData={data && data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}
                         userType={userType}
