@@ -243,6 +243,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             : headerData?.files[0];  // Default to first file if no query param or match
         return initialFile?.id;
     });
+    const [fileLangs, setFileLangs] = useState(() => {
+        const initialFile = urlFileVal
+            ? headerData?.files.find((file: any) => file.id === +urlFileVal)
+            : headerData?.files[0];  // Default to first file if no query param or match
+        return initialFile?.tlsArr;
+    });
 
     let langVal = headerData?.tl.find((item: any) => item.code == urlLangVal);
     if (!langVal || typeof langVal == "undefined") {
@@ -303,7 +309,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 end: end
             }
         });
-    }, [targetLang, fileId]);
+    }, []);
 
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {
@@ -331,7 +337,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
                 if (typeof targetLang !== "undefined") {
                     const rightLang = ['arc', 'dv', 'fa', 'ha', 'he', 'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar'];
-                    const lang = targetLang.split("-");
+                    const lang = targetLang?.split("-");
                     const direction = rightLang.find((item: any) => item === lang[0]) ? "rtl" : "ltr";
                     localStorage.setItem('language', direction);
                 }
@@ -460,11 +466,13 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
         setFileName(name);
         setFileId(item.id);
+        setFileLangs(item?.tlsArr);
 
         // Check if the current fileName has changed
         if (fileName !== name) {
             // If the current `tl` value is present in the `tls` array of the new file
             if (item.tls.includes(langVal.code)) {
+                setTargetLang(langVal?.code)
                 // No need to update `tl`, keep the current value
                 navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
             } else {
@@ -473,6 +481,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 navigate(`/home?projectId=${projectId}&tl=${item.tls[0]}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
             }
         } else {
+            setTargetLang(langVal?.code)
             // Default case with &start and &end in the URL
             navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&start=${startVal}&end=${endVal}`);
         }
@@ -657,7 +666,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         <SelectLanguage
                             appDispatch={appDispatch}
-                            languageArray={headerData?.tl}
+                            languageArray={fileLangs}
                             data1={data}
                             targetLang={targetLang}
                             fileName={fileName}

@@ -2138,7 +2138,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
       'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
     const lang = str?.split("-");
-    if (rightLang.find((item: any) => item === lang[0])) {
+    if (typeof lang != "undefined" && lang.length > 0 && rightLang.find((item: any) => item === lang[0])) {
       const styl: any = { direction: 'rtl', textAlign: 'right' };
       return styl;
     } else {
