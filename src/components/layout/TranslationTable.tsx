@@ -797,7 +797,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       appState.data.forEach((row: any) => {
         if (replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id)) {
+
           let translatedText = replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id).target;
+
+          const doc = document.getElementById('custom-editor' + row.id);
+          if (doc) {
+            doc.innerHTML = translatedText;
+          }
           row.target = translatedText;
           row.state = "draft";
           row.isConfirmed = false;
