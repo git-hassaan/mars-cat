@@ -891,7 +891,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             wordBreak: 'break-word'
         },
         spanStyle: {
-            display: 'block',
+            display: 'inline',
         }
     }),
 );
