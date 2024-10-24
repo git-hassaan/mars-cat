@@ -1195,6 +1195,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // Remove <mark> tags
         docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
 
+        docContent = docContent.replace(/\u21B5/g, "");
+
+        textContent = textContent.replace(/\u21B5/g, "");
+
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
@@ -1227,7 +1231,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     } else {
       // For Single Segment Save
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || " ";
-      let textContent = document?.getElementById("custom-editor" + rows.id)?.textContent;
+      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1237,6 +1241,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         // Remove <mark> tags
         docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+
+        docContent = docContent.replace(/\u21B5/g, "");
+
+        textContent = textContent.replace(/\u21B5/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
