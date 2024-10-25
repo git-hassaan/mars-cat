@@ -39,7 +39,7 @@ const SelectDocument = ({ data, chooseFile, setIsSelectDoc, role }: IProps) => {
     }
 
     return (
-        <Box ml={2}>
+        <Box className={classes.headerItem}>
             <IconButton edge="start" onClick={handleClick}>
                 <ShortTextIcon color="primary" fontSize="large" />
             </IconButton>
