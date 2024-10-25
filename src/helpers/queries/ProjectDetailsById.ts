@@ -28,6 +28,7 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!, $readonly: In
       }
       settings
       mtConverted
+      tmProgress
       isMTEnabled
       engines {
           sl
