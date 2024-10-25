@@ -34,6 +34,29 @@ export const useStyles = makeStyles((theme: Theme) =>
                 justifyContent: 'space-between'
             }
         },
+        headerItem: {
+            marginLeft: '16px',
+            [theme.breakpoints.down(1430)]: {
+                marginLeft: '4px !important',
+            }
+        },
+        headerSvg: {
+            [theme.breakpoints.down(1430)]: {
+                width: '0.8em',
+                height: '0.8em'
+            }
+        },
+        headerFont: {
+            [theme.breakpoints.down(1430)]: {
+                fontSize: '12px !important'
+            }
+        },
+        fileNameStyles: {
+            marginLeft: '32px',
+            [theme.breakpoints.down(1430)]: {
+                marginLeft: '0 !important',
+            }
+        },
         fontFeild: {
             width: '60px',
             minWidth: '60px',
@@ -45,6 +68,14 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .MuiToolbar-root': {
                 justifyContent: 'flex-end',
                 backgroundColor: '#ffffff !important'
+            }
+        },
+        progressBarStyles: {
+            marginLeft: '40px',
+            width: '250px',
+            [theme.breakpoints.down(1430)]: {
+                marginLeft: '20px !important',
+                width: '200px !important',
             }
         },
         paper: {
@@ -77,8 +108,17 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         logoDivider: {
             borderLeft: '1px solid #E5E5E5',
+            paddingLeft: '28px',
+            marginLeft: '14px',
             "& img": {
                 maxWidth: '152px'
+            },
+            [theme.breakpoints.down(1430)]: {
+                paddingLeft: '8px !important',
+                marginLeft: '0px !important',
+                "& img": {
+                    maxWidth: '130px !important'
+                },
             }
         },
         headerMenu: {
@@ -103,7 +143,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             marginBottom: 2,
             display: 'flex',
             justifyContent: 'center',
-            alignItems: 'center'
+            alignItems: 'center',
+            [theme.breakpoints.down(1430)]: {
+                fontSize: '12px !important',
+                marginBottom: '0 !important',
+            }
         },
         modalContentTitle: {
             fontSize: 14,
@@ -175,6 +219,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             width: '16px',
             height: '16px',
             display: 'flex',
+            [theme.breakpoints.down(1430)]: {
+                width: '14px !important',
+                height: '14px !important',
+            }
         },
         refreshBtn: {
             width: '17px !important',
@@ -190,7 +238,10 @@ export const useStyles = makeStyles((theme: Theme) =>
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
-                display: 'block'
+                display: 'block',
+                [theme.breakpoints.down(1430)]: {
+                    fontSize: '12px !important'
+                }
             }
         },
         snackBarStyles: {
