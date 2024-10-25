@@ -102,6 +102,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [tbComment, setTbComment]: any = useState("");
   const [tags, setTags]: any = useState(false);
   const [isReplaceAll, setIsReplaceAll]: any = useState(false);
+  const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
 
   const [restrictSave, setRestrictSave]: any = useState(false);
 
@@ -500,6 +501,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       handleError(error);
     }
   });
+
+
+  useEffect(() => {
+    setPreTranslateStatus(headerData?.tmProgress)
+  }, [headerData?.tmProgress])
+
+  // useEffect(() => {
+  //   if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+  //     const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
+  //     const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
+  //     const eventSource = new EventSource(hubUrl + topic);
+  //     eventSource.onmessage = function (event) {
+  //       setPreTranslateStatus(0);
+  //     };
+  //   }
+  // }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
   useEffect(() => {
     if (appState.selectedSegments.length > 1) {
@@ -2376,7 +2393,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Divider />
 
-        {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100) &&
+        {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 || preTranslateStatus === 1) &&
           <Box style={{
             background: "#cde5f8",
             padding: "10px",
@@ -2386,8 +2403,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             textTransform: appState?.selectedFile?.mtConverted == 0 ? "uppercase" : "none",
           }}>
             {
-              fileProgress === 100 ? t('translationTable.dispatchThisJob')
-                : t('translationTable.mtInProgress')
+              preTranslateStatus === 1 ? t('translationTable.tmInProgress')
+                : fileProgress === 100 ? t('translationTable.dispatchThisJob')
+                  : t('translationTable.mtInProgress')
             }
           </Box>}
 
