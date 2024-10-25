@@ -31,6 +31,7 @@ import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
+import CloseIcon from '@material-ui/icons/Close';
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -152,9 +153,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
-
-
   const [boxHeight, setBoxHeight] = useState(0);
+
+  const [visibleNotifications, setVisibleNotifications]: any = useState({});
 
   // Function to calculate the height dynamically
   const calculateHeight = () => {
@@ -506,6 +507,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     setPreTranslateStatus(headerData?.tmProgress)
   }, [headerData?.tmProgress])
+
+  useEffect(() => {
+    setVisibleNotifications({
+      mtConverted: appState?.selectedFile?.mtConverted == 0,
+      tmInProgress: preTranslateStatus === 1,
+      dispatchJob: fileProgress === 100,
+    })
+  }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
+
+  const notifications = [
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
+  ];
 
   // useEffect(() => {
   //   if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -2342,6 +2357,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }, 0);
   }
 
+
   return (
     <Box id="table-id">
 
@@ -2393,21 +2409,43 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Divider />
 
-        {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 || preTranslateStatus === 1) &&
-          <Box style={{
-            background: "#cde5f8",
-            padding: "10px",
-            fontSize: "12px",
-            color: "#4949ce",
-            textAlign: "center",
-            textTransform: appState?.selectedFile?.mtConverted == 0 ? "uppercase" : "none",
-          }}>
-            {
-              preTranslateStatus === 1 ? t('translationTable.tmInProgress')
-                : fileProgress === 100 ? t('translationTable.dispatchThisJob')
-                  : t('translationTable.mtInProgress')
-            }
-          </Box>}
+        {notifications && notifications
+          .filter((notif) => notif.condition)
+          .map((notif) => (
+            <Box
+              key={notif.key}
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                background: "#cde5f8",
+                padding: "10px",
+                fontSize: "12px",
+                color: "#4949ce",
+                textAlign: "center",
+                position: "relative",
+                textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
+                marginBottom: "1px",
+              }}
+            >
+              {notif.text}
+              <IconButton
+                size="small"
+                style={{
+                  position: "absolute",
+                  right: "5px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                }}
+                onClick={() =>
+                  setVisibleNotifications((prev: any) => ({ ...prev, [notif.key]: false }))
+                }
+              >
+                <CloseIcon style={{ fontSize: "16px" }} />
+              </IconButton>
+            </Box>
+
+          ))}
 
 
         <Box id="custom-table" style={{
