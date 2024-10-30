@@ -592,7 +592,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         if (progressData) {
             let segmentPercentage = appState.selectedService.code === "translation" ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
 
-            return <Box width={250} ml={5}>
+            return <Box className={classes.progressBarStyles}>
                 <Box className={classes.progressStatus}>
                     <Typography component={'span'} variant="body2"
                         className={classes.progressTextStyle}>{currentStatus}</Typography>
@@ -676,12 +676,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             role={currentRole}
                         />
 
-                        <Box ml={2}>
+                        <Box className={classes.headerItem}>
                             {/*{JSON.stringify(appState.currentUser)}*/}
                             <Button color="inherit" onClick={handleClick}>
                                 {/*<LanguageIcon color="primary" fontSize="medium" />*/}
-                                <Box ml={1}>
-                                    <Typography component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{service?.name}</Typography>
+                                <Box>
+                                    <Typography className={classes.headerFont} component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{service?.name}</Typography>
                                 </Box>
                             </Button>
                             <Menu
@@ -707,7 +707,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         </Box>
 
 
-                        <Box ml={4}>
+                        <Box className={classes.fileNameStyles}>
                             <Button
                                 ref={anchorRef}
                                 aria-controls={open ? 'menu-list-grow' : undefined}
@@ -732,23 +732,23 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         </Button> */}
 
                         <Button color="inherit" onClick={() => setOpenSetting(true)}>
-                            <Icons.SettingsIcon color="action" fontSize="medium" />
+                            <Icons.SettingsIcon className={classes.headerSvg} color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">{t('header.settings')}</Typography>
+                                <Typography className={classes.headerFont} component={'span'} variant="body2">{t('header.settings')}</Typography>
                             </Box>
                         </Button>
 
                         <Button color="inherit" onClick={() => setOpenShortcut(true)}>
-                            <Icons.LayersIcon color="action" fontSize="medium" />
+                            <Icons.LayersIcon className={classes.headerSvg} color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">{t('header.shortcut')}</Typography>
+                                <Typography className={classes.headerFont} component={'span'} variant="body2">{t('header.shortcut')}</Typography>
                             </Box>
                         </Button>
 
                         <Button color="inherit">
-                            <Icons.LiveHelpIcon color="action" fontSize="medium" />
+                            <Icons.LiveHelpIcon className={classes.headerSvg} color="action" fontSize="medium" />
                             <Box ml={.5} mr={1}>
-                                <Typography component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
+                                <Typography className={classes.headerFont} component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
                             </Box>
                         </Button>
                         {/* 
@@ -767,7 +767,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         </Button> */}
 
                         <Button aria-controls="simple-menu" aria-haspopup="true" onClick={handleClickLogout}>
-                            <Icons.SupervisedUserCircle color="action" fontSize="medium" />
+                            <Icons.SupervisedUserCircle className={classes.headerSvg} color="action" fontSize="medium" />
                             <Box ml={0.3}>
                                 {userData?.getCurrentUserDetails?.name}
                             </Box>
@@ -791,7 +791,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         </Menu>
 
-                        <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
+                        <Box className={classes.logoDivider}>
                             <img src="/assets/images/Marscat.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
                         </Box>
                     </Box>

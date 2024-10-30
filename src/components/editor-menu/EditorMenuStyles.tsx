@@ -36,6 +36,32 @@ export const useStyles = makeStyles((theme: Theme) =>
                     }
                 }
             },
+            [theme.breakpoints.down(1430)]: {
+                minWidth: 60,
+                height: 65,
+                marginRight: 10,
+                '& .MuiButtonGroup-root': {
+                    height: '65px !important',
+                },
+                '& .MuiCardContent-root': {
+                    '& .MuiButton-root': {
+                        '& .MuiButton-label': {
+                            '& p': {
+                                fontSize: '10px !important',
+                                minWidth: '30px !important',
+                                maxWidth: '55px !important',
+                                marginTop: '3px !important',
+                                lineHeight: '12px !important'
+                            },
+                            '& svg': {
+                                fontSize: '16px !important',
+                                width: '16px !important',
+                                height: '16px !important',
+                            }
+                        }
+                    }
+                },
+            }
         },
         actionIcon: {
             fontSize: '14px !important',
@@ -180,6 +206,9 @@ export const useStyles = makeStyles((theme: Theme) =>
             zIndex: 999,
             maxHeight: '103px',
             padding: '16px 24px 16px',
+            [theme.breakpoints.down(1430)]: {
+                maxHeight: '98px !important',
+            }
         },
         stickyShadow: {
             boxShadow: '0 2px 3px -2px grey'
