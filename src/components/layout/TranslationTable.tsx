@@ -522,16 +522,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
   ];
 
-  // useEffect(() => {
-  //   if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-  //     const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
-  //     const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
-  //     const eventSource = new EventSource(hubUrl + topic);
-  //     eventSource.onmessage = function (event) {
-  //       setPreTranslateStatus(0);
-  //     };
-  //   }
-  // }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
+  useEffect(() => {
+    // if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+      // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
+      const topic = '?topic=' + encodeURIComponent('preTranslateStatus/202410301730270524/2244/zh-CN');
+      const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
+      const eventSource = new EventSource(hubUrl + topic);
+      console.log("eventSource: ",eventSource)
+      eventSource.onmessage = function (event) {
+        console.log("event: ",event)
+        setPreTranslateStatus(0);
+      };
+    // }
+  }, []);
+// },[headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
+
 
   useEffect(() => {
     if (appState.selectedSegments.length > 1) {
@@ -2580,10 +2585,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         <Box id="custom-table" style={{
           marginBottom: expanded ? '48px' : '100px', overflowY: translationData?.length ? 'scroll' : 'hidden',
           height: `${expanded ?
-            (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+            (Object.values(visibleNotifications).some((val: any) => val) ?
               boxHeight - 549 :
               boxHeight - 512) :
-            (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+            (Object.values(visibleNotifications).some((val: any) => val) ?
               boxHeight - 299 :
               boxHeight - 262)}px`
         }} p={3}>
