@@ -523,19 +523,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   ];
 
   useEffect(() => {
-    // if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-      // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
-      const topic = '?topic=' + encodeURIComponent('preTranslateStatus/202410301730270524/2244/zh-CN');
+    if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+      const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
       const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
       const eventSource = new EventSource(hubUrl + topic);
-      console.log("eventSource: ",eventSource)
       eventSource.onmessage = function (event) {
-        console.log("event: ",event)
+        console.log("event: ", event)
         setPreTranslateStatus(0);
       };
-    // }
-  }, []);
-// },[headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
+    }
+  }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
 
   useEffect(() => {
