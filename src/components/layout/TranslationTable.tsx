@@ -522,16 +522,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
   ];
 
-  // useEffect(() => {
-  //   if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-  //     const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
-  //     const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
-  //     const eventSource = new EventSource(hubUrl + topic);
-  //     eventSource.onmessage = function (event) {
-  //       setPreTranslateStatus(0);
-  //     };
-  //   }
-  // }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
+  useEffect(() => {
+    if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+      console.log('init',process.env.REACT_APP_MERCURE_ENDPOINT);
+
+      // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
+      // console.log('topic',topic);
+      //
+      // const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
+      // const eventSource = new EventSource(hubUrl + topic);
+      // eventSource.onmessage = function (event) {
+      //   console.log("event: ", event)
+      //
+      //   setPreTranslateStatus(0);
+      // };
+
+        const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
+        url.searchParams.append('topic', 'preTranslateStatus/' + appState.selectedFile.id+appState.selectedLanguage);
+        const eventSource = new EventSource(url);
+        // The callback will be called every time an update is published
+        eventSource.onmessage = () => {
+
+            console.log("event: mercure");
+            setPreTranslateStatus(0);
+            // fetchAndHandleData()
+        };
+    }
+  }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
+
 
   useEffect(() => {
     if (appState.selectedSegments.length > 1) {
@@ -2580,10 +2598,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         <Box id="custom-table" style={{
           marginBottom: expanded ? '48px' : '100px', overflowY: translationData?.length ? 'scroll' : 'hidden',
           height: `${expanded ?
-            (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+            (Object.values(visibleNotifications).some((val: any) => val) ?
               boxHeight - 549 :
               boxHeight - 512) :
-            (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+            (Object.values(visibleNotifications).some((val: any) => val) ?
               boxHeight - 299 :
               boxHeight - 262)}px`
         }} p={3}>
