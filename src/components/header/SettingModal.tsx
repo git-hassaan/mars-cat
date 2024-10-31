@@ -16,6 +16,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     const [size, setSize]: any = useState(14);
     const [panelSize, setPanelSize]: any = useState(14);
     const [mode, setMode] = React.useState(themeType);
+    const [error, setError] = useState(false);
     const { i18n } = useTranslation();
     const [laguage, setLanguage] = React.useState("en");
     const { t } = useTranslation();
@@ -44,12 +45,10 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     }
 
     const handleSizeChange: any = (e: any) => {
-        if (e.target.value > 36) {
-            setSize(36);
-        }
-        else {
-            setSize(e.target.value)
-        }
+        // if (e.target.value > 36) {
+        //     setSize(36);
+        // }
+        setSize(e.target.value)
     }
 
     const handleKeyDown = (e: any) => {
@@ -59,12 +58,7 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     }
 
     const handlePanelSizeChange: any = (e: any) => {
-        if (e.target.value > 36) {
-            setPanelSize(36);
-        }
-        else {
-            setPanelSize(e.target.value)
-        }
+        setPanelSize(e.target.value)
     }
 
     const handleModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,18 +66,27 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     }
 
     const handleSubmit: any = () => {
+
         setThemeType(mode);
-        appDispatch({
-            type: 'SET_FONT_SIZE',
-            payload: { size, panelSize }
-        })
+        if (size >= 14 && size <= 36 && panelSize >= 14 && panelSize <= 36) {
+            appDispatch({
+                type: 'SET_FONT_SIZE',
+                payload: { size, panelSize }
+            })
+            setError(false);
+        }
+        else {
+            setOpen(true);
+            setError(true);
+        }
         localStorage.setItem('themeValues', JSON.stringify({ size, panelSize, mode }));
+
     }
 
     return (
         <ScrollDialog title={t('header.settings')} open={open} setOpen={setOpen} handleSubmit={handleSubmit}>
             <Box minWidth={450} px={2.5} pt={3} pb={.75}>
-                <Box display={'flex'} alignItems={'center'} mb={3}>
+                <Box display={'flex'} alignItems={'center'}>
                     <Box>
                         <Typography component={'span'} className={classes.modalContentTitle}>{t('header.fontSize')}:</Typography>
                     </Box>
@@ -149,7 +152,11 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                         />
                     </Box>
                 </Box>
-                <Box display={'flex'} alignItems={'center'}>
+
+                {error &&
+                    <Typography className={classes.errorMsg}>Font Size must be between 14 and 36.</Typography>}
+
+                <Box display={'flex'} alignItems={'center'} mt={3}>
                     <Box>
                         <Typography component={'span'} className={classes.modalContentTitle}>{t('header.editorMode')}:</Typography>
                     </Box>
