@@ -524,18 +524,29 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-      console.log('init');
+      console.log('init',process.env.REACT_APP_MERCURE_ENDPOINT);
 
-      const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
-      console.log('topic',topic);
+      // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
+      // console.log('topic',topic);
+      //
+      // const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
+      // const eventSource = new EventSource(hubUrl + topic);
+      // eventSource.onmessage = function (event) {
+      //   console.log("event: ", event)
+      //
+      //   setPreTranslateStatus(0);
+      // };
 
-      const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
-      const eventSource = new EventSource(hubUrl + topic);
-      eventSource.onmessage = function (event) {
-        console.log("event: ", event)
+        const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
+        url.searchParams.append('topic', 'preTranslateStatus/' + appState.selectedFile.id+appState.selectedLanguage);
+        const eventSource = new EventSource(url);
+        // The callback will be called every time an update is published
+        eventSource.onmessage = () => {
 
-        setPreTranslateStatus(0);
-      };
+            console.log("event: mercure");
+            setPreTranslateStatus(0);
+            // fetchAndHandleData()
+        };
     }
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
