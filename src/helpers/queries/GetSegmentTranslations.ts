@@ -15,6 +15,7 @@ const SEGMENT_TRANSLATIONS = gql`query GetSegmentTranslations($segmentId:Int! , 
             matchRate
             from
             contributor
+            createdAt
             lastModified
     }
     tBTranslation{
