@@ -281,7 +281,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             justifyContent: 'center',
             alignItems: 'center',
         },
-
+        errorMsg: {
+            fontSize: '13px',
+            color: 'red',
+            marginTop: '8px'
+        }
     }),
 );
 
