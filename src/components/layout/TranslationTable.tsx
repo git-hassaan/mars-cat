@@ -524,11 +524,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-      const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${headerData?.id}/${appState.selectedFile.id}/${appState.selectedLanguage}`);
+      console.log('init');
+
+      const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
+      console.log('topic',topic);
+
       const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
       const eventSource = new EventSource(hubUrl + topic);
       eventSource.onmessage = function (event) {
         console.log("event: ", event)
+
         setPreTranslateStatus(0);
       };
     }
