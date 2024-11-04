@@ -883,7 +883,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const doc = document.getElementById('custom-editor' + row.id);
           if (doc) {
-            doc.innerHTML = translatedText;
+            doc.innerHTML = renderTags(translatedText);
           }
           row.target = translatedText;
           row.state = "draft";
@@ -1351,11 +1351,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // });
 
         // Remove <mark> tags
-        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+        docContent = docContent?.replace(/<\/?mark[^>]*>/g, "");
 
-        docContent = docContent.replace(/\u21B5/g, "");
+        docContent = docContent?.replace(/\u21B5/g, "");
 
-        textContent = textContent.replace(/\u21B5/g, "");
+        textContent = textContent?.replace(/\u21B5/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
