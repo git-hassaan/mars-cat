@@ -531,7 +531,6 @@ const ActionWraper = ({
     let rowVal = rowHtml.innerHTML;
     let rowState = appState.selectedRow.state;
 
-    alert(appState.data.length)
     if (type === "CONFIRM") {
       confirmSelectedSegments(0)
     } else if (type === "CONFIRM_CURRENT" && appState.data.length > 10) {
