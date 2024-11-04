@@ -861,7 +861,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                                     <Typography
                                                                                                         className={classes.tooltipStyles}><b>{t('segmentDataBox.updatedBy')}:</b> {row?.contributor}</Typography>
                                                                                                     <Typography
-                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> {row?.lastModified}</Typography>
+                                                                                                        className={classes.tooltipStyles}><b>{t('segmentDataBox.createdOn')}:</b> {row?.createdAt}</Typography>
                                                                                                     <Typography
                                                                                                         className={classes.tooltipStyles}><b>{t('segmentDataBox.createdBy')}:</b> {row?.from}</Typography>
                                                                                                 </React.Fragment>

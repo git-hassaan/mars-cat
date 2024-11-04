@@ -276,159 +276,156 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                 </div>
             }
 
-            {appState.selectedService.isAssigned === 1 ?
-                <Accordion
-                    expanded={expanded}
-                    onChange={() => handlAccordionChange()}
-                    className={classes.btmBarStyles}
-                    style={{ height: expanded ? height + "px" : "54px" }}
+            <Accordion
+                expanded={expanded}
+                onChange={() => handlAccordionChange()}
+                className={classes.btmBarStyles}
+                style={{ height: expanded ? height + "px" : "54px" }}
+            >
+
+                <AccordionSummary
+                    aria-controls="panel1a-content"
+                    id="panel1a-header"
+                    className={classes.accordionSummary}
+                    onMouseDown={handleMouseDown}
+                    style={{ cursor: expanded ? "n-resize" : "pointer" }}
+
                 >
-
-                    <AccordionSummary
-                        aria-controls="panel1a-content"
-                        id="panel1a-header"
-                        className={classes.accordionSummary}
-                        onMouseDown={handleMouseDown}
-                        style={{ cursor: expanded ? "n-resize" : "pointer" }}
-
-                    >
-                        <IconButton>
-                            {expanded ? (
-                                <Icons.ExpandMoreIcon className={classes.expandIcon} />
-                            ) : (
-                                <Icons.ExpandLessIcon className={classes.expandIcon} />
+                    <IconButton>
+                        {expanded ? (
+                            <Icons.ExpandMoreIcon className={classes.expandIcon} />
+                        ) : (
+                            <Icons.ExpandLessIcon className={classes.expandIcon} />
+                        )}
+                    </IconButton>
+                    <AppBar position="static" color="default" style={{ backgroundColor: 'transparent' }}>
+                        <Tabs
+                            indicatorColor="primary"
+                            textColor="primary"
+                            value={value}
+                            onChange={handleChange}
+                        // TabIndicatorProps={{
+                        //     style: { backgroundColor: 'orange' }
+                        // }}
+                        >
+                            <Tab
+                                value="search"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('search')}>
+                                        <SearchIcon fontSize="small" style={{ color: getTabStyle('search').color }} />
+                                        <span style={getTabLabelStyle('search')}>
+                                            {t('concordanceSearch.title')}
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("search")}
+                            />
+                            <Tab
+                                value="history"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('history')}>
+                                        <HistoryIcon fontSize="small" style={{ color: getTabStyle('history').color }} />
+                                        <span style={getTabLabelStyle('history')}>
+                                            {t('history.title')}
+                                        </span>
+                                    </Box>
+                                }
+                                wrapped
+                                {...a11yProps("history")}
+                            />
+                            <Tab
+                                value="verify"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('verify')}>
+                                        <WarningIcon fontSize="small" style={{ color: getTabStyle('verify').color }} />
+                                        <span style={getTabLabelStyle('verify')}>
+                                            {t('verifyResult.title')}
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("verify")}
+                            />
+                            {appState.selectedService.code == "proofreading" && (
+                                <Tab
+                                    value="qaReport"
+                                    label={
+                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('qaReport')}>
+                                            <PlaylistAddCheckOutlinedIcon fontSize="small" style={{ color: getTabStyle('qaReport').color }} />
+                                            <span style={getTabLabelStyle('qaReport')}>
+                                                {t('qa.title')}
+                                            </span>
+                                        </Box>
+                                    }
+                                    {...a11yProps("qa_report")}
+                                />
                             )}
-                        </IconButton>
-                        <AppBar position="static" color="default" style={{ backgroundColor: 'transparent' }}>
-                            <Tabs
-                                indicatorColor="primary"
-                                textColor="primary"
-                                value={value}
-                                onChange={handleChange}
-                            // TabIndicatorProps={{
-                            //     style: { backgroundColor: 'orange' }
-                            // }}
-                            >
-                                <Tab
-                                    value="search"
-                                    label={
-                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('search')}>
-                                            <SearchIcon fontSize="small" style={{ color: getTabStyle('search').color }} />
-                                            <span style={getTabLabelStyle('search')}>
-                                                {t('concordanceSearch.title')}
-                                            </span>
-                                        </Box>
-                                    }
-                                    {...a11yProps("search")}
-                                />
-                                <Tab
-                                    value="history"
-                                    label={
-                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('history')}>
-                                            <HistoryIcon fontSize="small" style={{ color: getTabStyle('history').color }} />
-                                            <span style={getTabLabelStyle('history')}>
-                                                {t('history.title')}
-                                            </span>
-                                        </Box>
-                                    }
-                                    wrapped
-                                    {...a11yProps("history")}
-                                />
-                                <Tab
-                                    value="verify"
-                                    label={
-                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('verify')}>
-                                            <WarningIcon fontSize="small" style={{ color: getTabStyle('verify').color }} />
-                                            <span style={getTabLabelStyle('verify')}>
-                                                {t('verifyResult.title')}
-                                            </span>
-                                        </Box>
-                                    }
-                                    {...a11yProps("verify")}
-                                />
-                                {appState.selectedService.code == "proofreading" && (
-                                    <Tab
-                                        value="qaReport"
-                                        label={
-                                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('qaReport')}>
-                                                <PlaylistAddCheckOutlinedIcon fontSize="small" style={{ color: getTabStyle('qaReport').color }} />
-                                                <span style={getTabLabelStyle('qaReport')}>
-                                                    {t('qa.title')}
-                                                </span>
-                                            </Box>
-                                        }
-                                        {...a11yProps("qa_report")}
-                                    />
-                                )}
 
-                                {/* make it conditional for projects with comments only */}
-                                <Tab
-                                    value="comments"
-                                    label={
-                                        <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('comments')}>
-                                            <ChatBubbleIcon fontSize="small" style={{ color: getTabStyle('comments').color }} />
-                                            <span style={getTabLabelStyle('comments')}>
-                                                {t('comments.title')}
-                                            </span>
-                                        </Box>
-                                    }
-                                    {...a11yProps("comments")}
-                                />
-                            </Tabs>
-                        </AppBar>
-                    </AccordionSummary>
-                    <AccordionDetails className={classes.accordionDetails}>
-                        <Box width="100%" pt={0}>
-                            <SearchTab
-                                value={value}
-                                appState={appState}
-                                appDispatch={appDispatch}
-                                headerData={headerData}
-                                expanded={expanded}
-                                height={height}
+                            {/* make it conditional for projects with comments only */}
+                            <Tab
+                                value="comments"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('comments')}>
+                                        <ChatBubbleIcon fontSize="small" style={{ color: getTabStyle('comments').color }} />
+                                        <span style={getTabLabelStyle('comments')}>
+                                            {t('comments.title')}
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("comments")}
                             />
-                            <HistoryTab
-                                value={value}
-                                data={data}
-                                source={appState?.selectedRow?.source}
-                                loadingHistoryTab={loadingHistoryTab}
-                                expanded={expanded}
-                                height={height}
-                            />
-                            <VerifyTab
-                                headerData={headerData}
-                                appState={appState}
-                                verify={verify}
-                                value={value}
-                                appDispatch={appDispatch}
-                                expanded={expanded}
-                                setcurretPage={setcurretPage}
-                                setTempPage={setTempPage}
-                                setSearchedId={setSearchedId}
-                                height={height}
-                            />
-                            <QAReport
-                                value={value}
-                                appState={appState}
-                                appDispatch={appDispatch}
-                                headerData={headerData}
-                                expanded={expanded}
-                                height={height}
+                        </Tabs>
+                    </AppBar>
+                </AccordionSummary>
+                <AccordionDetails className={classes.accordionDetails}>
+                    <Box width="100%" pt={0}>
+                        <SearchTab
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                            height={height}
+                        />
+                        <HistoryTab
+                            value={value}
+                            data={data}
+                            source={appState?.selectedRow?.source}
+                            loadingHistoryTab={loadingHistoryTab}
+                            expanded={expanded}
+                            height={height}
+                        />
+                        <VerifyTab
+                            headerData={headerData}
+                            appState={appState}
+                            verify={verify}
+                            value={value}
+                            appDispatch={appDispatch}
+                            expanded={expanded}
+                            setcurretPage={setcurretPage}
+                            setTempPage={setTempPage}
+                            setSearchedId={setSearchedId}
+                            height={height}
+                        />
+                        <QAReport
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                            height={height}
 
-                            />
-                            <Comments
-                                value={value}
-                                appState={appState}
-                                appDispatch={appDispatch}
-                                expanded={expanded}
-                                setSearchedId={setSearchedId}
-                                height={height}
-                            />
-                        </Box>
-                    </AccordionDetails>
-                </Accordion>
-                :
-                ''}
+                        />
+                        <Comments
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            expanded={expanded}
+                            setSearchedId={setSearchedId}
+                            height={height}
+                        />
+                    </Box>
+                </AccordionDetails>
+            </Accordion>
         </Box >
     );
 };

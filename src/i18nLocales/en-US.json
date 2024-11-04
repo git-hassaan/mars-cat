@@ -198,7 +198,8 @@
         "cancel": "Cancel",
         "target": "Target",
         "dispatchThisJob":"Please return to the job details page on MarsCloud to dispatch this job.",
-        "mtInProgress":"Machine Translation in progress ..."
+        "tmInProgress":"Pre-translation is in progress. Please wait.",
+        "mtInProgress":"Machine translation is in progress. Please wait."
     },
     "menu": {
         "applyMT": "Apply Machine Translation",

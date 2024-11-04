@@ -29,6 +29,9 @@ import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TablePagination from '@material-ui/core/TablePagination';
+import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
+import SaveIcon from '@material-ui/icons/Save';
+import CloseIcon from '@material-ui/icons/Close';
 
 // @ts-ignore
 import Mark from 'mark.js';
@@ -100,6 +103,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [tbComment, setTbComment]: any = useState("");
   const [tags, setTags]: any = useState(false);
   const [isReplaceAll, setIsReplaceAll]: any = useState(false);
+  const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
 
   const [restrictSave, setRestrictSave]: any = useState(false);
 
@@ -150,9 +154,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
-
-
   const [boxHeight, setBoxHeight] = useState(0);
+
+  const [visibleNotifications, setVisibleNotifications]: any = useState({});
 
   // Function to calculate the height dynamically
   const calculateHeight = () => {
@@ -172,14 +176,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return () => window.removeEventListener('resize', calculateHeight);
   }, []);
 
-  const rowHeight = 50, 
-  containerHeight:any = `${expanded ?
-    (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+  const rowHeight = 50,
+    containerHeight: any = `${expanded ?
+      (Object.values(visibleNotifications).some((val: any) => val) ?
         boxHeight - 549 :
         boxHeight - 512) :
-    (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+      (Object.values(visibleNotifications).some((val: any) => val) ?
         boxHeight - 299 :
         boxHeight - 262)}`;
+
+  // containerHeight:any = `${expanded ?
+  //   (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+  //       boxHeight - 549 :
+  //       boxHeight - 512) :
+  //   (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
+  //       boxHeight - 299 :
+  //       boxHeight - 262)}`;
+
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
   const visibleCount = useMemo(() => Math.ceil(containerHeight / rowHeight), [containerHeight, rowHeight]);
   const startIndex = useMemo(() => Math.floor(scrollTop / rowHeight), [scrollTop, rowHeight]);
@@ -514,6 +527,54 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+
+  useEffect(() => {
+    setPreTranslateStatus(headerData?.tmProgress)
+  }, [headerData?.tmProgress])
+
+  useEffect(() => {
+    setVisibleNotifications({
+      mtConverted: appState?.selectedFile?.mtConverted == 0,
+      tmInProgress: preTranslateStatus === 1,
+      dispatchJob: fileProgress === 100,
+    })
+  }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
+
+  const notifications = [
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
+  ];
+
+  useEffect(() => {
+    if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+      console.log('init', process.env.REACT_APP_MERCURE_ENDPOINT);
+
+      // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
+      // console.log('topic',topic);
+      //
+      // const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
+      // const eventSource = new EventSource(hubUrl + topic);
+      // eventSource.onmessage = function (event) {
+      //   console.log("event: ", event)
+      //
+      //   setPreTranslateStatus(0);
+      // };
+
+      const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
+      url.searchParams.append('topic', 'preTranslateStatus/' + appState.selectedFile.id + appState.selectedLanguage);
+      const eventSource = new EventSource(url);
+      // The callback will be called every time an update is published
+      eventSource.onmessage = () => {
+
+        console.log("event: mercure");
+        setPreTranslateStatus(0);
+        // fetchAndHandleData()
+      };
+    }
+  }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
+
+
   useEffect(() => {
     actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
     if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
@@ -605,6 +666,121 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   }, [actionState.showWhiteSpace, appState.selectedRow.id]);
 
+  useEffect(() => {
+    appState.data.forEach((row: any) => {
+      const selectedRow: any = document.getElementById('custom-editor' + row.id);
+
+      // Function to traverse and update text nodes dynamically
+      function updateContent() {
+        traverseAndUpdate(selectedRow, actionState.showWhiteSpace);
+      }
+
+      // Helper function to recursively traverse and update text and <br> nodes
+      function traverseAndUpdate(node: Node, showWhiteSpace: boolean) {
+        const childNodes = Array.from(node.childNodes); // Create a copy to avoid live NodeList issues
+
+        childNodes.forEach((child) => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            let textContent = child.nodeValue || '';
+
+            if (showWhiteSpace) {
+              textContent = textContent.replace(/\n/g, '↵\n');
+            } else {
+              textContent = textContent.replace(/↵/g, '');
+            }
+
+            child.nodeValue = textContent;
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            if (child.nodeName === 'BR') {
+              // Check if <br> is the last child and no text follows it
+              const isLastChild = child === node.lastChild;
+              const nextSiblingIsEmptyText = child.nextSibling && child.nextSibling.nodeType === Node.TEXT_NODE && !child.nextSibling.nodeValue?.trim();
+
+              // Only add ↵ before <br> if it's not at the end of the content
+              if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
+                if (
+                  !(child.previousSibling &&
+                    child.previousSibling.nodeType === Node.TEXT_NODE &&
+                    child.previousSibling.nodeValue?.endsWith('↵'))
+                ) {
+                  const arrowText = document.createTextNode('↵');
+                  node.insertBefore(arrowText, child);
+                }
+              } else {
+                // Remove ↵ if whitespace is off
+                if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
+                  const prevText = child.previousSibling.nodeValue || '';
+                  child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
+                }
+              }
+            } else {
+              traverseAndUpdate(child, showWhiteSpace);
+            }
+          }
+        });
+      }
+
+      // Function to save the cursor position
+      function saveCaretPosition() {
+        const selection: any = window.getSelection();
+        if (!selection.rangeCount) return null;
+        const range = selection.getRangeAt(0);
+
+        return {
+          range,
+          startContainer: range.startContainer,
+          startOffset: range.startOffset,
+          endContainer: range.endContainer,
+          endOffset: range.endOffset,
+        };
+      }
+
+      // Function to restore the cursor position
+      function restoreCaretPosition(caretPosition: any) {
+        if (!caretPosition) return;
+
+        const selection: any = window.getSelection();
+        selection.removeAllRanges();
+
+        const newRange = document.createRange();
+        newRange.setStart(caretPosition.startContainer, caretPosition.startOffset);
+        newRange.setEnd(caretPosition.endContainer, caretPosition.endOffset);
+
+        selection.addRange(newRange);
+      }
+
+      // Event listener for input changes to update the content dynamically
+      function handleInputChange(event: InputEvent) {
+        const caretPosition = saveCaretPosition(); // Save the caret position before DOM updates
+
+        if (event.inputType === 'insertParagraph') {
+          const selection = window.getSelection();
+          const range = selection?.getRangeAt(0);
+          const container = range?.commonAncestorContainer;
+
+          if (container && selectedRow.contains(container)) {
+            // Ensure caret moves correctly to the new line
+            range?.collapse(false);
+          }
+        }
+
+        // Update content to ensure correct display of ↵
+        updateContent(); // Update the content with new ↵ on real-time line breaks
+
+        restoreCaretPosition(caretPosition); // Restore the caret position after updates
+      }
+
+      selectedRow.addEventListener('input', handleInputChange);
+
+      // Initial content update when the page loads
+      updateContent();
+
+      // Clean up event listener on unmount
+      return () => {
+        selectedRow.removeEventListener('input', handleInputChange);
+      };
+    });
+  }, [actionState.showWhiteSpace]);
 
   useEffect(() => {
     if ((appState.data && appState.selectedService.code && appState.selectedService.code.toLowerCase() === 'proofreading' && !actionState.trackChanges)) {
@@ -702,7 +878,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       appState.data.forEach((row: any) => {
         if (replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id)) {
+
           let translatedText = replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id).target;
+
+          const doc = document.getElementById('custom-editor' + row.id);
+          if (doc) {
+            doc.innerHTML = translatedText;
+          }
           row.target = translatedText;
           row.state = "draft";
           row.isConfirmed = false;
@@ -1124,6 +1306,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // Remove <mark> tags
         docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
 
+        docContent = docContent.replace(/\u21B5/g, "");
+
+        textContent = textContent.replace(/\u21B5/g, "");
+
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
@@ -1156,7 +1342,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     } else {
       // For Single Segment Save
       let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || " ";
-      let textContent = document?.getElementById("custom-editor" + rows.id)?.textContent;
+      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1166,6 +1352,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         // Remove <mark> tags
         docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+
+        docContent = docContent.replace(/\u21B5/g, "");
+
+        textContent = textContent.replace(/\u21B5/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
@@ -2086,7 +2276,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
       'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
     const lang = str?.split("-");
-    if (rightLang.find((item: any) => item === lang[0])) {
+    if (typeof lang != "undefined" && lang.length > 0 && rightLang.find((item: any) => item === lang[0])) {
       const styl: any = { direction: 'rtl', textAlign: 'right' };
       return styl;
     } else {
@@ -2273,23 +2463,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }, 0);
   }
 
-  const handlePageEnter = () => {
-    if (selectedPageNumber >= 1 && selectedPageNumber <= totalPages) {
-      setTempPage(Number(selectedPageNumber))
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const handlePaginationInput = (e: any) => {
-    const value = e.target.value;
-    const re = /^[0-9\b]+$/;
-    if (value === '') {
-      setSelectedPageNumber("")
-    }
-    if (re.test(value) && value <= totalPages) {
-      setSelectedPageNumber(value)
-    }
-  };
 
   return (
     <Box id="table-id">
@@ -2342,6 +2515,44 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         <Divider />
 
+        {notifications && notifications
+          .filter((notif) => notif.condition)
+          .map((notif) => (
+            <Box
+              key={notif.key}
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                background: "#cde5f8",
+                padding: "10px",
+                fontSize: "12px",
+                color: "#4949ce",
+                textAlign: "center",
+                position: "relative",
+                textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
+                marginBottom: "1px",
+              }}
+            >
+              {notif.text}
+              <IconButton
+                size="small"
+                style={{
+                  position: "absolute",
+                  right: "5px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                }}
+                onClick={() =>
+                  setVisibleNotifications((prev: any) => ({ ...prev, [notif.key]: false }))
+                }
+              >
+                <CloseIcon style={{ fontSize: "16px" }} />
+              </IconButton>
+            </Box>
+
+          ))}
+
         {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100) &&
           <Box style={{
             background: "#cde5f8",
@@ -2356,92 +2567,92 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 : t('translationTable.mtInProgress')
             }
           </Box>}
-                   
-                {/* {appState.data && JSON.stringify(appState.data[0])} */}
-                <VirtualizedTable
-                  // data props:
-                  translationData={translationData}
-                  setTranslationData={setTranslationData}
-                  containerRef={containerRef}
-                  // virtualized table props:
-                  startIndex={startIndex}
-                  endIndex={endIndex}
-                  rowHeight={rowHeight}
-                  containerHeight={containerHeight}
-                  totalHeight={totalHeight}
-                  // action props:
-                  actionState={actionState}
-                  actionDispatch={actionDispatch}
-                  appState={appState}
-                  appDispatch={appDispatch}
-                  handleBothSearches={handleBothSearches}
-                  // target focus props:
-                  handleFocus={handleFocus}
-                  handlePropagation={handlePropagation}
-                  previousTarget={previousTarget}
-                  setPreviusTarget={setPreviusTarget}
-                  HandleFormatButtons={HandleFormatButtons}
-                  // target blur props:
-                  restrictSave={restrictSave}
-                  setRestrictSave={setRestrictSave}
-                  onSaveSegments={onSaveSegments}
-                  setLastFocusedRow={setLastFocusedRow}
-                  // target input props:
-                  handleTargetClick={handleTargetClick}
-                  checkDraft={checkDraft}
-                  handleInput={handleInput}
-                  handleDrop={handleDrop}
-                  check_apply_lock={check_apply_lock}
 
-                  // target keydown props:
-                  handleTrackChange={handleTrackChange}
-                  TargetKeyDown={TargetKeyDown}
-                  flag={flag}
-                  menuData={menuData}
-                  setOpen={setOpen}
-                  setToggle={setToggle}
-                  mergeSegment={mergeSegment}
-                  getCurrentSegment={getCurrentSegment}
-                  setNotConfirmed={setNotConfirmed}
-                  headerData={headerData}
-                  setMTAlert={setMTAlert}
-                  changeTab={changeTab}
-                  setTempPage={setTempPage}
-                  setLock={setLock}
-                  handlePasteText={handlePasteText}
+        {/* {appState.data && JSON.stringify(appState.data[0])} */}
+        <VirtualizedTable
+          // data props:
+          translationData={translationData}
+          setTranslationData={setTranslationData}
+          containerRef={containerRef}
+          // virtualized table props:
+          startIndex={startIndex}
+          endIndex={endIndex}
+          rowHeight={rowHeight}
+          containerHeight={containerHeight}
+          totalHeight={totalHeight}
+          // action props:
+          actionState={actionState}
+          actionDispatch={actionDispatch}
+          appState={appState}
+          appDispatch={appDispatch}
+          handleBothSearches={handleBothSearches}
+          // target focus props:
+          handleFocus={handleFocus}
+          handlePropagation={handlePropagation}
+          previousTarget={previousTarget}
+          setPreviusTarget={setPreviusTarget}
+          HandleFormatButtons={HandleFormatButtons}
+          // target blur props:
+          restrictSave={restrictSave}
+          setRestrictSave={setRestrictSave}
+          onSaveSegments={onSaveSegments}
+          setLastFocusedRow={setLastFocusedRow}
+          // target input props:
+          handleTargetClick={handleTargetClick}
+          checkDraft={checkDraft}
+          handleInput={handleInput}
+          handleDrop={handleDrop}
+          check_apply_lock={check_apply_lock}
 
-                  load={load}
-                  lastFocusedRow={lastFocusedRow}
-                  changedRows={changedRows}
-                  save={save}
-                  saveErrors={saveErrors}
+          // target keydown props:
+          handleTrackChange={handleTrackChange}
+          TargetKeyDown={TargetKeyDown}
+          flag={flag}
+          menuData={menuData}
+          setOpen={setOpen}
+          setToggle={setToggle}
+          mergeSegment={mergeSegment}
+          getCurrentSegment={getCurrentSegment}
+          setNotConfirmed={setNotConfirmed}
+          headerData={headerData}
+          setMTAlert={setMTAlert}
+          changeTab={changeTab}
+          setTempPage={setTempPage}
+          setLock={setLock}
+          handlePasteText={handlePasteText}
 
-                  // id cell props
-                  handleFocusRowId={handleFocusRowId}
+          load={load}
+          lastFocusedRow={lastFocusedRow}
+          changedRows={changedRows}
+          save={save}
+          saveErrors={saveErrors}
 
-                  // source cell props
-                  handleFocusSource={handleFocusSource}
-                  handleIconClick={handleIconClick}
+          // id cell props
+          handleFocusRowId={handleFocusRowId}
 
-                  // status cell props:
-                  handleFocusStatusCell={handleFocusStatusCell}
-                  multipleSelection={multipleSelection}
-                  preventInput={preventInput}
+          // source cell props
+          handleFocusSource={handleFocusSource}
+          handleIconClick={handleIconClick}
 
-                  // info cell props
-                  getSegmentTitle={getSegmentTitle}
-                  LightTooltipError={LightTooltipError}
-                  handleContextMenu={handleContextMenu}
-                  handleFocusInfo={handleFocusInfo}
+          // status cell props:
+          handleFocusStatusCell={handleFocusStatusCell}
+          multipleSelection={multipleSelection}
+          preventInput={preventInput}
 
-                  boxHeight={boxHeight}
-                  expanded={expanded}
-                  fileProgress={fileProgress}
-                />
-                {/* {JSON.stringify(appState.selectedSegments)} */}
-              {/* </> */}
-            {/* } */}
-          {/* </Box> */}
+          // info cell props
+          getSegmentTitle={getSegmentTitle}
+          LightTooltipError={LightTooltipError}
+          handleContextMenu={handleContextMenu}
+          handleFocusInfo={handleFocusInfo}
+
+          boxHeight={boxHeight}
+          expanded={expanded}
+          fileProgress={fileProgress}
+        />
+        {/* {JSON.stringify(appState.selectedSegments)} */}
+        {/* </> */}
+        {/* } */}
+        {/* </Box> */}
       </Paper>
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}

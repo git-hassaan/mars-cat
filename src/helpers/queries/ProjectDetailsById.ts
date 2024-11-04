@@ -20,10 +20,15 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($id:String!, $readonly: In
         url
         id
         tls
+        tlsArr {
+          code
+          name
+        }
         mtConverted
       }
       settings
       mtConverted
+      tmProgress
       isMTEnabled
       engines {
           sl

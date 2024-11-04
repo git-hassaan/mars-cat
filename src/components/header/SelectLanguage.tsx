@@ -43,6 +43,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     useEffect(() => {
         if (languageArray) {
+
             let lang: any = languageArray[0];
 
             if (targetLang) {
@@ -51,8 +52,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
             setLanguage(lang);
         }
-    }, [languageArray]);
-
+    }, [languageArray, targetLang]);
 
     useEffect(() => {
         setSegmentsDispatch();
@@ -118,11 +118,11 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
 
     return (
-        <Box ml={2}>
+        <Box className={classes.headerItem}>
             <Button color="inherit" onClick={handleClick}>
-                <LanguageIcon color="primary" fontSize="medium" />
+                <LanguageIcon className={classes.headerSvg} color="primary" fontSize="medium" />
                 <Box ml={1}>
-                    <Typography component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{language?.name}</Typography>
+                    <Typography className={classes.headerFont} component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{language?.name}</Typography>
                 </Box>
             </Button>
             <Menu

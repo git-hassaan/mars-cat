@@ -187,7 +187,7 @@ const Home = () => {
                         appDispatch={dispatch}
                         appState={state}
                         actionDispatch={actionDispatch}
-                        headerData={data?.getProjectDetailById}
+                        headerData={data && data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}
                         userType={userType}
@@ -213,7 +213,7 @@ const Home = () => {
                                 setTempPage={setTempPage}
                             />
                             <Layout
-                                fileProgress={progressData?.getFileProgress?.percentTranslated}
+                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
                                 toggle={toggle}
                                 setToggle={setToggle}
                                 appState={state}
