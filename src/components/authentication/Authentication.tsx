@@ -82,7 +82,7 @@ export const Authentication = (props: any) => {
                 // dispatch(setAuth(token));
             }
         } else if (!accessToken && cloudToken) {
-            if (localStorage.getItem('access_token') != cloudToken) {
+            // if (localStorage.getItem('access_token') != cloudToken) {
                 localStorage.setItem('access_token', cloudToken);
                 localStorage.setItem('referer', window.location.href);
                 registerUser({
@@ -93,7 +93,7 @@ export const Authentication = (props: any) => {
                         accessToken: cloudToken
                     }
                 });
-            }
+            // }
         } else if (accessToken || cloudToken) {
             const name = getUrlParameterValue('first_name');
             const email = getUrlParameterValue('email');
