@@ -28,6 +28,7 @@ export const Authentication = (props: any) => {
             // setData(data);
             localStorage.setItem('access_token', token);
 
+            console.log('res',data);
             // const cloudToken = getQueryParam('token');
 
             // if (!cloudToken) {
