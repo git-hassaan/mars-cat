@@ -61,6 +61,7 @@ export const Authentication = (props: any) => {
         const accessToken = getUrlParameterValue('accessToken');
 
         const cloudToken = getQueryParam('token');
+        const cloudFirstname = getQueryParam('first_name');
         const email = getQueryParam('email');
 
         if (cloudToken) {
@@ -86,7 +87,7 @@ export const Authentication = (props: any) => {
                 localStorage.setItem('referer', window.location.href);
                 registerUser({
                     variables: {
-                        firstName: '',
+                        firstName: cloudFirstname||'',
                         lastName: '',
                         email: email,
                         accessToken: cloudToken
