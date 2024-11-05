@@ -82,8 +82,9 @@ export const Authentication = (props: any) => {
                 // dispatch(setAuth(token));
             }
         } else if (!accessToken && cloudToken) {
-            // if (localStorage.getItem('access_token') != cloudToken) {
+            if (localStorage.getItem('access_token') != cloudToken || localStorage.getItem('first_name') != cloudFirstname) {
                 localStorage.setItem('access_token', cloudToken);
+                localStorage.setItem('first_name', cloudFirstname);
                 localStorage.setItem('referer', window.location.href);
                 registerUser({
                     variables: {
@@ -93,7 +94,7 @@ export const Authentication = (props: any) => {
                         accessToken: cloudToken
                     }
                 });
-            // }
+            }
         } else if (accessToken || cloudToken) {
             const name = getUrlParameterValue('first_name');
             const email = getUrlParameterValue('email');
@@ -121,6 +122,7 @@ export const Authentication = (props: any) => {
         urlSearchParams.delete('accessToken');
         urlSearchParams.delete('token');
         urlSearchParams.delete('email');
+        urlSearchParams.delete('first_name');
         const newUrl = `${window.location.pathname}?${urlSearchParams.toString()}`;
         window.history.pushState({}, document.title, newUrl);
     }, []);
