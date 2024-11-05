@@ -70,6 +70,9 @@ export const Authentication = (props: any) => {
             setToken(accessToken);
         }
 
+        console.log('accessToken',accessToken);
+        console.log('cloudFirstname',cloudFirstname);
+        console.log('cloudToken',cloudToken);
         if (!accessToken && !cloudToken) {
             const token = localStorage.getItem('access_token');
 
@@ -82,10 +85,12 @@ export const Authentication = (props: any) => {
                 // dispatch(setAuth(token));
             }
         } else if (!accessToken && cloudToken) {
+            console.log('token', cloudToken);
             if (localStorage.getItem('access_token') != cloudToken || localStorage.getItem('first_name') != cloudFirstname) {
                 localStorage.setItem('access_token', cloudToken);
                 localStorage.setItem('first_name', cloudFirstname);
                 localStorage.setItem('referer', window.location.href);
+
                 registerUser({
                     variables: {
                         firstName: cloudFirstname||'',
