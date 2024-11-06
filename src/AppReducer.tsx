@@ -657,31 +657,37 @@ const copyTranslationDataToData = (state: IAppState, action: IAction) => {
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
   let rowsToSave: any = [];
-  data.forEach((row: any) => {
+  // data.forEach((row: any) => {
 
-    if (row.isLocked === false) {
-      let editorHTML = document.getElementById("custom-editor" + row.id);
+  //   if (row.isLocked === false) {
+  //     let editorHTML = document.getElementById("custom-editor" + row.id);
 
-      // if (editorHTML && editorHTML.textContent?.trim() === "") {
-      if (editorHTML) {
-        // editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-        editorHTML.innerHTML = renderTags(row.source);
-        row.tStatusType = "";
-        row.tStatusValue = "";
-        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
-        row.target = row.source;
-        row.state = "draft";
-        row.isConfirmed = false;
-      }
-      rowsToSave.push(row);
-    }
-  });
+  //     // if (editorHTML && editorHTML.textContent?.trim() === "") {
+  //     if (editorHTML) {
+  //       // editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+  //       editorHTML.innerHTML = renderTags(row.source);
+  //       row.tStatusType = "";
+  //       row.tStatusValue = "";
+  //       // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+  //       row.target = row.source;
+  //       row.state = "draft";
+  //       row.isConfirmed = false;
+  //     }
+  //     rowsToSave.push(row);
+  //   }
+  // });
 
-  saveSegment(rowsToSave);
+  // saveSegment(rowsToSave);
+
+  if (state.hitCopyAllPages === 1) {
+    state.hitCopyAllPages = 2;
+  } else {
+    state.hitCopyAllPages = 1;
+  }
 
   {/* To add Loader on SaveSegment */ }
   state.selected = 0;
-  state.translationDataLoading = action?.payload;
+  // state.translationDataLoading = action?.payload;
 
   return { ...state };
 };

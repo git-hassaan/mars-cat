@@ -347,6 +347,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         projectId: headerData?.id,
+        segmentIds: appState.data.map((segment: any) => segment.id) || [],
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
@@ -2552,21 +2553,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             </Box>
 
           ))}
-
-        {(appState?.selectedFile?.mtConverted == 0 || fileProgress === 100) &&
-          <Box style={{
-            background: "#cde5f8",
-            padding: "10px",
-            fontSize: "12px",
-            color: "#4949ce",
-            textAlign: "center",
-            textTransform: appState?.selectedFile?.mtConverted == 0 ? "uppercase" : "none",
-          }}>
-            {
-              fileProgress === 100 ? t('translationTable.dispatchThisJob')
-                : t('translationTable.mtInProgress')
-            }
-          </Box>}
 
         {/* {appState.data && JSON.stringify(appState.data[0])} */}
         <VirtualizedTable
