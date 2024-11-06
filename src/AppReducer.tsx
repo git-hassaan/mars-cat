@@ -49,6 +49,7 @@ export const initialState: IAppState = {
   qaReport: [],
   selectedSegments: [],
   hitHistory: false,
+  hitClearAllSegments: 0,
 };
 
 let focus: any;
@@ -802,70 +803,86 @@ const convertImgToAlt = (rowHTML: string): string => {
   return tempDiv.innerHTML;
 }
 
+// const clearAllTranslation = (state: IAppState, action: IAction) => {
+//   const data = action.payload.data;
+//   let rowsToSave: any = [];
+
+//   // Store previous states
+//   data.forEach((row: any) => {
+//     if (row.isLocked === false) {
+//       row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
+//       row.previousTStatusValue = row.tStatusValue;
+//       row.previousState = row.state;  // Store previous state
+//     }
+//   });
+
+//   if (data.some((item: any) => item.isLocked === false)) {
+//     data.forEach((row: any) => {
+//       if (row.isLocked === false) {
+//         let editorHTML: any = document.getElementById("custom-editor" + row.id);
+//         if (editorHTML) {
+//           if (isTrackChanges) {
+//             {/* To remove span tags to get focus after del tag */ }
+//             editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+//               ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
+
+//             row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+//               ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
+
+//             editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+//             row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+
+//             editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
+//             row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+
+//             // Convert img tags to alt values
+//             const updatedHTML = convertImgToAlt(editorHTML.innerHTML);
+//             editorHTML.innerHTML = updatedHTML;
+//             row.target = updatedHTML;
+//           }
+//           else {
+//             editorHTML.innerHTML = " ";
+//             row.target = "";
+//           }
+//           // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
+//           // editorHTML.innerHTML = ' ';
+//           row.tStatusType = "";
+//           row.tStatusValue = "";
+//           // row.target = "";
+//           row.isConfirmed = false;
+//           row.state = "";
+
+
+//           rowsToSave.push(row);
+//         }
+//       }
+//     });
+
+//     saveSegment(rowsToSave);
+
+//     {/* To add Loader on SaveSegment */ }
+//     state.selected = 0;
+//     state.translationDataLoading = action?.payload;
+//   }
+
+//   return { ...state };
+// };
+
 const clearAllTranslation = (state: IAppState, action: IAction) => {
-  const data = action.payload.data;
-  let rowsToSave: any = [];
-
-  // Store previous states
-  data.forEach((row: any) => {
-    if (row.isLocked === false) {
-      row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
-      row.previousTStatusValue = row.tStatusValue;
-      row.previousState = row.state;  // Store previous state
-    }
-  });
-
-  if (data.some((item: any) => item.isLocked === false)) {
-    data.forEach((row: any) => {
-      if (row.isLocked === false) {
-        let editorHTML: any = document.getElementById("custom-editor" + row.id);
-        if (editorHTML) {
-          if (isTrackChanges) {
-            {/* To remove span tags to get focus after del tag */ }
-            editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
-              ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
-
-            row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
-              ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
-
-            editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-            row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-
-            editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-            row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
-
-            // Convert img tags to alt values
-            const updatedHTML = convertImgToAlt(editorHTML.innerHTML);
-            editorHTML.innerHTML = updatedHTML;
-            row.target = updatedHTML;
-          }
-          else {
-            editorHTML.innerHTML = " ";
-            row.target = "";
-          }
-          // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-          // editorHTML.innerHTML = ' ';
-          row.tStatusType = "";
-          row.tStatusValue = "";
-          // row.target = "";
-          row.isConfirmed = false;
-          row.state = "";
-
-
-          rowsToSave.push(row);
-        }
-      }
-    });
-
-    saveSegment(rowsToSave);
-
-    {/* To add Loader on SaveSegment */ }
-    state.selected = 0;
-    state.translationDataLoading = action?.payload;
+  if (state.hitClearAllSegments === 1) {
+    state.hitClearAllSegments = 2;
+  } else {
+    state.hitClearAllSegments = 1;
   }
 
+  {/* To add Loader on SaveSegment */ }
+  state.selected = 0;
+  // state.translationDataLoading = action?.payload;
+
   return { ...state };
-};
+}
+
+
 
 const translationMatches = (state: IAppState, action: IAction) => {
   if (focus !== "") {

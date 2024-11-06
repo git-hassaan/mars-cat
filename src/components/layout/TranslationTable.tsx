@@ -61,6 +61,7 @@ import { handleErrors } from "src/helpers/errorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import VirtualizedTable from "./VirtualizedTable";
+import CLEAR_ALL_SEGMENTS from "src/helpers/mutations/clearAllSsegments";
 
 interface IProps {
   appState: IAppState;
@@ -342,6 +343,40 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+  const [clearAllSourceSegment, { loading: loadingClearSegments }] = useMutation(CLEAR_ALL_SEGMENTS, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        segmentIds: appState.data.map((segment: any) => segment.id) || [],
+        fileId: appState.selectedFile.id,
+        tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
+        service: appState.selectedService.code,
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
+    }
+  });
+
   const [copyAllPagesSegments, { loading: loadingCopySegments }] = useMutation(COPY_ALL_PAGES_SEGMENTS, {
     errorPolicy: 'all',
     variables: {
@@ -596,6 +631,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       copyAllPagesSegments();
     }
   }, [appState.hitCopyAllPages]);
+
+  useEffect(() => {
+    if (appState.hitClearAllSegments == 1 || appState.hitClearAllSegments == 2) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      clearAllSourceSegment();
+    }
+  }, [appState.hitClearAllSegments]);
 
   useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {

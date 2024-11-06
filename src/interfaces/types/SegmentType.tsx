@@ -70,4 +70,5 @@ export interface IAppState {
   qaReport: any;
   selectedSegments: any;
   hitHistory: boolean;
+  hitClearAllSegments: any;
 }
