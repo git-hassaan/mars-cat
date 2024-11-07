@@ -50,6 +50,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
     const [virtualizedData, setVirtualizedData] = useState([])
 
     useEffect(() => {
+
         let updateRows: any = [];
 
         // Find if this row exists in virtualizedData
@@ -61,8 +62,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                 return item;
             }
         })
-
-        console.log("updatedData: ", updatedData)
 
         updatedData.slice(startIndex, endIndex)?.map((it: any) => {
             updateRows.push(it);
@@ -158,7 +157,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             style={{
                 marginBottom: expanded ? '48px' : '100px', overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
                 height: `${containerHeight}px`,
-                padding:'24px'
+                padding: '24px'
             }}
         >
             {appState.translationDataLoading ?
