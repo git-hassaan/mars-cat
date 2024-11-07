@@ -528,7 +528,13 @@ const ActionWraper = ({
     ];
 
     let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
-    let rowVal = rowHtml.innerHTML;
+    let rowVal;
+    if (rowHtml) {
+      rowVal = rowHtml.innerHTML;
+    }
+    else {
+      rowVal = appState.selectedRow.target;
+    }
     let rowState = appState.selectedRow.state;
 
     if (type === "CONFIRM") {
@@ -627,12 +633,12 @@ const ActionWraper = ({
         payload: appState,
       });
       if (type === "COPY") {
-        let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+        // let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
         appDispatch({
           type: "ADD_HISTORY",
           payload: {
             id: appState.selectedRow.id,
-            history: rowHtml.innerHTML,
+            history: rowVal,
             state: appState.selectedRow.state,
             tStatusType: appState.selectedRow.tStatusType,
             tStatusValue: appState.selectedRow.tStatusValue,

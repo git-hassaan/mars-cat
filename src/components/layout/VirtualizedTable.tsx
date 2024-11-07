@@ -49,25 +49,58 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
     const [virtualizedData, setVirtualizedData] = useState([])
 
-    useEffect(() => {
+    const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
 
+    useEffect(() => {
         let updateRows: any = [];
 
-        // Find if this row exists in virtualizedData
+        // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
             const existingRow = translationData.find((row: any) => row.id === item.id);
-            if (existingRow) {
-                return existingRow;
-            } else {
-                return item;
-            }
-        })
-
-        updatedData.slice(startIndex, endIndex)?.map((it: any) => {
-            updateRows.push(it);
+            return existingRow || item;
         });
+
+        // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
+        updateRows = updatedData.slice(startIndex, endIndex);
+
         setVirtualizedData(updateRows);
-    }, [startIndex, endIndex, appState.data]);
+
+        // Check if `appState.selectedRow` exists in `updateRows`
+        const isSelectedRowInUpdate = updateRows.some(
+            (row: any) => row.id === appState.selectedRow?.id
+        );
+
+        if (
+            !isSelectedRowInUpdate &&
+            appState.selectedRow
+        ) {
+            const currentRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
+
+            // Get the previous target value from the `savedRows` Map
+            const previousTarget = savedRows.has(appState.selectedRow.id)
+                ? savedRows.get(appState.selectedRow.id)
+                : null;
+
+            // If the row is removed from updateRows and the target has changed, or if it's not saved yet
+            if (
+                currentRow &&
+                (previousTarget !== currentRow.target) &&
+                !savedRows.has(appState.selectedRow.id)
+            ) {
+
+                // Save the target and mark the row as saved
+                onSaveSegments(currentRow, 1);
+
+                // Update the savedRows state with the current row ID and target
+                setSavedRows((prevSavedRows) => {
+                    const updatedSavedRows = new Map(prevSavedRows);
+                    updatedSavedRows.set(appState.selectedRow.id, currentRow.target); // Save the target value
+                    return updatedSavedRows;
+                });
+            }
+        }
+
+    }, [startIndex, endIndex, appState.data, savedRows]);
 
     useEffect(() => {
         // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
@@ -87,7 +120,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
         }
     }, [translationData]);
-
 
     const [markOption, setMarkOption]: any = useState({
         'separateWordSearch': false,
@@ -419,9 +451,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                                                         }}
                                                         onClick={(e: any) => {
-                                                            if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
-                                                                handleTargetClick(e, row);
-                                                            }
+                                                            // if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
+                                                            handleTargetClick(e, row);
+                                                            // }
                                                         }}
                                                         onContextMenu={() => {
                                                             appDispatch({ type: "SET_SELECTED", payload: row.id });
@@ -438,7 +470,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             } else {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
-                                                                await onSaveSegments(translationData[ind], 0);
+                                                                await onSaveSegments(virtualizedData[ind], 0);
                                                                 setLastFocusedRow(row.id);
                                                             }
                                                         }}

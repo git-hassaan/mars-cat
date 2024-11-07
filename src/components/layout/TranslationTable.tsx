@@ -1341,17 +1341,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (Array.isArray(rows)) {
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
-        let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
-        let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+        let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML || row.target;
+        let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent || row.target;
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
         // Remove <mark> tags
-        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+        docContent = docContent?.replace(/<\/?mark[^>]*>/g, "");
 
-        docContent = docContent.replace(/\u21B5/g, "");
+        docContent = docContent?.replace(/\u21B5/g, "");
 
-        textContent = textContent.replace(/\u21B5/g, "");
+        textContent = textContent?.replace(/\u21B5/g, "");
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
@@ -1384,8 +1384,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || " ";
-      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent;
+      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || rows.target;
+      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent || rows.target;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1598,16 +1598,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         if (!redoFound && !undoFound) {
 
-          // appDispatch({
-          //   type: "ADD_HISTORY",
-          //   payload: {
-          //     id: row.id,
-          //     history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-          //     state: row.state,
-          //     tStatusType: row.tStatusType,
-          //     tStatusValue: row.tStatusValue,
-          //   },
-          // });
+          appDispatch({
+            type: "ADD_HISTORY",
+            payload: {
+              id: row.id,
+              history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+              state: row.state,
+              tStatusType: row.tStatusType,
+              tStatusValue: row.tStatusValue,
+            },
+          });
         }
       }
     }

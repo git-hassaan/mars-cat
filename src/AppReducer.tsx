@@ -221,6 +221,7 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
   const row = rowToSave;
 
   const seg: any = document.getElementById("custom-editor" + row.id);
+
   let rowHTML = seg.innerHTML;
 
   propagaionData.forEach((elem: any) => {
@@ -568,6 +569,7 @@ function findNodesForDel(node: any, result: any) {
 
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
+
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = state.selected;
@@ -575,10 +577,11 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
     data.forEach((row: ISegment) => {
       if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
-        editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
-
+        if (editorHTML) {
+          editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
+        }
         let result: any = [];
-        const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
+        // const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
 
         // if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
         if (editorHTML) {
@@ -600,7 +603,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '').trim();
 
           editorHTML.innerHTML = renderTags(row.source);
-          row.target = row.source;
+          // row.target = row.source;
 
           // if (proofreadMode && isTrackChanges) {
           // editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
@@ -610,21 +613,30 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           //   editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
           //   row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
           // }
-          row.tStatusType = "";
-          row.tStatusValue = "";
-          row.isConfirmed = false;
+          // row.tStatusType = "";
+          // row.tStatusValue = "";
+          // row.isConfirmed = false;
           // addHisotry(state, {id: row.id, history: row.target, state: row.state})
           // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
 
-          rowsToSave.push(row);
-          handlePropagation("", row);
+          // rowsToSave.push(row);
+          // handlePropagation("", row);
         }
+
+        row.target = row.source;
+        row.tStatusType = "";
+        row.tStatusValue = "";
+        row.isConfirmed = false;
+        rowsToSave.push(row);
+        handlePropagation("", row);
+
       }
     });
     saveSegment(rowsToSave, 1);
   }
-
-  setFocus(editorHTML);
+  if (editorHTML) {
+    setFocus(editorHTML);
+  }
 
   return { ...state };
 };
@@ -733,10 +745,13 @@ const clearTranslation = (state: IAppState, action: IAction) => {
     if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);
 
+
+      row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
+      row.previousTStatusValue = row.tStatusValue;
+      row.previousState = row.state;  // Store previous state
+
       if (doc) {
-        row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
-        row.previousTStatusValue = row.tStatusValue;
-        row.previousState = row.state;  // Store previous state
+
 
         if (isTrackChanges) {
           {/* To remove span tags to get focus after del tag */ }
@@ -764,12 +779,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
           doc.innerHTML = " ";
           row.target = "";
         }
-        row.tStatusType = "";
-        row.tStatusValue = "";
-        row.isConfirmed = false;
-        row.state = "";
-        rowsToSave.push(row);
-        handlePropagation("clear", row);
+
         // editorHTML.innerHTML = " ";
         // row.tStatusType = "";
         // row.tStatusValue = "";
@@ -777,6 +787,20 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         // row.state = "draft";
         // saveSegment(row, 1);
       }
+      else {
+        if (isTrackChanges) {
+          row.target = "<del contenteditable=false>" + row.target + "</del> ";
+        }
+        else {
+          row.target = " ";
+        }
+      }
+      row.tStatusType = "";
+      row.tStatusValue = "";
+      row.isConfirmed = false;
+      row.state = "";
+      rowsToSave.push(row);
+      handlePropagation("clear", row);
     }
   });
   saveSegment(rowsToSave, 1);
@@ -1390,9 +1414,12 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   let r: any = state.data.find((item: any) => item.id === parseInt(id));
   if (r) {
     state.selectedRow = r;
-    if (state.selectedSegments.length < 2) {
-      state.selectedSegments = [r]
-    }
+    // if (state.selectedSegments.length < 2) {
+    //   state.selectedSegments = [r]
+    // }
+    // else{
+    state.selectedSegments = [r]
+    // }
   }
 
   return { ...state };
