@@ -87,7 +87,7 @@ export const Authentication = (props: any) => {
             }
         } else if (!accessToken && cloudToken) {
             console.log('token', cloudToken);
-            if (localStorage.getItem('access_token') != cloudToken || localStorage.getItem('first_name') != cloudFirstname) {
+            if (localStorage.getItem('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
                 localStorage.setItem('access_token', cloudToken);
                 localStorage.setItem('first_name', cloudFirstname?cloudFirstname:'');
                 localStorage.setItem('referer', window.location.href);
