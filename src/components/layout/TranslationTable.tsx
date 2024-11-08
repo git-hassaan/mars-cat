@@ -339,7 +339,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       {/* To handle GraphQl errors in SnackBar */ }
       handleError(error);
 
-      // alert(error);
     }
   });
 
@@ -838,7 +837,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         projectId: headerData?.id,
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
-        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3) ? "accept" : "reject"
+        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3) ? "accept" : "reject",
+        segmentsIds: appState.acceptRejectCurrentPage == 1 ? appState.data.map((segment: any) => segment.id) : [],
       }
     },
     onCompleted: (data: any) => {
@@ -1249,8 +1249,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.preventDefault();
 
       let cordinates: any = normalizePozition(event.pageX, event.pageY);
-
-      // alert(event.pageY)
 
       setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
 
@@ -1874,7 +1872,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
       let rowHtml: any = document.getElementById("custom-editor" + row.id);
-      // alert('s');
       appDispatch({
         type: "ADD_HISTORY",
         payload: {

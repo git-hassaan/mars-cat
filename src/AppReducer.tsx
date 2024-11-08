@@ -48,6 +48,7 @@ export const initialState: IAppState = {
   isActionStateChanged: 0,
   qaReport: [],
   selectedSegments: [],
+  acceptRejectCurrentPage: 0,
   hitHistory: false,
   hitClearAllSegments: 0,
 };
@@ -472,7 +473,6 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
       if (tabHeadings) {
         for (let i = 0; i < tabHeadings.length; i++) {
           let tabHeading = tabHeadings[i] as HTMLElement;
-          // alert(panelSize)
           tabHeading.style.fontSize = panelSize + "px";
         }
       }
@@ -702,13 +702,6 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
-  state.hitCopyAllPages = action.payload;
-  // alert('sd1');??
-
-  return { ...state };
-};
-
 const editorMachineTranslation = (state: IAppState, action: IAction) => {
   menuData("machineTranslation" + action.payload);
   return { ...state }
@@ -716,8 +709,6 @@ const editorMachineTranslation = (state: IAppState, action: IAction) => {
 
 const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
   state.hitPreTranslationAllPages = action.payload;
-  // alert('sd1');??
-
   return { ...state };
 };
 
@@ -728,7 +719,7 @@ const applyMachineTranslationOnAllPages = (state: IAppState, action: IAction) =>
 
 const acceptRejectAllSegments = (state: IAppState, action: IAction) => {
   state.hitTrackChanges = action.payload;
-  // alert('sd1');??
+  state.acceptRejectCurrentPage = 0;
 
   return { ...state };
 };
@@ -1339,7 +1330,7 @@ const removeSpanTags = (html: any) => {
 };
 
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
-  const { data, isAccept, isMove, toAll } = action.payload;
+  const { data, isAccept, isMove, toAll, trackVal } = action.payload;
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
@@ -1356,14 +1347,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
 
       let prevTarget, newTarget;
-
-      if (!toAll && isMove && div) {
-        prevTarget = div.innerHTML;
-      }
-      else {
-        prevTarget = row.target;
-      }
-
+      prevTarget = (isMove && div) ? div.innerHTML : row.target;
       newTarget = handleTrackChanges(row, isAccept, state, isMove);
 
       if (prevTarget !== newTarget) {
@@ -1379,36 +1363,48 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         rowsToSave.push(row)
       }
     }
-
-    if (!toAll && !isMove && div) {
-
-      const prevHtml = div.innerHTML;
+    // update all segments that are in DOM
+    if (!isMove && div) {
+      const prevHtml = div?.innerHTML;
       const newHtml = handleTrackChanges(row, isAccept, state, isMove);
       const spanHTML = removeSpanTags(newHtml);
-
       if (prevHtml !== newHtml) {
         if (spanHTML.trim() === "") {
           row.tStatusType = '';
           row.tStatusValue = '';
           row.state = '';
+        } else {
+          row.state = 'draft';
         }
-        rowsToSave.push(row);
+        div.innerHTML = spanHTML;
+        row.target = spanHTML;
       }
-
     }
+
   });
 
-  if (rowsToSave.length > 0) {
+  if (rowsToSave.length > 0 && isMove) {
     setTimeout(() => {
       saveSegment(rowsToSave, 1);
     }, 500);
+  } else {
+    state.acceptRejectCurrentPage = toAll ? 0 : 1; // Decide weather to update current page or all pages.
   }
+
   if (isMove && allowed) {
     moveToNextRange(state, data, newSegmentCount);
     const currentSegment = data.find((row: any) => row.segmentCount === newSegmentCount);
     state.selectedRow = currentSegment;
     state.selectedSegments = [currentSegment];
   }
+
+  if (!isMove) {
+    // Toggle between 1 and 3 for accept, and 2 and 4 for reject
+    state.hitTrackChanges = isAccept
+      ? (state.hitTrackChanges === 1 ? 3 : 1)
+      : (state.hitTrackChanges === 2 ? 4 : 2);
+  }
+
   return { ...state }
 }
 
@@ -1554,8 +1550,6 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return handleIsPropagation(state, action);
     case "COPY_ALL":
       return copyAllSourceToTarget(state, action);
-    case "COPY_ALL_PAGES":
-      return copyAllPagesSourceToTarget(state, action);
     case "PRE_TRANSLATION_ALL_PAGES":
       return preTranslationAllPagesSourceToTarget(state, action);
     case "MACHINE_TRANSLATION":
