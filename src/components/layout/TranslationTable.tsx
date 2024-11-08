@@ -1353,8 +1353,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         textContent = textContent?.replace(/\u21B5/g, "");
 
-        console.log(textContent, " textContent")
-
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
