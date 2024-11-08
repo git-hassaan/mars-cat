@@ -847,23 +847,25 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
               ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
-            row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
-              ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
+            // row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+            // ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
             editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-            row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+            // row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
 
             editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-            row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+            // row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
             // Convert img tags to alt values
             const updatedHTML = convertImgToAlt(editorHTML.innerHTML);
             editorHTML.innerHTML = updatedHTML;
             row.target = updatedHTML;
+            row.state = "draft";
           }
           else {
             editorHTML.innerHTML = " ";
             row.target = "";
+            row.state = "";
           }
           // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
           // editorHTML.innerHTML = ' ';
@@ -871,7 +873,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
           row.tStatusValue = "";
           // row.target = "";
           row.isConfirmed = false;
-          row.state = "";
 
 
           // rowsToSave.push(row);
