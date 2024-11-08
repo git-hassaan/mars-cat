@@ -664,40 +664,33 @@ const copyTranslationDataToData = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
+  state.hitCopyAllPages = action.payload;
+  return { ...state };
+};
+
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
-  let rowsToSave: any = [];
   data.forEach((row: any) => {
 
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
-      // if (editorHTML && editorHTML.textContent?.trim() === "") {
       if (editorHTML) {
-        // editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
         editorHTML.innerHTML = renderTags(row.source);
         row.tStatusType = "";
         row.tStatusValue = "";
-        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
         row.target = row.source;
         row.state = "draft";
         row.isConfirmed = false;
       }
-      // rowsToSave.push(row);
     }
   });
 
-  // saveSegment(rowsToSave);
-
-  if (state.hitCopyAllPages === 1) {
-    state.hitCopyAllPages = 2;
-  } else {
-    state.hitCopyAllPages = 1;
-  }
-
+  {/* To toggle copy current page call */ }
+  state.hitCopyAllPages = state.hitCopyAllPages === 1 ? 2 : 1;
   {/* To add Loader on SaveSegment */ }
   state.selected = 0;
-  // state.translationDataLoading = action?.payload;
 
   return { ...state };
 };
@@ -714,13 +707,6 @@ const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction)
 
 const applyMachineTranslationOnAllPages = (state: IAppState, action: IAction) => {
   state.hitMachineTranslationAllPages = action.payload;
-  return { ...state };
-};
-
-const acceptRejectAllSegments = (state: IAppState, action: IAction) => {
-  state.hitTrackChanges = action.payload;
-  state.acceptRejectCurrentPage = 0;
-
   return { ...state };
 };
 
@@ -1550,16 +1536,14 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return handleIsPropagation(state, action);
     case "COPY_ALL":
       return copyAllSourceToTarget(state, action);
+    case "COPY_ALL_PAGES":
+      return copyAllPagesSourceToTarget(state, action);
     case "PRE_TRANSLATION_ALL_PAGES":
       return preTranslationAllPagesSourceToTarget(state, action);
     case "MACHINE_TRANSLATION":
       return editorMachineTranslation(state, action);
     case "MACHINE_TRANSLATION_ALL_PAGES":
       return applyMachineTranslationOnAllPages(state, action);
-    case "ACCEPT_ALL_CHANGES":
-      return acceptRejectAllSegments(state, action);
-    case "REJECT_ALL_CHANGES":
-      return acceptRejectAllSegments(state, action);
     case "CLEAR":
       return clearTranslation(state, action);
     case "CLEAR_ALL":
