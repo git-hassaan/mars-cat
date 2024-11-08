@@ -145,16 +145,13 @@ const setProjectSettings = (state: IAppState, action: IAction) => {
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
-  let sId = action?.payload.sId;
-  // let tl = action?.payload.tl;
-
+  let id = action?.payload.id;
   let updatedData: any = [];
   state.data.forEach((row: ISegment) => {
 
-    if (row.sSegmentId == sId) {
+    if (row.id === id) {
       row.target = updatedTranslation;
     }
-
     updatedData.push(row);
   });
 
@@ -1209,7 +1206,7 @@ const confirmBitUpdate = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const moveToNextRange = (data: any, nextSegCount: number) => {
+const moveToNextRange = (state: IAppState, data: any, nextSegCount: number) => {
   const currentSegment: any = data.find((row: any) => row.segmentCount === nextSegCount);
   const nextSegment: any = document?.getElementById("custom-editor" + currentSegment.id);
   setTimeout(() => {
@@ -1227,7 +1224,15 @@ const moveToNextRange = (data: any, nextSegCount: number) => {
 }
 
 const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any) => {
-  const delElements: NodeListOf<HTMLElement> = element.querySelectorAll('del');
+
+  // Create a temporary div to hold the HTML string
+  const tempDiv: any = document.createElement('div');
+  if (tempDiv) {
+    tempDiv.innerHTML = element; // Set the HTML string to the div
+
+  }
+
+  const delElements: NodeListOf<HTMLElement> = tempDiv.querySelectorAll('del');
   delElements.forEach((delElement: HTMLElement) => {
     if (accept) {
       delElement.parentNode?.removeChild(delElement);
@@ -1275,9 +1280,10 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
 
 };
 
+const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, isMove: any) => {
+  const div: any = document.getElementById("custom-editor" + row.id);
 
-const handleTrackChanges = (id: any, shouldAccept: boolean, state: IAppState, isMove: any) => {
-  const div: any = document.getElementById("custom-editor" + id);
+  const divTarget: any = row.target;
 
   // const delElementsWithDiv: any = div?.querySelectorAll('del > div');
   // if (!shouldAccept) {
@@ -1286,11 +1292,27 @@ const handleTrackChanges = (id: any, shouldAccept: boolean, state: IAppState, is
   //   });
   // }
 
-  processDelTags(div, shouldAccept, state, isMove);
+  if (div) {
+    processDelTags(div, shouldAccept, state, isMove);
+  } else {
+    processDelTags(divTarget, shouldAccept, state, isMove);
+
+  }
+
+
+  // Create a temporary div to hold the HTML string
+  const tempDiv: any = document.createElement('div');
+  if (tempDiv && div) {
+    tempDiv.innerHTML = div.innerHTML; // Set the HTML string to the div
+  } else {
+    tempDiv.innerHTML = divTarget; // Set the HTML string to the divTarget
+  }
+
+
 
   ["ins", "del", "font", "u"].forEach(tag => {
-    if (div) {
-      let nodes = div.querySelectorAll(tag);
+    if (div || divTarget) {
+      let nodes = tempDiv.querySelectorAll(tag);
       while (nodes.length) {  // To handle double <ins> or <del> tags
         nodes.forEach((node: any) => {
           if (tag === 'del') {
@@ -1299,12 +1321,14 @@ const handleTrackChanges = (id: any, shouldAccept: boolean, state: IAppState, is
             shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
           }
         });
-        nodes = div.querySelectorAll(tag); // Re-select nodes after modification
+        nodes = tempDiv.querySelectorAll(tag); // Re-select nodes after modification
       }
     }
+
   });
 
-  const updatedSegment = div?.innerHTML;
+  const updatedSegment = tempDiv?.innerHTML;
+
   return updatedSegment;
 }
 
@@ -1326,30 +1350,39 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
     const div = document.getElementById("custom-editor" + row.id);
 
     if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
+
+      allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 50)); // Check if there is a next segment
+      newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
+
+      let prevTarget, newTarget;
+
       if (!toAll && isMove && div) {
+        prevTarget = div.innerHTML;
+      }
+      else {
+        prevTarget = row.target;
+      }
 
-        const prevHtml = div.innerHTML;
-        const newHtml = handleTrackChanges(row.id, isAccept, state, isMove);
+      newTarget = handleTrackChanges(row, isAccept, state, isMove);
 
-        allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 50)); // Check if there is a next segment
-        newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
-
-        if (prevHtml !== newHtml) {
-          const spanHTML = removeSpanTags(newHtml);
-
-          if (spanHTML.trim() === "") {
-            row.tStatusType = '';
-            row.tStatusValue = '';
-          }
-          rowsToSave.push(row)
+      if (prevTarget !== newTarget) {
+        const spanHTML = removeSpanTags(newTarget);
+        if (spanHTML.trim() === "") {
+          row.tStatusType = '';
+          row.tStatusValue = '';
         }
+        if (div) {
+          div.innerHTML = spanHTML;
+        }
+        row.target = spanHTML;
+        rowsToSave.push(row)
       }
     }
 
     if (!toAll && !isMove && div) {
 
       const prevHtml = div.innerHTML;
-      const newHtml = handleTrackChanges(row.id, isAccept, state, isMove);
+      const newHtml = handleTrackChanges(row, isAccept, state, isMove);
       const spanHTML = removeSpanTags(newHtml);
 
       if (prevHtml !== newHtml) {
@@ -1365,10 +1398,15 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   });
 
   if (rowsToSave.length > 0) {
-    saveSegment(rowsToSave, 1);
+    setTimeout(() => {
+      saveSegment(rowsToSave, 1);
+    }, 500);
   }
   if (isMove && allowed) {
-    moveToNextRange(data, newSegmentCount);
+    moveToNextRange(state, data, newSegmentCount);
+    const currentSegment = data.find((row: any) => row.segmentCount === newSegmentCount);
+    state.selectedRow = currentSegment;
+    state.selectedSegments = [currentSegment];
   }
   return { ...state }
 }

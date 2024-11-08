@@ -97,6 +97,8 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                     updatedSavedRows.set(appState.selectedRow.id, currentRow.target); // Save the target value
                     return updatedSavedRows;
                 });
+
+                appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
             }
         }
 
@@ -109,7 +111,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             translationData.forEach((el: any) => {
                 let row = document.getElementById('custom-editor' + el.id);
                 if (row && !row.getAttribute('data-beforeinput-applied')) {
-                    console.log("applying trackchange.....")
                     row.addEventListener('beforeinput', trackChanges);
                     row.setAttribute('data-beforeinput-applied', 'true'); // Mark as applied
                 }
