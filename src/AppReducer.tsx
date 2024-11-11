@@ -51,6 +51,7 @@ export const initialState: IAppState = {
   acceptRejectCurrentPage: 0,
   hitHistory: false,
   hitClearAllSegments: 0,
+  hitConfirmAllSegments: 0,
 };
 
 let focus: any;
@@ -1123,15 +1124,15 @@ const confirmData = (state: IAppState, action: IAction) => {
         else {
           row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
           // update row target in case of loader
-          if (rowsToSave.length > 10) {
-            let editorHTML: any = document.getElementById(
-              "custom-editor" + row.id
-            );
-            if (editorHTML)
-              row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+          // if (rowsToSave.length > 10) {
+          let editorHTML: any = document.getElementById(
+            "custom-editor" + row.id
+          );
+          if (editorHTML) {
+            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
           }
         }
-
+        // }
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
@@ -1152,23 +1153,19 @@ const confirmData = (state: IAppState, action: IAction) => {
     }
   }
 
-  // Conditionally handle confirm all or confirm 11 or more segments
-  if (rowsToSave.length > 10) {
-    saveSegment(rowsToSave, 2);
-    // To add Loader on ConfirmSegment
+  // handle confirm all segments
+  if (rowsToSave.length === state.data.length) {
     state.selected = 0;
-    state.translationDataLoading = action?.payload;
+    state.selectedRow = {};
+    state.selectedSegments = [];
+    state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
   }
   else {
     saveSegment(rowsToSave, 1);
   }
-
   if (updateConfirm) {
     state.isConfirmed = 1;
   }
-
-
-
   return { ...state };
 };
 

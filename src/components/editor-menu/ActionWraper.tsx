@@ -440,57 +440,59 @@ const ActionWraper = ({
   }
 
   const confirmAllSegments = () => {
-    const temp: any = [];
+    // const temp: any = [];
 
-    const rowsToSave: any = appState.data.map((row: any) => {
-      if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
-        row.tStatusType = 'AP';
-        row.tStatusValue = '';
-      } else {
-        //To update row target before loader
-        const rowDoc = document.getElementById("custom-editor" + row.id);
-        const rowTarget = rowDoc?.innerHTML;
-        row.target = rowTarget;
-        temp.push(row);
-      }
-      return row;
-    })
+    // const rowsToSave: any = appState.data.map((row: any) => {
+    //   if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
+    //     row.tStatusType = 'AP';
+    //     row.tStatusValue = '';
+    //   } else {
+    //     //To update row target before loader
+    //     row.state = appState.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+    //     const rowDoc = document.getElementById("custom-editor" + row.id);
+    //     if (rowDoc)
+    //       row.target = rowDoc?.innerHTML;
+    //     temp.push(row);
+    //   }
+    //   return row;
+    // })
 
-    if (rowsToSave.length > 0) {
+    // if (rowsToSave.length > 0) {
 
-      rowsToSave.forEach((row: any) => {
-        if (row.isPropagationOn === 1) {
-          // Find corresponding rows with the same source and isPropagationOn: 1
-          const matchingRows = appState.data.filter((otherRow: any) =>
-            otherRow.id !== row.id
-            && otherRow.source === row.source
-            && otherRow.isPropagationOn === 1
-          );
+    //   rowsToSave.forEach((row: any) => {
+    //     if (row.isPropagationOn === 1) {
+    //       // Find corresponding rows with the same source and isPropagationOn: 1
+    //       const matchingRows = appState.data.filter((otherRow: any) =>
+    //         otherRow.id !== row.id
+    //         && otherRow.source === row.source
+    //         && otherRow.isPropagationOn === 1
+    //       );
 
-          // Update matching segments target in propagation
-          matchingRows.forEach((matchingRow: any) => {
-            const rowDoc = document.getElementById("custom-editor" + matchingRow.id);
-            const rowTarget = rowDoc?.innerHTML;
-            matchingRow.target = rowTarget;
-          })
+    //       // Update matching segments target in propagation
+    //       matchingRows.forEach((matchingRow: any) => {
+    //         row.state = appState.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+    //         const rowDoc = document.getElementById("custom-editor" + matchingRow.id);
+    //         if (rowDoc)
+    //           matchingRow.target = rowDoc?.innerHTML;
+    //       })
 
-          // Add matching rows to rowsToSave
-          rowsToSave.push(...matchingRows);
-        }
-      });
+    //       // Add matching rows to rowsToSave
+    //       rowsToSave.push(...matchingRows);
+    //     }
+    //   });
 
-      // Remove duplicate propagated ids from rowsToSave
-      const uniqueRowsToSave = Array.from(new Set(rowsToSave));
-      appDispatch({
-        type: "CONFIRM_DATA",
-        payload: uniqueRowsToSave,
-      });
+    //   // Remove duplicate propagated ids from rowsToSave
+    //   const uniqueRowsToSave = Array.from(new Set(rowsToSave));
+    appDispatch({
+      type: "CONFIRM_DATA",
+      payload: appState.data,
+    });
 
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-    } else {
-      setNotConfirmed(true);
-    }
+    // } else {
+    //   setNotConfirmed(true);
+    // }
   }
 
   const handleHundredMatches = (type: string) => {
@@ -539,12 +541,17 @@ const ActionWraper = ({
 
     if (type === "CONFIRM") {
       confirmSelectedSegments(0)
-    } else if (type === "CONFIRM_CURRENT" && appState.data.length > 10) {
+    } else if (type === "CONFIRM_CURRENT") {
       confirmAllSegments()
-    } else if (type === "CONFIRM_CURRENT" && appState.data.length <= 10) {
-      // handle confirm all segments if rows less than 11
-      confirmSelectedSegments(1)
-    } else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
+    }
+    // else if (type === "CONFIRM_CURRENT" && appState.data.length > 10) {
+    //   confirmAllSegments()
+    // } else if (type === "CONFIRM_CURRENT" && appState.data.length <= 10) {
+    //   // handle confirm all segments if rows less than 11
+    //   confirmSelectedSegments(1)
+    // } 
+
+    else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
       handleHundredMatches(type);
     } else if (track.includes(type)) {
       appDispatch({

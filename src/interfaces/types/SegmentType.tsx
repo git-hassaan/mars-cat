@@ -72,4 +72,5 @@ export interface IAppState {
   hitHistory: boolean;
   hitClearAllSegments: any;
   acceptRejectCurrentPage: any;
+  hitConfirmAllSegments: any;
 }

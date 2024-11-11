@@ -249,9 +249,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
         }, 500);
       }
-
       appDispatch({ type: "UPDATE_HISTORY" })
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      setTranslationData([])
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
 
     }, onError: (error: any) => {
       // setSaveErrors(true);
@@ -637,6 +650,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       clearAllSourceSegment();
     }
   }, [appState.hitClearAllSegments]);
+
+  useEffect(() => {
+    if (appState.hitConfirmAllSegments == 1 || appState.hitConfirmAllSegments == 2) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      handleConfirmSegments()
+    }
+  }, [appState.hitConfirmAllSegments]);
+
 
   useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
@@ -1298,8 +1319,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     endParam = parseInt(endVal);
   }
 
-  const handleConfirmSegments = (rows: any) => {
-    const rowsToConfirm = rows.map((row: any) => row.id);
+  const handleConfirmSegments = () => {
+    // const rowsToConfirm = rows.map((row: any) => row.id);
     const projectId = getQueryParam('projectId');
     const targetLanguage = getQueryParam('tl');
     const service = getQueryParam('type');
@@ -1309,7 +1330,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         await ConfirmSegments({
           variables: {
             data: {
-              segmentIds: rowsToConfirm,
+              segmentIds: appState.data.map((segment: any) => segment.id) || [],
               tl: targetLanguage?.toString(),
               projectId: headerData?.id || projectId?.toString(),
               state: service === 'proofreading' ? 'reviewed' : 'translated'
@@ -1329,10 +1350,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
 
     // Conditionally handle confirm all or confirm 5 or more segments
-    if (flag === 2) {
-      handleConfirmSegments(rows);
-      return;
-    }
+    // if (flag === 2) {
+    //   handleConfirmSegments(rows);
+    //   return;
+    // }
 
     let data: any[] = [];
     let target1;
