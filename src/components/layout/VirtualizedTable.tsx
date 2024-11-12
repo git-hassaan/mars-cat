@@ -36,15 +36,15 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
     handleFocusInfo, handleFocusRowId,
     handleFocusSource, handleTargetClick,
     handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    boxHeight, expanded, fileProgress }: any) => {
+    boxHeight, expanded, fileProgress, value, setValue, targetValue, setTargetValue, replacedSegments }: any) => {
 
     const classes = useStyles({});
 
     // const containerRef = useRef<HTMLDivElement>(null);
     const [scrollTop, setScrollTopState] = useState(0);
 
-    const [value, setValue] = useState("");
-    const [targetValue, setTargetValue] = useState("");
+    // const [value, setValue] = useState("");
+    // const [targetValue, setTargetValue] = useState("");
     const [translationDataCount, setTranslationDataCount] = useState(0);
 
     const [virtualizedData, setVirtualizedData] = useState([])
@@ -70,10 +70,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             (row: any) => row.id === appState.selectedRow?.id
         );
 
-        if (
-            !isSelectedRowInUpdate &&
-            appState.selectedRow
-        ) {
+        if (!isSelectedRowInUpdate && appState.selectedRow) {
             const currentRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
 
             // Get the previous target value from the `savedRows` Map
@@ -117,10 +114,17 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             });
         }
 
-        if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
-            handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-        }
+        // if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
+        //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+        // }
     }, [translationData]);
+
+    useEffect(() => {
+        if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
+            handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
+        }
+    }, [startIndex, endIndex, virtualizedData]);
+
 
     // To handle WhiteSpace with ZeroWidthSpace
 

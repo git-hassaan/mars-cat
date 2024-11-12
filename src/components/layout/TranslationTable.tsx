@@ -159,6 +159,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [visibleNotifications, setVisibleNotifications]: any = useState({});
 
+  const [replacedSegments, setReplacedSegments]: any = useState([]);
+
   // Function to calculate the height dynamically
   const calculateHeight = () => {
     // Example: Subtracting 100px for any margin, padding, or other offsets
@@ -623,12 +625,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
 
-  useEffect(() => {
-    actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
-    if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
-      handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-    }
-  }, [translationData]);
+  // useEffect(() => {
+  //   actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+  //   if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
+  //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+  //   }
+  // }, [translationData]);
 
   useEffect(() => {
     if (appState.selectedSegments.length > 1) {
@@ -763,6 +765,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
       }
 
+      const replacedSegIds: any = [...replacedSegments];
+
       appState.data.forEach((row: any) => {
         if (replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id)) {
 
@@ -775,8 +779,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           row.target = translatedText;
           row.state = "draft";
           row.isConfirmed = false;
+          replacedSegIds.push(row.id)
         }
       })
+
+      setReplacedSegments("custom-editor" + replacedSegIds)
 
       appDispatch({
         type: 'CONVERT_DATA',
@@ -1750,8 +1757,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }
 
   const handleTextMarking = (selector: any, value: any, options: any) => {
-    var context = document.querySelectorAll(selector);
-    var instance = new Mark(context);
+    var context: any = document.querySelectorAll(selector);
+    var filteredContext: any = Array.from(context).filter((element: any) => {
+      // Get the element ID and check if it's in the replacedSegments array
+      const elementId: any = element.id;
+      return !replacedSegments.includes(elementId);
+    });
+
+    var instance = new Mark(filteredContext);
     instance.unmark({
       done: function () {
         if (value !== "")
@@ -1921,7 +1934,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     setTempPage(1);
 
-    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    setReplacedSegments([]);
+
+    setTimeout(() => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    }, 500);
 
     appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
 
@@ -2489,12 +2506,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setTempPage={setTempPage}
           setLock={setLock}
           handlePasteText={handlePasteText}
-
           load={load}
           lastFocusedRow={lastFocusedRow}
           changedRows={changedRows}
           save={save}
           saveErrors={saveErrors}
+
+          // Search and Replace
+          value={value}
+          targetValue={targetValue}
+          setValue={setValue}
+          setTargetValue={setTargetValue}
+
 
           // id cell props
           handleFocusRowId={handleFocusRowId}
