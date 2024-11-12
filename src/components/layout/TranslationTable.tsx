@@ -941,7 +941,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
-    setTranslationData(appState.data);
+    setTranslationData([]);
+    setTimeout(() => {
+      setTranslationData(appState.data);
+    }, 500);
     checkPropagation();
     appDispatch({ type: "RESET_HISTORY" })
   }, [appState.data]);
