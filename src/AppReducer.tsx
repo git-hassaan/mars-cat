@@ -889,17 +889,29 @@ const translationMatches = (state: IAppState, action: IAction) => {
       if (row.id === focus && row.isLocked === false) {
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         let doc: any = document.getElementById('custom-editor' + row.id);
-        if (doc && from !== "TB") {
+        if (from !== "TB") {
           row.target = text;
           row.tStatusType = flag;
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
           if (isTrackChanges) {
-            doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
+            if (doc) {
+              doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
+            } else {
+              row.target = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
+            }
           } else {
-            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
+            if (doc) {
+              doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
+            } else {
+              row.target = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
+            }
           }
-        } else if (doc && from === "TB") {
-          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
+        } else if (from === "TB") {
+          if (doc) {
+            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
+          } else {
+            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text)}</ins>` : " " + row.target + renderTags(text);
+          }
         }
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
