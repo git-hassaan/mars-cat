@@ -93,6 +93,8 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         }
         // To unselect first segment after loader:
         appDispatch({ type: "UNSET_SELECTED", })
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
       }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -136,7 +138,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       // appState.selected === 0
     }
     else if (type === "MERGE") {
-      if (appState.selected) {
+      if (appState.selectedRow) {
         if (getCurrentSegment().length > 0) {
           appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
           mergeSegment();
