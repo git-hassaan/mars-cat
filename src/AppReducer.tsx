@@ -1330,19 +1330,31 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
 
       let prevTarget, newTarget;
-      prevTarget = (isMove && div) ? div.innerHTML : row.target;
+
+      prevTarget = row.target;
+
+      // prevTarget = (div ? div.innerHTML : row.target);
+
       newTarget = handleTrackChanges(row, isAccept, state, isMove);
 
       if (prevTarget !== newTarget) {
         const spanHTML = removeSpanTags(newTarget);
+
         if (spanHTML.trim() === "") {
           row.tStatusType = '';
           row.tStatusValue = '';
+          row.state = 'draft'; // Set empty state if target is empty
         }
+        else {
+          row.state = 'draft'; // Update to draft if target has content
+        }
+
+        row.target = spanHTML;
+
         if (div) {
           div.innerHTML = spanHTML;
         }
-        row.target = spanHTML;
+        // row.target = spanHTML;
         rowsToSave.push(row)
       }
     }
@@ -1355,11 +1367,12 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         if (spanHTML.trim() === "") {
           row.tStatusType = '';
           row.tStatusValue = '';
-          row.state = '';
-        } else {
           row.state = 'draft';
         }
-        div.innerHTML = spanHTML;
+        else {
+          row.state = 'draft';
+        }
+        // div.innerHTML = spanHTML;
         row.target = spanHTML;
       }
     }
