@@ -36,6 +36,7 @@ const Home = () => {
     const [verify, setVerify] = useState(false);
     const [searchedId, setSearchedId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
+    const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
 
 
     let [projectId, setProjectId] = useState("");
@@ -211,6 +212,8 @@ const Home = () => {
                                 setFromEditorMenu={setFromEditorMenu}
                                 setNotConfirmed={setNotConfirmed}
                                 setTempPage={setTempPage}
+                                preTranslateStatus={preTranslateStatus}
+                                setPreTranslateStatus={setPreTranslateStatus}
                             />
                             <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
@@ -240,6 +243,9 @@ const Home = () => {
                                 notConfirmed={notConfirmed}
                                 setNotConfirmed={setNotConfirmed}
                                 setSearchedId={setSearchedId}
+                                preTranslateStatus={preTranslateStatus}
+                                setPreTranslateStatus={setPreTranslateStatus}
+                                tmInProgress={progressData}
                             />
                         </>
                     </Box>

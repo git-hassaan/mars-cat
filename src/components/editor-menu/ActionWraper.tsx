@@ -55,6 +55,8 @@ interface IProps {
   setFromEditorMenu: any,
   setNotConfirmed: Function;
   setTempPage: Function;
+  preTranslateStatus: any,
+  setPreTranslateStatus: any
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -73,7 +75,9 @@ const ActionWraper = ({
   fromEditorMenu,
   setFromEditorMenu,
   setNotConfirmed,
-  setTempPage
+  setTempPage,
+  preTranslateStatus,
+  setPreTranslateStatus
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -594,6 +598,7 @@ const ActionWraper = ({
         setMTAlert(true)
       }
     } else if (type === "PRE_TRANSLATION") {
+      setPreTranslateStatus(1);
       let copyVal = 1;
       if (appState.hitPreTranslationAllPages == 1) {
         copyVal = 2

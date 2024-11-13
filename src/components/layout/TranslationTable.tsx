@@ -86,11 +86,15 @@ interface IProps {
   setSearchedId: Function,
   expanded: any,
   fileProgress: any,
+  preTranslateStatus: any,
+  setPreTranslateStatus: any,
+  tmInProgress: any
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded, fileProgress }: IProps) => {
+  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -104,7 +108,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [tbComment, setTbComment]: any = useState("");
   const [tags, setTags]: any = useState(false);
   const [isReplaceAll, setIsReplaceAll]: any = useState(false);
-  const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
 
   const [restrictSave, setRestrictSave]: any = useState(false);
 
@@ -577,10 +580,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
   useEffect(() => {
-    setPreTranslateStatus(headerData?.tmProgress)
-  }, [headerData?.tmProgress])
+
+    const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
+
+    // if (preTranslateStatus === 1 && tmInProgress?.getFileProgress?.tmProgress === 0) {
+    if (prevTmProgressRef.current === 1 && currentTmProgress === 0) {
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }
+
+    prevTmProgressRef.current = currentTmProgress;
+
+    setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
+  }, [tmInProgress])
 
   useEffect(() => {
     setVisibleNotifications({
