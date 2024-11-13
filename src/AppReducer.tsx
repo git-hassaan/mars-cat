@@ -1195,19 +1195,19 @@ const confirmBitUpdate = (state: IAppState, action: IAction) => {
 
 const moveToNextRange = (state: IAppState, data: any, nextSegCount: number) => {
   const currentSegment: any = data.find((row: any) => row.segmentCount === nextSegCount);
-  const nextSegment: any = document?.getElementById("custom-editor" + currentSegment.id);
-  setTimeout(() => {
-    if (nextSegment) {
-      nextSegment.focus();
-      const range = document.createRange();
-      const selection = window.getSelection();
-      range.selectNodeContents(nextSegment);
-      range.collapse(false);
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      focus = currentSegment.id;
-    }
-  }, 10);
+    const nextSegment: any = document?.getElementById("custom-editor" + currentSegment?.id);
+    setTimeout(() => {
+      if (nextSegment) {
+        nextSegment.focus();
+        const range = document.createRange();
+        const selection = window.getSelection();
+        range.selectNodeContents(nextSegment);
+        range.collapse(false);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        focus = currentSegment.id;
+      }
+    }, 10);
 }
 
 const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any) => {
@@ -1330,7 +1330,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
   const currentPage: any = state.pagination[0]?.currentPage;
-  const processedRows = (currentPage - 1) * 50; // Assuming 50 rows per page
+  const processedRows = (currentPage - 1) * 500; // Assuming 500 rows per page
 
   state.data?.forEach((row: any, index: number) => {
     const adjustedIndex = index + processedRows; // Adjusting index based on current page
@@ -1338,7 +1338,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
 
     if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
 
-      allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 50)); // Check if there is a next segment
+      allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 500)); // Check if there is a next segment
       newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
 
       let prevTarget, newTarget;
