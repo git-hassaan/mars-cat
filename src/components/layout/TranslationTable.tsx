@@ -2330,6 +2330,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleTargetClick = (e: any, row: any) => {
+    // Prevent the default behavior to avoid losing selection
+    e.preventDefault();
+
+    // Get the current selection
+    const selection = window.getSelection();
+
+    // Check if there’s already a selection range, which indicates double-click selection
+    if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+      // There is already a selection, so we leave it as is
+      return;
+    }
+
     // Extract clientX and clientY from the event
     const { clientX, clientY } = e;
 
