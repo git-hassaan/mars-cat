@@ -2344,11 +2344,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     // Extract clientX and clientY from the event
     const { clientX, clientY } = e;
-
-    appDispatch({
-      type: "SET_SELECTED",
-      payload: [row.id, row.key]
-    });
+    if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
+      appDispatch({
+        type: "SET_SELECTED",
+        payload: [row.id, row.key]
+      });
+    }
 
     // Store target
     setPreviusTarget(row.target);
