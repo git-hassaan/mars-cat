@@ -2126,6 +2126,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       const selectedRow = document.getElementById('custom-editor' + row.id);
+      updateSegmentTarget(row);
 
       const rowHTML = selectedRow?.innerHTML;
       appDispatch({
@@ -2344,12 +2345,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     // Extract clientX and clientY from the event
     const { clientX, clientY } = e;
-    if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
-      appDispatch({
-        type: "SET_SELECTED",
-        payload: [row.id, row.key]
-      });
-    }
+
+    appDispatch({
+      type: "SET_SELECTED",
+      payload: [row.id, row.key]
+    });
 
     // Store target
     setPreviusTarget(row.target);
@@ -2408,6 +2408,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }, 500);
   }
 
+  const updateSegmentTarget = (row: any) => {
+    const tableData = translationData.map((item: any) => {
+      if (item.id === row.id) {
+        const doc = document.getElementById("custom-editor" + row.id);
+        if (doc) {
+          item.target = doc.innerHTML;
+          console.log("item.target: ",item.target)
+        }
+      }
+      return item;
+    });
+  
+    setTranslationData(tableData);
+  };
+  
   if (error) {
     console.log('error ==>', error?.message);
 
