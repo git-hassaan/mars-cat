@@ -2414,7 +2414,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         const doc = document.getElementById("custom-editor" + row.id);
         if (doc) {
           item.target = doc.innerHTML;
-          console.log("item.target: ",item.target)
         }
       }
       return item;
