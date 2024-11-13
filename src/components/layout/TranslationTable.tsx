@@ -15,7 +15,12 @@ import {
   TextField,
   Select,
   Typography,
-  Snackbar
+  Snackbar,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle
 } from "@material-ui/core";
 
 import * as Icons from "src/material-ui";
@@ -163,6 +168,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [visibleNotifications, setVisibleNotifications]: any = useState({});
 
   const [replacedSegments, setReplacedSegments]: any = useState([]);
+  const [showConfirm, setShowConfirm]: any = useState(false);
 
   // Function to calculate the height dynamically
   const calculateHeight = () => {
@@ -583,27 +589,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
   useEffect(() => {
-
+    // Runs after each GetFileProgress update (tmInProgress).
+    // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
     const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
-
-    // if (preTranslateStatus === 1 && tmInProgress?.getFileProgress?.tmProgress === 0) {
     if (prevTmProgressRef.current === 1 && currentTmProgress === 0) {
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
+      setShowConfirm(true);
     }
-
     prevTmProgressRef.current = currentTmProgress;
-
     setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
+
   }, [tmInProgress])
 
   useEffect(() => {
@@ -1979,14 +1973,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     };
   };
 
-  if (error) {
-    console.log('error ==>', error?.message);
-
-    return <div>
-      Error {error?.message}
-    </div>
-  }
-
   const handleChange = (event: any, textType: any) => {
     if (textType === 's') {
       setSourceText(event.target.value);
@@ -2391,6 +2377,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }, 0);
   }
 
+  const applyPreTranslation = () => {
+    setShowConfirm(false);
+    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    setTimeout(() => {
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, 500);
+  }
+
+  if (error) {
+    console.log('error ==>', error?.message);
+
+    return <div>
+      Error {error?.message}
+    </div>
+  }
 
   return (
     <Box id="table-id">
@@ -2573,6 +2584,53 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         {/* } */}
         {/* </Box> */}
       </Paper>
+
+      {showConfirm && (
+        <Box>
+          <Dialog
+            open={showConfirm}
+            onClose={() => setShowConfirm(false)}
+            aria-labelledby="alert-dialog-title"
+            aria-describedby="alert-dialog-description"
+            classes={{ paper: classes.paper }}
+            className={classes.dialogBoxWrap}
+            BackdropProps={{
+              style: { backgroundColor: 'transparent', boxShadow: 'none' }
+            }}
+          >
+            <DialogTitle
+              className={classes.dialogTitle}
+              id="alert-dialog-title"
+            >
+              {t('translationTable.applyPretranslationChanges')}
+            </DialogTitle>
+
+            <DialogContent
+              className={classes.dialogContent}
+            >
+              <DialogContentText id="alert-dialog-description">
+                {t('translationTable.preTranslationPrompt')}
+              </DialogContentText>
+            </DialogContent>
+
+            <DialogActions
+              className={classes.dialogActions}
+            >
+              <Button
+                onClick={() => applyPreTranslation()}
+                color="primary"
+                variant="contained"
+                autoFocus
+              >
+                {t('verify.yes')}
+              </Button>
+              <Button onClick={() => setShowConfirm(false)} autoFocus>
+                {t('qa.no')}
+              </Button>
+            </DialogActions>
+          </Dialog>
+        </Box>
+      )}
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
