@@ -149,15 +149,15 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
   let updatedTranslation = action?.payload.target;
   let id = action?.payload.id;
   let updatedData: any = [];
-  state.data.forEach((row: ISegment) => {
+  state.data.map((row: ISegment) => {
 
     if (row.id === id) {
       row.target = updatedTranslation;
     }
-    updatedData.push(row);
+    // updatedData.push(row);
   });
 
-  state.data = updatedData;
+  // state.data = updatedData;
 
   return { ...state };
 };
