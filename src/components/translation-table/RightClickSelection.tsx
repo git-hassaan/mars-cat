@@ -278,12 +278,14 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           if (index + 1 < temp?.length) {
             let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
             let tableId: any = document.getElementById('custom-table');
-            ele.focus();
-            const offsetTop = ele.offsetTop;
-            tableId.scrollTo({
-              top: offsetTop,
-              behavior: 'smooth'
-            });
+            if (ele) {
+              ele.focus();
+              const offsetTop = ele.offsetTop;
+              tableId.scrollTo({
+                top: offsetTop,
+                behavior: 'smooth'
+              });
+            }
           }
           appDispatch({ type: "SET_SELECTED", payload: [temp[index + 1]?.id, temp[index + 1]?.key] });
         }
