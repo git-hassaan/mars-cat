@@ -1,6 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags, stringToHTML } from "./helpers";
 import { MakePropArray } from "./components";
+import { idText } from "typescript";
 
 // import $ from 'jquery';
 
@@ -944,18 +945,21 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const textToReplace = action.payload.text.toString();
     const replaceWith = action.payload.row.target.toString();
+
     if (textToReplace !== "") {
       let doc: any = document.getElementById("custom-editor" + focus);
-      doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
-      state.data.forEach((element: ISegment) => {
-        if (element.id === focus && element.isLocked === false) {
-          element.target = doc?.textContent;
-          element.state = "draft";
-          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'MT') {
-            element.tStatusType = 'c' + element.tStatusType;
+      if (doc) {
+        doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+      }
+      state.data.forEach((row: ISegment) => {
+        if (row.id === focus && row.isLocked === false) {
+          row.target = doc ? doc?.textContent : replaceWith;
+          row.state = "draft";
+          if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
+            row.tStatusType = 'c' + row.tStatusType;
           }
-          handlePropagation(undefined, element);
-          saveSegment(element, 1);
+          handlePropagation(undefined, row);
+          saveSegment(row, 1);
         }
       });
     }
@@ -1206,7 +1210,7 @@ const moveToNextRange = (state: IAppState, data: any, nextSegCount: number) => {
       selection?.removeAllRanges();
       selection?.addRange(range);
       focus = currentSegment.id;
-    }else{
+    } else {
       // TODO: Find out where the segment exists then scroll table to that segment
     }
   }, 10);

@@ -792,7 +792,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         </Menu>
 
                         <Box className={classes.logoDivider}>
-                            <img src="/assets/images/Marscat.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
+                            <img src="/assets/images/Marscat.svg" className={classes.logoStyle} alt="MarsCat" />
                         </Box>
                     </Box>
                 </Toolbar>
