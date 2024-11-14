@@ -101,11 +101,27 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
     }, [startIndex, endIndex, appState.data, savedRows]);
 
-    useEffect(() => {
-        // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+    // useEffect(() => {
+    //     // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
 
+    //     if (actionState.trackChanges) {
+    //         translationData.forEach((el: any) => {
+    //             let row = document.getElementById('custom-editor' + el.id);
+    //             if (row && !row.getAttribute('data-beforeinput-applied')) {
+    //                 row.addEventListener('beforeinput', trackChanges);
+    //                 row.setAttribute('data-beforeinput-applied', 'true'); // Mark as applied
+    //             }
+    //         });
+    //     }
+
+    //     // if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
+    //     //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+    //     // }
+    // }, [translationData]);
+
+    useEffect(() => {
         if (actionState.trackChanges) {
-            translationData.forEach((el: any) => {
+            virtualizedData.forEach((el: any) => {
                 let row = document.getElementById('custom-editor' + el.id);
                 if (row && !row.getAttribute('data-beforeinput-applied')) {
                     row.addEventListener('beforeinput', trackChanges);
@@ -113,13 +129,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                 }
             });
         }
-
-        // if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
-        //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-        // }
-    }, [translationData]);
-
-    useEffect(() => {
         if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
             handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
         }
