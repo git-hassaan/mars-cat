@@ -1195,19 +1195,21 @@ const confirmBitUpdate = (state: IAppState, action: IAction) => {
 
 const moveToNextRange = (state: IAppState, data: any, nextSegCount: number) => {
   const currentSegment: any = data.find((row: any) => row.segmentCount === nextSegCount);
-    const nextSegment: any = document?.getElementById("custom-editor" + currentSegment?.id);
-    setTimeout(() => {
-      if (nextSegment) {
-        nextSegment.focus();
-        const range = document.createRange();
-        const selection = window.getSelection();
-        range.selectNodeContents(nextSegment);
-        range.collapse(false);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-        focus = currentSegment.id;
-      }
-    }, 10);
+  const nextSegment: any = document?.getElementById("custom-editor" + currentSegment?.id);
+  setTimeout(() => {
+    if (nextSegment) {
+      nextSegment.focus();
+      const range = document.createRange();
+      const selection = window.getSelection();
+      range.selectNodeContents(nextSegment);
+      range.collapse(false);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      focus = currentSegment.id;
+    }else{
+      // TODO: Find out where the segment exists then scroll table to that segment
+    }
+  }, 10);
 }
 
 const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any) => {

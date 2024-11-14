@@ -123,6 +123,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
             handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
         }
+        focusSelectedSegment()
     }, [startIndex, endIndex, virtualizedData]);
 
 
@@ -303,6 +304,23 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         });
     }, [actionState.showWhiteSpace]);
 
+    const focusSelectedSegment = () => {
+        if (appState.selectedRow && appState.selected) {
+            const doc = document.getElementById("custom-editor" + appState.selectedRow.id);
+            if (doc && document.activeElement !== doc) {
+                doc.focus();
+
+                // Place the caret at the end of the contenteditable element
+                const range = document.createRange();
+                const selection = window.getSelection();
+
+                range.selectNodeContents(doc);
+                range.collapse(false); // Collapse the range to the end
+                selection?.removeAllRanges();
+                selection?.addRange(range);
+            }
+        }
+    }
     const [markOption, setMarkOption]: any = useState({
         'separateWordSearch': false,
         diacritics: true,
@@ -389,7 +407,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                 >
                                     <TableBody id="custom-table">
 
-                                        {virtualizedData && virtualizedData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay />}
+                                        {virtualizedData && virtualizedData?.length == 1 && translationData[0]?.source == "" && <CustomNoRowsOverlay />}
 
                                         {virtualizedData && virtualizedData.map((row: any, ind: any) => (
                                             <>
