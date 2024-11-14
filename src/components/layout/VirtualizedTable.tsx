@@ -416,7 +416,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                 >
                                     <TableBody id="custom-table">
 
-                                        {virtualizedData && virtualizedData?.length == 1 && translationData[0]?.source == "" && <CustomNoRowsOverlay />}
+                                        {virtualizedData && virtualizedData.length == 1 && translationData[0]?.source == "" && <CustomNoRowsOverlay />}
 
                                         {virtualizedData && virtualizedData.map((row: any, ind: any) => (
                                             <>
