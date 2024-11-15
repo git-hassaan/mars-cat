@@ -1517,6 +1517,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setNotConfirmed
       );
       if (res && res.length > 0) {
+        setTranslationData([]);
         setTranslationData(res);
         let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
         if (result[0]) { //  && result[0]?.target
