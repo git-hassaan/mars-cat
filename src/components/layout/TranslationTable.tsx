@@ -1521,12 +1521,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (res && res.length > 0) {
         setTranslationData(res);
         let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
-        if (result[0]) { //  && result[0]?.target
+        if (result[0]) {
           handleInput('isForState', result[0]);
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
           }
-
         }
       }
     }

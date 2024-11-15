@@ -203,52 +203,55 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
             // Function to traverse and update text nodes dynamically
             function updateContent() {
-                traverseAndUpdate(selectedRow, actionState.showWhiteSpace);
+                if (selectedRow) {
+                    traverseAndUpdate(selectedRow, actionState.showWhiteSpace);
+                }
             }
 
             // Helper function to recursively traverse and update text and <br> nodes
             function traverseAndUpdate(node: Node, showWhiteSpace: boolean) {
                 const childNodes = Array.from(node.childNodes); // Create a copy to avoid live NodeList issues
+                if (childNodes) {
+                    childNodes.forEach((child) => {
+                        if (child.nodeType === Node.TEXT_NODE) {
+                            let textContent = child.nodeValue || '';
 
-                childNodes.forEach((child) => {
-                    if (child.nodeType === Node.TEXT_NODE) {
-                        let textContent = child.nodeValue || '';
+                            if (showWhiteSpace) {
+                                textContent = textContent.replace(/\n/g, '↵\n');
+                            } else {
+                                textContent = textContent.replace(/↵/g, '');
+                            }
 
-                        if (showWhiteSpace) {
-                            textContent = textContent.replace(/\n/g, '↵\n');
-                        } else {
-                            textContent = textContent.replace(/↵/g, '');
-                        }
+                            child.nodeValue = textContent;
+                        } else if (child.nodeType === Node.ELEMENT_NODE) {
+                            if (child.nodeName === 'BR') {
+                                // Check if <br> is the last child and no text follows it
+                                const isLastChild = child === node.lastChild;
+                                const nextSiblingIsEmptyText = child.nextSibling && child.nextSibling.nodeType === Node.TEXT_NODE && !child.nextSibling.nodeValue?.trim();
 
-                        child.nodeValue = textContent;
-                    } else if (child.nodeType === Node.ELEMENT_NODE) {
-                        if (child.nodeName === 'BR') {
-                            // Check if <br> is the last child and no text follows it
-                            const isLastChild = child === node.lastChild;
-                            const nextSiblingIsEmptyText = child.nextSibling && child.nextSibling.nodeType === Node.TEXT_NODE && !child.nextSibling.nodeValue?.trim();
-
-                            // Only add ↵ before <br> if it's not at the end of the content
-                            if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
-                                if (
-                                    !(child.previousSibling &&
-                                        child.previousSibling.nodeType === Node.TEXT_NODE &&
-                                        child.previousSibling.nodeValue?.endsWith('↵'))
-                                ) {
-                                    const arrowText = document.createTextNode('↵');
-                                    node.insertBefore(arrowText, child);
+                                // Only add ↵ before <br> if it's not at the end of the content
+                                if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
+                                    if (
+                                        !(child.previousSibling &&
+                                            child.previousSibling.nodeType === Node.TEXT_NODE &&
+                                            child.previousSibling.nodeValue?.endsWith('↵'))
+                                    ) {
+                                        const arrowText = document.createTextNode('↵');
+                                        node.insertBefore(arrowText, child);
+                                    }
+                                } else {
+                                    // Remove ↵ if whitespace is off
+                                    if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
+                                        const prevText = child.previousSibling.nodeValue || '';
+                                        child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
+                                    }
                                 }
                             } else {
-                                // Remove ↵ if whitespace is off
-                                if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
-                                    const prevText = child.previousSibling.nodeValue || '';
-                                    child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
-                                }
+                                traverseAndUpdate(child, showWhiteSpace);
                             }
-                        } else {
-                            traverseAndUpdate(child, showWhiteSpace);
                         }
-                    }
-                });
+                    });
+                }
             }
 
             // Function to save the cursor position
@@ -300,9 +303,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
                 restoreCaretPosition(caretPosition); // Restore the caret position after updates
             }
-            
-            if (selectedRow)
+            if (selectedRow) {
                 selectedRow.addEventListener('input', handleInputChange);
+            }
 
             // Initial content update when the page loads
             updateContent();
