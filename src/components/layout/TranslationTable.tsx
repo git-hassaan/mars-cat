@@ -169,6 +169,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [replacedSegments, setReplacedSegments]: any = useState([]);
   const [showConfirm, setShowConfirm]: any = useState(false);
+  const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
+
 
   // Function to calculate the height dynamically
   const calculateHeight = () => {
@@ -2343,13 +2345,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       return;
     }
 
-    if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
+    // Check if the clicked row is the first segment
+    const isFirstSegment = appState.selectedRow.id === row.id && appState.selectedRow.key === row.key;
+
+    if (!isFirstSegment || !isFirstSegmentSelected) {
+      // Dispatch only if it's not the first segment or it's being selected for the first time
       appDispatch({
         type: "SET_SELECTED",
         payload: [row.id, row.key]
       });
-    }
 
+      // Mark the first segment as selected
+      if (isFirstSegment) {
+        setIsFirstSegmentSelected(true);
+      }
+    }
     // Store target
     setPreviusTarget(row.target);
 
