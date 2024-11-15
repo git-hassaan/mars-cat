@@ -764,15 +764,10 @@ const clearTranslation = (state: IAppState, action: IAction) => {
         // saveSegment(row, 1);
       }
       else {
-        if (isTrackChanges) {
-          row.target = "<del contenteditable=false>" + row.target + "</del> ";
-        }
-        else {
-          row.target = " ";
-        }
+        row.target = isTrackChanges ? "<del contenteditable=false>" + row.target + "</del>" : " ";
       }
-      row.tStatusType = "";
-      row.tStatusValue = "";
+      row.tStatusType = isTrackChanges ? (row.tStatusType === "MT" ? "cMT2" : row.tStatusType === "TM" ? "cTM2" : "") : "";
+      row.tStatusValue = isTrackChanges ? row.tStatusValue : "";
       row.isConfirmed = false;
       row.state = "";
       rowsToSave.push(row);
