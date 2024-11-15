@@ -311,7 +311,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                 selectedRow.removeEventListener('input', handleInputChange);
             };
         });
-    }, [actionState.showWhiteSpace]);
+    }, [actionState.showWhiteSpace, virtualizedData]);
 
     const focusSelectedSegment = () => {
         if (appState.selectedRow && appState.selected) {
