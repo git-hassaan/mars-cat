@@ -1023,8 +1023,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       setShow(false);
       setRestrictSave(false);
     };
-
-    document.addEventListener("click", handleClick);
+    if (document)
+      document.addEventListener("click", handleClick);
     // document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
@@ -1034,7 +1034,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
   const handleScroll = useCallback(() => {
-    if (containerRef.current) {
+    if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
       setScrollTopState(newScrollTop);
     }

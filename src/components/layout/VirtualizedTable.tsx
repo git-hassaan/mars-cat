@@ -300,8 +300,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
                 restoreCaretPosition(caretPosition); // Restore the caret position after updates
             }
-
-            selectedRow.addEventListener('input', handleInputChange);
+            
+            if (selectedRow)
+                selectedRow.addEventListener('input', handleInputChange);
 
             // Initial content update when the page loads
             updateContent();
