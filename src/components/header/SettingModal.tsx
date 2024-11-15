@@ -15,11 +15,21 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     const classes = useStyles();
     const [size, setSize]: any = useState(14);
     const [panelSize, setPanelSize]: any = useState(14);
-    const [mode, setMode] = React.useState(themeType);
+    // const [mode, setMode] = React.useState(themeType);
+    const [mode, setMode] = React.useState(() => {
+        // Retrieve the theme mode from localStorage or default to 'light'
+        const savedTheme = localStorage.getItem('themeValues');
+        return savedTheme ? JSON.parse(savedTheme).mode : 'light';
+    });
     const [error, setError] = useState(false);
     const { i18n } = useTranslation();
     const [laguage, setLanguage] = React.useState("en");
     const { t } = useTranslation();
+
+    React.useEffect(() => {
+        // Ensure theme type updates and applies relevant styles based on the mode
+        setThemeType(mode);
+    }, [mode]);
 
     useEffect(() => {
         if (open) {
@@ -62,7 +72,10 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
     }
 
     const handleModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setMode(e.target.value)
+        // setMode(e.target.value)
+        const newMode = e.target.value;
+        setMode(newMode);
+        localStorage.setItem('themeValues', JSON.stringify({ ...JSON.parse(localStorage.getItem('themeValues') || '{}'), mode: newMode }));
     }
 
     const handleSubmit: any = () => {
