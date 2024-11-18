@@ -1522,7 +1522,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setTranslationData(res);
         let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
         if (result[0]) {
-          handleInput('isForState', result[0]);
+          // we are commenting this line as it does not allow editor to rerender the state changes instantly but works on scroll.
+          // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
           }
@@ -2312,6 +2313,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return updatedTarget.trim();
   }
 
+  function removeDisableInputDiv(target: any) {
+    // Create a temporary DOM container
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = target;
+
+    // Find and remove disableInput divs
+    const disableInputDivs = tempDiv.querySelectorAll(".disableInput");
+    disableInputDivs.forEach((div) => {
+      const parent: any = div.parentNode;
+      if (parent) {
+        while (div.firstChild) {
+          parent.insertBefore(div.firstChild, div); // Move the content out
+        }
+        parent.removeChild(div); // Remove the empty div
+      }
+    });
+
+    // Return the updated HTML as a string
+    return tempDiv.innerHTML;
+  }
+
   const check_apply_lock = (row: any, target: any) => {
 
 
@@ -2326,6 +2348,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // check if there is ni div with class disableInput in target
     if (row.isLocked == 1 && !hasDisableInputDiv) {
       return "<div class='disableInput'>" + target + "</div>";
+    }
+
+    // Remove the div with class disableInput if it exists and isLocked is 0
+    if (row.isLocked == 0 && hasDisableInputDiv) {
+      return removeDisableInputDiv(target);
     }
 
     return target;

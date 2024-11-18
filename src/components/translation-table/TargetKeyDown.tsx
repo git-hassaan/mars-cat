@@ -53,7 +53,7 @@ const TargetKeyDown = (
       type: "ADD_HISTORY",
       payload: {
         id: appState.selectedRow.id,
-        history: rowHtml.innerHTML,
+        history: rowHtml?.innerHTML || appState.selectedRow?.target,
         state: appState.selectedRow.state,
         tStatusType: appState.selectedRow.tStatusType,
         tStatusValue: appState.selectedRow.tStatusValue,
@@ -66,7 +66,7 @@ const TargetKeyDown = (
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
-    let rowVal = rowHtml.innerHTML;
+    let rowVal = rowHtml?.innerHTML || appState.selectedRow?.target;
     let rowState = appState.selectedRow.state;
     appDispatch({
       type: "CLEAR",
