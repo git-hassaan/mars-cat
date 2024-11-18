@@ -274,7 +274,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         root: {
             padding: '10px 0 10px 0',
-            backgroundColor: 'white',
+            // backgroundColor: 'white',
             boxShadow: '0px -2px 4px rgba(0.1, 0, 0, 0.2)',
             '& > *': {
                 display: 'flex',
