@@ -409,7 +409,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                 <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                     <CircularProgress disableShrink />
                 </Box> : <>
-                    <div style={{ height: `${totalHeight}px`, position: 'relative' }}>
+                    <div style={{ height: `${totalHeight + 50}px`, position: 'relative' }}>
                         <div style={{ transform: `translateY(${offsetY}px)` }}>
                             {/*<Table>*/}
                             <TableContainer id={'table_container'} className={classes.tableContainer}>
