@@ -444,8 +444,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key,
-        end: appState.data[appState.data.length - 1]?.key
+        start: parseFloat(appState.data[0]?.key + "") || null,
+        end: parseFloat(appState.data[appState.data.length - 1]?.key + "") || null
       }
     },
     onCompleted: (data: any) => {
@@ -510,8 +510,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key,
-        end: appState.data[appState.data.length - 1]?.key
+        start: parseFloat(appState.data[0]?.key + "") || null,
+        end: parseFloat(appState.data[appState.data.length - 1]?.key + "") || null
       }
     },
     onCompleted: (data: any) => {
@@ -1245,8 +1245,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: row.isConfirmed ? true : false,
           targetPlain: textContent && textContent,
           service: appState.selectedService.code,
-          start: startParam,
-          end: endParam,
+          start: parseFloat(startParam) || null,
+          end: parseFloat(endParam) || null,
         });
 
         if (!changedRows.includes(row.id)) {
@@ -1293,8 +1293,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: rows.isConfirmed ? true : false,
           targetPlain: textContent,
           service: appState.selectedService.code,
-          start: startParam,
-          end: endParam,
+          start: parseFloat(startParam) || null,
+          end: parseFloat(endParam) || null,
         });
 
         if (!changedRows.includes(rows.id)) {
@@ -1522,7 +1522,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setTranslationData(res);
         let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
         if (result[0]) {
-          handleInput('isForState', result[0]);
+          // we are commenting this line as it does not allow editor to rerender the state changes instantly but works on scroll.
+          // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
           }
@@ -1856,8 +1857,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       isTrackOn: actionState.trackChanges,
       perPage: rowsPerPage,
       currentPage: currentPage,
-      start: startParam || null,
-      end: endParam || null,
+      start: parseFloat(startParam) || null,
+      end: parseFloat(endParam) || null,
       source: appState.searchFilters?.source,
       target: appState.searchFilters?.target,
       segmentFilters: appState.segmentFilters,
@@ -1905,8 +1906,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       isTrackOn: actionState.trackChanges,
       perPage: rowsPerPage,
       currentPage: currentPage,
-      start: startParam || null,
-      end: endParam || null,
+      start: parseFloat(startParam) || null,
+      end: parseFloat(endParam) || null,
       source: appState.searchFilters?.source,
       target: appState.searchFilters?.target,
       segmentFilters: appState.segmentFilters,
@@ -2312,6 +2313,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return updatedTarget.trim();
   }
 
+  function removeDisableInputDiv(target: any) {
+    // Create a temporary DOM container
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = target;
+
+    // Find and remove disableInput divs
+    const disableInputDivs = tempDiv.querySelectorAll(".disableInput");
+    disableInputDivs.forEach((div) => {
+      const parent: any = div.parentNode;
+      if (parent) {
+        while (div.firstChild) {
+          parent.insertBefore(div.firstChild, div); // Move the content out
+        }
+        parent.removeChild(div); // Remove the empty div
+      }
+    });
+
+    // Return the updated HTML as a string
+    return tempDiv.innerHTML;
+  }
+
   const check_apply_lock = (row: any, target: any) => {
 
 
@@ -2326,6 +2348,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // check if there is ni div with class disableInput in target
     if (row.isLocked == 1 && !hasDisableInputDiv) {
       return "<div class='disableInput'>" + target + "</div>";
+    }
+
+    // Remove the div with class disableInput if it exists and isLocked is 0
+    if (row.isLocked == 0 && hasDisableInputDiv) {
+      return removeDisableInputDiv(target);
     }
 
     return target;

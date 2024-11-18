@@ -82,35 +82,24 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = true;
           let editor: any = document.getElementById("custom-editor" + element.id);
-          editor.contentEditable = "true";
-          // const isEmpty = editor.innerHTML.trim() === "";
-          const isEmpty = editor.textContent.trim() === "";
+          if (editor) {
+            editor.contentEditable = "true";
+            // const isEmpty = editor.innerHTML.trim() === "";
+            const isEmpty = editor.textContent.trim() === "";
 
-          // const hasDiv = editor.innerHTML.includes('<div>');
-          const isNotDisable = !editor.innerHTML.includes('<div class="disableInput">');
+            // const hasDiv = editor.innerHTML.includes('<div>');
+            const isNotDisable = !editor.innerHTML.includes('<div class="disableInput">');
 
-          if (isNotDisable) {
-            if (isEmpty) {
-              editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
-              // element.target = '<div class="disableInput">&nbsp;</div>';
-            }
-            else {
-              editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
+            if (isNotDisable) {
+              if (isEmpty) {
+                editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
+                // element.target = '<div class="disableInput">&nbsp;</div>';
+              }
+              else {
+                editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
+              }
             }
           }
-
-          // if (!hasDiv && isNotDisable) {
-          //   if (isEmpty) {
-          //     editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
-          //   } else {
-          //     editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
-          //   }
-          // }
-          // else if (hasDiv && isNotDisable) {
-          //   let str = editor.innerHTML;
-          //   let output = str.replace('<div>', '<div class="disableInput">');
-          //   editor.innerHTML = output;
-          // }
         }
 
       });
@@ -126,7 +115,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
-          if (editor.innerHTML.includes('<div class="disableInput">')) {
+          if (editor && editor.innerHTML.includes('<div class="disableInput">')) {
             let str = editor.innerHTML;
             let output = str.replace('<div class="disableInput">', '').replace('</div>', '');
             editor.innerHTML = output;

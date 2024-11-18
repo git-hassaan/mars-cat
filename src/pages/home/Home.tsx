@@ -95,10 +95,10 @@ const Home = () => {
         let start = null;
         let end = null;
         if (typeof startVal != "undefined" && startVal) {
-            start = parseInt(startVal);
+            start = parseFloat(startVal);
         }
         if (typeof endVal != "undefined" && endVal) {
-            end = parseInt(endVal);
+            end = parseFloat(endVal);
         }
 
         if (id) {
