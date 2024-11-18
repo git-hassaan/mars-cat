@@ -12,8 +12,8 @@ const REPLACE_SEGMENT_TRANSLATION = gql`
     $isTrackOn: Boolean!,
     $perPage: Int,
     $currentPage: Int,
-    $start: Float,
-    $end: Float,
+    $start: Int,
+    $end: Int,
     $source: String,
     $target: String,
     $segmentFilters: SegmentFilters

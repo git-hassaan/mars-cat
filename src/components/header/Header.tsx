@@ -135,8 +135,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 submittionConfirmed: submittionConfirmed,
-                start: parseFloat(startParam),
-                end: parseFloat(endParam),
+                start: startParam,
+                end: endParam,
                 forceSubmit: forceSubmit
             }
         },
@@ -291,10 +291,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
 
         if (typeof startVal != "undefined" && startVal) {
-            start = parseFloat(startVal);
+            start = parseInt(startVal);
         }
         if (typeof endVal != "undefined" && endVal) {
-            end = parseFloat(endVal);
+            end = parseInt(endVal);
         }
 
         GetProjectDetailById({
@@ -347,10 +347,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
 
                 if (typeof startVal != "undefined" && startVal) {
-                    start = parseFloat(startVal);
+                    start =parseInt(startVal);
                 }
                 if (typeof endVal != "undefined" && endVal) {
-                    end = parseFloat(endVal);
+                    end = parseInt(endVal);
                 }
 
                 GetFileSegmentsByLanguage({
@@ -382,10 +382,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 let end = null;
 
                 if (typeof startVal !== "undefined" && startVal) {
-                    start = parseFloat(startVal);
+                    start =parseInt( startVal);
                 }
                 if (typeof endVal !== "undefined" && endVal) {
-                    end = parseFloat(endVal);
+                    end =parseInt( endVal);
                 }
 
                 await GetFileProgress({
