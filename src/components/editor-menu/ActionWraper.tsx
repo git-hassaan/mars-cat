@@ -235,8 +235,8 @@ const ActionWraper = ({
         segmentIds: [],
         ignoreTags: false,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key,
-        end: appState.data[appState.data.length - 1]?.key
+        start: parseFloat(appState.data[0]?.key+""),
+        end: parseFloat(appState.data[appState.data.length - 1]?.key+"")
       }
     },
     onCompleted: (data: any) => {
@@ -297,8 +297,8 @@ const ActionWraper = ({
         tl: appState.selectedLanguage,
         segmentIds: [],
         service: appState.selectedService.code,
-        start: startParam ? startParam : 0,
-        end: endParam ? endParam : 0,
+        start: parseFloat(startParam ? startParam : 0),
+        end: parseFloat(endParam ? endParam : 0),
       }
     },
     onCompleted: (data: any) => {
