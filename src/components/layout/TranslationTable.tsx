@@ -444,8 +444,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key + "",
-        end: appState.data[appState.data.length - 1]?.key + ""
+        start: appState.data[0]?.key,
+        end: appState.data[appState.data.length - 1]?.key
       }
     },
     onCompleted: (data: any) => {
@@ -510,8 +510,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key + "" ,
-        end: appState.data[appState.data.length - 1]?.key + "" 
+        start: appState.data[0]?.key ,
+        end: appState.data[appState.data.length - 1]?.key 
       }
     },
     onCompleted: (data: any) => {
@@ -1245,8 +1245,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: row.isConfirmed ? true : false,
           targetPlain: textContent && textContent,
           service: appState.selectedService.code,
-          start: startParam || null,
-          end: endParam || null,
+          start: startParam,
+          end: endParam,
         });
 
         if (!changedRows.includes(row.id)) {
@@ -1293,8 +1293,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isConfirmed: rows.isConfirmed ? true : false,
           targetPlain: textContent,
           service: appState.selectedService.code,
-          start: startParam || null,
-          end: endParam || null,
+          start: startParam,
+          end: endParam,
         });
 
         if (!changedRows.includes(rows.id)) {
