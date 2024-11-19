@@ -66,10 +66,10 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
             let end = null;
 
             if (startVal && typeof startVal !== "undefined") {
-                start = parseInt(startVal, 10);
+                start = parseInt(startVal);
             }
             if (endVal && typeof endVal !== "undefined") {
-                end = parseInt(endVal, 10);
+                end = parseInt(endVal);
             }
 
             if (tl && fileId && id) {

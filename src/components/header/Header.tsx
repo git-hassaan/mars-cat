@@ -382,10 +382,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 let end = null;
 
                 if (typeof startVal !== "undefined" && startVal) {
-                    start = parseInt(startVal, 10);
+                    start = parseInt(startVal);
                 }
                 if (typeof endVal !== "undefined" && endVal) {
-                    end = parseInt(endVal, 10);
+                    end = parseInt(endVal);
                 }
 
                 await GetFileProgress({

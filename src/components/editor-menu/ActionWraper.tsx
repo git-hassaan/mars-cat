@@ -235,8 +235,8 @@ const ActionWraper = ({
         segmentIds: [],
         ignoreTags: false,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key,
-        end: appState.data[appState.data.length - 1]?.key
+        start: appState.data[0]?.key+"",
+        end: appState.data[appState.data.length - 1]?.key+""
       }
     },
     onCompleted: (data: any) => {
