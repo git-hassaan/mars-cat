@@ -766,8 +766,22 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       else {
         row.target = isTrackChanges ? "<del contenteditable=false>" + row.target + "</del>" : " ";
       }
-      row.tStatusType = isTrackChanges ? (row.tStatusType === "MT" ? "cMT2" : row.tStatusType === "TM" ? "cTM2" : "") : "";
-      row.tStatusValue = isTrackChanges ? row.tStatusValue : "";
+
+      const tempDiv: any = document.createElement('div');
+      if (tempDiv && doc) {
+        tempDiv.innerHTML = doc.innerHTML;
+      } else {
+        tempDiv.innerHTML = row.target;
+      }
+
+      if (tempDiv.textContent?.trim() === "") {
+        row.tStatusType = "";
+        row.tStatusValue = "";
+      } else {
+        row.tStatusType = isTrackChanges ? (row.tStatusType.includes("MT") ? "cMT2" : row.tStatusType.includes("TM") ? "cTM2" : "") : "";
+        row.tStatusValue = isTrackChanges ? row.tStatusValue : "";
+      }
+
       row.isConfirmed = false;
       row.state = "";
       rowsToSave.push(row);
