@@ -1525,7 +1525,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           // we are commenting this line as it does not allow editor to rerender the state changes instantly but works on scroll.
           // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
-            onSaveSegments(result, 1);
+            onSaveSegments(result, 1); 
           }
         }
       }

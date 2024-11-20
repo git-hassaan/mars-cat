@@ -766,8 +766,22 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       else {
         row.target = isTrackChanges ? "<del contenteditable=false>" + row.target + "</del>" : " ";
       }
-      row.tStatusType = isTrackChanges ? (row.tStatusType === "MT" ? "cMT2" : row.tStatusType === "TM" ? "cTM2" : "") : "";
-      row.tStatusValue = isTrackChanges ? row.tStatusValue : "";
+
+      const tempDiv: any = document.createElement('div');
+      if (tempDiv && doc) {
+        tempDiv.innerHTML = doc.innerHTML;
+      } else {
+        tempDiv.innerHTML = row.target;
+      }
+
+      if (tempDiv.textContent?.trim() === "") {
+        row.tStatusType = "";
+        row.tStatusValue = "";
+      } else {
+        row.tStatusType = isTrackChanges ? (row.tStatusType.includes("MT") ? "cMT2" : row.tStatusType.includes("TM") ? "cTM2" : "") : "";
+        row.tStatusValue = isTrackChanges ? row.tStatusValue : "";
+      }
+
       row.isConfirmed = false;
       row.state = "";
       rowsToSave.push(row);
@@ -886,22 +900,23 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (from !== "TB") {
-          row.target = text;
+          
           row.tStatusType = flag;
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
+
+          const formattedText = withTags
+            ? renderTags(text)
+            : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+
           if (isTrackChanges) {
-            if (doc) {
-              doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
-            } else {
-              row.target = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
-            }
+            const wrappedText = `<ins>${formattedText}</ins>`;
+            if (doc) doc.innerHTML = wrappedText;
+            row.target = wrappedText;
           } else {
-            if (doc) {
-              doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
-            } else {
-              row.target = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
-            }
+            if (doc) doc.innerHTML = formattedText;
+            row.target = formattedText;
           }
+
         } else if (from === "TB") {
           if (doc) {
             doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
