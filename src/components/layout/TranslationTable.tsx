@@ -212,7 +212,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const startIndex = useMemo(() => Math.floor(scrollTop / rowHeight), [scrollTop, rowHeight]);
   const endIndex = useMemo(() => Math.min(startIndex + visibleCount, translationData.length), [startIndex, visibleCount, translationData.length]);
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef: any = useRef<HTMLDivElement>(null);
 
   const {
     gqlError,
@@ -510,8 +510,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key ,
-        end: appState.data[appState.data.length - 1]?.key 
+        start: appState.data[0]?.key,
+        end: appState.data[appState.data.length - 1]?.key
       }
     },
     onCompleted: (data: any) => {
@@ -1032,10 +1032,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     };
   }, [show]);
 
+  useEffect(() => {
+    if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
+      const targetScrollTop = selectedRowIndex * rowHeight;
+      console.log("targetScrollTop: ", targetScrollTop)
+      if (targetScrollTop >= 0) {
+        setScrollTopState(targetScrollTop);
+      }
+    }
+  }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
+      console.log("newScrollTop: ", newScrollTop)
       setScrollTopState(newScrollTop);
     }
   }, []);
@@ -1525,7 +1536,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           // we are commenting this line as it does not allow editor to rerender the state changes instantly but works on scroll.
           // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
-            onSaveSegments(result, 1); 
+            onSaveSegments(result, 1);
           }
         }
       }
