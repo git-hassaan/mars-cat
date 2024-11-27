@@ -235,8 +235,8 @@ const ActionWraper = ({
         segmentIds: [],
         ignoreTags: false,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key+"",
-        end: appState.data[appState.data.length - 1]?.key+""
+        start: appState.data[0]?.key + "",
+        end: appState.data[appState.data.length - 1]?.key + ""
       }
     },
     onCompleted: (data: any) => {
@@ -996,8 +996,8 @@ const ActionWraper = ({
 
         <CardContent>
           {actionButtons.map((item: IButton, index) => (
-            // Hide Machine Translation button in case of MTPE project (Temporarily)
-            !(item.type === "MACHINE_TRANSLATION" && headerData?.isMTEnabled) && (
+            // MCE-1100: Hide Machine Translation button (Temporarily)
+            !(item.type === "MACHINE_TRANSLATION") && (
               <Box key={index}>
                 <ButtonGroup disableElevation variant="outlined" color="default">
                   <Button
