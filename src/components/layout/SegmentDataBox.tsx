@@ -743,8 +743,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     }
                                     {...a11yProps("query")}
                                 />
-                                {/* Hide Machine Translation Tab in case of MTPE project (Temporarily) */}
-                                {headerData && !headerData.isMTEnabled &&
+                                {/* MCE-1100: Hide Machine Translation button (Temporarily) */}
+                                {false &&
                                     <Tab
                                         value="mt"
                                         label={
@@ -1189,8 +1189,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                             </>
                         </TabPanel>
 
-                        {/* Hide Machine Translation Tab in case of MTPE project (Temporarily) */}
-                        {headerData && !headerData.isMTEnabled &&
+                        {/* MCE-1100: Hide Machine Translation button (Temporarily) */}
+                        {false &&
                             <TabPanel value={value} index="mt">
                                 <>
                                     <TableContainer>

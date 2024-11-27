@@ -183,7 +183,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "ADD_HISTORY",
       payload: {
         id: appState.selectedRow.id,
-        history: rowHtml.innerHTML,
+        history: rowHtml?.innerHTML || appState.selectedRow.target,
         state: appState.selectedRow.state,
         tStatusType: appState.selectedRow.tStatusType,
         tStatusValue: appState.selectedRow.tStatusValue,
@@ -297,8 +297,8 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           item.enable = 0
         }
 
-        // Hide Machine Translation from menu in case of MTPE project (Temporarily)
-        if ((item.id === 3 || item.id === 4 || item.id === 5) && headerData.isMTEnabled) {
+        // MCE-1100: Hide Machine Translation button (Temporarily)
+        if (item.id === 3 || item.id === 4 || item.id === 5) {
           item.enable = 0
         }
 

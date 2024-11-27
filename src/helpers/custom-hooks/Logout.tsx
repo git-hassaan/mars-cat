@@ -9,7 +9,7 @@ const logout = () => {
     // alert(logoutUrl);
     // console.log('logoutUrl',logoutUrl);
 
-    localStorage.setItem('redirectUrl',window.location.href);
+    localStorage.setItem('redirectUrl', window.location.href);
 
     window.location.href = logoutUrl;
 };
