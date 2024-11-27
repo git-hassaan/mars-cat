@@ -183,7 +183,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "ADD_HISTORY",
       payload: {
         id: appState.selectedRow.id,
-        history: rowHtml.innerHTML,
+        history: rowHtml?.innerHTML || appState.selectedRow.target,
         state: appState.selectedRow.state,
         tStatusType: appState.selectedRow.tStatusType,
         tStatusValue: appState.selectedRow.tStatusValue,
