@@ -601,8 +601,11 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
           // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '').trim();
 
-          editorHTML.innerHTML = renderTags(row.source);
+          // editorHTML.innerHTML = renderTags(row.source);
           // row.target = row.source;
+
+          editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+
 
           // if (proofreadMode && isTrackChanges) {
           // editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
@@ -622,7 +625,8 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           // handlePropagation("", row);
         }
 
-        row.target = row.source;
+        row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+        // row.target = row.source;
         row.tStatusType = "";
         row.tStatusValue = "";
         row.isConfirmed = false;
@@ -900,7 +904,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         let doc: any = document.getElementById('custom-editor' + row.id);
         if (from !== "TB") {
-          
+
           row.tStatusType = flag;
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
 

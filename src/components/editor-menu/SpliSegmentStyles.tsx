@@ -76,6 +76,13 @@ export const useStyles = makeStyles((theme: Theme) =>
         splitText: {
             width: '100%',
             outline: 'none',
+            '& img': {
+                height: '1em',
+                cursor: 'pointer',
+                margin: '0 0.1em',
+                verticalAlign: 'middle',
+                border: 'none'
+            },
             // '& fieldset': {
             //     border: '1px solid #E5E5E5',
             //     filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.07))'

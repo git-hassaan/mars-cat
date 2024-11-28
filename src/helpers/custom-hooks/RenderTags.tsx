@@ -108,6 +108,9 @@ export const renderTags = (codeText: string) => {
         return `<div class='delClass'>${match}</div>`;
     })
 
+    // Add regular spaces (" ") between adjacent <img> tags
+    codeText = codeText.replace(/(<img[^>]*>)(?=<img)/g, "$1 ");
+
     // Create a temporary div element to parse the HTML
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = codeText;

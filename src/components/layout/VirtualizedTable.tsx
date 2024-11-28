@@ -440,14 +440,18 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             multipleSelection(e, row)
                                                         }}
                                                         onKeyDown={(e: any) => preventInput(e)}
+
                                                         onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
                                                         // className={classes.hideCursor}
                                                         className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                         onContextMenu={() => {
-                                                            appDispatch({
-                                                                type: "SET_SELECTED",
-                                                                payload: [row.id, row.key]
-                                                            });
+                                                            if (appState.selectedSegments.length <= 1) {
+                                                                appDispatch({
+                                                                    type: "SET_SELECTED",
+                                                                    payload: [row.id, row.key]
+                                                                });
+                                                            }
+
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
                                                         }}
@@ -515,10 +519,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             multipleSelection(e, row)
                                                         }}
                                                         onContextMenu={() => {
-                                                            appDispatch({
-                                                                type: "SET_SELECTED",
-                                                                payload: [row.id, row.key]
-                                                            });
+                                                            if (appState.selectedSegments.length <= 1) {
+                                                                appDispatch({
+                                                                    type: "SET_SELECTED",
+                                                                    payload: [row.id, row.key]
+                                                                });
+                                                            }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
                                                         }}
@@ -560,10 +566,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onKeyDown={(e: any) => preventInput(e)}
                                                         className={classes.hideCursor}
                                                         onContextMenu={() => {
-                                                            appDispatch({
-                                                                type: "SET_SELECTED",
-                                                                payload: [row.id, row.key]
-                                                            });
+                                                            if (appState.selectedSegments.length <= 1) {
+                                                                appDispatch({
+                                                                    type: "SET_SELECTED",
+                                                                    payload: [row.id, row.key]
+                                                                });
+                                                            }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
                                                         }}
@@ -718,10 +726,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         suppressContentEditableWarning={true}
                                                         id={"info-cell" + row.id}
                                                         onContextMenu={(e: any) => {
-                                                            appDispatch({
-                                                                type: "SET_SELECTED",
-                                                                payload: [row.id, row.key]
-                                                            });
+                                                            if (appState.selectedSegments.length <= 1) {
+                                                                appDispatch({
+                                                                    type: "SET_SELECTED",
+                                                                    payload: [row.id, row.key]
+                                                                });
+                                                            }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
                                                             if (appState.selectedService.isAssigned === 0) {
