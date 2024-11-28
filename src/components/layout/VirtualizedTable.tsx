@@ -57,7 +57,13 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
             const existingRow = translationData.find((row: any) => row.id === item.id);
-            return existingRow || item;
+            if (existingRow) {
+                existingRow.target = existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
+                return existingRow;
+            } else {
+                item.target = item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
+                return item;
+            }
         });
 
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
@@ -85,6 +91,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                 !savedRows.has(appState.selectedRow.id)
             ) {
 
+                // Find all img tags and replace them with their alt values using regEx
+                currentRow.target = currentRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
+
                 // Save the target and mark the row as saved
                 onSaveSegments(currentRow, 1);
 
@@ -100,24 +109,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         }
 
     }, [startIndex, endIndex, appState.data, savedRows]);
-
-    // useEffect(() => {
-    //     // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
-
-    //     if (actionState.trackChanges) {
-    //         translationData.forEach((el: any) => {
-    //             let row = document.getElementById('custom-editor' + el.id);
-    //             if (row && !row.getAttribute('data-beforeinput-applied')) {
-    //                 row.addEventListener('beforeinput', trackChanges);
-    //                 row.setAttribute('data-beforeinput-applied', 'true'); // Mark as applied
-    //             }
-    //         });
-    //     }
-
-    //     // if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
-    //     //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-    //     // }
-    // }, [translationData]);
 
     useEffect(() => {
         if (actionState.trackChanges) {
