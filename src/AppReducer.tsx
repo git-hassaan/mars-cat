@@ -1066,16 +1066,27 @@ const addNewTerm = (state: IAppState, action: IAction) => {
 //   return { ...state };
 // };
 
-const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
-
+const focusNextUntranslatedSegment = async (state: any, currentSegId: any) => {
   let data = state.data;
   const currentIndex = data.findIndex((row: any) => row.id === currentSegId);
   let nextIndex = currentIndex + 1;
 
-
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
     if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
+
+      const scrollToSegment = document.getElementById("custom-editor" + nextSegment.id);
+
+      if (!scrollToSegment) {
+        // If segment is not in the DOM, scroll the container to load it
+        const container = document.querySelector("#virtualized-table"); // Replace with your actual container selector
+        if (container) {
+          container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
+          setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
+        }
+        await waitForElement(`#custom-editor${nextSegment.id}`);
+      }
+
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
       setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
 
@@ -1095,9 +1106,28 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
     }
     nextIndex++;
   }
-
-
 }
+
+// Helper function to wait for an element to be available in the DOM
+const waitForElement = (selector: string, timeout = 5000): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    const interval = 100;
+    let elapsed = 0;
+
+    const check = () => {
+      if (document.querySelector(selector)) {
+        resolve();
+      } else if (elapsed >= timeout) {
+        reject(new Error(`Element ${selector} not found within ${timeout}ms`));
+      } else {
+        elapsed += interval;
+        setTimeout(check, interval);
+      }
+    };
+
+    check();
+  });
+};
 
 const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
   if ((state.selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
@@ -1136,15 +1166,14 @@ const confirmData = (state: IAppState, action: IAction) => {
             );
 
             if (editorHTML && currentRow) {
-              editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
-              matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+              editorHTML.innerHTML = renderTags(currentRow.innerHTML);
             }
+            matchingRow.target = renderTags(currentRow?.innerHTML) || row.target;
 
             if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
-
           });
 
           currentSegId = row.id;
@@ -1160,10 +1189,11 @@ const confirmData = (state: IAppState, action: IAction) => {
             "custom-editor" + row.id
           );
           if (editorHTML) {
-            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            row.target = renderTags(editorHTML.innerHTML);
           }
         }
         // }
+        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;

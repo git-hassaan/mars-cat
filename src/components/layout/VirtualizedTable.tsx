@@ -58,12 +58,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         const updatedData = appState.data.map((item: any) => {
             const existingRow = translationData.find((row: any) => row.id === item.id);
             if (existingRow) {
-                existingRow.target = existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
-                return existingRow;
-            } else {
-                item.target = item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
-                return item;
+                existingRow.state = item.state;
             }
+            return existingRow || item;
         });
 
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
@@ -108,7 +105,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             }
         }
 
-    }, [startIndex, endIndex, appState.data, savedRows]);
+    }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed]);
 
     useEffect(() => {
         if (actionState.trackChanges) {
@@ -123,7 +120,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
             handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
         }
-        focusSelectedSegment()
+        // focusSelectedSegment()
     }, [startIndex, endIndex, virtualizedData]);
 
 
@@ -389,6 +386,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
     return (
         <div
+            id="virtualized-table"
             ref={containerRef}
             style={{
                 marginBottom: expanded ? '48px' : '100px', overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
