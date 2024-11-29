@@ -1135,9 +1135,9 @@ const confirmData = (state: IAppState, action: IAction) => {
             );
 
             if (editorHTML && currentRow) {
-              editorHTML.innerHTML = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
-              matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+              editorHTML.innerHTML = renderTags(currentRow.innerHTML);
             }
+            matchingRow.target = renderTags(currentRow?.innerHTML) || row.target;
 
             if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
@@ -1159,10 +1159,11 @@ const confirmData = (state: IAppState, action: IAction) => {
             "custom-editor" + row.id
           );
           if (editorHTML) {
-            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            row.target = renderTags(editorHTML.innerHTML);
           }
         }
         // }
+        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
