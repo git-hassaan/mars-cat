@@ -88,6 +88,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                 !savedRows.has(appState.selectedRow.id)
             ) {
 
+                // Find all img tags and replace them with their alt values using regEx
+                currentRow.target = currentRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
+
                 // Save the target and mark the row as saved
                 onSaveSegments(currentRow, 1);
 
@@ -103,24 +106,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         }
 
     }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed]);
-
-    // useEffect(() => {
-    //     // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
-
-    //     if (actionState.trackChanges) {
-    //         translationData.forEach((el: any) => {
-    //             let row = document.getElementById('custom-editor' + el.id);
-    //             if (row && !row.getAttribute('data-beforeinput-applied')) {
-    //                 row.addEventListener('beforeinput', trackChanges);
-    //                 row.setAttribute('data-beforeinput-applied', 'true'); // Mark as applied
-    //             }
-    //         });
-    //     }
-
-    //     // if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
-    //     //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
-    //     // }
-    // }, [translationData]);
 
     useEffect(() => {
         if (actionState.trackChanges) {
