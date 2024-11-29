@@ -168,21 +168,13 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             handleError(error);
         }
     });
+    
 
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
-            if (appState.showCode) {
-                setTimeout(() => {
-                    appDispatch({
-                        type: 'SHOW_CODE',
-                        payload: appState.showCode,
-                    })
-                }, 1500);
-            }
             setTimeout(() => {
                 appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
             }, 500);
         },
     });
@@ -580,10 +572,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             class: `${classes.approvedProgess} ${classes.root}`
         },
     ];
-
-    useEffect(() => {
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-    }, [data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);

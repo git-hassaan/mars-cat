@@ -618,7 +618,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-      console.log('init', process.env.REACT_APP_MERCURE_ENDPOINT);
 
       // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
       // console.log('topic',topic);
@@ -1033,20 +1032,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [show]);
 
   useEffect(() => {
-    if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
-      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
-      const targetScrollTop = selectedRowIndex * rowHeight;
-      console.log("targetScrollTop: ", targetScrollTop)
-      if (targetScrollTop >= 0) {
-        setScrollTopState(targetScrollTop);
+      if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
+        const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
+        const targetScrollTop = selectedRowIndex * rowHeight;
+        const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
+        const firstPageCount: any = appState.data[visibleCount];
+
+        if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key)) {
+          setScrollTopState(targetScrollTop);
+        }
+
+        appDispatch({
+          type: "UPDATE_SPLIT_SEGMENT",
+          payload: {}
+        })
       }
-    }
+    
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
-      console.log("newScrollTop: ", newScrollTop)
       setScrollTopState(newScrollTop);
     }
   }, []);
@@ -2565,7 +2571,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           ))}
 
-        {/* {appState.data && JSON.stringify(appState.data[0])} */}
         <VirtualizedTable
           // data props:
           translationData={translationData}

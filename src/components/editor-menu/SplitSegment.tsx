@@ -38,6 +38,14 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 setSplitError(data.splitSegmentNew.error)
                 setSplitLimitAlert(true);
             } else {
+
+                if (data.splitSegmentNew?.sourceSegmentId && data.splitSegmentNew?.key) {
+                    appDispatch({
+                        type: "UPDATE_SPLIT_SEGMENT",
+                        payload: { id: data.splitSegmentNew?.sourceSegmentId, key: data.splitSegmentNew?.key }
+                    })
+                }
+
                 if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
                     appDispatch({
                         type: "QUERY_EXECUTE_FILTERS",
@@ -49,8 +57,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                         payload: 1
                     });
                 }
-                // To unselect first segment after loader:
-                appDispatch({ type: "UNSET_SELECTED", })
+
             }
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });

@@ -92,9 +92,6 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             payload: 1
           });
         }
-        // To unselect first segment after loader:
-        appDispatch({ type: "UNSET_SELECTED", })
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
       }
     }, onError: (error: any) => {
