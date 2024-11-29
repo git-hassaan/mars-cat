@@ -57,6 +57,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
             const existingRow = translationData.find((row: any) => row.id === item.id);
+            if (existingRow) {
+                existingRow.state = item.state;
+            }
             return existingRow || item;
         });
 
@@ -99,7 +102,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             }
         }
 
-    }, [startIndex, endIndex, appState.data, savedRows]);
+    }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed]);
 
     // useEffect(() => {
     //     // actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
