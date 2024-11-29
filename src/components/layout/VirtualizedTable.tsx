@@ -120,7 +120,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
             handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
         }
-        focusSelectedSegment()
+        // focusSelectedSegment()
     }, [startIndex, endIndex, virtualizedData]);
 
 
@@ -386,6 +386,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
     return (
         <div
+            id="virtualized-table"
             ref={containerRef}
             style={{
                 marginBottom: expanded ? '48px' : '100px', overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
