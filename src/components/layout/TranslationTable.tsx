@@ -1324,6 +1324,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       setSave(false);
       setLoad(true);
 
+      data = data.map(item => ({
+        ...item,
+        target: item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'),
+      }));
+      
       const saveData = async () => {
         try {
           await SaveSegments({ variables: { data } });
