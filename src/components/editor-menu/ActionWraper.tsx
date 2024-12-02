@@ -1003,8 +1003,8 @@ const ActionWraper = ({
                   <Button
                     // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
                     disabled={appState.selectedService.isAssigned == 0
-                      || (item.type === "SPLIT" && appState.selected === 0)
-                      || (item.type === "MERGE" && appState.selected === 0)
+                      || (item.type === "SPLIT" && (appState.translationDataLoading || appState.selected === 0))
+                      || (item.type === "MERGE" && (appState.translationDataLoading || appState.selected === 0))
                       || (item.type === "UNDO" && appState.undoHistory.length === 0)
                       || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                     onMouseLeave={() => setIsHover(false)}
@@ -1055,8 +1055,8 @@ const ActionWraper = ({
                     >
                       <Box style={{
                         opacity: appState.selectedService.isAssigned == 0
-                          || (item.type === "SPLIT" && appState.selected === 0)
-                          || (item.type === "MERGE" && appState.selected === 0)
+                          || (item.type === "SPLIT" && (appState.translationDataLoading || appState.selected === 0))
+                          || (item.type === "MERGE" && (appState.translationDataLoading || appState.selected === 0))
                           || (item.type === "UNDO" && appState.undoHistory.length === 0)
                           || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
                       }} display={'flex'} flexDirection={'column'} alignItems={'center'}>

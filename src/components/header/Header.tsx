@@ -172,17 +172,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
-            if (appState.showCode) {
-                setTimeout(() => {
-                    appDispatch({
-                        type: 'SHOW_CODE',
-                        payload: appState.showCode,
-                    })
-                }, 1500);
-            }
             setTimeout(() => {
                 appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
             }, 500);
         },
     });

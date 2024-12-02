@@ -53,6 +53,7 @@ export const initialState: IAppState = {
   hitHistory: false,
   hitClearAllSegments: 0,
   hitConfirmAllSegments: 0,
+  updatedSegment: {},
 };
 
 let focus: any;
@@ -1518,6 +1519,17 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const setUpdatedSegment = (state: IAppState, action: IAction) => {
+
+  if (action.payload?.id && action.payload?.key) {
+    state.updatedSegment = action.payload;
+  } else {
+    state.updatedSegment = {};
+  }
+
+  return { ...state };
+}
+
 const setTrackTM = (state: IAppState, action: IAction) => {
 
   isTrackChanges = action.payload;
@@ -1570,7 +1582,9 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
-        selectedRow: action.payload[0],
+        selected: action.payload.find((row: any) => row.id === state.updatedSegment.id)?.id || action.payload[0]?.id,
+        selectedRow: action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0],
+        selectedSegments: [action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0]],
         pagination: action.pagination,
         searchCounts: action.searchCounts,
         segments: action.segments,
@@ -1689,6 +1703,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         ...state,
         hitHistory: !state.hitHistory
       }
+    case "SET_UPDATED_SEGMENT":
+      return setUpdatedSegment(state, action);
 
     default:
       return state;
