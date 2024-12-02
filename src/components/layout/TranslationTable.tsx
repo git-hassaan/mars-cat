@@ -1043,7 +1043,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
 
         appDispatch({
-          type: "UPDATE_SPLIT_SEGMENT",
+          type: "SET_UPDATED_SEGMENT",
           payload: {}
         })
       }

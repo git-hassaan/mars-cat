@@ -41,7 +41,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
                 if (data.splitSegmentNew?.sourceSegmentId && data.splitSegmentNew?.key) {
                     appDispatch({
-                        type: "UPDATE_SPLIT_SEGMENT",
+                        type: "SET_UPDATED_SEGMENT",
                         payload: { id: data.splitSegmentNew?.sourceSegmentId, key: data.splitSegmentNew?.key }
                     })
                 }
@@ -87,9 +87,13 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
     const handleSplit = () => {
         if (textFields.length > 1) {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
+          // Blur triggers save call; wait for it to complete, then merge.
+          setTimeout(() => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
             splitSegment();
+          }, 500);
+
             closeModal();
         } else {
             setSnackBarOpen(true);

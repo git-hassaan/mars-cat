@@ -73,5 +73,5 @@ export interface IAppState {
   hitClearAllSegments: any;
   acceptRejectCurrentPage: any;
   hitConfirmAllSegments: any;
-  splitSegment: any;
+  updatedSegment: any;
 }

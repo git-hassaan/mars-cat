@@ -81,6 +81,14 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
       } else {
+
+        if (data.mergeSegment?.sourceSegmentId && data.mergeSegment?.key) {
+          appDispatch({
+            type: "SET_UPDATED_SEGMENT",
+            payload: { id: data.mergeSegment?.sourceSegmentId, key: data.mergeSegment?.key }
+          })
+        }
+
         if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
           appDispatch({
             type: "QUERY_EXECUTE_FILTERS",
@@ -138,8 +146,11 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     else if (type === "MERGE") {
       if (appState.selectedRow) {
         if (getCurrentSegment().length > 0) {
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          mergeSegment();
+          // Blur triggers save call; wait for it to complete, then merge.
+          setTimeout(() => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+            mergeSegment();
+          }, 1000);
         }
         else {
           setSnackBarOpen(true);

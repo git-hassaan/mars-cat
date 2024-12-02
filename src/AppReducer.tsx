@@ -53,7 +53,7 @@ export const initialState: IAppState = {
   hitHistory: false,
   hitClearAllSegments: 0,
   hitConfirmAllSegments: 0,
-  splitSegment: {},
+  updatedSegment: {},
 };
 
 let focus: any;
@@ -1519,12 +1519,12 @@ const setSelectedSegment = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
-const updateSplitSegment = (state: IAppState, action: IAction) => {
+const setUpdatedSegment = (state: IAppState, action: IAction) => {
 
   if (action.payload?.id && action.payload?.key) {
-    state.splitSegment = action.payload;
+    state.updatedSegment = action.payload;
   } else {
-    state.splitSegment = {};
+    state.updatedSegment = {};
   }
 
   return { ...state };
@@ -1582,9 +1582,9 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return {
         ...state,
         data: action.payload,
-        selected: action.payload.find((row: any) => row.id === state.splitSegment.id)?.id || action.payload[0]?.id,
-        selectedRow: action.payload.find((row: any) => row.id === state.splitSegment.id) || action.payload[0],
-        selectedSegments: [action.payload.find((row: any) => row.id === state.splitSegment.id) || action.payload[0]],
+        selected: action.payload.find((row: any) => row.id === state.updatedSegment.id)?.id || action.payload[0]?.id,
+        selectedRow: action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0],
+        selectedSegments: [action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0]],
         pagination: action.pagination,
         searchCounts: action.searchCounts,
         segments: action.segments,
@@ -1703,8 +1703,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         ...state,
         hitHistory: !state.hitHistory
       }
-    case "UPDATE_SPLIT_SEGMENT":
-      return updateSplitSegment(state, action);
+    case "SET_UPDATED_SEGMENT":
+      return setUpdatedSegment(state, action);
 
     default:
       return state;
