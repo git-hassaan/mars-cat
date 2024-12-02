@@ -1017,9 +1017,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         </Accordion>
                                     </Box>
 
-                                    <h3>Selected Row: {appState.selected} - {appState.selectedRow.key}</h3>
-                                    <h3>Updated Row: {appState.updatedSegment?.id} - {appState.updatedSegment?.key} </h3>
-
                                     <TableContainer>
                                         {loadingAddTermBase || translationDataLoading ?
                                             <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
