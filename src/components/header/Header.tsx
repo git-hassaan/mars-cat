@@ -193,11 +193,11 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                     type: 'SET_FONT_SIZE',
                     payload: { size, panelSize }
                 })
-            }, 3500);
+            }, 1000);
         } else {
             localStorage.setItem('themeValues', JSON.stringify({ size: 14, panelSize: 14, mode: themeType, }));
         }
-    }, []);
+    }, [appState.data]);
 
     useEffect(() => {
         document.body.addEventListener("click", () => {
