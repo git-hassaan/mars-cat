@@ -36,7 +36,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
     handleFocusInfo, handleFocusRowId,
     handleFocusSource, handleTargetClick,
     handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    boxHeight, expanded, fileProgress, value, setValue, targetValue, setTargetValue, replacedSegments }: any) => {
+    boxHeight, expanded, fileProgress, value, setValue, targetValue, setTargetValue, replacedSegments, renderLock, setIsLocked }: any) => {
 
     const classes = useStyles({});
 
@@ -105,7 +105,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             }
         }
 
-    }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed]);
+    }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed, renderLock]);
 
     useEffect(() => {
         if (actionState.trackChanges) {
@@ -678,7 +678,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             });
                                                             {/*appState.selected = row.id;*/ }
                                                             handlePropagation();
-                                                            setPreviusTarget(row.target)
+                                                            setPreviusTarget(row.target);
+                                                            setIsLocked(row.isLocked);
+
                                                         }}
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
