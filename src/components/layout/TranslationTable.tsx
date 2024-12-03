@@ -116,6 +116,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [restrictSave, setRestrictSave]: any = useState(false);
 
+  const [renderLock, setRenderLock]: any = useState(false);
+
+
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
 
@@ -1032,22 +1035,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [show]);
 
   useEffect(() => {
-      if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
-        const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
-        const targetScrollTop = selectedRowIndex * rowHeight;
-        const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
-        const firstPageCount: any = appState.data[visibleCount];
+    if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
+      const targetScrollTop = selectedRowIndex * rowHeight;
+      const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
+      const firstPageCount: any = appState.data[visibleCount];
 
-        if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key)) {
-          setScrollTopState(targetScrollTop);
-        }
-
-        appDispatch({
-          type: "SET_UPDATED_SEGMENT",
-          payload: {}
-        })
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key)) {
+        setScrollTopState(targetScrollTop);
       }
-    
+
+      appDispatch({
+        type: "SET_UPDATED_SEGMENT",
+        payload: {}
+      })
+    }
+
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
@@ -1533,7 +1536,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         checkPropagation,
         appState,
         appDispatch,
-        setNotConfirmed
+        setNotConfirmed,
       );
       if (res && res.length > 0) {
         setTranslationData(res);
@@ -1543,6 +1546,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
+          }
+          if (exec === 'lock') {
+            setRenderLock(!renderLock);
           }
         }
       }
@@ -2656,6 +2662,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           boxHeight={boxHeight}
           expanded={expanded}
           fileProgress={fileProgress}
+          renderLock={renderLock}
+          setIsLocked={setIsLocked}
         />
         {/* {JSON.stringify(appState.selectedSegments)} */}
         {/* </> */}
