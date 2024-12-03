@@ -2098,7 +2098,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e.preventDefault();
     const text: any = e.clipboardData.getData('text/plain');
 
-    if (text !== "") {
+    if (text !== "" && !row.isLocked) {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
       const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
