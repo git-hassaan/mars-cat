@@ -30,6 +30,11 @@ const TargetKeyDown = (
     }
   };
 
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
   // Merge Segments (Ctrl + M)
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
@@ -139,10 +144,12 @@ const TargetKeyDown = (
       ? appState.selectedSegments
       : [appState.selectedRow];
 
+    const mtpeService = getQueryParam('mtpe');
+
     if (appState.selectedSegments.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: selectedRows,
+        payload: { data: selectedRows, service: mtpeService },
       });
     } else {
       setNotConfirmed(true);

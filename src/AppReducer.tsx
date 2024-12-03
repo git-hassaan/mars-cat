@@ -1138,10 +1138,12 @@ const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rows
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToSave = action.payload;
+  const rowsToSave = action.payload?.data;
+  const service = action.payload?.service;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
+
   if (Array.isArray(rowsToSave)) {
     rowsToSave.forEach((row: any) => {
       if (!row.isLocked) {
@@ -1159,7 +1161,9 @@ const confirmData = (state: IAppState, action: IAction) => {
           );
 
           matchingRows.forEach((matchingRow: any) => {
-            matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+
+            // matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+            matchingRow.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
             let editorHTML: any = document.getElementById(
               "custom-editor" + matchingRow.id
@@ -1182,7 +1186,7 @@ const confirmData = (state: IAppState, action: IAction) => {
 
         }
         else {
-          row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+          row.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
           // update row target in case of loader
           // if (rowsToSave.length > 10) {
           let editorHTML: any = document.getElementById(
@@ -1193,7 +1197,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           }
         }
         // }
-        row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+        row.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
@@ -1204,7 +1208,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   }
   else {
     if (rowsToSave.isLocked === false) {
-      rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+      rowsToSave.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
       rowsToSave.isConfirmed = true;
       if (rowsToSave.isConfirmed === true) {
         updateConfirm = true;
