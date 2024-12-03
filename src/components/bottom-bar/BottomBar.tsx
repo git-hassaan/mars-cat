@@ -345,7 +345,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                 }
                                 {...a11yProps("verify")}
                             />
-                            {appState.selectedService.code == "proofreading" && (
+                            {(appState.selectedService.code == "proofreading" || appState.mtpeService) && (
                                 <Tab
                                     value="qaReport"
                                     label={

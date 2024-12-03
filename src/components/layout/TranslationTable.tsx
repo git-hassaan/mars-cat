@@ -1032,22 +1032,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [show]);
 
   useEffect(() => {
-      if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
-        const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
-        const targetScrollTop = selectedRowIndex * rowHeight;
-        const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
-        const firstPageCount: any = appState.data[visibleCount];
+    if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
+      const targetScrollTop = selectedRowIndex * rowHeight;
+      const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
+      const firstPageCount: any = appState.data[visibleCount];
 
-        if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key)) {
-          setScrollTopState(targetScrollTop);
-        }
-
-        appDispatch({
-          type: "SET_UPDATED_SEGMENT",
-          payload: {}
-        })
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key)) {
+        setScrollTopState(targetScrollTop);
       }
-    
+
+      appDispatch({
+        type: "SET_UPDATED_SEGMENT",
+        payload: {}
+      })
+    }
+
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
@@ -1203,7 +1203,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               segmentIds: appState.data.map((segment: any) => segment.id) || [],
               tl: targetLanguage?.toString(),
               projectId: headerData?.id || projectId?.toString(),
-              state: service === 'proofreading' ? 'reviewed' : 'translated'
+              state: appState.mtpeService ? 'translated' : service === 'proofreading' ? 'reviewed' : 'translated'
             }
           }
         });
@@ -1328,7 +1328,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         ...item,
         target: item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'),
       }));
-      
+
       const saveData = async () => {
         try {
           await SaveSegments({ variables: { data } });

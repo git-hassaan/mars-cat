@@ -444,7 +444,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }
 
     const [service, setService] = useState(serviceVal);
-    const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
+    const currentStatus = (appState.selectedService.code === "translation" || appState.mtpeService) ? t('common.translated') : t('common.reviewed');
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
         setOpen((prevOpen: any) => !prevOpen);
@@ -581,7 +581,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
         if (progressData) {
-            let segmentPercentage = appState.selectedService.code === "translation" ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
+            let segmentPercentage = (appState.selectedService.code === "translation" || appState.mtpeService) ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
 
             return <Box className={classes.progressBarStyles}>
                 <Box className={classes.progressStatus}>
@@ -672,7 +672,9 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             <Button color="inherit" onClick={handleClick}>
                                 {/*<LanguageIcon color="primary" fontSize="medium" />*/}
                                 <Box>
-                                    <Typography className={classes.headerFont} component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{service?.name}</Typography>
+                                    <Typography className={classes.headerFont} component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>
+                                        {appState.mtpeService ? t('header.translation') : service?.name}
+                                    </Typography>
                                 </Box>
                             </Button>
                             <Menu

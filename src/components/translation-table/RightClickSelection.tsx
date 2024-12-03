@@ -72,11 +72,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
     return false;
   };
 
-  const getQueryParam = (parameterName: any) => {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return urlSearchParams.get(parameterName);
-  };
-
   let rowsToConfirm: any = [];
 
   switch (exec) {
@@ -142,12 +137,10 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
         }
       });
 
-      const mtpeService = getQueryParam('mtpe');
-
       if (rowsToConfirm.length > 0) {
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { data: rowsToConfirm, service: mtpeService },
+          payload: rowsToConfirm,
         });
       } else {
         setNotConfirmed(true);
@@ -327,11 +320,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
           appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
         }
 
-        const mtpeService = getQueryParam('mtpe');
-
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { data: rowsToConfirm, service: mtpeService },
+          payload: rowsToConfirm,
         });
       } else {
         setNotConfirmed(true);

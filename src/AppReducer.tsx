@@ -54,6 +54,7 @@ export const initialState: IAppState = {
   hitClearAllSegments: 0,
   hitConfirmAllSegments: 0,
   updatedSegment: {},
+  mtpeService: 0,
 };
 
 let focus: any;
@@ -1138,8 +1139,8 @@ const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rows
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToSave = action.payload?.data;
-  const service = action.payload?.service;
+  const rowsToSave = action.payload;
+  const isMTPE = state.mtpeService;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
@@ -1163,7 +1164,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           matchingRows.forEach((matchingRow: any) => {
 
             // matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-            matchingRow.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+            matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
             let editorHTML: any = document.getElementById(
               "custom-editor" + matchingRow.id
@@ -1186,7 +1187,7 @@ const confirmData = (state: IAppState, action: IAction) => {
 
         }
         else {
-          row.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+          row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
           // update row target in case of loader
           // if (rowsToSave.length > 10) {
           let editorHTML: any = document.getElementById(
@@ -1197,7 +1198,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           }
         }
         // }
-        row.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+        row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
@@ -1208,7 +1209,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   }
   else {
     if (rowsToSave.isLocked === false) {
-      rowsToSave.state = service == 1 ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+      rowsToSave.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
       rowsToSave.isConfirmed = true;
       if (rowsToSave.isConfirmed === true) {
         updateConfirm = true;
@@ -1709,6 +1710,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
       }
     case "SET_UPDATED_SEGMENT":
       return setUpdatedSegment(state, action);
+
+    case "MTPE_SERVICE":
+      return {
+        ...state,
+        mtpeService: action.payload,
+      };
 
     default:
       return state;
