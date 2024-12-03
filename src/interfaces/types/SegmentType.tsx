@@ -75,4 +75,5 @@ export interface IAppState {
   hitConfirmAllSegments: any;
   updatedSegment: any;
   mtpeService: number;
+  fontSize:string;
 }

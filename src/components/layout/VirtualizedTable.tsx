@@ -499,6 +499,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
                                                     <TableCell
                                                         className="sourceText"
+                                                        style={{ fontSize: appState?.fontSize || "14px" }}
                                                         id={"source-td" + row.id}
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         suppressContentEditableWarning={true}
@@ -656,7 +657,11 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                     <TableCell
                                                         className="targetText"
                                                         id={"custom-editor" + row.id}
-                                                        style={getLanguageStyle(row.tl)}
+                                                        style={{
+                                                            ...getLanguageStyle(row.tl),
+                                                            fontSize: appState?.fontSize || "14px"
+                                                        }}
+
                                                         suppressContentEditableWarning={true}
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}

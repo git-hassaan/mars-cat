@@ -55,6 +55,7 @@ export const initialState: IAppState = {
   hitConfirmAllSegments: 0,
   updatedSegment: {},
   mtpeService: 0,
+  fontSize:""
 };
 
 let focus: any;
@@ -485,9 +486,10 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
         editor.fontSize = size + "px";
         sourceTd.fontSize = size + "px";
       }
+      state.fontSize = size + "px"
     });
   }
-  return state;
+  return { ...state };
 };
 
 const showCode = (state: IAppState, action: IAction) => {
