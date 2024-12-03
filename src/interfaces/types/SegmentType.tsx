@@ -74,4 +74,5 @@ export interface IAppState {
   acceptRejectCurrentPage: any;
   hitConfirmAllSegments: any;
   updatedSegment: any;
+  mtpeService: number;
 }

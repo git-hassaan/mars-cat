@@ -19,7 +19,8 @@
         "submitProject": "cn-Project Submitted Successfully",
         "submitTranslation": "cn-Submit Translation",
         "cancel": "cn-Cancel",
-        "yes": "cn-Yes"
+        "yes": "cn-Yes",
+        "translation": "cn-Translation"
     },
     "shortcuts": {
         "function": "cn-Function",
@@ -198,10 +199,10 @@
         "cancel": "cn-Cancel",
         "target": "cn-Target",
         "dispatchThisJob": "cn-Please return to the job details page on MarsCloud to dispatch this job.",
-        "tmInProgress":"cn-Pre-translation is in progress. Please wait.",
+        "tmInProgress": "cn-Pre-translation is in progress. Please wait.",
         "mtInProgress": "cn-Machine translation is in progress. Please wait.",
-        "applyPretranslationChanges":"cn-Apply Pre-Translation Changes",
-        "preTranslationPrompt":"cn-Pre-translation has successfully completed. Would you like to update the current table with new translation?"
+        "applyPretranslationChanges": "cn-Apply Pre-Translation Changes",
+        "preTranslationPrompt": "cn-Pre-translation has successfully completed. Would you like to update the current table with new translation?"
     },
     "menu": {
         "applyMT": "cn-Apply Machine Translation",

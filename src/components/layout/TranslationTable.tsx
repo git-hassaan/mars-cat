@@ -1206,7 +1206,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               segmentIds: appState.data.map((segment: any) => segment.id) || [],
               tl: targetLanguage?.toString(),
               projectId: headerData?.id || projectId?.toString(),
-              state: service === 'proofreading' ? 'reviewed' : 'translated'
+              state: appState.mtpeService ? 'translated' : service === 'proofreading' ? 'reviewed' : 'translated'
             }
           }
         });
@@ -1331,7 +1331,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         ...item,
         target: item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'),
       }));
-      
+
       const saveData = async () => {
         try {
           await SaveSegments({ variables: { data } });

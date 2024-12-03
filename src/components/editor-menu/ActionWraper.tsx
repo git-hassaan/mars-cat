@@ -432,12 +432,10 @@ const ActionWraper = ({
       selectedRows = appState.data;
     }
 
-    const mtpeService = getQueryParam('mtpe');
-
     if (selectedRows.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: { data: selectedRows, service: mtpeService },
+        payload: selectedRows,
       });
     } else {
       setNotConfirmed(true);
@@ -489,13 +487,9 @@ const ActionWraper = ({
 
     //   // Remove duplicate propagated ids from rowsToSave
     //   const uniqueRowsToSave = Array.from(new Set(rowsToSave));
-
-    const mtpeService = getQueryParam('mtpe');
-
     appDispatch({
       type: "CONFIRM_DATA",
-      payload: { data: appState.data, service: mtpeService },
-
+      payload: appState.data,
     });
 
     // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
