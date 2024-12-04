@@ -59,10 +59,11 @@ export const Authentication = (props: any) => {
     useEffect(() => {
 
         const accessToken = getUrlParameterValue('accessToken');
-
+        const refreshToken = getUrlParameterValue('RefreshToken');
         const cloudToken = getQueryParam('token');
         const cloudFirstname:any = getQueryParam('first_name');
         const email = getQueryParam('email');
+        const lastName = getUrlParameterValue('last_name');
 
         if (cloudToken) {
             setToken(cloudToken);
@@ -70,7 +71,16 @@ export const Authentication = (props: any) => {
             setToken(accessToken);
         }
 
-        if (!accessToken && !cloudToken) {
+        if (refreshToken && lastName) {
+            const url = localStorage.getItem('referer');
+            
+            if (url && typeof url != "undefined") {
+                localStorage.removeItem('referer');
+                window.location.href = url;
+            } 
+            // Save the token to localStorage
+            // localStorage.setItem('access_token', finalToken);
+        } else if (!accessToken && !cloudToken) {
             const token = localStorage.getItem('access_token');
 
             if (!token) {
