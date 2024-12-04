@@ -379,10 +379,13 @@ const undo = (state: IAppState) => {
 
     const row: any = document.getElementById("custom-editor" + lastUndo.id);
 
-    let rowHtml = row.innerHTML;
+    let rowHtml:any = '';
+    // let rowHtml = row.innerHTML;
 
-    // Find all img tags and replace them with their alt values using regEx
-    rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    if(row) {
+        // Find all img tags and replace them with their alt values using regEx
+        rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    }
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
