@@ -572,12 +572,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         },
     ];
 
-    // useEffect(() => {
-    // setTimeout(() => {
-    // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-    // }, 4500)
+    useEffect(() => {
+        setTimeout(() => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+        }, 4500)
 
-    // }, [data]);
+    }, [data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
