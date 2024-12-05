@@ -707,6 +707,14 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             handleInput(e, row)
                                                         }}
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
+
+                                                        onMouseDown={() =>
+                                                            appDispatch({
+                                                                type: "SET_SELECTED",
+                                                                payload: [row.id, row.key],
+                                                            })
+                                                        }
+
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onPaste={(e) => handlePasteText(e, row)}
                                                     >
