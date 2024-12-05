@@ -81,7 +81,9 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       temp.forEach((element: ISegment) => {
         // if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
 
-          console.log('tmpelement',element);
+          // console.log('tmpelement',element);
+          console.log('selected',selected);
+          console.log('appState.selectedSegments',appState.selectedSegments);
         if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = true;
 
