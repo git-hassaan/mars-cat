@@ -1040,9 +1040,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const targetScrollTop = selectedRowIndex * rowHeight;
       const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
       const firstPageCount: any = appState.data[visibleCount];
+      const container = document.getElementById('virtualized-table');
 
-      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key)) {
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key) && containerRef.current) {
         setScrollTopState(targetScrollTop);
+        if (container) {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth', // Optional for smooth scrolling
+          });
+        }
       }
 
       appDispatch({
