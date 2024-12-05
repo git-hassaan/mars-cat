@@ -88,11 +88,11 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     const handleSplit = () => {
         if (textFields.length > 1) {
 
-          // Blur triggers save call; wait for it to complete, then merge.
-          setTimeout(() => {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-            splitSegment();
-          }, 500);
+            // Blur triggers save call; wait for it to complete, then merge.
+            setTimeout(() => {
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+                splitSegment();
+            }, 500);
 
             closeModal();
         } else {
@@ -114,6 +114,10 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     });
                 }, 0);
             }
+        }
+        // Allow only left and right arrow keys
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            return; // Allow default behavior
         }
         else {
             e.preventDefault();
