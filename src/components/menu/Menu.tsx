@@ -280,25 +280,35 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (menuItem && menuItem.length > 0) {
       menuItem.forEach((item: any) => {
 
+        // Filter lock, unlock:
         if (isLocked === false || item.id === 1 || item.id === 12) {
           item.enable = 1
         } else {
           item.enable = 0
         }
 
-        if ((item.id === 15 || item.id === 17 || item.id === 16) && user_type === true) {
-          item.enable = 0
-        }
-        if (item.id === 14 && user_type === false) {
+        // MCE-1100: Hide Machine Translation button (Temporarily)
+        if (item.id === 3 || item.id === 4 || item.id === 5) {
           item.enable = 0
         }
 
+        // Filter merge, next text range:
         if ((item.id === 6 || item.id === 8) && getCurrentSegment() === 0) {
           item.enable = 0
         }
 
-        // MCE-1100: Hide Machine Translation button (Temporarily)
-        if (item.id === 3 || item.id === 4 || item.id === 5) {
+        // Filter translated:
+        if (item.id === 14 && user_type === false && !appState.mtpeService) {
+          item.enable = 0
+        }
+
+        // Filter reviewed:
+        if (item.id === 15 && (user_type === true || appState.mtpeService)) {
+          item.enable = 0
+        }
+
+        // Filter reject, approve:
+        if ((item.id === 15 || item.id === 17 || item.id === 16) && user_type === true && !appState.mtpeService) {
           item.enable = 0
         }
 

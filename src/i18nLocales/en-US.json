@@ -19,7 +19,8 @@
         "submitProject": "Project Submitted Successfully",
         "submitTranslation": "Submit Translation",
         "cancel": "Cancel",
-        "yes": "Yes"
+        "yes": "Yes",
+        "translation": "Translation"
     },
     "shortcuts": {
         "function": "Function",

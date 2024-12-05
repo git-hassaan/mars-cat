@@ -47,11 +47,24 @@ const Home = () => {
         PROJECT_DETAIL
     );
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
     useEffect(() => {
         let id = window.location.href.split('?projectId=')[1].split('&')[0];
         if (id != "" && typeof id != "undefined") {
             setProjectId(id);
         }
+
+        if (getQueryParam('mtpe')) {
+            dispatch({
+                type: "MTPE_SERVICE",
+                payload: parseInt(getQueryParam('mtpe') + "")
+            })
+        }
+
     }, [window.location.href]);
 
     useEffect(() => {
@@ -70,11 +83,6 @@ const Home = () => {
             setcurretPage(currentP);
         }
     }, [state.pagination]);
-
-    const getQueryParam = (parameterName: any) => {
-        const urlSearchParams = new URLSearchParams(window.location.search);
-        return urlSearchParams.get(parameterName);
-    };
 
     useEffect(() => {
         // ?id=202209231663918116

@@ -163,9 +163,12 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                     tmName: concordanceData[i].tmName
                 });
             }
-
-            if (headerData?.sl?.code.includes('zh-'))
+            
+            // Filter if source language is Chinese and search is from source
+            if (headerData?.sl?.code.includes('zh-') && flag === 's') {
                 dataRows = dataRows.filter((item: any) => item.target.includes(text) || item.source.includes(text));
+            }
+            
             setConcordanceData(dataRows);
             setLoading(false);
         }

@@ -38,6 +38,14 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 setSplitError(data.splitSegmentNew.error)
                 setSplitLimitAlert(true);
             } else {
+
+                if (data.splitSegmentNew?.sourceSegmentId && data.splitSegmentNew?.key) {
+                    appDispatch({
+                        type: "SET_UPDATED_SEGMENT",
+                        payload: { id: data.splitSegmentNew?.sourceSegmentId, key: data.splitSegmentNew?.key }
+                    })
+                }
+
                 if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
                     appDispatch({
                         type: "QUERY_EXECUTE_FILTERS",
@@ -49,8 +57,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                         payload: 1
                     });
                 }
-                // To unselect first segment after loader:
-                appDispatch({ type: "UNSET_SELECTED", })
+
             }
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -80,9 +87,13 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
     const handleSplit = () => {
         if (textFields.length > 1) {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-            splitSegment();
+            // Blur triggers save call; wait for it to complete, then merge.
+            setTimeout(() => {
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+                splitSegment();
+            }, 500);
+
             closeModal();
         } else {
             setSnackBarOpen(true);
@@ -103,6 +114,10 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     });
                 }, 0);
             }
+        }
+        // Allow only left and right arrow keys
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            return; // Allow default behavior
         }
         else {
             e.preventDefault();

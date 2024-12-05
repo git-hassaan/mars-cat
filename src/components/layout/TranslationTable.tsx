@@ -116,6 +116,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [restrictSave, setRestrictSave]: any = useState(false);
 
+  const [renderLock, setRenderLock]: any = useState(false);
+
+
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
 
@@ -618,7 +621,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-      console.log('init', process.env.REACT_APP_MERCURE_ENDPOINT);
 
       // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
       // console.log('topic',topic);
@@ -1036,17 +1038,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
       const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
       const targetScrollTop = selectedRowIndex * rowHeight;
-      console.log("targetScrollTop: ", targetScrollTop)
-      if (targetScrollTop >= 0) {
+      const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
+      const firstPageCount: any = appState.data[visibleCount];
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key) && containerRef.current) {
         setScrollTopState(targetScrollTop);
+        if (container) {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth', // Optional for smooth scrolling
+          });
+        }
       }
+
+      appDispatch({
+        type: "SET_UPDATED_SEGMENT",
+        payload: {}
+      })
     }
+
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
-      console.log("newScrollTop: ", newScrollTop)
       setScrollTopState(newScrollTop);
     }
   }, []);
@@ -1197,7 +1213,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               segmentIds: appState.data.map((segment: any) => segment.id) || [],
               tl: targetLanguage?.toString(),
               projectId: headerData?.id || projectId?.toString(),
-              state: service === 'proofreading' ? 'reviewed' : 'translated'
+              state: appState.mtpeService ? 'translated' : service === 'proofreading' ? 'reviewed' : 'translated'
             }
           }
         });
@@ -1317,6 +1333,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
       setSave(false);
       setLoad(true);
+
+      data = data.map(item => ({
+        ...item,
+        target: item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'),
+      }));
 
       const saveData = async () => {
         try {
@@ -1527,7 +1548,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         checkPropagation,
         appState,
         appDispatch,
-        setNotConfirmed
+        setNotConfirmed,
       );
       if (res && res.length > 0) {
         setTranslationData(res);
@@ -1537,6 +1558,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
+          }
+          if (exec === 'lock') {
+            setRenderLock(!renderLock);
           }
         }
       }
@@ -2081,7 +2105,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e.preventDefault();
     const text: any = e.clipboardData.getData('text/plain');
 
-    if (text !== "") {
+    if (text !== "" && !row.isLocked) {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
       const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2565,7 +2589,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           ))}
 
-        {/* {appState.data && JSON.stringify(appState.data[0])} */}
         <VirtualizedTable
           // data props:
           translationData={translationData}
@@ -2651,6 +2674,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           boxHeight={boxHeight}
           expanded={expanded}
           fileProgress={fileProgress}
+          renderLock={renderLock}
+          setIsLocked={setIsLocked}
         />
         {/* {JSON.stringify(appState.selectedSegments)} */}
         {/* </> */}

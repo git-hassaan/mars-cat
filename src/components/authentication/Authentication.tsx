@@ -28,7 +28,6 @@ export const Authentication = (props: any) => {
             // setData(data);
             localStorage.setItem('access_token', token);
 
-            console.log('res',data);
             // const cloudToken = getQueryParam('token');
 
             // if (!cloudToken) {
@@ -60,10 +59,11 @@ export const Authentication = (props: any) => {
     useEffect(() => {
 
         const accessToken = getUrlParameterValue('accessToken');
-
+        const refreshToken = getUrlParameterValue('RefreshToken');
         const cloudToken = getQueryParam('token');
         const cloudFirstname:any = getQueryParam('first_name');
         const email = getQueryParam('email');
+        const lastName = getUrlParameterValue('last_name');
 
         if (cloudToken) {
             setToken(cloudToken);
@@ -71,10 +71,16 @@ export const Authentication = (props: any) => {
             setToken(accessToken);
         }
 
-        console.log('accessToken',accessToken);
-        console.log('cloudFirstname',cloudFirstname);
-        console.log('cloudToken',cloudToken);
-        if (!accessToken && !cloudToken) {
+        if (refreshToken && lastName) {
+            const url = localStorage.getItem('referer');
+            
+            if (url && typeof url != "undefined") {
+                localStorage.removeItem('referer');
+                window.location.href = url;
+            } 
+            // Save the token to localStorage
+            // localStorage.setItem('access_token', finalToken);
+        } else if (!accessToken && !cloudToken) {
             const token = localStorage.getItem('access_token');
 
             if (!token) {
@@ -86,7 +92,6 @@ export const Authentication = (props: any) => {
                 // dispatch(setAuth(token));
             }
         } else if (!accessToken && cloudToken) {
-            console.log('token', cloudToken);
             if (localStorage.getItem('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
                 localStorage.setItem('access_token', cloudToken);
                 localStorage.setItem('first_name', cloudFirstname?cloudFirstname:'');
