@@ -173,8 +173,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
             setTimeout(() => {
-                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-            }, 500);
+                // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+            }, 1000);
         },
     });
 
@@ -572,9 +572,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         },
     ];
 
-    useEffect(() => {
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-    }, [data]);
+    // useEffect(() => {
+    // setTimeout(() => {
+    // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+    // }, 4500)
+
+    // }, [data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
