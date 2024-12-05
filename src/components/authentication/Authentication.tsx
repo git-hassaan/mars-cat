@@ -64,6 +64,7 @@ export const Authentication = (props: any) => {
         const cloudFirstname:any = getQueryParam('first_name');
         const email = getQueryParam('email');
         const lastName = getUrlParameterValue('last_name');
+        const username = getUrlParameterValue('username');
 
         if (cloudToken) {
             setToken(cloudToken);
@@ -71,13 +72,22 @@ export const Authentication = (props: any) => {
             setToken(accessToken);
         }
 
-        if (refreshToken && lastName) {
+        if (username && !refreshToken && !accessToken && !cloudToken) {
             const url = localStorage.getItem('referer');
             
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
                 window.location.href = url;
             } 
+            // Save the token to localStorage
+            // localStorage.setItem('access_token', finalToken);
+        } else if (refreshToken && lastName) {
+            const url = localStorage.getItem('referer');
+
+            if (url && typeof url != "undefined") {
+                localStorage.removeItem('referer');
+                window.location.href = url;
+            }
             // Save the token to localStorage
             // localStorage.setItem('access_token', finalToken);
         } else if (!accessToken && !cloudToken) {
