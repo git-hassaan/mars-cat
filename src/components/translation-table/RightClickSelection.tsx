@@ -77,17 +77,19 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   switch (exec) {
 
     case 'lock':
-      console.log('tmp',temp);
+
+      let rowsToLock: any = [];
+
       temp.forEach((element: ISegment) => {
         // if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
 
-          // console.log('tmpelement',element);
-          console.log('selected',selected);
-          console.log('appState.selectedSegments',appState.selectedSegments);
+
         if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
+
+          rowsToLock.push(element.id);
+
           element.isLocked = true;
 
-            console.log('tmpelementlocked');
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor) {
             editor.contentEditable = "true";
@@ -96,8 +98,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
             // const hasDiv = editor.innerHTML.includes('<div>');
             const isNotDisable = !editor.innerHTML.includes('<div class="disableInput">');
-
-            console.log('isNotDisable');
 
             if (isNotDisable) {
               if (isEmpty) {
@@ -115,14 +115,15 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             }
           }
         }
-
-
       });
       ret = temp;
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
       }, 500);
 
+      setTimeout(() => {
+        appDispatch({ type: "UPDATE_LOCK_STATUS", payload: { rowsToLock, isLocked: true } })
+      }, 500);
       break;
 
     case 'unlock':

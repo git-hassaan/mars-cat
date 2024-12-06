@@ -26,7 +26,7 @@ const TargetKeyDown = (
       setTimeout(() => {
         // divToFocus.blur();
         divToFocus.focus();
-      }, 1000);
+      }, 100);
     }
   };
 
