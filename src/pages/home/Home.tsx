@@ -257,6 +257,8 @@ const Home = () => {
                                 preTranslateStatus={preTranslateStatus}
                                 setPreTranslateStatus={setPreTranslateStatus}
                                 tmInProgress={progressData}
+                                searchedId={searchedId}
+
                             />
                         </>
                     </Box>

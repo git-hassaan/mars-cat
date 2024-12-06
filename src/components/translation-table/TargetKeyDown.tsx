@@ -232,7 +232,7 @@ const TargetKeyDown = (
   if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey)) {
 
     event?.preventDefault()
-    const { totalPages, currentPage } = appState.pagination[0];
+    const { totalPages, currentPage } = appState.pagination;
 
     if (code === 38 && currentPage !== 1) {
       // Previous Page

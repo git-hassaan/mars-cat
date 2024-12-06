@@ -1613,7 +1613,7 @@ const convertData = (state: IAppState, action: IAction) => {
   let isFromReplace = action.isFromReplace;
   let segments = action.segments;
   let pagination = action.pagination;
-  let currentPage = pagination?.currentPage;
+  let currentPage = pagination[0]?.currentPage;
 
   if (isFromReplace) {
     data = action.replacedData
