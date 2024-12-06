@@ -56,7 +56,10 @@ interface IProps {
   setNotConfirmed: Function;
   setTempPage: Function;
   preTranslateStatus: any,
-  setPreTranslateStatus: any
+  setPreTranslateStatus: any,
+  rowsPerPage: any,
+  searchedId: any,
+  currentPage: any
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -77,7 +80,10 @@ const ActionWraper = ({
   setNotConfirmed,
   setTempPage,
   preTranslateStatus,
-  setPreTranslateStatus
+  setPreTranslateStatus,
+  rowsPerPage,
+  searchedId,
+  currentPage
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -1249,7 +1255,7 @@ const ActionWraper = ({
       </Card>
 
       {splitModalOpen &&
-        <SplitSegment setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
+        <SplitSegment currentPage={currentPage} projectId={headerData?.id} searchedId={searchedId} rowsPerPage={rowsPerPage} setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
       }
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>

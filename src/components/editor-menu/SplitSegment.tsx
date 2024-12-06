@@ -10,7 +10,7 @@ import { renderTags } from 'src/helpers';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 
-export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError }: any) {
+export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError, rowsPerPage, searchedId, projectId, currentPage }: any) {
 
     const classes = useStyles();
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
@@ -23,13 +23,46 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         handleError,
     } = useErrorHandler();
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
+    let startVal = getQueryParam('start');
+    let endVal = getQueryParam('end');
+
+    let start = null;
+    let end = null;
+
+    if (startVal && typeof startVal !== "undefined") {
+        start = parseInt(startVal);
+    }
+
+    if (endVal && typeof endVal !== "undefined") {
+        end = parseInt(endVal);
+    }
+
     const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
         errorPolicy: 'all',
         variables: {
             data: {
                 segmentId: appState.selectedRow.id,
                 newSegments: textFields,
-                tl: appState.selectedLanguage
+                tl: appState.selectedLanguage,
+                segmentPayload: {
+                    id: searchedId || 0,
+                    fileId: +appState.selectedFile.id,
+                    projectId: projectId,
+                    tl: appState.selectedLanguage,
+                    perPage: rowsPerPage,
+                    currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
+                    source: appState.searchFilters?.source,
+                    target: appState.searchFilters?.target,
+                    caseSensitive: appState.searchFilters?.case,
+                    segmentFilters: appState.segmentFilters,
+                    start: start,
+                    end: end
+                }
             }
         },
         onCompleted: (data: any) => {
@@ -46,18 +79,47 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     })
                 }
 
-                if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-                    appDispatch({
-                        type: "QUERY_EXECUTE_FILTERS",
-                        payload: 2
-                    });
-                } else {
-                    appDispatch({
-                        type: "QUERY_EXECUTE_FILTERS",
-                        payload: 1
+                let temp: any = [];
+                let segments = data.splitSegmentNew?.segmentsResponse?.segments;
+                let pagination = data.splitSegmentNew?.segmentsResponse?.pagination;
+                let currentPage = pagination?.currentPage;
+
+                if (segments) {
+                    segments.forEach((segments: any, idx: number) => {
+                        let segmentCount = 1;
+                        if (currentPage === 1) {
+                            segmentCount = currentPage * (idx + 1);
+                        } else {
+
+                            segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+                        }
+                        let segments_data = {
+                            id: segments?.sSegmentId,
+                            key: segments?.key,
+                            segmentCount: segmentCount,
+                            isPropagationOn: segments.isPropagationOn,
+                            source: segments.source,
+                            sourcePlain: segments.sourcePlain,
+                            target: segments.target,
+                            state: segments.state,
+                            isLocked: segments.isLocked,
+                            tSegmentId: segments.tSegmentId,
+                            sSegmentId: segments.sSegmentId,
+                            tl: appState.selectedLanguage,
+                            tStatusType: segments.tStatusType,
+                            tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+                        }
+                        temp.push(segments_data)
                     });
                 }
 
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: temp,
+                    pagination: data.splitSegmentNew.segmentsResponse.pagination,
+                    searchCounts: data.splitSegmentNew.segmentsResponse.searchCounts,
+                    segments: data.splitSegmentNew.segmentsResponse.segments,
+                })
             }
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
