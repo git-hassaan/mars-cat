@@ -344,9 +344,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                     end = parseInt(endVal);
                 }
 
-                appDispatch({
-                    type: 'EMPTY_DATA'
-                })
+                if (!appState.updatedSegment?.id) {
+                    appDispatch({
+                        type: 'EMPTY_DATA'
+                    })
+                }
+
 
                 GetFileSegmentsByLanguage({
                     variables: {
@@ -577,9 +580,9 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     ];
 
     useEffect(() => {
-        if(appState.data.length > 0) {
+        if (appState.data.length > 0) {
             setTimeout(() => {
-                appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: false});
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
             }, 6500)
         }
     }, [appState.data]);
