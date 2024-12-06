@@ -160,15 +160,16 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                     created_by: concordanceData[i].contributor,
                     source: concordanceData[i].sourceText,
                     target: concordanceData[i].translatedText,
-                    tmName: concordanceData[i].tmName
+                    tmName: concordanceData[i].tmName,
+                    tbName: concordanceData[i].tmName
                 });
             }
-            
+
             // Filter if source language is Chinese and search is from source
             if (headerData?.sl?.code.includes('zh-') && flag === 's') {
                 dataRows = dataRows.filter((item: any) => item.target.includes(text) || item.source.includes(text));
             }
-            
+
             setConcordanceData(dataRows);
             setLoading(false);
         }
@@ -274,6 +275,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                                                         dangerouslySetInnerHTML={{
                                                             __html: renderTags(row.target),
                                                         }} />
+
+                                                    <TableCell className={classes.typeCell}>{typeof row.tmName === "string" ? 'TM' : 'TB'}</TableCell>
+
                                                 </TableRow>
                                             ))}
                                         </TableBody>
