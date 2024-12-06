@@ -358,7 +358,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (!appState.updatedSegment?.id) {
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      }
 
     }, onError: (error: any) => {
       // setSaveErrors(true);
