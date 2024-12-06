@@ -1617,6 +1617,11 @@ const AppReducer = (state: IAppState, action: IAction) => {
         segments: action.segments,
         translationDataLoading: false
       };
+    case "EMPTY_DATA":
+      return {
+        ...state,
+        data: [],
+      };
     case "CONFIRM_DATA":
       return confirmData(state, action);
     case "CONFIRM_BIT_UPDATE":

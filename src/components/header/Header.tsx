@@ -345,11 +345,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 }
 
                 appDispatch({
-                    type: 'CONVERT_DATA',
-                    payload: [],
-                    pagination: null,
-                    searchCounts: null,
-                    segments: [],
+                    type: 'EMPTY_DATA'
                 })
 
                 GetFileSegmentsByLanguage({
