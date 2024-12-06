@@ -26,9 +26,12 @@ interface IProps {
   setNotConfirmed: Function;
   setTempPage: Function;
   preTranslateStatus: any,
-  setPreTranslateStatus: any
+  setPreTranslateStatus: any,
+  rowsPerPage: any,
+  searchedId: any,
+  currentPage: any
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage, preTranslateStatus, setPreTranslateStatus }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage, preTranslateStatus, setPreTranslateStatus, rowsPerPage, searchedId, currentPage }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -63,6 +66,21 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     return urlSearchParams.get(parameterName);
   };
 
+  let startVal = getQueryParam('start');
+  let endVal = getQueryParam('end');
+
+  let start = null;
+  let end = null;
+
+  if (startVal && typeof startVal !== "undefined") {
+    start = parseInt(startVal);
+  }
+
+  if (endVal && typeof endVal !== "undefined") {
+    end = parseInt(endVal);
+  }
+
+
   const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
     errorPolicy: 'all',
     variables: {
@@ -71,6 +89,20 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         key: appState.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
+        segmentPayload: {
+          id: searchedId || 0,
+          fileId: +appState.selectedFile.id,
+          projectId: headerData?.id,
+          tl: appState.selectedLanguage,
+          perPage: rowsPerPage,
+          currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
+          source: appState.searchFilters?.source,
+          target: appState.searchFilters?.target,
+          caseSensitive: appState.searchFilters?.case,
+          segmentFilters: appState.segmentFilters,
+          start: start,
+          end: end
+        }
       }
     },
     onCompleted: (data: any) => {
@@ -89,17 +121,15 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
           })
         }
 
-        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 2
-          });
-        } else {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 1
-          });
-        }
+        appDispatch({
+          type: 'CONVERT_DATA',
+          isFromReplace: false,
+          replacedData: [],
+          pagination: data.mergeSegment.segmentsResponse.pagination,
+          searchCounts: data.mergeSegment.segmentsResponse.searchCounts,
+          segments: data.mergeSegment.segmentsResponse.segments,
+          rowsPerPage: rowsPerPage
+        })
 
       }
     }, onError: (error: any) => {
@@ -260,6 +290,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             setTempPage={setTempPage}
             preTranslateStatus={preTranslateStatus}
             setPreTranslateStatus={setPreTranslateStatus}
+            rowsPerPage={rowsPerPage}
+            searchedId={searchedId}
+            currentPage={currentPage}
           />
         }
       }
@@ -306,6 +339,9 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             setTempPage={setTempPage}
             preTranslateStatus={preTranslateStatus}
             setPreTranslateStatus={setPreTranslateStatus}
+            rowsPerPage={rowsPerPage}
+            searchedId={searchedId}
+            currentPage={currentPage}
           />
         }
       }

@@ -67,51 +67,16 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
         let currentPage = pagination?.currentPage;
 
         if (segments) {
-            segments.forEach((segments: any, idx: number) => {
-                let segmentCount = 1;
-                if (currentPage === 1) {
-                    segmentCount = currentPage * (idx + 1);
-                } else {
 
-                    segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
-                }
-                let segments_data = {
-                    id: segments?.sSegmentId,
-                    key: segments?.key,
-                    segmentCount: segmentCount,
-                    isPropagationOn: segments.isPropagationOn,
-                    source: segments.source,
-                    sourcePlain: segments.sourcePlain,
-                    target: segments.target,
-                    state: segments.state,
-                    //  words: segments.words,
-                    isLocked: segments.isLocked,
-                    tSegmentId: segments.tSegmentId,
-                    sSegmentId: segments.sSegmentId,
-                    tl: language?.code,
-                    tStatusType: segments.tStatusType,
-                    tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
-                }
-                temp.push(segments_data)
-            });
-            // console.log('temp ==> ', JSON.stringify(temp, null, 4));
             appDispatch({
                 type: 'CONVERT_DATA',
-                payload: temp,
-                pagination: [pagination],
-                searchCounts: searchCounts,
-                segments: segments,
+                isFromReplace: false,
+                replacedData: [],
+                pagination: data1?.getFileSegmentsByLanguage?.pagination,
+                searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
+                segments: data1?.getFileSegmentsByLanguage?.segments,
             })
 
-
-        } else {
-            // axios.get(`/assets/json/english.json`)
-            //     .then((res: any) => {
-            //         appDispatch({
-            //             type: 'CONVERT_DATA',
-            //             payload: res.data.segments
-            //         })
-            //     })
         }
     }
 

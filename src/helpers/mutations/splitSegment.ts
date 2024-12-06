@@ -6,7 +6,41 @@ const SPLIT_SEGMENT = gql`mutation splitSegmentNew($data: SplitSegmentNewRequest
       key
       status
       error
-  }
+      segmentsResponse{
+        pagination {    
+          totalPages
+          currentPage
+          totalRecords
+        }
+        searchCounts { 
+          source
+          target
+          total
+        }
+        segments {
+          sSegmentId
+          tSegmentId
+          key
+          source
+          sourcePlain
+          target
+          words
+          state
+          isLocked
+          isPropagationOn
+          tStatusType
+          tStatusValue
+          isAT
+          verifyResult {
+            level
+            type
+            message
+          }
+        }
+      }
+     
+      }
+  
  
   }`;
 

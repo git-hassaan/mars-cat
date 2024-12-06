@@ -222,6 +222,9 @@ const Home = () => {
                                 setTempPage={setTempPage}
                                 preTranslateStatus={preTranslateStatus}
                                 setPreTranslateStatus={setPreTranslateStatus}
+                                rowsPerPage={rowsPerPage}
+                                searchedId={searchedId}
+                                currentPage={currentPage}
                             />
                             <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
@@ -254,6 +257,8 @@ const Home = () => {
                                 preTranslateStatus={preTranslateStatus}
                                 setPreTranslateStatus={setPreTranslateStatus}
                                 tmInProgress={progressData}
+                                searchedId={searchedId}
+
                             />
                         </>
                     </Box>

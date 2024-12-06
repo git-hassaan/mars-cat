@@ -11,6 +11,9 @@ interface IAction {
   pagination?: any;
   searchCounts?: any;
   segments?: any;
+  rowsPerPage?: any;
+  isFromReplace?: boolean;
+  replacedData?: any;
 }
 
 export const initialState: IAppState = {
@@ -1603,20 +1606,63 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+
+const convertData = (state: IAppState, action: IAction) => {
+
+  let data: any = [];
+  let isFromReplace = action.isFromReplace;
+  let segments = action.segments;
+  let pagination = action.pagination;
+  let currentPage = pagination[0]?.currentPage;
+
+  if (isFromReplace) {
+    data = action.replacedData
+  }
+  else if (segments) {
+    segments.forEach((segments: any, idx: number) => {
+      let segmentCount = 1;
+      if (currentPage === 1) {
+        segmentCount = currentPage * (idx + 1);
+      } else {
+        segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
+      }
+      let segments_data = {
+        id: segments?.sSegmentId,
+        key: segments?.key,
+        segmentCount: segmentCount,
+        isPropagationOn: segments.isPropagationOn,
+        source: segments.source,
+        sourcePlain: segments.sourcePlain,
+        target: segments.target,
+        state: segments.state,
+        isLocked: segments.isLocked,
+        tSegmentId: segments.tSegmentId,
+        sSegmentId: segments.sSegmentId,
+        tl: state.selectedLanguage,
+        tStatusType: segments.tStatusType,
+        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+      }
+      data.push(segments_data)
+    });
+  }
+
+  return {
+    ...state,
+    data: data,
+    selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
+    selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
+    selectedSegments: [data.find((row: any) => row.id === state.updatedSegment.id) || data[0]],
+    pagination: pagination,
+    searchCounts: action.searchCounts,
+    segments: segments,
+    translationDataLoading: false
+  };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
-      return {
-        ...state,
-        data: action.payload,
-        selected: action.payload.find((row: any) => row.id === state.updatedSegment.id)?.id || action.payload[0]?.id,
-        selectedRow: action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0],
-        selectedSegments: [action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0]],
-        pagination: action.pagination,
-        searchCounts: action.searchCounts,
-        segments: action.segments,
-        translationDataLoading: false
-      };
+      return convertData(state, action);
     case "EMPTY_DATA":
       return {
         ...state,
