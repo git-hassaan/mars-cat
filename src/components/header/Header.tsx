@@ -344,6 +344,14 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                     end = parseInt(endVal);
                 }
 
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    payload: [],
+                    pagination: null,
+                    searchCounts: null,
+                    segments: [],
+                })
+
                 GetFileSegmentsByLanguage({
                     variables: {
                         id: searchedId || 0,
@@ -573,11 +581,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     ];
 
     useEffect(() => {
-        setTimeout(() => {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-        }, 4500)
-
-    }, [data]);
+        if(appState.data.length > 0) {
+            setTimeout(() => {
+                appDispatch({type: "SET_TRANSLATION_DATA_LOADING", payload: false});
+            }, 6500)
+        }
+    }, [appState.data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
