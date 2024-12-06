@@ -812,13 +812,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       appDispatch({
         type: 'CONVERT_DATA',
-        payload: appState.data,
+        isFromReplace: true,
+        replacedData: appState.data,
         pagination: data.replaceSegmentTranslation.getFileSegmentsByLanguage.pagination,
         searchCounts: data.replaceSegmentTranslation.getFileSegmentsByLanguage.searchCounts,
         segments: data.replaceSegmentTranslation.getFileSegmentsByLanguage.segments,
       })
-
-
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 

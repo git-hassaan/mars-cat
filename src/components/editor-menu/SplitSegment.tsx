@@ -79,46 +79,14 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     })
                 }
 
-                let temp: any = [];
-                let segments = data.splitSegmentNew?.segmentsResponse?.segments;
-                let pagination = data.splitSegmentNew?.segmentsResponse?.pagination;
-                let currentPage = pagination?.currentPage;
-
-                if (segments) {
-                    segments.forEach((segments: any, idx: number) => {
-                        let segmentCount = 1;
-                        if (currentPage === 1) {
-                            segmentCount = currentPage * (idx + 1);
-                        } else {
-
-                            segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
-                        }
-                        let segments_data = {
-                            id: segments?.sSegmentId,
-                            key: segments?.key,
-                            segmentCount: segmentCount,
-                            isPropagationOn: segments.isPropagationOn,
-                            source: segments.source,
-                            sourcePlain: segments.sourcePlain,
-                            target: segments.target,
-                            state: segments.state,
-                            isLocked: segments.isLocked,
-                            tSegmentId: segments.tSegmentId,
-                            sSegmentId: segments.sSegmentId,
-                            tl: appState.selectedLanguage,
-                            tStatusType: segments.tStatusType,
-                            tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
-                        }
-                        temp.push(segments_data)
-                    });
-                }
-
                 appDispatch({
                     type: 'CONVERT_DATA',
-                    payload: temp,
+                    isFromReplace: false,
+                    replacedData: [],
                     pagination: data.splitSegmentNew.segmentsResponse.pagination,
                     searchCounts: data.splitSegmentNew.segmentsResponse.searchCounts,
                     segments: data.splitSegmentNew.segmentsResponse.segments,
+                    rowsPerPage: rowsPerPage
                 })
             }
         }, onError: (error: any) => {
