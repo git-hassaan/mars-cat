@@ -166,6 +166,23 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const updateLockStatus = (state: IAppState, action: IAction) => {
+
+  let rowsToLock = action?.payload.rowsToLock;
+  let isLocked = action?.payload.isLocked;
+
+  state.data.map((row: ISegment) => {
+
+    if (rowsToLock.includes(row.id)) {
+      row.isLocked = isLocked;
+    }
+  });
+
+  // state.data = updatedData;
+
+  return { ...state };
+};
+
 const setFilters = (state: IAppState, action: IAction) => {
 
   state.searchFilters = action?.payload;
@@ -1679,6 +1696,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+    case "UPDATE_LOCK_STATUS":
+      return updateLockStatus(state, action);
 
     case "UPDATE_PROPAGATION":
       return updatePropagation(state, action);
