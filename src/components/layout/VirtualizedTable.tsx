@@ -696,6 +696,8 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             } else {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
+                                                                appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
+
                                                                 await onSaveSegments(virtualizedData[ind], 0);
                                                                 setLastFocusedRow(row.id);
                                                             }

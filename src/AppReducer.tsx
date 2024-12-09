@@ -156,10 +156,15 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
   let updatedTranslation = action?.payload.target;
   let id = action?.payload.id;
   let updatedData: any = [];
+  const rowDoc = document.getElementById('custom-editor' + id)
   state.data.map((row: ISegment) => {
 
     if (row.id === id) {
-      row.target = updatedTranslation;
+      if (rowDoc) {
+        row.target = rowDoc.innerHTML;
+      } else {
+        row.target = updatedTranslation;
+      }
     }
     // updatedData.push(row);
   });
