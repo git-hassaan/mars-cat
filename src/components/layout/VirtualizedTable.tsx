@@ -59,7 +59,6 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
             const existingRow = translationData.find((row: any) => row.id === item.id);
             if (existingRow) {
                 existingRow.state = item.state;
-                existingRow.isLocked = item.isLocked;
             }
             return existingRow || item;
         });
