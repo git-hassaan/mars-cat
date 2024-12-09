@@ -20,7 +20,7 @@ export const initialState: IAppState = {
   undoHistory: [],
   redoHistory: [],
   data: [],
-  pagination: [],
+  pagination: {},
   segments: [],
   segmentId: [],
   showCode: false,
@@ -1410,7 +1410,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
-  const currentPage: any = state.pagination[0]?.currentPage;
+  const currentPage: any = state.pagination?.currentPage;
   const processedRows = (currentPage - 1) * 500; // Assuming 500 rows per page
 
   state.data?.forEach((row: any, index: number) => {
@@ -1613,7 +1613,7 @@ const convertData = (state: IAppState, action: IAction) => {
   let isFromReplace = action.isFromReplace;
   let segments = action.segments;
   let pagination = action.pagination;
-  let currentPage = pagination[0]?.currentPage;
+  let currentPage = pagination?.currentPage;
 
   if (isFromReplace) {
     data = action.replacedData
