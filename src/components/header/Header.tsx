@@ -611,7 +611,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
-                {progressData?.getFileProgress?.totalSegments !== progressData?.getFileProgress?.totalSegmentsOriginal &&
+                {progressData?.getFileProgress?.totalSegments < progressData?.getFileProgress?.totalSegmentsOriginal &&
                     <Box className={classes.loadingProgressStatus}>
                         <Typography component={'span'} variant="body2"
                             className={classes.loadingStyle}>Loading Segments...</Typography>
