@@ -76,9 +76,9 @@ const Home = () => {
     }, [scrollValue]);
 
     useEffect(() => {
-        if (state?.pagination && state?.pagination[0]) {
-            let totalP = state?.pagination[0]?.totalPages;
-            let currentP = state.pagination[0].currentPage;
+        if (state?.pagination && state?.pagination) {
+            let totalP = state?.pagination?.totalPages;
+            let currentP = state.pagination.currentPage;
             settotalPages(parseInt(totalP));
             setcurretPage(currentP);
         }
