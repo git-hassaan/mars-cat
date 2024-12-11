@@ -36,14 +36,16 @@ interface IProps {
 	setSearchedId: Function,
 	fileProgress: any,
 	preTranslateStatus: any,
-	setPreTranslateStatus: any
+	setPreTranslateStatus: any,
 	tmInProgress: any,
+	searchedId: any,
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
 	currentPage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
-	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress }: IProps) => {
+	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
+	searchedId }: IProps) => {
 
 	useEffect(() => {
 		setTimeout(() => {
@@ -93,6 +95,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						preTranslateStatus={preTranslateStatus}
 						setPreTranslateStatus={setPreTranslateStatus}
 						tmInProgress={tmInProgress}
+						searchedId={searchedId}
 					/>
 
 				</Grid>

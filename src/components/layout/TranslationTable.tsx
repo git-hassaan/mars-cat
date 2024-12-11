@@ -93,13 +93,14 @@ interface IProps {
   fileProgress: any,
   preTranslateStatus: any,
   setPreTranslateStatus: any,
-  tmInProgress: any
+  tmInProgress: any,
+  searchedId: any
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
   actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress }: IProps) => {
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId }: IProps) => {
   const classes = useStyles({});
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -358,7 +359,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      // if (!appState.updatedSegment?.id) {
+      //   appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      // }
 
     }, onError: (error: any) => {
       // setSaveErrors(true);
@@ -552,6 +556,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return 0;
   }
 
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
+  const startVal = getQueryParam('start');
+
+  const endVal = getQueryParam('end');
+
+  let startParam: any = null;
+  let endParam: any = null;
+
+  if (typeof startVal != "undefined" && startVal) {
+    startParam = parseInt(startVal);
+  }
+  if (typeof endVal != "undefined" && endVal) {
+    endParam = parseInt(endVal);
+  }
+
+
   const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
     errorPolicy: 'all',
     variables: {
@@ -560,6 +584,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         key: appState.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
+        segmentPayload: {
+          id: searchedId || 0,
+          fileId: +appState.selectedFile.id,
+          projectId: headerData?.id,
+          tl: appState.selectedLanguage,
+          perPage: rowsPerPage,
+          currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
+          source: appState.searchFilters?.source,
+          target: appState.searchFilters?.target,
+          caseSensitive: appState.searchFilters?.case,
+          segmentFilters: appState.segmentFilters,
+          start: startParam,
+          end: endParam
+        }
       }
     },
     onCompleted: (data: any) => {
@@ -735,7 +773,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     const handlePaginationShortcut = (event: KeyboardEvent) => {
       const code = event?.keyCode;
-      const { currentPage, totalPages }: any = appState?.pagination[0];
+      const { currentPage, totalPages }: any = appState?.pagination;
 
       if (currentPage && totalPages) {
         if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
@@ -809,13 +847,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       appDispatch({
         type: 'CONVERT_DATA',
-        payload: appState.data,
+        isFromReplace: true,
+        replacedData: appState.data,
         pagination: data.replaceSegmentTranslation.getFileSegmentsByLanguage.pagination,
         searchCounts: data.replaceSegmentTranslation.getFileSegmentsByLanguage.searchCounts,
         segments: data.replaceSegmentTranslation.getFileSegmentsByLanguage.segments,
       })
-
-
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -1178,25 +1215,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       mark.outerHTML = mark.innerHTML;
     });
     return newContent.documentElement.outerHTML;
-  }
-
-  const getQueryParam = (parameterName: any) => {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return urlSearchParams.get(parameterName);
-  };
-
-  const startVal = getQueryParam('start');
-
-  const endVal = getQueryParam('end');
-
-  let startParam: any = null;
-  let endParam: any = null;
-
-  if (typeof startVal != "undefined" && startVal) {
-    startParam = parseInt(startVal);
-  }
-  if (typeof endVal != "undefined" && endVal) {
-    endParam = parseInt(endVal);
   }
 
   const handleConfirmSegments = () => {

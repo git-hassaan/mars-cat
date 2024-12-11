@@ -77,10 +77,19 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   switch (exec) {
 
     case 'lock':
+
+      let rowsToLock: any = [];
+
       temp.forEach((element: ISegment) => {
         // if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
+
+
         if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
+
+          rowsToLock.push(element.id);
+
           element.isLocked = true;
+
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor) {
             editor.contentEditable = "true";
@@ -106,14 +115,15 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
             }
           }
         }
-
-
       });
       ret = temp;
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
       }, 500);
 
+      setTimeout(() => {
+        appDispatch({ type: "UPDATE_LOCK_STATUS", payload: { rowsToLock, isLocked: true } })
+      }, 500);
       break;
 
     case 'unlock':

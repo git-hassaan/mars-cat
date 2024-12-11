@@ -11,13 +11,16 @@ interface IAction {
   pagination?: any;
   searchCounts?: any;
   segments?: any;
+  rowsPerPage?: any;
+  isFromReplace?: boolean;
+  replacedData?: any;
 }
 
 export const initialState: IAppState = {
   undoHistory: [],
   redoHistory: [],
   data: [],
-  pagination: [],
+  pagination: {},
   segments: [],
   segmentId: [],
   showCode: false,
@@ -153,12 +156,34 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
   let updatedTranslation = action?.payload.target;
   let id = action?.payload.id;
   let updatedData: any = [];
+  const rowDoc = document.getElementById('custom-editor' + id)
   state.data.map((row: ISegment) => {
 
     if (row.id === id) {
-      row.target = updatedTranslation;
+      if (rowDoc) {
+        row.target = rowDoc.innerHTML;
+      } else {
+        row.target = updatedTranslation;
+      }
     }
     // updatedData.push(row);
+  });
+
+  // state.data = updatedData;
+
+  return { ...state };
+};
+
+const updateLockStatus = (state: IAppState, action: IAction) => {
+
+  let rowsToLock = action?.payload.rowsToLock;
+  let isLocked = action?.payload.isLocked;
+
+  state.data.map((row: ISegment) => {
+
+    if (rowsToLock.includes(row.id)) {
+      row.isLocked = isLocked;
+    }
   });
 
   // state.data = updatedData;
@@ -1390,7 +1415,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
-  const currentPage: any = state.pagination[0]?.currentPage;
+  const currentPage: any = state.pagination?.currentPage;
   const processedRows = (currentPage - 1) * 500; // Assuming 500 rows per page
 
   state.data?.forEach((row: any, index: number) => {
@@ -1586,19 +1611,67 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+
+const convertData = (state: IAppState, action: IAction) => {
+
+  let data: any = [];
+  let isFromReplace = action.isFromReplace;
+  let segments = action.segments;
+  let pagination = action.pagination;
+  let currentPage = pagination?.currentPage;
+
+  if (isFromReplace) {
+    data = action.replacedData
+  }
+  else if (segments) {
+    segments.forEach((segments: any, idx: number) => {
+      let segmentCount = 1;
+      if (currentPage === 1) {
+        segmentCount = currentPage * (idx + 1);
+      } else {
+        segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
+      }
+      let segments_data = {
+        id: segments?.sSegmentId,
+        key: segments?.key,
+        segmentCount: segmentCount,
+        isPropagationOn: segments.isPropagationOn,
+        source: segments.source,
+        sourcePlain: segments.sourcePlain,
+        target: segments.target,
+        state: segments.state,
+        isLocked: segments.isLocked,
+        tSegmentId: segments.tSegmentId,
+        sSegmentId: segments.sSegmentId,
+        tl: state.selectedLanguage,
+        tStatusType: segments.tStatusType,
+        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+      }
+      data.push(segments_data)
+    });
+  }
+
+  return {
+    ...state,
+    data: data,
+    selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
+    selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
+    selectedSegments: [data.find((row: any) => row.id === state.updatedSegment.id) || data[0]],
+    pagination: pagination,
+    searchCounts: action.searchCounts,
+    segments: segments,
+    translationDataLoading: false
+  };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
+      return convertData(state, action);
+    case "EMPTY_DATA":
       return {
         ...state,
-        data: action.payload,
-        selected: action.payload.find((row: any) => row.id === state.updatedSegment.id)?.id || action.payload[0]?.id,
-        selectedRow: action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0],
-        selectedSegments: [action.payload.find((row: any) => row.id === state.updatedSegment.id) || action.payload[0]],
-        pagination: action.pagination,
-        searchCounts: action.searchCounts,
-        segments: action.segments,
-        translationDataLoading: false
+        data: [],
       };
     case "CONFIRM_DATA":
       return confirmData(state, action);
@@ -1679,6 +1752,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+    case "UPDATE_LOCK_STATUS":
+      return updateLockStatus(state, action);
 
     case "UPDATE_PROPAGATION":
       return updatePropagation(state, action);

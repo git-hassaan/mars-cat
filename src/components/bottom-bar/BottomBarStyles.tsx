@@ -282,6 +282,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
         },
         idCell: {
+            padding: "15px",
+            wordBreak: 'normal'
+        },
+        typeCell: {
+            padding: "15px",
             wordBreak: 'normal'
         }
     }),

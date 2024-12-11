@@ -344,6 +344,13 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                     end = parseInt(endVal);
                 }
 
+                if (!appState.updatedSegment?.id) {
+                    appDispatch({
+                        type: 'EMPTY_DATA'
+                    })
+                }
+
+
                 GetFileSegmentsByLanguage({
                     variables: {
                         id: searchedId || 0,
@@ -572,12 +579,13 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         },
     ];
 
-    useEffect(() => {
-        setTimeout(() => {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-        }, 4500)
-
-    }, [data]);
+    // useEffect(() => {
+    //     if (appState.data.length > 0) {
+    //         setTimeout(() => {
+    //             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+    //         }, 6500)
+    //     }
+    // }, [appState.data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
@@ -603,7 +611,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
-                {progressData?.getFileProgress?.totalSegments !== progressData?.getFileProgress?.totalSegmentsOriginal &&
+                {progressData?.getFileProgress?.totalSegments < progressData?.getFileProgress?.totalSegmentsOriginal &&
                     <Box className={classes.loadingProgressStatus}>
                         <Typography component={'span'} variant="body2"
                             className={classes.loadingStyle}>Loading Segments...</Typography>
