@@ -412,7 +412,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                         {virtualizedData && virtualizedData.length == 1 && translationData[0]?.source == "" && <CustomNoRowsOverlay />}
 
                                         {virtualizedData && virtualizedData.map((row: any, ind: any) => (
-                                            <>
+                                            <React.Fragment key={row.id}>
                                                 {row.source != "" ? <TableRow
                                                     style={{ height: `${rowHeight}px`, borderBottom: '1px solid #ccc' }}
                                                     onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
@@ -806,7 +806,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                     </TableCell>
                                                 </TableRow > : ''}
 
-                                            </>
+                                            </React.Fragment>
                                         ))}
                                     </TableBody>
                                 </Table>

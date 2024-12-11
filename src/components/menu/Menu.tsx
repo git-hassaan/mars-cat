@@ -19,6 +19,7 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 import { Divider } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
+import React from "react";
 
 
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert }: any) => {
@@ -325,12 +326,12 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   const dividerTitles = ['shortcuts.paste', 'menu.multiEnfineMT', 'common.mergeSegments', 'menu.nextTextRange', 'common.clearTranslation', isLocked === false ? 'menu.unlock' : '', appState.selectedService.isAssigned === 1 ? 'common.translated' : '', 'menu.translationApproved', 'menu.concordanceSearch'];
 
   return (
-    <>
+    <React.Fragment>
       {show ?
         <div style={style()}>
           {menuItem.map((item: any, index: any) =>
             item.enable === 1 ?
-              <>
+              <React.Fragment key={"menu-item" + item.id}>
                 <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
                 } onClick={item.function}>
                   <div className={classes.menuItems}>
@@ -347,13 +348,12 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
                 </div>
                 {dividerTitles.includes(item.title) && <Divider />} {/* Add Divider at specified indexes */}
 
-              </>
+              </React.Fragment>
               :
-              <></>
-          )}
+              null)}
         </div> : ''}
 
-    </>
+    </React.Fragment>
   );
 };
 
