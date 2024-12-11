@@ -908,23 +908,22 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     <Box mt={4} mb={2}>
                                         <Accordion className={classes.addTerm} expanded={expanded}>
                                             <AccordionSummary
-                                                expandIcon={expanded ?
-                                                    <div onClick={handleChangeIcon}>
-                                                        <Box>
-                                                            <ExpandMoreIcon fontSize="small" />
-                                                            <RemoveIcon fontSize="small" className={classes.iconStyles} />
-                                                        </Box>
-                                                    </div>
-                                                    :
-                                                    <div onClick={handleChangeIcon}>
-                                                        <Box>
-                                                            <AddIcon fontSize="small" className={classes.iconStyles} />
-                                                            <ExpandMoreIcon fontSize="small" />
-
-                                                        </Box>
-                                                    </div>
+                                                expandIcon={
+                                                    <Box>
+                                                        {expanded ? (
+                                                            <>
+                                                                <ExpandMoreIcon fontSize="small" />
+                                                                <RemoveIcon fontSize="small" className={classes.iconStyles} />
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <AddIcon fontSize="small" className={classes.iconStyles} />
+                                                                <ExpandMoreIcon fontSize="small" />
+                                                            </>
+                                                        )}
+                                                    </Box>
                                                 }
-
+                                                onClick={handleChangeIcon} // Move the onClick handler here
                                                 aria-controls="panel1a-content"
                                                 id="panel1a-header"
                                             >
@@ -934,7 +933,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                     </Typography>
                                                 </Box>
                                             </AccordionSummary>
-
                                             <AccordionDetails>
                                                 <Box
                                                     className={classes.tbFields}

@@ -910,15 +910,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const LightTooltip = withStyles((theme: Theme) => ({
-    tooltip: {
-      backgroundColor: theme.palette.common.white,
-      color: '#494949',
-      border: '1px solid #E0E0E0',
-      fontSize: 12,
-      margin: '2px 0'
-    },
-  }))(Tooltip);
+  // const LightTooltip = withStyles((theme: Theme) => ({
+  //   tooltip: {
+  //     backgroundColor: theme.palette.common.white,
+  //     color: '#494949',
+  //     border: '1px solid #E0E0E0',
+  //     fontSize: 12,
+  //     margin: '2px 0'
+  //   },
+  // }))(Tooltip);
 
   const LightTooltipError = withStyles((theme: Theme) => ({
     tooltip: {
