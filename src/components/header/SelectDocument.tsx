@@ -15,6 +15,7 @@ interface IProps {
 const SelectDocument = ({ data, chooseFile, setIsSelectDoc, role }: IProps) => {
     const classes = useStyles();
     const navigate = useNavigate();
+    const menuRef = React.useRef(null);
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const { t } = useTranslation();
@@ -44,6 +45,7 @@ const SelectDocument = ({ data, chooseFile, setIsSelectDoc, role }: IProps) => {
                 <ShortTextIcon color="primary" fontSize="large" />
             </IconButton>
             <Menu
+                ref={menuRef}
                 id="UserMenu"
                 className={classes.headerMenu}
                 anchorEl={anchorEl}
