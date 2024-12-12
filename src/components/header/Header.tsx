@@ -668,6 +668,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         <SelectLanguage
                             appDispatch={appDispatch}
+
+                            appState={appState}
                             languageArray={fileLangs}
                             data1={data}
                             targetLang={targetLang}

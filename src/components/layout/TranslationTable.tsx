@@ -67,6 +67,7 @@ import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import VirtualizedTable from "./VirtualizedTable";
 import CLEAR_ALL_SEGMENTS from "src/helpers/mutations/clearAllSsegments";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
   appState: IAppState;
@@ -102,6 +103,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
   fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId }: IProps) => {
   const classes = useStyles({});
+
+
+
+  const { selectedObj, handleSelect } = useSelectedObj();
+
+
+
+
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
@@ -1750,9 +1759,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     handlePropagation();
-    appDispatch({
-      type: "SET_SELECTED", payload: [row.id, row.key]
-    });
+    // appDispatch({
+    //   type: "SET_SELECTED", payload: [row.id, row.key]
+    // });
+
+
+    handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
     // appState.selected = row.id;
     setSelected(row.id);
     setIsLocked(row.isLocked);
@@ -2081,7 +2093,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+      TargetKeyDown(selectedObj, event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
         setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
     }
     else {
@@ -2428,10 +2440,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
       // Dispatch only if it's not the first segment or it's being selected for the first time
-      appDispatch({
-        type: "SET_SELECTED",
-        payload: [row.id, row.key]
-      });
+      // appDispatch({
+      //   type: "SET_SELECTED",
+      //   payload: [row.id, row.key]
+      // });
+
+      handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
 
       // Mark the first segment as selected
       if (isFirstSegment) {

@@ -1654,9 +1654,10 @@ const convertData = (state: IAppState, action: IAction) => {
   return {
     ...state,
     data: data,
-    selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
-    selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
-    selectedSegments: [data.find((row: any) => row.id === state.updatedSegment.id) || data[0]],
+    // selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
+    // selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
+    // selectedSegments: [data.find((row: any) => row.id === state.updatedSegment.id) || data[0]],
+    selectedSegments: [],
     pagination: pagination,
     searchCounts: action.searchCounts,
     segments: segments,

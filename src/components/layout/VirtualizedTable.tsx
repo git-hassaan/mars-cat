@@ -11,6 +11,7 @@ import * as Icons from "src/material-ui";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 // Custom Functions 
 
@@ -50,6 +51,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
     const [virtualizedData, setVirtualizedData] = useState([])
 
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
+    const { selectedObj, setSelectedObj, handleSelect } = useSelectedObj();
 
     useEffect(() => {
         let updateRows: any = [];
@@ -413,11 +415,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
                                         {virtualizedData && virtualizedData.map((row: any, ind: any) => (
                                             <React.Fragment key={row.id}>
+
                                                 {row.source != "" ? <TableRow
                                                     style={{ height: `${rowHeight}px`, borderBottom: '1px solid #ccc' }}
                                                     onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
                                                     key={row.id}
-                                                    className={`${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
+                                                    className={`${selectedObj?.selectedSegments?.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                     id={"row" + row?.id}
                                                 >
                                                     <TableCell
@@ -428,10 +431,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onClick={(e: any) => {
                                                             if (!e.ctrlKey) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
@@ -441,13 +446,15 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
 
                                                         onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
                                                         // className={classes.hideCursor}
-                                                        className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
+                                                        className={`${classes.hideCursor} ${selectedObj?.selectedSegments?.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                         onContextMenu={() => {
                                                             if (appState.selectedSegments.length <= 1) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
 
                                                             handlePropagation();
@@ -509,20 +516,25 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onInput={(e: any) => handleInput(e, row)}
                                                         onClick={(e: any) => {
                                                             if (!e.ctrlKey) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             multipleSelection(e, row)
                                                         }}
                                                         onContextMenu={() => {
                                                             if (appState.selectedSegments.length <= 1) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
@@ -553,10 +565,13 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onClick={(e: any) => {
                                                             if (!e.ctrlKey) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
@@ -566,10 +581,13 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         className={classes.hideCursor}
                                                         onContextMenu={() => {
                                                             if (appState.selectedSegments.length <= 1) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
@@ -654,6 +672,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         </Box>
                                                     </TableCell>
 
+                                                    {/* {JSON.stringify(selectedObj)} */}
                                                     <TableCell
                                                         className="targetText"
                                                         id={"custom-editor" + row.id}
@@ -668,7 +687,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onDrop={(e) => handleDrop(e, row)}
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
-                                                            TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+                                                            TargetKeyDown(selectedObj, e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
                                                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                                                         }}
                                                         onClick={(e: any) => {
@@ -677,10 +696,13 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             // }
                                                         }}
                                                         onContextMenu={() => {
-                                                            appDispatch({
-                                                                type: "SET_SELECTED",
-                                                                payload: [row.id, row.key]
-                                                            });
+                                                            // appDispatch({
+                                                            //     type: "SET_SELECTED",
+                                                            //     payload: [row.id, row.key]
+                                                            // });
+
+                                                            handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             {/*appState.selected = row.id;*/ }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
@@ -711,10 +733,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
 
                                                         onMouseDown={() =>
-                                                            appDispatch({
-                                                                type: "SET_SELECTED",
-                                                                payload: [row.id, row.key],
-                                                            })
+
+                                                            handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters })
+
                                                         }
 
                                                         onMouseOver={() => { setLock(row.isLocked) }}
@@ -742,10 +763,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         id={"info-cell" + row.id}
                                                         onContextMenu={(e: any) => {
                                                             if (appState.selectedSegments.length <= 1) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
@@ -762,10 +785,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onClick={(e: any) => {
                                                             if (!e.ctrlKey) {
-                                                                appDispatch({
-                                                                    type: "SET_SELECTED",
-                                                                    payload: [row.id, row.key]
-                                                                });
+                                                                // appDispatch({
+                                                                //     type: "SET_SELECTED",
+                                                                //     payload: [row.id, row.key]
+                                                                // });
+                                                                handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
@@ -786,10 +811,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                                     style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, color: appState.segmentId.includes(row.id + "") ? '#3d80c3' : '' }}
                                                                     onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
                                                                         e.stopPropagation();
-                                                                        appDispatch({
-                                                                            type: "SET_SELECTED",
-                                                                            payload: [row.id, row.key]
-                                                                        });
+                                                                        // appDispatch({
+                                                                        //     type: "SET_SELECTED",
+                                                                        //     payload: [row.id, row.key]
+                                                                        // });
+                                                                        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
                                                                         handlePropagation();
                                                                         changeTab(row.id)
                                                                     }}
@@ -816,7 +843,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                         </div>
                     </div>
                 </>}
-        </div>
+        </div >
     );
 };
 

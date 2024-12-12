@@ -65,6 +65,7 @@ import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import { diffWords } from "diff";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
 interface IProps {
@@ -86,6 +87,8 @@ function Alert(props: AlertProps) {
 
 const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand, actionState }: IProps) => {
 
+
+    const { selectedObj } = useSelectedObj();
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
     const [qlInput, setQlInput] = useState("");
@@ -303,7 +306,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     if (tl && source) {
                         await GetSegmentTranslations({
                             variables: {
-                                segmentId: appState.selectedRow.id,
+                                segmentId: selectedRow.id,
                                 sourceText: source,
                                 projectId: headerData?.id,
                                 tl: appState.selectedLanguage,
@@ -321,8 +324,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }
         };
 
-        fetchData(selectedRow);
-    }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
+        fetchData(selectedObj?.selectedRow);
+    }, [selectedObj?.selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
         if (tbRowData.source !== "" && tbRowData.target !== "") {
@@ -676,7 +679,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
             'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
         const lang = str?.split("-");
-        if (rightLang.find((item: any) => item === lang[0])) {
+        if (lang && rightLang.find((item: any) => item === lang[0])) {
             const styl: any = { direction: 'rtl', textAlign: 'right' };
             return styl;
         } else {

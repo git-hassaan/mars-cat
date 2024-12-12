@@ -4,11 +4,13 @@ import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
 import axios from 'axios';
+import { useSelectedObj } from 'src/routes/custom-hooks/SelectedObjContext';
 // import axios from 'axios';
 
 
 interface IProps {
     appDispatch: Function,
+    appState: any,
     languageArray: ISegment[],
     data1: any,
     targetLang: any,
@@ -20,10 +22,12 @@ interface IProps {
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
+const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [language, setLanguage] = useState(targetLang ? (languageArray.find((item: any) => item.code == targetLang)) : (languageArray ? languageArray[0] : undefined));
+
+    const { handleSelect } = useSelectedObj();
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -76,6 +80,38 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
                 segments: data1?.getFileSegmentsByLanguage?.segments,
             })
+
+            let data: any = [];
+            let segments = data1?.getFileSegmentsByLanguage?.segments;
+            segments.forEach((segments: any, idx: number) => {
+                let segmentCount = 1;
+                if (currentPage === 1) {
+                    segmentCount = currentPage * (idx + 1);
+                } else {
+                    segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+                }
+                let segments_data = {
+                    id: segments?.sSegmentId,
+                    key: segments?.key,
+                    segmentCount: segmentCount,
+                    isPropagationOn: segments.isPropagationOn,
+                    source: segments.source,
+                    sourcePlain: segments.sourcePlain,
+                    target: segments.target,
+                    state: segments.state,
+                    isLocked: segments.isLocked,
+                    tSegmentId: segments.tSegmentId,
+                    sSegmentId: segments.sSegmentId,
+                    tl: appState.selectedLanguage,
+                    tStatusType: segments.tStatusType,
+                    tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+                }
+                data.push(segments_data)
+            });
+
+            const row: any = data[0];
+
+            handleSelect({ id: row.id, key: row.key, data: data, segmentFilters: appState?.segmentFilters });
 
         }
     }

@@ -1,5 +1,6 @@
 import { IAppState } from "src/interfaces";
 const TargetKeyDown = (
+  selectedObj: any,
   event: any,
   appDispatch: any,
   appState: IAppState,
@@ -135,11 +136,15 @@ const TargetKeyDown = (
   // Confirm Segment (Ctrl + Enter)
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    const selectedRows = appState.selectedSegments.length > 1
-      ? appState.selectedSegments
-      : [appState.selectedRow];
+    // const selectedRows = appState.selectedSegments.length > 1
+    //   ? appState.selectedSegments
+    //   : [appState.selectedRow];
 
-    if (appState.selectedSegments.length > 0) {
+    const selectedRows = selectedObj.selectedSegments.length > 1
+      ? selectedObj.selectedSegments
+      : [selectedObj.selectedRow];
+
+    if (selectedObj.selectedSegments.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
         payload: selectedRows,
