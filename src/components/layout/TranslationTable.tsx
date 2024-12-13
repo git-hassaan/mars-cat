@@ -1125,7 +1125,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         container.removeEventListener('scroll', handleScroll);
       }
     };
-  }, [handleScroll]);
+  }, []);
 
   useEffect(() => {
     const temp = appState.addNewTerm;

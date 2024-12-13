@@ -12,6 +12,7 @@ import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import { flushSync } from "react-dom";
 
 // Custom Functions 
 
@@ -68,7 +69,9 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
         updateRows = updatedData.slice(startIndex, endIndex);
 
-        setVirtualizedData(updateRows);
+        flushSync(() => {
+            setVirtualizedData(updateRows);
+        });
 
         // Check if `appState.selectedRow` exists in `updateRows`
         const isSelectedRowInUpdate = updateRows.some(
