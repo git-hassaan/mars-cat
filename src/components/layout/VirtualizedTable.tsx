@@ -3,7 +3,7 @@ import { TableContainer, Table, TableBody, TableRow, TableCell, Box, IconButton,
 import { withStyles, Theme } from '@material-ui/core/styles';
 
 import { t } from "i18next";
-import React, { useRef, useState, useMemo, useCallback, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { renderTags, trackChanges } from "src/helpers";
 import GetIcon from "../translation-table/GetIcon";
 import useStyles from "../../pages/home/HomeStyles";
@@ -15,10 +15,19 @@ import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 // Custom Functions 
 
-const VirtualizedTable = ({ translationData, setTranslationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight,
-
+const VirtualizedTable = ({
+    translationData,
+    startIndex, endIndex, rowHeight,
+    containerHeight, totalHeight,
+    // setTranslationData, 
+    // actionDispatch,
+    // previousTarget,
+    // boxHeight,
+    // fileProgress,
+    //  value, 
+    // targetValue,
+    // replacedSegments,
     actionState,
-    actionDispatch,
     appState,
     appDispatch,
     handlePropagation,
@@ -27,9 +36,15 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
     changedRows,
     save,
     saveErrors,
-    handleBothSearches, handleFocus, previousTarget, setPreviusTarget, restrictSave, setRestrictSave, onSaveSegments, setLastFocusedRow,
-    handleTrackChange, TargetKeyDown, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setNotConfirmed, headerData, setMTAlert,
-    changeTab, setTempPage, checkDraft, handleInput, containerRef, setLock, handlePasteText,
+    handleBothSearches, handleFocus,
+    setPreviusTarget, restrictSave, setRestrictSave,
+    onSaveSegments, setLastFocusedRow,
+    handleTrackChange, TargetKeyDown, flag,
+    menuData, setOpen, setToggle,
+    mergeSegment, getCurrentSegment,
+    setNotConfirmed, headerData, setMTAlert,
+    changeTab, setTempPage, checkDraft, handleInput,
+    containerRef, setLock, handlePasteText,
     handleFocusStatusCell,
     multipleSelection,
     preventInput, getSegmentTitle,
@@ -37,16 +52,19 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
     handleFocusInfo, handleFocusRowId,
     handleFocusSource, handleTargetClick,
     handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    boxHeight, expanded, fileProgress, value, setValue, targetValue, setTargetValue, replacedSegments, renderLock, setIsLocked }: any) => {
+    expanded,
+    setValue,
+    setTargetValue,
+    renderLock, setIsLocked }: any) => {
 
     const classes = useStyles({});
 
     // const containerRef = useRef<HTMLDivElement>(null);
-    const [scrollTop, setScrollTopState] = useState(0);
+    // const [scrollTop, setScrollTopState] = useState(0);
 
     // const [value, setValue] = useState("");
     // const [targetValue, setTargetValue] = useState("");
-    const [translationDataCount, setTranslationDataCount] = useState(0);
+    // const [translationDataCount, setTranslationDataCount] = useState(0);
 
     const [virtualizedData, setVirtualizedData] = useState([])
 
@@ -307,23 +325,34 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         });
     }, [actionState.showWhiteSpace, virtualizedData]);
 
-    const focusSelectedSegment = () => {
-        if (appState.selectedRow && appState.selected) {
-            const doc = document.getElementById("custom-editor" + appState.selectedRow.id);
-            if (doc && document.activeElement !== doc) {
-                doc.focus();
 
-                // Place the caret at the end of the contenteditable element
-                const range = document.createRange();
-                const selection = window.getSelection();
+    // const handleComposition = (event: any, row: any) => {
+    //     console.log(' kk -===-- >> ', event.type, ' ', event?.target?.value);
+    //     if (event.type === 'compositionstart') {
+    //         handleInput(event, row);
+    //     }
+    // };
 
-                range.selectNodeContents(doc);
-                range.collapse(false); // Collapse the range to the end
-                selection?.removeAllRanges();
-                selection?.addRange(range);
-            }
-        }
-    }
+    // const focusSelectedSegment = () => {
+    //     if (appState.selectedRow && appState.selected) {
+    //         const doc = document.getElementById("custom-editor" + appState.selectedRow.id);
+    //         if (doc && document.activeElement !== doc) {
+    //             doc.focus();
+
+    //             // Place the caret at the end of the contenteditable element
+    //             const range = document.createRange();
+    //             const selection = window.getSelection();
+
+    //             range.selectNodeContents(doc);
+    //             range.collapse(false); // Collapse the range to the end
+    //             selection?.removeAllRanges();
+    //             selection?.addRange(range);
+    //         }
+    //     }
+    // }
+
+
+
     const [markOption, setMarkOption]: any = useState({
         'separateWordSearch': false,
         diacritics: true,
@@ -331,12 +360,12 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
         debug: false,
         caseSensitive: false,
         'done': function (totalMatches: any) {
-            if (totalMatches) {
-                setTranslationDataCount(totalMatches);
-            }
-            else {
-                setTranslationDataCount(0);
-            }
+            // if (totalMatches) {
+            //     setTranslationDataCount(totalMatches);
+            // }
+            // else {
+            //     setTranslationDataCount(0);
+            // }
         }
     });
 
@@ -724,6 +753,8 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                                 setLastFocusedRow(row.id);
                                                             }
                                                         }}
+                                                        // onCompositionStart={(e: any) => handleComposition(e, row)}
+                                                        // onCompositionEnd={(e: any) => handleComposition(e, row)}
                                                         onInput={(e: any) => {
                                                             if (row.state !== "draft") {
                                                                 checkDraft(row);

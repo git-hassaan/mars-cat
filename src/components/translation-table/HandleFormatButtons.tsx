@@ -14,7 +14,7 @@ const handleSelection = (row: any, appState: IAppState) => {
         const selectionStartsAtElement: any = selection.anchorNode.parentNode;
         const selectionEndsAtElement: any = selection.focusNode.parentNode;
         if (selectionStartsAtElement === text && selectionEndsAtElement === text) {
-            console.log('no markup elements have been selected');
+            //  console.log('no markup elements have been selected');
             return;
         }
         const areElementsSelectedInsideText = text.contains(selectionStartsAtElement) && text.contains(selectionEndsAtElement);
