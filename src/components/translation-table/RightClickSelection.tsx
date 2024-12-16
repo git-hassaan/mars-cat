@@ -1,5 +1,6 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 import { ISegment } from "src/interfaces";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any, appDispatch: Function, setNotConfirmed: any) {
   //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
@@ -7,6 +8,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
   //  let temp= translationData;
   let ret: any = [];
   const { renderTags } = useRenderTags();
+
+  const { handleSelect } = useSelectedObj();
 
   async function insertAtCursor(myField: any, myValue: any) {
 
@@ -156,7 +159,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       if (rowsToConfirm.length > 0) {
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: rowsToConfirm,
+          payload: { rowsToConfirm, handleSelect },
         });
       } else {
         setNotConfirmed(true);
@@ -292,7 +295,8 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
               });
             }
           }
-          appDispatch({ type: "SET_SELECTED", payload: [temp[index + 1]?.id, temp[index + 1]?.key] });
+          handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
+          // appDispatch({ type: "SET_SELECTED", payload: [temp[index + 1]?.id, temp[index + 1]?.key] });
         }
       });
       break;
@@ -338,7 +342,7 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
 
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: rowsToConfirm,
+          payload: { rowsToConfirm, handleSelect },
         });
       } else {
         setNotConfirmed(true);

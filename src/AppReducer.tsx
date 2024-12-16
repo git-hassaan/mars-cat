@@ -26,13 +26,13 @@ export const initialState: IAppState = {
   showCode: false,
   showWhiteSpace: false,
   filters: [],
-  selected: 0,
-  selectedKey: 0,
+  // selected: 0,
+  // selectedKey: 0,
   formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "" },
   addNewTerm: { expanded: false, flag: "", text: "" },
   user_type: { translate: false },
-  selectedRow: {},
+  // selectedRow: {},
   searchFilters: {},
   selectedService: {},
   selectedLanguage: {},
@@ -51,7 +51,7 @@ export const initialState: IAppState = {
   isConfirmed: 0,
   isActionStateChanged: 0,
   qaReport: [],
-  selectedSegments: [],
+  // selectedSegments: [],
   acceptRejectCurrentPage: 0,
   hitHistory: false,
   hitClearAllSegments: 0,
@@ -82,15 +82,10 @@ const setDefaultSelection = (state: IAppState, action: IAction) => {
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
   saveSegment = action?.payload.handleSav;
-  focus = state.selected;
+  focus = action?.payload.focus;
   currentPage = action?.payload.currentPage;
   menuData = action.payload.menuData;
   isTrackChanges = action?.payload.isTrackChanges;
-  let r: any = state.data.find((item: any) => item.id === focus);
-  if (r) {
-    // state.selectedSegments = [r]
-    state.selectedRow = r;
-  }
 
   return { ...state };
 };
@@ -110,10 +105,6 @@ const setQAReport = (state: IAppState, action: IAction) => {
 };
 
 const setTranslationDataLoading = (state: IAppState, action: IAction) => {
-
-  if (!(Number(state.selected) > 0)) {
-    state.selected = 0;
-  }
 
   state.translationDataLoading = action?.payload;
 
@@ -448,7 +439,8 @@ const undo = (state: IAppState) => {
   };
 };
 
-const redo = (state: IAppState) => {
+const redo = (state: IAppState, action: IAction) => {
+  const selectedObj = action.payload;
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
 
@@ -466,9 +458,9 @@ const redo = (state: IAppState) => {
     undoHistory.push({
       id: lastRedo.id,
       history: rowHtml,
-      state: state.selectedRow.state,
-      tStatusType: state.selectedRow.tStatusType,
-      tStatusValue: state.selectedRow.tStatusValue,
+      state: selectedObj?.selectedRow.state,
+      tStatusType: selectedObj?.selectedRow.tStatusType,
+      tStatusValue: selectedObj?.selectedRow.tStatusValue,
     });
     appendTargetChild(lastRedoN.history, lastRedoN.id);
 
@@ -600,71 +592,27 @@ function findNodesForDel(node: any, result: any) {
 
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
+  const selectedObj = action.payload?.selectedObj;
 
   let editorHTML: any;
   let rowsToSave: any = [];
-  focus = state.selected;
+  focus = selectedObj?.selected;
   if (data) {
     data.forEach((row: ISegment) => {
-      if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
+      if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
         }
-        let result: any = [];
-        // const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
-
-        // if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
         if (editorHTML) {
-
-          // Uncomment if you want to render XML tags in target
-          // let updatedTarget = row.source.replace(/&lt;p&gt;/g, '<p>');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '<\/p>');
-          // updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '<strong>');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '<\/strong>');
-          // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '<br>');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '<\/br');
-
-          // Uncomment if you dont want to render XML tags in target
-          // let updatedTarget = row.source.replace(/&lt;p&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '').trim();
-
-          // editorHTML.innerHTML = renderTags(row.source);
-          // row.target = row.source;
-
           editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-
-
-          // if (proofreadMode && isTrackChanges) {
-          // editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
-          // row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
-          // }
-          // else {
-          //   editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-          //   row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
-          // }
-          // row.tStatusType = "";
-          // row.tStatusValue = "";
-          // row.isConfirmed = false;
-          // addHisotry(state, {id: row.id, history: row.target, state: row.state})
-          // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
-
-          // rowsToSave.push(row);
-          // handlePropagation("", row);
         }
-
         row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
-        // row.target = row.source;
         row.tStatusType = "";
         row.tStatusValue = "";
         row.isConfirmed = false;
         rowsToSave.push(row);
         handlePropagation("", row);
-
       }
     });
     saveSegment(rowsToSave, 1);
@@ -728,7 +676,6 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   {/* To toggle copy current page call */ }
   state.hitCopyAllPages = state.hitCopyAllPages === 1 ? 2 : 1;
   {/* To add Loader on SaveSegment */ }
-  state.selected = 0;
 
   return { ...state };
 };
@@ -750,11 +697,12 @@ const applyMachineTranslationOnAllPages = (state: IAppState, action: IAction) =>
 
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
+  const selectedObj = action.payload.selectedObj;
   let doc: any;
   let rowsToSave: any = [];
 
   data.forEach(async (row: ISegment) => {
-    if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
+    if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);
 
 
@@ -785,19 +733,12 @@ const clearTranslation = (state: IAppState, action: IAction) => {
               }
             });
 
-            handlePropagation('', state.selectedRow)
+            handlePropagation('', selectedObj?.selectedRow)
           }, 200);
         } else {
           doc.innerHTML = " ";
           row.target = "";
         }
-
-        // editorHTML.innerHTML = " ";
-        // row.tStatusType = "";
-        // row.tStatusValue = "";
-        // row.target = "";
-        // row.state = "draft";
-        // saveSegment(row, 1);
       }
       else {
         row.target = isTrackChanges ? "<del contenteditable=false>" + row.target + "</del>" : " ";
@@ -914,7 +855,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 
 
     {/* To add Loader on SaveSegment */ }
-    state.selected = 0;
     state.translationDataLoading = action?.payload;
   }
 
@@ -976,7 +916,7 @@ const toggleConcordSearch = (state: IAppState, action: IAction) => {
 const concordanceSearch = (state: IAppState, action: IAction) => {
 
   const { text, flag } = action.payload;
-  const selectedRow = state.selectedRow;
+  const selectedRow = action.payload.selectedRow;
 
   if (selectedRow.isLocked === false) {
     state.concordSearch.expanded = true;
@@ -1033,27 +973,19 @@ const boldText = (state: IAppState) => {
             let replaceText = '<b>' + text + '</b>';
             element.target = target.replace(text, replaceText);
           }
-
-        }
-        else {
+        } else {
           if (target.includes('<b>')) {
             let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
             let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
             element.target = xyz;
-
           } else {
             let replaceText = '<b>' + target + '</b>';
             element.target = replaceText;
           }
-
-
         }
-
       }
     });
-
   }
-
 
   return { ...state };
 }
@@ -1074,30 +1006,7 @@ const addNewTerm = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-// const confirmData = (state: IAppState, action: IAction) => {
-//   const rowsToSave = action.payload;
-//   if (Array.isArray(rowsToSave)) {
-//     rowsToSave.forEach((row: any) => {
-//       if (row.isLocked === false) {
-//         row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-//         row.isConfirmed = true;
-//       }
-//     })
-//   }
-//   else {
-//     if (rowsToSave.isLocked === false) {
-//       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-//       rowsToSave.isConfirmed = true;
-//     }
-//   }
-
-//   saveSegment(rowsToSave, 1);
-
-//   state.isConfirmed = 1;
-//   return { ...state };
-// };
-
-const focusNextUntranslatedSegment = async (state: any, currentSegId: any) => {
+const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handleSelect: any) => {
   let data = state.data;
   const currentIndex = data.findIndex((row: any) => row.id === currentSegId);
   let nextIndex = currentIndex + 1;
@@ -1113,13 +1022,17 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any) => {
         const container = document.querySelector("#virtualized-table"); // Replace with your actual container selector
         if (container) {
           container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
-          setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
+          // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
+          handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+
         }
         await waitForElement(`#custom-editor${nextSegment.id}`);
       }
 
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
-      setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
+      // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
+      handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+
 
       setTimeout(() => {
         if (nextSegmentElement) {
@@ -1169,7 +1082,8 @@ const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rows
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToSave = action.payload;
+  const rowsToSave = action.payload.rowsToSave;
+  const handleSelect = action.payload.selectedRows.handleSelect;
   const isMTPE = state.mtpeService;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
@@ -1192,8 +1106,6 @@ const confirmData = (state: IAppState, action: IAction) => {
           );
 
           matchingRows.forEach((matchingRow: any) => {
-
-            // matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
             matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
             let editorHTML: any = document.getElementById(
@@ -1213,13 +1125,11 @@ const confirmData = (state: IAppState, action: IAction) => {
 
           currentSegId = row.id;
 
-          focusNextUntranslatedSegment(state, currentSegId);
+          focusNextUntranslatedSegment(state, currentSegId, handleSelect);
 
         }
         else {
           row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
-          // update row target in case of loader
-          // if (rowsToSave.length > 10) {
           let editorHTML: any = document.getElementById(
             "custom-editor" + row.id
           );
@@ -1227,17 +1137,14 @@ const confirmData = (state: IAppState, action: IAction) => {
             row.target = renderTags(editorHTML.innerHTML);
           }
         }
-        // }
         row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
-        focusNextUntranslatedSegment(state, currentSegId);
-
+        focusNextUntranslatedSegment(state, currentSegId, handleSelect);
       }
     });
-  }
-  else {
+  } else {
     if (rowsToSave.isLocked === false) {
       rowsToSave.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
       rowsToSave.isConfirmed = true;
@@ -1245,15 +1152,12 @@ const confirmData = (state: IAppState, action: IAction) => {
         updateConfirm = true;
       }
       currentSegId = rowsToSave.id;
-      focusNextUntranslatedSegment(state, currentSegId);
+      focusNextUntranslatedSegment(state, currentSegId, handleSelect);
     }
   }
 
   // handle confirm all segments
   if (rowsToSave.length === state.data.length) {
-    state.selected = 0;
-    state.selectedRow = {};
-    state.selectedSegments = [];
     state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
   }
   else {
@@ -1266,14 +1170,7 @@ const confirmData = (state: IAppState, action: IAction) => {
 };
 
 const confirmBitUpdate = (state: IAppState, action: IAction) => {
-
-  // if(state.isConfirmed == 0 || state.isConfirmed == 2) {
   state.isConfirmed = action.payload;
-  // } else {
-  //     state.isConfirmed = 2;
-  // }
-
-
   return { ...state };
 };
 
@@ -1290,19 +1187,16 @@ const moveToNextRange = (state: IAppState, data: any, nextSegCount: number) => {
       selection?.removeAllRanges();
       selection?.addRange(range);
       focus = currentSegment.id;
-    } else {
-      // TODO: Find out where the segment exists then scroll table to that segment
     }
   }, 10);
 }
 
-const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any) => {
+const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any, selectedRowId: any) => {
 
   // Create a temporary div to hold the HTML string
   const tempDiv: any = document.createElement('div');
   if (tempDiv) {
     tempDiv.innerHTML = element; // Set the HTML string to the div
-
   }
 
   const delElements: NodeListOf<HTMLElement> = tempDiv.querySelectorAll('del');
@@ -1319,7 +1213,7 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
       if (isMove) {
         state.data.map((row: any) => {
           // Restore previous tStatusType and state if rejecting
-          if (row.id === state.selectedRow.id) { // Update only the selected row
+          if (row.id === selectedRowId) { // Update only the selected row
             if (row.previousTStatusType) {
               row.tStatusType = row.previousTStatusType;
             }
@@ -1353,22 +1247,15 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
 
 };
 
-const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, isMove: any) => {
+const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, isMove: any, selectedRowId: any) => {
   const div: any = document.getElementById("custom-editor" + row.id);
 
   const divTarget: any = row.target;
 
-  // const delElementsWithDiv: any = div?.querySelectorAll('del > div');
-  // if (!shouldAccept) {
-  //   delElementsWithDiv.forEach((node: any) => {
-  //     node.outerHTML = node?.innerHTML;
-  //   });
-  // }
-
   if (div) {
-    processDelTags(div, shouldAccept, state, isMove);
+    processDelTags(div, shouldAccept, state, isMove, selectedRowId);
   } else {
-    processDelTags(divTarget, shouldAccept, state, isMove);
+    processDelTags(divTarget, shouldAccept, state, isMove, selectedRowId);
 
   }
 
@@ -1411,7 +1298,7 @@ const removeSpanTags = (html: any) => {
 };
 
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
-  const { data, isAccept, isMove, toAll, trackVal } = action.payload;
+  const { data, isAccept, isMove, toAll, selectedObj, handleSelect } = action.payload;
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
@@ -1422,7 +1309,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
     const adjustedIndex = index + processedRows; // Adjusting index based on current page
     const div = document.getElementById("custom-editor" + row.id);
 
-    if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
+    if ((row.id === selectedObj?.selectedRow.id || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
 
       allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 500)); // Check if there is a next segment
       newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
@@ -1433,7 +1320,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
 
       // prevTarget = (div ? div.innerHTML : row.target);
 
-      newTarget = handleTrackChanges(row, isAccept, state, isMove);
+      newTarget = handleTrackChanges(row, isAccept, state, isMove, selectedObj?.selectedRow.id);
 
       if (prevTarget !== newTarget) {
         const spanHTML = removeSpanTags(newTarget);
@@ -1459,7 +1346,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
     // update all segments that are in DOM
     if (!isMove && div) {
       const prevHtml = div?.innerHTML;
-      const newHtml = handleTrackChanges(row, isAccept, state, isMove);
+      const newHtml = handleTrackChanges(row, isAccept, state, isMove, selectedObj?.selectedRow.id);
       const spanHTML = removeSpanTags(newHtml);
       if (prevHtml !== newHtml) {
         if (spanHTML.trim() === "") {
@@ -1488,8 +1375,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   if (isMove && allowed) {
     moveToNextRange(state, data, newSegmentCount);
     const currentSegment = data.find((row: any) => row.segmentCount === newSegmentCount);
-    state.selectedRow = currentSegment;
-    state.selectedSegments = [currentSegment];
+    handleSelect({ id: currentSegment.id, key: currentSegment.key, data: state.data, segmentFilters: state.segmentFilters });
   }
 
   if (!isMove) {
@@ -1502,11 +1388,12 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   return { ...state }
 }
 
-const unsetSelection = (state: IAppState) => {
-  state.selected = 0;
-  state.selectedRow = {};
-  state.selectedSegments = []
+const unsetSelection = (state: IAppState, action: IAction) => {
+
+  const handleSelect = action.payload;
+  handleSelect({ resetSelected: true });
   return { ...state }
+
 }
 
 const setDraft = (state: IAppState, action: IAction) => {
@@ -1529,30 +1416,30 @@ const setSegmentId = (state: IAppState, action: IAction) => {
   return { ...state, segmentId: data };
 }
 
-const setSelectedSegment = (state: IAppState, action: IAction) => {
+// const setSelectedSegment = (state: IAppState, action: IAction) => {
 
-  const id = action.payload[0];
-  const key = action.payload[1];
-  const filters: any = state.segmentFilters;
-  const isAnyFilterTrue = Object.values(filters).some(value => value === true);
+//   const id = action.payload[0];
+//   const key = action.payload[1];
+//   const filters: any = state.segmentFilters;
+//   const isAnyFilterTrue = Object.values(filters).some(value => value === true);
 
-  if (isAnyFilterTrue) {
-    state.selectedKey = parseInt(key);
-  }
-  state.selected = parseInt(id);
-  let r: any = state.data.find((item: any) => item.id === parseInt(id));
-  if (r) {
-    state.selectedRow = r;
-    // if (state.selectedSegments.length < 2) {
-    //   state.selectedSegments = [r]
-    // }
-    // else{
-    state.selectedSegments = [r]
-    // }
-  }
+//   if (isAnyFilterTrue) {
+//     state.selectedKey = parseInt(key);
+//   }
+//   state.selected = parseInt(id);
+//   let r: any = state.data.find((item: any) => item.id === parseInt(id));
+//   if (r) {
+//     state.selectedRow = r;
+//     // if (state.selectedSegments.length < 2) {
+//     //   state.selectedSegments = [r]
+//     // }
+//     // else{
+//     state.selectedSegments = [r]
+//     // }
+//   }
 
-  return { ...state };
-}
+//   return { ...state };
+// }
 
 const setUpdatedSegment = (state: IAppState, action: IAction) => {
 
@@ -1572,10 +1459,10 @@ const setTrackTM = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
-const setMultipleSelection = (state: IAppState, action: IAction) => {
-  state.selectedSegments = action.payload;
-  return { ...state };
-}
+// const setMultipleSelection = (state: IAppState, action: IAction) => {
+//   state.selectedSegments = action.payload;
+//   return { ...state };
+// }
 
 const updatePropagation = (state: IAppState, action: IAction) => {
   const rowId = action.payload;
@@ -1589,7 +1476,8 @@ const updatePropagation = (state: IAppState, action: IAction) => {
 }
 
 const handleTagDropped = (state: IAppState, action: IAction) => {
-  const rowId = action.payload;
+  const rowId = action.payload.id;
+  const handleSelect = action.payload.handleSelect;
   let rowKey = 0;
   state.data.forEach((row: any) => {
     if (row.id === rowId && !row.isLocked) {
@@ -1607,7 +1495,9 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
       }
     }
   })
-  setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
+  // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
+  handleSelect({ id: rowId, key: rowKey, data: state.data, segmentFilters: state.segmentFilters });
+
   return { ...state };
 }
 
@@ -1693,12 +1583,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "UNDO":
       return undo(state);
     case "REDO":
-      return redo(state);
+      return redo(state, action);
     case "SHOW_CODE":
       return showCode(state, action);
-    case "WHITE_SPACES":
-      // return showWhiteSpace(state);
-      return state;
+    // case "WHITE_SPACES":
+    // return showWhiteSpace(state);
+    // return state;
     case "BOLD":
       return boldText(state);
     case "COPY":
@@ -1770,17 +1660,17 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_ACTION_STATE_CHANGED":
       return setActionStateChanged(state, action);
     case "UNSET_SELECTED":
-      return unsetSelection(state);
+      return unsetSelection(state, action);
     case "SET_DRAFT":
       return setDraft(state, action);
     case "SET_SEGMENT_ID":
       return setSegmentId(state, action);
-    case "SET_SELECTED":
-      return setSelectedSegment(state, action);
+    // case "SET_SELECTED":
+    //   return setSelectedSegment(state, action);
+    // case "MULTIPLE_SELECTION":
+    //   return setMultipleSelection(state, action);
     case "TM_TRACK":
       return setTrackTM(state, action);
-    case "MULTIPLE_SELECTION":
-      return setMultipleSelection(state, action);
     case "DEFAULT_SELECTION":
       return setDefaultSelection(state, action);
     case "TAG_DROPPED":

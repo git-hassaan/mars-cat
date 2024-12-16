@@ -43,13 +43,13 @@ export interface IAppState {
   showCode: boolean;
   showWhiteSpace: boolean;
   filters: any;
-  selected: string | number;
-  selectedKey: number;
+  // selected: string | number;
+  // selectedKey: number;
   formatter: any;
   concordSearch: any;
   addNewTerm: any;
   user_type: any;
-  selectedRow: any;
+  // selectedRow: any;
   selectedService: any;
   selectedLanguage: any;
   selectedFile: any;
@@ -68,12 +68,12 @@ export interface IAppState {
   isConfirmed: any;
   isActionStateChanged: any;
   qaReport: any;
-  selectedSegments: any;
+  // selectedSegments: any;
   hitHistory: boolean;
   hitClearAllSegments: any;
   acceptRejectCurrentPage: any;
   hitConfirmAllSegments: any;
   updatedSegment: any;
   mtpeService: number;
-  fontSize:string;
+  fontSize: string;
 }

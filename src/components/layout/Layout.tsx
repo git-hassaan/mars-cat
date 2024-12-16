@@ -4,8 +4,8 @@ import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
 import { IAppState } from "src/interfaces";
 import BottomBar from "src/components/bottom-bar/BottomBar";
-import AppReducer, { initialState } from "../../AppReducer";
 import useStyles from "../../pages/home/HomeStyles";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
 	appDispatch: Function,
@@ -47,18 +47,21 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
 	searchedId }: IProps) => {
 
+	const { selectedObj, handleSelect } = useSelectedObj();
+	const classes = useStyles({});
+
 	useEffect(() => {
 		setTimeout(() => {
 			appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 		}, 500);
 
 		appDispatch({ type: "QUERY_EXECUTE_FILTERS", payload: true });
-		appDispatch({ type: "UNSET_SELECTED", })
+		appDispatch({ type: "UNSET_SELECTED", payload: handleSelect })
 		setcurretPage(tempPage);
 
 	}, [tempPage]);
 
-	const classes = useStyles({});
+
 
 	// const [expanded, setExpanded] = useState(false);
 
@@ -102,7 +105,6 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 
 				<Grid item xs={4} style={{ padding: '16px 16px 0 16px' }}>
 					<SegmentDataBox
-						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
 						appState={appState}
 						toggle={toggle}

@@ -1,6 +1,7 @@
 import { IAppState } from "src/interfaces";
 const TargetKeyDown = (
   selectedObj: any,
+  handleSelect: Function,
   event: any,
   appDispatch: any,
   appState: IAppState,
@@ -44,20 +45,17 @@ const TargetKeyDown = (
   // Copy Source to Target (Ctrl + I)
   if (code === 73 && (event?.ctrlKey || event.metaKey)) {
     event.preventDefault();
-    appDispatch({
-      type: "COPY",
-      payload: appState,
-    });
+    appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: appState.selectedRow.id,
-        history: rowHtml?.innerHTML || appState.selectedRow?.target,
-        state: appState.selectedRow.state,
-        tStatusType: appState.selectedRow.tStatusType,
-        tStatusValue: appState.selectedRow.tStatusValue,
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
         isCopy: 1
       },
     });
@@ -66,9 +64,9 @@ const TargetKeyDown = (
   // Clear Target (Ctrl + D)
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
-    let rowVal = rowHtml?.innerHTML || appState.selectedRow?.target;
-    let rowState = appState.selectedRow.state;
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    let rowVal = rowHtml?.innerHTML || selectedObj?.selectedRow?.target;
+    let rowState = selectedObj?.selectedRow.state;
     appDispatch({
       type: "CLEAR",
       payload: appState,
@@ -76,11 +74,11 @@ const TargetKeyDown = (
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: appState.selectedRow.id,
+        id: selectedObj?.selectedRow.id,
         history: rowVal == "" ? " " : rowVal,
         state: rowState,
-        tStatusType: appState.selectedRow.tStatusType,
-        tStatusValue: appState.selectedRow.tStatusValue,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
         isClear: 1
       },
     });
@@ -92,7 +90,7 @@ const TargetKeyDown = (
     const text: any = window.getSelection()?.toString();
     appDispatch({
       type: "CONCORDANCE_SEARCH",
-      payload: { flag, text },
+      payload: { flag, text, selectedRow: selectedObj?.selectedRow },
     });
   }
 
@@ -123,14 +121,14 @@ const TargetKeyDown = (
   if (code === 76 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("lock");
-    refreshFocus(appState.selected)
+    refreshFocus(selectedObj?.selected)
   }
 
   // Unlock Segment (Ctrl + K)
   if (code === 75 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
     menuData("unlock");
-    refreshFocus(appState.selected)
+    refreshFocus(selectedObj?.selected)
   }
 
   // Confirm Segment (Ctrl + Enter)
@@ -138,16 +136,16 @@ const TargetKeyDown = (
     event?.preventDefault();
     // const selectedRows = appState.selectedSegments.length > 1
     //   ? appState.selectedSegments
-    //   : [appState.selectedRow];
+    //   : [selectedObj?.selectedRow];
 
-    const selectedRows = selectedObj.selectedSegments.length > 1
-      ? selectedObj.selectedSegments
-      : [selectedObj.selectedRow];
+    const selectedRows = selectedObj?.selectedSegments.length > 1
+      ? selectedObj?.selectedSegments
+      : [selectedObj?.selectedRow];
 
-    if (selectedObj.selectedSegments.length > 0) {
+    if (selectedObj?.selectedSegments.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: selectedRows,
+        payload: { rowsToConfirm: selectedRows, handleSelect },
       });
     } else {
       setNotConfirmed(true);
@@ -177,7 +175,7 @@ const TargetKeyDown = (
     event?.preventDefault();
     appDispatch({
       type: "HANDLE_TRACK_CHANGES",
-      payload: { isAccept: true, isMove: true, toAll: false, data: appState.data }
+      payload: { isAccept: true, isMove: true, toAll: false, data: appState.data, selectedObj, handleSelect }
     });
   }
 
@@ -186,7 +184,7 @@ const TargetKeyDown = (
     event?.preventDefault();
     appDispatch({
       type: "HANDLE_TRACK_CHANGES",
-      payload: { isAccept: false, isMove: true, toAll: false, data: appState.data }
+      payload: { isAccept: false, isMove: true, toAll: false, data: appState.data, selectedObj, handleSelect }
     });
   }
 
@@ -204,7 +202,7 @@ const TargetKeyDown = (
   // Add Notes in Query Log (Alt + M)
   if (code === 77 && (event?.altKey || event.metaKey)) {
     event?.preventDefault();
-    changeTab(appState.selectedSegments.length > 1 ? 0 : appState.selectedRow.id);
+    changeTab(selectedObj?.selectedSegments.length > 1 ? 0 : selectedObj?.selectedRow.id);
     setTimeout(() => {
       document.getElementById("qlText")?.focus();
     }, 500);

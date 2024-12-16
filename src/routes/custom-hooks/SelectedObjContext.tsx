@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface SelectedObjContextType {
     selectedObj: any;
-    setSelectedObj: React.Dispatch<React.SetStateAction<any>>;
+    setSelectedObj: any;
     handleSelect: any;
 }
 
@@ -16,6 +16,21 @@ export const SelectedObjProvider = ({ children }: { children: ReactNode }) => {
 
     const handleSelect = (payload: any) => {
 
+        const resetSelected = payload?.resetSelected ?? false; // Default to false if undefined
+        const multiSelection = payload?.multiSelection ?? false; // Default to false if undefined
+
+        if (resetSelected) {
+            setSelectedObj({ selectedKey: 0, selected: 0, selectedRow: {}, selectedSegments: [] });
+            return;
+        } else if (multiSelection) {
+            const selectedSegments = payload.selectedSegments;
+            if (selectedSegments) {
+                setSelectedObj((prev: any) => ({ ...prev, selectedSegments }));
+            }
+            return;
+        }
+
+
         const id = payload.id;
         const key = payload.key;
         const filters: any = payload.segmentFilters;
@@ -24,7 +39,6 @@ export const SelectedObjProvider = ({ children }: { children: ReactNode }) => {
         let selectedKey = null;
         let selected = null;
         let selectedRow = null;
-
         let selectedSegments = null;
 
         if (isAnyFilterTrue) {

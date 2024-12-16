@@ -266,6 +266,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
+      handleSelect({ id: 0, key: 0, data: [], segmentFilters: [], resetSelected: true });
+
       if (appState.isConfirmed == 1) {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
       }
@@ -292,6 +294,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         });
       }
 
+
     }, onError: (error: any) => {
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -308,7 +311,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       const idArray: any = [];
 
-      // Iterate over each selected segment in appState.selectedSegments
+      // Iterate over each selected segment in selectedObj?.selectedSegments
       // appState.selectedSegments.forEach((selectedSegment: any) => {
       //   propagaionData.forEach((elem: any) => {
       //     elem.forEach((el: any) => {
@@ -523,7 +526,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
-        segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
+        segmentIds: selectedObj?.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
         start: appState.data[0]?.key,
@@ -556,7 +559,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   const getCurrentSegment: any = () => {
-    let selected = appState.selectedRow.id;
+    let selected = selectedObj?.selectedRow.id;
     let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;
@@ -590,7 +593,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        key: appState.selectedRow.key,
+        key: selectedObj?.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
         segmentPayload: {
@@ -627,7 +630,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           });
         }
         // To unselect first segment after loader:
-        appDispatch({ type: "UNSET_SELECTED", })
+        appDispatch({ type: "UNSET_SELECTED", payload: handleSelect })
       }
 
     }, onError: (error: any) => {
@@ -702,7 +705,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // }, [translationData]);
 
   useEffect(() => {
-    if (appState.selectedSegments.length > 1) {
+    if (selectedObj?.selectedSegments.length > 1) {
       applyMachineTranslationOnAllPages();
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     }
@@ -725,7 +728,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitConfirmAllSegments == 1 || appState.hitConfirmAllSegments == 2) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      handleConfirmSegments()
+      handleConfirmSegments();
     }
   }, [appState.hitConfirmAllSegments]);
 
@@ -1024,7 +1027,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     // To focus the selected segment after clearing filters:
-    const rowId = translationData.find((item: any) => item.key === appState.selectedKey)?.id;
+    const rowId = translationData.find((item: any) => item.key === selectedObj?.selectedKey)?.id;
     const selectedSegment = document.getElementById('custom-editor' + rowId);
     if (selectedSegment) {
       selectedSegment.scrollIntoView({
@@ -1081,10 +1084,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [show]);
 
   useEffect(() => {
-    if (appState.translationDataLoading === false && appState.data && appState.selectedRow) {
-      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === appState.selectedRow?.id);
+    if (appState.translationDataLoading === false && appState.data && selectedObj?.selectedRow) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === selectedObj?.selectedRow?.id);
       const targetScrollTop = selectedRowIndex * rowHeight;
-      const selectedRow: any = appState.data.find((row: any) => row.id === appState.selectedRow.id);
+      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedRow.id);
       const firstPageCount: any = appState.data[visibleCount];
       const container = document.getElementById('virtualized-table');
 
@@ -1205,7 +1208,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       getCursorPosition(event);
     },
-    [setAnchorPoint, appState.selected, lock, restrictSave]
+    [setAnchorPoint, selectedObj?.selected, lock, restrictSave]
   );
 
   const cleanSave = (docContent: any) => {
@@ -1579,7 +1582,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       );
       if (res && res.length > 0) {
         setTranslationData(res);
-        let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
+        let result = res.filter((row: any) => row.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === row.id));
         if (result[0]) {
           // we are commenting this line as it does not allow editor to rerender the state changes instantly but works on scroll.
           // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
@@ -1593,15 +1596,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
     else {
-      const selectedRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
+      const selectedRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow.id);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
-      if (tl && source && !exec.includes("all") && (appState.selectedSegments.length === 1 || exec.includes("1"))) {
-        setLastFocusedRow(selectedRow.id);
+      if (tl && source && !exec.includes("all") && (selectedObj?.selectedSegments.length === 1 || exec.includes("1"))) {
+        setLastFocusedRow(selectedRow?.id);
         GetSegmentTranslations({
           variables: {
-            segmentId: appState.selectedRow.id,
+            segmentId: selectedObj?.selectedRow.id,
             sourceText: source,
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
@@ -1653,7 +1656,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (selected === 0) {
       appDispatch({
         type: "SELECTED",
-        payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, isTrackChanges: actionState.trackChanges, currentPage: currentPage },
+        payload: { handleProp: handleInput, handleSav: onSaveSegments, focus: selectedObj?.selectedRow?.id, menuData: menuData, isTrackChanges: actionState.trackChanges, currentPage: currentPage },
       });
     }
   };
@@ -1697,7 +1700,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     handlePropagation();
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setSelected(row.id);
 
     setIsLocked(row.isLocked);
@@ -1728,7 +1731,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     handlePropagation();
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setSelected(row.id);
 
     setIsLocked(row.isLocked);
@@ -1765,7 +1768,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
     handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setSelected(row.id);
     setIsLocked(row.isLocked);
 
@@ -1794,7 +1797,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e: any,
     row: ISegment
   ) => {
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setFlag("s");
     setSelected(row.id);
     setIsLocked(row.isLocked);
@@ -2068,7 +2071,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     } else if (!row.isLocked) {
       // After the tag is dropped
       appDispatch({
-        type: "TAG_DROPPED", payload: row.id
+        type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
     }
   };
@@ -2093,7 +2096,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(selectedObj, event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+      TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
         setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
     }
     else {
@@ -2103,9 +2106,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handleCopySourceToTarget = (row: any) => {
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) {
-      appDispatch({ type: 'COPY', payload: appState });
+      appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
-      let rowHtmlVal: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+      let rowHtmlVal: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
 
       appDispatch({
         type: "ADD_HISTORY",
@@ -2122,10 +2125,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleIconClick = (row: any) => {
-    appDispatch({
-      type: "SET_SELECTED",
-      payload: [row.id, row.key],
-    });
+    // appDispatch({
+    //   type: "SET_SELECTED",
+    //   payload: [row.id, row.key],
+    // });
+    handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
 
     // Using a setTimeout to ensure the state is updated before calling the function
     setTimeout(() => handleCopySourceToTarget(row), 0);
@@ -2199,7 +2203,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
-          id: appState.selectedRow.id,
+          id: selectedObj?.selectedRow?.id,
           history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
           state: "draft",
           tStatusType: row.tStatusType,
@@ -2321,7 +2325,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const multipleSelection = (e: any, row: any) => {
-    let temp: any = [...appState.selectedSegments];
+    let temp: any = [...selectedObj?.selectedSegments];
 
     if (e.ctrlKey) {
       const isRowSelected = temp.some((item: any) => item.id === row.id);
@@ -2341,7 +2345,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         for (let i = start; i <= end; i++) {
           const selectedRow = appState.data[i];
-          if (!temp.some((item: any) => item.id === selectedRow.id)) {
+          if (!temp.some((item: any) => item.id === selectedRow?.id)) {
             temp.push(selectedRow);
           }
         }
@@ -2350,10 +2354,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       temp = [row];
     }
 
-    appDispatch({
-      type: 'MULTIPLE_SELECTION',
-      payload: temp,
-    });
+    // appDispatch({
+    //   type: 'MULTIPLE_SELECTION',
+    //   payload: temp,
+    // });
+
+    handleSelect({ multiSelection: true, selectedSegments: temp });
 
     if (!e.ctrlKey) {
       setFirstSelectedRow(row);
@@ -2436,7 +2442,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     // Check if the clicked row is the first segment
-    const isFirstSegment = appState.selectedRow.id === row.id && appState.selectedRow.key === row.key;
+    const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
       // Dispatch only if it's not the first segment or it's being selected for the first time
@@ -2710,7 +2716,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           renderLock={renderLock}
           setIsLocked={setIsLocked}
         />
-        {/* {JSON.stringify(appState.selectedSegments)} */}
+        {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}
         {/* } */}
         {/* </Box> */}

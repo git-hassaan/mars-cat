@@ -69,7 +69,6 @@ import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
 interface IProps {
-    selectedRow: ISegment;
     appDispatch: Function;
     appState: any;
     toggle: any;
@@ -85,10 +84,12 @@ function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand, actionState }: IProps) => {
+const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand, actionState }: IProps) => {
 
 
     const { selectedObj } = useSelectedObj();
+    const [selectedRow, setSelectedRow] = useState(selectedObj?.selectedRow)
+
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
     const [qlInput, setQlInput] = useState("");
@@ -185,7 +186,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     for (let i = 0; i < queryLog.length; i++) {
                         dataRows.push({
                             id: queryLog[i].id,
-                            segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
+                            segId: (selectedObj?.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
                             message: queryLog[i].content,
                             date: queryLog[i].createdAt,
                             service: queryLog[i].service,
@@ -226,7 +227,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 segmentId: toggle.id ? toggle.id + "" : null,
-                // segmentId: appState.selected ? appState.selectedRow.id + "" : null,
+                // segmentId: selectedObj?.selected ? selectedObj?.selectedRow?.id + "" : null,
                 content: qlInput,
                 role: role,
             }
@@ -287,7 +288,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         const fetchData = async (selectedRow: any) => {
             if (selectedRow) {
                 let res = translationData.filter(function (item: any) {
-                    if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
+                    if (item.id !== selectedRow?.id || item.language != appState.selectedLanguage)
                         return false;
                     return true;
                 });
@@ -306,7 +307,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     if (tl && source) {
                         await GetSegmentTranslations({
                             variables: {
-                                segmentId: selectedRow.id,
+                                segmentId: selectedRow?.id,
                                 sourceText: source,
                                 projectId: headerData?.id,
                                 tl: appState.selectedLanguage,
@@ -335,8 +336,8 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         const fetchQueryLogs = async () => {
-            if (appState.selectedRow) {
-                let tl: any = appState.selectedRow?.tl;
+            if (selectedObj?.selectedRow) {
+                let tl: any = selectedObj?.selectedRow?.tl;
 
                 if (tl) {
                     await GetQueryLogs({
@@ -351,24 +352,24 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         };
 
         fetchQueryLogs();
-    }, [appState.selectedRow, appState.selectedLanguage, queryLogRecall]);
+    }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
 
     useEffect(() => {
-        if (appState.selectedRow) {
+        if (selectedObj?.selectedRow) {
 
-            let tl: any = appState.selectedRow?.tl;
+            let tl: any = selectedObj?.selectedRow?.tl;
 
             if (tl && engine) {
                 GetSegmentMachineTranslations({
                     variables: {
-                        sourceSegmentId: appState.selectedRow.id,
+                        sourceSegmentId: selectedObj?.selectedRow?.id,
                         tl: appState.selectedLanguage,
                         engines: [{ name: engine }]
                     }
                 });
             }
         }
-    }, [appState.selectedRow, appState.selectedLanguage, engine]);
+    }, [selectedObj?.selectedRow, appState.selectedLanguage, engine]);
 
     useEffect(() => {
         if (machineTranslationData) {
@@ -487,13 +488,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
-        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && appState.selectedRow.sourcePlain.includes(tbSource))) {
+        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && selectedObj?.selectedRow?.sourcePlain.includes(tbSource))) {
             let temp = translationData;
 
             let tempArr: any = [];
 
             temp.forEach((item: any) => {
-                if (item.id === selectedRow.id) {
+                if (item.id === selectedRow?.id) {
 
                     createTermBase({
                         variables: {
@@ -628,7 +629,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 if (response.data && response.data.deleteTermBaseDetail.status === 'ok') {
                     // Deletion was successful, update the state to reflect the changes
                     const updatedTranslationData = translationData.map((item: any) => {
-                        if (item.id === selectedRow.id) {
+                        if (item.id === selectedRow?.id) {
                             const updatedTBTranslation = item.data.tBTranslation.filter((row: any) => row.tbId !== removeTbId);
                             return { ...item, data: { ...item.data, tBTranslation: updatedTBTranslation } };
                         }
@@ -777,7 +778,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         {/*{translationData && translationData.length>0 && JSON.stringify(translationData)}*/}
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
-                                                if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
+                                                if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'330px'}>
                                                         <Table className={classes.tableStyles}>
                                                             {/*parseInt(row?.matchRate.replace('%', '')) >= 70*/}
@@ -838,7 +839,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             </Typography>
                                                                                         </Box>
 
-                                                                                        <Box style={{ ...getLanguageStyle(selectedRow.tl), width: '100%' }}>
+                                                                                        <Box style={{ ...getLanguageStyle(selectedRow?.tl), width: '100%' }}>
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
@@ -1025,7 +1026,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             </Box> :
                                             translationData &&
                                             translationData.map((item: any, index: any) => {
-                                                if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
+                                                if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'330px'}>
                                                         <Table id="tb" className={classes.tableStyles}>
                                                             {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
@@ -1055,7 +1056,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             >
                                                                                                 <Typography
                                                                                                     className={classes.tbTargetText}
-                                                                                                    style={getLanguageStyle(selectedRow.tl)}
+                                                                                                    style={getLanguageStyle(selectedRow?.tl)}
                                                                                                 >
                                                                                                     <div
                                                                                                         dangerouslySetInnerHTML={{
@@ -1197,7 +1198,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     <TableContainer>
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
-                                                if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
+                                                if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <span key={index}>
                                                         {
                                                             headerData.isMTEnabled && parseEngines().length ?

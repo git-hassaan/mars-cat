@@ -20,6 +20,7 @@ import GET_COMMENTS from "src/helpers/queries/GetComments";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import { renderTags } from "src/helpers";
 import CustomNoRowsOverlay from "./CustomNoRowsOverlay";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
     value: string;
@@ -34,6 +35,8 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
     const classes = useStyles();
     const { t } = useTranslation();
     const [comments, setComments]: any = useState([]);
+    const { selectedObj } = useSelectedObj();
+
 
     const [GetComments, { data, loading: loadingCommentsTab, error }] = useLazyQuery(
         GET_COMMENTS, {
@@ -75,7 +78,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
             if (tl && fileId && id) {
                 GetComments({
                     variables: {
-                        id: appState?.selected || 0,
+                        id: selectedObj?.selected || 0,
                         projectId: id,
                         fileId: parseInt(fileId),
                         tl: tl ? tl : "",
@@ -85,7 +88,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
                 });
             }
         }
-    }, [appState.selectedLanguage, expanded, value, appState.selected, appState.selectedRow.id]);
+    }, [appState.selectedLanguage, expanded, value, selectedObj?.selected, selectedObj?.selectedRow.id]);
 
     useEffect(() => {
         if (data) {

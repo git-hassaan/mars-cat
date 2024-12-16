@@ -162,7 +162,7 @@ const Home = () => {
             dispatch({ type: "UNDO" });
         } else if (e.key === "y" && e.ctrlKey) {
             // @ts-ignore
-            dispatch({ type: "REDO" });
+            dispatch({ type: "REDO", payload: selectedObj });
         }
     };
 
