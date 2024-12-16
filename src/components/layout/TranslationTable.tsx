@@ -212,13 +212,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         boxHeight - 299 :
         boxHeight - 262)}`;
 
-  // containerHeight:any = `${expanded ?
-  //   (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
-  //       boxHeight - 549 :
-  //       boxHeight - 512) :
-  //   (appState?.selectedFile?.mtConverted == 0 || fileProgress === 100 ?
-  //       boxHeight - 299 :
-  //       boxHeight - 262)}`;
+  // containerHeight: any =
+  //   `${!appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
+  //     : appState.expandReplace && !expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 299 : boxHeight - 232)
+  //       : appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
+  //         : (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 299 : boxHeight - 262)
+  //   }`;
+
 
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
   const visibleCount = useMemo(() => Math.ceil(containerHeight / rowHeight), [containerHeight, rowHeight]);
