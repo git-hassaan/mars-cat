@@ -30,6 +30,7 @@ import Comments from "./Comments";
 
 import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
 import PlayArrowOutlinedIcon from '@material-ui/icons/PlayArrowOutlined';
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
 interface IProps {
@@ -61,6 +62,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const [startHeight, setStartHeight] = useState(305); // initial height
     const [preventToggle, setPreventToggle] = useState(false); // New state to prevent toggle
 
+    const { selectedObj } = useSelectedObj();
 
     const [GetSegmentHistory, { data, loading: loadingHistoryTab, error }] = useLazyQuery(
         SEGMENT_HISTORY, { fetchPolicy: 'no-cache' }
@@ -68,7 +70,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     useEffect(() => {
         let tl = appState.selectedLanguage;
-        let sourceSegmentId = appState.selectedRow?.sSegmentId;
+        let sourceSegmentId = selectedObj?.selectedRow?.sSegmentId;
 
         if (sourceSegmentId && expanded && value === "history") {
             GetSegmentHistory({
@@ -81,7 +83,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
         // if (sourceSegmentId && expanded === true)
 
-    }, [expanded, appState.selectedRow, appState.selectedLanguage, appState.hitHistory, value]);
+    }, [expanded, selectedObj?.selectedRow, appState.selectedLanguage, appState.hitHistory, value]);
 
     useEffect(() => {
         setSelectedPageNumber(currentPage)
@@ -389,7 +391,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                         <HistoryTab
                             value={value}
                             data={data}
-                            source={appState?.selectedRow?.source}
+                            source={selectedObj?.selectedRow?.source}
                             loadingHistoryTab={loadingHistoryTab}
                             expanded={expanded}
                             height={height}

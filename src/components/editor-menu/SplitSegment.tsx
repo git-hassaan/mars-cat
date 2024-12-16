@@ -9,12 +9,14 @@ import CloseIcon from '@material-ui/icons/Close';
 import { renderTags } from 'src/helpers';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
+import { useSelectedObj } from 'src/routes/custom-hooks/SelectedObjContext';
 
 export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError, rowsPerPage, searchedId, projectId, currentPage }: any) {
 
     const classes = useStyles();
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [textFields, setTextFields]: any = useState([{}]);
+    const { selectedObj } = useSelectedObj();
 
     const {
         gqlError,
@@ -46,7 +48,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         errorPolicy: 'all',
         variables: {
             data: {
-                segmentId: appState.selectedRow.id,
+                segmentId: selectedObj?.selectedRow.id,
                 newSegments: textFields,
                 tl: appState.selectedLanguage,
                 segmentPayload: {
@@ -222,7 +224,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             <div
                                 className={`${classes.splittedChunks} chunks`}
                                 dangerouslySetInnerHTML={{
-                                    __html: renderTags(appState.selectedRow.source).replace(/<meta[^>]+>/g, ""),
+                                    __html: renderTags(selectedObj?.selectedRow.source).replace(/<meta[^>]+>/g, ""),
                                 }}
                             />
                         </Box>

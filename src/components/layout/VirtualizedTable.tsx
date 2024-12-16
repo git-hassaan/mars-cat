@@ -12,6 +12,7 @@ import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import { flushSync } from "react-dom";
 
 // Custom Functions 
 
@@ -86,26 +87,28 @@ const VirtualizedTable = ({
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
         updateRows = updatedData.slice(startIndex, endIndex);
 
-        setVirtualizedData(updateRows);
+        flushSync(() => {
+            setVirtualizedData(updateRows);
+        });
 
-        // Check if `appState.selectedRow` exists in `updateRows`
+        // Check if `selectedObj?.selectedRow` exists in `updateRows`
         const isSelectedRowInUpdate = updateRows.some(
-            (row: any) => row.id === appState.selectedRow?.id
+            (row: any) => row.id === selectedObj?.selectedRow?.id
         );
 
-        if (!isSelectedRowInUpdate && appState.selectedRow) {
-            const currentRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
+        if (!isSelectedRowInUpdate && selectedObj?.selectedRow) {
+            const currentRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow.id);
 
             // Get the previous target value from the `savedRows` Map
-            const previousTarget = savedRows.has(appState.selectedRow.id)
-                ? savedRows.get(appState.selectedRow.id)
+            const previousTarget = savedRows.has(selectedObj?.selectedRow.id)
+                ? savedRows.get(selectedObj?.selectedRow.id)
                 : null;
 
             // If the row is removed from updateRows and the target has changed, or if it's not saved yet
             if (
                 currentRow &&
                 (previousTarget !== currentRow.target) &&
-                !savedRows.has(appState.selectedRow.id)
+                !savedRows.has(selectedObj?.selectedRow.id)
             ) {
 
                 // Find all img tags and replace them with their alt values using regEx
@@ -117,7 +120,7 @@ const VirtualizedTable = ({
                 // Update the savedRows state with the current row ID and target
                 setSavedRows((prevSavedRows) => {
                     const updatedSavedRows = new Map(prevSavedRows);
-                    updatedSavedRows.set(appState.selectedRow.id, currentRow.target); // Save the target value
+                    updatedSavedRows.set(selectedObj?.selectedRow.id, currentRow.target); // Save the target value
                     return updatedSavedRows;
                 });
 
@@ -203,7 +206,7 @@ const VirtualizedTable = ({
                 selectedRow.innerHTML = updatedContent;
             }
         });
-    }, [actionState.showWhiteSpace, appState.selectedRow.id]);
+    }, [actionState.showWhiteSpace, selectedObj?.selectedRow.id]);
 
     useEffect(() => {
         virtualizedData.forEach((row: any) => {
@@ -324,6 +327,7 @@ const VirtualizedTable = ({
             };
         });
     }, [actionState.showWhiteSpace, virtualizedData]);
+
 
 
     // const handleComposition = (event: any, row: any) => {
@@ -664,7 +668,7 @@ const VirtualizedTable = ({
 
                                                             <Box className={classes.loading}>
 
-                                                                {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
+                                                                {(changedRows.includes(row.id) && !save && row.id === selectedObj?.selected && row.id !== lastFocusedRow) ? (
 
                                                                     <LightTooltip placement="bottom" title={'Unsaved'}>
                                                                         <MoreHorizIcon style={{ color: "#f77d3d" }} />
@@ -716,11 +720,11 @@ const VirtualizedTable = ({
                                                         onDrop={(e) => handleDrop(e, row)}
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
-                                                            TargetKeyDown(selectedObj, e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+                                                            TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
                                                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                                                         }}
                                                         onClick={(e: any) => {
-                                                            // if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
+                                                            // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
                                                             handleTargetClick(e, row);
                                                             // }
                                                         }}
@@ -732,7 +736,7 @@ const VirtualizedTable = ({
 
                                                             handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
 
-                                                            {/*appState.selected = row.id;*/ }
+                                                            {/*selectedObj?.selected = row.id;*/ }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target);
                                                             setIsLocked(row.isLocked);

@@ -40,6 +40,7 @@ import SplitSegment from "./SplitSegment";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import LOCK_OR_UNLOCK from "src/helpers/mutations/lockOrUnlock";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
   actionButtons: IButton[];
@@ -102,6 +103,7 @@ const ActionWraper = ({
 
   const [splitLimitAlert, setSplitLimitAlert] = useState(false);
   const [splitError, setSplitError] = useState("");
+  const { selectedObj, handleSelect } = useSelectedObj();
 
   const {
     gqlError,
@@ -344,7 +346,7 @@ const ActionWraper = ({
 
 
   const dotCount: any = () => {
-    let selectedSegment = appState.selectedRow.source;
+    let selectedSegment = selectedObj?.selectedRow.source;
     let dot = (selectedSegment?.match(/\./g) || []).length;
     return dot;
   }
@@ -379,25 +381,25 @@ const ActionWraper = ({
 
     if (val === "SPLIT") {
 
-      if (appState.selectedSegments.length > 1) {
+      if (selectedObj?.selectedSegments.length > 1) {
         setSplitAlert(true);
       }
-      else if (appState.selectedRow.isLocked) {
+      else if (selectedObj?.selectedRow.isLocked) {
         setSplitLock(true);
       }
-      else if (appState.selectedSegments.length === 1) {
+      else if (selectedObj?.selectedSegments.length === 1) {
         setSplitModalOpen(true);
       }
       else {
         setSnackBarOpen(true);
       }
 
-      // if (appState.selected) {
+      // if (selectedObj?.selected) {
       //   if (dotCount() > 1) {
       //     // There are more than one dot in the source
       //     // Only then you can perform split
       //     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      //     localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
+      //     localStorage.setItem("current_segment", JSON.stringify(selectedObj?.selectedRow.id));
       //     splitSegment();
       //   }
       //   else {
@@ -431,9 +433,9 @@ const ActionWraper = ({
 
     // Flag to confirm selected rows or data shorter than 11 rows.
     if (flag === 0) {
-      selectedRows = appState.selectedSegments.length > 1
-        ? appState.selectedSegments
-        : [appState.selectedRow];
+      selectedRows = selectedObj?.selectedSegments.length > 1
+        ? selectedObj?.selectedSegments
+        : [selectedObj?.selectedRow];
     } else {
       selectedRows = appState.data;
     }
@@ -441,7 +443,7 @@ const ActionWraper = ({
     if (selectedRows.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: selectedRows,
+        payload: { rowsToConfirm: selectedRows, handleSelect },
       });
     } else {
       setNotConfirmed(true);
@@ -495,7 +497,7 @@ const ActionWraper = ({
     //   const uniqueRowsToSave = Array.from(new Set(rowsToSave));
     appDispatch({
       type: "CONFIRM_DATA",
-      payload: appState.data,
+      payload: { rowsToConfirm: appState.data, handleSelect },
     });
 
     // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -539,15 +541,15 @@ const ActionWraper = ({
       'REJECT_ALL_CHANGES',
     ];
 
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     let rowVal;
     if (rowHtml) {
       rowVal = rowHtml.innerHTML;
     }
     else {
-      rowVal = appState.selectedRow.target;
+      rowVal = selectedObj?.selectedRow.target;
     }
-    let rowState = appState.selectedRow.state;
+    let rowState = selectedObj?.selectedRow.state;
 
     if (type === "CONFIRM") {
       confirmSelectedSegments(0)
@@ -566,28 +568,28 @@ const ActionWraper = ({
     } else if (track.includes(type)) {
       appDispatch({
         type: "HANDLE_TRACK_CHANGES",
-        payload: { isAccept: type.startsWith("ACCEPT_"), isMove: type.endsWith("AND_MOVE"), toAll: type.endsWith("_ALL_CHANGES"), data: appState.data }
+        payload: { isAccept: type.startsWith("ACCEPT_"), isMove: type.endsWith("AND_MOVE"), toAll: type.endsWith("_ALL_CHANGES"), data: appState.data, selectedObj, handleSelect }
       });
     } else if (type === "TRANSLATE_SEGMENT") {
       if (headerData.isMTEnabled) {
 
-        let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+        let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
 
         appDispatch({
           type: "ADD_HISTORY",
           payload: {
-            id: appState.selectedRow.id,
+            id: selectedObj?.selectedRow.id,
             history: rowHtml.innerHTML,
-            state: appState.selectedRow.state,
-            tStatusType: appState.selectedRow.tStatusType,
-            tStatusValue: appState.selectedRow.tStatusValue,
+            state: selectedObj?.selectedRow.state,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
             isMT: 1
           },
         });
 
         appDispatch({
           type: "MACHINE_TRANSLATION",
-          payload: appState.selectedSegments.length > 1 ? "all" : "1",
+          payload: selectedObj?.selectedSegments.length > 1 ? "all" : "1",
         });
 
       } else {
@@ -628,15 +630,15 @@ const ActionWraper = ({
         payload: appState,
       });
       if (type === "COPY") {
-        // let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+        // let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
         appDispatch({
           type: "ADD_HISTORY",
           payload: {
-            id: appState.selectedRow.id,
+            id: selectedObj?.selectedRow.id,
             history: rowVal,
-            state: appState.selectedRow.state,
-            tStatusType: appState.selectedRow.tStatusType,
-            tStatusValue: appState.selectedRow.tStatusValue,
+            state: selectedObj?.selectedRow.state,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
             isCopy: 1
           },
         });
@@ -646,11 +648,11 @@ const ActionWraper = ({
         appDispatch({
           type: "ADD_HISTORY",
           payload: {
-            id: appState.selectedRow.id,
+            id: selectedObj?.selectedRow?.id,
             history: rowVal == "" ? " " : rowVal,
             state: rowState,
-            tStatusType: appState.selectedRow.tStatusType,
-            tStatusValue: appState.selectedRow.tStatusValue,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
             isClear: 1,
             isRemovePrev: 1
           },
@@ -877,9 +879,9 @@ const ActionWraper = ({
     );
     prevFiltersRef.current = currentFilters;
 
-    if (lastTurnedOff && (!filters.length || (filters.length === 1 && [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0]))) && appState.selectedKey > 0) {
+    if (lastTurnedOff && (!filters.length || (filters.length === 1 && [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0]))) && selectedObj?.selectedKey > 0) {
       // To jump on the selected segment page after clearing filters:
-      const calculatedPage = Math.ceil(appState.selectedKey / 50);
+      const calculatedPage = Math.ceil(selectedObj?.selectedKey / 50);
       setTempPage(calculatedPage == 1 ? 0 : calculatedPage);
       handleClose(0);
     } else {
@@ -970,7 +972,7 @@ const ActionWraper = ({
 
   const checkInnerHtmlNotEmpty = () => {
     let isNotEmpty = true;
-    appState.selectedSegments.forEach((seg: any) => {
+    selectedObj?.selectedSegments.forEach((seg: any) => {
       const element: any = document.getElementById("custom-editor" + seg.id);
       if (element && element.textContent.trim() !== '') {
         isNotEmpty = false;
@@ -981,13 +983,12 @@ const ActionWraper = ({
 
 
   const isButtonDisabled = (type: any) => {
-    const { selected } = appState;
-    const isSelected = appState.selectedSegments.length === 0;
+    const isSelected = selectedObj?.selectedSegments.length === 0;
     // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
-    if (((disableBtn.includes(type) && selected === 0)
+    if (((disableBtn.includes(type) && selectedObj?.selected === 0)
       || (type === "CONFIRM" && isSelected)
-      || (type === "COPY" && !appState.selectedSegments.some((item: any) => item.isLocked === false))
-      || (type === "CLEAR" && !appState.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "COPY" && !selectedObj?.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR" && !selectedObj?.selectedSegments.some((item: any) => item.isLocked === false))
       || (type === "COPY_ALL" && !appState.data.some((item: any) => item.isLocked === false))
       || (type === "CLEAR_ALL" && !appState.data.some((item: any) => item.isLocked === false)
       ))) {
@@ -1009,8 +1010,8 @@ const ActionWraper = ({
                   <Button
                     // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
                     disabled={appState.selectedService.isAssigned == 0
-                      || (item.type === "SPLIT" && (appState.translationDataLoading || appState.selected === 0))
-                      || (item.type === "MERGE" && (appState.translationDataLoading || appState.selected === 0))
+                      || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
+                      || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "UNDO" && appState.undoHistory.length === 0)
                       || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                     onMouseLeave={() => setIsHover(false)}
@@ -1061,8 +1062,8 @@ const ActionWraper = ({
                     >
                       <Box style={{
                         opacity: appState.selectedService.isAssigned == 0
-                          || (item.type === "SPLIT" && (appState.translationDataLoading || appState.selected === 0))
-                          || (item.type === "MERGE" && (appState.translationDataLoading || appState.selected === 0))
+                          || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
+                          || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
                           || (item.type === "UNDO" && appState.undoHistory.length === 0)
                           || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
                       }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
@@ -1260,7 +1261,7 @@ const ActionWraper = ({
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-          {(!(dotCount() > 1) && appState.selected) && t('editorMenu.noSplit')}
+          {(!(dotCount() > 1) && selectedObj?.selected) && t('editorMenu.noSplit')}
         </Alert>
       </Snackbar>
 

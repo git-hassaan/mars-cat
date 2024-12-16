@@ -20,10 +20,13 @@ import AddIcon from "@material-ui/icons/Add";
 import { Divider } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
 import React from "react";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert }: any) => {
   const classes = useStyles({});
+  const { selectedObj } = useSelectedObj();
+
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
     return {
@@ -105,18 +108,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   const onApplyMachineTranslation = (e: any) => {
     if (headerData.isMTEnabled) {
 
-      let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+      let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
 
       menuData('machineTranslation');
 
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
-          id: appState.selectedRow.id,
+          id: selectedObj?.selectedRow.id,
           history: rowHtml.innerHTML,
-          state: appState.selectedRow.state,
-          tStatusType: appState.selectedRow.tStatusType,
-          tStatusValue: appState.selectedRow.tStatusValue,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
           isMT: 1
         },
       });
@@ -128,18 +131,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   const onApplyMachineTranslationWithoutTags = (e: any) => {
     if (headerData.isMTEnabled) {
 
-      let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+      let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
 
       menuData('machineTranslationWithoutTags');
 
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
-          id: appState.selectedRow.id,
+          id: selectedObj?.selectedRow.id,
           history: rowHtml.innerHTML,
-          state: appState.selectedRow.state,
-          tStatusType: appState.selectedRow.tStatusType,
-          tStatusValue: appState.selectedRow.tStatusValue,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
           isMT: 1
         },
       });
@@ -158,7 +161,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     // menuData("merge");
     if (getCurrentSegment().length > 0) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
+      localStorage.setItem("current_segment", JSON.stringify(selectedObj?.selectedRow.id));
       mergeSegment();
     }
   };
@@ -174,20 +177,17 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onCopySourcetoTarget = (e: any) => {
-    appDispatch({
-      type: "COPY",
-      payload: appState,
-    });
+    appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: appState.selectedRow.id,
-        history: rowHtml?.innerHTML || appState.selectedRow.target,
-        state: appState.selectedRow.state,
-        tStatusType: appState.selectedRow.tStatusType,
-        tStatusValue: appState.selectedRow.tStatusValue,
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
         isCopy: 1
       },
     });
@@ -195,24 +195,24 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onClearTranslation = (e: any) => {
 
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     let rowVal = rowHtml.innerHTML;
-    let rowState = appState.selectedRow.state;
+    let rowState = selectedObj?.selectedRow.state;
 
     e?.preventDefault();
     appDispatch({
       type: "CLEAR",
-      payload: appState,
+      payload: { data: appState.data, selectedObj },
     });
 
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: appState.selectedRow.id,
+        id: selectedObj?.selectedRow.id,
         history: rowVal == "" ? " " : rowVal,
         state: rowState,
-        tStatusType: appState.selectedRow.tStatusType,
-        tStatusValue: appState.selectedRow.tStatusValue,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
         isClear: 1,
         isRemovePrev: 1
       },
@@ -224,7 +224,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
     appDispatch({
       type: "CONCORDANCE_SEARCH",
-      payload: { flag, text },
+      payload: { flag, text, selectedRow: selectedObj?.selectedRow },
     });
   };
 
@@ -319,7 +319,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
     setMenuItem(tempArr);
 
-  }, [isLocked, user_type, appState.selectedRow.id]);
+  }, [isLocked, user_type, selectedObj?.selectedRow.id]);
 
   const { t } = useTranslation();
 
