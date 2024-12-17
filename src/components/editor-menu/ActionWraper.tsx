@@ -452,59 +452,10 @@ const ActionWraper = ({
   }
 
   const confirmAllSegments = () => {
-    // const temp: any = [];
-
-    // const rowsToSave: any = appState.data.map((row: any) => {
-    //   if (row.isPropagationOn === 1 && temp.some((item: any) => item.source === row.source && item.isPropagationOn === 1)) {
-    //     row.tStatusType = 'AP';
-    //     row.tStatusValue = '';
-    //   } else {
-    //     //To update row target before loader
-    //     row.state = appState.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-    //     const rowDoc = document.getElementById("custom-editor" + row.id);
-    //     if (rowDoc)
-    //       row.target = rowDoc?.innerHTML;
-    //     temp.push(row);
-    //   }
-    //   return row;
-    // })
-
-    // if (rowsToSave.length > 0) {
-
-    //   rowsToSave.forEach((row: any) => {
-    //     if (row.isPropagationOn === 1) {
-    //       // Find corresponding rows with the same source and isPropagationOn: 1
-    //       const matchingRows = appState.data.filter((otherRow: any) =>
-    //         otherRow.id !== row.id
-    //         && otherRow.source === row.source
-    //         && otherRow.isPropagationOn === 1
-    //       );
-
-    //       // Update matching segments target in propagation
-    //       matchingRows.forEach((matchingRow: any) => {
-    //         row.state = appState.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-    //         const rowDoc = document.getElementById("custom-editor" + matchingRow.id);
-    //         if (rowDoc)
-    //           matchingRow.target = rowDoc?.innerHTML;
-    //       })
-
-    //       // Add matching rows to rowsToSave
-    //       rowsToSave.push(...matchingRows);
-    //     }
-    //   });
-
-    //   // Remove duplicate propagated ids from rowsToSave
-    //   const uniqueRowsToSave = Array.from(new Set(rowsToSave));
     appDispatch({
       type: "CONFIRM_DATA",
       payload: { rowsToConfirm: appState.data, handleSelect },
     });
-
-    // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-
-    // } else {
-    //   setNotConfirmed(true);
-    // }
   }
 
   const handleHundredMatches = (type: string) => {
@@ -545,8 +496,7 @@ const ActionWraper = ({
     let rowVal;
     if (rowHtml) {
       rowVal = rowHtml.innerHTML;
-    }
-    else {
+    } else {
       rowVal = selectedObj?.selectedRow.target;
     }
     let rowState = selectedObj?.selectedRow.state;
@@ -555,15 +505,7 @@ const ActionWraper = ({
       confirmSelectedSegments(0)
     } else if (type === "CONFIRM_CURRENT") {
       confirmAllSegments()
-    }
-    // else if (type === "CONFIRM_CURRENT" && appState.data.length > 10) {
-    //   confirmAllSegments()
-    // } else if (type === "CONFIRM_CURRENT" && appState.data.length <= 10) {
-    //   // handle confirm all segments if rows less than 11
-    //   confirmSelectedSegments(1)
-    // } 
-
-    else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
+    } else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
       handleHundredMatches(type);
     } else if (track.includes(type)) {
       appDispatch({
@@ -703,14 +645,10 @@ const ActionWraper = ({
       })
     }
 
-    // actionState.basic, actionState.common, actionState.advance, actionState.excludeSegments,
-
-    // VERIFY_USER_SETTINGS
   }, [appState.isActionStateChanged]);
 
   useEffect(() => {
     if (saveAlert !== '') {
-      // alert(saveAlert)
     }
   }, [saveAlert]);
 
@@ -719,9 +657,6 @@ const ActionWraper = ({
       setSaveAlert(data?.saveSegmentTranslation?.status);
   }
 
-  function escapeRegExp(string: any) {
-    return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
-  }
   const [currentFilters, setCurrentFilters] = useState([
     {
       name: t('filters.segmentFiltering'),
@@ -847,9 +782,6 @@ const ActionWraper = ({
     let contextMatches = filters.includes(t('filters.contextMatches')) ? true : false;
     let errorWarning = filters.includes(t('filters.errorWarning')) ? true : false;
 
-    // { name: 'filters.hundredMatches', type: '100%_MATCHES' },
-    // { name: 'filters.fuzzyMatches', type: 'FUZZY_MATCHES' },
-    // { name: 'filters.contextMatches', type: 'CONTEXT_MATCHES' },
     appDispatch({
       type: "SET_SEGMENT_FILTERS",
       payload: {
@@ -881,7 +813,7 @@ const ActionWraper = ({
 
     if (lastTurnedOff && (!filters.length || (filters.length === 1 && [t('filters.segmentFiltering'), t('filters.allSegments')].includes(filters[0]))) && selectedObj?.selectedKey > 0) {
       // To jump on the selected segment page after clearing filters:
-      const calculatedPage = Math.ceil(selectedObj?.selectedKey / 50);
+      const calculatedPage = Math.ceil(selectedObj?.selectedKey / rowsPerPage);
       setTempPage(calculatedPage == 1 ? 0 : calculatedPage);
       handleClose(0);
     } else {
@@ -959,28 +891,6 @@ const ActionWraper = ({
 
     return (selectedService.isAssigned === 1 && selectedService.code !== 'proofreading');
   };
-
-  const determineActionIconClass = () => {
-    const { trackChanges } = actionState;
-
-    if (!trackChanges) {
-      return classes.disabledActionIcon;
-    } else {
-      return classes.actionIcon;
-    }
-  };
-
-  const checkInnerHtmlNotEmpty = () => {
-    let isNotEmpty = true;
-    selectedObj?.selectedSegments.forEach((seg: any) => {
-      const element: any = document.getElementById("custom-editor" + seg.id);
-      if (element && element.textContent.trim() !== '') {
-        isNotEmpty = false;
-      }
-    })
-    return isNotEmpty;
-  }
-
 
   const isButtonDisabled = (type: any) => {
     const isSelected = selectedObj?.selectedSegments.length === 0;
@@ -1081,21 +991,10 @@ const ActionWraper = ({
                     </LightTooltip>
                   </Button>
                 </ButtonGroup>
-                {
-                  // item.type === "WHITE_SPACES" && (
-                  //   <>
-                  //     {/* <Button id='toggleSpace'
-                  //                  // onClick={(e:React.MouseEvent<HTMLElement>) => toggleSpaceEvent(e,index,item.type)} // 
-                  //                   >toggleSpace</Button> */}
-                  //     <Button id="parseTagBtn">Pars Tag</Button>
-                  //     <Button id="convertTagBtn">Convert Tag</Button>
-                  //   </>
-                  // )
-                }
 
                 {
                   item.type === "VERIFY" && (
-                    <>
+                    <React.Fragment key="item.type">
                       <IconButton
                         disabled={appState.selectedService.isAssigned == 0 ? true : false}
 
@@ -1105,7 +1004,7 @@ const ActionWraper = ({
                       >
                         <LaunchIcon className={classes.iconBtn} />
                       </IconButton>
-                    </>
+                    </React.Fragment>
                   )
                 }
 
@@ -1168,7 +1067,7 @@ const ActionWraper = ({
                       </Box>
                     }
                     {item.options.map((option: any, optionIndex: number) => (
-                      <Box>
+                      <Box key={optionIndex}>
                         {item.type === "ALL_SEGMENTS" ? (
                           <Box display={"flex"} flexDirection={"row"}>
                             <FormControlLabel
@@ -1193,7 +1092,7 @@ const ActionWraper = ({
                             />
                           </Box>
                         ) : (
-                          <>
+                          <React.Fragment key={"menu-" + optionIndex}>
                             <MenuItem
                               onClick={() => handleMenuClick(index, option.type)}
                               disabled={isButtonDisabled(option.type)}
@@ -1203,7 +1102,7 @@ const ActionWraper = ({
                                 : t(option.name)}
                             </MenuItem>
                             {item.type === "BATCH_TASK" && optionIndex === 1 ? <Divider /> : null}
-                          </>
+                          </React.Fragment>
                         )}
                       </Box>
                     ))
@@ -1220,7 +1119,6 @@ const ActionWraper = ({
             aria-labelledby="parent-modal-title"
             aria-describedby="parent-modal-description"
             className="MuiModal-root"
-
           >
             <Box className={classes.parentModalStyles}>
               <Box borderBottom={'1px solid #dedede'} display={'flex'} justifyContent={'space-between'} alignItems={'center'}>

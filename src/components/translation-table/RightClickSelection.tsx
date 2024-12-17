@@ -1,96 +1,32 @@
 import useRenderTags from "src/helpers/custom-hooks/RenderTags";
 import { ISegment } from "src/interfaces";
-import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
-async function MenuData(exec: string, temp: any, targetDivContent: any, onRightClickData: string, selected: string | number, flag: any, checkPropagation: Function, appState: any, appDispatch: Function, setNotConfirmed: any) {
-  //let targetDivContent1: any = document?.getElementById('custom-editor' + selected);
-  // alert(onRightClickData)
-  //  let temp= translationData;
+async function MenuData(
+  exec: string,
+  temp: any,
+  targetDivContent: any,
+  selected: string | number,
+  checkPropagation: Function,
+  appState: any,
+  appDispatch: Function,
+  setNotConfirmed: any,
+  handleSelect: any
+) {
+
   let ret: any = [];
   const { renderTags } = useRenderTags();
-
-  const { handleSelect } = useSelectedObj();
-
-  async function insertAtCursor(myField: any, myValue: any) {
-
-    let pos: any = localStorage.getItem('cursor_position');
-    const getCordinates: any = localStorage.getItem("coordinates");
-    const cordinates: any = JSON.parse(getCordinates);
-
-    if (myField.selectionStart || myField.selectionStart === '0' || pos) {
-
-      var startPos = myField.selectionStart;
-      var endPos = myField.selectionEnd;
-
-      if (pos || pos === "0") {
-        startPos = pos;
-        endPos = pos;
-      }
-      if (cordinates) {
-        startPos = cordinates.start;
-        endPos = cordinates.end;
-        if (startPos > endPos) {
-          [startPos, endPos] = [endPos, startPos];
-        }
-      }
-      // myField.textContent = myField.textContent.substring(0, startPos)
-      //   + myValue
-      //   + myField.textContent.substring(endPos, myField.textContent.length);
-
-    } else {
-      myField.textContent += myValue;
-    }
-
-    await myField.focus()
-    let range, selection;
-    if (document.createRange) {
-      range = document.createRange();
-      range.selectNodeContents(myField);
-      let caret = myField.textContent.substring(0, startPos).length + myValue.length;
-      range.setStart(myField.firstChild, caret);
-      range.setEnd(myField.firstChild, caret)
-      selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-
-    }
-  }
-
-  const propagatedSegStatus = (row: any) => {
-    if (row.isPropagationOn === 1) {
-      // Check if there's a matching row in appState.data
-      const hasMatchingRow = appState.data.some((otherRow: any) => {
-        return (
-          appState.selectedSegments.some((item: any) => item.id === otherRow.id) &&
-          otherRow.id !== row.id &&
-          otherRow.source === row.source &&
-          otherRow.isPropagationOn === 1
-        );
-      });
-
-      if (hasMatchingRow) {
-        return true;
-      }
-    }
-    return false;
-  };
 
   let rowsToConfirm: any = [];
 
   switch (exec) {
 
     case 'lock':
-
       let rowsToLock: any = [];
-
       temp.forEach((element: ISegment) => {
         // if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
-
-
         if (element.id === selected || appState.selectedSegments.some((item: any) => item.id === element.id)) {
 
           rowsToLock.push(element.id);
-
           element.isLocked = true;
 
           let editor: any = document.getElementById("custom-editor" + element.id);
@@ -213,21 +149,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
       }, 800);
       break;
 
-    // case 'extendSelection':
-    //   temp.forEach((element: any) => {
-    //     if (element.id === selected) {
-    //       const node = document.getElementById('custom-editor' + selected);
-    //       if (node) {
-    //         const selection: any = window.getSelection();
-    //         const range = document.createRange();
-    //         range.selectNodeContents(node);
-    //         selection.removeAllRanges();
-    //         selection.addRange(range);
-    //       }
-    //     }
-    //   });
-    //   break;   
-
     case 'extendSelection':
       temp.forEach((element: any) => {
         if (element.id === selected) {
@@ -243,37 +164,6 @@ async function MenuData(exec: string, temp: any, targetDivContent: any, onRightC
                 selection.removeAllRanges();
                 selection.addRange(newRange);
               }
-              // else is the case when user selects extend selection from right click menu :(
-              // else {
-              //   let pos: any = localStorage.getItem('cursor_position');
-              //   const position: any = JSON.parse(pos);
-              //   const getCordinates: any = localStorage.getItem("coordinates");
-              //   const cordinates: any = JSON.parse(getCordinates);
-              //   let startPos = node.selectionStart;
-
-              //   if (pos || pos === "0") {
-              //     startPos = pos;
-              //   }
-              //   if (cordinates) {
-              //     startPos = cordinates.start;
-              //   }
-
-              //   setTimeout(() => {
-              //     node.focus();
-              //   }, 500);
-
-              //   let range, selection;
-              //   if (document.createRange) {
-              //     range = document.createRange();
-              //     range.selectNodeContents(node);
-              //     let caret = node.textContent.substring(0, startPos).length;
-              //     range.setStart(node.firstChild, caret);
-              //     range.setEnd(node.firstChild, caret)
-              //     selection = window.getSelection();
-              //     selection?.removeAllRanges();
-              //     selection?.addRange(range);
-              //   }
-              // }
             }
           }
         }

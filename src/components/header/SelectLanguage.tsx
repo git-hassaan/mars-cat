@@ -109,9 +109,10 @@ const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName,
                 data.push(segments_data)
             });
 
-            const row: any = data[0];
-
-            handleSelect({ id: row.id, key: row.key, data: data, segmentFilters: appState?.segmentFilters });
+            // const row: any = data[0];
+            // if (row) {
+            //     handleSelect({ id: row?.id, key: row?.key, data: data, segmentFilters: appState?.segmentFilters });
+            // }
 
         }
     }

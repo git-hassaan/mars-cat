@@ -241,7 +241,12 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
 
   const seg: any = document.getElementById("custom-editor" + row.id);
 
-  let rowHTML = seg.innerHTML;
+  let rowHTML: any = "";
+  if (seg) {
+    rowHTML = seg.innerHTML;
+  } else {
+    rowHTML = state.data.find((item: any) => item.id === row.id)?.target;
+  }
 
   propagaionData.forEach((elem: any) => {
     elem.forEach((el: any) => {
@@ -261,8 +266,10 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
                 let editorHTML = document.getElementById(
                   "custom-editor" + idArray[i]
                 );
-                if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-                  editorHTML.innerHTML = rowHTML;
+                if (row.isPropagationOn == 1 && item.isPropagationOn == 1) {
+                  if (editorHTML) {
+                    editorHTML.innerHTML = rowHTML;
+                  }
                   item.target = rowHTML;
                   item.state = row.state;
                   item.tStatusType = row.tStatusType;
@@ -395,12 +402,13 @@ const undo = (state: IAppState) => {
 
     const row: any = document.getElementById("custom-editor" + lastUndo.id);
 
-    let rowHtml: any = '';
-    // let rowHtml = row.innerHTML;
+    let rowHtml: any = state.data.find((item: any) => item.id === lastUndo.id)?.target;
 
     if (row) {
       // Find all img tags and replace them with their alt values using regEx
       rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    } else {
+      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
     }
 
     if (row && lastUndo.history == rowHtml) {
@@ -449,7 +457,13 @@ const redo = (state: IAppState, action: IAction) => {
     lastRedoN = lastRedo;
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
-    let rowHtml: any = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    let rowHtml: any = state.data.find((item: any) => item.id === lastRedo.id)?.target;
+    if (row) {
+      rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    } else {
+      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+
+    }
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
@@ -562,32 +576,6 @@ const setFocus = (segment: any) => {
     selection.removeAllRanges();
     selection.addRange(range);
   }, 0);
-}
-
-function isTextWithinDel(nodesArray: any) {
-  let insideDel = 0;
-  for (const node of nodesArray) {
-    if (node === "DEL") {
-      insideDel++;
-    } else if (node === "/DEL") {
-      insideDel--;
-    } else if (node === "#text" && insideDel === 0) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function findNodesForDel(node: any, result: any) {
-  if (node.nodeName === "#text" && node.data.trim() !== "") {
-    result.push(node.nodeName);
-  } else if (node.nodeName !== "#text") {
-    result.push(node.nodeName);
-  } node.childNodes.forEach((item: any) => findNodesForDel(item, result))
-  if (node.nodeType === Node.ELEMENT_NODE) {
-    result.push("/" + node.nodeName);
-  }
-  return result;
 }
 
 const copySourceToTarget = (state: IAppState, action: IAction) => {

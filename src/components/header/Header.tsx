@@ -350,7 +350,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                     })
                 }
 
-
                 GetFileSegmentsByLanguage({
                     variables: {
                         id: searchedId || 0,

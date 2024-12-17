@@ -7,7 +7,6 @@ const TargetKeyDown = (
   appState: IAppState,
   flag: any,
   menuData: Function,
-  setOpen: Function,
   setToggle: Function,
   mergeSegment: any,
   getCurrentSegment: any,

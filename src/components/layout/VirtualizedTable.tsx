@@ -720,7 +720,7 @@ const VirtualizedTable = ({
                                                         onDrop={(e) => handleDrop(e, row)}
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
-                                                            TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+                                                            TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
                                                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
                                                         }}
                                                         onClick={(e: any) => {
