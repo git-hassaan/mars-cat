@@ -1082,15 +1082,15 @@ const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rows
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToSave = action.payload.rowsToSave;
-  const handleSelect = action.payload.selectedRows.handleSelect;
+  const rowsToConfirm = action.payload.rowsToConfirm;
+  const handleSelect = action.payload.handleSelect;
   const isMTPE = state.mtpeService;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
 
-  if (Array.isArray(rowsToSave)) {
-    rowsToSave.forEach((row: any) => {
+  if (Array.isArray(rowsToConfirm)) {
+    rowsToConfirm.forEach((row: any) => {
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
 
@@ -1117,7 +1117,7 @@ const confirmData = (state: IAppState, action: IAction) => {
             }
             matchingRow.target = renderTags(currentRow?.innerHTML) || row.target;
 
-            if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1145,23 +1145,23 @@ const confirmData = (state: IAppState, action: IAction) => {
       }
     });
   } else {
-    if (rowsToSave.isLocked === false) {
-      rowsToSave.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
-      rowsToSave.isConfirmed = true;
-      if (rowsToSave.isConfirmed === true) {
+    if (rowsToConfirm.isLocked === false) {
+      rowsToConfirm.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+      rowsToConfirm.isConfirmed = true;
+      if (rowsToConfirm.isConfirmed === true) {
         updateConfirm = true;
       }
-      currentSegId = rowsToSave.id;
+      currentSegId = rowsToConfirm.id;
       focusNextUntranslatedSegment(state, currentSegId, handleSelect);
     }
   }
 
   // handle confirm all segments
-  if (rowsToSave.length === state.data.length) {
+  if (rowsToConfirm.length === state.data.length) {
     state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
   }
   else {
-    saveSegment(rowsToSave, 1);
+    saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {
     state.isConfirmed = 1;
