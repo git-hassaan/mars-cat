@@ -1563,9 +1563,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       "custom-editor" + selected
     );
     let selected_data = translationData.filter((element: any) => element.id === selected);
-    let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
-    const text: any = window.getSelection()?.toString();
-    let onRightClickData = text ? text : para;
     let res: any
     if (!exec.includes("machineTranslation")) {
       res = await RightClickFunction(
@@ -2095,7 +2092,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+      TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
         setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
     }
     else {
