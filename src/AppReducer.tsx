@@ -578,32 +578,6 @@ const setFocus = (segment: any) => {
   }, 0);
 }
 
-function isTextWithinDel(nodesArray: any) {
-  let insideDel = 0;
-  for (const node of nodesArray) {
-    if (node === "DEL") {
-      insideDel++;
-    } else if (node === "/DEL") {
-      insideDel--;
-    } else if (node === "#text" && insideDel === 0) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function findNodesForDel(node: any, result: any) {
-  if (node.nodeName === "#text" && node.data.trim() !== "") {
-    result.push(node.nodeName);
-  } else if (node.nodeName !== "#text") {
-    result.push(node.nodeName);
-  } node.childNodes.forEach((item: any) => findNodesForDel(item, result))
-  if (node.nodeType === Node.ELEMENT_NODE) {
-    result.push("/" + node.nodeName);
-  }
-  return result;
-}
-
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   const selectedObj = action.payload?.selectedObj;
