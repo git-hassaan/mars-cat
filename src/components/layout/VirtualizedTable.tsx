@@ -451,7 +451,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         // className={classes.hideCursor}
                                                         className={`${classes.hideCursor} ${selectedObj?.selectedSegments?.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                         onContextMenu={() => {
-                                                            if (appState.selectedSegments.length <= 1) {
+                                                            if (selectedObj?.selectedSegments?.length <= 1) {
                                                                 // appDispatch({
                                                                 //     type: "SET_SELECTED",
                                                                 //     payload: [row.id, row.key]
@@ -530,7 +530,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                             multipleSelection(e, row)
                                                         }}
                                                         onContextMenu={() => {
-                                                            if (appState.selectedSegments.length <= 1) {
+                                                            if (selectedObj?.selectedSegments?.length <= 1) {
                                                                 // appDispatch({
                                                                 //     type: "SET_SELECTED",
                                                                 //     payload: [row.id, row.key]
@@ -583,7 +583,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         onKeyDown={(e: any) => preventInput(e)}
                                                         className={classes.hideCursor}
                                                         onContextMenu={() => {
-                                                            if (appState.selectedSegments.length <= 1) {
+                                                            if (selectedObj?.selectedSegments?.length <= 1) {
                                                                 // appDispatch({
                                                                 //     type: "SET_SELECTED",
                                                                 //     payload: [row.id, row.key]
@@ -765,7 +765,7 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         suppressContentEditableWarning={true}
                                                         id={"info-cell" + row.id}
                                                         onContextMenu={(e: any) => {
-                                                            if (appState.selectedSegments.length <= 1) {
+                                                            if (selectedObj?.selectedSegments?.length <= 1) {
                                                                 // appDispatch({
                                                                 //     type: "SET_SELECTED",
                                                                 //     payload: [row.id, row.key]

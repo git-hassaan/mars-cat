@@ -312,7 +312,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const idArray: any = [];
 
       // Iterate over each selected segment in selectedObj?.selectedSegments
-      // appState.selectedSegments.forEach((selectedSegment: any) => {
+      // selectedObj?.selectedSegments.forEach((selectedSegment: any) => {
       //   propagaionData.forEach((elem: any) => {
       //     elem.forEach((el: any) => {
       //       if (el.id !== selectedSegment.id)
@@ -1574,6 +1574,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appState,
         appDispatch,
         setNotConfirmed,
+        selectedObj,
         handleSelect
       );
       if (res && res.length > 0) {

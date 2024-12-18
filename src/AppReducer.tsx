@@ -689,6 +689,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   let doc: any;
   let rowsToSave: any = [];
 
+  console.log("selectedObj?.selectedSegments: ", selectedObj)
+
   data.forEach(async (row: ISegment) => {
     if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);

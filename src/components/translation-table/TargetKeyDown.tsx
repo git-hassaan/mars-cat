@@ -68,7 +68,7 @@ const TargetKeyDown = (
     let rowState = selectedObj?.selectedRow.state;
     appDispatch({
       type: "CLEAR",
-      payload: appState,
+      payload: { data: appState.data, selectedObj },
     });
     appDispatch({
       type: "ADD_HISTORY",
@@ -133,8 +133,8 @@ const TargetKeyDown = (
   // Confirm Segment (Ctrl + Enter)
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    // const selectedRows = appState.selectedSegments.length > 1
-    //   ? appState.selectedSegments
+    // const selectedRows = selectedObj?..selectedSegments.length > 1
+    //   ? selectedObj?..selectedSegments
     //   : [selectedObj?.selectedRow];
 
     const selectedRows = selectedObj?.selectedSegments.length > 1
