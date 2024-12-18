@@ -688,11 +688,11 @@ const VirtualizedTable = ({ translationData, setTranslationData, startIndex, end
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
                                                         onDrop={(e) => handleDrop(e, row)}
-                                                        // onKeyDown={(e: any) => {
-                                                        //     handleTrackChange(e, row.id); setLastFocusedRow(row.id);
-                                                        //     TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                                        //         setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
-                                                        // }}
+                                                        onKeyDown={(e: any) => {
+                                                            handleTrackChange(e, row.id); setLastFocusedRow(row.id);
+                                                            TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
+                                                        }}
                                                         onClick={(e: any) => {
                                                             // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
                                                             handleTargetClick(e, row);
