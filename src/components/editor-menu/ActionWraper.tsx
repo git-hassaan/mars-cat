@@ -566,6 +566,26 @@ const ActionWraper = ({
         copyVal = 1
       }
       appDispatch({ type: type, payload: copyVal });
+    } else if (type === "CLEAR") {
+
+      appDispatch({
+        type: "CLEAR",
+        payload: { data: appState.data, selectedObj },
+      });
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow?.id,
+          history: rowVal == "" ? " " : rowVal,
+          state: rowState,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isClear: 1,
+          isRemovePrev: 1
+        },
+      });
+
     } else {
       appDispatch({
         type: type,
@@ -585,22 +605,6 @@ const ActionWraper = ({
           },
         });
       }
-
-      if (type === "CLEAR") {
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: selectedObj?.selectedRow?.id,
-            history: rowVal == "" ? " " : rowVal,
-            state: rowState,
-            tStatusType: selectedObj?.selectedRow.tStatusType,
-            tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            isClear: 1,
-            isRemovePrev: 1
-          },
-        });
-      }
-
     }
 
     if (resetHistory.includes(type)) {
@@ -708,60 +712,60 @@ const ActionWraper = ({
 
   useEffect(() => {
     const filters: any = currentFilters.map((item: any) => item.name);
-    const dataArray = appState.data;
-    const idArray: any = [];
-    // !== t('filters.empty')
-    if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering'))) {
-      dataArray.forEach((row: any, index: number) => {
-        const val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
-        const match = parseInt(val?.matchRate?.replace('%', ''));
-        const segmentHTML = document.getElementById('custom-editor' + row.id)?.innerHTML;
-        //  Empty segments
-        if (((filters.some((elem: any) => elem === t('filters.empty')) && row.target === "")
-          //  Segment targets same as source
-          || (filters.some((elem: any) => elem === t('common.targetSame')) && row.target === row.source)
-          //  Segment targets that contains tags i.e. {1:}, {:2} etc
-          || (filters.some((elem: any) => elem === t('filters.containsTags')) && (isTag(row.source) || isTag(row.target)))
-          //  Segment targets that 100% matches TM
-          || (filters.some((elem: any) => elem === t('filters.hundredMatches')) && (row.tStatusType === 'TM' && match === 100))
-          //  Segment targets that matches TM below 100%
-          || (filters.some((elem: any) => elem === t('filters.fuzzyMatches')) && (row.tStatusType === 'TM' && match > 79 && match < 100))
-          //  Context Matches 
-          //  if(waitOverForAPI) contextMatches = true
-          //  Segment targets that matches MT 
-          || (filters.some((elem: any) => elem === t('filters.autoTranslate')) && row.tStatusType === 'MT')
-          //  Translated | Reviewed | Rejected | Approved | Draft
-          || (filters.some((name: any) => name.toLowerCase() === row.state) && row.isLocked === false)
-          //  Unconfirmed segemnt units | Draft or Untranslated
-          || (filters.some((name: any) => name === t('filters.unconfirmed')) && (row.state === 'initial' || row.state === 'draft'))
-          //  Segment units without any state
-          || (filters.some((name: any) => name === t('filters.notTranslated')) && row.state === 'initial')
-          //  Segment targets with revision marks
-          || (filters.some((name: any) => name === t('common.trackChanges')) && (segmentHTML?.includes('<del>') || segmentHTML?.includes('<ins>')))
-          //  Locked segment units 
-          || (filters.some((elem: any) => elem === t('filters.locked')) && row.isLocked)
-          //  Unlocked segment units 
-          || (filters.some((elem: any) => elem === t('filters.unlocked')) && !row.isLocked)
-          //  Error/Warning
-          || (filters.some((elem: any) => elem === t('filters.errorWarning')) && appState.segments.find((el: any) => el.sSegmentId === row.id).verifyResult.length > 0)
-        )
-          && !idArray.find((item: any) => item === row.id)
-        ) {
-          idArray.push(row.id);
-        }
-      })
-      dataArray.forEach((row: any) => {
-        let editorHTML = document.getElementById("row" + row.id);
-        if (editorHTML)
-          if (idArray.some((elem: any) => elem === row.id))
-            editorHTML.style.display = "table-row";
-          else
-            editorHTML.style.display = "none";
-      });
-    } else dataArray.forEach((row: any) => {
-      let editorHTML = document.getElementById("row" + row.id);
-      if (editorHTML) editorHTML.style.display = "table-row";
-    });
+    // const dataArray = appState.data;
+    // const idArray: any = [];
+    // // !== t('filters.empty')
+    // if (filters[0] !== t('filters.allSegments') && !filters.includes(t('filters.empty')) && !filters.includes(t('filters.segmentFiltering'))) {
+    //   dataArray.forEach((row: any, index: number) => {
+    //     const val = row.tStatusValue ? JSON.parse(row.tStatusValue) : {};
+    //     const match = parseInt(val?.matchRate?.replace('%', ''));
+    //     const segmentHTML = document.getElementById('custom-editor' + row.id)?.innerHTML;
+    //     //  Empty segments
+    //     if (((filters.some((elem: any) => elem === t('filters.empty')) && row.target === "")
+    //       //  Segment targets same as source
+    //       || (filters.some((elem: any) => elem === t('common.targetSame')) && row.target === row.source)
+    //       //  Segment targets that contains tags i.e. {1:}, {:2} etc
+    //       || (filters.some((elem: any) => elem === t('filters.containsTags')) && (isTag(row.source) || isTag(row.target)))
+    //       //  Segment targets that 100% matches TM
+    //       || (filters.some((elem: any) => elem === t('filters.hundredMatches')) && (row.tStatusType === 'TM' && match === 100))
+    //       //  Segment targets that matches TM below 100%
+    //       || (filters.some((elem: any) => elem === t('filters.fuzzyMatches')) && (row.tStatusType === 'TM' && match > 79 && match < 100))
+    //       //  Context Matches 
+    //       //  if(waitOverForAPI) contextMatches = true
+    //       //  Segment targets that matches MT 
+    //       || (filters.some((elem: any) => elem === t('filters.autoTranslate')) && row.tStatusType === 'MT')
+    //       //  Translated | Reviewed | Rejected | Approved | Draft
+    //       || (filters.some((name: any) => name.toLowerCase() === row.state) && row.isLocked === false)
+    //       //  Unconfirmed segemnt units | Draft or Untranslated
+    //       || (filters.some((name: any) => name === t('filters.unconfirmed')) && (row.state === 'initial' || row.state === 'draft'))
+    //       //  Segment units without any state
+    //       || (filters.some((name: any) => name === t('filters.notTranslated')) && row.state === 'initial')
+    //       //  Segment targets with revision marks
+    //       || (filters.some((name: any) => name === t('common.trackChanges')) && (segmentHTML?.includes('<del>') || segmentHTML?.includes('<ins>')))
+    //       //  Locked segment units 
+    //       || (filters.some((elem: any) => elem === t('filters.locked')) && row.isLocked)
+    //       //  Unlocked segment units 
+    //       || (filters.some((elem: any) => elem === t('filters.unlocked')) && !row.isLocked)
+    //       //  Error/Warning
+    //       || (filters.some((elem: any) => elem === t('filters.errorWarning')) && appState.segments.find((el: any) => el.sSegmentId === row.id).verifyResult.length > 0)
+    //     )
+    //       && !idArray.find((item: any) => item === row.id)
+    //     ) {
+    //       idArray.push(row.id);
+    //     }
+    //   })
+    //   dataArray.forEach((row: any) => {
+    //     let editorHTML = document.getElementById("row" + row.id);
+    //     if (editorHTML)
+    //       if (idArray.some((elem: any) => elem === row.id))
+    //         editorHTML.style.display = "table-row";
+    //       else
+    //         editorHTML.style.display = "none";
+    //   });
+    // } else dataArray.forEach((row: any) => {
+    //   let editorHTML = document.getElementById("row" + row.id);
+    //   if (editorHTML) editorHTML.style.display = "table-row";
+    // });
 
     let isEmpty = filters.includes(t('filters.empty')) ? true : false;
     let targetSameAsSource = filters.includes(t('common.targetSame')) ? true : false;

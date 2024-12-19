@@ -80,6 +80,7 @@ const VirtualizedTable = ({
             const existingRow = translationData.find((row: any) => row.id === item.id);
             if (existingRow) {
                 existingRow.state = item.state;
+                existingRow.target = existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
             }
             return existingRow || item;
         });
@@ -112,7 +113,6 @@ const VirtualizedTable = ({
             ) {
 
                 // Find all img tags and replace them with their alt values using regEx
-                currentRow.target = currentRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
 
                 // Save the target and mark the row as saved
                 onSaveSegments(currentRow, 1);
