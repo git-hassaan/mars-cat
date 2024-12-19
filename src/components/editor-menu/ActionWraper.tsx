@@ -566,6 +566,26 @@ const ActionWraper = ({
         copyVal = 1
       }
       appDispatch({ type: type, payload: copyVal });
+    } else if (type === "CLEAR") {
+
+      appDispatch({
+        type: "CLEAR",
+        payload: { data: appState.data, selectedObj },
+      });
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow?.id,
+          history: rowVal == "" ? " " : rowVal,
+          state: rowState,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isClear: 1,
+          isRemovePrev: 1
+        },
+      });
+
     } else {
       appDispatch({
         type: type,
@@ -585,22 +605,6 @@ const ActionWraper = ({
           },
         });
       }
-
-      if (type === "CLEAR") {
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: selectedObj?.selectedRow?.id,
-            history: rowVal == "" ? " " : rowVal,
-            state: rowState,
-            tStatusType: selectedObj?.selectedRow.tStatusType,
-            tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            isClear: 1,
-            isRemovePrev: 1
-          },
-        });
-      }
-
     }
 
     if (resetHistory.includes(type)) {
