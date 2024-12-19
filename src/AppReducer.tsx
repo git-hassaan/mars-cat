@@ -1033,7 +1033,7 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
           selection?.addRange(range);
           focus = nextSegment.id;
         }
-      }, 10);
+      }, 100);
       break;
     }
     nextIndex++;
@@ -1264,9 +1264,9 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
       while (nodes.length) {  // To handle double <ins> or <del> tags
         nodes.forEach((node: any) => {
           if (tag === 'del') {
-            shouldAccept ? node?.parentNode.removeChild(node) : node.outerHTML = node?.innerHTML;
+            shouldAccept ? node?.parentNode?.removeChild(node) : node.outerHTML = node?.innerHTML;
           } else if (tag === 'ins' || tag === "u" || tag === 'font') {
-            shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
+            shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode?.removeChild(node);
           }
         });
         nodes = tempDiv.querySelectorAll(tag); // Re-select nodes after modification

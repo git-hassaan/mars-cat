@@ -4,17 +4,8 @@ import {
   Divider,
   IconButton,
   Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
   Tooltip,
-  Modal,
   Button,
-  TextField,
-  Select,
-  Typography,
   Snackbar,
   Dialog,
   DialogActions,
@@ -23,35 +14,28 @@ import {
   DialogTitle
 } from "@material-ui/core";
 
-import * as Icons from "src/material-ui";
-import { trackChanges, useRenderTags } from "src/helpers";
-import { IAppState, ISegment } from "src/interfaces";
-import useStyles from "../../pages/home/HomeStyles";
-import Menu from "../../components/menu/Menu";
 import { withStyles, Theme } from '@material-ui/core/styles';
-import { DocumentNode, useLazyQuery, useMutation } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
-import CircularProgress from '@material-ui/core/CircularProgress';
-import TablePagination from '@material-ui/core/TablePagination';
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
-import SaveIcon from '@material-ui/icons/Save';
 import CloseIcon from '@material-ui/icons/Close';
 
 // @ts-ignore
 import Mark from 'mark.js';
+import { useTranslation } from "react-i18next";
+import { Alert } from "@material-ui/lab";
 
+import { useRenderTags } from "src/helpers";
+import { IAppState, ISegment } from "src/interfaces";
+import useStyles from "../../pages/home/HomeStyles";
+import Menu from "../../components/menu/Menu";
 import {
-  HandleReplaceWith,
-  HandleReplaceAll,
-  ClickPropagationFlow,
   RightClickFunction,
   TargetKeyDown,
   MakePropArray,
-  GetIcon,
   ReplaceSearch,
 } from "src/components/index";
-import { useTranslation } from "react-i18next";
+
 import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTranslation";
 import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegmentTranslation";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
@@ -60,9 +44,7 @@ import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
-import { Alert } from "@material-ui/lab";
 import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
-import { handleErrors } from "src/helpers/errorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import VirtualizedTable from "./VirtualizedTable";
@@ -613,29 +595,64 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
       if (data.mergeSegment.error !== "") {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
       } else {
-        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 2
-          });
-        } else {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 1
-          });
-        }
-        // To unselect first segment after loader:
-        appDispatch({ type: "UNSET_SELECTED", payload: handleSelect })
-      }
 
+        let mergedData: any = [];
+        let segments = data.mergeSegment.segmentsResponse.segments
+        segments.forEach((segments: any, idx: number) => {
+          let segmentCount = 1;
+          if (currentPage === 1) {
+            segmentCount = currentPage * (idx + 1);
+          } else {
+            segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+          }
+          let segments_data = {
+            id: segments?.sSegmentId,
+            key: segments?.key,
+            segmentCount: segmentCount,
+            isPropagationOn: segments.isPropagationOn,
+            source: segments.source,
+            sourcePlain: segments.sourcePlain,
+            target: segments.target,
+            state: segments.state,
+            isLocked: segments.isLocked,
+            tSegmentId: segments.tSegmentId,
+            sSegmentId: segments.sSegmentId,
+            tl: appState.selectedLanguage,
+            tStatusType: segments.tStatusType,
+            tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+          }
+          mergedData.push(segments_data)
+        });
+
+
+        if (data.mergeSegment?.sourceSegmentId && data.mergeSegment?.key) {
+          handleSelect({ id: data.mergeSegment?.sourceSegmentId, key: data.mergeSegment?.key, data: mergedData, segmentFilters: appState.segmentFilters });
+        }
+
+        setTimeout(() => {
+          appDispatch({
+            type: 'CONVERT_DATA',
+            isFromReplace: false,
+            replacedData: [],
+            pagination: data.mergeSegment.segmentsResponse.pagination,
+            searchCounts: data.mergeSegment.segmentsResponse.searchCounts,
+            segments: data.mergeSegment.segmentsResponse.segments,
+            rowsPerPage: rowsPerPage
+          })
+        }, 500);
+
+
+
+      }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
       {/* To handle GraphQl errors in SnackBar */ }
       handleError(error);
     }

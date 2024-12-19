@@ -39,7 +39,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     vertical: 'bottom',
     horizontal: 'right',
   });
-  const { selectedObj } = useSelectedObj();
+  const { selectedObj, handleSelect } = useSelectedObj();
 
   const {
     gqlError,
@@ -116,22 +116,50 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         setMergeErrorSnackBar(true);
       } else {
 
-        if (data.mergeSegment?.sourceSegmentId && data.mergeSegment?.key) {
-          appDispatch({
-            type: "SET_UPDATED_SEGMENT",
-            payload: { id: data.mergeSegment?.sourceSegmentId, key: data.mergeSegment?.key }
-          })
-        }
+        let mergedData: any = [];
+        let segments = data.mergeSegment.segmentsResponse.segments
+        segments.forEach((segments: any, idx: number) => {
+          let segmentCount = 1;
+          if (currentPage === 1) {
+            segmentCount = currentPage * (idx + 1);
+          } else {
+            segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+          }
+          let segments_data = {
+            id: segments?.sSegmentId,
+            key: segments?.key,
+            segmentCount: segmentCount,
+            isPropagationOn: segments.isPropagationOn,
+            source: segments.source,
+            sourcePlain: segments.sourcePlain,
+            target: segments.target,
+            state: segments.state,
+            isLocked: segments.isLocked,
+            tSegmentId: segments.tSegmentId,
+            sSegmentId: segments.sSegmentId,
+            tl: appState.selectedLanguage,
+            tStatusType: segments.tStatusType,
+            tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+          }
+          mergedData.push(segments_data)
+        });
 
-        appDispatch({
-          type: 'CONVERT_DATA',
-          isFromReplace: false,
-          replacedData: [],
-          pagination: data.mergeSegment.segmentsResponse.pagination,
-          searchCounts: data.mergeSegment.segmentsResponse.searchCounts,
-          segments: data.mergeSegment.segmentsResponse.segments,
-          rowsPerPage: rowsPerPage
-        })
+
+        if (data.mergeSegment?.sourceSegmentId && data.mergeSegment?.key) {
+          handleSelect({ id: data.mergeSegment?.sourceSegmentId, key: data.mergeSegment?.key, data: mergedData, segmentFilters: appState.segmentFilters });
+        }
+        setTimeout(() => {
+          appDispatch({
+            type: 'CONVERT_DATA',
+            isFromReplace: false,
+            replacedData: [],
+            pagination: data.mergeSegment.segmentsResponse.pagination,
+            searchCounts: data.mergeSegment.segmentsResponse.searchCounts,
+            segments: data.mergeSegment.segmentsResponse.segments,
+            rowsPerPage: rowsPerPage
+          })
+        }, 500);
+
 
       }
     }, onError: (error: any) => {
