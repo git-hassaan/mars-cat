@@ -312,7 +312,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const idArray: any = [];
 
       // Iterate over each selected segment in selectedObj?.selectedSegments
-      // appState.selectedSegments.forEach((selectedSegment: any) => {
+      // selectedObj?.selectedSegments.forEach((selectedSegment: any) => {
       //   propagaionData.forEach((elem: any) => {
       //     elem.forEach((el: any) => {
       //       if (el.id !== selectedSegment.id)
@@ -1510,10 +1510,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       // const tempRow = row;
 
-      let newTranslationData = translationData.map((item: any) =>
-        item.id === row.id ? { ...row, target: rowHTML } : item // Update the row with matching id
-      );
-      setTranslationData(newTranslationData); // Update state with modified array
+      // let newTranslationData = translationData.map((item: any) =>
+      //   item.id === row.id ? { ...row, target: rowHTML } : item // Update the row with matching id
+      // );
+      // setTranslationData(newTranslationData); // Update state with modified array
+
+      setTimeout(() => {
+        setTranslationData((prevRows: any) =>
+          prevRows.map((item: any) =>
+            item.id === row.id ? { ...item, target: rowHTML } : item
+          )
+        );
+      }, 500);
 
 
       if (row.tStatusType === "AP") {
@@ -1524,26 +1532,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (rowHTML === row.source)
         onSaveSegments(row, 1)
 
-      if (e && e !== "clear") {
-        let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
-        let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-        let redoFound = lastRedoH && lastRedoH.history === rowHTML;
-        let undoFound = lastUndoH && lastUndoH.history === rowHTML;
+      // if (e && e !== "clear") {
+      //   let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
+      //   let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
+      //   let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+      //   let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-        if (!redoFound && !undoFound) {
+      //   if (!redoFound && !undoFound) {
 
-          appDispatch({
-            type: "ADD_HISTORY",
-            payload: {
-              id: row.id,
-              history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-              state: row.state,
-              tStatusType: row.tStatusType,
-              tStatusValue: row.tStatusValue,
-            },
-          });
-        }
-      }
+      //     appDispatch({
+      //       type: "ADD_HISTORY",
+      //       payload: {
+      //         id: row.id,
+      //         history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+      //         state: row.state,
+      //         tStatusType: row.tStatusType,
+      //         tStatusValue: row.tStatusValue,
+      //       },
+      //     });
+      //   }
+      // }
     }
   };
 
@@ -1574,6 +1582,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appState,
         appDispatch,
         setNotConfirmed,
+        selectedObj,
         handleSelect
       );
       if (res && res.length > 0) {
