@@ -299,7 +299,6 @@ const VirtualizedTable = ({
             function handleInputChange(event: InputEvent) {
                 const caretPosition = saveCaretPosition(); // Save the caret position before DOM updates
 
-                //  console.log(' test ', event.inputType);
                 if (event.inputType === 'insertParagraph') {
                     const selection = window.getSelection();
                     const range = selection?.getRangeAt(0);
@@ -313,7 +312,7 @@ const VirtualizedTable = ({
 
                 //  console.log('updateContent', actionState.showWhiteSpace, composition)
 
-                if (actionState.showWhiteSpace && event.inputType !== " " && composition) {
+                if (actionState.showWhiteSpace && ((event.inputType !== " " && composition) || event.inputType === "insertParagraph")) {
                     // Update content to ensure correct display of ↵
                     updateContent(); // Update the content with new ↵ on real-time line breaks
                 }
