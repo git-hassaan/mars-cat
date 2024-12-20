@@ -208,6 +208,8 @@ const VirtualizedTable = ({
         });
     }, [actionState.showWhiteSpace, selectedObj?.selectedRow.id]);
 
+    const [composition, setComposition] = useState(false);
+
     useEffect(() => {
         virtualizedData.forEach((row: any) => {
             const selectedRow: any = document.getElementById('custom-editor' + row.id);
@@ -222,48 +224,47 @@ const VirtualizedTable = ({
             // Helper function to recursively traverse and update text and <br> nodes
             function traverseAndUpdate(node: Node, showWhiteSpace: boolean) {
                 const childNodes = Array.from(node.childNodes); // Create a copy to avoid live NodeList issues
-                if (childNodes) {
-                    childNodes.forEach((child) => {
-                        if (child.nodeType === Node.TEXT_NODE) {
-                            let textContent = child.nodeValue || '';
+                childNodes.forEach((child) => {
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        let textContent = child.nodeValue || '';
 
-                            if (showWhiteSpace) {
-                                textContent = textContent.replace(/\n/g, '↵\n');
-                            } else {
-                                textContent = textContent.replace(/↵/g, '');
-                            }
+                        if (showWhiteSpace) {
+                            textContent = textContent.replace(/\n/g, '↵\n');
+                        } else {
+                            textContent = textContent.replace(/↵/g, '');
+                        }
 
-                            child.nodeValue = textContent;
-                        } else if (child.nodeType === Node.ELEMENT_NODE) {
-                            if (child.nodeName === 'BR') {
-                                // Check if <br> is the last child and no text follows it
-                                const isLastChild = child === node.lastChild;
-                                const nextSiblingIsEmptyText = child.nextSibling && child.nextSibling.nodeType === Node.TEXT_NODE && !child.nextSibling.nodeValue?.trim();
+                        child.nodeValue = textContent;
+                    } else if (child.nodeType === Node.ELEMENT_NODE) {
+                        if (child.nodeName === 'BR') {
+                            const isLastChild = child === node.lastChild;
+                            const nextSiblingIsEmptyText =
+                                child.nextSibling &&
+                                child.nextSibling.nodeType === Node.TEXT_NODE &&
+                                !child.nextSibling.nodeValue?.trim();
 
-                                // Only add ↵ before <br> if it's not at the end of the content
-                                if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
-                                    if (
-                                        !(child.previousSibling &&
-                                            child.previousSibling.nodeType === Node.TEXT_NODE &&
-                                            child.previousSibling.nodeValue?.endsWith('↵'))
-                                    ) {
-                                        const arrowText = document.createTextNode('↵');
-                                        node.insertBefore(arrowText, child);
-                                    }
-                                } else {
-                                    // Remove ↵ if whitespace is off
-                                    if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
-                                        const prevText = child.previousSibling.nodeValue || '';
-                                        child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
-                                    }
+                            if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
+                                if (
+                                    !(child.previousSibling &&
+                                        child.previousSibling.nodeType === Node.TEXT_NODE &&
+                                        child.previousSibling.nodeValue?.endsWith('↵'))
+                                ) {
+                                    const arrowText = document.createTextNode('↵');
+                                    node.insertBefore(arrowText, child);
                                 }
                             } else {
-                                traverseAndUpdate(child, showWhiteSpace);
+                                if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
+                                    const prevText = child.previousSibling.nodeValue || '';
+                                    child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
+                                }
                             }
+                        } else {
+                            traverseAndUpdate(child, showWhiteSpace);
                         }
-                    });
-                }
+                    }
+                });
             }
+
 
             // Function to save the cursor position
             function saveCaretPosition() {
@@ -298,6 +299,7 @@ const VirtualizedTable = ({
             function handleInputChange(event: InputEvent) {
                 const caretPosition = saveCaretPosition(); // Save the caret position before DOM updates
 
+                //  console.log(' test ', event.inputType);
                 if (event.inputType === 'insertParagraph') {
                     const selection = window.getSelection();
                     const range = selection?.getRangeAt(0);
@@ -309,11 +311,15 @@ const VirtualizedTable = ({
                     }
                 }
 
-                // Update content to ensure correct display of ↵
-                updateContent(); // Update the content with new ↵ on real-time line breaks
+                //  console.log('updateContent', actionState.showWhiteSpace, composition)
 
+                if (actionState.showWhiteSpace && event.inputType !== " " && composition) {
+                    // Update content to ensure correct display of ↵
+                    updateContent(); // Update the content with new ↵ on real-time line breaks
+                }
                 restoreCaretPosition(caretPosition); // Restore the caret position after updates
             }
+
             if (selectedRow) {
                 selectedRow.addEventListener('input', handleInputChange);
             }
@@ -330,12 +336,17 @@ const VirtualizedTable = ({
 
 
 
-    // const handleComposition = (event: any, row: any) => {
-    //     console.log(' kk -===-- >> ', event.type, ' ', event?.target?.value);
-    //     if (event.type === 'compositionstart') {
-    //         handleInput(event, row);
-    //     }
-    // };
+    const handleCompositionUpdate = (event: any) => {
+        if (event.type === 'compositionupdate') {
+            setComposition(true);
+        }
+    };
+
+    const handleCompositionEnd = (event: any) => {
+        if (event.type === 'compositionend') {
+            setComposition(false);
+        }
+    };
 
     // const focusSelectedSegment = () => {
     //     if (appState.selectedRow && appState.selected) {
@@ -757,8 +768,8 @@ const VirtualizedTable = ({
                                                                 setLastFocusedRow(row.id);
                                                             }
                                                         }}
-                                                        // onCompositionStart={(e: any) => handleComposition(e, row)}
-                                                        // onCompositionEnd={(e: any) => handleComposition(e, row)}
+                                                        onCompositionUpdate={(e: any) => handleCompositionUpdate(e)}
+                                                        onCompositionEnd={(e: any) => handleCompositionEnd(e)}
                                                         onInput={(e: any) => {
                                                             if (row.state !== "draft") {
                                                                 checkDraft(row);
