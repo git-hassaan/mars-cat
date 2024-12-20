@@ -61,6 +61,13 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 
 	}, [tempPage]);
 
+	const getQueryParam = (parameterName: any) => {
+		const urlSearchParams = new URLSearchParams(window.location.search);
+		return urlSearchParams.get(parameterName);
+	};
+
+	const isReadOnly = getQueryParam('ro')
+
 
 
 	// const [expanded, setExpanded] = useState(false);
@@ -126,7 +133,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					left: 0,
 					right: 0,
 				}}>
-					{appState.selectedService.isAssigned === 1 ?
+					{appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ?
 						<BottomBar
 							appState={appState}
 							appDispatch={appDispatch}

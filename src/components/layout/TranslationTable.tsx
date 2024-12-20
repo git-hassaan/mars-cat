@@ -185,14 +185,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return () => window.removeEventListener('resize', calculateHeight);
   }, []);
 
-  const rowHeight = 50,
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
+  const isReadOnly: any = getQueryParam('ro');
+  let rowHeight = 50,
     containerHeight: any = `${expanded ?
       (Object.values(visibleNotifications).some((val: any) => val) ?
         boxHeight - 549 :
-        boxHeight - 512) :
-      (Object.values(visibleNotifications).some((val: any) => val) ?
-        boxHeight - 299 :
-        boxHeight - 262)}`;
+        boxHeight - 512)
+      : (Object.values(visibleNotifications).some((val: any) => val) ?
+        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - 299 : boxHeight - 180) :
+        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - 262 : boxHeight - 180)}`;
+
+  containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
 
   // containerHeight: any =
   //   `${!appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
@@ -550,10 +558,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return 0;
   }
 
-  const getQueryParam = (parameterName: any) => {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return urlSearchParams.get(parameterName);
-  };
+
 
   const startVal = getQueryParam('start');
 
