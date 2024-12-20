@@ -591,8 +591,6 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         editorHTML = document.getElementById("custom-editor" + row.id);
         if (editorHTML) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
-        }
-        if (editorHTML) {
           editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
         }
         row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
