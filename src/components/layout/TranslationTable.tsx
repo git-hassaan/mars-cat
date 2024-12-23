@@ -2135,13 +2135,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) {
       appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
-      let rowHtmlVal: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      let rowHTML: any = "";
+      if (rowHTML) {
+        document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      }
 
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: rowHtmlVal.innerHTML,
+          history: rowHTML?.innerHTML,
           state: row.state,
           tStatusType: row.tStatusType,
           tStatusValue: row.tStatusValue,
