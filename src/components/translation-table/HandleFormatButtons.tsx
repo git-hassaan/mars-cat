@@ -10,7 +10,7 @@ const handleSelection = (row: any, appState: IAppState) => {
     const parents: any = []
     const text: any = document.querySelector('#custom-editor' + row);
     const selection: any = window.getSelection();
-    if (selection && selection.anchorNode && selection.focusNode) {
+    if (selection && text && selection.anchorNode && selection.focusNode) {
         const selectionStartsAtElement: any = selection.anchorNode.parentNode;
         const selectionEndsAtElement: any = selection.focusNode.parentNode;
         if (selectionStartsAtElement === text && selectionEndsAtElement === text) {
