@@ -67,10 +67,9 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
         // let currentPage = pagination?.currentPage;
 
 
-
         if (segments && segments?.length>0) {
 
-            console.log('segments',segments);
+            console.log('segments1',segments);
 
             appDispatch({
                 type: 'CONVERT_DATA',
