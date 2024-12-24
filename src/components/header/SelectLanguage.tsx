@@ -68,7 +68,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
         console.log('segments',segments);
 
-        if (segments) {
+        if (segments && segments?.length>0) {
 
             appDispatch({
                 type: 'CONVERT_DATA',
