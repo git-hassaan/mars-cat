@@ -331,6 +331,128 @@ const VirtualizedTable = ({
     }, [selectedObj?.selected]);
 
 
+    // Function to save the cursor position
+    function saveCaretPosition() {
+        const selection: any = window.getSelection();
+        if (!selection.rangeCount) return null;
+        const range = selection.getRangeAt(0);
+
+        return {
+            range,
+            startContainer: range.startContainer,
+            startOffset: range.startOffset,
+            endContainer: range.endContainer,
+            endOffset: range.endOffset,
+        };
+    }
+
+    // Function to traverse and update text nodes dynamically
+    function updateContent(selectedRow: any) {
+        if (selectedRow) {
+            traverseAndUpdate(selectedRow, actionState.showWhiteSpace);
+        }
+    }
+
+    // Helper function to recursively traverse and update text and <br> nodes
+    function traverseAndUpdate(node: Node, showWhiteSpace: boolean) {
+        const childNodes = Array.from(node.childNodes); // Create a copy to avoid live NodeList issues
+        childNodes.forEach((child) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+                let textContent = child.nodeValue || '';
+
+                if (showWhiteSpace) {
+                    textContent = textContent.replace(/\n/g, '↵\n');
+                } else {
+                    textContent = textContent.replace(/↵/g, '');
+                }
+
+                child.nodeValue = textContent;
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+                if (child.nodeName === 'BR') {
+                    const isLastChild = child === node.lastChild;
+                    const nextSiblingIsEmptyText =
+                        child.nextSibling &&
+                        child.nextSibling.nodeType === Node.TEXT_NODE &&
+                        !child.nextSibling.nodeValue?.trim();
+
+                    if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
+                        if (
+                            !(child.previousSibling &&
+                                child.previousSibling.nodeType === Node.TEXT_NODE &&
+                                child.previousSibling.nodeValue?.endsWith('↵'))
+                        ) {
+                            const arrowText = document.createTextNode('↵');
+                            node.insertBefore(arrowText, child);
+                        }
+                    } else {
+                        if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
+                            const prevText = child.previousSibling.nodeValue || '';
+                            child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
+                        }
+                    }
+                } else {
+                    traverseAndUpdate(child, showWhiteSpace);
+                }
+            }
+        });
+    }
+
+
+    // Function to restore the cursor position
+    function restoreCaretPosition(caretPosition: any) {
+        if (!caretPosition) return;
+
+        const selection: any = window.getSelection();
+        selection.removeAllRanges();
+
+        const newRange = document.createRange();
+        newRange.setStart(caretPosition.startContainer, caretPosition.startOffset);
+        newRange.setEnd(caretPosition.endContainer, caretPosition.endOffset);
+
+        selection.addRange(newRange);
+    }
+
+    function handleInputChange(event: InputEvent, selectedRow: any) {
+        const caretPosition = saveCaretPosition(); // Save the caret position before DOM updates
+        //  console.log(' test ', event.inputType);
+        // console.log(event.inputType);
+        //if (actionState.showWhiteSpace && event.inputType !== " " && composition && event.inputType !== 'insertParagraph') {
+        //event.inputType='insertCompositionText'
+
+        //if whitespace is on and updateContent only for enterPragh or enter key
+        if (actionState.showWhiteSpace) {
+            //run updateContent only if enter key pressed
+            if (event.inputType == 'insertParagraph') {
+                // Update content to ensure correct display of ↵
+                // Update the content with new ↵ on real-time line breaks
+                updateContent(selectedRow);
+            }
+        }
+
+        restoreCaretPosition(caretPosition); // Restore the caret position after updates
+    }
+
+    const inputHandlerRef = React.useRef<(e: any) => void>();
+
+    useEffect(() => {
+        const selectedRow: any = document.getElementById('custom-editor' + appState.selectedRow.id);
+        if (selectedRow) {
+            const handleInput = (e: any) => handleInputChange(e, selectedRow);
+
+            // Update the ref with the current handler
+            inputHandlerRef.current = handleInput;
+
+            // Remove and add the listener
+            selectedRow.removeEventListener('input', inputHandlerRef.current);
+            selectedRow.addEventListener('input', inputHandlerRef.current);
+
+            return () => {
+                selectedRow.removeEventListener('input', inputHandlerRef.current);
+            };
+        }
+    }, [appState.selectedRow.id]);
+
+
     useEffect(() => {
         virtualizedData.forEach((row: any) => {
             const selectedRow: any = document.getElementById('custom-editor' + row.id);
