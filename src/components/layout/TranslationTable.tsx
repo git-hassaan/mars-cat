@@ -677,7 +677,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // The callback will be called every time an update is published
       eventSource.onmessage = () => {
 
-        console.log("event: mercure");
+        // console.log("event: mercure");
         setPreTranslateStatus(0);
         // fetchAndHandleData()
       };

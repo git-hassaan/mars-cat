@@ -1,9 +1,9 @@
-import React, { useState, useRef, useEffect, MouseEvent, useReducer } from 'react';
+import React, { useState, useRef, useEffect, MouseEvent } from 'react';
 import {
     AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
@@ -12,7 +12,7 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
-import AppReducer, { initialState } from "../../AppReducer";
+
 import { useNavigate } from 'react-router-dom';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import RefreshIcon from '@material-ui/icons/Refresh';
@@ -23,7 +23,7 @@ import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
 import SubmitModal from './SubmitModal';
-import { handleErrors } from 'src/helpers/errorHandler';
+
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 
@@ -172,9 +172,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
-            setTimeout(() => {
-                // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-            }, 1000);
+
+            if (result?.getFileSegmentsByLanguage?.segments && result?.getFileSegmentsByLanguage?.segments?.length > 0) {
+                setTimeout(() => {
+                    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+                }, 1000);
+            }
         },
     });
 
@@ -318,9 +321,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
     }, [projectSettingsData]);
 
-    const [start, setStart] = useState(null);
 
-    const [end, setEnd] = useState(null);
 
     useEffect(() => {
         if (fileId && targetLang) {

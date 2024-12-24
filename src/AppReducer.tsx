@@ -1624,7 +1624,7 @@ const convertData = (state: IAppState, action: IAction) => {
     data = action.replacedData
   }
   else if (segments) {
-    segments.forEach((segments: any, idx: number) => {
+    segments.forEach((segment: any, idx: number) => {
       let segmentCount = 1;
       if (currentPage === 1) {
         segmentCount = currentPage * (idx + 1);
@@ -1632,20 +1632,20 @@ const convertData = (state: IAppState, action: IAction) => {
         segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
       }
       let segments_data = {
-        id: segments?.sSegmentId,
-        key: segments?.key,
+        id: segment?.sSegmentId,
+        key: segment?.key,
         segmentCount: segmentCount,
-        isPropagationOn: segments.isPropagationOn,
-        source: segments.source,
-        sourcePlain: segments.sourcePlain,
-        target: segments.target,
-        state: segments.state,
-        isLocked: segments.isLocked,
-        tSegmentId: segments.tSegmentId,
-        sSegmentId: segments.sSegmentId,
+        isPropagationOn: segment.isPropagationOn,
+        source: segment.source,
+        sourcePlain: segment.sourcePlain,
+        target: segment.target,
+        state: segment.state,
+        isLocked: segment.isLocked,
+        tSegmentId: segment.tSegmentId,
+        sSegmentId: segment.sSegmentId,
         tl: state.selectedLanguage,
-        tStatusType: segments.tStatusType,
-        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+        tStatusType: segment.tStatusType,
+        tStatusValue: (segment.tStatusValue != 'draft' && segment.tStatusValue != 'translated') ? segment.tStatusValue : '',
       }
       data.push(segments_data)
     });
@@ -1653,6 +1653,7 @@ const convertData = (state: IAppState, action: IAction) => {
 
   return {
     ...state,
+    translationDataLoading: false,
     data: data,
     selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
     selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
@@ -1660,7 +1661,6 @@ const convertData = (state: IAppState, action: IAction) => {
     pagination: pagination,
     searchCounts: action.searchCounts,
     segments: segments,
-    translationDataLoading: false
   };
 }
 
