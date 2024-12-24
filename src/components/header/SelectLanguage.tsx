@@ -66,9 +66,9 @@ const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName,
 
         // let temp: any = [];
         let segments = data1?.getFileSegmentsByLanguage?.segments;
-        // let pagination = data1?.getFileSegmentsByLanguage?.pagination;
+        let pagination = data1?.getFileSegmentsByLanguage?.pagination;
         // let searchCounts = data1?.getFileSegmentsByLanguage?.searchCounts;
-        // let currentPage = pagination?.currentPage;
+        let currentPage = pagination?.currentPage;
 
 
         if (segments && segments?.length>0) {
