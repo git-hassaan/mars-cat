@@ -60,11 +60,13 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     const setSegmentsDispatch = () => {
 
-        let temp: any = [];
+        // let temp: any = [];
         let segments = data1?.getFileSegmentsByLanguage?.segments;
-        let pagination = data1?.getFileSegmentsByLanguage?.pagination;
-        let searchCounts = data1?.getFileSegmentsByLanguage?.searchCounts;
-        let currentPage = pagination?.currentPage;
+        // let pagination = data1?.getFileSegmentsByLanguage?.pagination;
+        // let searchCounts = data1?.getFileSegmentsByLanguage?.searchCounts;
+        // let currentPage = pagination?.currentPage;
+
+        console.log('segments',segments);
 
         if (segments) {
 
