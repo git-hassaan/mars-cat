@@ -119,6 +119,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    swId: parseInt(getQueryParam('swId')+""),
                     start: start,
                     end: end
                 }
@@ -133,6 +134,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    swId: parseInt(getQueryParam('swId')+""),
                     start: start,
                     end: end
                 }
