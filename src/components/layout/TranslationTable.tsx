@@ -213,8 +213,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       boxHeight - (512 + notificationHeightAdjustment))
     :
     (Object.values(visibleNotifications).some((val: any) => val) ?
-      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - (258 + notificationHeightAdjustment) : boxHeight - 180) :
-      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - (258 + notificationHeightAdjustment) : boxHeight - 180)
+      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - (262 + notificationHeightAdjustment) : boxHeight - 180) :
+      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - (262 + notificationHeightAdjustment) : boxHeight - 180)
     }`;
 
   // containerHeight: any =
@@ -225,8 +225,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   //   }`;
 
   containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
-
-
 
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
   const visibleCount = useMemo(() => Math.ceil(containerHeight / rowHeight), [containerHeight, rowHeight]);
