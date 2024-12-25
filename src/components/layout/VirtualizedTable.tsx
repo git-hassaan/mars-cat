@@ -330,6 +330,7 @@ const VirtualizedTable = ({
     }, [selectedObj?.selected]);
 
 
+
     useEffect(() => {
         virtualizedData.forEach((row: any) => {
             const selectedRow: any = document.getElementById('custom-editor' + row.id);

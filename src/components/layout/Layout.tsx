@@ -51,9 +51,9 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 	const classes = useStyles({});
 
 	useEffect(() => {
-		setTimeout(() => {
-			appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-		}, 500);
+		// setTimeout(() => {
+		appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+		// }, 500);
 
 		appDispatch({ type: "QUERY_EXECUTE_FILTERS", payload: true });
 		appDispatch({ type: "UNSET_SELECTED", payload: handleSelect })

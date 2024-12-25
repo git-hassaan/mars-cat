@@ -172,10 +172,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
-            if (result?.getFileSegmentsByLanguage?.segments) {
+
+            if (result?.getFileSegmentsByLanguage?.segments && result?.getFileSegmentsByLanguage?.segments?.length > 0) {
                 setTimeout(() => {
-                    // remove comment , add below line if filtering make loading true
-                    // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+                    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
                 }, 1000);
             }
         },
@@ -317,9 +317,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
     }, [projectSettingsData]);
 
-    const [start, setStart] = useState(null);
 
-    const [end, setEnd] = useState(null);
 
     useEffect(() => {
         if (fileId && targetLang) {
