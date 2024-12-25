@@ -173,7 +173,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
 
-            if (result?.getFileSegmentsByLanguage?.segments && result?.getFileSegmentsByLanguage?.segments?.length > 0) {
+            if (result?.getFileSegmentsByLanguage?.segments) {
                 setTimeout(() => {
                     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
                 }, 1000);
