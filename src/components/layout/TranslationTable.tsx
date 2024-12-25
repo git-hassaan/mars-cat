@@ -122,13 +122,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [targetValue, setTargetValue] = useState("");
 
   const [flag, setFlag]: any = useState();
-  const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
+
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
 
   // const [data, setData]: any = useState(null);
   // const [error, setError]: any = useState('');
-  const [scrollTo, setScrollTo] = useState(0);
+
   const [scrollTop, setScrollTopState] = useState(0);
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
@@ -190,17 +190,32 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return urlSearchParams.get(parameterName);
   };
 
-  const isReadOnly: any = getQueryParam('ro');
-  let rowHeight = 50,
-    containerHeight: any = `${expanded ?
-      (Object.values(visibleNotifications).some((val: any) => val) ?
-        boxHeight - 549 :
-        boxHeight - 512)
-      : (Object.values(visibleNotifications).some((val: any) => val) ?
-        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - 299 : boxHeight - 180) :
-        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - 262 : boxHeight - 180)}`;
+  const notifications = [
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
+  ];
 
-  containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
+  const isReadOnly: any = getQueryParam('ro');
+  let rowHeight = 50;
+  const notificationBarHeight = 37; // Height of each notification bar
+  const maxNotificationBars = 3;
+  // Count the number of visible notifications
+  const visibleNotificationCount = Object.values(visibleNotifications).filter((val: any) => val).length;
+
+  const notificationHeightAdjustment = Math.min(visibleNotificationCount, maxNotificationBars) * notificationBarHeight;
+
+  // console.log(boxHeight - (258 + notificationHeightAdjustment), ' notificationHeightAdjustment ', boxHeight - (292 + notificationHeightAdjustment));
+
+  let containerHeight: any = `${expanded ?
+    (Object.values(visibleNotifications).some((val: any) => val) ?
+      boxHeight - (512 + notificationHeightAdjustment) :
+      boxHeight - (512 + notificationHeightAdjustment))
+    :
+    (Object.values(visibleNotifications).some((val: any) => val) ?
+      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - (258 + notificationHeightAdjustment) : boxHeight - 180) :
+      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - (258 + notificationHeightAdjustment) : boxHeight - 180)
+    }`;
 
   // containerHeight: any =
   //   `${!appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
@@ -208,6 +223,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   //       : appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
   //         : (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 299 : boxHeight - 262)
   //   }`;
+
+  containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
+
 
 
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
@@ -685,11 +703,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
 
-  const notifications = [
-    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
-    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
-    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
-  ];
+
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {

@@ -12,7 +12,7 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
-
+// import AppReducer, { initialState } from "../../AppReducer";
 import { useNavigate } from 'react-router-dom';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import RefreshIcon from '@material-ui/icons/Refresh';
@@ -23,7 +23,7 @@ import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
 import SubmitModal from './SubmitModal';
-
+// import { handleErrors } from 'src/helpers/errorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 
@@ -180,10 +180,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             }
         },
     });
-
-    const navigatePtojectList = () => {
-        navigate('/');
-    };
 
     useEffect(() => {
         let themeValues: any = localStorage.getItem('themeValues');

@@ -292,8 +292,7 @@ const VirtualizedTable = ({
 
     function handleInputChange(event: InputEvent, selectedRow: any) {
         const caretPosition = saveCaretPosition(); // Save the caret position before DOM updates
-        //  console.log(' test ', event.inputType);
-        console.log(event.inputType);
+
         //if (actionState.showWhiteSpace && event.inputType !== " " && composition && event.inputType !== 'insertParagraph') {
         //event.inputType='insertCompositionText'
 
