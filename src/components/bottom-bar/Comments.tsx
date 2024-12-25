@@ -88,7 +88,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
                 });
             }
         }
-    }, [appState.selectedLanguage, expanded, value, selectedObj?.selected, selectedObj?.selectedRow.id]);
+    }, [appState.selectedLanguage, expanded, value, selectedObj?.selected, selectedObj?.selectedRow?.id]);
 
     useEffect(() => {
         if (data) {
