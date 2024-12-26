@@ -119,7 +119,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
-                    swId: parseInt(getQueryParam('swId')+""),
+                    swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end
                 }
@@ -134,7 +134,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
-                    swId: parseInt(getQueryParam('swId')+""),
+                    swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end
                 }
@@ -229,7 +229,7 @@ const Home = () => {
                                 currentPage={currentPage}
                             />
                             <Layout
-                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
+                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
                                 toggle={toggle}
                                 setToggle={setToggle}
                                 appState={state}
