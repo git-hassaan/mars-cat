@@ -122,13 +122,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [targetValue, setTargetValue] = useState("");
 
   const [flag, setFlag]: any = useState();
-
+  const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
 
   // const [data, setData]: any = useState(null);
   // const [error, setError]: any = useState('');
-
+  const [scrollTo, setScrollTo] = useState(0);
   const [scrollTop, setScrollTopState] = useState(0);
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
@@ -190,32 +190,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return urlSearchParams.get(parameterName);
   };
 
-  const notifications = [
-    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
-    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
-    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
-  ];
-
   const isReadOnly: any = getQueryParam('ro');
-  let rowHeight = 50;
-  const notificationBarHeight = 37; // Height of each notification bar
-  const maxNotificationBars = 3;
-  // Count the number of visible notifications
-  const visibleNotificationCount = Object.values(visibleNotifications).filter((val: any) => val).length;
+  let rowHeight = 50,
+    containerHeight: any = `${expanded ?
+      (Object.values(visibleNotifications).some((val: any) => val) ?
+        boxHeight - 549 :
+        boxHeight - 512)
+      : (Object.values(visibleNotifications).some((val: any) => val) ?
+        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - 299 : boxHeight - 180) :
+        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - 262 : boxHeight - 180)}`;
 
-  const notificationHeightAdjustment = Math.min(visibleNotificationCount, maxNotificationBars) * notificationBarHeight;
-
-  // console.log(boxHeight - (258 + notificationHeightAdjustment), ' notificationHeightAdjustment ', boxHeight - (292 + notificationHeightAdjustment));
-
-  let containerHeight: any = `${expanded ?
-    (Object.values(visibleNotifications).some((val: any) => val) ?
-      boxHeight - (512 + notificationHeightAdjustment) :
-      boxHeight - (512 + notificationHeightAdjustment))
-    :
-    (Object.values(visibleNotifications).some((val: any) => val) ?
-      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - (262 + notificationHeightAdjustment) : boxHeight - 180) :
-      (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - (262 + notificationHeightAdjustment) : boxHeight - 180)
-    }`;
+  containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
 
   // containerHeight: any =
   //   `${!appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
@@ -224,7 +209,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   //         : (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 299 : boxHeight - 262)
   //   }`;
 
-  containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
 
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
   const visibleCount = useMemo(() => Math.ceil(containerHeight / rowHeight), [containerHeight, rowHeight]);
@@ -469,8 +453,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key,
-        end: appState.data[appState.data.length - 1]?.key
+        start: appState?.data && parseFloat(appState?.data[0]?.key + ""),
+        end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + "")
       }
     },
     onCompleted: (data: any) => {
@@ -532,7 +516,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
-        segmentIds: selectedObj?.selectedSegments?.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment?.id) : [],
+        segmentIds: selectedObj?.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
         start: appState.data[0]?.key,
@@ -565,8 +549,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   const getCurrentSegment: any = () => {
-    let selected = selectedObj?.selectedRow?.id;
-    let selectedIndex = appState.data.findIndex((row: any) => row?.id === selected);
+    let selected = selectedObj?.selectedRow.id;
+    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;
       return [parseInt(selected), parseInt(nextSegment)];
@@ -596,7 +580,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        key: selectedObj?.selectedRow?.key,
+        key: selectedObj?.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
         segmentPayload: {
@@ -701,7 +685,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
 
-
+  const notifications = [
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
+  ];
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -723,7 +711,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // The callback will be called every time an update is published
       eventSource.onmessage = () => {
 
-        // console.log("event: mercure");
+        console.log("event: mercure");
         setPreTranslateStatus(0);
         // fetchAndHandleData()
       };
@@ -1121,7 +1109,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.translationDataLoading === false && appState.data && selectedObj?.selectedRow) {
       const selectedRowIndex = appState.data.findIndex((row: any) => row.id === selectedObj?.selectedRow?.id);
       const targetScrollTop = selectedRowIndex * rowHeight;
-      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedRow?.id);
+      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedRow.id);
       const firstPageCount: any = appState.data[visibleCount];
       const container = document.getElementById('virtualized-table');
 
@@ -1635,7 +1623,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
     else {
-      const selectedRow = translationData.find((row: any) => row?.id === selectedObj?.selectedRow?.id);
+      const selectedRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow.id);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
@@ -1643,7 +1631,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setLastFocusedRow(selectedRow?.id);
         GetSegmentTranslations({
           variables: {
-            segmentId: selectedObj?.selectedRow?.id,
+            segmentId: selectedObj?.selectedRow.id,
             sourceText: source,
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
@@ -1957,7 +1945,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       projectId: headerData.id,
       fileId: appState.selectedFile.id,
       isReplaceAll: false,
-      caseSensitive: caseSensitive,
+      caseSensitive: false,
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
@@ -2006,7 +1994,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       projectId: headerData.id,
       fileId: appState.selectedFile.id,
       isReplaceAll: true,
-      caseSensitive: caseSensitive,
+      caseSensitive: false,
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
@@ -2149,7 +2137,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       let rowHTML: any = "";
       if (rowHTML) {
-        document.getElementById("custom-editor" + selectedObj?.selectedRow?.id);
+        document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
       }
 
       appDispatch({
@@ -2484,7 +2472,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     // Check if the clicked row is the first segment
-    const isFirstSegment = selectedObj?.selectedRow?.id === row.id && selectedObj?.selectedRow?.key === row.key;
+    const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
       // Dispatch only if it's not the first segment or it's being selected for the first time
