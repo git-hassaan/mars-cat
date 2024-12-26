@@ -532,7 +532,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
-        segmentIds: selectedObj?.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment.id) : [],
+        segmentIds: selectedObj?.selectedSegments?.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment?.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
         start: appState.data[0]?.key,
@@ -565,8 +565,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   const getCurrentSegment: any = () => {
-    let selected = selectedObj?.selectedRow.id;
-    let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
+    let selected = selectedObj?.selectedRow?.id;
+    let selectedIndex = appState.data.findIndex((row: any) => row?.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;
       return [parseInt(selected), parseInt(nextSegment)];
@@ -596,7 +596,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        key: selectedObj?.selectedRow.key,
+        key: selectedObj?.selectedRow?.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
         segmentPayload: {
@@ -1121,7 +1121,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.translationDataLoading === false && appState.data && selectedObj?.selectedRow) {
       const selectedRowIndex = appState.data.findIndex((row: any) => row.id === selectedObj?.selectedRow?.id);
       const targetScrollTop = selectedRowIndex * rowHeight;
-      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedRow.id);
+      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedRow?.id);
       const firstPageCount: any = appState.data[visibleCount];
       const container = document.getElementById('virtualized-table');
 
@@ -1635,7 +1635,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     }
     else {
-      const selectedRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow.id);
+      const selectedRow = translationData.find((row: any) => row?.id === selectedObj?.selectedRow?.id);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
@@ -1643,7 +1643,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setLastFocusedRow(selectedRow?.id);
         GetSegmentTranslations({
           variables: {
-            segmentId: selectedObj?.selectedRow.id,
+            segmentId: selectedObj?.selectedRow?.id,
             sourceText: source,
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
@@ -1957,7 +1957,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       projectId: headerData.id,
       fileId: appState.selectedFile.id,
       isReplaceAll: false,
-      caseSensitive: false,
+      caseSensitive: caseSensitive,
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
@@ -2006,7 +2006,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       projectId: headerData.id,
       fileId: appState.selectedFile.id,
       isReplaceAll: true,
-      caseSensitive: false,
+      caseSensitive: caseSensitive,
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
@@ -2149,7 +2149,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       let rowHTML: any = "";
       if (rowHTML) {
-        document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+        document.getElementById("custom-editor" + selectedObj?.selectedRow?.id);
       }
 
       appDispatch({
@@ -2484,7 +2484,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     // Check if the clicked row is the first segment
-    const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
+    const isFirstSegment = selectedObj?.selectedRow?.id === row.id && selectedObj?.selectedRow?.key === row.key;
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
       // Dispatch only if it's not the first segment or it's being selected for the first time

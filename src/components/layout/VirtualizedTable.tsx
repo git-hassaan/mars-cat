@@ -98,18 +98,18 @@ const VirtualizedTable = ({
         );
 
         if (!isSelectedRowInUpdate && selectedObj?.selectedRow) {
-            const currentRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow.id);
+            const currentRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow?.id);
 
             // Get the previous target value from the `savedRows` Map
-            const previousTarget = savedRows.has(selectedObj?.selectedRow.id)
-                ? savedRows.get(selectedObj?.selectedRow.id)
+            const previousTarget = savedRows.has(selectedObj?.selectedRow?.id)
+                ? savedRows.get(selectedObj?.selectedRow?.id)
                 : null;
 
             // If the row is removed from updateRows and the target has changed, or if it's not saved yet
             if (
                 currentRow &&
                 (previousTarget !== currentRow.target) &&
-                !savedRows.has(selectedObj?.selectedRow.id)
+                !savedRows.has(selectedObj?.selectedRow?.id)
             ) {
 
                 // Find all img tags and replace them with their alt values using regEx
@@ -120,7 +120,7 @@ const VirtualizedTable = ({
                 // Update the savedRows state with the current row ID and target
                 setSavedRows((prevSavedRows) => {
                     const updatedSavedRows = new Map(prevSavedRows);
-                    updatedSavedRows.set(selectedObj?.selectedRow.id, currentRow.target); // Save the target value
+                    updatedSavedRows.set(selectedObj?.selectedRow?.id, currentRow.target); // Save the target value
                     return updatedSavedRows;
                 });
 
@@ -206,7 +206,7 @@ const VirtualizedTable = ({
                 selectedRow.innerHTML = updatedContent;
             }
         });
-    }, [actionState.showWhiteSpace, selectedObj?.selectedRow.id]);
+    }, [actionState.showWhiteSpace, selectedObj?.selectedRow?.id]);
 
 
 

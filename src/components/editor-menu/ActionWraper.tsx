@@ -346,7 +346,7 @@ const ActionWraper = ({
 
 
   const dotCount: any = () => {
-    let selectedSegment = selectedObj?.selectedRow.source;
+    let selectedSegment = selectedObj?.selectedRow?.source;
     let dot = (selectedSegment?.match(/\./g) || []).length;
     return dot;
   }
@@ -914,7 +914,6 @@ const ActionWraper = ({
   return (
     <>
       <Card className={classes.actionWrap}>
-
         <CardContent>
           {actionButtons.map((item: IButton, index) => (
             // MCE-1100: Hide Machine Translation button (Temporarily)
@@ -1113,6 +1112,7 @@ const ActionWraper = ({
                     }
                   </Menu>
                 )}
+
               </Box>
             )
           ))}
