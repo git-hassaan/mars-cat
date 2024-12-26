@@ -184,9 +184,9 @@ async function MenuData(
                 top: offsetTop,
                 behavior: 'smooth'
               });
+              handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
             }
           }
-          handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
           // appDispatch({ type: "SET_SELECTED", payload: [temp[index + 1]?.id, temp[index + 1]?.key] });
         }
       });
