@@ -597,12 +597,12 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = selectedObj?.selected;
+
   if (data) {
     data.forEach((row: ISegment) => {
 
       if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
-
         if (editorHTML) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
 

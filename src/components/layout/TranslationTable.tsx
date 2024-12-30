@@ -2125,11 +2125,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handleCopySourceToTarget = (row: any) => {
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) {
-      appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
+      const selected_obj = { selectedKey: row.key, selected: row.id, selectedRow: row, selectedSegments: [row] }
+      appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj: selected_obj } });
 
       let rowHTML: any = "";
       if (rowHTML) {
-        document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+        rowHTML = document.getElementById("custom-editor" + row.id);
       }
 
       appDispatch({
@@ -2147,12 +2148,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleIconClick = (row: any) => {
-    // appDispatch({
-    //   type: "SET_SELECTED",
-    //   payload: [row.id, row.key],
-    // });
     handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
     // Using a setTimeout to ensure the state is updated before calling the function
     setTimeout(() => handleCopySourceToTarget(row), 0);
   };
