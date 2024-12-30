@@ -576,6 +576,20 @@ const setFocus = (segment: any) => {
   }, 0);
 }
 
+const removeTrackChanges = (element: any): string => {
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = typeof element === "string" ? element : element.innerHTML;
+
+  // Remove all <del> and <ins> elements along with their content
+  ['del', 'ins'].forEach(tag => {
+    const elements = tempDiv.querySelectorAll(tag);
+    elements.forEach(el => el.remove());
+  });
+
+  return tempDiv.innerHTML.trim() === "" ? "" : `<del>${tempDiv.innerHTML}</del>`;
+};
+
+
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   const selectedObj = action.payload?.selectedObj;
@@ -585,13 +599,32 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   focus = selectedObj?.selected;
   if (data) {
     data.forEach((row: ISegment) => {
+
       if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
+
         if (editorHTML) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
-          editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+
+          if (isTrackChanges) {
+            editorHTML.innerHTML = removeTrackChanges(editorHTML.innerHTML) + `<ins>${renderTags(row.source)}</ins>`;
+            row.target = removeTrackChanges(editorHTML.innerHTML) + `<ins>${renderTags(row.source)}</ins>`;
+          } else {
+            editorHTML.innerHTML = renderTags(row.source)
+            row.target = renderTags(row.source)
+          }
+
+        } else {
+          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source)}</ins>` : renderTags(row.source)
         }
-        row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+
+        //   editorHTML = document.getElementById("custom-editor" + row.id);
+        //   if (editorHTML) {
+        //     editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
+        //     editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+        //   }
+        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+
         row.tStatusType = "";
         row.tStatusValue = "";
         row.isConfirmed = false;
