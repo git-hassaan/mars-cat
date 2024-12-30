@@ -47,5 +47,5 @@ ins:not(:last-child) {
 }
 
 body {
-    overflow-y: hidden;
+    overflow-y: hidden !important;
 }

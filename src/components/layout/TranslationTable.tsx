@@ -2294,7 +2294,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     if (matchedSeg) {
       const messageList = matchedSeg.verifyResult.map((msg: any) => {
-        if (msg.message) return <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }} key={msg.message}>{msg.message}</li>;
+        if (msg.message && !msg.message.startsWith("Extra:"))
+          return <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }} key={msg.message}>{msg.message}</li>;
         return null;
       });
 
