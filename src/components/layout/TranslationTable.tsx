@@ -1052,14 +1052,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     const rowId = translationData.find((item: any) => item.key === selectedObj?.selectedKey)?.id;
     const selectedSegment = document.getElementById('custom-editor' + rowId);
     if (selectedSegment) {
-      selectedSegment.scrollIntoView({
-        behavior: 'smooth', // Optional: smooth scrolling
-        block: 'center',    // Scrolls the element to the center of the viewport
-        inline: 'nearest',  // Horizontal alignment (use 'nearest' to avoid unnecessary horizontal scrolling)
-      });
+
+      // selectedSegment.scrollIntoView({
+      //   behavior: 'smooth', // Optional: smooth scrolling
+      //   block: 'center',    // Scrolls the element to the center of the viewport
+      //   inline: 'nearest',  // Horizontal alignment (use 'nearest' to avoid unnecessary horizontal scrolling)
+      // });
+
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === selectedObj?.selectedKey);
+      const targetScrollTop = selectedRowIndex * rowHeight;
+      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedKey);
+      const firstPageCount: any = appState.data[visibleCount];
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key) && containerRef.current) {
+        setScrollTopState(targetScrollTop);
+        if (container) {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth', // Optional for smooth scrolling
+          });
+        }
+      }
+
       selectedSegment.focus();
     }
-
   }, [translationData]);
 
   // useEffect(() => {
@@ -1444,31 +1461,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
     // setTranslationData(appState.data);
     setDraft(!draft);
-  }
-
-  function getCurrentCursorPosition(selection: any): number {
-    let currentPosition = 0;
-    if (selection && selection.rangeCount > 0) {
-      const range = selection.getRangeAt(0);
-      const preSelectionRange = range.cloneRange();
-      preSelectionRange.selectNodeContents(range.commonAncestorContainer);
-      preSelectionRange.setEnd(range.startContainer, range.startOffset);
-      currentPosition = preSelectionRange.toString().length;
-    }
-    return currentPosition;
-  }
-
-  const setCorrectCursorPosition = (rowId: any, rowHTML: any) => {
-    const currentRow: any = document.getElementById('custom-editor' + rowId);
-    if (currentRow && rowHTML.length === 1) {
-      currentRow.innerHTML = rowHTML;
-      const selection: any = window.getSelection();
-      const range: any = selection.getRangeAt(0);
-      selection.removeAllRanges();
-      range.setStart(currentRow.firstChild, 1);
-      range.setEnd(currentRow.firstChild, 1);
-      selection.addRange(range);
-    }
   }
 
   const handleInput = (

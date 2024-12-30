@@ -688,6 +688,7 @@ const ActionWraper = ({
     //   setCurrentFIlters([{ name: t('filters.segmentFiltering'), status: true }]);
     // }
 
+
     if (name === t('filters.allSegments')) {
       setCurrentFilters([{ name: t('filters.allSegments'), status: true }]);
     }
@@ -700,6 +701,11 @@ const ActionWraper = ({
     } else if (event.target.checked === false) {
       const updatedFilters = currentFilters.filter((prev) => prev.name !== data.name);
       setCurrentFilters(updatedFilters);
+
+      // if (selectedObj?.selectedRow?.id && selectedObj?.selectedRow?.selectedKey) {
+      //   handleSelect({ id: selectedObj?.selectedRow?.id, key: selectedObj?.selectedRow?.selectedKey, data: appState.data, segmentFilters: appState.segmentFilters });
+      // }
+
       if (currentFilters.length === 1) {
         setCurrentFilters([{ name: t('filters.allSegments'), status: true }]);
       }
