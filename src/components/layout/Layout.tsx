@@ -20,7 +20,6 @@ interface IProps {
 	setTempPage: any,
 	tbRowData: any,
 	setTbRowData: any,
-	scrollValue: any,
 	headerData: any,
 	rowsPerPage: any,
 	setRowsPerPage: any,
@@ -42,7 +41,7 @@ interface IProps {
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
-	currentPage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
+	currentPage, tbRowData, setTbRowData, tempPage, setTempPage, setcurretPage, rowsPerPage,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
 	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
 	searchedId }: IProps) => {
@@ -118,8 +117,6 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setToggle={setToggle}
 						tbRowData={tbRowData}
 						headerData={headerData}
-						scrollValue={scrollValue}
-						expand={expanded}
 						actionState={actionState}
 					/>
 					{/* <CommentBox /> */}

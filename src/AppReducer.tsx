@@ -1,8 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
-import { renderTags, stringToHTML } from "./helpers";
+import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
-import { idText } from "typescript";
-
 // import $ from 'jquery';
 
 interface IAction {
@@ -1500,7 +1498,7 @@ const convertData = (state: IAppState, action: IAction) => {
     data = action.replacedData
   }
   else if (segments) {
-    segments.forEach((segment: any, idx: number) => {
+    segments.forEach((segments: any, idx: number) => {
       let segmentCount = 1;
       if (currentPage === 1) {
         segmentCount = currentPage * (idx + 1);
@@ -1508,20 +1506,20 @@ const convertData = (state: IAppState, action: IAction) => {
         segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
       }
       let segments_data = {
-        id: segment?.sSegmentId,
-        key: segment?.key,
+        id: segments?.sSegmentId,
+        key: segments?.key,
         segmentCount: segmentCount,
-        isPropagationOn: segment.isPropagationOn,
-        source: segment.source,
-        sourcePlain: segment.sourcePlain,
-        target: segment.target,
-        state: segment.state,
-        isLocked: segment.isLocked,
-        tSegmentId: segment.tSegmentId,
-        sSegmentId: segment.sSegmentId,
+        isPropagationOn: segments.isPropagationOn,
+        source: segments.source,
+        sourcePlain: segments.sourcePlain,
+        target: segments.target,
+        state: segments.state,
+        isLocked: segments.isLocked,
+        tSegmentId: segments.tSegmentId,
+        sSegmentId: segments.sSegmentId,
         tl: state.selectedLanguage,
-        tStatusType: segment.tStatusType,
-        tStatusValue: (segment.tStatusValue != 'draft' && segment.tStatusValue != 'translated') ? segment.tStatusValue : '',
+        tStatusType: segments.tStatusType,
+        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
       }
       data.push(segments_data)
     });
@@ -1529,7 +1527,6 @@ const convertData = (state: IAppState, action: IAction) => {
 
   return {
     ...state,
-    translationDataLoading: false,
     data: data,
     // selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
     // selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
@@ -1538,6 +1535,7 @@ const convertData = (state: IAppState, action: IAction) => {
     pagination: pagination,
     searchCounts: action.searchCounts,
     segments: segments,
+    translationDataLoading: false
   };
 }
 

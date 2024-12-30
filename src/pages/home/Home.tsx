@@ -6,7 +6,7 @@ import {
     ThemeConfigDark,
     ThemeConfigGreen,
 } from "src/material-ui";
-import { Header, EditorMenu, BottomBar, Layout } from "src/components";
+import { Header, EditorMenu, Layout } from "src/components";
 import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
@@ -30,7 +30,7 @@ const Home = () => {
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
-    const [scrollValue, setScrollValue]: any = useState(0);
+    // const [scrollValue, setScrollValue]: any = useState(0);
     const [expanded, setExpanded] = useState(false);
     const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
@@ -67,13 +67,13 @@ const Home = () => {
 
     }, [window.location.href]);
 
-    useEffect(() => {
-        const onScroll = (e: any) => {
-            setScrollValue(e.target.documentElement.scrollTop);
-        };
-        window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
-    }, [scrollValue]);
+    // useEffect(() => {
+    //     const onScroll = (e: any) => {
+    //         setScrollValue(e.target.documentElement.scrollTop);
+    //     };
+    //     window.addEventListener('scroll', onScroll);
+    //     return () => window.removeEventListener('scroll', onScroll);
+    // }, [scrollValue]);
 
     useEffect(() => {
         if (state?.pagination && state?.pagination) {
@@ -210,7 +210,6 @@ const Home = () => {
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
                         <>
                             <EditorMenu
-                                scrollValue={scrollValue}
                                 appState={state}
                                 appDispatch={dispatch}
                                 actionDispatch={actionDispatch}
@@ -242,7 +241,6 @@ const Home = () => {
                                 setTempPage={setTempPage}
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}
-                                scrollValue={scrollValue}
                                 headerData={data?.getProjectDetailById}
                                 rowsPerPage={rowsPerPage}
                                 setRowsPerPage={setRowsPerPage}

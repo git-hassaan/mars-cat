@@ -18,7 +18,6 @@ interface IProps {
   appDispatch: Function;
   actionDispatch: Function;
   actionState: IState;
-  scrollValue: any;
   headerData: any;
   setVerify: any;
   verify: any;
@@ -32,7 +31,7 @@ interface IProps {
   searchedId: any,
   currentPage: any
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage, preTranslateStatus, setPreTranslateStatus, rowsPerPage, searchedId, currentPage }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage, preTranslateStatus, setPreTranslateStatus, rowsPerPage, searchedId, currentPage }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({

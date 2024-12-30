@@ -75,8 +75,6 @@ interface IProps {
     setToggle: Function;
     tbRowData: any;
     headerData: any;
-    scrollValue: any;
-    expand: any;
     actionState: any;
 }
 
@@ -84,7 +82,7 @@ function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand, actionState }: IProps) => {
+const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, tbRowData, actionState }: IProps) => {
 
 
     const { selectedObj } = useSelectedObj();
