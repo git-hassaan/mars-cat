@@ -606,9 +606,11 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         if (editorHTML) {
           editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
 
+          const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
+
           if (isTrackChanges) {
-            editorHTML.innerHTML = removeTrackChanges(editorHTML.innerHTML) + `<ins>${renderTags(row.source)}</ins>`;
-            row.target = removeTrackChanges(editorHTML.innerHTML) + `<ins>${renderTags(row.source)}</ins>`;
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source)}</ins>`;
+            row.target = updatedHtml + `<ins>${renderTags(row.source)}</ins>`;
           } else {
             editorHTML.innerHTML = renderTags(row.source)
             row.target = renderTags(row.source)
