@@ -74,7 +74,6 @@ const VirtualizedTable = ({
 
     useEffect(() => {
         let updateRows: any = [];
-
         // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
             const existingRow = translationData.find((row: any) => row.id === item.id);
@@ -124,7 +123,7 @@ const VirtualizedTable = ({
                     return updatedSavedRows;
                 });
 
-                appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
+                // appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
             }
         }
 
@@ -423,6 +422,23 @@ const VirtualizedTable = ({
             margin: '2px 0'
         },
     }))(Tooltip);
+
+    const convertImgToAlt = (rowHTML: string): string => {
+        // Create a temporary DOM element to manipulate the innerHTML
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = rowHTML;
+
+        // Convert NodeList to an array to avoid live collection issues
+        const imgTags = Array.from(tempDiv.getElementsByTagName('img'));
+
+        // Replace all img tags with their alt values
+        imgTags.forEach(img => {
+            const altText = img.alt;
+            img.replaceWith(document.createTextNode(altText));
+        });
+
+        return tempDiv.innerHTML;
+    }
 
     return (
         <div
@@ -788,7 +804,7 @@ const VirtualizedTable = ({
                             /> : */}
                                                         <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))),                                                            // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
+                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),                                                            // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
 
                                                             }}
                                                         />
