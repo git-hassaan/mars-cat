@@ -659,20 +659,29 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
         }
     }
 
-    const markDifferencesInTM = (text: any, orignalText: any) => {
-        const diff = diffWords(orignalText, text);
+    const markDifferencesInTM = (text: any, originalText: any) => {
 
+        const normalize = (str: string) => str.replace(/['"‘’“”]/g, '');
+        const normalizedOriginalText = normalize(originalText);
+        const diff = diffWords(normalizedOriginalText, text);
+
+        // Construct updated text while preserving original quotes
         const updatedText = diff.map((part: any) => {
             if (part.added) {
-                return `<ins>${part.value}</ins>`;
+                const match = part.value.match(/['"‘’“”]/);
+                return match?.length ? part.value : `<ins>${part.value}</ins>`;
             } else if (part.removed) {
                 return `<del>${part.value}</del>`;
             } else {
                 return part.value;
             }
         }).join('');
+
         return updatedText;
-    }
+    };
+
+
+
 
     const getLanguageStyle = (str: string) => {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
