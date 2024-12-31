@@ -96,7 +96,7 @@ async function MenuData(
       if (rowsToConfirm.length > 0) {
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { rowsToConfirm, handleSelect },
+          payload: { rowsToConfirm, handleSelect, selectedObj },
         });
       } else {
         setNotConfirmed(true);
@@ -233,7 +233,7 @@ async function MenuData(
 
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { rowsToConfirm, handleSelect },
+          payload: { rowsToConfirm, handleSelect, selectedObj },
         });
       } else {
         setNotConfirmed(true);

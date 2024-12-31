@@ -870,7 +870,9 @@ const VirtualizedTable = ({
                                                         </Box>
                                                     </TableCell>
                                                 </TableRow > : ''}
-
+                                                {ind === (virtualizedData?.length - 1) && (
+                                                    <div style={{ margin: 40 }} />
+                                                )}
                                             </React.Fragment>
                                         ))}
                                     </TableBody>

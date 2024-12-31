@@ -144,7 +144,7 @@ const TargetKeyDown = (
     if (selectedObj?.selectedSegments.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: { rowsToConfirm: selectedRows, handleSelect },
+        payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj },
       });
     } else {
       setNotConfirmed(true);

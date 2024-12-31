@@ -1090,8 +1090,8 @@ const waitForElement = (selector: string, timeout = 5000): Promise<void> => {
   });
 };
 
-const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
-  if ((state.selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
+const isPropagatedSegment = (selectedSegments: any, alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
+  if ((selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
     return true;
   } else {
     return false;
@@ -1101,6 +1101,7 @@ const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rows
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToConfirm = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
+  const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
@@ -1130,11 +1131,11 @@ const confirmData = (state: IAppState, action: IAction) => {
             );
 
             if (editorHTML && currentRow) {
-              editorHTML.innerHTML = renderTags(currentRow.innerHTML);
+              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML));
             }
-            matchingRow.target = renderTags(currentRow?.innerHTML) || row.target;
+            matchingRow.target = renderTags(convertImgToAlt(currentRow?.innerHTML)) || row.target;
 
-            if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1151,8 +1152,11 @@ const confirmData = (state: IAppState, action: IAction) => {
             "custom-editor" + row.id
           );
           if (editorHTML) {
-            row.target = renderTags(editorHTML.innerHTML);
+            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML));
           }
+          // else {
+          //   row.target = row.target;
+          // }
         }
         row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
@@ -1178,6 +1182,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
   }
   else {
+    console.log("rowsToConfirm: ", rowsToConfirm)
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {

@@ -443,7 +443,7 @@ const ActionWraper = ({
     if (selectedRows.length > 0) {
       appDispatch({
         type: "CONFIRM_DATA",
-        payload: { rowsToConfirm: selectedRows, handleSelect },
+        payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj },
       });
     } else {
       setNotConfirmed(true);
@@ -454,7 +454,7 @@ const ActionWraper = ({
   const confirmAllSegments = () => {
     appDispatch({
       type: "CONFIRM_DATA",
-      payload: { rowsToConfirm: appState.data, handleSelect },
+      payload: { rowsToConfirm: appState.data, handleSelect, selectedObj },
     });
   }
 
