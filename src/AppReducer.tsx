@@ -1110,6 +1110,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   let currentSegId = "";
 
   if (Array.isArray(rowsToConfirm)) {
+
     rowsToConfirm.forEach((row: any) => {
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
@@ -1121,11 +1122,13 @@ const confirmData = (state: IAppState, action: IAction) => {
             alreadyFoundProp.push(row)
           }
 
+
           const matchingRows = state.data.filter(
             otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source && !otherRow.isLocked) || row.id === otherRow.id
           );
-
           matchingRows.forEach((matchingRow: any) => {
+
+            // if (row.id !== matchingRow.id) {
             matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
             let editorHTML: any = document.getElementById(
@@ -1135,13 +1138,31 @@ const confirmData = (state: IAppState, action: IAction) => {
             if (editorHTML && currentRow) {
               editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML));
             }
-            matchingRow.target = renderTags(convertImgToAlt(currentRow?.innerHTML)) || row.target;
+            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML)) : row.target;
 
             if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
+
           });
+
+          let latestData: any = [];
+
+          state.data.forEach((segment: any) => {
+            const matchingItem = matchingRows.find(item => item.id === segment.id);
+            if (matchingItem) {
+              // Update segment.target if matchingItem is found
+              segment.target = matchingItem.target;
+            }
+
+            // Add the segment (modified or not) to the latestData array
+            latestData.push({ ...segment }); // Spread to avoid mutating original segment object
+          });
+
+          // Assign the modified data back to state
+          state.data = latestData;
+
 
           currentSegId = row.id;
 
@@ -1184,7 +1205,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
   }
   else {
-    console.log("rowsToConfirm: ", rowsToConfirm)
+    // console.log("rowsToConfirm: ", rowsToConfirm)
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {

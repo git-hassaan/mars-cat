@@ -1034,13 +1034,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
-    setTranslationData([]);
+    // setTranslationData([]);
     setTimeout(() => {
       setTranslationData(appState.data);
+
     }, 500);
     checkPropagation();
     appDispatch({ type: "RESET_HISTORY" })
-  }, [appState.data]);
+
+    if (appState.isConfirmed != 1) {
+      setScrollTopState(0);
+    }
+  }, [appState.data, appState.selectedLanguage]);
+
 
   useEffect(() => {
     actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
@@ -1093,16 +1099,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   }, [actionState.trackChanges]);
 
-  useEffect(() => {
-    if (translationData.length == 0) {
-      setTranslationData([]);
-      setTimeout(() => {
-        setTranslationData(appState.data);
-      }, 1000);
-    }
+  // useEffect(() => {
+  //   if (translationData.length == 0) {
+  //     setTranslationData([]);
+  //     setTimeout(() => {
+  //       setTranslationData(appState.data);
+  //     }, 1000);
+  //   }
 
-    checkPropagation();
-  }, [appState.data, appState.selectedLanguage]);
+  //   checkPropagation();
+  //   appDispatch({ type: "RESET_HISTORY" })
+  // }, [appState.data, appState.selectedLanguage]);
 
   useEffect(() => {
     // console.log("-->", appState.filters);
