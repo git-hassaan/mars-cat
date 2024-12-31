@@ -9,10 +9,8 @@ import {
     Box,
     Button,
     CircularProgress,
-    Divider,
     FormControlLabel,
     IconButton,
-    Link,
     Paper,
     Radio,
     RadioGroup,
@@ -24,15 +22,14 @@ import {
     TableRow,
     Tabs,
     TextField,
-    TextareaAutosize,
     Tooltip,
     Typography
 } from "@material-ui/core";
-import * as Icons from "src/material-ui";
+
 import { a11yProps, TabPanel } from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { ISegment } from "src/interfaces";
+
 import { Theme, withStyles } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
@@ -44,13 +41,13 @@ import { useTranslation } from "react-i18next";
 import AddIcon from '@material-ui/icons/Add';
 import RemoveIcon from '@material-ui/icons/Remove';
 import { useRenderTags } from "src/helpers";
-import { ClassSharp } from "@material-ui/icons";
+
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import CREATE_QUERY_LOG from "src/helpers/mutations/createQueryLog";
 import GET_QUERY_LOGS from "src/helpers/queries/GetQueryLogs";
 import TranslateIcon from '@material-ui/icons/Translate';
 import GET_SEGMENT_MACHINE_TRANSLATION from "src/helpers/queries/GetSegmentMachineTranslations";
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
+
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import DELETE_TERM_BASE_DETAIL from "src/helpers/mutations/deleteTermBaseDetail";
 import {
@@ -429,11 +426,11 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     };
 
     const parseEngines = () => {
-        let sameLanguageEngines = headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-        let engines = sameLanguageEngines.find((itm: any) => itm.engines.length > 0)?.engines || [];
+        let sameLanguageEngines = headerData?.engines?.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+        let engines = sameLanguageEngines.find((itm: any) => itm?.engines?.length > 0)?.engines || [];
         let parsedEngines = [];
 
-        for (let i = 0; i < engines.length; i++) {
+        for (let i = 0; i < engines?.length; i++) {
             parsedEngines.push({ name: engines[i] });
         }
         return parsedEngines;

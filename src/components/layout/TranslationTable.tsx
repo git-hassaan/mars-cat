@@ -1546,26 +1546,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       if (rowHTML === row.source)
         onSaveSegments(row, 1)
 
-      // if (e && e !== "clear") {
-      //   let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
-      //   let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
-      //   let redoFound = lastRedoH && lastRedoH.history === rowHTML;
-      //   let undoFound = lastUndoH && lastUndoH.history === rowHTML;
+      if (e && e !== "clear") {
+        let lastRedoH = appState.redoHistory[appState.redoHistory.length - 1];
+        let lastUndoH = appState.undoHistory[appState.undoHistory.length - 1];
+        let redoFound = lastRedoH && lastRedoH.history === rowHTML;
+        let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-      //   if (!redoFound && !undoFound) {
+        if (!redoFound && !undoFound) {
 
-      //     appDispatch({
-      //       type: "ADD_HISTORY",
-      //       payload: {
-      //         id: row.id,
-      //         history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
-      //         state: row.state,
-      //         tStatusType: row.tStatusType,
-      //         tStatusValue: row.tStatusValue,
-      //       },
-      //     });
-      //   }
-      // }
+          appDispatch({
+            type: "ADD_HISTORY",
+            payload: {
+              id: row.id,
+              history: rowHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+              state: row.state,
+              tStatusType: row.tStatusType,
+              tStatusValue: row.tStatusValue,
+            },
+          });
+        }
+      }
     }
   };
 

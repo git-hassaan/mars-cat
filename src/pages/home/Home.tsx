@@ -13,6 +13,7 @@ import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 import ActionReducer, { intialState } from "../../components/editor-menu/ActionReducer";
 import GET_FILE_PROGRESS from "src/helpers/queries/GetFileProgress";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 const Home = () => {
     const [themeType, setThemeType] = useState("light");
@@ -27,6 +28,7 @@ const Home = () => {
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     const [rowsPerPage, setRowsPerPage]: any = React.useState(500);
+    const { selectedObj } = useSelectedObj();
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
@@ -163,7 +165,7 @@ const Home = () => {
             // @ts-ignore
             dispatch({ type: "UNDO" });
         } else if (e.key === "y" && e.ctrlKey) {
-            // @ts-ignore
+
             dispatch({ type: "REDO", payload: selectedObj });
         }
     };
