@@ -1079,7 +1079,7 @@ const waitForElement = (selector: string, timeout = 5000): Promise<void> => {
       if (document.querySelector(selector)) {
         resolve();
       } else if (elapsed >= timeout) {
-        reject(new Error(`Element ${selector} not found within ${timeout}ms`));
+        // reject(new Error(`Element ${selector} not found within ${timeout}ms`));
       } else {
         elapsed += interval;
         setTimeout(check, interval);
