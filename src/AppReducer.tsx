@@ -1107,6 +1107,12 @@ const confirmData = (state: IAppState, action: IAction) => {
   let updateConfirm = false;
   let currentSegId = "";
 
+  // handle confirm all segments
+  if (rowsToConfirm.length === state.data.length) {
+    state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
+    return { ...state };
+  }
+
   if (Array.isArray(rowsToConfirm)) {
 
     rowsToConfirm.forEach((row: any) => {
@@ -1215,11 +1221,8 @@ const confirmData = (state: IAppState, action: IAction) => {
     }
   }
 
-  // handle confirm all segments
-  if (rowsToConfirm.length === state.data.length) {
-    state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
-  }
-  else {
+
+  if (rowsToConfirm.length !== state.data.length) {
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {
