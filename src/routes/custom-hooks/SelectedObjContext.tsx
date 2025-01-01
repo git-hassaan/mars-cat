@@ -52,7 +52,7 @@ export const SelectedObjProvider = ({ children }: { children: ReactNode }) => {
             selectedSegments = [r]
         }
 
-        setSelectedObj({ selectedKey, selected, selectedRow, selectedSegments });
+        setSelectedObj({ selectedKey: selectedKey ? selectedKey : parseInt(key), selected, selectedRow, selectedSegments });
     };
 
     return (

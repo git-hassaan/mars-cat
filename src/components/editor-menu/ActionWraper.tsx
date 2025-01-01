@@ -586,25 +586,25 @@ const ActionWraper = ({
         },
       });
 
+    } else if (type === "COPY") {
+      appDispatch({ type: type, payload: { data: appState.data, selectedObj: selectedObj } });
+      // let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowVal,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCopy: 1
+        },
+      });
     } else {
       appDispatch({
         type: type,
         payload: appState,
       });
-      if (type === "COPY") {
-        // let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: selectedObj?.selectedRow.id,
-            history: rowVal,
-            state: selectedObj?.selectedRow.state,
-            tStatusType: selectedObj?.selectedRow.tStatusType,
-            tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            isCopy: 1
-          },
-        });
-      }
     }
 
     if (resetHistory.includes(type)) {

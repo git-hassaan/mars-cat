@@ -593,7 +593,6 @@ const removeTrackChanges = (element: any): string => {
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
   const selectedObj = action.payload?.selectedObj;
-
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = selectedObj?.selected;
@@ -1541,7 +1540,8 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
     }
   })
   // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
-  handleSelect({ id: rowId, key: rowKey, data: state.data, segmentFilters: state.segmentFilters });
+
+  // handleSelect({ id: rowId, key: rowKey, data: state.data, segmentFilters: state.segmentFilters });
 
   return { ...state };
 }
