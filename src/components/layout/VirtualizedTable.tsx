@@ -1,18 +1,17 @@
-
+import React, { useState, useMemo, useEffect } from "react";
 import { TableContainer, Table, TableBody, TableRow, TableCell, Box, IconButton, CircularProgress, Tooltip } from "@material-ui/core";
 import { withStyles, Theme } from '@material-ui/core/styles';
-
 import { t } from "i18next";
-import React, { useState, useMemo, useEffect } from "react";
+import { flushSync } from "react-dom";
+import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
+import SaveIcon from '@material-ui/icons/Save';
+
 import { renderTags, trackChanges } from "src/helpers";
 import GetIcon from "../translation-table/GetIcon";
 import useStyles from "../../pages/home/HomeStyles";
 import * as Icons from "src/material-ui";
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
-import SaveIcon from '@material-ui/icons/Save';
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
-import { flushSync } from "react-dom";
 
 // Custom Functions 
 
@@ -21,13 +20,9 @@ const VirtualizedTable = ({
     startIndex, endIndex, rowHeight,
     containerHeight, totalHeight,
     // setTranslationData, 
-    // actionDispatch,
     // previousTarget,
-    // boxHeight,
-    // fileProgress,
     //  value, 
     // targetValue,
-    // replacedSegments,
     actionState,
     appState,
     appDispatch,
@@ -884,10 +879,11 @@ const VirtualizedTable = ({
                                                                 </LightTooltipError>
                                                             }
                                                         </Box>
+
                                                     </TableCell>
                                                 </TableRow > : ''}
                                                 {ind === (virtualizedData?.length - 1) && (
-                                                    <div style={{ margin: 40 }} />
+                                                    <div style={{ margin: containerHeight < 250 ? 120 : containerHeight < 500 ? 60 : 40 }} ></div>
                                                 )}
                                             </React.Fragment>
                                         ))}

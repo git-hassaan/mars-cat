@@ -122,13 +122,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [targetValue, setTargetValue] = useState("");
 
   const [flag, setFlag]: any = useState();
-  const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
+
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
 
-  // const [data, setData]: any = useState(null);
-  // const [error, setError]: any = useState('');
-  const [scrollTo, setScrollTo] = useState(0);
   const [scrollTop, setScrollTopState] = useState(0);
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
@@ -190,28 +187,49 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return urlSearchParams.get(parameterName);
   };
 
+  const notifications = [
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
+  ];
+
   const isReadOnly: any = getQueryParam('ro');
-  let rowHeight = 50,
-    containerHeight: any = `${expanded ?
-      (Object.values(visibleNotifications).some((val: any) => val) ?
-        boxHeight - 549 :
-        boxHeight - 512)
-      : (Object.values(visibleNotifications).some((val: any) => val) ?
-        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ? boxHeight - 299 : boxHeight - 180) :
-        (appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0")) ? boxHeight - 262 : boxHeight - 180)}`;
 
-  containerHeight = appState.expandReplace ? containerHeight - 46 : containerHeight;
+  let rowHeight = 50;
+  const notificationBarHeight = 37;
+  const maxNotificationBars = 3;
+  const visibleNotificationCount = Object.values(visibleNotifications).filter((val: any) => val).length;
+  const notificationHeightAdjustment = Math.min(visibleNotificationCount, maxNotificationBars) * notificationBarHeight;
 
-  // containerHeight: any =
-  //   `${!appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
-  //     : appState.expandReplace && !expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 299 : boxHeight - 232)
-  //       : appState.expandReplace && expanded ? (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 549 : boxHeight - 512)
-  //         : (Object.values(visibleNotifications).some((val: any) => val) ? boxHeight - 299 : boxHeight - 262)
-  //   }`;
+  // Calculate containerHeight with useMemo to optimize performance
+  const containerHeight = useMemo(() => {
+    if (expanded) {
+      return Object.values(visibleNotifications).some((val: any) => val)
+        ? boxHeight - (512 + notificationHeightAdjustment)
+        : boxHeight - (512 + notificationHeightAdjustment);
+    } else {
+      if (Object.values(visibleNotifications).some((val: any) => val)) {
+        return appState.selectedService.isAssigned === 1 ||
+          (appState.selectedService.isAssigned === 0 && isReadOnly === "0")
+          ? boxHeight - (262 + notificationHeightAdjustment)
+          : boxHeight - 180;
+      } else {
+        return appState.selectedService.isAssigned === 1 ||
+          (appState.selectedService.isAssigned === 0 && isReadOnly === "0")
+          ? boxHeight - (262 + notificationHeightAdjustment)
+          : boxHeight - 180;
+      }
+    }
+  }, [expanded, visibleNotifications, appState.selectedService.isAssigned, isReadOnly, boxHeight, notificationHeightAdjustment]);
+
+  // Adjust containerHeight based on expandReplace flag
+  const adjustedContainerHeight = useMemo(() => {
+    return appState.expandReplace ? containerHeight - 46 : containerHeight;
+  }, [appState.expandReplace, containerHeight]);
 
 
+  const visibleCount = useMemo(() => Math.ceil(adjustedContainerHeight / rowHeight), [adjustedContainerHeight, rowHeight]);
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
-  const visibleCount = useMemo(() => Math.ceil(containerHeight / rowHeight), [containerHeight, rowHeight]);
   const startIndex = useMemo(() => Math.floor(scrollTop / rowHeight), [scrollTop, rowHeight]);
   const endIndex = useMemo(() => Math.min(startIndex + visibleCount, translationData.length), [startIndex, visibleCount, translationData.length]);
 
@@ -299,59 +317,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
-      const idArray: any = [];
-
-      // Iterate over each selected segment in selectedObj?.selectedSegments
-      // selectedObj?.selectedSegments.forEach((selectedSegment: any) => {
-      //   propagaionData.forEach((elem: any) => {
-      //     elem.forEach((el: any) => {
-      //       if (el.id !== selectedSegment.id)
-      //         if (el.source === selectedSegment.source && el.propagation === true)
-      //           idArray.push(el.id);
-      //     });
-      //   });
-
-      //   propagaionData.forEach((elem: any) => {
-      //     elem.forEach((el: any) => {
-      //       if (el.id === selectedSegment.id && el.propagation === true) {
-      //         for (let i = 0; i < idArray.length; i++) {
-      //           appState.data.forEach((item: any) => {
-      //             if (item.id === idArray[i] && !item.isLocked) {
-      //               if (
-      //                 selectedSegment.isPropagationOn == 1 &&
-      //                 item.isPropagationOn == 1 &&
-      //                 selectedSegment.isConfirmed === true
-      //               ) {
-      //                 item.tStatusType = 'AP';
-      //                 item.tStatusValue = '';
-      //               }
-      //               // else if (
-      //               //   selectedSegment.isPropagationOn == 1 &&
-      //               //   item.isPropagationOn == 1 &&
-      //               //   selectedSegment.isConfirmed === false
-      //               // ) {
-      //               //   item.tStatusType = '';
-      //               //   item.tStatusValue = '';
-      //               // }
-      //             }
-      //           });
-      //         }
-      //       }
-      //     });
-      //   });
-      // });
-
-      // setData(data);
-
-      // setSave(true);
-      // setLoad(false);
-      // setTranslationData()
-      // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
-
       if (appState.isConfirmed == 1) {
-        // setTimeout(() => {
+
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
-        // },1000);
+
       }
 
       if (actionState.trackChanges) {
@@ -559,7 +528,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }
 
 
-
   const startVal = getQueryParam('start');
 
   const endVal = getQueryParam('end');
@@ -685,11 +653,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
 
-  const notifications = [
-    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
-    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
-    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
-  ];
+
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -964,9 +928,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     },
   }))(Tooltip);
 
-  const handleModalClose = () => {
-    setOpen(false);
-  };
 
   // useEffect(() => {
   //   let userAgent = navigator.userAgent;
@@ -1099,17 +1060,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   }, [actionState.trackChanges]);
 
-  // useEffect(() => {
-  //   if (translationData.length == 0) {
-  //     setTranslationData([]);
-  //     setTimeout(() => {
-  //       setTranslationData(appState.data);
-  //     }, 1000);
-  //   }
 
-  //   checkPropagation();
-  //   appDispatch({ type: "RESET_HISTORY" })
-  // }, [appState.data, appState.selectedLanguage]);
 
   useEffect(() => {
     // console.log("-->", appState.filters);
@@ -1191,9 +1142,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitSearchFilters == 1 || appState.hitSearchFilters == 2) {
       handleSearchFilters(1);
-      // handleClearFilters(1);
     }
-    // console.log("-->", appState.filters);
   }, [appState.hitSearchFilters]);
 
   const normalizePozition = (mouseX: any, mouseY: any) => {
@@ -1239,7 +1188,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleContextMenu = useCallback(
-    // (event) => {
     (event: { preventDefault: () => void; pageX: any; pageY: any; }) => {
 
       event.preventDefault();
@@ -1591,7 +1539,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
-    let selected_data = translationData.filter((element: any) => element.id === selected);
+
     let res: any
     if (!exec.includes("machineTranslation")) {
       res = await RightClickFunction(
@@ -2392,23 +2340,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   };
 
-  {/* To mark out XML tags in source: */ }
-  const markXMLTags = (source: any) => {
-    return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
-  }
+  // {/* To mark out XML tags in source: */ }
+  // const markXMLTags = (source: any) => {
+  //   return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
+  // }
 
-  {/* To remove XML tags in target: */ }
-  const renderXMLTags = (target: any) => {
+  // {/* To remove XML tags in target: */ }
+  // const renderXMLTags = (target: any) => {
 
-    let updatedTarget = target.replace(/&lt;p&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '');
+  //   let updatedTarget = target.replace(/&lt;p&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '');
 
-    return updatedTarget.trim();
-  }
+  //   return updatedTarget.trim();
+  // }
 
   function removeDisableInputDiv(target: any) {
     // Create a temporary DOM container
@@ -2663,7 +2611,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           startIndex={startIndex}
           endIndex={endIndex}
           rowHeight={rowHeight}
-          containerHeight={containerHeight}
+          containerHeight={adjustedContainerHeight}
           totalHeight={totalHeight}
           // action props:
           actionState={actionState}
