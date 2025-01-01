@@ -133,9 +133,6 @@ const TargetKeyDown = (
   // Confirm Segment (Ctrl + Enter)
   if (code === 13 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    // const selectedRows = selectedObj?..selectedSegments.length > 1
-    //   ? selectedObj?..selectedSegments
-    //   : [selectedObj?.selectedRow];
 
     const selectedRows = selectedObj?.selectedSegments.length > 1
       ? selectedObj?.selectedSegments
@@ -154,7 +151,20 @@ const TargetKeyDown = (
   // Reviewed Segment (Alt + Enter)
   if (code === 13 && (event?.altKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
-    menuData("reviewed");
+
+    const selectedRows = selectedObj?.selectedSegments.length > 1
+      ? selectedObj?.selectedSegments
+      : [selectedObj?.selectedRow];
+
+    if (selectedObj?.selectedSegments.length > 0) {
+      appDispatch({
+        type: "CONFIRM_DATA",
+        payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj },
+      });
+    } else {
+      setNotConfirmed(true);
+    }
+    // menuData("reviewed");
   }
 
   // Rejected Segment (Alt + P)

@@ -1040,17 +1040,15 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
         const container = document.querySelector("#virtualized-table"); // Replace with your actual container selector
         if (container) {
           container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
-          // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
-          handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+
+          // handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
 
         }
         await waitForElement(`#custom-editor${nextSegment.id}`);
       }
 
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
-      // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
       handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
-
 
       setTimeout(() => {
         if (nextSegmentElement) {
@@ -1080,7 +1078,7 @@ const waitForElement = (selector: string, timeout = 5000): Promise<void> => {
       if (document.querySelector(selector)) {
         resolve();
       } else if (elapsed >= timeout) {
-        reject(new Error(`Element ${selector} not found within ${timeout}ms`));
+        // reject(new Error(`Element ${selector} not found within ${timeout}ms`));
       } else {
         elapsed += interval;
         setTimeout(check, interval);
@@ -1121,7 +1119,6 @@ const confirmData = (state: IAppState, action: IAction) => {
             alreadyFoundProp.push(row)
           }
 
-
           const matchingRows = state.data.filter(
             otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source && !otherRow.isLocked) || row.id === otherRow.id
           );
@@ -1147,22 +1144,17 @@ const confirmData = (state: IAppState, action: IAction) => {
           });
 
           let latestData: any = [];
-
           state.data.forEach((segment: any) => {
             const matchingItem = matchingRows.find(item => item.id === segment.id);
             if (matchingItem) {
               // Update segment.target if matchingItem is found
               segment.target = matchingItem.target;
             }
-
             // Add the segment (modified or not) to the latestData array
             latestData.push({ ...segment }); // Spread to avoid mutating original segment object
           });
-
-          // Assign the modified data back to state
+          state.isConfirmed = 1;
           state.data = latestData;
-
-
           currentSegId = row.id;
 
           focusNextUntranslatedSegment(state, currentSegId, handleSelect);
@@ -1170,6 +1162,7 @@ const confirmData = (state: IAppState, action: IAction) => {
         }
         else {
           row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+
           let editorHTML: any = document.getElementById(
             "custom-editor" + row.id
           );
@@ -1179,14 +1172,36 @@ const confirmData = (state: IAppState, action: IAction) => {
           // else {
           //   row.target = row.target;
           // }
+
+          let latestData: any = [];
+          state.data.forEach((segment: any) => {
+            // const matchingItem = rowsToConfirm.find(item => item.id === segment.id);
+            if (row.id === segment.id) {
+              // Update segment.target if matchingItem is found
+              segment.target = row.target;
+              segment.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+              segment.isConfirmed = true;
+            }
+
+            // Add the segment (modified or not) to the latestData array
+            latestData.push({ ...segment }); // Spread to avoid mutating original segment object
+          });
+
+          state.isConfirmed = 1;
+          state.data = latestData;
         }
+
         row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
-        focusNextUntranslatedSegment(state, currentSegId, handleSelect);
+
+        if (typeof action.payload.doScrollToNextUnTranslated === "undefined") {
+          focusNextUntranslatedSegment(state, currentSegId, handleSelect);
+        }
       }
     });
+
   } else {
     if (rowsToConfirm.isLocked === false) {
       rowsToConfirm.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
@@ -1204,7 +1219,6 @@ const confirmData = (state: IAppState, action: IAction) => {
     state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
   }
   else {
-    // console.log("rowsToConfirm: ", rowsToConfirm)
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {
