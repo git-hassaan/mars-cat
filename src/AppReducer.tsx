@@ -421,8 +421,10 @@ const undo = (state: IAppState) => {
       tStatusValue: state.data.find((row: any) => row.id === lastUndo.id)?.tStatusValue || "",
 
     });
-    appendTargetChild(lastUndoN.history, lastUndoN.id);
 
+    if (lastUndoN.history) {
+      appendTargetChild(lastUndoN.history, lastUndoN.id);
+    }
     state.data.forEach((item: any) => {
       if (item.id === lastUndoN.id) {
         item.state = lastUndoN.state;
@@ -433,7 +435,7 @@ const undo = (state: IAppState) => {
     });
 
     const rowToSave: any = state.data.find((row: any) => row.id === lastUndoN.id);
-    undoRedoPropagtion(state, rowToSave)
+    // undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
   }
@@ -474,8 +476,9 @@ const redo = (state: IAppState, action: IAction) => {
       tStatusType: selectedObj?.selectedRow.tStatusType,
       tStatusValue: selectedObj?.selectedRow.tStatusValue,
     });
-    appendTargetChild(lastRedoN.history, lastRedoN.id);
-
+    if (lastRedoN?.history) {
+      appendTargetChild(lastRedoN.history, lastRedoN.id);
+    }
     state.data.forEach((item: any) => {
       if (item.id === lastRedoN.id) {
         item.state = lastRedoN.state;
@@ -487,7 +490,7 @@ const redo = (state: IAppState, action: IAction) => {
 
     const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
     // handlePropagation("", rowToSave);
-    undoRedoPropagtion(state, rowToSave)
+    // undoRedoPropagtion(state, rowToSave)
 
     saveSegment(rowToSave, 1);
   }
