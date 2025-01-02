@@ -260,6 +260,7 @@ const Home = () => {
                                 setPreTranslateStatus={setPreTranslateStatus}
                                 tmInProgress={progressData}
                                 searchedId={searchedId}
+                                GetFileProgress={GetFileProgress}
 
                             />
                         </>

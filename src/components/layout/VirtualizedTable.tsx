@@ -883,7 +883,7 @@ const VirtualizedTable = ({
                                                     </TableCell>
                                                 </TableRow > : ''}
                                                 {ind === (virtualizedData?.length - 1) && (
-                                                    <div style={{ margin: containerHeight < 250 ? 120 : containerHeight < 500 ? 60 : 40 }} ></div>
+                                                    <div style={{ marginTop: 100 }} ></div>
                                                 )}
                                             </React.Fragment>
                                         ))}

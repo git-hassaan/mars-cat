@@ -77,21 +77,18 @@ interface IProps {
   preTranslateStatus: any,
   setPreTranslateStatus: any,
   tmInProgress: any,
-  searchedId: any
+  searchedId: any,
+  GetFileProgress: any,
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
   actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId }: IProps) => {
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
+
   const classes = useStyles({});
 
-
-
   const { selectedObj, handleSelect } = useSelectedObj();
-
-
-
 
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
@@ -188,9 +185,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const notifications = [
-    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
-    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
-    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: translationData.length > 1 && !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: translationData.length > 1 && !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: translationData.length > 1 && visibleNotifications.dispatchJob },
   ];
 
   const isReadOnly: any = getQueryParam('ro');
@@ -270,6 +267,31 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+  const fetchFileProgress = async () => {
+    if (appState.selectedFile.id && appState.selectedLanguage) {
+      let start = null;
+      let end = null;
+
+      if (typeof startVal !== "undefined" && startVal) {
+        start = parseInt(startVal);
+      }
+      if (typeof endVal !== "undefined" && endVal) {
+        end = parseInt(endVal);
+      }
+
+      await GetFileProgress({
+        variables: {
+          projectId: projectId,
+          fileId: appState.selectedFile.id,
+          tl: appState.selectedLanguage,
+          start: start,
+          end: end
+        }
+      });
+    }
+  };
+
+
   const [ConfirmSegments, { loading: confirmLoading }] = useMutation(CONFIRM_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
@@ -302,7 +324,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         });
       }
 
-
+      fetchFileProgress();
     }, onError: (error: any) => {
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
