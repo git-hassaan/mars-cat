@@ -106,6 +106,7 @@ const VirtualizedTable = ({
                 !savedRows.has(selectedObj?.selectedRow?.id)
             ) {
 
+                appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
                 // Find all img tags and replace them with their alt values using regEx
 
                 // Save the target and mark the row as saved
