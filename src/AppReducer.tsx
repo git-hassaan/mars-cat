@@ -883,7 +883,10 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 };
 
 const translationMatches = (state: IAppState, action: IAction) => {
+  let latestData = state.data;
+
   if (focus !== "") {
+    latestData = [];
     const text = action.payload.translatedText;
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
@@ -924,7 +927,10 @@ const translationMatches = (state: IAppState, action: IAction) => {
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
       }
+      latestData.push({ ...row }); // Spread to avoid mutating original segment object   
     });
+    state.data = latestData;
+
   }
   return { ...state };
 };
