@@ -175,19 +175,24 @@ async function MenuData(
       temp.forEach((element: any, index: number) => {
         if (element.id === selected) {
           if (index + 1 < temp?.length) {
+
+            const container = document.getElementById('virtualized-table');
+            const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[index + 1]?.id);
+            const targetScrollTop = selectedRowIndex * 50;
+
             let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
-            let tableId: any = document.getElementById('custom-table');
-            if (ele) {
-              ele.focus();
-              const offsetTop = ele.offsetTop;
-              tableId.scrollTo({
-                top: offsetTop,
-                behavior: 'smooth'
-              });
+
+            if (ele && container) {
               handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
+              ele.focus();
+
+              container.scrollTo({
+                top: targetScrollTop,
+                behavior: 'smooth', // Optional for smooth scrolling
+              });
+
             }
           }
-          // appDispatch({ type: "SET_SELECTED", payload: [temp[index + 1]?.id, temp[index + 1]?.key] });
         }
       });
       break;
