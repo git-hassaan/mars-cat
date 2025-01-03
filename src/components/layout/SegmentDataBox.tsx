@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 import {
     Accordion,
@@ -9,10 +9,8 @@ import {
     Box,
     Button,
     CircularProgress,
-    Divider,
     FormControlLabel,
     IconButton,
-    Link,
     Paper,
     Radio,
     RadioGroup,
@@ -24,15 +22,14 @@ import {
     TableRow,
     Tabs,
     TextField,
-    TextareaAutosize,
     Tooltip,
     Typography
 } from "@material-ui/core";
-import * as Icons from "src/material-ui";
+
 import { a11yProps, TabPanel } from "src/material-ui";
 import useStyles from "../../pages/home/HomeStyles";
 import { MessageBox } from "src/components";
-import { ISegment } from "src/interfaces";
+
 import { Theme, withStyles } from "@material-ui/core/styles";
 import Snackbar, { SnackbarOrigin } from '@material-ui/core/Snackbar';
 import MuiAlert, { AlertProps } from '@material-ui/lab/Alert';
@@ -44,13 +41,13 @@ import { useTranslation } from "react-i18next";
 import AddIcon from '@material-ui/icons/Add';
 import RemoveIcon from '@material-ui/icons/Remove';
 import { useRenderTags } from "src/helpers";
-import { ClassSharp } from "@material-ui/icons";
+
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import CREATE_QUERY_LOG from "src/helpers/mutations/createQueryLog";
 import GET_QUERY_LOGS from "src/helpers/queries/GetQueryLogs";
 import TranslateIcon from '@material-ui/icons/Translate';
 import GET_SEGMENT_MACHINE_TRANSLATION from "src/helpers/queries/GetSegmentMachineTranslations";
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
+
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import DELETE_TERM_BASE_DETAIL from "src/helpers/mutations/deleteTermBaseDetail";
 import {
@@ -65,18 +62,16 @@ import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import { diffWords } from "diff";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
 interface IProps {
-    selectedRow: ISegment;
     appDispatch: Function;
     appState: any;
     toggle: any;
     setToggle: Function;
     tbRowData: any;
     headerData: any;
-    scrollValue: any;
-    expand: any;
     actionState: any;
 }
 
@@ -84,7 +79,11 @@ function Alert(props: AlertProps) {
     return <MuiAlert elevation={6} variant="filled" {...props} />;
 }
 
-const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle, setToggle, tbRowData, scrollValue, expand, actionState }: IProps) => {
+const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, tbRowData, actionState }: IProps) => {
+
+
+    const { selectedObj } = useSelectedObj();
+    const [selectedRow, setSelectedRow] = useState(selectedObj?.selectedRow)
 
     const classes: any = useStyles();
     const [value, setValue] = useState("tm|tb");
@@ -110,6 +109,9 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     const [searchedId, setSearchedId] = React.useState();
     const [open, setOpen] = React.useState(false);
     const [selectedService, setSelectedService] = useState('');
+    const abortControllerRef: any = useRef(null); // Reference for AbortController
+    const debounceTimeoutRef: any = useRef(null); // Reference for debouncing
+
     const [state, setState]: any = useState({
         vertical: 'top',
         horizontal: 'center',
@@ -152,6 +154,16 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                         setTranslationData(temp);
                     }
                 }
+            }, onError: (error: any) => {
+                // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+                if (error.name === "AbortError") {
+                    console.log("Request aborted for row:", selectedRow?.id);
+                } else {
+                    console.error("Error fetching data:", error);
+                }
+
+
             }
         }
     );
@@ -182,7 +194,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     for (let i = 0; i < queryLog.length; i++) {
                         dataRows.push({
                             id: queryLog[i].id,
-                            segId: (appState.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
+                            segId: (selectedObj?.selected || queryLog[i].segmentId) ? queryLog[i].segmentId + "" : 0,
                             message: queryLog[i].content,
                             date: queryLog[i].createdAt,
                             service: queryLog[i].service,
@@ -223,7 +235,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 tl: appState.selectedLanguage,
                 service: appState.selectedService.code,
                 segmentId: toggle.id ? toggle.id + "" : null,
-                // segmentId: appState.selected ? appState.selectedRow.id + "" : null,
+                // segmentId: selectedObj?.selected ? selectedObj?.selectedRow?.id + "" : null,
                 content: qlInput,
                 role: role,
             }
@@ -281,10 +293,26 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     }, []);
 
     useEffect(() => {
+
+        // Clear the debounce timeout
+        if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+        }
+
+        // Abort the previous GraphQL request if still ongoing
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+        }
+
+        // Create a new AbortController for the current focus
+        const abortController = new AbortController();
+        abortControllerRef.current = abortController;
+
+
         const fetchData = async (selectedRow: any) => {
             if (selectedRow) {
                 let res = translationData.filter(function (item: any) {
-                    if (item.id !== selectedRow.id || item.language != appState.selectedLanguage)
+                    if (item.id !== selectedRow?.id || item.language != appState.selectedLanguage)
                         return false;
                     return true;
                 });
@@ -303,14 +331,19 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                     if (tl && source) {
                         await GetSegmentTranslations({
                             variables: {
-                                segmentId: appState.selectedRow.id,
+                                segmentId: selectedRow?.id,
                                 sourceText: source,
                                 projectId: headerData?.id,
                                 tl: appState.selectedLanguage,
                                 sl: headerData?.sl?.code,
                                 engines: parseEngines(),
                                 isTrackOn: actionState.trackChanges
-                            }
+                            },
+                            context: {
+                                fetchOptions: {
+                                    signal: abortController.signal,
+                                },
+                            },
                         });
 
                         if (appState.isConfirmed == 2) {
@@ -321,8 +354,12 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
             }
         };
 
-        fetchData(selectedRow);
-    }, [selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
+
+        debounceTimeoutRef.current = setTimeout(() => {
+            fetchData(selectedObj?.selectedRow);
+        }, 1000);
+
+    }, [selectedObj?.selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
         if (tbRowData.source !== "" && tbRowData.target !== "") {
@@ -332,40 +369,41 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     useEffect(() => {
         const fetchQueryLogs = async () => {
-            if (appState.selectedRow) {
-                let tl: any = appState.selectedRow?.tl;
+            // if (selectedObj?.selectedRow) {
+            // let tl: any = selectedObj?.selectedRow?.tl;
 
-                if (tl) {
-                    await GetQueryLogs({
-                        variables: {
-                            projectId: headerData?.id,
-                            fileId: appState.selectedFile.id + "",
-                            tl: appState.selectedLanguage,
-                        }
-                    });
+            // if (tl) {
+            await GetQueryLogs({
+                variables: {
+                    projectId: headerData?.id,
+                    fileId: appState.selectedFile.id + "",
+                    tl: appState.selectedLanguage,
                 }
-            }
+            });
+            // }
+            // }
         };
 
         fetchQueryLogs();
-    }, [appState.selectedRow, appState.selectedLanguage, queryLogRecall]);
+    }, [appState.selectedLanguage, queryLogRecall]);
+    // }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
 
     useEffect(() => {
-        if (appState.selectedRow) {
+        if (selectedObj?.selectedRow) {
 
-            let tl: any = appState.selectedRow?.tl;
+            let tl: any = selectedObj?.selectedRow?.tl;
 
             if (tl && engine) {
                 GetSegmentMachineTranslations({
                     variables: {
-                        sourceSegmentId: appState.selectedRow.id,
+                        sourceSegmentId: selectedObj?.selectedRow?.id,
                         tl: appState.selectedLanguage,
                         engines: [{ name: engine }]
                     }
                 });
             }
         }
-    }, [appState.selectedRow, appState.selectedLanguage, engine]);
+    }, [selectedObj?.selectedRow, appState.selectedLanguage, engine]);
 
     useEffect(() => {
         if (machineTranslationData) {
@@ -427,11 +465,11 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
     };
 
     const parseEngines = () => {
-        let sameLanguageEngines = headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
-        let engines = sameLanguageEngines.find((itm: any) => itm.engines.length > 0)?.engines || [];
+        let sameLanguageEngines = headerData?.engines?.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage));
+        let engines = sameLanguageEngines.find((itm: any) => itm?.engines?.length > 0)?.engines || [];
         let parsedEngines = [];
 
-        for (let i = 0; i < engines.length; i++) {
+        for (let i = 0; i < engines?.length; i++) {
             parsedEngines.push({ name: engines[i] });
         }
         return parsedEngines;
@@ -484,13 +522,13 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
 
     const addRow = (flag: any) => {
         const table: any = document?.getElementById("tb");
-        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && appState.selectedRow.sourcePlain.includes(tbSource))) {
+        if (table && (flag === "" && tbRowData.source !== "" && tbRowData.target !== "") || (tbSource !== "" && tbTarget !== "" && selectedObj?.selectedRow?.sourcePlain.includes(tbSource))) {
             let temp = translationData;
 
             let tempArr: any = [];
 
             temp.forEach((item: any) => {
-                if (item.id === selectedRow.id) {
+                if (item.id === selectedRow?.id) {
 
                     createTermBase({
                         variables: {
@@ -610,9 +648,10 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         });
     }
 
-    if (error && error?.message) {
-        return <div>Error in segment Translation
-            {error?.message}
+    if (error && error?.message && !error?.message?.startsWith('signal is aborted')) {
+        // console.log('', error);
+        return <div>
+            {error.name} -- {error?.message}
         </div>
     }
 
@@ -625,7 +664,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                 if (response.data && response.data.deleteTermBaseDetail.status === 'ok') {
                     // Deletion was successful, update the state to reflect the changes
                     const updatedTranslationData = translationData.map((item: any) => {
-                        if (item.id === selectedRow.id) {
+                        if (item.id === selectedRow?.id) {
                             const updatedTBTranslation = item.data.tBTranslation.filter((row: any) => row.tbId !== removeTbId);
                             return { ...item, data: { ...item.data, tBTranslation: updatedTBTranslation } };
                         }
@@ -657,26 +696,35 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
         }
     }
 
-    const markDifferencesInTM = (text: any, orignalText: any) => {
-        const diff = diffWords(orignalText, text);
+    const markDifferencesInTM = (text: any, originalText: any) => {
 
+        const normalize = (str: string) => str.replace(/['"‘’“”]/g, '');
+        const normalizedOriginalText = normalize(originalText);
+        const diff = diffWords(normalizedOriginalText, text);
+
+        // Construct updated text while preserving original quotes
         const updatedText = diff.map((part: any) => {
             if (part.added) {
-                return `<ins>${part.value}</ins>`;
+                const match = part.value.match(/['"‘’“”]/);
+                return match?.length ? part.value : `<ins>${part.value}</ins>`;
             } else if (part.removed) {
                 return `<del>${part.value}</del>`;
             } else {
                 return part.value;
             }
         }).join('');
+
         return updatedText;
-    }
+    };
+
+
+
 
     const getLanguageStyle = (str: string) => {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
             'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
         const lang = str?.split("-");
-        if (rightLang.find((item: any) => item === lang[0])) {
+        if (lang && rightLang.find((item: any) => item === lang[0])) {
             const styl: any = { direction: 'rtl', textAlign: 'right' };
             return styl;
         } else {
@@ -774,7 +822,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                         {/*{translationData && translationData.length>0 && JSON.stringify(translationData)}*/}
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
-                                                if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
+                                                if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'330px'}>
                                                         <Table className={classes.tableStyles}>
                                                             {/*parseInt(row?.matchRate.replace('%', '')) >= 70*/}
@@ -835,7 +883,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             </Typography>
                                                                                         </Box>
 
-                                                                                        <Box style={{ ...getLanguageStyle(selectedRow.tl), width: '100%' }}>
+                                                                                        <Box style={{ ...getLanguageStyle(selectedRow?.tl), width: '100%' }}>
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
@@ -908,23 +956,22 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     <Box mt={4} mb={2}>
                                         <Accordion className={classes.addTerm} expanded={expanded}>
                                             <AccordionSummary
-                                                expandIcon={expanded ?
-                                                    <div onClick={handleChangeIcon}>
-                                                        <Box>
-                                                            <ExpandMoreIcon fontSize="small" />
-                                                            <RemoveIcon fontSize="small" className={classes.iconStyles} />
-                                                        </Box>
-                                                    </div>
-                                                    :
-                                                    <div onClick={handleChangeIcon}>
-                                                        <Box>
-                                                            <AddIcon fontSize="small" className={classes.iconStyles} />
-                                                            <ExpandMoreIcon fontSize="small" />
-
-                                                        </Box>
-                                                    </div>
+                                                expandIcon={
+                                                    <Box>
+                                                        {expanded ? (
+                                                            <>
+                                                                <ExpandMoreIcon fontSize="small" />
+                                                                <RemoveIcon fontSize="small" className={classes.iconStyles} />
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <AddIcon fontSize="small" className={classes.iconStyles} />
+                                                                <ExpandMoreIcon fontSize="small" />
+                                                            </>
+                                                        )}
+                                                    </Box>
                                                 }
-
+                                                onClick={handleChangeIcon} // Move the onClick handler here
                                                 aria-controls="panel1a-content"
                                                 id="panel1a-header"
                                             >
@@ -934,7 +981,6 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                     </Typography>
                                                 </Box>
                                             </AccordionSummary>
-
                                             <AccordionDetails>
                                                 <Box
                                                     className={classes.tbFields}
@@ -1024,7 +1070,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                             </Box> :
                                             translationData &&
                                             translationData.map((item: any, index: any) => {
-                                                if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
+                                                if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'330px'}>
                                                         <Table id="tb" className={classes.tableStyles}>
                                                             {item?.data?.tBTranslation && item?.data?.tBTranslation.map((row: any, index: any) =>
@@ -1054,7 +1100,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                                                                             >
                                                                                                 <Typography
                                                                                                     className={classes.tbTargetText}
-                                                                                                    style={getLanguageStyle(selectedRow.tl)}
+                                                                                                    style={getLanguageStyle(selectedRow?.tl)}
                                                                                                 >
                                                                                                     <div
                                                                                                         dangerouslySetInnerHTML={{
@@ -1196,7 +1242,7 @@ const SegmentDataBox = ({ headerData, selectedRow, appDispatch, appState, toggle
                                     <TableContainer>
                                         {translationData &&
                                             translationData.map((item: any, index: any) => {
-                                                if (item.id === selectedRow.id && item.language == appState.selectedLanguage) {
+                                                if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <span key={index}>
                                                         {
                                                             headerData.isMTEnabled && parseEngines().length ?

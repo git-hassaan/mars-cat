@@ -27,6 +27,7 @@ import { useLazyQuery } from "@apollo/client";
 import CircularProgress from '@material-ui/core/CircularProgress';
 import { renderTags } from "src/helpers";
 import CustomNoRowsOverlay from "./CustomNoRowsOverlay";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
     value: string;
@@ -46,6 +47,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
     const [toggleSearch, setToggleSearch] = useState(false);
     const [concordanceData, setConcordanceData] = useState([]);
     const { t } = useTranslation();
+    const { selectedObj } = useSelectedObj();
 
     const handleChange = (event: any) => {
         setText(event.target.value);
@@ -122,7 +124,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
 
     const getConcordanceSearch = () => {
         setLoading(true);
-        let tl: any = appState.selectedRow?.tl;
+        let tl: any = selectedObj?.selectedRow?.tl;
         if (tl) {
             ConcordanceSearch({
                 variables: {
@@ -174,7 +176,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
             setLoading(false);
         }
 
-    }, [data, appState.selected]);
+    }, [data, selectedObj?.selected]);
 
     return (
         <TabPanel value={value} index="search">

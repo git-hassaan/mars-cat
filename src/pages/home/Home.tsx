@@ -6,13 +6,14 @@ import {
     ThemeConfigDark,
     ThemeConfigGreen,
 } from "src/material-ui";
-import { Header, EditorMenu, BottomBar, Layout } from "src/components";
+import { Header, EditorMenu, Layout } from "src/components";
 import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 import ActionReducer, { intialState } from "../../components/editor-menu/ActionReducer";
 import GET_FILE_PROGRESS from "src/helpers/queries/GetFileProgress";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 const Home = () => {
     const [themeType, setThemeType] = useState("light");
@@ -27,10 +28,11 @@ const Home = () => {
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     const [rowsPerPage, setRowsPerPage]: any = React.useState(500);
+    const { selectedObj } = useSelectedObj();
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
-    const [scrollValue, setScrollValue]: any = useState(0);
+    // const [scrollValue, setScrollValue]: any = useState(0);
     const [expanded, setExpanded] = useState(false);
     const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
@@ -67,13 +69,13 @@ const Home = () => {
 
     }, [window.location.href]);
 
-    useEffect(() => {
-        const onScroll = (e: any) => {
-            setScrollValue(e.target.documentElement.scrollTop);
-        };
-        window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
-    }, [scrollValue]);
+    // useEffect(() => {
+    //     const onScroll = (e: any) => {
+    //         setScrollValue(e.target.documentElement.scrollTop);
+    //     };
+    //     window.addEventListener('scroll', onScroll);
+    //     return () => window.removeEventListener('scroll', onScroll);
+    // }, [scrollValue]);
 
     useEffect(() => {
         if (state?.pagination && state?.pagination) {
@@ -119,7 +121,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
-                    swId: parseInt(getQueryParam('swId')+""),
+                    swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end
                 }
@@ -134,7 +136,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
-                    swId: parseInt(getQueryParam('swId')+""),
+                    swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end
                 }
@@ -163,8 +165,8 @@ const Home = () => {
             // @ts-ignore
             dispatch({ type: "UNDO" });
         } else if (e.key === "y" && e.ctrlKey) {
-            // @ts-ignore
-            dispatch({ type: "REDO" });
+
+            dispatch({ type: "REDO", payload: selectedObj });
         }
     };
 
@@ -210,7 +212,6 @@ const Home = () => {
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
                         <>
                             <EditorMenu
-                                scrollValue={scrollValue}
                                 appState={state}
                                 appDispatch={dispatch}
                                 actionDispatch={actionDispatch}
@@ -229,7 +230,7 @@ const Home = () => {
                                 currentPage={currentPage}
                             />
                             <Layout
-                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
+                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
                                 toggle={toggle}
                                 setToggle={setToggle}
                                 appState={state}
@@ -242,7 +243,6 @@ const Home = () => {
                                 setTempPage={setTempPage}
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}
-                                scrollValue={scrollValue}
                                 headerData={data?.getProjectDetailById}
                                 rowsPerPage={rowsPerPage}
                                 setRowsPerPage={setRowsPerPage}
@@ -260,6 +260,7 @@ const Home = () => {
                                 setPreTranslateStatus={setPreTranslateStatus}
                                 tmInProgress={progressData}
                                 searchedId={searchedId}
+                                GetFileProgress={GetFileProgress}
 
                             />
                         </>

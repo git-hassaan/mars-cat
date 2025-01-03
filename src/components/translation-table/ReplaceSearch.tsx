@@ -143,7 +143,11 @@ const ReplaceBody = (
             </Box>
 
             <Box height={48} ml={3} mt={-1} display="flex">
-                <LightTooltip title={t("translationTable.caseSensitive") as any} placement="bottom">
+                <LightTooltip
+                    title={t("translationTable.caseSensitive") as any}
+                    placement="bottom"
+                    disableHoverListener={appState.selectedService.isAssigned !== 1}
+                >
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -151,17 +155,24 @@ const ReplaceBody = (
                                 onChange={handleCaseCheck}
                                 name="caseSensitive"
                                 size="small"
-                                disabled={appState.selectedService.isAssigned === 1 ? false : true}
+                                disabled={appState.selectedService.isAssigned !== 1}
+                                style={{ opacity: appState.selectedService.isAssigned === 1 ? 1 : 0.6 }}
                             />
                         }
                         label="Aa"
                     />
                 </LightTooltip>
 
-                <LightTooltip title={t("translationTable.searchSegments") as any} placement="bottom">
-                    <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={notSearchButtonDisabled() ? false : true}>
-                        <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b', opacity: notSearchButtonDisabled() ? 1 : 0.6 }} />
-                    </IconButton>
+                <LightTooltip
+                    title={t("translationTable.searchSegments") as any}
+                    placement="bottom"
+                    disableHoverListener={!notSearchButtonDisabled()}
+                >
+                    <span style={{ display: 'inline-flex' }}>
+                        <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={!notSearchButtonDisabled()}>
+                            <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b', opacity: notSearchButtonDisabled() ? 1 : 0.6 }} />
+                        </IconButton>
+                    </span>
                 </LightTooltip>
                 {/*onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}*/}
                 {/* {(value || targetValue) ? (
@@ -175,10 +186,17 @@ const ReplaceBody = (
                         <Icons.CachedRoundedIcon style={{ color: "#c5c5c5" }} />
                     </IconButton>
                 )} */}
-                <LightTooltip title={t("translationTable.removeAllFilters") as any} placement="bottom">
-                    <IconButton onClick={handleClearFilters} style={{ width: 48 }} disabled={appState.selectedService.isAssigned === 1 ? false : true}>
-                        <Icons.CleanIcon className="custom_icon" />
-                    </IconButton>
+                <LightTooltip
+                    title={t("translationTable.removeAllFilters") as any}
+                    placement="bottom"
+                    disableHoverListener={appState.selectedService.isAssigned !== 1}
+                >
+                    <span style={{ display: 'inline-flex' }}>
+                        <IconButton onClick={handleClearFilters} style={{ width: 48 }} disabled={appState.selectedService.isAssigned !== 1}>
+                            <Icons.CleanIcon className="custom_icon" style={{ opacity: appState.selectedService.isAssigned === 1 ? 1 : 0.6 }}
+                            />
+                        </IconButton>
+                    </span>
                 </LightTooltip>
                 {appState.searchCounts && appState.searchCounts.total && (value || targetValue !== "") ? (
                     <Box p={2} color={"#7f7f7f"}>

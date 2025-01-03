@@ -37,6 +37,7 @@ import DELETE_QA_REPORT from "src/helpers/mutations/deleteQAReport";
 import { Alert } from "@material-ui/lab";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
     value: string;
@@ -57,6 +58,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
     const [recall, setRecall] = useState(false);
     const [snackAlert, setSnackAlert] = useState(false);
     const [snackText, setSnackText] = useState("");
+    const { selectedObj } = useSelectedObj();
 
     const [GetSegmentReports, { data, error }] = useLazyQuery(
         GET_SEGMENT_REPORTS, { fetchPolicy: 'no-cache' }
@@ -140,22 +142,22 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
 
     useEffect(() => {
 
-        if (appState.selectedRow && expanded && value === "qaReport") {
+        if (selectedObj?.selectedRow && expanded && value === "qaReport") {
 
-            let tl: any = appState.selectedRow?.tl;
-            let source = appState.selectedRow?.source;
+            let tl: any = selectedObj?.selectedRow?.tl;
+            let source = selectedObj?.selectedRow?.source;
 
             if (tl && source) {
                 GetSegmentReports({
                     variables: {
-                        sourceSegmentId: appState.selectedRow.id + "",
-                        tl: appState.selectedLanguage,
+                        sourceSegmentId: selectedObj?.selectedRow.id + "",
+                        tl: selectedObj?.selectedLanguage,
                     }
                 });
             }
 
         }
-    }, [appState.selectedRow, appState.selectedLanguage, recall, expanded, value]);
+    }, [selectedObj?.selectedRow, selectedObj?.selectedLanguage, recall, expanded, value]);
 
     useEffect(() => {
         if (data) {
@@ -168,7 +170,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
             for (let i = 0; i < qaReport.length; i++) {
                 dataRows.push({
                     id: i + 1,
-                    segmentId: appState.selectedRow.id,
+                    segmentId: selectedObj?.selectedRow.id,
                     translation: qaReport[i].translation,
                     revision: qaReport[i].suggestedRevision,
                     category: qaReport[i].errorCategory,
@@ -179,7 +181,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
             }
 
             if (isAddQuery) {
-                const rowId = appState.data.find((item: any) => item.id === appState.selected)?.id
+                const rowId = appState.data.find((item: any) => item.id === selectedObj?.selected)?.id
                 const targetText = document.getElementById("custom-editor" + rowId)?.textContent;
                 dataRows.push({
                     id: qaReport.length > 0 ? qaReport.length + 1 : 1,
@@ -198,7 +200,7 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
             setRows(dataRows);
             // appDispatch({ type: 'SET_QA_REPORT', payload: qaReport });
         }
-    }, [data, appState.selected]);
+    }, [data, selectedObj?.selected]);
 
 
     const handleInputChange = (e: any, index: any) => {
@@ -253,11 +255,11 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
     };
 
     const handleAdd = () => {
-        let target = appState.selected;
+        let target = selectedObj?.selected;
         let targetDiv = document.getElementById("custom-editor" + target);
         let targetText = targetDiv?.textContent;
         // rows.forEach((row:any)=>if(row.id === ))
-        // if ((rows.length !== 0 || appState.selected))
+        // if ((rows.length !== 0 || selectedObj?.selected))
         setRows([
             ...rows,
             {

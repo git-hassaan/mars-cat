@@ -4,11 +4,13 @@ import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
 import axios from 'axios';
+import { useSelectedObj } from 'src/routes/custom-hooks/SelectedObjContext';
 // import axios from 'axios';
 
 
 interface IProps {
     appDispatch: Function,
+    appState: any,
     languageArray: ISegment[],
     data1: any,
     targetLang: any,
@@ -20,10 +22,12 @@ interface IProps {
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
+const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [language, setLanguage] = useState(targetLang ? (languageArray.find((item: any) => item.code == targetLang)) : (languageArray ? languageArray[0] : undefined));
+
+    const { handleSelect } = useSelectedObj();
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -60,16 +64,8 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     const setSegmentsDispatch = () => {
 
-        // let temp: any = [];
         let segments = data1?.getFileSegmentsByLanguage?.segments;
-        // let pagination = data1?.getFileSegmentsByLanguage?.pagination;
-        // let searchCounts = data1?.getFileSegmentsByLanguage?.searchCounts;
-        // let currentPage = pagination?.currentPage;
-
-
-        if (segments && segments?.length>0) {
-
-            // console.log('segments1',segments);
+        if (segments && segments?.length > 0) {
 
             appDispatch({
                 type: 'CONVERT_DATA',
@@ -78,6 +74,7 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
                 pagination: data1?.getFileSegmentsByLanguage?.pagination,
                 searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
                 segments: data1?.getFileSegmentsByLanguage?.segments,
+                rowsPerPage: rowsPerPage
             })
 
         }

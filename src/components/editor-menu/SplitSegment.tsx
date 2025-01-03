@@ -1,4 +1,4 @@
-import { Modal, Box, Typography, Button, TextField, Snackbar, IconButton } from '@material-ui/core'
+import { Modal, Box, Typography, Button, Snackbar, IconButton } from '@material-ui/core'
 import React, { useState } from 'react'
 import useStyles from './SpliSegmentStyles';
 import { useMutation } from '@apollo/client';
@@ -9,12 +9,14 @@ import CloseIcon from '@material-ui/icons/Close';
 import { renderTags } from 'src/helpers';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
+import { useSelectedObj } from 'src/routes/custom-hooks/SelectedObjContext';
 
 export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError, rowsPerPage, searchedId, projectId, currentPage }: any) {
 
     const classes = useStyles();
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [textFields, setTextFields]: any = useState([{}]);
+    const { selectedObj, handleSelect } = useSelectedObj();
 
     const {
         gqlError,
@@ -46,7 +48,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         errorPolicy: 'all',
         variables: {
             data: {
-                segmentId: appState.selectedRow.id,
+                segmentId: selectedObj?.selectedRow.id,
                 newSegments: textFields,
                 tl: appState.selectedLanguage,
                 segmentPayload: {
@@ -72,22 +74,55 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 setSplitLimitAlert(true);
             } else {
 
+
+                let splittedData: any = [];
+                let segments = data.splitSegmentNew.segmentsResponse.segments
+                segments.forEach((segments: any, idx: number) => {
+                    let segmentCount = 1;
+                    if (currentPage === 1) {
+                        segmentCount = currentPage * (idx + 1);
+                    } else {
+                        segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+                    }
+                    let segments_data = {
+                        id: segments?.sSegmentId,
+                        key: segments?.key,
+                        segmentCount: segmentCount,
+                        isPropagationOn: segments.isPropagationOn,
+                        source: segments.source,
+                        sourcePlain: segments.sourcePlain,
+                        target: segments.target,
+                        state: segments.state,
+                        isLocked: segments.isLocked,
+                        tSegmentId: segments.tSegmentId,
+                        sSegmentId: segments.sSegmentId,
+                        tl: appState.selectedLanguage,
+                        tStatusType: segments.tStatusType,
+                        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+                    }
+                    splittedData.push(segments_data)
+                });
+
+
+
                 if (data.splitSegmentNew?.sourceSegmentId && data.splitSegmentNew?.key) {
-                    appDispatch({
-                        type: "SET_UPDATED_SEGMENT",
-                        payload: { id: data.splitSegmentNew?.sourceSegmentId, key: data.splitSegmentNew?.key }
-                    })
+                    handleSelect({ id: data.splitSegmentNew?.sourceSegmentId, key: data.splitSegmentNew?.key, data: splittedData, segmentFilters: appState.segmentFilters });
                 }
 
-                appDispatch({
-                    type: 'CONVERT_DATA',
-                    isFromReplace: false,
-                    replacedData: [],
-                    pagination: data.splitSegmentNew.segmentsResponse.pagination,
-                    searchCounts: data.splitSegmentNew.segmentsResponse.searchCounts,
-                    segments: data.splitSegmentNew.segmentsResponse.segments,
-                    rowsPerPage: rowsPerPage
-                })
+                setTimeout(() => {
+
+                    appDispatch({
+                        type: 'CONVERT_DATA',
+                        isFromReplace: false,
+                        replacedData: [],
+                        pagination: data.splitSegmentNew.segmentsResponse.pagination,
+                        searchCounts: data.splitSegmentNew.segmentsResponse.searchCounts,
+                        segments: data.splitSegmentNew.segmentsResponse.segments,
+                        rowsPerPage: rowsPerPage
+                    })
+                }, 500);
+
+
             }
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -222,7 +257,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             <div
                                 className={`${classes.splittedChunks} chunks`}
                                 dangerouslySetInnerHTML={{
-                                    __html: renderTags(appState.selectedRow.source).replace(/<meta[^>]+>/g, ""),
+                                    __html: renderTags(selectedObj?.selectedRow.source).replace(/<meta[^>]+>/g, ""),
                                 }}
                             />
                         </Box>

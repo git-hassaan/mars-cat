@@ -68,15 +68,16 @@ const VerifyTab = ({ value, verify, appState, headerData, appDispatch, expanded,
 
             let dataRows = [];
             for (let i = 0; i < verifyData.length; i++) {
-                dataRows.push({
-                    countId: i + 1,
-                    id: verifyData[i].id,
-                    key: verifyData[i].key,
-                    details: verifyData[i].message,
-                    severity: verifyData[i].level,
-                    source: verifyData[i].sourceSegment,
-
-                });
+                if (!verifyData[i].message.startsWith("Extra:")) {
+                    dataRows.push({
+                        countId: i + 1,
+                        id: verifyData[i].id,
+                        key: verifyData[i].key,
+                        details: verifyData[i].message,
+                        severity: verifyData[i].level,
+                        source: verifyData[i].sourceSegment,
+                    });
+                }
             }
             setTableData(dataRows);
             setFilteredTableData(dataRows)
