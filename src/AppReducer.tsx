@@ -147,46 +147,45 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
   let id = action?.payload.id;
   // let updatedData: any = [];
   const rowDoc = document.getElementById('custom-editor' + id)
-  // state.data.map((row: ISegment) => {
+  state.data.map((row: ISegment) => {
 
-  //   if (row.id === id) {
-  //     if (rowDoc) {
-  //       row.target = rowDoc.innerHTML;
-  //     } else {
-  //       row.target = updatedTranslation;
-  //     }
-  //   }
-  //   updatedData.push(row);
-  // });
-
-  // // state.data = 
-
-  // state.ignoreScroll = 1;
-  // state.data = updatedData;
-
-  // return { ...state };
-
-  const updatedData: any = state.data.map((row: ISegment) => {
     if (row.id === id) {
-      return {
-        ...row, // Create a new row object to avoid mutation
-        target: rowDoc ? rowDoc.innerHTML : updatedTranslation,
-        tStatusType: action?.payload?.tStatusType,
-        tStatusValue: action?.payload?.tStatusValue
-      };
+      if (rowDoc) {
+        row.target = rowDoc.innerHTML;
+      } else {
+        row.target = updatedTranslation;
+      }
+      row.tStatusType = action?.payload?.tStatusType;
+      row.tStatusValue = action?.payload?.tStatusValue;
     }
-    return row; // Return unchanged rows as-is
+    // updatedData.push(row);
   });
 
-  // Return the new state with updated data
-  return {
-    ...state,
-    ignoreScroll: 1,
-    data: updatedData, // Update the 'data' with the new array
-    // Keep this part unchanged if necessary
-  };
-};
+  state.ignoreScroll = 1;
+  // state.data = updatedData;
 
+  return { ...state };
+
+  // const updatedData: any = state.data.map((row: ISegment) => {
+  //   if (row.id === id) {
+  //     return {
+  //       ...row, // Create a new row object to avoid mutation
+  //       target: rowDoc ? rowDoc.innerHTML : updatedTranslation,
+  //       tStatusType: action?.payload?.tStatusType,
+  //       tStatusValue: action?.payload?.tStatusValue
+  //     };
+  //   }
+  //   return row; // Return unchanged rows as-is
+  // });
+
+  // // Return the new state with updated data
+  // return {
+  //   ...state,
+  //   ignoreScroll: 1,
+  //   data: updatedData, // Update the 'data' with the new array
+  //   // Keep this part unchanged if necessary
+  // };
+};
 const updateLockStatus = (state: IAppState, action: IAction) => {
 
   let rowsToLock = action?.payload.rowsToLock;
