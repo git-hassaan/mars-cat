@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 import {
     Accordion,
@@ -109,6 +109,9 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     const [searchedId, setSearchedId] = React.useState();
     const [open, setOpen] = React.useState(false);
     const [selectedService, setSelectedService] = useState('');
+    const abortControllerRef: any = useRef(null); // Reference for AbortController
+    const debounceTimeoutRef: any = useRef(null); // Reference for debouncing
+
     const [state, setState]: any = useState({
         vertical: 'top',
         horizontal: 'center',
@@ -151,6 +154,16 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                         setTranslationData(temp);
                     }
                 }
+            }, onError: (error: any) => {
+                // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+                if (error.name === "AbortError") {
+                    console.log("Request aborted for row:", selectedRow?.id);
+                } else {
+                    console.error("Error fetching data:", error);
+                }
+
+
             }
         }
     );
@@ -280,6 +293,22 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     }, []);
 
     useEffect(() => {
+
+        // Clear the debounce timeout
+        if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+        }
+
+        // Abort the previous GraphQL request if still ongoing
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+        }
+
+        // Create a new AbortController for the current focus
+        const abortController = new AbortController();
+        abortControllerRef.current = abortController;
+
+
         const fetchData = async (selectedRow: any) => {
             if (selectedRow) {
                 let res = translationData.filter(function (item: any) {
@@ -309,7 +338,12 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                 sl: headerData?.sl?.code,
                                 engines: parseEngines(),
                                 isTrackOn: actionState.trackChanges
-                            }
+                            },
+                            context: {
+                                fetchOptions: {
+                                    signal: abortController.signal,
+                                },
+                            },
                         });
 
                         if (appState.isConfirmed == 2) {
@@ -319,9 +353,12 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                 }
             }
         };
-        setTimeout(() => {
+
+
+        debounceTimeoutRef.current = setTimeout(() => {
             fetchData(selectedObj?.selectedRow);
-        }, 500);
+        }, 1000);
+
     }, [selectedObj?.selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
@@ -611,9 +648,10 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
         });
     }
 
-    if (error && error?.message) {
-        return <div>Error in segment Translation
-            {error?.message}
+    if (error && error?.message && !error?.message?.startsWith('signal is aborted')) {
+        // console.log('', error);
+        return <div>
+            {error.name} -- {error?.message}
         </div>
     }
 
