@@ -74,6 +74,8 @@ const VirtualizedTable = ({
             const existingRow = translationData.find((row: any) => row.id === item.id);
             if (existingRow) {
                 existingRow.state = item.state;
+                existingRow.tStatusType = item.tStatusType;
+                existingRow.tStatusValue = item.tStatusValue;
                 existingRow.target = existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
             }
             return existingRow || item;
@@ -772,7 +774,6 @@ const VirtualizedTable = ({
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
                                                                 appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
-
                                                                 await onSaveSegments(virtualizedData[ind], 0);
                                                                 setLastFocusedRow(row.id);
                                                             }
