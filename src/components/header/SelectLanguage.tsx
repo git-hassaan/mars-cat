@@ -74,6 +74,7 @@ const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName,
                 pagination: data1?.getFileSegmentsByLanguage?.pagination,
                 searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
                 segments: data1?.getFileSegmentsByLanguage?.segments,
+                rowsPerPage: rowsPerPage
             })
 
         }

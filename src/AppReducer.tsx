@@ -1445,7 +1445,9 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   if (isMove && allowed) {
     moveToNextRange(state, data, newSegmentCount);
     const currentSegment = data.find((row: any) => row.segmentCount === newSegmentCount);
-    handleSelect({ id: currentSegment.id, key: currentSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+    if (currentSegment) {
+      handleSelect({ id: currentSegment.id, key: currentSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+    }
   }
 
   if (!isMove) {
