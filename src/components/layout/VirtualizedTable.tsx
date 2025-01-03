@@ -125,18 +125,21 @@ const VirtualizedTable = ({
     }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed, renderLock]);
 
     useEffect(() => {
-        if (actionState.trackChanges) {
-            virtualizedData.forEach((el: any) => {
-                let row = document.getElementById('custom-editor' + el.id);
-                if (row && !row.getAttribute('data-beforeinput-applied')) {
-                    row.addEventListener('beforeinput', trackChanges);
-                    row.setAttribute('data-beforeinput-applied', 'true'); // Mark as applied
-                }
-            });
-        }
-        if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
-            handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
-        }
+        let time_out = setTimeout(() => {
+            if (actionState.trackChanges) {
+                virtualizedData.forEach((el: any) => {
+                    let row = document.getElementById('custom-editor' + el.id);
+                    if (row && !row.getAttribute('data-beforeinput-applied')) {
+                        row.addEventListener('beforeinput', trackChanges);
+                        row.setAttribute('data-beforeinput-applied', 'true'); // Mark as applied
+                    }
+                });
+            }
+            if ((appState.searchFilters.source !== "" && appState.searchFilters.source !== undefined) || (appState.searchFilters.target !== "" && appState.searchFilters.target !== undefined)) {
+                handleBothSearches([".sourceText", ".targetText"], [appState.searchFilters.source, appState.searchFilters.target], markOption);
+            }
+            clearTimeout(time_out);
+        }, 500);
         // focusSelectedSegment()
     }, [startIndex, endIndex, virtualizedData]);
 

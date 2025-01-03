@@ -319,8 +319,9 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                 }
             }
         };
-
-        fetchData(selectedObj?.selectedRow);
+        setTimeout(() => {
+            fetchData(selectedObj?.selectedRow);
+        }, 500);
     }, [selectedObj?.selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
@@ -331,23 +332,24 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
 
     useEffect(() => {
         const fetchQueryLogs = async () => {
-            if (selectedObj?.selectedRow) {
-                let tl: any = selectedObj?.selectedRow?.tl;
+            // if (selectedObj?.selectedRow) {
+            // let tl: any = selectedObj?.selectedRow?.tl;
 
-                if (tl) {
-                    await GetQueryLogs({
-                        variables: {
-                            projectId: headerData?.id,
-                            fileId: appState.selectedFile.id + "",
-                            tl: appState.selectedLanguage,
-                        }
-                    });
+            // if (tl) {
+            await GetQueryLogs({
+                variables: {
+                    projectId: headerData?.id,
+                    fileId: appState.selectedFile.id + "",
+                    tl: appState.selectedLanguage,
                 }
-            }
+            });
+            // }
+            // }
         };
 
         fetchQueryLogs();
-    }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
+    }, [appState.selectedLanguage, queryLogRecall]);
+    // }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
 
     useEffect(() => {
         if (selectedObj?.selectedRow) {
