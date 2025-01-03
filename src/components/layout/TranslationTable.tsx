@@ -2067,10 +2067,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.preventDefault();
     } else if (!row.isLocked) {
       // After the tag is dropped
-      // handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
+
+
+      setTimeout(() => {
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+      }, 500);
+
     }
   };
 
