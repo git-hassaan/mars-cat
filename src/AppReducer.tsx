@@ -47,6 +47,7 @@ export const initialState: IAppState = {
   currentUser: {},
   projectSettings: [],
   isConfirmed: 0,
+  ignoreScroll: 0,
   isActionStateChanged: 0,
   qaReport: [],
   // selectedSegments: [],
@@ -144,23 +145,46 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
   let id = action?.payload.id;
-  let updatedData: any = [];
+  // let updatedData: any = [];
   const rowDoc = document.getElementById('custom-editor' + id)
-  state.data.map((row: ISegment) => {
+  // state.data.map((row: ISegment) => {
 
-    if (row.id === id) {
-      if (rowDoc) {
-        row.target = rowDoc.innerHTML;
-      } else {
-        row.target = updatedTranslation;
-      }
-    }
-    // updatedData.push(row);
-  });
+  //   if (row.id === id) {
+  //     if (rowDoc) {
+  //       row.target = rowDoc.innerHTML;
+  //     } else {
+  //       row.target = updatedTranslation;
+  //     }
+  //   }
+  //   updatedData.push(row);
+  // });
 
+  // // state.data = 
+
+  // state.ignoreScroll = 1;
   // state.data = updatedData;
 
-  return { ...state };
+  // return { ...state };
+
+  const updatedData: any = state.data.map((row: ISegment) => {
+    if (row.id === id) {
+      return {
+        ...row, // Create a new row object to avoid mutation
+        target: rowDoc ? rowDoc.innerHTML : updatedTranslation,
+        tStatusType: action?.payload?.tStatusType,
+        tStatusValue: action?.payload?.tStatusValue
+      };
+    }
+    return row; // Return unchanged rows as-is
+  });
+
+  // Return the new state with updated data
+  return {
+    ...state,
+    ignoreScroll: 1,
+    data: updatedData, // Update the 'data' with the new array
+    // Keep this part unchanged if necessary
+  };
 };
 
 const updateLockStatus = (state: IAppState, action: IAction) => {
@@ -930,6 +954,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
       latestData.push({ ...row }); // Spread to avoid mutating original segment object   
     });
     state.data = latestData;
+    state.ignoreScroll = 1;
 
   }
   return { ...state };
@@ -1721,7 +1746,11 @@ const AppReducer = (state: IAppState, action: IAction) => {
 
     case "UPDATE_PROPAGATION":
       return updatePropagation(state, action);
-
+    case "RESET_IGNORE_SCROLL":
+      return {
+        ...state,
+        ignoreScroll: 0
+      };
     case "SET_QA_REPORT":
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":

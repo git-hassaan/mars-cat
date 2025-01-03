@@ -1022,12 +1022,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setTimeout(() => {
       setTranslationData(appState.data);
 
+      // console.log('appState.data', appState.data);
     }, 500);
     checkPropagation();
     appDispatch({ type: "RESET_HISTORY" })
 
-    if (appState.isConfirmed != 1) {
+    if (appState.isConfirmed != 1 && appState.ignoreScroll != 1) {
       setScrollTopState(0);
+
+      appDispatch({ type: "RESET_IGNORE_SCROLL" })
     }
   }, [appState.data, appState.selectedLanguage]);
 

@@ -66,6 +66,7 @@ export interface IAppState {
   currentUser: any;
   projectSettings: any;
   isConfirmed: any;
+  ignoreScroll: any;
   isActionStateChanged: any;
   qaReport: any;
   // selectedSegments: any;
