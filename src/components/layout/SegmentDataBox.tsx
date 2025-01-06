@@ -648,12 +648,12 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
         });
     }
 
-    if (error && error?.message && !error?.message?.startsWith('signal is aborted')) {
-        // console.log('', error);
-        return <div>
-            {error.name} -- {error?.message}
-        </div>
-    }
+    // if (error && error?.message && !error?.message?.startsWith('signal is aborted')) {
+    //     // console.log('', error);
+    //     return <div>
+    //         {error.name} -- {error?.message}
+    //     </div>
+    // }
 
     const handleTbDelete = () => {
         deleteTermBaseDetail({
