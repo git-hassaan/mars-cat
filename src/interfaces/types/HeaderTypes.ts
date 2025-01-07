@@ -7,6 +7,7 @@ export interface IGetProjectDetailById {
   tl: any;
   files: any;
   services: any;
+  settings:any;
 
   }
   
