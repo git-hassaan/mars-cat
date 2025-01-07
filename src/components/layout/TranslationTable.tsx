@@ -1115,7 +1115,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const container = document.getElementById('virtualized-table');
 
       if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key) && containerRef.current) {
-        setScrollTopState(targetScrollTop);
+        // setScrollTopState(targetScrollTop);
         if (container) {
           container.scrollTo({
             top: targetScrollTop,

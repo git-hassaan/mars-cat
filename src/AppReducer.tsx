@@ -1399,6 +1399,7 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
   const currentPage: any = state.pagination?.currentPage;
   const processedRows = (currentPage - 1) * 500; // Assuming 500 rows per page
 
+  let latestData: any = [];
   state.data?.forEach((row: any, index: number) => {
     const adjustedIndex = index + processedRows; // Adjusting index based on current page
     const div = document.getElementById("custom-editor" + row.id);
@@ -1456,7 +1457,14 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
       }
     }
 
+    latestData.push({ ...row }); // Spread to avoid mutating original segment object   
+
   });
+
+  state.ignoreScroll = 1;
+  if (latestData.length > 0) {
+    state.data = latestData;
+  }
 
   if (rowsToSave.length > 0 && isMove) {
     setTimeout(() => {
