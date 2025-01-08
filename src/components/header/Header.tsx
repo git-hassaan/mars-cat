@@ -18,7 +18,7 @@ import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails"
 import RefreshIcon from '@material-ui/icons/Refresh';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
-import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
+// import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
@@ -78,9 +78,9 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         GET_CURRENT_USER_DETAILS
     );
 
-    const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
-        PROJECT_DETAIL,
-    );
+    // const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
+    //     PROJECT_DETAIL,
+    // );
 
     const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
         errorPolicy: 'all',
@@ -276,29 +276,29 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             }
         });
 
-        let start = null;
-        let end = null;
+        // let start = null;
+        // let end = null;
 
 
-        if (typeof startVal != "undefined" && startVal) {
-            start = parseInt(startVal);
-        }
-        if (typeof endVal != "undefined" && endVal) {
-            end = parseInt(endVal);
-        }
+        // if (typeof startVal != "undefined" && startVal) {
+        //     start = parseInt(startVal);
+        // }
+        // if (typeof endVal != "undefined" && endVal) {
+        //     end = parseInt(endVal);
+        // }
 
-        GetProjectDetailById({
-            variables: {
-                id: headerData?.id,
-                readonly: roVal == "1" ? 1 : 0,
-                role: role,
-                fileId: fileId + "",
-                tl: urlLangVal ? urlLangVal : "",
-                service: type?.toLowerCase(),
-                start: start,
-                end: end
-            }
-        });
+        // GetProjectDetailById({
+        //     variables: {
+        //         id: headerData?.id,
+        //         readonly: roVal == "1" ? 1 : 0,
+        //         role: role,
+        //         fileId: fileId + "",
+        //         tl: urlLangVal ? urlLangVal : "",
+        //         service: type?.toLowerCase(),
+        //         start: start,
+        //         end: end
+        //     }
+        // });
     }, []);
 
     useEffect(() => {
@@ -307,17 +307,15 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
             appDispatch({ type: "SELECTED_FILE", payload: headerData?.files.find((it: any) => it.id == fileId) });
         }
+        if (headerData?.settings) {
+            appDispatch({ type: "SET_PROJECT_SETTINGS", payload: headerData?.settings });
+        }
+
     }, [headerData, fileId]);
 
     useEffect(() => {
         appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
     }, [userData]);
-
-    useEffect(() => {
-        appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
-    }, [projectSettingsData]);
-
-
 
     useEffect(() => {
         if (fileId && targetLang) {
@@ -631,10 +629,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     };
 
-    const handleProjectSubmit = () => {
-        // setOpenSubmit(true);
-        submit();
-    };
+
 
     if (error) {
         return <div>
