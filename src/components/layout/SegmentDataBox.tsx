@@ -181,7 +181,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
         }
     });
 
-    const [GetQueryLogs, { data: queryLogData, error: queryLogError }] = useLazyQuery(
+    const [GetQueryLogs] = useLazyQuery(
         GET_QUERY_LOGS,
         {
             fetchPolicy: 'no-cache',
@@ -383,8 +383,9 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
             // }
             // }
         };
-
-        fetchQueryLogs();
+        if (appState?.selectedLanguage != null && Object.keys(appState?.selectedLanguage).length > 0) {
+            fetchQueryLogs();
+        }
     }, [appState.selectedLanguage, queryLogRecall]);
     // }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
 
