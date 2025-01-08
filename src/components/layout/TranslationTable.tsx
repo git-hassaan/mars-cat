@@ -57,7 +57,7 @@ interface IProps {
   actionDispatch: Function;
   toggle: any;
   setToggle: Function;
-  totalPages: any,
+  // totalPages: any,
   currentPage: any,
   setTbRowData: any,
   headerData: any,
@@ -67,8 +67,8 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
-  fromEditorMenu: any,
-  setFromEditorMenu: any,
+  // fromEditorMenu: any,
+  // setFromEditorMenu: any,
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
@@ -81,9 +81,13 @@ interface IProps {
   GetFileProgress: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
+  // totalPages,
+  currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
+  actionState,
+  // fromEditorMenu, setFromEditorMenu,
+  notConfirmed, setNotConfirmed, setSearchedId, expanded,
   fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
 
   const classes = useStyles({});

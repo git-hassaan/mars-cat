@@ -1,8 +1,7 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect } from "react";
 import { TableContainer, Table, TableBody, TableRow, TableCell, Box, IconButton, CircularProgress, Tooltip } from "@material-ui/core";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
-import { flushSync } from "react-dom";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
 
@@ -12,6 +11,7 @@ import useStyles from "../../pages/home/HomeStyles";
 import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+// import { flushSync } from "react-dom";
 
 // Custom Functions 
 
@@ -36,7 +36,9 @@ const VirtualizedTable = ({
     setPreviusTarget, restrictSave, setRestrictSave,
     onSaveSegments, setLastFocusedRow,
     handleTrackChange, TargetKeyDown, flag,
-    menuData, setOpen, setToggle,
+    menuData,
+    // setOpen,
+    setToggle,
     mergeSegment, getCurrentSegment,
     setNotConfirmed, headerData, setMTAlert,
     changeTab, setTempPage, checkDraft, handleInput,
@@ -65,9 +67,10 @@ const VirtualizedTable = ({
     const [virtualizedData, setVirtualizedData] = useState([])
 
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
-    const { selectedObj, setSelectedObj, handleSelect } = useSelectedObj();
+    const { selectedObj, handleSelect } = useSelectedObj();
 
-    useEffect(() => {
+    // useEffect(() => {
+    useLayoutEffect(() => {
         let updateRows: any = [];
         // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
@@ -83,10 +86,9 @@ const VirtualizedTable = ({
 
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
         updateRows = updatedData.slice(startIndex, endIndex);
-
-        flushSync(() => {
-            setVirtualizedData(updateRows);
-        });
+        //  flushSync(() => {
+        setVirtualizedData(updateRows);
+        //  });
 
         // Check if `selectedObj?.selectedRow` exists in `updateRows`
         const isSelectedRowInUpdate = updateRows.some(
@@ -887,13 +889,14 @@ const VirtualizedTable = ({
 
                                                     </TableCell>
                                                 </TableRow > : ''}
-                                                {ind === (virtualizedData?.length - 1) && (
+                                                {/* {ind === (virtualizedData?.length - 1) && (
                                                     <div style={{ marginTop: 100 }} ></div>
-                                                )}
+                                                )} */}
                                             </React.Fragment>
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <div style={{ marginTop: 120 }} />
                             </TableContainer>
 
                             {/*</Table>*/}

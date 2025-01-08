@@ -31,12 +31,10 @@ interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
-    actionDispatch: Function,
     appState: any,
     headerData: IGetProjectDetailById,
     projectId: string
     currentPage: number,
-    userType: any,
     rowsPerPage: any,
     verify: any,
     searchedId: any,
@@ -44,7 +42,8 @@ interface IProps {
     progressData: any,
 }
 
-const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify, searchedId }: IProps) => {
+const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage,
+    rowsPerPage, verify, searchedId }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -199,12 +198,48 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }, [appState.data]);
 
     useEffect(() => {
-        document.body.addEventListener("click", () => {
-            if (document.body.classList.contains("open")) {
-                document.body.classList.remove("fixed-position");
-                document.body.classList.remove("open");
+        if (role === "translator" || role === "PM") {
+            localStorage.setItem("role", role);
+            setCurrentRole(role);
+        }
+        else {
+            let prevRole = localStorage.getItem("role")
+            setCurrentRole(prevRole);
+        }
+        if (urlFileVal) {
+            setFileId(+urlFileVal);
+        }
+
+        getCurrentUserDetails({
+            context: {
+                headers: {
+                    'Content-Type': 'application/json',
+                    "authorization": 'Bearer ' + localStorage.getItem('access_token')
+                }
             }
         });
+
+        const handleClick = () => {
+            const body = document.body;
+            if (body.classList.contains("open")) {
+                body.classList.remove("fixed-position", "open");
+            }
+        };
+
+        document.body.addEventListener("click", handleClick);
+
+        // Cleanup event listener on component unmount or effect re-run
+        return () => {
+            document.body.removeEventListener("click", handleClick);
+        };
+
+        // document.body.addEventListener("click", () => {
+        //     if (document.body.classList.contains("open")) {
+        //         document.body.classList.remove("fixed-position");
+        //         document.body.classList.remove("open");
+        //     }
+        // });
+
     }, []);
 
     useEffect(() => {
@@ -251,55 +286,55 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
-    useEffect(() => {
-        if (role === "translator" || role === "PM") {
-            localStorage.setItem("role", role);
-            setCurrentRole(role);
-        }
-        else {
-            let prevRole = localStorage.getItem("role")
-            setCurrentRole(prevRole);
-        }
-    }, []);
+    //  useEffect(() => {
+    // if (role === "translator" || role === "PM") {
+    //     localStorage.setItem("role", role);
+    //     setCurrentRole(role);
+    // }
+    // else {
+    //     let prevRole = localStorage.getItem("role")
+    //     setCurrentRole(prevRole);
+    // }
+    // }, []);
 
-    useEffect(() => {
-        if (urlFileVal) {
-            setFileId(+urlFileVal);
-        }
+    // useEffect(() => {
+    // if (urlFileVal) {
+    //     setFileId(+urlFileVal);
+    // }
 
-        getCurrentUserDetails({
-            context: {
-                headers: {
-                    'Content-Type': 'application/json',
-                    "authorization": 'Bearer ' + localStorage.getItem('access_token')
-                }
-            }
-        });
+    // getCurrentUserDetails({
+    //     context: {
+    //         headers: {
+    //             'Content-Type': 'application/json',
+    //             "authorization": 'Bearer ' + localStorage.getItem('access_token')
+    //         }
+    //     }
+    // });
 
-        // let start = null;
-        // let end = null;
+    // let start = null;
+    // let end = null;
 
 
-        // if (typeof startVal != "undefined" && startVal) {
-        //     start = parseInt(startVal);
-        // }
-        // if (typeof endVal != "undefined" && endVal) {
-        //     end = parseInt(endVal);
-        // }
+    // if (typeof startVal != "undefined" && startVal) {
+    //     start = parseInt(startVal);
+    // }
+    // if (typeof endVal != "undefined" && endVal) {
+    //     end = parseInt(endVal);
+    // }
 
-        // GetProjectDetailById({
-        //     variables: {
-        //         id: headerData?.id,
-        //         readonly: roVal == "1" ? 1 : 0,
-        //         role: role,
-        //         fileId: fileId + "",
-        //         tl: urlLangVal ? urlLangVal : "",
-        //         service: type?.toLowerCase(),
-        //         start: start,
-        //         end: end
-        //     }
-        // });
-    }, []);
+    // GetProjectDetailById({
+    //     variables: {
+    //         id: headerData?.id,
+    //         readonly: roVal == "1" ? 1 : 0,
+    //         role: role,
+    //         fileId: fileId + "",
+    //         tl: urlLangVal ? urlLangVal : "",
+    //         service: type?.toLowerCase(),
+    //         start: start,
+    //         end: end
+    //     }
+    // });
+    // }, []);
 
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {

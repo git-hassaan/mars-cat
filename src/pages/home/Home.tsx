@@ -43,7 +43,7 @@ const Home = () => {
 
     let [projectId, setProjectId] = useState("");
 
-    let userType = state.user_type;
+    // let userType = state.user_type;
 
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
@@ -170,7 +170,7 @@ const Home = () => {
         }
     };
 
-    const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
+    const [GetFileProgress, { data: progressData }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
 
     if (error && error?.message) {
@@ -199,11 +199,11 @@ const Home = () => {
                         themeType={themeType}
                         appDispatch={dispatch}
                         appState={state}
-                        actionDispatch={actionDispatch}
+                        //  actionDispatch={actionDispatch}
                         headerData={data && data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}
-                        userType={userType}
+                        // userType={userType}
                         rowsPerPage={rowsPerPage}
                         verify={verify}
                         searchedId={searchedId}
