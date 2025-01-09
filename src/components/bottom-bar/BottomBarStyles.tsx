@@ -264,13 +264,13 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fontSize: "14px"
             },
         },
-        paginationSelect: {
-            '& .MuiSelect-select.MuiSelect-select': {
-                paddingRight: '15px',
+        rowsPerPageInput: {
+            width: "70px",
+            margin: "0 8px",
+            '& .MuiOutlinedInput-input': {
+                padding: "4px 10px",
+                fontSize: "14px"
             },
-            '&.MuiInput-underline::before': {
-                borderBottom: 'none !important'
-            }
         },
         root: {
             padding: '10px 0 10px 0',

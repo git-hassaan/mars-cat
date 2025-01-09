@@ -145,6 +145,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							setSearchedId={setSearchedId}
 							currentPage={currentPage}
 							totalPages={totalPages}
+							rowsPerPage={rowsPerPage}
+							setRowsPerPage={setRowsPerPage}
 						/>
 						: ''}
 				</Grid>
