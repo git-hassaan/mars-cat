@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, MouseEvent } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar, Tooltip,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,7 @@ import SubmitModal from './SubmitModal';
 // import { handleErrors } from 'src/helpers/errorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
+import { withStyles, Theme } from "@material-ui/core/styles";
 
 interface IProps {
     setThemeType: Function,
@@ -664,13 +665,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     };
 
-
-
     if (error) {
         return <div>
             <h1 style={{ color: 'red' }} >{t('common.error')} {error?.message}</h1>
         </div>
     }
+
+    const LightTooltip = withStyles((theme: Theme) => ({
+        tooltip: {
+            backgroundColor: theme.palette.common.white,
+            color: "#494949",
+            border: "1px solid #E0E0E0",
+            fontSize: 12,
+            margin: "2px 0",
+        },
+    }))(Tooltip);
 
     const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
         if (reason === 'clickaway') {
@@ -740,17 +749,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
 
                         <Box className={classes.fileNameStyles}>
-                            <Button
-                                ref={anchorRef}
-                                aria-controls={open ? 'menu-list-grow' : undefined}
-                                aria-haspopup="true"
-                                onClick={handleToggle}
-                                className={classes.fileNameBtn}
+                            <LightTooltip
+                                title={appState.selectedFile.filename}
+                                placement="bottom-start"
                             >
-                                {/* {fileName}  */}
-                                {appState.selectedFile.filename}
-                            </Button>
-
+                                <Button
+                                    ref={anchorRef}
+                                    aria-controls={open ? 'menu-list-grow' : undefined}
+                                    aria-haspopup="true"
+                                    onClick={handleToggle}
+                                    className={classes.fileNameBtn}
+                                >
+                                    {/* {fileName}  */}
+                                    {appState.selectedFile.filename}
+                                </Button>
+                            </LightTooltip>
                         </Box>
                         {showProgressBar()}
                     </Box>

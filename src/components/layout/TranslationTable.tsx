@@ -243,14 +243,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     handleError,
   } = useErrorHandler();
 
-  const handleChangeRowsPerPage = (event: any) => {
-    setRowsPerPage(parseInt(event?.target.value));
-    setcurretPage(1);
-    setTimeout(() => {
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    }, 500);
-  };
-
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS,
   );
