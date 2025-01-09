@@ -69,7 +69,7 @@ const VirtualizedTable = ({
 
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
     const { selectedObj, handleSelect } = useSelectedObj();
-
+    // useLayoutEffect
     useEffect(() => {
 
         let updateRows: any = [];
@@ -87,6 +87,7 @@ const VirtualizedTable = ({
 
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
         updateRows = updatedData.slice(startIndex, endIndex);
+
         flushSync(() => {
             setVirtualizedData(updateRows);
         });
