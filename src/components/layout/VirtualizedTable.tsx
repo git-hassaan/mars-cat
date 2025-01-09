@@ -11,7 +11,8 @@ import useStyles from "../../pages/home/HomeStyles";
 import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
-// import { flushSync } from "react-dom";
+import { flushSync } from "react-dom";
+
 
 // Custom Functions 
 
@@ -69,8 +70,8 @@ const VirtualizedTable = ({
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
     const { selectedObj, handleSelect } = useSelectedObj();
 
-    // useEffect(() => {
-    useLayoutEffect(() => {
+    useEffect(() => {
+
         let updateRows: any = [];
         // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
@@ -86,9 +87,9 @@ const VirtualizedTable = ({
 
         // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
         updateRows = updatedData.slice(startIndex, endIndex);
-        //  flushSync(() => {
-        setVirtualizedData(updateRows);
-        //  });
+        flushSync(() => {
+            setVirtualizedData(updateRows);
+        });
 
         // Check if `selectedObj?.selectedRow` exists in `updateRows`
         const isSelectedRowInUpdate = updateRows.some(

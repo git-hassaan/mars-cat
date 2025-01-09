@@ -1337,8 +1337,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || rows.target;
-      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent || rows.target;
+      let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
+      let textContent: any = document?.getElementById("custom-editor" + rows?.id)?.textContent || rows?.target;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1378,7 +1378,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           end: endParam,
         });
 
-        if (!changedRows.includes(rows.id)) {
+        if (!changedRows.includes(rows?.id)) {
           setChangedRows([...changedRows, rows.id]);
         }
 
@@ -1398,7 +1398,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           await SaveSegments({ variables: { data } });
           // Save is successful, reset the list of changed rows
           if (!Array.isArray(rows)) {
-            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
+            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows?.id));
           }
           setChangedRows([]);
           setSave(true);
