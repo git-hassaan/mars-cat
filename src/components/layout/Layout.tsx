@@ -86,7 +86,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						actionDispatch={actionDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
-						totalPages={totalPages}
+						//	totalPages={totalPages}
 						currentPage={currentPage}
 						setTbRowData={setTbRowData}
 						headerData={headerData}
@@ -96,8 +96,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						projectId={projectId}
 						setTempPage={setTempPage}
 						actionState={actionState}
-						fromEditorMenu={fromEditorMenu}
-						setFromEditorMenu={setFromEditorMenu}
+						//	fromEditorMenu={fromEditorMenu}
+						//		setFromEditorMenu={setFromEditorMenu}
 						notConfirmed={notConfirmed}
 						setNotConfirmed={setNotConfirmed}
 						setSearchedId={setSearchedId}
@@ -145,6 +145,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							setSearchedId={setSearchedId}
 							currentPage={currentPage}
 							totalPages={totalPages}
+							rowsPerPage={rowsPerPage}
+							setRowsPerPage={setRowsPerPage}
 						/>
 						: ''}
 				</Grid>

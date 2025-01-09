@@ -57,7 +57,7 @@ interface IProps {
   actionDispatch: Function;
   toggle: any;
   setToggle: Function;
-  totalPages: any,
+  // totalPages: any,
   currentPage: any,
   setTbRowData: any,
   headerData: any,
@@ -67,8 +67,8 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
-  fromEditorMenu: any,
-  setFromEditorMenu: any,
+  // fromEditorMenu: any,
+  // setFromEditorMenu: any,
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
@@ -81,9 +81,13 @@ interface IProps {
   GetFileProgress: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
+  // totalPages,
+  currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
+  actionState,
+  // fromEditorMenu, setFromEditorMenu,
+  notConfirmed, setNotConfirmed, setSearchedId, expanded,
   fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
 
   const classes = useStyles({});
@@ -238,14 +242,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     handleErrorSnackBarClose,
     handleError,
   } = useErrorHandler();
-
-  const handleChangeRowsPerPage = (event: any) => {
-    setRowsPerPage(parseInt(event?.target.value));
-    setcurretPage(1);
-    setTimeout(() => {
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    }, 500);
-  };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS,
@@ -1333,8 +1329,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || rows.target;
-      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent || rows.target;
+      let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
+      let textContent: any = document?.getElementById("custom-editor" + rows?.id)?.textContent || rows?.target;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1374,7 +1370,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           end: endParam,
         });
 
-        if (!changedRows.includes(rows.id)) {
+        if (!changedRows.includes(rows?.id)) {
           setChangedRows([...changedRows, rows.id]);
         }
 
@@ -1394,7 +1390,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           await SaveSegments({ variables: { data } });
           // Save is successful, reset the list of changed rows
           if (!Array.isArray(rows)) {
-            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
+            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows?.id));
           }
           setChangedRows([]);
           setSave(true);

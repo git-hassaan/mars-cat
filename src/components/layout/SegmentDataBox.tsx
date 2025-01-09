@@ -89,7 +89,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     const [value, setValue] = useState("tm|tb");
     const [qlInput, setQlInput] = useState("");
     const [translationData, setTranslationData]: any = useState([]);
-    const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
+    //  const [translationDataFlag, setTranslationDataFlag]: any = useState(false);
     const { t } = useTranslation();
     const [expanded, setExpanded]: any = useState(false);
     const { renderTags } = useRenderTags();
@@ -143,7 +143,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
 
                     if (d) {
                         setTranslationData([]);
-                        setTranslationDataFlag(false);
+                        //  setTranslationDataFlag(false);
 
                         let res = translationData.filter(function (item: any) {
                             return item.id === selectedRow?.id && item.language === appState.selectedLanguage;
@@ -326,7 +326,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                     let tl = selectedRow?.tl;
                     let source = selectedRow?.source;
 
-                    setTranslationDataFlag(true);
+                    //   setTranslationDataFlag(true);
 
                     if (tl && source) {
                         await GetSegmentTranslations({
@@ -829,7 +829,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                                             {/*parseInt(row?.matchRate.replace('%', '')) >= 70*/}
                                                             {item?.data?.tMTranslation.some((row: any) => 1 == 1) ? (
                                                                 item?.data?.tMTranslation && item?.data?.tMTranslation.map((row: any, index: any) =>
-                                                                    <span key={index}>
+                                                                    <React.Fragment key={index}>
                                                                         {/*{parseInt(row?.matchRate.replace('%', '')) >= 70 ?*/}
                                                                         {row?.matchRate ?
 
@@ -874,7 +874,8 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                                                                     <TableCell className={classes.translationCell}>
 
                                                                                         <Box style={{ ...getLanguageStyle(headerData?.sl?.code), width: '100%' }}>
-                                                                                            <Typography className={`${classes.textStyles} panelFont`}>
+                                                                                            <Typography component="div" className={`${classes.textStyles} panelFont`}
+                                                                                            >
                                                                                                 <div
                                                                                                     className={classes.sourceText}
                                                                                                     dangerouslySetInnerHTML={{
@@ -938,7 +939,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                                                             </TableBody>
 
                                                                             : ''}
-                                                                    </span>
+                                                                    </React.Fragment>
                                                                 ))
                                                                 : (<TableBody className={classes.tableBody}>
                                                                     <TableRow className={classes.tmRecord}>
