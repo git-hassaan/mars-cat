@@ -159,14 +159,17 @@ const Home = () => {
     }, [projectId]);
 
 
-
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "z" && e.ctrlKey) {
-            // @ts-ignore
-            dispatch({ type: "UNDO" });
-        } else if (e.key === "y" && e.ctrlKey) {
 
-            dispatch({ type: "REDO", payload: selectedObj });
+            if (state.undoHistory.length > 1) {
+                // @ts-ignore
+                dispatch({ type: "UNDO" });
+            }
+        } else if (e.key === "y" && e.ctrlKey) {
+            if (state.redoHistory.length > 1) {
+                dispatch({ type: "REDO", payload: selectedObj });
+            }
         }
     };
 

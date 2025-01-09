@@ -2081,6 +2081,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
 
       setTimeout(() => {
+        handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
         onSaveSegments(row, 1);
