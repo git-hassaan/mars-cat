@@ -1360,9 +1360,20 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
 
 };
 
+const removeDelClassDivs = (htmlString: string): string => {
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = htmlString;
+
+  const delClassDivs = tempDiv.querySelectorAll('div.delClass');
+  delClassDivs.forEach((div) => {
+    div.outerHTML = div.innerHTML; // Replace the div with its inner content
+  });
+
+  return tempDiv.innerHTML;
+};
+
 const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, isMove: any, selectedRowId: any) => {
   const div: any = document.getElementById("custom-editor" + row.id);
-
   const divTarget: any = row.target;
 
   if (div) {
@@ -1372,7 +1383,6 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
 
   }
 
-
   // Create a temporary div to hold the HTML string
   const tempDiv: any = document.createElement('div');
   if (tempDiv && div) {
@@ -1380,8 +1390,6 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
   } else {
     tempDiv.innerHTML = divTarget; // Set the HTML string to the divTarget
   }
-
-
 
   ["ins", "del", "font", "u"].forEach(tag => {
     if (div || divTarget) {
@@ -1400,8 +1408,7 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
 
   });
 
-  const updatedSegment = tempDiv?.innerHTML;
-
+  const updatedSegment = removeDelClassDivs(tempDiv?.innerHTML);
   return updatedSegment;
 }
 
