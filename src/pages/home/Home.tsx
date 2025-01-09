@@ -27,7 +27,7 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage]: any = React.useState(500);
+    const [rowsPerPage, setRowsPerPage]: any = React.useState(100);
     const { selectedObj } = useSelectedObj();
 
     const [tempPage, setTempPage] = useState(1);
