@@ -53,7 +53,35 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   let text = window?.getSelection()?.toString();
 
   const onCut = (e: any) => {
-    document.execCommand('cut');
+    const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+
+    // Capture the current state before the cut
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        isCut: 1  // New flag to indicate cut operation
+      },
+    });
+
+    document.execCommand('cut');  // Perform the actual cut operation
+
+    // Optionally capture the state after the cut (to maintain undo/redo consistency)
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || "",  // Content after the cut (usually empty or updated)
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        isCut: 1  // Maintain cut flag
+      },
+    });
   };
 
   const onCopy = (e: any) => {

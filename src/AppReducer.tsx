@@ -386,6 +386,25 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return { ...state };
   }
 
+  if (historyPayload.isCut === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
+    // Add both the original and cleared (cut) state for undo/redo
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: historyPayload.history,
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
+    }];
+    // state.undoHistory = [...state.undoHistory, {
+    //   id: historyPayload.id,
+    //   history: " ",  // Empty state after cut
+    //   state: "",
+    //   tStatusType: "",
+    //   tStatusValue: "",
+    // }];
+    return { ...state };
+  }
+
   if (historyPayload.isMT === 1) {
     state.undoHistory = [...state.undoHistory, {
       id: historyPayload.id,
