@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { gql, useMutation } from '@apollo/client';
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import { getCookie } from "src/helpers/custom-hooks/GetCookie";
 
 const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastName: String!, $email: String, $accessToken: String){
     registerUser(firstName: $firstName,lastName: $lastName,email: $email, accessToken: $accessToken ) {
@@ -10,6 +11,11 @@ const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastNam
 
 }`;
 
+const setCookie = (name: string, value: string, days: number): void => {
+    const date = new Date();
+    date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+    document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
+};
 
 export const Authentication = (props: any) => {
 
@@ -26,7 +32,8 @@ export const Authentication = (props: any) => {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
             // setData(data);
-            localStorage.setItem('access_token', token);
+            // localStorage.setItem('access_token', token);
+            setCookie('access_token', token, 1);
 
             // const cloudToken = getQueryParam('token');
 
@@ -61,7 +68,7 @@ export const Authentication = (props: any) => {
         const accessToken = getUrlParameterValue('accessToken');
         const refreshToken = getUrlParameterValue('RefreshToken');
         const cloudToken = getQueryParam('token');
-        const cloudFirstname:any = getQueryParam('first_name');
+        const cloudFirstname: any = getQueryParam('first_name');
         const email = getQueryParam('email');
         const lastName = getUrlParameterValue('last_name');
         const username = getUrlParameterValue('username');
@@ -74,11 +81,11 @@ export const Authentication = (props: any) => {
 
         if (username && !refreshToken && !accessToken && !cloudToken) {
             const url = localStorage.getItem('referer');
-            
+
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
                 window.location.href = url;
-            } 
+            }
             // Save the token to localStorage
             // localStorage.setItem('access_token', finalToken);
         } else if (refreshToken && lastName) {
@@ -91,25 +98,31 @@ export const Authentication = (props: any) => {
             // Save the token to localStorage
             // localStorage.setItem('access_token', finalToken);
         } else if (!accessToken && !cloudToken) {
-            const token = localStorage.getItem('access_token');
+            // const token = localStorage.getItem('access_token');
+            const token = getCookie('access_token');
+
 
             if (!token) {
                 // setIsRedirecting(true);
                 localStorage.setItem('referer', window.location.href);
                 window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
             } else {
-                localStorage.setItem('access_token', token);
+                // localStorage.setItem('access_token', token);
+                setCookie('access_token', token, 1);
+
                 // dispatch(setAuth(token));
             }
         } else if (!accessToken && cloudToken) {
-            if (localStorage.getItem('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
-                localStorage.setItem('access_token', cloudToken);
-                localStorage.setItem('first_name', cloudFirstname?cloudFirstname:'');
+            // if (localStorage.getItem('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
+            if (getCookie('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
+                // localStorage.setItem('access_token', cloudToken);
+                setCookie('access_token', cloudToken, 1);
+                localStorage.setItem('first_name', cloudFirstname ? cloudFirstname : '');
                 localStorage.setItem('referer', window.location.href);
 
                 registerUser({
                     variables: {
-                        firstName: cloudFirstname||'',
+                        firstName: cloudFirstname || '',
                         lastName: '',
                         email: email,
                         accessToken: cloudToken
@@ -135,7 +148,8 @@ export const Authentication = (props: any) => {
             });
 
             // Save the token to localStorage
-            localStorage.setItem('access_token', finalToken);
+            // localStorage.setItem('access_token', finalToken);
+            setCookie('access_token', finalToken, 1);
         }
 
         // Remove token and email from URL params

@@ -27,6 +27,7 @@ import SubmitModal from './SubmitModal';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import { withStyles, Theme } from "@material-ui/core/styles";
+import { getCookie } from 'src/helpers/custom-hooks/GetCookie';
 
 interface IProps {
     setThemeType: Function,
@@ -215,7 +216,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             context: {
                 headers: {
                     'Content-Type': 'application/json',
-                    "authorization": 'Bearer ' + localStorage.getItem('access_token')
+                    // "authorization": 'Bearer ' + localStorage.getItem('access_token')
+                    "authorization": 'Bearer ' + getCookie('access_token')
                 }
             }
         });
