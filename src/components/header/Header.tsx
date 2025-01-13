@@ -86,7 +86,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
         errorPolicy: 'all',
         variables: {
-            token: localStorage.getItem("access_token")
+            token: getCookie('access_token')
         },
         onCompleted: (data: any) => {
             if (logoutData) {
