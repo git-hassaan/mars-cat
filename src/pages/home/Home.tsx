@@ -158,17 +158,45 @@ const Home = () => {
 
     }, [projectId]);
 
+    const scrollIntoDOM = async (rowId: any) => {
+        if (state.translationDataLoading === false && state.data) {
+            const selectedRowIndex = state.data.findIndex((row: any) => row.id === rowId);
+            const targetScrollTop = selectedRowIndex * 50;
+            const container = document.getElementById('virtualized-table');
+
+            if (targetScrollTop >= 0 && container) {
+                await new Promise<void>((resolve) => {
+                    container.scrollTo({
+                        top: targetScrollTop,
+                        behavior: 'smooth',
+                    });
+                    const checkRowInDOM = () => {
+                        const isRowInDOM = document.getElementById('custom-editor' + rowId);
+                        if (isRowInDOM) {
+                            resolve();
+                        } else {
+                            requestAnimationFrame(checkRowInDOM);
+                        }
+                    };
+                    checkRowInDOM();
+                });
+            }
+        }
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === "z" && e.ctrlKey) {
+        const isUndo = e.key === "z" && e.ctrlKey;
+        const isRedo = e.key === "y" && e.ctrlKey;
+        // @ts-ignore
+        const dispatchAction = () => dispatch(isUndo ? { type: "UNDO" } : { type: "REDO", payload: selectedObj });
 
-            if (state.undoHistory.length > 1) {
-                // @ts-ignore
-                dispatch({ type: "UNDO" });
-            }
-        } else if (e.key === "y" && e.ctrlKey) {
-            if (state.redoHistory.length > 1) {
-                dispatch({ type: "REDO", payload: selectedObj });
+        if (isUndo || isRedo) {
+            const undoRowId = state.undoHistory[state.undoHistory.length - 1]?.id;
+            const isRowInDOM = !!document.getElementById(`custom-editor${undoRowId}`);
+            if (!isRowInDOM) {
+                scrollIntoDOM(undoRowId).then(dispatchAction);
+            } else {
+                dispatchAction();
             }
         }
     };
