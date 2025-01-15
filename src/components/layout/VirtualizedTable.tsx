@@ -1,10 +1,14 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect } from "react";
-import { TableContainer, Table, TableBody, TableRow, TableCell, Box, IconButton, CircularProgress, Tooltip } from "@material-ui/core";
+import React, { useState, useMemo, useEffect } from "react";
+import {
+    TableContainer, Table, TableBody, TableRow, TableCell, Box,
+    IconButton, CircularProgress, Tooltip
+} from "@material-ui/core";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
-
+import PerfectScrollbar from "perfect-scrollbar";
+import "perfect-scrollbar/css/perfect-scrollbar.css";
 import { renderTags, trackChanges } from "src/helpers";
 import GetIcon from "../translation-table/GetIcon";
 import useStyles from "../../pages/home/HomeStyles";
@@ -12,7 +16,6 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
-
 
 // Custom Functions 
 
@@ -69,7 +72,29 @@ const VirtualizedTable = ({
 
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
     const { selectedObj, handleSelect } = useSelectedObj();
-    // useLayoutEffect
+
+
+    // Memoize updatedData to avoid unnecessary recomputations
+    // const updatedData = useMemo(() => {
+    //     return appState.data.map((item: any) => {
+    //         const existingRow = translationData.find((row: any) => row.id === item.id);
+    //         if (existingRow) {
+    //             existingRow.state = item.state;
+    //             existingRow.tStatusType = item.tStatusType;
+    //             existingRow.tStatusValue = item.tStatusValue;
+    //             existingRow.target = existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
+    //         }
+    //         return existingRow || item;
+    //     });
+    // }, [appState.data, translationData]); // Dependencies
+
+    // // Memoize updateRows based on startIndex and endIndex
+    // const updateRows = useMemo(() => {
+    //     return updatedData.slice(startIndex, endIndex);
+    // }, [updatedData, startIndex, endIndex]);
+
+
+    //  useLayoutEffect(() => {
     useEffect(() => {
 
         let updateRows: any = [];
@@ -85,7 +110,7 @@ const VirtualizedTable = ({
             return existingRow || item;
         });
 
-        // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
+        // // Populate `updateRows` with data in the range of `startIndex` to `endIndex`
         updateRows = updatedData.slice(startIndex, endIndex);
 
         flushSync(() => {
@@ -112,6 +137,7 @@ const VirtualizedTable = ({
                 !savedRows.has(selectedObj?.selectedRow?.id)
             ) {
 
+
                 appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
                 // Find all img tags and replace them with their alt values using regEx
 
@@ -124,6 +150,7 @@ const VirtualizedTable = ({
                     updatedSavedRows.set(selectedObj?.selectedRow?.id, currentRow.target); // Save the target value
                     return updatedSavedRows;
                 });
+
 
                 // appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
             }
@@ -445,23 +472,78 @@ const VirtualizedTable = ({
         return tempDiv.innerHTML;
     }
 
+
+    // const [rowHeights, setRowHeights] = useState<number[]>([]);
+    // // Refs to track each row's DOM node
+    // const rowRefs = React.useRef<(HTMLTableRowElement | null)[]>([]);
+    // // const offsetY = useMemo(() => startIndex * rowHeights[startIndex], [startIndex, rowHeights[startIndex]]);
+    // // Measure row heights on mount or when the data changes
+    // useLayoutEffect(() => {
+    //     const newRowHeights: number[] = [];
+    //     rowRefs.current.forEach((rowRef) => {
+    //         if (rowRef) {
+    //             newRowHeights.push(rowRef.getBoundingClientRect().height);
+    //         }
+    //     });
+    //     //  requestAnimationFrame(() => {
+    //     setRowHeights(newRowHeights);
+    //     // });
+    // }, [translationData]);
+
+
+    useEffect(() => {
+        // const ps = new PerfectScrollbar(containerRef.current);
+        const ps = new PerfectScrollbar(containerRef.current, {
+            suppressScrollX: true,
+            wheelSpeed: 1, // Adjust scrolling speed
+            //  wheelPropagation: true, // Allow scrolling to propagate outside the container
+            // minScrollbarLength: 20, // Minimum length of scrollbar
+        });
+        const handleResize = () => {
+            if (ps) {
+                flushSync(() => {
+                    ps?.update();
+                })
+            }
+        };
+        window.addEventListener('resize', handleResize);
+        return () => {
+            if (ps) {
+                ps?.destroy();
+            }
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [translationData]);
+
     return (
+
         <div
             id="virtualized-table"
             ref={containerRef}
             style={{
-                marginBottom: expanded ? '48px' : '100px', overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
+                marginBottom: expanded ? '48px' : '100px',
+                overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
                 height: `${containerHeight}px`,
-                padding: '24px'
+                padding: '24px',
+                //  position: 'relative',
+                position: 'sticky',
+                // overflow: 'auto',
+                // top: 0,
+                //  zIndex: 1,
+
             }}
         >
             {appState.translationDataLoading ?
                 <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                     <CircularProgress disableShrink />
                 </Box> : <>
-                    <div style={{ height: `${totalHeight + 50}px`, position: 'relative' }}>
-                        <div style={{ transform: `translateY(${offsetY}px)` }}>
-                            {/*<Table>*/}
+                    <div style={{ height: `${totalHeight + 50}px`, }}>
+                        <div
+                            style={{
+                                transform: `translateY(${offsetY}px)` // containerRef.current?.scrollTop || 0 offsetY
+                            }}
+                        >
+
                             <TableContainer id={'table_container'} className={classes.tableContainer}>
                                 <Table
                                     id="translation-table"
@@ -479,6 +561,12 @@ const VirtualizedTable = ({
                                                     style={{ height: `${rowHeight}px`, borderBottom: '1px solid #ccc' }}
                                                     onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
                                                     key={row.id}
+                                                    // ref={(el) => (rowRefs.current[ind] = el)}
+                                                    // style={{
+                                                    //     height: rowHeights[ind] ? `${rowHeights[ind]}px` : rowHeight,
+                                                    //     borderBottom: '1px solid #ccc',
+                                                    //     top: (startIndex + ind) * rowHeights[ind],
+                                                    // }}
                                                     className={`${selectedObj?.selectedSegments?.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                     id={"row" + row?.id}
                                                 >
@@ -900,9 +988,8 @@ const VirtualizedTable = ({
                                         ))}
                                     </TableBody>
                                 </Table>
-                                <div style={{ marginTop: 120 }} />
+                                <div style={{ marginTop: 50 }} />
                             </TableContainer>
-
                             {/*</Table>*/}
                         </div>
                     </div>

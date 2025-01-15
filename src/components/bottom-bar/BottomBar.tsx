@@ -225,7 +225,9 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         <Box className={classes.footerWrap}>
             {/* Pagination */}
             {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&
-                <div className={classes.root}>
+                <div className={classes.root}
+                    style={{ backgroundColor: "white" }}
+                >
                     <Box className={classes.pagination}>
                         <IconButton
                             size="small"
