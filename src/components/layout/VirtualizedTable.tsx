@@ -867,7 +867,7 @@ const VirtualizedTable = ({
                                                                 setRestrictSave(false);
                                                                 setTimeout(() => {
                                                                     appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
-                                                                }, 10);
+                                                                }, 500);
                                                                 await onSaveSegments(virtualizedData[ind], 0);
                                                                 setLastFocusedRow(row.id);
                                                             }

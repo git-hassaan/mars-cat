@@ -467,14 +467,18 @@ const undo = (state: IAppState) => {
     if (lastUndoN?.history) {
       appendTargetChild(lastUndoN.history, lastUndoN.id);
     }
+    let latestData: any = [];
     state.data.forEach((item: any) => {
       if (item?.id === lastUndoN?.id) {
         item.state = lastUndoN.state;
         item.tStatusType = lastUndoN.tStatusType;
         item.tStatusValue = lastUndoN.tStatusValue;
         item.isConfirmed = false;
+        item.target = lastUndoN.history;
       }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
+    state.data = latestData;
 
     const rowToSave: any = state.data.find((row: any) => row?.id === lastUndoN?.id);
     // undoRedoPropagtion(state, rowToSave)
@@ -521,6 +525,7 @@ const redo = (state: IAppState, action: IAction) => {
     if (lastRedoN?.history) {
       appendTargetChild(lastRedoN.history, lastRedoN.id);
     }
+    let latestData: any = [];
     state.data.forEach((item: any) => {
       if (item?.id === lastRedoN?.id) {
         item.state = lastRedoN.state;
@@ -528,7 +533,9 @@ const redo = (state: IAppState, action: IAction) => {
         item.tStatusValue = lastRedoN.tStatusValue;
         item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
       }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
+    state.data = latestData;
 
     const rowToSave = state.data.find((row: any) => row?.id === lastRedoN?.id);
     // handlePropagation("", rowToSave);
@@ -1704,6 +1711,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_HISTORY":
       return setHisotry(state, action);
     case "RESET_HISTORY":
+      alert("s")
       return {
         ...state,
         undoHistory: [],

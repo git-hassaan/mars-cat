@@ -1021,7 +1021,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // console.log('appState.data', appState.data);
     }, 500);
     checkPropagation();
-    appDispatch({ type: "RESET_HISTORY" })
+    // appDispatch({ type: "RESET_HISTORY" })
 
     if (appState.isConfirmed != 1 && appState.ignoreScroll != 1) {
       setScrollTopState(0);

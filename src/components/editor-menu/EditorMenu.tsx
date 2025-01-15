@@ -186,13 +186,47 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
     };
   });
 
+  const scrollIntoDOM = async (rowId: any) => {
+    if (appState.translationDataLoading === false && appState.data) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === rowId);
+      const targetScrollTop = selectedRowIndex * 50;
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && container) {
+        await new Promise<void>((resolve) => {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth',
+          });
+          const checkRowInDOM = () => {
+            const isRowInDOM = document.getElementById('custom-editor' + rowId);
+            if (isRowInDOM) {
+              resolve();
+            } else {
+              requestAnimationFrame(checkRowInDOM);
+            }
+          };
+          checkRowInDOM();
+        });
+      }
+    }
+  }
+
   const handleClick = (type: string) => {
     let service = getQueryParam('type');
+    const undoRowId = appState.undoHistory[appState.undoHistory.length - 1]?.id;
+    const isRowInDOM = document.getElementById('custom-editor' + undoRowId);
 
-    if (type === "REDO") {
-      appDispatch({ type: "REDO", payload: selectedObj });
-    } else if (type === "UNDO") {
-      appDispatch({ type: type });
+    if (type === "REDO" || type === "UNDO") {
+      const dispatchAction = () => {
+        appDispatch({ type: type, payload: type === "REDO" ? selectedObj : undefined });
+      };
+
+      if (!isRowInDOM) {
+        scrollIntoDOM(undoRowId).then(dispatchAction);
+      } else {
+        dispatchAction();
+      }
     }
 
     else if (type === "SHOW_CODE") {
