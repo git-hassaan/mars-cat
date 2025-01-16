@@ -863,6 +863,10 @@ const ActionWraper = ({
     return false;
   };
 
+  // useEffect(() => {
+  //   console.log(appState.undoHistory.length, " LLL")
+  // }, [appState.undoHistory.length])
+
   return (
     <>
       <Card className={classes.actionWrap}>
@@ -877,7 +881,7 @@ const ActionWraper = ({
                     disabled={appState.selectedService.isAssigned == 0
                       || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
-                      || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                      || (item.type === "UNDO" && (appState.undoHistory.length === 0 || appState.undoHistory.length === 1))
                       || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                     onMouseLeave={() => setIsHover(false)}
                     id={
@@ -929,7 +933,7 @@ const ActionWraper = ({
                         opacity: appState.selectedService.isAssigned == 0
                           || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                           || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
-                          || (item.type === "UNDO" && appState.undoHistory.length === 0)
+                          || (item.type === "UNDO" && (appState.undoHistory.length === 0 || appState.undoHistory.length === 1))
                           || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
                       }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
                         {item.icon}
