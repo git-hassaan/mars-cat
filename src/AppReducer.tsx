@@ -1711,7 +1711,6 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_HISTORY":
       return setHisotry(state, action);
     case "RESET_HISTORY":
-      alert("s")
       return {
         ...state,
         undoHistory: [],
