@@ -7,8 +7,8 @@ import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
-import PerfectScrollbar from "perfect-scrollbar";
-import "perfect-scrollbar/css/perfect-scrollbar.css";
+// import PerfectScrollbar from "perfect-scrollbar";
+// import "perfect-scrollbar/css/perfect-scrollbar.css";
 import { renderTags, trackChanges } from "src/helpers";
 import GetIcon from "../translation-table/GetIcon";
 import useStyles from "../../pages/home/HomeStyles";
@@ -491,59 +491,47 @@ const VirtualizedTable = ({
     // }, [translationData]);
 
 
-    useEffect(() => {
-        // const ps = new PerfectScrollbar(containerRef.current);
-        const ps = new PerfectScrollbar(containerRef.current, {
-            suppressScrollX: true,
-            wheelSpeed: 1, // Adjust scrolling speed
-            //  wheelPropagation: true, // Allow scrolling to propagate outside the container
-            // minScrollbarLength: 20, // Minimum length of scrollbar
-        });
-        const handleResize = () => {
-            if (ps) {
-                flushSync(() => {
-                    ps?.update();
-                })
-            }
-        };
-        window.addEventListener('resize', handleResize);
-        return () => {
-            if (ps) {
-                ps?.destroy();
-            }
-            window.removeEventListener('resize', handleResize);
-        };
-    }, [translationData]);
+    // useEffect(() => {
+    //     // const ps = new PerfectScrollbar(containerRef.current);
+    //     const ps = new PerfectScrollbar(containerRef.current, {
+    //         suppressScrollX: true,
+    //         wheelSpeed: 1, // Adjust scrolling speed
+    //         //  wheelPropagation: true, // Allow scrolling to propagate outside the container
+    //         // minScrollbarLength: 20, // Minimum length of scrollbar
+    //     });
+    //     const handleResize = () => {
+    //         if (ps) {
+    //             flushSync(() => {
+    //                 ps?.update();
+    //             })
+    //         }
+    //     };
+    //     window.addEventListener('resize', handleResize);
+    //     return () => {
+    //         if (ps) {
+    //             ps?.destroy();
+    //         }
+    //         window.removeEventListener('resize', handleResize);
+    //     };
+    // }, [translationData]);
 
     return (
-
         <div
             id="virtualized-table"
             ref={containerRef}
             style={{
-                marginBottom: expanded ? '48px' : '100px',
-                overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
+                marginBottom: expanded ? '48px' : '100px', overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
                 height: `${containerHeight}px`,
-                padding: '24px',
-                //  position: 'relative',
-                position: 'sticky',
-                // overflow: 'auto',
-                // top: 0,
-                //  zIndex: 1,
-
+                padding: '24px'
             }}
         >
             {appState.translationDataLoading ?
                 <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                     <CircularProgress disableShrink />
                 </Box> : <>
-                    <div style={{ height: `${totalHeight + 50}px`, }}>
-                        <div
-                            style={{
-                                transform: `translateY(${offsetY}px)` // containerRef.current?.scrollTop || 0 offsetY
-                            }}
-                        >
-
+                    <div style={{ height: `${totalHeight + 50}px`, position: 'relative' }}>
+                        <div style={{ transform: `translateY(${offsetY}px)` }}>
+                            {/*<Table>*/}
                             <TableContainer id={'table_container'} className={classes.tableContainer}>
                                 <Table
                                     id="translation-table"
@@ -561,12 +549,6 @@ const VirtualizedTable = ({
                                                     style={{ height: `${rowHeight}px`, borderBottom: '1px solid #ccc' }}
                                                     onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
                                                     key={row.id}
-                                                    // ref={(el) => (rowRefs.current[ind] = el)}
-                                                    // style={{
-                                                    //     height: rowHeights[ind] ? `${rowHeights[ind]}px` : rowHeight,
-                                                    //     borderBottom: '1px solid #ccc',
-                                                    //     top: (startIndex + ind) * rowHeights[ind],
-                                                    // }}
                                                     className={`${selectedObj?.selectedSegments?.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                     id={"row" + row?.id}
                                                 >
@@ -988,8 +970,9 @@ const VirtualizedTable = ({
                                         ))}
                                     </TableBody>
                                 </Table>
-                                <div style={{ marginTop: 50 }} />
+                                <div style={{ marginTop: 120 }} />
                             </TableContainer>
+
                             {/*</Table>*/}
                         </div>
                     </div>
