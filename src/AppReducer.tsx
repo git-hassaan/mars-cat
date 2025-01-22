@@ -1244,6 +1244,8 @@ const confirmData = (state: IAppState, action: IAction) => {
             if (row.id === segment.id) {
               // Update segment.target if matchingItem is found
               segment.target = row.target;
+              segment.tStatusType = row.tStatusType;
+              segment.tStatusValue = row.tStatusValue;
               segment.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
               segment.isConfirmed = true;
             }
