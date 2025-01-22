@@ -223,7 +223,11 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
       };
 
       if (!isRowInDOM) {
-        scrollIntoDOM(undoRowId).then(dispatchAction);
+        scrollIntoDOM(undoRowId).then(() => {
+          setTimeout(() => {
+            dispatchAction()
+          }, 500);
+        });
       } else {
         dispatchAction();
       }
