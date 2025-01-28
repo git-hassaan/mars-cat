@@ -1,4 +1,4 @@
-import { Modal, Box, Typography, Button, TextField, Snackbar, IconButton } from '@material-ui/core'
+import { Modal, Box, Typography, Button, Snackbar, IconButton } from '@material-ui/core'
 import React, { useState } from 'react'
 import useStyles from './SpliSegmentStyles';
 import { useMutation } from '@apollo/client';
@@ -9,12 +9,14 @@ import CloseIcon from '@material-ui/icons/Close';
 import { renderTags } from 'src/helpers';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
+import { useSelectedObj } from 'src/routes/custom-hooks/SelectedObjContext';
 
-export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError }: any) {
+export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appState, appDispatch, setSplitLimitAlert, setSplitError, rowsPerPage, searchedId, projectId, currentPage }: any) {
 
     const classes = useStyles();
     const [snackBarOpen, setSnackBarOpen] = React.useState(false);
     const [textFields, setTextFields]: any = useState([{}]);
+    const { selectedObj, handleSelect } = useSelectedObj();
 
     const {
         gqlError,
@@ -23,13 +25,46 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         handleError,
     } = useErrorHandler();
 
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
+    let startVal = getQueryParam('start');
+    let endVal = getQueryParam('end');
+
+    let start = null;
+    let end = null;
+
+    if (startVal && typeof startVal !== "undefined") {
+        start = parseInt(startVal);
+    }
+
+    if (endVal && typeof endVal !== "undefined") {
+        end = parseInt(endVal);
+    }
+
     const [splitSegment, { loading: loadingSplitSegments }] = useMutation(SPLIT_SEGMENT, {
         errorPolicy: 'all',
         variables: {
             data: {
-                segmentId: appState.selectedRow.id,
+                segmentId: selectedObj?.selectedRow.id,
                 newSegments: textFields,
-                tl: appState.selectedLanguage
+                tl: appState.selectedLanguage,
+                segmentPayload: {
+                    id: searchedId || 0,
+                    fileId: +appState.selectedFile.id,
+                    projectId: projectId,
+                    tl: appState.selectedLanguage,
+                    perPage: rowsPerPage,
+                    currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
+                    source: appState.searchFilters?.source,
+                    target: appState.searchFilters?.target,
+                    caseSensitive: appState.searchFilters?.case,
+                    segmentFilters: appState.segmentFilters,
+                    start: start,
+                    end: end
+                }
             }
         },
         onCompleted: (data: any) => {
@@ -38,19 +73,56 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                 setSplitError(data.splitSegmentNew.error)
                 setSplitLimitAlert(true);
             } else {
-                if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-                    appDispatch({
-                        type: "QUERY_EXECUTE_FILTERS",
-                        payload: 2
-                    });
-                } else {
-                    appDispatch({
-                        type: "QUERY_EXECUTE_FILTERS",
-                        payload: 1
-                    });
+
+
+                let splittedData: any = [];
+                let segments = data.splitSegmentNew.segmentsResponse.segments
+                segments.forEach((segments: any, idx: number) => {
+                    let segmentCount = 1;
+                    if (currentPage === 1) {
+                        segmentCount = currentPage * (idx + 1);
+                    } else {
+                        segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+                    }
+                    let segments_data = {
+                        id: segments?.sSegmentId,
+                        key: segments?.key,
+                        segmentCount: segmentCount,
+                        isPropagationOn: segments.isPropagationOn,
+                        source: segments.source,
+                        sourcePlain: segments.sourcePlain,
+                        target: segments.target,
+                        state: segments.state,
+                        isLocked: segments.isLocked,
+                        tSegmentId: segments.tSegmentId,
+                        sSegmentId: segments.sSegmentId,
+                        tl: appState.selectedLanguage,
+                        tStatusType: segments.tStatusType,
+                        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+                    }
+                    splittedData.push(segments_data)
+                });
+
+
+
+                if (data.splitSegmentNew?.sourceSegmentId && data.splitSegmentNew?.key) {
+                    handleSelect({ id: data.splitSegmentNew?.sourceSegmentId, key: data.splitSegmentNew?.key, data: splittedData, segmentFilters: appState.segmentFilters });
                 }
-                // To unselect first segment after loader:
-                appDispatch({ type: "UNSET_SELECTED", })
+
+                setTimeout(() => {
+
+                    appDispatch({
+                        type: 'CONVERT_DATA',
+                        isFromReplace: false,
+                        replacedData: [],
+                        pagination: data.splitSegmentNew.segmentsResponse.pagination,
+                        searchCounts: data.splitSegmentNew.segmentsResponse.searchCounts,
+                        segments: data.splitSegmentNew.segmentsResponse.segments,
+                        rowsPerPage: rowsPerPage
+                    })
+                }, 500);
+
+
             }
         }, onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -80,9 +152,13 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
 
     const handleSplit = () => {
         if (textFields.length > 1) {
-            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-            splitSegment();
+            // Blur triggers save call; wait for it to complete, then merge.
+            setTimeout(() => {
+                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+                splitSegment();
+            }, 500);
+
             closeModal();
         } else {
             setSnackBarOpen(true);
@@ -103,6 +179,10 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     });
                 }, 0);
             }
+        }
+        // Allow only left and right arrow keys
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            return; // Allow default behavior
         }
         else {
             e.preventDefault();
@@ -177,7 +257,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             <div
                                 className={`${classes.splittedChunks} chunks`}
                                 dangerouslySetInnerHTML={{
-                                    __html: renderTags(appState.selectedRow.source).replace(/<meta[^>]+>/g, ""),
+                                    __html: renderTags(selectedObj?.selectedRow.source).replace(/<meta[^>]+>/g, ""),
                                 }}
                             />
                         </Box>

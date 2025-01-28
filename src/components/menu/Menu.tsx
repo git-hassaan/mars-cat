@@ -19,10 +19,14 @@ import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
 import { Divider } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
+import React from "react";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert }: any) => {
   const classes = useStyles({});
+  const { selectedObj } = useSelectedObj();
+
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
     return {
@@ -49,7 +53,35 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   let text = window?.getSelection()?.toString();
 
   const onCut = (e: any) => {
-    document.execCommand('cut');
+    const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+
+    // Capture the current state before the cut
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        isCut: 1  // New flag to indicate cut operation
+      },
+    });
+
+    document.execCommand('cut');  // Perform the actual cut operation
+
+    // Optionally capture the state after the cut (to maintain undo/redo consistency)
+    appDispatch({
+      type: "ADD_HISTORY",
+      payload: {
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || "",  // Content after the cut (usually empty or updated)
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        isCut: 1  // Maintain cut flag
+      },
+    });
   };
 
   const onCopy = (e: any) => {
@@ -104,18 +136,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   const onApplyMachineTranslation = (e: any) => {
     if (headerData.isMTEnabled) {
 
-      let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+      let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
 
       menuData('machineTranslation');
 
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
-          id: appState.selectedRow.id,
+          id: selectedObj?.selectedRow.id,
           history: rowHtml.innerHTML,
-          state: appState.selectedRow.state,
-          tStatusType: appState.selectedRow.tStatusType,
-          tStatusValue: appState.selectedRow.tStatusValue,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
           isMT: 1
         },
       });
@@ -127,18 +159,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   const onApplyMachineTranslationWithoutTags = (e: any) => {
     if (headerData.isMTEnabled) {
 
-      let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+      let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
 
       menuData('machineTranslationWithoutTags');
 
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
-          id: appState.selectedRow.id,
+          id: selectedObj?.selectedRow.id,
           history: rowHtml.innerHTML,
-          state: appState.selectedRow.state,
-          tStatusType: appState.selectedRow.tStatusType,
-          tStatusValue: appState.selectedRow.tStatusValue,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
           isMT: 1
         },
       });
@@ -157,7 +189,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     // menuData("merge");
     if (getCurrentSegment().length > 0) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      localStorage.setItem("current_segment", JSON.stringify(appState.selectedRow.id));
+      localStorage.setItem("current_segment", JSON.stringify(selectedObj?.selectedRow.id));
       mergeSegment();
     }
   };
@@ -173,20 +205,17 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const onCopySourcetoTarget = (e: any) => {
-    appDispatch({
-      type: "COPY",
-      payload: appState,
-    });
+    appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: appState.selectedRow.id,
-        history: rowHtml.innerHTML,
-        state: appState.selectedRow.state,
-        tStatusType: appState.selectedRow.tStatusType,
-        tStatusValue: appState.selectedRow.tStatusValue,
+        id: selectedObj?.selectedRow.id,
+        history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+        state: selectedObj?.selectedRow.state,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
         isCopy: 1
       },
     });
@@ -194,24 +223,24 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const onClearTranslation = (e: any) => {
 
-    let rowHtml: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     let rowVal = rowHtml.innerHTML;
-    let rowState = appState.selectedRow.state;
+    let rowState = selectedObj?.selectedRow.state;
 
     e?.preventDefault();
     appDispatch({
       type: "CLEAR",
-      payload: appState,
+      payload: { data: appState.data, selectedObj },
     });
 
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: appState.selectedRow.id,
+        id: selectedObj?.selectedRow.id,
         history: rowVal == "" ? " " : rowVal,
         state: rowState,
-        tStatusType: appState.selectedRow.tStatusType,
-        tStatusValue: appState.selectedRow.tStatusValue,
+        tStatusType: selectedObj?.selectedRow.tStatusType,
+        tStatusValue: selectedObj?.selectedRow.tStatusValue,
         isClear: 1,
         isRemovePrev: 1
       },
@@ -223,7 +252,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
     appDispatch({
       type: "CONCORDANCE_SEARCH",
-      payload: { flag, text },
+      payload: { flag, text, selectedRow: selectedObj?.selectedRow },
     });
   };
 
@@ -280,25 +309,35 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (menuItem && menuItem.length > 0) {
       menuItem.forEach((item: any) => {
 
+        // Filter lock, unlock:
         if (isLocked === false || item.id === 1 || item.id === 12) {
           item.enable = 1
         } else {
           item.enable = 0
         }
 
-        if ((item.id === 15 || item.id === 17 || item.id === 16) && user_type === true) {
-          item.enable = 0
-        }
-        if (item.id === 14 && user_type === false) {
+        // MCE-1100: Hide Machine Translation button (Temporarily)
+        if (item.id === 3 || item.id === 4 || item.id === 5) {
           item.enable = 0
         }
 
+        // Filter merge, next text range:
         if ((item.id === 6 || item.id === 8) && getCurrentSegment() === 0) {
           item.enable = 0
         }
 
-        // Hide Machine Translation from menu in case of MTPE project (Temporarily)
-        if ((item.id === 3 || item.id === 4 || item.id === 5) && headerData.isMTEnabled) {
+        // Filter translated:
+        if (item.id === 14 && user_type === false && !appState.mtpeService) {
+          item.enable = 0
+        }
+
+        // Filter reviewed:
+        if (item.id === 15 && (user_type === true || appState.mtpeService)) {
+          item.enable = 0
+        }
+
+        // Filter reject, approve:
+        if ((item.id === 15 || item.id === 17 || item.id === 16) && user_type === true && !appState.mtpeService) {
           item.enable = 0
         }
 
@@ -308,19 +347,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
     setMenuItem(tempArr);
 
-  }, [isLocked, user_type, appState.selectedRow.id]);
+  }, [isLocked, user_type, selectedObj?.selectedRow.id]);
 
   const { t } = useTranslation();
 
   const dividerTitles = ['shortcuts.paste', 'menu.multiEnfineMT', 'common.mergeSegments', 'menu.nextTextRange', 'common.clearTranslation', isLocked === false ? 'menu.unlock' : '', appState.selectedService.isAssigned === 1 ? 'common.translated' : '', 'menu.translationApproved', 'menu.concordanceSearch'];
 
   return (
-    <>
+    <React.Fragment>
       {show ?
         <div style={style()}>
           {menuItem.map((item: any, index: any) =>
             item.enable === 1 ?
-              <>
+              <React.Fragment key={"menu-item" + item.id}>
                 <div className={flag === 't' ? `${classes.menuDiv} menuItem` : (index === 0 || index === 2 ? `${classes.sourceMenuDiv} menuItem` : `${classes.menuDiv} menuItem`)
                 } onClick={item.function}>
                   <div className={classes.menuItems}>
@@ -337,13 +376,12 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
                 </div>
                 {dividerTitles.includes(item.title) && <Divider />} {/* Add Divider at specified indexes */}
 
-              </>
+              </React.Fragment>
               :
-              <></>
-          )}
+              null)}
         </div> : ''}
 
-    </>
+    </React.Fragment>
   );
 };
 

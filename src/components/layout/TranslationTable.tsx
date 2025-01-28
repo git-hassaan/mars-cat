@@ -1,52 +1,41 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import {
   Box,
   Divider,
   IconButton,
   Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
   Tooltip,
-  Modal,
   Button,
-  TextField,
-  Select,
-  Typography,
-  Snackbar
+  Snackbar,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle
 } from "@material-ui/core";
 
-import * as Icons from "src/material-ui";
-import { trackChanges, useRenderTags } from "src/helpers";
-import { IAppState, ISegment } from "src/interfaces";
-import useStyles from "../../pages/home/HomeStyles";
-import Menu from "../../components/menu/Menu";
 import { withStyles, Theme } from '@material-ui/core/styles';
-import { DocumentNode, useLazyQuery, useMutation } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import SAVE_SEGMENTS from 'src/helpers/mutations/saveSegmentTranslation';
 import HandleFormatButtons from '../translation-table/HandleFormatButtons'
-import CircularProgress from '@material-ui/core/CircularProgress';
-import TablePagination from '@material-ui/core/TablePagination';
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
-import SaveIcon from '@material-ui/icons/Save';
 import CloseIcon from '@material-ui/icons/Close';
 
 // @ts-ignore
 import Mark from 'mark.js';
+import { useTranslation } from "react-i18next";
+import { Alert } from "@material-ui/lab";
 
+import { useRenderTags } from "src/helpers";
+import { IAppState, ISegment } from "src/interfaces";
+import useStyles from "../../pages/home/HomeStyles";
+import Menu from "../../components/menu/Menu";
 import {
-  HandleReplaceWith,
-  HandleReplaceAll,
-  ClickPropagationFlow,
   RightClickFunction,
   TargetKeyDown,
   MakePropArray,
-  GetIcon,
   ReplaceSearch,
 } from "src/components/index";
-import { useTranslation } from "react-i18next";
+
 import REPLACE_SEGMENT_TRANSLATION from "src/helpers/mutations/replaceSegmentTranslation";
 import COPY_ALL_PAGES_SEGMENTS from "../../helpers/mutations/copyAllPagesSegmentTranslation";
 import SEGMENT_TRANSLATIONS from "src/helpers/queries/GetSegmentTranslations";
@@ -55,12 +44,12 @@ import CREATE_PRE_TRANSLATION from "../../helpers/mutations/preTranslation";
 import APPLY_MACHINE_TRANSLATION_ALL_PAGES from "src/helpers/mutations/applyMachineTranslationOnAllPages";
 import CREATE_SINGLE_TERM_BASE from "../../helpers/mutations/createSingleTermBase";
 import MERGE_SEGMENT from "src/helpers/mutations/mergeSegment";
-import { Alert } from "@material-ui/lab";
 import CONFIRM_SEGMENTS from "src/helpers/mutations/confirmSegments";
-import { handleErrors } from "src/helpers/errorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
-import { AddAlert } from "@material-ui/icons";
+import VirtualizedTable from "./VirtualizedTable";
+import CLEAR_ALL_SEGMENTS from "src/helpers/mutations/clearAllSsegments";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
   appState: IAppState;
@@ -68,7 +57,7 @@ interface IProps {
   actionDispatch: Function;
   toggle: any;
   setToggle: Function;
-  totalPages: any,
+  // totalPages: any,
   currentPage: any,
   setTbRowData: any,
   headerData: any,
@@ -78,19 +67,33 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
-  fromEditorMenu: any,
-  setFromEditorMenu: any,
+  // fromEditorMenu: any,
+  // setFromEditorMenu: any,
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
   expanded: any,
   fileProgress: any,
+  preTranslateStatus: any,
+  setPreTranslateStatus: any,
+  tmInProgress: any,
+  searchedId: any,
+  GetFileProgress: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
+  // totalPages,
+  currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded, fileProgress }: IProps) => {
+  actionState,
+  // fromEditorMenu, setFromEditorMenu,
+  notConfirmed, setNotConfirmed, setSearchedId, expanded,
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
+
   const classes = useStyles({});
+
+  const { selectedObj, handleSelect } = useSelectedObj();
+
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [propagaionData, setPropagaionData]: any = useState([]);
   const [translationData, setTranslationData]: any = useState([]);
@@ -103,9 +106,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [tbComment, setTbComment]: any = useState("");
   const [tags, setTags]: any = useState(false);
   const [isReplaceAll, setIsReplaceAll]: any = useState(false);
-  const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
 
   const [restrictSave, setRestrictSave]: any = useState(false);
+
+  const [renderLock, setRenderLock]: any = useState(false);
+
 
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -118,13 +123,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [targetValue, setTargetValue] = useState("");
 
   const [flag, setFlag]: any = useState();
-  const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
+
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
 
-  // const [data, setData]: any = useState(null);
-  // const [error, setError]: any = useState('');
-  const [scrollTo, setScrollTo] = useState(0);
+  const [scrollTop, setScrollTopState] = useState(0);
 
   const [anchorPoint, setAnchorPoint] = useState({ x: 0, y: 0 });
   const [show, setShow] = useState(false);
@@ -157,6 +160,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [visibleNotifications, setVisibleNotifications]: any = useState({});
 
+  const [replacedSegments, setReplacedSegments]: any = useState([]);
+  const [showConfirm, setShowConfirm]: any = useState(false);
+  const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
+
+
   // Function to calculate the height dynamically
   const calculateHeight = () => {
     // Example: Subtracting 100px for any margin, padding, or other offsets
@@ -175,6 +183,58 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return () => window.removeEventListener('resize', calculateHeight);
   }, []);
 
+  const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+  };
+
+  const notifications = [
+    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: translationData.length > 1 && !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
+    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: translationData.length > 1 && !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
+    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: translationData.length > 1 && visibleNotifications.dispatchJob },
+  ];
+
+  const isReadOnly: any = getQueryParam('ro');
+
+  let rowHeight = 50;
+  const notificationBarHeight = 37;
+  const maxNotificationBars = 3;
+  const visibleNotificationCount = Object.values(visibleNotifications).filter((val: any) => val).length;
+  const notificationHeightAdjustment = Math.min(visibleNotificationCount, maxNotificationBars) * notificationBarHeight;
+
+  // Calculate containerHeight with useMemo to optimize performance
+  const containerHeight = useMemo(() => {
+    if (expanded) {
+      return Object.values(visibleNotifications).some((val: any) => val)
+        ? boxHeight - (512 + notificationHeightAdjustment)
+        : boxHeight - (512 + notificationHeightAdjustment);
+    } else {
+      if (Object.values(visibleNotifications).some((val: any) => val)) {
+        return appState.selectedService.isAssigned === 1 ||
+          (appState.selectedService.isAssigned === 0 && isReadOnly === "0")
+          ? boxHeight - (262 + notificationHeightAdjustment)
+          : boxHeight - 180;
+      } else {
+        return appState.selectedService.isAssigned === 1 ||
+          (appState.selectedService.isAssigned === 0 && isReadOnly === "0")
+          ? boxHeight - (262 + notificationHeightAdjustment)
+          : boxHeight - 180;
+      }
+    }
+  }, [expanded, visibleNotifications, appState.selectedService.isAssigned, isReadOnly, boxHeight, notificationHeightAdjustment]);
+
+  // Adjust containerHeight based on expandReplace flag
+  const adjustedContainerHeight = useMemo(() => {
+    return appState.expandReplace ? containerHeight - 46 : containerHeight;
+  }, [appState.expandReplace, containerHeight]);
+
+
+  const visibleCount = useMemo(() => Math.ceil(adjustedContainerHeight / rowHeight), [adjustedContainerHeight, rowHeight]);
+  const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
+  const startIndex = useMemo(() => Math.floor(scrollTop / rowHeight), [scrollTop, rowHeight]);
+  const endIndex = useMemo(() => Math.min(startIndex + visibleCount, translationData.length), [startIndex, visibleCount, translationData.length]);
+
+  const containerRef: any = useRef<HTMLDivElement>(null);
 
   const {
     gqlError,
@@ -182,14 +242,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     handleErrorSnackBarClose,
     handleError,
   } = useErrorHandler();
-
-  const handleChangeRowsPerPage = (event: any) => {
-    setRowsPerPage(parseInt(event?.target.value));
-    setcurretPage(1);
-    setTimeout(() => {
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    }, 500);
-  };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS,
@@ -211,9 +263,36 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
+  const fetchFileProgress = async () => {
+    if (appState.selectedFile.id && appState.selectedLanguage) {
+      let start = null;
+      let end = null;
+
+      if (typeof startVal !== "undefined" && startVal) {
+        start = parseInt(startVal);
+      }
+      if (typeof endVal !== "undefined" && endVal) {
+        end = parseInt(endVal);
+      }
+
+      await GetFileProgress({
+        variables: {
+          projectId: projectId,
+          fileId: appState.selectedFile.id,
+          tl: appState.selectedLanguage,
+          start: start,
+          end: end
+        }
+      });
+    }
+  };
+
+
   const [ConfirmSegments, { loading: confirmLoading }] = useMutation(CONFIRM_SEGMENTS, {
     errorPolicy: 'all',
     onCompleted: (data: any) => {
+
+      handleSelect({ id: 0, key: 0, data: [], segmentFilters: [], resetSelected: true });
 
       if (appState.isConfirmed == 1) {
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
@@ -224,10 +303,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
         }, 500);
       }
-
       appDispatch({ type: "UPDATE_HISTORY" })
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      setTranslationData([])
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+
+      fetchFileProgress();
     }, onError: (error: any) => {
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -242,59 +335,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
-      const idArray: any = [];
-
-      // Iterate over each selected segment in appState.selectedSegments
-      // appState.selectedSegments.forEach((selectedSegment: any) => {
-      //   propagaionData.forEach((elem: any) => {
-      //     elem.forEach((el: any) => {
-      //       if (el.id !== selectedSegment.id)
-      //         if (el.source === selectedSegment.source && el.propagation === true)
-      //           idArray.push(el.id);
-      //     });
-      //   });
-
-      //   propagaionData.forEach((elem: any) => {
-      //     elem.forEach((el: any) => {
-      //       if (el.id === selectedSegment.id && el.propagation === true) {
-      //         for (let i = 0; i < idArray.length; i++) {
-      //           appState.data.forEach((item: any) => {
-      //             if (item.id === idArray[i] && !item.isLocked) {
-      //               if (
-      //                 selectedSegment.isPropagationOn == 1 &&
-      //                 item.isPropagationOn == 1 &&
-      //                 selectedSegment.isConfirmed === true
-      //               ) {
-      //                 item.tStatusType = 'AP';
-      //                 item.tStatusValue = '';
-      //               }
-      //               // else if (
-      //               //   selectedSegment.isPropagationOn == 1 &&
-      //               //   item.isPropagationOn == 1 &&
-      //               //   selectedSegment.isConfirmed === false
-      //               // ) {
-      //               //   item.tStatusType = '';
-      //               //   item.tStatusValue = '';
-      //               // }
-      //             }
-      //           });
-      //         }
-      //       }
-      //     });
-      //   });
-      // });
-
-      // setData(data);
-
-      // setSave(true);
-      // setLoad(false);
-      // setTranslationData()
-      // appDispatch({type: "COPY_TRANSLATION_DATA_DATA",payload: {data: translationData}});
-
       if (appState.isConfirmed == 1) {
-        // setTimeout(() => {
+
         appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
-        // },1000);
+
       }
 
       if (actionState.trackChanges) {
@@ -304,7 +348,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       appDispatch({ type: "UPDATE_HISTORY" })
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      // if (!appState.updatedSegment?.id) {
+      //   appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+      // }
 
     }, onError: (error: any) => {
       // setSaveErrors(true);
@@ -314,7 +361,40 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       {/* To handle GraphQl errors in SnackBar */ }
       handleError(error);
 
-      // alert(error);
+    }
+  });
+
+  const [clearAllSourceSegment, { loading: loadingClearSegments }] = useMutation(CLEAR_ALL_SEGMENTS, {
+    errorPolicy: 'all',
+    variables: {
+      data: {
+        projectId: headerData?.id,
+        segmentIds: appState.data.map((segment: any) => segment.id) || [],
+        fileId: appState.selectedFile.id,
+        tl: appState.selectedLanguage,
+        isTrackOn: actionState.trackChanges,
+        service: appState.selectedService.code,
+      }
+    },
+    onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+    }, onError: (error: any) => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
+      {/* To handle GraphQl errors in SnackBar */ }
+      handleError(error);
     }
   });
 
@@ -323,6 +403,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         projectId: headerData?.id,
+        segmentIds: appState.data.map((segment: any) => segment.id) || [],
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
@@ -359,8 +440,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
-        start: appState.data[0]?.key,
-        end: appState.data[appState.data.length - 1]?.key
+        start: appState?.data && parseFloat(appState?.data[0]?.key + ""),
+        end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + "")
       }
     },
     onCompleted: (data: any) => {
@@ -422,7 +503,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
-        segmentIds: appState.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? appState.selectedSegments.map((segment: any) => segment.id) : [],
+        segmentIds: selectedObj?.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
         start: appState.data[0]?.key,
@@ -455,7 +536,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   const getCurrentSegment: any = () => {
-    let selected = appState.selectedRow.id;
+    let selected = selectedObj?.selectedRow.id;
     let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;
@@ -464,49 +545,123 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return 0;
   }
 
+
+  const startVal = getQueryParam('start');
+
+  const endVal = getQueryParam('end');
+
+  let startParam: any = null;
+  let endParam: any = null;
+
+  if (typeof startVal != "undefined" && startVal) {
+    startParam = parseInt(startVal);
+  }
+  if (typeof endVal != "undefined" && endVal) {
+    endParam = parseInt(endVal);
+  }
+
+
   const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
     errorPolicy: 'all',
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        key: appState.selectedRow.key,
+        key: selectedObj?.selectedRow.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
+        segmentPayload: {
+          id: searchedId || 0,
+          fileId: +appState.selectedFile.id,
+          projectId: headerData?.id,
+          tl: appState.selectedLanguage,
+          perPage: rowsPerPage,
+          currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
+          source: appState.searchFilters?.source,
+          target: appState.searchFilters?.target,
+          caseSensitive: appState.searchFilters?.case,
+          segmentFilters: appState.segmentFilters,
+          start: startParam,
+          end: endParam
+        }
       }
     },
     onCompleted: (data: any) => {
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
       if (data.mergeSegment.error !== "") {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
       } else {
-        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 2
-          });
-        } else {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 1
-          });
-        }
-        // To unselect first segment after loader:
-        appDispatch({ type: "UNSET_SELECTED", })
-      }
 
+        let mergedData: any = [];
+        let segments = data.mergeSegment.segmentsResponse.segments
+        segments.forEach((segments: any, idx: number) => {
+          let segmentCount = 1;
+          if (currentPage === 1) {
+            segmentCount = currentPage * (idx + 1);
+          } else {
+            segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+          }
+          let segments_data = {
+            id: segments?.sSegmentId,
+            key: segments?.key,
+            segmentCount: segmentCount,
+            isPropagationOn: segments.isPropagationOn,
+            source: segments.source,
+            sourcePlain: segments.sourcePlain,
+            target: segments.target,
+            state: segments.state,
+            isLocked: segments.isLocked,
+            tSegmentId: segments.tSegmentId,
+            sSegmentId: segments.sSegmentId,
+            tl: appState.selectedLanguage,
+            tStatusType: segments.tStatusType,
+            tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+          }
+          mergedData.push(segments_data)
+        });
+
+
+        if (data.mergeSegment?.sourceSegmentId && data.mergeSegment?.key) {
+          handleSelect({ id: data.mergeSegment?.sourceSegmentId, key: data.mergeSegment?.key, data: mergedData, segmentFilters: appState.segmentFilters });
+        }
+
+        setTimeout(() => {
+          appDispatch({
+            type: 'CONVERT_DATA',
+            isFromReplace: false,
+            replacedData: [],
+            pagination: data.mergeSegment.segmentsResponse.pagination,
+            searchCounts: data.mergeSegment.segmentsResponse.searchCounts,
+            segments: data.mergeSegment.segmentsResponse.segments,
+            rowsPerPage: rowsPerPage
+          })
+        }, 500);
+
+
+
+      }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
       {/* To handle GraphQl errors in SnackBar */ }
       handleError(error);
     }
   });
 
+  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
   useEffect(() => {
-    setPreTranslateStatus(headerData?.tmProgress)
-  }, [headerData?.tmProgress])
+    // Runs after each GetFileProgress update (tmInProgress).
+    // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
+    const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
+    if (prevTmProgressRef.current === 1 && currentTmProgress === 0) {
+      setShowConfirm(true);
+    }
+    prevTmProgressRef.current = currentTmProgress;
+    setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
+
+  }, [tmInProgress])
 
   useEffect(() => {
     setVisibleNotifications({
@@ -516,15 +671,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
 
-  const notifications = [
-    { key: 'mtConverted', text: t('translationTable.mtInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.mtConverted },
-    { key: 'tmInProgress', text: t('translationTable.tmInProgress'), condition: !visibleNotifications.dispatchJob && visibleNotifications.tmInProgress },
-    { key: 'dispatchJob', text: t('translationTable.dispatchThisJob'), condition: visibleNotifications.dispatchJob },
-  ];
+
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
-      console.log('init',process.env.REACT_APP_MERCURE_ENDPOINT);
 
       // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
       // console.log('topic',topic);
@@ -537,22 +687,29 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       //   setPreTranslateStatus(0);
       // };
 
-        const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
-        url.searchParams.append('topic', 'preTranslateStatus/' + appState.selectedFile.id+appState.selectedLanguage);
-        const eventSource = new EventSource(url);
-        // The callback will be called every time an update is published
-        eventSource.onmessage = () => {
+      const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
+      url.searchParams.append('topic', 'preTranslateStatus/' + appState.selectedFile.id + appState.selectedLanguage);
+      const eventSource = new EventSource(url);
+      // The callback will be called every time an update is published
+      eventSource.onmessage = () => {
 
-            console.log("event: mercure");
-            setPreTranslateStatus(0);
-            // fetchAndHandleData()
-        };
+        console.log("event: mercure");
+        setPreTranslateStatus(0);
+        // fetchAndHandleData()
+      };
     }
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
 
+  // useEffect(() => {
+  //   actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+  //   if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
+  //     handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
+  //   }
+  // }, [translationData]);
+
   useEffect(() => {
-    if (appState.selectedSegments.length > 1) {
+    if (selectedObj?.selectedSegments.length > 1) {
       applyMachineTranslationOnAllPages();
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     }
@@ -566,6 +723,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [appState.hitCopyAllPages]);
 
   useEffect(() => {
+    if (appState.hitClearAllSegments == 1 || appState.hitClearAllSegments == 2) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      clearAllSourceSegment();
+    }
+  }, [appState.hitClearAllSegments]);
+
+  useEffect(() => {
+    if (appState.hitConfirmAllSegments == 1 || appState.hitConfirmAllSegments == 2) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      handleConfirmSegments();
+    }
+  }, [appState.hitConfirmAllSegments]);
+
+
+  useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
 
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
@@ -573,183 +745,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       createPreTranslation();
     }
   }, [appState.hitPreTranslationAllPages]);
-
-  // To handle WhiteSpace with ZeroWidthSpace
-
-  useEffect(() => {
-    // Iterate over all rows in the data
-    appState.data.forEach((row: any) => {
-      const selectedRow = document.getElementById('custom-editor' + row.id);
-
-      if (selectedRow) {
-        let updatedContent = selectedRow.innerHTML;
-
-        // Parse the stored positions of Zero-Width Spaces
-        let originalZWSPositions = JSON.parse(selectedRow.getAttribute('data-zws-positions') || '[]');
-
-        if (actionState.showWhiteSpace) {
-          // If whiteSpace is ON, replace Zero-Width Spaces with normal spaces and track positions
-          if (originalZWSPositions.length === 0) {
-            // Track positions of Zero-Width Spaces
-            let tempContent = updatedContent;
-            originalZWSPositions = [];
-
-            // Find and replace Zero-Width Spaces with normal spaces, storing the positions
-            updatedContent = updatedContent.replace(/&#8203;|&#x200B;|&ZeroWidthSpace;|\u200B|\uFEFF/g, (match, offset) => {
-              originalZWSPositions.push(offset);
-              return ' '; // Replace with a normal space
-            });
-
-            // Store the positions of the replaced Zero-Width Spaces in the row's attribute
-            selectedRow.setAttribute('data-zws-positions', JSON.stringify(originalZWSPositions));
-          }
-
-          // Mark the row as modified so we know it has been processed
-          selectedRow.setAttribute('data-modified', 'true');
-        } else {
-          // If whiteSpace is OFF, revert spaces back to Zero-Width Spaces based on stored positions
-          if (selectedRow.getAttribute('data-modified') === 'true') {
-            // Convert spaces back to Zero-Width Spaces only at stored positions
-            let splitContent = updatedContent.split('');
-
-            originalZWSPositions.forEach((pos: any) => {
-              if (splitContent[pos] === ' ') {
-                splitContent[pos] = '&#8203;'; // Revert to Zero-Width Space
-              }
-            });
-
-            // Join the content back into a string
-            updatedContent = splitContent.join('');
-
-            // Clear the ZWS positions attribute after reverting
-            selectedRow.setAttribute('data-zws-positions', '[]');
-
-            // Mark the row as unmodified after reverting
-            selectedRow.setAttribute('data-modified', 'false');
-          }
-        }
-
-        // Update the row's innerHTML with the modified content
-        selectedRow.innerHTML = updatedContent;
-      }
-    });
-  }, [actionState.showWhiteSpace, appState.selectedRow.id]);
-
-  useEffect(() => {
-    appState.data.forEach((row: any) => {
-      const selectedRow: any = document.getElementById('custom-editor' + row.id);
-
-      // Function to traverse and update text nodes dynamically
-      function updateContent() {
-        traverseAndUpdate(selectedRow, actionState.showWhiteSpace);
-      }
-
-      // Helper function to recursively traverse and update text and <br> nodes
-      function traverseAndUpdate(node: Node, showWhiteSpace: boolean) {
-        const childNodes = Array.from(node.childNodes); // Create a copy to avoid live NodeList issues
-
-        childNodes.forEach((child) => {
-          if (child.nodeType === Node.TEXT_NODE) {
-            let textContent = child.nodeValue || '';
-
-            if (showWhiteSpace) {
-              textContent = textContent.replace(/\n/g, '↵\n');
-            } else {
-              textContent = textContent.replace(/↵/g, '');
-            }
-
-            child.nodeValue = textContent;
-          } else if (child.nodeType === Node.ELEMENT_NODE) {
-            if (child.nodeName === 'BR') {
-              // Check if <br> is the last child and no text follows it
-              const isLastChild = child === node.lastChild;
-              const nextSiblingIsEmptyText = child.nextSibling && child.nextSibling.nodeType === Node.TEXT_NODE && !child.nextSibling.nodeValue?.trim();
-
-              // Only add ↵ before <br> if it's not at the end of the content
-              if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
-                if (
-                  !(child.previousSibling &&
-                    child.previousSibling.nodeType === Node.TEXT_NODE &&
-                    child.previousSibling.nodeValue?.endsWith('↵'))
-                ) {
-                  const arrowText = document.createTextNode('↵');
-                  node.insertBefore(arrowText, child);
-                }
-              } else {
-                // Remove ↵ if whitespace is off
-                if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
-                  const prevText = child.previousSibling.nodeValue || '';
-                  child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
-                }
-              }
-            } else {
-              traverseAndUpdate(child, showWhiteSpace);
-            }
-          }
-        });
-      }
-
-      // Function to save the cursor position
-      function saveCaretPosition() {
-        const selection: any = window.getSelection();
-        if (!selection.rangeCount) return null;
-        const range = selection.getRangeAt(0);
-
-        return {
-          range,
-          startContainer: range.startContainer,
-          startOffset: range.startOffset,
-          endContainer: range.endContainer,
-          endOffset: range.endOffset,
-        };
-      }
-
-      // Function to restore the cursor position
-      function restoreCaretPosition(caretPosition: any) {
-        if (!caretPosition) return;
-
-        const selection: any = window.getSelection();
-        selection.removeAllRanges();
-
-        const newRange = document.createRange();
-        newRange.setStart(caretPosition.startContainer, caretPosition.startOffset);
-        newRange.setEnd(caretPosition.endContainer, caretPosition.endOffset);
-
-        selection.addRange(newRange);
-      }
-
-      // Event listener for input changes to update the content dynamically
-      function handleInputChange(event: InputEvent) {
-        const caretPosition = saveCaretPosition(); // Save the caret position before DOM updates
-
-        if (event.inputType === 'insertParagraph') {
-          const selection = window.getSelection();
-          const range = selection?.getRangeAt(0);
-          const container = range?.commonAncestorContainer;
-
-          if (container && selectedRow.contains(container)) {
-            // Ensure caret moves correctly to the new line
-            range?.collapse(false);
-          }
-        }
-
-        // Update content to ensure correct display of ↵
-        updateContent(); // Update the content with new ↵ on real-time line breaks
-
-        restoreCaretPosition(caretPosition); // Restore the caret position after updates
-      }
-
-      selectedRow.addEventListener('input', handleInputChange);
-
-      // Initial content update when the page loads
-      updateContent();
-
-      // Clean up event listener on unmount
-      return () => {
-        selectedRow.removeEventListener('input', handleInputChange);
-      };
-    });
-  }, [actionState.showWhiteSpace]);
 
   useEffect(() => {
     if ((appState.data && appState.selectedService.code && appState.selectedService.code.toLowerCase() === 'proofreading' && !actionState.trackChanges)) {
@@ -764,7 +759,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         projectId: headerData?.id,
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
-        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3) ? "accept" : "reject"
+        type: (appState.hitTrackChanges === 1 || appState.hitTrackChanges === 3) ? "accept" : "reject",
+        segmentsIds: appState.acceptRejectCurrentPage == 1 ? appState.data.map((segment: any) => segment.id) : [],
       }
     },
     onCompleted: (data: any) => {
@@ -793,7 +789,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     const handlePaginationShortcut = (event: KeyboardEvent) => {
       const code = event?.keyCode;
-      const { currentPage, totalPages }: any = appState?.pagination[0];
+      const { currentPage, totalPages }: any = appState?.pagination;
 
       if (currentPage && totalPages) {
         if ((code === 38 || code === 40) && (event?.ctrlKey || event.metaKey) && totalPages > 1) {
@@ -845,6 +841,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appDispatch({ type: "FILTERS", payload: { queryExecute: false, source: value, target: '', case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
       }
 
+      const replacedSegIds: any = [...replacedSegments];
+
       appState.data.forEach((row: any) => {
         if (replacedData.find((item: any) => item.target !== row.target && item.sSegmentId === row.id)) {
 
@@ -852,23 +850,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const doc = document.getElementById('custom-editor' + row.id);
           if (doc) {
-            doc.innerHTML = translatedText;
+            doc.innerHTML = renderTags(translatedText);
           }
           row.target = translatedText;
           row.state = "draft";
           row.isConfirmed = false;
+          replacedSegIds.push(row.id)
         }
       })
 
+      setReplacedSegments("custom-editor" + replacedSegIds)
+
       appDispatch({
         type: 'CONVERT_DATA',
-        payload: appState.data,
+        isFromReplace: true,
+        replacedData: appState.data,
         pagination: data.replaceSegmentTranslation.getFileSegmentsByLanguage.pagination,
         searchCounts: data.replaceSegmentTranslation.getFileSegmentsByLanguage.searchCounts,
         segments: data.replaceSegmentTranslation.getFileSegmentsByLanguage.segments,
+        rowsPerPage: rowsPerPage
       })
-
-
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -926,15 +927,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const LightTooltip = withStyles((theme: Theme) => ({
-    tooltip: {
-      backgroundColor: theme.palette.common.white,
-      color: '#494949',
-      border: '1px solid #E0E0E0',
-      fontSize: 12,
-      margin: '2px 0'
-    },
-  }))(Tooltip);
+  // const LightTooltip = withStyles((theme: Theme) => ({
+  //   tooltip: {
+  //     backgroundColor: theme.palette.common.white,
+  //     color: '#494949',
+  //     border: '1px solid #E0E0E0',
+  //     fontSize: 12,
+  //     margin: '2px 0'
+  //   },
+  // }))(Tooltip);
 
   const LightTooltipError = withStyles((theme: Theme) => ({
     tooltip: {
@@ -946,9 +947,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     },
   }))(Tooltip);
 
-  const handleModalClose = () => {
-    setOpen(false);
-  };
 
   // useEffect(() => {
   //   let userAgent = navigator.userAgent;
@@ -1016,10 +1014,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // }, [value, targetValue, markOption.caseSensitive])
 
   useEffect(() => {
-    setTranslationData(appState.data);
+    // setTranslationData([]);
+    setTimeout(() => {
+      setTranslationData(appState.data);
+
+      // console.log('appState.data', appState.data);
+    }, 500);
     checkPropagation();
-    appDispatch({ type: "RESET_HISTORY" })
-  }, [appState.data]);
+    // appDispatch({ type: "RESET_HISTORY" })
+
+    if (appState.isConfirmed != 1 && appState.ignoreScroll != 1) {
+      setScrollTopState(0);
+
+      appDispatch({ type: "RESET_IGNORE_SCROLL" })
+    }
+  }, [appState.data, appState.selectedLanguage]);
+
 
   useEffect(() => {
     actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
@@ -1028,17 +1038,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
 
     // To focus the selected segment after clearing filters:
-    const rowId = translationData.find((item: any) => item.key === appState.selectedKey)?.id;
+    const rowId = translationData.find((item: any) => item.key === selectedObj?.selectedKey)?.id;
     const selectedSegment = document.getElementById('custom-editor' + rowId);
     if (selectedSegment) {
-      selectedSegment.scrollIntoView({
-        behavior: 'smooth', // Optional: smooth scrolling
-        block: 'center',    // Scrolls the element to the center of the viewport
-        inline: 'nearest',  // Horizontal alignment (use 'nearest' to avoid unnecessary horizontal scrolling)
-      });
+
+      // selectedSegment.scrollIntoView({
+      //   behavior: 'smooth', // Optional: smooth scrolling
+      //   block: 'center',    // Scrolls the element to the center of the viewport
+      //   inline: 'nearest',  // Horizontal alignment (use 'nearest' to avoid unnecessary horizontal scrolling)
+      // });
+
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === selectedObj?.selectedKey);
+      const targetScrollTop = selectedRowIndex * rowHeight;
+      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedKey);
+      const firstPageCount: any = appState.data[visibleCount];
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key) && containerRef.current) {
+        setScrollTopState(targetScrollTop);
+        if (container) {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth', // Optional for smooth scrolling
+          });
+        }
+      }
+
       selectedSegment.focus();
     }
-
   }, [translationData]);
 
   // useEffect(() => {
@@ -1055,14 +1082,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   }, [actionState.trackChanges]);
 
-  useEffect(() => {
-    setTranslationData([]);
-    setTimeout(() => {
-      setTranslationData(appState.data);
-    }, 1000);
 
-    checkPropagation();
-  }, [appState.data, appState.selectedLanguage]);
 
   useEffect(() => {
     // console.log("-->", appState.filters);
@@ -1073,14 +1093,61 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       setShow(false);
       setRestrictSave(false);
     };
-
-    document.addEventListener("click", handleClick);
+    if (document)
+      document.addEventListener("click", handleClick);
     // document.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("click", handleClick);
       document.removeEventListener("contextmenu", handleContextMenu);
     };
   }, [show]);
+
+  useEffect(() => {
+    if (appState.translationDataLoading === false && appState.data && selectedObj?.selectedRow) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === selectedObj?.selectedRow?.id);
+      const targetScrollTop = selectedRowIndex * rowHeight;
+      const selectedRow: any = appState.data.find((row: any) => row.id === selectedObj?.selectedRow.id);
+      const firstPageCount: any = appState.data[visibleCount];
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && (selectedRow?.key > firstPageCount?.key) && containerRef.current) {
+        // setScrollTopState(targetScrollTop);
+        if (container) {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth', // Optional for smooth scrolling
+          });
+        }
+      }
+
+      appDispatch({
+        type: "SET_UPDATED_SEGMENT",
+        payload: {}
+      })
+    }
+
+  }, [appState.translationDataLoading]);
+
+  const handleScroll = useCallback(() => {
+    if (containerRef && containerRef.current) {
+      const newScrollTop = containerRef.current.scrollTop;
+      setScrollTopState(newScrollTop);
+    }
+  }, []);
+
+  // Effect for scroll event listener
+  useEffect(() => {
+    const container = containerRef.current;
+    if (container) {
+      container.addEventListener('scroll', handleScroll);
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const temp = appState.addNewTerm;
@@ -1097,9 +1164,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitSearchFilters == 1 || appState.hitSearchFilters == 2) {
       handleSearchFilters(1);
-      // handleClearFilters(1);
     }
-    // console.log("-->", appState.filters);
   }, [appState.hitSearchFilters]);
 
   const normalizePozition = (mouseX: any, mouseY: any) => {
@@ -1145,14 +1210,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleContextMenu = useCallback(
-    // (event) => {
     (event: { preventDefault: () => void; pageX: any; pageY: any; }) => {
 
       event.preventDefault();
 
       let cordinates: any = normalizePozition(event.pageX, event.pageY);
-
-      // alert(event.pageY)
 
       setAnchorPoint({ x: cordinates.normalizedX, y: cordinates.normalizedY });
 
@@ -1162,7 +1224,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       getCursorPosition(event);
     },
-    [setAnchorPoint, appState.selected, lock, restrictSave]
+    [setAnchorPoint, selectedObj?.selected, lock, restrictSave]
   );
 
   const cleanSave = (docContent: any) => {
@@ -1183,27 +1245,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return newContent.documentElement.outerHTML;
   }
 
-  const getQueryParam = (parameterName: any) => {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return urlSearchParams.get(parameterName);
-  };
-
-  const startVal = getQueryParam('start');
-
-  const endVal = getQueryParam('end');
-
-  let startParam: any = null;
-  let endParam: any = null;
-
-  if (typeof startVal != "undefined" && startVal) {
-    startParam = parseInt(startVal);
-  }
-  if (typeof endVal != "undefined" && endVal) {
-    endParam = parseInt(endVal);
-  }
-
-  const handleConfirmSegments = (rows: any) => {
-    const rowsToConfirm = rows.map((row: any) => row.id);
+  const handleConfirmSegments = () => {
+    // const rowsToConfirm = rows.map((row: any) => row.id);
     const projectId = getQueryParam('projectId');
     const targetLanguage = getQueryParam('tl');
     const service = getQueryParam('type');
@@ -1213,10 +1256,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         await ConfirmSegments({
           variables: {
             data: {
-              segmentIds: rowsToConfirm,
+              segmentIds: appState.data.map((segment: any) => segment.id) || [],
               tl: targetLanguage?.toString(),
               projectId: headerData?.id || projectId?.toString(),
-              state: service === 'proofreading' ? 'reviewed' : 'translated'
+              state: appState.mtpeService ? 'translated' : service === 'proofreading' ? 'reviewed' : 'translated'
             }
           }
         });
@@ -1233,27 +1276,27 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
 
     // Conditionally handle confirm all or confirm 5 or more segments
-    if (flag === 2) {
-      handleConfirmSegments(rows);
-      return;
-    }
+    // if (flag === 2) {
+    //   handleConfirmSegments(rows);
+    //   return;
+    // }
 
     let data: any[] = [];
     let target1;
     if (Array.isArray(rows)) {
       // For Multiple Segments Save
       rows.map((row: ISegment) => {
-        let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML;
-        let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+        let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML || row.target;
+        let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent || row.target;
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
         // Remove <mark> tags
-        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+        docContent = docContent?.replace(/<\/?mark[^>]*>/g, "");
 
-        docContent = docContent.replace(/\u21B5/g, "");
+        docContent = docContent?.replace(/\u21B5/g, "");
 
-        textContent = textContent.replace(/\u21B5/g, "");
+        textContent = textContent?.replace(/\u21B5/g, "");
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
@@ -1286,8 +1329,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || " ";
-      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent;
+      let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
+      let textContent: any = document?.getElementById("custom-editor" + rows?.id)?.textContent || rows?.target;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1296,11 +1339,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // });
 
         // Remove <mark> tags
-        docContent = docContent.replace(/<\/?mark[^>]*>/g, "");
+        docContent = docContent?.replace(/<\/?mark[^>]*>/g, "");
 
-        docContent = docContent.replace(/\u21B5/g, "");
+        docContent = docContent?.replace(/\u21B5/g, "");
 
-        textContent = textContent.replace(/\u21B5/g, "");
+        textContent = textContent?.replace(/\u21B5/g, "");
 
         docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
@@ -1327,7 +1370,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           end: endParam,
         });
 
-        if (!changedRows.includes(rows.id)) {
+        if (!changedRows.includes(rows?.id)) {
           setChangedRows([...changedRows, rows.id]);
         }
 
@@ -1336,32 +1379,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
       setSave(false);
       setLoad(true);
-      // setTimeout(() => {
-      //   SaveSegments({ variables: { data: data } })
-      //     .then(() => {
-      //       // Save is successful, reset the list of changed rows
-      //       if (!Array.isArray(rows)) {
-      //         setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
-      //       }
-      //       setChangedRows([]);
-      //     })
-      //     .catch((error: any) => {
-      //       console.error('Save error:', error);
-      //       if (!Array.isArray(rows)) {
-      //         setSaveErrors(prevSaveErrors => [...prevSaveErrors, rows.id]);
-      //       }
 
-      //     });
-      //   setSave(true);
-      //   setLoad(false)
-      // }, 500);
+      data = data.map(item => ({
+        ...item,
+        target: item.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'),
+      }));
 
       const saveData = async () => {
         try {
           await SaveSegments({ variables: { data } });
           // Save is successful, reset the list of changed rows
           if (!Array.isArray(rows)) {
-            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
+            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows?.id));
           }
           setChangedRows([]);
           setSave(true);
@@ -1411,35 +1440,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setDraft(!draft);
   }
 
-  function getCurrentCursorPosition(selection: any): number {
-    let currentPosition = 0;
-    if (selection && selection.rangeCount > 0) {
-      const range = selection.getRangeAt(0);
-      const preSelectionRange = range.cloneRange();
-      preSelectionRange.selectNodeContents(range.commonAncestorContainer);
-      preSelectionRange.setEnd(range.startContainer, range.startOffset);
-      currentPosition = preSelectionRange.toString().length;
-    }
-    return currentPosition;
-  }
-
-  const setCorrectCursorPosition = (rowId: any, rowHTML: any) => {
-    const currentRow: any = document.getElementById('custom-editor' + rowId);
-    if (currentRow && rowHTML.length === 1) {
-      currentRow.innerHTML = rowHTML;
-      const selection: any = window.getSelection();
-      const range: any = selection.getRangeAt(0);
-      selection.removeAllRanges();
-      range.setStart(currentRow.firstChild, 1);
-      range.setEnd(currentRow.firstChild, 1);
-      selection.addRange(range);
-    }
-  }
-
   const handleInput = (
     e: any,
     row: ISegment
   ) => {
+
     if (row.isLocked === false) {
       let rowHTML: any;
       let rowState: any;
@@ -1485,96 +1490,35 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         } else if (row.tStatusType === 'HM') {
           row.tStatusType = 'cTM';
         }
-
-        // if (keyCode === 32 && keyName === " " && actionState.showWhiteSpace) {
-        //   rowHTML = e?.target.innerHTML.replace(/(\s+|&nbsp;)/g, '•');
-        // }
-        // else {
         rowHTML = e?.target.innerHTML;
-        // }
       }
       else {
-        // if (actionState.showWhiteSpace) {
-        //   rowHTML = row.target.replace(/(\s+|&nbsp;)/g, '•');
-        // }
-        // else {
         rowHTML = renderTags(row.target);
-        // }
       }
 
       rowHTML = rowHTML.replace(/<font[^>]*>(.*?)<\/font>/g, '$1').replace(/<strike[^>]*>|<\/strike>/g, '').replace(/<u[^>]*>|<\/u>/g, '');
-      // rowHTML = actionState.trackChanges ? rowHTML : rowHTML.replace(/<ins[^>]*>|<\/ins>/g, '');
       rowState = row.state;
-      // setCorrectCursorPosition(row.id, rowHTML);
+
+      // const tempRow = row;
+
+      // let newTranslationData = translationData.map((item: any) =>
+      //   item.id === row.id ? { ...row, target: rowHTML } : item // Update the row with matching id
+      // );
+      // setTranslationData(newTranslationData); // Update state with modified array
+
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
         row.tStatusValue = "";
       }
 
-      // const idArray: any = [];
-      // propagaionData.forEach((elem: any) => {
-      //   elem.forEach((el: any) => {
-      //     if (el.id !== row.id)
-      //       if (el.source === row.source && el.propagation === true)
-      //         idArray.push(el.id);
-      //   });
-      // });
-      // if (idArray.length !== 0)
-      //   propagaionData.forEach((elem: any) => {
-      //     elem.forEach((el: any) => {
-      //       if (el.id === row.id && el.propagation === true) {
-      //         for (let i = 0; i < idArray.length; i++) {
-      //           // if (idArray[i] !== row.id) {
-      //           appState.data.forEach((item: any) => {
-      //             if (item.id === idArray[i] && !item.isLocked) {
-      //               let editorHTML = document.getElementById(
-      //                 "custom-editor" + idArray[i]
-      //               );
-      //               if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-      //                 // console.log("rowState: ", rowState, "   ", "rowHTML: ", rowHTML)
-      //                 editorHTML.innerHTML = rowHTML;
-      //                 item.target = rowHTML;
-      //                 item.state = rowState;
-      //                 item.tStatusType = row.tStatusType;
-      //                 item.tStatusValue = row.tStatusValue;
-      //                 // console.log("row.id = ", item.id, ", row.target = ", item.target);
-      //               }
-      //             }
-      //           });
-      //           // }
-      //         }
-      //       }
-      //     });
-      //   });
-
-      // if ((keyCode === 32 && keyName === " " && actionState.showWhiteSpace) || (e === "fromTM" && actionState.showWhiteSpace)) {
-      //   const currentRow: any = document.getElementById('custom-editor' + row.id);
-      //   if (currentRow) {
-      //     const selection: any = window.getSelection();
-      //     const range: any = document.createRange();
-      //     const currentPosition: number = getCurrentCursorPosition(selection);
-      //     currentRow.innerHTML = rowHTML;
-
-      //     if (!(e === "fromTM" && actionState.showWhiteSpace)) {
-      //       range?.setStart(currentRow.childNodes[0], currentPosition);
-      //       range?.collapse(true);
-      //       selection?.removeAllRanges();
-      //       selection?.addRange(range);
-      //     } else {
-      //       // alert('sdsd');
-      //       translationData.forEach((el: ISegment) => {
-      //         let targetDoc: any = document.getElementById('custom-editor' + el.id);
-      //         let sourceDoc: any = document.getElementById('source-td' + el.id);
-      //         if (targetDoc || sourceDoc) {
-      //           targetDoc.innerHTML = targetDoc?.textContent?.replace(/\ /g, "•");
-      //           sourceDoc.innerHTML = sourceDoc?.textContent?.replace(/\ /g, "•");
-      //         }
-      //       });
-      //       // actionDispatch({type: "WHITE_SPACES", payload: translationData});
-      //     }
-      //   }
-      // }
+      setTimeout(() => {
+        setTranslationData((prevRows: any) =>
+          prevRows.map((item: any) =>
+            item.id === row.id ? { ...item, target: rowHTML, state: rowState, tStatusType: row.tStatusType, tStatusValue: row.tStatusValue } : item
+          )
+        );
+      }, 500);
 
       if (rowHTML === row.source)
         onSaveSegments(row, 1)
@@ -1585,9 +1529,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         let redoFound = lastRedoH && lastRedoH.history === rowHTML;
         let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
-        //&& row.tStatusType !== "MT"
-
         if (!redoFound && !undoFound) {
+
           appDispatch({
             type: "ADD_HISTORY",
             payload: {
@@ -1618,46 +1561,46 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
-    let selected_data = translationData.filter((element: any) => element.id === selected);
-    let para = flag === 't' ? selected_data[0]?.target : selected_data[0]?.source;
-    const text: any = window.getSelection()?.toString();
-    let onRightClickData = text ? text : para;
+
     let res: any
     if (!exec.includes("machineTranslation")) {
       res = await RightClickFunction(
         exec,
         translationData,
         targetDivContent,
-        onRightClickData,
         selected,
-        flag,
         checkPropagation,
         appState,
         appDispatch,
-        setNotConfirmed
+        setNotConfirmed,
+        selectedObj,
+        handleSelect
       );
       if (res && res.length > 0) {
         setTranslationData(res);
-        let result = res.filter((row: any) => row.id === selected || appState.selectedSegments.some((item: any) => item.id === row.id));
-        if (result[0]) { //  && result[0]?.target
-          handleInput('isForState', result[0]);
+        let result = res.filter((row: any) => row.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === row.id));
+        if (result[0]) {
+          // we are commenting this line as it does not allow editor to rerender the state changes instantly but works on scroll.
+          // handleInput('isForState', result[0]);   // Hamid Ali - 19 months ago [Auto Translation and Key Term]
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
           }
-
+          if (exec === 'lock') {
+            setRenderLock(!renderLock);
+          }
         }
       }
     }
     else {
-      const selectedRow = translationData.find((row: any) => row.id === appState.selectedRow.id);
+      const selectedRow = translationData.find((row: any) => row.id === selectedObj?.selectedRow.id);
       let tl = selectedRow?.tl;
       let source = selectedRow?.source;
 
-      if (tl && source && !exec.includes("all") && (appState.selectedSegments.length === 1 || exec.includes("1"))) {
-        setLastFocusedRow(selectedRow.id);
+      if (tl && source && !exec.includes("all") && (selectedObj?.selectedSegments.length === 1 || exec.includes("1"))) {
+        setLastFocusedRow(selectedRow?.id);
         GetSegmentTranslations({
           variables: {
-            segmentId: appState.selectedRow.id,
+            segmentId: selectedObj?.selectedRow.id,
             sourceText: source,
             tl: appState.selectedLanguage,
             projectId: headerData?.id,
@@ -1709,7 +1652,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (selected === 0) {
       appDispatch({
         type: "SELECTED",
-        payload: { handleProp: handleInput, handleSav: onSaveSegments, menuData: menuData, isTrackChanges: actionState.trackChanges, currentPage: currentPage },
+        payload: { handleProp: handleInput, handleSav: onSaveSegments, focus: selectedObj?.selectedRow?.id, menuData: menuData, isTrackChanges: actionState.trackChanges, currentPage: currentPage },
       });
     }
   };
@@ -1718,24 +1661,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e: React.ChangeEvent<HTMLInputElement>,
     row: ISegment
   ) => {
-    handlePropagation();
-
-    // appState.selected = row.id;
-
-    setSelected(row.id);
-    //  alert(abc)
-    // setOnRightClickData(row.target);
-    setIsLocked(row.isLocked);
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
-    // element?.addEventListener("paste", function (e: any) {
-    //   var text = e.clipboardData.getData("text/plain");
-    //   document.execCommand("insertHTML", false, renderTags(text));
-    //   e.preventDefault();
-    // });
-    let oldUndoH = [...appState.undoHistory];
-    let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
-    // if (findRow === undefined) {
+
+    // fault
+    handlePropagation();
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
@@ -1746,14 +1676,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         tStatusValue: row.tStatusValue,
       },
     });
-    // }
+    setSelected(row.id);
+    setFirstSelectedRow(row);
+
+    setIsLocked(row.isLocked);
     setFlag("t");
 
+    // fault:
     // Multiple Selection
-    appDispatch({
-      type: 'MULTIPLE_SELECTION', payload: [row]
-    });
-    setFirstSelectedRow(row);
+    // appDispatch({
+    //   type: 'MULTIPLE_SELECTION', payload: [row]
+    // });
+
+
   };
 
   const handleFocusRowId = (
@@ -1761,7 +1696,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     handlePropagation();
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setSelected(row.id);
 
     setIsLocked(row.isLocked);
@@ -1792,7 +1727,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     handlePropagation();
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setSelected(row.id);
 
     setIsLocked(row.isLocked);
@@ -1823,10 +1758,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     handlePropagation();
-    appDispatch({
-      type: "SET_SELECTED", payload: [row.id, row.key]
-    });
-    // appState.selected = row.id;
+    // appDispatch({
+    //   type: "SET_SELECTED", payload: [row.id, row.key]
+    // });
+
+
+    handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+    // selectedObj?.selected = row.id;
     setSelected(row.id);
     setIsLocked(row.isLocked);
 
@@ -1855,7 +1793,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e: any,
     row: ISegment
   ) => {
-    // appState.selected = row.id;
+    // selectedObj?.selected = row.id;
     setFlag("s");
     setSelected(row.id);
     setIsLocked(row.isLocked);
@@ -1872,7 +1810,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     let findRow = oldUndoH.find((undoH) => undoH.id === row.id);
     if (findRow === undefined) {
       let rowHtml: any = document.getElementById("custom-editor" + row.id);
-      // alert('s');
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
@@ -1907,8 +1844,14 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }
 
   const handleTextMarking = (selector: any, value: any, options: any) => {
-    var context = document.querySelectorAll(selector);
-    var instance = new Mark(context);
+    var context: any = document.querySelectorAll(selector);
+    var filteredContext: any = Array.from(context).filter((element: any) => {
+      // Get the element ID and check if it's in the replacedSegments array
+      const elementId: any = element.id;
+      return !replacedSegments.includes(elementId);
+    });
+
+    var instance = new Mark(filteredContext);
     instance.unmark({
       done: function () {
         if (value !== "")
@@ -1971,7 +1914,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       projectId: headerData.id,
       fileId: appState.selectedFile.id,
       isReplaceAll: false,
-      caseSensitive: false,
+      caseSensitive: caseSensitive,
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
@@ -2020,7 +1963,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       projectId: headerData.id,
       fileId: appState.selectedFile.id,
       isReplaceAll: true,
-      caseSensitive: false,
+      caseSensitive: caseSensitive,
       find: targetValue,
       tl: appState.selectedLanguage,
       replace: replaceValue,
@@ -2078,7 +2021,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     setTempPage(1);
 
-    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    setReplacedSegments([]);
+
+    setTimeout(() => {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    }, 500);
 
     appDispatch({ type: "FILTERS", payload: { queryExecute: true, source: value, target: targetValue, case: caseSensitive, isEmpty: (appState.hitSearchFilters == 1) } });
 
@@ -2091,14 +2038,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       WebkitUserModify: "read-only",
     };
   };
-
-  if (error) {
-    console.log('error ==>', error?.message);
-
-    return <div>
-      Error {error?.message}
-    </div>
-  }
 
   const handleChange = (event: any, textType: any) => {
     if (textType === 's') {
@@ -2127,9 +2066,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.preventDefault();
     } else if (!row.isLocked) {
       // After the tag is dropped
+
       appDispatch({
-        type: "TAG_DROPPED", payload: row.id
+        type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
+
+
+      setTimeout(() => {
+        handleInput(event, row);
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+        appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
+        onSaveSegments(row, 1);
+      }, 500);
+
     }
   };
 
@@ -2153,7 +2102,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(event, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+      TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
         setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
     }
     else {
@@ -2163,15 +2112,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const handleCopySourceToTarget = (row: any) => {
     if (appState.selectedService.isAssigned !== 0 && !row.isLocked) {
-      appDispatch({ type: 'COPY', payload: appState });
+      const selected_obj = { selectedKey: row.key, selected: row.id, selectedRow: row, selectedSegments: [row] }
+      appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj: selected_obj } });
 
-      let rowHtmlVal: any = document.getElementById("custom-editor" + appState.selectedRow.id);
+      let rowHTML: any = "";
+      if (rowHTML) {
+        rowHTML = document.getElementById("custom-editor" + row.id);
+      }
 
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: row.id,
-          history: rowHtmlVal.innerHTML,
+          history: rowHTML?.innerHTML,
           state: row.state,
           tStatusType: row.tStatusType,
           tStatusValue: row.tStatusValue,
@@ -2182,11 +2135,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleIconClick = (row: any) => {
-    appDispatch({
-      type: "SET_SELECTED",
-      payload: [row.id, row.key],
-    });
-
+    handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
     // Using a setTimeout to ensure the state is updated before calling the function
     setTimeout(() => handleCopySourceToTarget(row), 0);
   };
@@ -2195,7 +2144,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e.preventDefault();
     const text: any = e.clipboardData.getData('text/plain');
 
-    if (text !== "") {
+    if (text !== "" && !row.isLocked) {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
       const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2253,12 +2202,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       const selectedRow = document.getElementById('custom-editor' + row.id);
+      updateSegmentTarget(row);
 
       const rowHTML = selectedRow?.innerHTML;
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
-          id: appState.selectedRow.id,
+          id: selectedObj?.selectedRow?.id,
           history: rowHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
           state: "draft",
           tStatusType: row.tStatusType,
@@ -2331,7 +2281,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     if (matchedSeg) {
       const messageList = matchedSeg.verifyResult.map((msg: any) => {
-        if (msg.message) return <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }} key={msg.message}>{msg.message}</li>;
+        if (msg.message && !msg.message.startsWith("Extra:"))
+          return <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }} key={msg.message}>{msg.message}</li>;
         return null;
       });
 
@@ -2380,7 +2331,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const multipleSelection = (e: any, row: any) => {
-    let temp: any = [...appState.selectedSegments];
+    let temp: any = [...selectedObj?.selectedSegments];
 
     if (e.ctrlKey) {
       const isRowSelected = temp.some((item: any) => item.id === row.id);
@@ -2400,7 +2351,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         for (let i = start; i <= end; i++) {
           const selectedRow = appState.data[i];
-          if (!temp.some((item: any) => item.id === selectedRow.id)) {
+          if (!temp.some((item: any) => item.id === selectedRow?.id)) {
             temp.push(selectedRow);
           }
         }
@@ -2409,32 +2360,55 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       temp = [row];
     }
 
-    appDispatch({
-      type: 'MULTIPLE_SELECTION',
-      payload: temp,
-    });
+    // appDispatch({
+    //   type: 'MULTIPLE_SELECTION',
+    //   payload: temp,
+    // });
+
+    handleSelect({ multiSelection: true, selectedSegments: temp });
 
     if (!e.ctrlKey) {
       setFirstSelectedRow(row);
     }
   };
 
-  {/* To mark out XML tags in source: */ }
-  const markXMLTags = (source: any) => {
-    return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
-  }
+  // {/* To mark out XML tags in source: */ }
+  // const markXMLTags = (source: any) => {
+  //   return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
+  // }
 
-  {/* To remove XML tags in target: */ }
-  const renderXMLTags = (target: any) => {
+  // {/* To remove XML tags in target: */ }
+  // const renderXMLTags = (target: any) => {
 
-    let updatedTarget = target.replace(/&lt;p&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
-    updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '');
+  //   let updatedTarget = target.replace(/&lt;p&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
+  //   updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '');
 
-    return updatedTarget.trim();
+  //   return updatedTarget.trim();
+  // }
+
+  function removeDisableInputDiv(target: any) {
+    // Create a temporary DOM container
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = target;
+
+    // Find and remove disableInput divs
+    const disableInputDivs = tempDiv.querySelectorAll(".disableInput");
+    disableInputDivs.forEach((div) => {
+      const parent: any = div.parentNode;
+      if (parent) {
+        while (div.firstChild) {
+          parent.insertBefore(div.firstChild, div); // Move the content out
+        }
+        parent.removeChild(div); // Remove the empty div
+      }
+    });
+
+    // Return the updated HTML as a string
+    return tempDiv.innerHTML;
   }
 
   const check_apply_lock = (row: any, target: any) => {
@@ -2453,57 +2427,123 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       return "<div class='disableInput'>" + target + "</div>";
     }
 
+    // Remove the div with class disableInput if it exists and isLocked is 0
+    if (row.isLocked == 0 && hasDisableInputDiv) {
+      return removeDisableInputDiv(target);
+    }
+
     return target;
   };
 
   const handleTargetClick = (e: any, row: any) => {
-    // Extract clientX and clientY from the event
+    // Prevent default only for single clicks, allowing for text selection on drag or double-click
+    if (e.detail === 1) e.preventDefault();
+
+    const selection = window.getSelection();
     const { clientX, clientY } = e;
 
-    appDispatch({
-      type: "SET_SELECTED",
-      payload: [row.id, row.key]
-    });
+    // If there’s an existing selection, skip custom caret logic to preserve the selection behavior
+    if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+      return;
+    }
 
+    // Check if the clicked row is the first segment
+    const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
+
+    if (!isFirstSegment || !isFirstSegmentSelected) {
+      // Dispatch only if it's not the first segment or it's being selected for the first time
+      // appDispatch({
+      //   type: "SET_SELECTED",
+      //   payload: [row.id, row.key]
+      // });
+
+      handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+
+
+      // Mark the first segment as selected
+      if (isFirstSegment) {
+        setIsFirstSegmentSelected(true);
+      }
+    }
     // Store target
     setPreviusTarget(row.target);
 
-    setTimeout(() => {
-      // Get the element at clientX, clientY
-      const element = document.elementFromPoint(clientX, clientY);
+    // Handle single-click cursor positioning, allowing time for default selection on double-click
+    if (e.detail === 1) {
+      setTimeout(() => {
+        const element = document.elementFromPoint(clientX, clientY);
 
-      // Check if the element exists and is contentEditable
-      if (element && element instanceof HTMLElement && element.isContentEditable) {
-        const selection = window.getSelection();
-        if (selection) {
-          // Create a range object
-          const range = document.createRange();
+        if (element && element instanceof HTMLElement && element.isContentEditable) {
+          const selection = window.getSelection();
+          if (selection) {
+            selection.removeAllRanges();
+            const caretRange = document.caretRangeFromPoint(clientX, clientY);
 
-          // Clear any existing selections
-          selection.removeAllRanges();
+            if (caretRange) {
+              const range = document.createRange();
 
-          // Get the caret position (range) closest to the click
-          const caretRange: any = document.caretRangeFromPoint(clientX, clientY);
+              if (
+                caretRange.startContainer.nodeType === Node.ELEMENT_NODE &&
+                caretRange.startContainer.childNodes.length > 0
+              ) {
+                const lastChild = caretRange.startContainer.childNodes[caretRange.startOffset - 1];
+                if (lastChild && lastChild.nodeType === Node.ELEMENT_NODE) {
+                  range.setStartAfter(lastChild);
+                } else {
+                  range.setStart(caretRange.startContainer, caretRange.startOffset);
+                }
+              } else {
+                range.setStart(caretRange.startContainer, caretRange.startOffset);
+              }
 
-          if (caretRange && caretRange.startContainer) {
-            // Make sure the start container is a text node or contains text
-            if (caretRange.startContainer.nodeType === Node.TEXT_NODE) {
-              range.setStart(caretRange.startContainer, caretRange.startOffset);
-            } else if (caretRange.startContainer.childNodes.length > 0) {
-              // If the container has child nodes, set the range at the first text node
-              range.setStart(caretRange.startContainer.firstChild, 0);
-            } else {
-              return;
+              range.collapse(true);
+              selection.addRange(range);
             }
-
-            range.collapse(true); // Collapse to the caret position
-            selection.addRange(range); // Add the range to the selection
           }
         }
+      }, 0);
+    }
+  };
+
+  const applyPreTranslation = () => {
+    setShowConfirm(false);
+    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+    setTimeout(() => {
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
       }
-    }, 0);
+    }, 500);
   }
 
+  const updateSegmentTarget = (row: any) => {
+    const tableData = translationData.map((item: any) => {
+      if (item.id === row.id) {
+        const doc = document.getElementById("custom-editor" + row.id);
+        if (doc) {
+          item.target = doc.innerHTML;
+        }
+      }
+      return item;
+    });
+
+    setTranslationData(tableData);
+  };
+
+  if (error) {
+    console.log('error ==>', error?.message);
+
+    return <div>
+      Error {error?.message}
+    </div>
+  }
 
   return (
     <Box id="table-id">
@@ -2594,401 +2634,146 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           ))}
 
+        <VirtualizedTable
+          // data props:
+          translationData={translationData}
+          setTranslationData={setTranslationData}
+          containerRef={containerRef}
+          // virtualized table props:
+          startIndex={startIndex}
+          endIndex={endIndex}
+          rowHeight={rowHeight}
+          containerHeight={adjustedContainerHeight}
+          totalHeight={totalHeight}
+          // action props:
+          actionState={actionState}
+          actionDispatch={actionDispatch}
+          appState={appState}
+          appDispatch={appDispatch}
+          handleBothSearches={handleBothSearches}
+          // target focus props:
+          handleFocus={handleFocus}
+          handlePropagation={handlePropagation}
+          previousTarget={previousTarget}
+          setPreviusTarget={setPreviusTarget}
+          HandleFormatButtons={HandleFormatButtons}
+          // target blur props:
+          restrictSave={restrictSave}
+          setRestrictSave={setRestrictSave}
+          onSaveSegments={onSaveSegments}
+          setLastFocusedRow={setLastFocusedRow}
+          // target input props:
+          handleTargetClick={handleTargetClick}
+          checkDraft={checkDraft}
+          handleInput={handleInput}
+          handleDrop={handleDrop}
+          check_apply_lock={check_apply_lock}
 
-        <Box id="custom-table" style={{
-          marginBottom: expanded ? '48px' : '100px', overflowY: translationData?.length ? 'scroll' : 'hidden',
-          height: `${expanded ?
-            (Object.values(visibleNotifications).some((val: any) => val) ?
-              boxHeight - 549 :
-              boxHeight - 512) :
-            (Object.values(visibleNotifications).some((val: any) => val) ?
-              boxHeight - 299 :
-              boxHeight - 262)}px`
-        }} p={3}>
-          {appState.translationDataLoading ? <Box style={{ minHeight: 300 }} display={'flex'} alignItems={"center"} justifyContent={"center"}><CircularProgress disableShrink /></Box> : <>
-            <TableContainer className={classes.tableContainer}>
-              <Table
-                id="translation-table"
-                className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
-                aria-label="simple table"
+          // target keydown props:
+          handleTrackChange={handleTrackChange}
+          TargetKeyDown={TargetKeyDown}
+          flag={flag}
+          menuData={menuData}
+          setOpen={setOpen}
+          setToggle={setToggle}
+          mergeSegment={mergeSegment}
+          getCurrentSegment={getCurrentSegment}
+          setNotConfirmed={setNotConfirmed}
+          headerData={headerData}
+          setMTAlert={setMTAlert}
+          changeTab={changeTab}
+          setTempPage={setTempPage}
+          setLock={setLock}
+          handlePasteText={handlePasteText}
+          load={load}
+          lastFocusedRow={lastFocusedRow}
+          changedRows={changedRows}
+          save={save}
+          saveErrors={saveErrors}
+
+          // Search and Replace
+          value={value}
+          targetValue={targetValue}
+          setValue={setValue}
+          setTargetValue={setTargetValue}
+
+
+          // id cell props
+          handleFocusRowId={handleFocusRowId}
+
+          // source cell props
+          handleFocusSource={handleFocusSource}
+          handleIconClick={handleIconClick}
+
+          // status cell props:
+          handleFocusStatusCell={handleFocusStatusCell}
+          multipleSelection={multipleSelection}
+          preventInput={preventInput}
+
+          // info cell props
+          getSegmentTitle={getSegmentTitle}
+          LightTooltipError={LightTooltipError}
+          handleContextMenu={handleContextMenu}
+          handleFocusInfo={handleFocusInfo}
+
+          boxHeight={boxHeight}
+          expanded={expanded}
+          fileProgress={fileProgress}
+          renderLock={renderLock}
+          setIsLocked={setIsLocked}
+        />
+        {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
+        {/* </> */}
+        {/* } */}
+        {/* </Box> */}
+      </Paper>
+
+      {showConfirm && (
+        <Box>
+          <Dialog
+            open={showConfirm}
+            onClose={() => setShowConfirm(false)}
+            aria-labelledby="alert-dialog-title"
+            aria-describedby="alert-dialog-description"
+            classes={{ paper: classes.paper }}
+            className={classes.dialogBoxWrap}
+            BackdropProps={{
+              style: { backgroundColor: 'transparent', boxShadow: 'none' }
+            }}
+          >
+            <DialogTitle
+              className={classes.dialogTitle}
+              id="alert-dialog-title"
+            >
+              {t('translationTable.applyPretranslationChanges')}
+            </DialogTitle>
+
+            <DialogContent
+              className={classes.dialogContent}
+            >
+              <DialogContentText id="alert-dialog-description">
+                {t('translationTable.preTranslationPrompt')}
+              </DialogContentText>
+            </DialogContent>
+
+            <DialogActions
+              className={classes.dialogActions}
+            >
+              <Button
+                onClick={() => applyPreTranslation()}
+                color="primary"
+                variant="contained"
+                autoFocus
               >
-                <TableBody >
-                  {/*{translationData && JSON.stringify(translationData[0].target)}*/}
-
-                  {translationData && translationData.length == 1 && translationData[0].source == "" && <CustomNoRowsOverlay />}
-
-                  {translationData &&
-                    translationData.map((row: ISegment, ind: any) => (
-                      <>
-                        {row.source != "" ? <TableRow
-                          onBlur={() => appDispatch({ type: "SET_HISTORY", payload: row.id })}
-                          key={row.id}
-                          className={`${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
-                          id={"row" + row?.id}
-                        // onClick={() => appState.selected = row.id}
-                        >
-                          <TableCell
-                            contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                            suppressContentEditableWarning={true}
-                            id={"row-id" + row.id}
-                            onFocus={(e: any) => { e.preventDefault(); handleFocusRowId(e, row); setPreviusTarget(row.target) }}
-                            onMouseOver={() => { setLock(row.isLocked) }}
-                            onClick={(e: any) => {
-                              if (!e.ctrlKey) {
-                                appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id, row.key]
-                                });
-                              }
-                              handlePropagation();
-                              setPreviusTarget(row.target);
-                              multipleSelection(e, row)
-                            }}
-                            onKeyDown={(e: any) => preventInput(e)}
-                            onMouseDown={() => { document.getElementById("row-id" + row.id)!.style.caretColor = "transparent" }}
-                            // className={classes.hideCursor}
-                            className={`${classes.hideCursor} ${appState.selectedSegments.some((item: any) => item.id === row.id) ? "active" : ""}`}
-                            onContextMenu={() => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: [row.id, row.key]
-                              });
-                              handlePropagation();
-                              setPreviusTarget(row.target)
-                            }}
-                          >
-                            <Box
-                              style={style()}
-                              display="flex"
-                              justifyContent="space-between"
-                              alignItems="baseline"
-                            >
-                              <Box textAlign={'center'} className={classes.segId}>{row.key}</Box>
-
-
-                              {row.isPropagationOn !== 2 && <Box marginLeft={"4px"} >
-                                <IconButton
-                                  style={{ padding: "8px" }}
-                                  onClick={(e) => {
-
-                                    // const updatedObjects = translationData.map((obj: any) => ({
-                                    //   ...obj,
-                                    //   isPropagationOn: obj.id == row.id ? (obj.isPropagationOn == 1 ? 0 : 1) : obj.isPropagationOn,
-                                    // }));
-
-                                    // // Update the state with the new array of objects
-                                    // setTranslationData(updatedObjects);
-                                    appDispatch({
-                                      type: "UPDATE_PROPAGATION", payload: row.id
-                                    });
-                                    // row.isPropagationOn = row.isPropagationOn == 1 ? 0 : 1;
-
-                                    // onSaveSegments(row, 1)
-                                  }}
-                                >
-                                  <Icons.LinkOutlinedIcon
-                                    color={
-                                      row.isPropagationOn == 1
-                                        ? "primary"
-                                        : "disabled"
-                                    }
-                                    className="font_14"
-                                  />
-                                </IconButton>
-                              </Box>}
-
-                            </Box>
-                          </TableCell>
-
-                          <TableCell
-                            className="sourceText"
-                            id={"source-td" + row.id}
-                            style={getLanguageStyle(headerData?.sl?.code)}
-                            contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                            suppressContentEditableWarning={true}
-                            onFocus={(e: any) => handleFocusSource(e, row)}
-                            onDrop={(e) => e.preventDefault()}
-                            onKeyDown={(e: any) => preventInput(e)}
-                            onInput={(e: any) => handleInput(e, row)}
-                            onClick={(e: any) => {
-                              if (!e.ctrlKey) {
-                                appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id, row.key]
-                                });
-                              }
-                              handlePropagation();
-                              multipleSelection(e, row)
-                            }}
-                            onContextMenu={() => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: [row.id, row.key]
-                              });
-                              handlePropagation();
-                              setPreviusTarget(row.target)
-                            }}
-                          >
-                            <div
-                              style={{ ...style(), marginRight: getLanguageStyle(headerData?.sl?.code).direction === 'rtl' ? 12 : 0 }}
-                              dangerouslySetInnerHTML={{
-                                __html: markXMLTags(renderTags(row.source)),
-                              }}
-                            />
-                            <a
-                              id={"copy" + row?.id}
-                              // title={"Copy source to taregt"}
-                              onClick={() => { handleIconClick(row) }}>
-                              <Icons.LogoutIcon
-                                className={`${classes.sourceIcon} custom_icon`}
-                                style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, }}
-                              />
-                            </a>
-                          </TableCell>
-
-                          <TableCell
-                            contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                            suppressContentEditableWarning={true}
-                            id={"status-cell" + row.id}
-                            onFocus={(e: any) => { e.preventDefault(); handleFocusStatusCell(e, row); setPreviusTarget(row.target) }}
-                            onMouseOver={() => { setLock(row.isLocked) }}
-                            onClick={(e: any) => {
-                              if (!e.ctrlKey) {
-                                appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id, row.key]
-                                });
-                              }
-                              handlePropagation();
-                              setPreviusTarget(row.target);
-                              multipleSelection(e, row);
-                            }}
-                            onKeyDown={(e: any) => preventInput(e)}
-                            className={classes.hideCursor}
-                            onContextMenu={() => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: [row.id, row.key]
-                              });
-                              handlePropagation();
-                              setPreviusTarget(row.target)
-                            }}
-                          >
-                            <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={style()}>
-                              <Box>
-                                {row.isLocked === true
-                                  ? GetIcon(classes, "lock", "")
-                                  :
-                                  GetIcon(classes, row.state, row?.tStatusValue)}
-                              </Box>
-
-                              <Box>
-                                {/* Conditionally render the loading icon */}
-                                {load && row.id === lastFocusedRow && changedRows.includes(row.id) ? (
-                                  <LightTooltip placement="bottom" title={'Saving...'}>
-                                    <CircularProgress
-                                      variant="indeterminate"
-                                      disableShrink
-                                      className={classes.top}
-                                      classes={{
-                                        circle: classes.circle,
-                                      }}
-                                      size={20}
-                                      thickness={4}
-                                    />
-                                  </LightTooltip>
-                                ) : (
-                                  row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
-                                    <LightTooltip placement="bottom" title={headerData && headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.find((itm: any) => itm.engines.length > 0)?.engines[0]}>
-                                      <div>
-                                        {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
-                                      </div>
-                                    </LightTooltip>
-                                  ) : (
-                                    <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
-                                      <div>
-                                        {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
-                                      </div>
-                                    </LightTooltip>
-                                  )
-                                )}
-                              </Box>
-
-                              <Box className={classes.loading}>
-
-                                {(changedRows.includes(row.id) && !save && row.id === appState.selected && row.id !== lastFocusedRow) ? (
-
-                                  <LightTooltip placement="bottom" title={'Unsaved'}>
-                                    <MoreHorizIcon style={{ color: "#f77d3d" }} />
-                                  </LightTooltip>
-
-                                  // (load && row.id === lastFocusedRow) ? (
-                                ) :
-                                  (load && row.id === lastFocusedRow && !changedRows.includes(row.id)) ? (
-                                    <LightTooltip placement="bottom" title={'Saving...'}>
-                                      <CircularProgress
-                                        variant="indeterminate"
-                                        disableShrink
-                                        className={classes.top}
-                                        classes={{
-                                          circle: classes.circle,
-                                        }}
-                                        size={20}
-                                        thickness={4}
-                                      />
-                                    </LightTooltip>
-                                  ) :
-                                    saveErrors.includes(row.id) ? (
-                                      <div
-                                        onClick={() => onSaveSegments(row, 0)}
-                                        style={{ cursor: 'pointer' }}
-                                        title={'Save'}
-                                      >
-                                        <SaveIcon style={{ color: "#f77d3d", cursor: 'pointer' }} />
-                                      </div>)
-                                      : null
-                                }
-
-                              </Box>
-                            </Box>
-                          </TableCell>
-
-                          <TableCell
-                            className="targetText"
-                            id={"custom-editor" + row.id}
-                            style={getLanguageStyle(row.tl)}
-                            suppressContentEditableWarning={true}
-                            contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                            onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
-                            onDrop={(e) => handleDrop(e, row)}
-                            onKeyDown={(e: any) => {
-                              handleTrackChange(e, row.id); setLastFocusedRow(row.id);
-                              TargetKeyDown(e, appDispatch, appState, flag, menuData, setOpen, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
-                            }}
-                            onClick={(e: any) => {
-                              if (appState.selectedRow.id !== row.id && appState.selectedRow.key !== row.key) {
-                                handleTargetClick(e, row);
-                              }
-                            }}
-                            onContextMenu={() => {
-                              appDispatch({ type: "SET_SELECTED", payload: [row.id, row.key] });
-                              {/*appState.selected = row.id;*/ }
-                              handlePropagation();
-                              setPreviusTarget(row.target)
-                            }}
-                            // onMouseEnter={() => { setCaretPos(row); }}
-                            // onKeyUp={(e: any) => { e?.preventDefault(); }}
-                            onBlur={async (e) => {
-                              if (restrictSave || row.state === "translated" || row.state === "reviewed") {
-                                e?.preventDefault();
-                                setRestrictSave(true);
-                              } else {
-                                e?.preventDefault();
-                                setRestrictSave(false);
-
-                                await onSaveSegments(translationData[ind], 0);
-                                setLastFocusedRow(row.id);
-                              }
-                            }}
-
-                            onInput={(e: any) => {
-                              if (row.state !== "draft") {
-                                checkDraft(row);
-                              }
-                              handleInput(e, row)
-                            }}
-                            onSelect={() => HandleFormatButtons(row.id, appState)}
-                            onMouseOver={() => { setLock(row.isLocked) }}
-                            onPaste={(e) => handlePasteText(e, row)}
-                          >
-                            {/* {row.isLocked ?
-                              <div
-                                className={'disableInput'}
-                                dangerouslySetInnerHTML={{
-                                  __html: renderTags(row.target),
-                                }}
-                              /> : */}
-
-
-                            <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
-                              dangerouslySetInnerHTML={{
-                                __html: renderTags(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))),
-                                // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
-
-                              }}
-                            />
-                            {/* } */}
-                          </TableCell>
-
-                          <TableCell
-                            contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
-                            suppressContentEditableWarning={true}
-                            id={"info-cell" + row.id}
-                            onContextMenu={(e: any) => {
-                              appDispatch({
-                                type: "SET_SELECTED", payload: [row.id, row.key]
-                              });
-                              handlePropagation();
-                              setPreviusTarget(row.target);
-                              if (appState.selectedService.isAssigned === 0) {
-                                e.stopPropagation();
-                                return;
-                              }
-                              e.stopPropagation();
-                              e.preventDefault();
-                              handleContextMenu(e);
-                              handleFocusInfo(e, row);
-                            }}
-                            onKeyDown={(e: any) => preventInput(e)}
-                            onMouseOver={() => { setLock(row.isLocked) }}
-                            onClick={(e: any) => {
-                              if (!e.ctrlKey) {
-                                appDispatch({
-                                  type: "SET_SELECTED", payload: [row.id, row.key]
-                                });
-                              }
-                              handlePropagation();
-                              setPreviusTarget(row.target);
-                              handleFocusInfo(e, row);
-                              multipleSelection(e, row);
-                            }}
-                            className={classes.hideCursor}
-                          >
-                            <Box
-                              style={style()}
-                              display="flex"
-                              justifyContent="space-between"
-                              alignItems="center"
-                              className={classes.qaIcons}
-                            >
-                              <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
-                                <Icons.HelpOutlineRoundedIcon
-                                  style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, color: appState.segmentId.includes(row.id + "") ? '#3d80c3' : '' }}
-                                  onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
-                                    e.stopPropagation();
-                                    appDispatch({
-                                      type: "SET_SELECTED", payload: [row.id, row.key]
-                                    });
-                                    handlePropagation();
-                                    changeTab(row.id)
-                                  }}
-                                />
-                              </LightTooltip>
-
-                              {getSegmentTitle(row.id) &&
-
-                                <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
-                                  <Icons.WarningIcon color="primary" />
-                                </LightTooltipError>
-                              }
-                            </Box>
-                          </TableCell>
-                        </TableRow > : ''}
-
-                      </>
-                    ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </>}
-
+                {t('verify.yes')}
+              </Button>
+              <Button onClick={() => setShowConfirm(false)} autoFocus>
+                {t('qa.no')}
+              </Button>
+            </DialogActions>
+          </Dialog>
         </Box>
-      </Paper >
+      )}
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
         autoHideDuration={2000} onClose={handleSnackBarClose}>

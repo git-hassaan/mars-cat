@@ -12,12 +12,12 @@ import { t } from "i18next";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import { IButton } from "./Interfaces";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
   actionDispatch: Function;
   actionState: IState;
-  scrollValue: any;
   headerData: any;
   setVerify: any;
   verify: any;
@@ -25,15 +25,20 @@ interface IProps {
   setFromEditorMenu: any;
   setNotConfirmed: Function;
   setTempPage: Function;
-
+  preTranslateStatus: any,
+  setPreTranslateStatus: any,
+  rowsPerPage: any,
+  searchedId: any,
+  currentPage: any
 }
-const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage }: IProps) => {
+const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage, preTranslateStatus, setPreTranslateStatus, rowsPerPage, searchedId, currentPage }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
   });
+  const { selectedObj, handleSelect } = useSelectedObj();
 
   const {
     gqlError,
@@ -48,7 +53,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
   const { vertical, horizontal }: any = snackBarState;
 
   const getCurrentSegment: any = () => {
-    let selected = appState.selectedRow?.id;
+    let selected = selectedObj?.selectedRow?.id;
     let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;
@@ -62,14 +67,43 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     return urlSearchParams.get(parameterName);
   };
 
+  let startVal = getQueryParam('start');
+  let endVal = getQueryParam('end');
+
+  let start = null;
+  let end = null;
+
+  if (startVal && typeof startVal !== "undefined") {
+    start = parseInt(startVal);
+  }
+
+  if (endVal && typeof endVal !== "undefined") {
+    end = parseInt(endVal);
+  }
+
+
   const [mergeSegment, { loading: loadingMergeSegments }] = useMutation(MERGE_SEGMENT, {
     errorPolicy: 'all',
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        key: appState.selectedRow.key,
+        key: selectedObj?.selectedRow?.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
+        segmentPayload: {
+          id: searchedId || 0,
+          fileId: +appState.selectedFile.id,
+          projectId: headerData?.id,
+          tl: appState.selectedLanguage,
+          perPage: rowsPerPage,
+          currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
+          source: appState.searchFilters?.source,
+          target: appState.searchFilters?.target,
+          caseSensitive: appState.searchFilters?.case,
+          segmentFilters: appState.segmentFilters,
+          start: start,
+          end: end
+        }
       }
     },
     onCompleted: (data: any) => {
@@ -80,19 +114,52 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
         setMergeError(data.mergeSegment.error);
         setMergeErrorSnackBar(true);
       } else {
-        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 2
-          });
-        } else {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 1
-          });
+
+        let mergedData: any = [];
+        let segments = data.mergeSegment.segmentsResponse.segments
+        segments.forEach((segments: any, idx: number) => {
+          let segmentCount = 1;
+          if (currentPage === 1) {
+            segmentCount = currentPage * (idx + 1);
+          } else {
+            segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
+          }
+          let segments_data = {
+            id: segments?.sSegmentId,
+            key: segments?.key,
+            segmentCount: segmentCount,
+            isPropagationOn: segments.isPropagationOn,
+            source: segments.source,
+            sourcePlain: segments.sourcePlain,
+            target: segments.target,
+            state: segments.state,
+            isLocked: segments.isLocked,
+            tSegmentId: segments.tSegmentId,
+            sSegmentId: segments.sSegmentId,
+            tl: appState.selectedLanguage,
+            tStatusType: segments.tStatusType,
+            tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+          }
+          mergedData.push(segments_data)
+        });
+
+
+        if (data.mergeSegment?.sourceSegmentId && data.mergeSegment?.key) {
+          handleSelect({ id: data.mergeSegment?.sourceSegmentId, key: data.mergeSegment?.key, data: mergedData, segmentFilters: appState.segmentFilters });
         }
-        // To unselect first segment after loader:
-        appDispatch({ type: "UNSET_SELECTED", })
+        setTimeout(() => {
+          appDispatch({
+            type: 'CONVERT_DATA',
+            isFromReplace: false,
+            replacedData: [],
+            pagination: data.mergeSegment.segmentsResponse.pagination,
+            searchCounts: data.mergeSegment.segmentsResponse.searchCounts,
+            segments: data.mergeSegment.segmentsResponse.segments,
+            rowsPerPage: rowsPerPage
+          })
+        }, 500);
+
+
       }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -119,37 +186,76 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
     };
   });
 
+  const scrollIntoDOM = async (rowId: any) => {
+    if (appState.translationDataLoading === false && appState.data) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === rowId);
+      const targetScrollTop = selectedRowIndex * 50;
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && container) {
+        await new Promise<void>((resolve) => {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth',
+          });
+          const checkRowInDOM = () => {
+            const isRowInDOM = document.getElementById('custom-editor' + rowId);
+            if (isRowInDOM) {
+              resolve();
+            } else {
+              requestAnimationFrame(checkRowInDOM);
+            }
+          };
+          checkRowInDOM();
+        });
+      }
+    }
+  }
+
   const handleClick = (type: string) => {
     let service = getQueryParam('type');
+    const undoRowId = appState.undoHistory[appState.undoHistory.length - 1]?.id;
+    const isRowInDOM = document.getElementById('custom-editor' + undoRowId);
 
-    if (
-      type === "UNDO" || type === "REDO"
-    ) {
-      appDispatch({ type: type });
+    if (type === "REDO" || type === "UNDO") {
+      const dispatchAction = () => {
+        appDispatch({ type: type, payload: type === "REDO" ? selectedObj : undefined });
+      };
+
+      if (!isRowInDOM) {
+        scrollIntoDOM(undoRowId).then(() => {
+          setTimeout(() => {
+            dispatchAction()
+          }, 500);
+        });
+      } else {
+        dispatchAction();
+      }
     }
+
     else if (type === "SHOW_CODE") {
       appDispatch({
         type: "SHOW_CODE", payload: false,
       });
     }
-    else if (type === "CONFIRM" && appState.selected === 0) {
-      // appState.selected === 0
+    else if (type === "CONFIRM" && selectedObj?.selected === 0) {
+      // selectedObj?.selected === 0
     }
     else if (type === "MERGE") {
-      if (appState.selected) {
+      if (selectedObj?.selectedRow) {
         if (getCurrentSegment().length > 0) {
-          appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-          mergeSegment();
+          // Blur triggers save call; wait for it to complete, then merge.
+          setTimeout(() => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+            mergeSegment();
+          }, 1000);
         }
         else {
           setSnackBarOpen(true);
         }
       }
     }
-    else if (type === "WHITE_SPACES") {
-      actionDispatch({ type: type });
-      // actionDispatch({ type: type, payload: appState.data });
-    } else if (type === "TRACK_CHANGES") {
+    else if (type === "TRACK_CHANGES") {
       if (service !== "proofreading") {
         actionDispatch({ type: type, payload: appState.data });
       }
@@ -247,6 +353,11 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             setFromEditorMenu={setFromEditorMenu}
             setNotConfirmed={setNotConfirmed}
             setTempPage={setTempPage}
+            preTranslateStatus={preTranslateStatus}
+            setPreTranslateStatus={setPreTranslateStatus}
+            rowsPerPage={rowsPerPage}
+            searchedId={searchedId}
+            currentPage={currentPage}
           />
         }
       }
@@ -291,6 +402,11 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
             setFromEditorMenu={setFromEditorMenu}
             setNotConfirmed={setNotConfirmed}
             setTempPage={setTempPage}
+            preTranslateStatus={preTranslateStatus}
+            setPreTranslateStatus={setPreTranslateStatus}
+            rowsPerPage={rowsPerPage}
+            searchedId={searchedId}
+            currentPage={currentPage}
           />
         }
       }
@@ -299,7 +415,7 @@ const EditorMenu = ({ appState, appDispatch, scrollValue, actionDispatch, action
       <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
-          {(!(getCurrentSegment().length > 0) && appState.selected) && t('editorMenu.lastSegMerge')}
+          {(!(getCurrentSegment().length > 0) && selectedObj?.selected) && t('editorMenu.lastSegMerge')}
         </Alert>
       </Snackbar>
 

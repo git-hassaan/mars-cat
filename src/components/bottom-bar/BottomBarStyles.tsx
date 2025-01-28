@@ -264,17 +264,17 @@ export const useStyles = makeStyles((theme: Theme) =>
                 fontSize: "14px"
             },
         },
-        paginationSelect: {
-            '& .MuiSelect-select.MuiSelect-select': {
-                paddingRight: '15px',
+        rowsPerPageInput: {
+            width: "70px",
+            margin: "0 8px",
+            '& .MuiOutlinedInput-input': {
+                padding: "4px 10px",
+                fontSize: "14px"
             },
-            '&.MuiInput-underline::before': {
-                borderBottom: 'none !important'
-            }
         },
         root: {
             padding: '10px 0 10px 0',
-            backgroundColor: 'white',
+            // backgroundColor: 'white',
             boxShadow: '0px -2px 4px rgba(0.1, 0, 0, 0.2)',
             '& > *': {
                 display: 'flex',
@@ -282,6 +282,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
         },
         idCell: {
+            padding: "15px",
+            wordBreak: 'normal'
+        },
+        typeCell: {
+            padding: "15px",
             wordBreak: 'normal'
         }
     }),

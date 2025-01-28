@@ -9,6 +9,7 @@ const GET_FILE_PROGRESS = gql`query GetFileProgress($projectId:String!,$fileId:I
         percentTranslated
         percentReviewed
         totalSegmentsOriginal
+        tmProgress
     }
 }`;
 export default GET_FILE_PROGRESS;

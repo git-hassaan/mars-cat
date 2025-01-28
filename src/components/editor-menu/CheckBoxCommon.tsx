@@ -44,6 +44,7 @@ import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import { handleErrors } from "src/helpers/errorHandler";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import { getCookie } from "src/helpers/custom-hooks/GetCookie";
 
 interface IProps {
     actionState: IState;
@@ -730,7 +731,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
 
         let headers = {
             'Accept': 'application/json',
-            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+            'Authorization': 'Bearer ' + getCookie('access_token')
         };
 
         var invalid = false;

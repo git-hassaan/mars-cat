@@ -4,11 +4,13 @@ import { LanguageIcon } from 'src/material-ui';
 import { ISegment } from 'src/interfaces';
 import useStyles from './HeaderStyles';
 import axios from 'axios';
+import { useSelectedObj } from 'src/routes/custom-hooks/SelectedObjContext';
 // import axios from 'axios';
 
 
 interface IProps {
     appDispatch: Function,
+    appState: any,
     languageArray: ISegment[],
     data1: any,
     targetLang: any,
@@ -20,10 +22,12 @@ interface IProps {
 }
 
 
-const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
+const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [language, setLanguage] = useState(targetLang ? (languageArray.find((item: any) => item.code == targetLang)) : (languageArray ? languageArray[0] : undefined));
+
+    const { handleSelect } = useSelectedObj();
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -60,58 +64,19 @@ const SelectLanguage = ({ appDispatch, languageArray, data1, fileName, setTarget
 
     const setSegmentsDispatch = () => {
 
-        let temp: any = [];
         let segments = data1?.getFileSegmentsByLanguage?.segments;
-        let pagination = data1?.getFileSegmentsByLanguage?.pagination;
-        let searchCounts = data1?.getFileSegmentsByLanguage?.searchCounts;
-        let currentPage = pagination?.currentPage;
+        if (segments && segments?.length > 0) {
 
-        if (segments) {
-            segments.forEach((segments: any, idx: number) => {
-                let segmentCount = 1;
-                if (currentPage === 1) {
-                    segmentCount = currentPage * (idx + 1);
-                } else {
-
-                    segmentCount = ((currentPage - 1) * rowsPerPage) + (idx + 1);
-                }
-                let segments_data = {
-                    id: segments?.sSegmentId,
-                    key: segments?.key,
-                    segmentCount: segmentCount,
-                    isPropagationOn: segments.isPropagationOn,
-                    source: segments.source,
-                    sourcePlain: segments.sourcePlain,
-                    target: segments.target,
-                    state: segments.state,
-                    //  words: segments.words,
-                    isLocked: segments.isLocked,
-                    tSegmentId: segments.tSegmentId,
-                    sSegmentId: segments.sSegmentId,
-                    tl: language?.code,
-                    tStatusType: segments.tStatusType,
-                    tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
-                }
-                temp.push(segments_data)
-            });
-            // console.log('temp ==> ', JSON.stringify(temp, null, 4));
             appDispatch({
                 type: 'CONVERT_DATA',
-                payload: temp,
-                pagination: [pagination],
-                searchCounts: searchCounts,
-                segments: segments,
+                isFromReplace: false,
+                replacedData: [],
+                pagination: data1?.getFileSegmentsByLanguage?.pagination,
+                searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
+                segments: data1?.getFileSegmentsByLanguage?.segments,
+                rowsPerPage: rowsPerPage
             })
 
-
-        } else {
-            // axios.get(`/assets/json/english.json`)
-            //     .then((res: any) => {
-            //         appDispatch({
-            //             type: 'CONVERT_DATA',
-            //             payload: res.data.segments
-            //         })
-            //     })
         }
     }
 

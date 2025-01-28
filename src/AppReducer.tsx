@@ -1,7 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
-import { renderTags, stringToHTML } from "./helpers";
+import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
-
 // import $ from 'jquery';
 
 interface IAction {
@@ -10,25 +9,28 @@ interface IAction {
   pagination?: any;
   searchCounts?: any;
   segments?: any;
+  rowsPerPage?: any;
+  isFromReplace?: boolean;
+  replacedData?: any;
 }
 
 export const initialState: IAppState = {
   undoHistory: [],
   redoHistory: [],
   data: [],
-  pagination: [],
+  pagination: {},
   segments: [],
   segmentId: [],
   showCode: false,
   showWhiteSpace: false,
   filters: [],
-  selected: 0,
-  selectedKey: 0,
+  // selected: 0,
+  // selectedKey: 0,
   formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "" },
   addNewTerm: { expanded: false, flag: "", text: "" },
   user_type: { translate: false },
-  selectedRow: {},
+  // selectedRow: {},
   searchFilters: {},
   selectedService: {},
   selectedLanguage: {},
@@ -45,10 +47,17 @@ export const initialState: IAppState = {
   currentUser: {},
   projectSettings: [],
   isConfirmed: 0,
+  ignoreScroll: 0,
   isActionStateChanged: 0,
   qaReport: [],
-  selectedSegments: [],
+  // selectedSegments: [],
+  acceptRejectCurrentPage: 0,
   hitHistory: false,
+  hitClearAllSegments: 0,
+  hitConfirmAllSegments: 0,
+  updatedSegment: {},
+  mtpeService: 0,
+  fontSize: ""
 };
 
 let focus: any;
@@ -72,15 +81,10 @@ const setDefaultSelection = (state: IAppState, action: IAction) => {
 const setSelected = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
   saveSegment = action?.payload.handleSav;
-  focus = state.selected;
+  focus = action?.payload.focus;
   currentPage = action?.payload.currentPage;
   menuData = action.payload.menuData;
   isTrackChanges = action?.payload.isTrackChanges;
-  let r: any = state.data.find((item: any) => item.id === focus);
-  if (r) {
-    // state.selectedSegments = [r]
-    state.selectedRow = r;
-  }
 
   return { ...state };
 };
@@ -100,10 +104,6 @@ const setQAReport = (state: IAppState, action: IAction) => {
 };
 
 const setTranslationDataLoading = (state: IAppState, action: IAction) => {
-
-  if (!(Number(state.selected) > 0)) {
-    state.selected = 0;
-  }
 
   state.translationDataLoading = action?.payload;
 
@@ -144,20 +144,61 @@ const setProjectSettings = (state: IAppState, action: IAction) => {
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
-  let sId = action?.payload.sId;
-  let tl = action?.payload.tl;
+  let id = action?.payload.id;
+  // let updatedData: any = [];
+  const rowDoc = document.getElementById('custom-editor' + id)
+  state.data.map((row: ISegment) => {
 
-  let updatedData: any = [];
-  state.data.forEach((row: ISegment) => {
-
-    if (row.sSegmentId == sId && row.tl == tl) {
-      row.target = updatedTranslation;
+    if (row.id === id) {
+      if (rowDoc) {
+        row.target = rowDoc.innerHTML;
+      } else {
+        row.target = updatedTranslation;
+      }
+      row.tStatusType = action?.payload?.tStatusType;
+      row.tStatusValue = action?.payload?.tStatusValue;
     }
-
-    updatedData.push(row);
+    // updatedData.push(row);
   });
 
-  state.data = updatedData;
+  state.ignoreScroll = 1;
+  // state.data = updatedData;
+
+  return { ...state };
+
+  // const updatedData: any = state.data.map((row: ISegment) => {
+  //   if (row.id === id) {
+  //     return {
+  //       ...row, // Create a new row object to avoid mutation
+  //       target: rowDoc ? rowDoc.innerHTML : updatedTranslation,
+  //       tStatusType: action?.payload?.tStatusType,
+  //       tStatusValue: action?.payload?.tStatusValue
+  //     };
+  //   }
+  //   return row; // Return unchanged rows as-is
+  // });
+
+  // // Return the new state with updated data
+  // return {
+  //   ...state,
+  //   ignoreScroll: 1,
+  //   data: updatedData, // Update the 'data' with the new array
+  //   // Keep this part unchanged if necessary
+  // };
+};
+const updateLockStatus = (state: IAppState, action: IAction) => {
+
+  let rowsToLock = action?.payload.rowsToLock;
+  let isLocked = action?.payload.isLocked;
+
+  state.data.map((row: ISegment) => {
+
+    if (rowsToLock.includes(row.id)) {
+      row.isLocked = isLocked;
+    }
+  });
+
+  // state.data = updatedData;
 
   return { ...state };
 };
@@ -220,7 +261,13 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
   const row = rowToSave;
 
   const seg: any = document.getElementById("custom-editor" + row.id);
-  let rowHTML = seg.innerHTML;
+
+  let rowHTML: any = "";
+  if (seg) {
+    rowHTML = seg.innerHTML;
+  } else {
+    rowHTML = state.data.find((item: any) => item.id === row.id)?.target;
+  }
 
   propagaionData.forEach((elem: any) => {
     elem.forEach((el: any) => {
@@ -240,8 +287,10 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
                 let editorHTML = document.getElementById(
                   "custom-editor" + idArray[i]
                 );
-                if (editorHTML && row.isPropagationOn == 1 && item.isPropagationOn == 1) {
-                  editorHTML.innerHTML = rowHTML;
+                if (row.isPropagationOn == 1 && item.isPropagationOn == 1) {
+                  if (editorHTML) {
+                    editorHTML.innerHTML = rowHTML;
+                  }
                   item.target = rowHTML;
                   item.state = row.state;
                   item.tStatusType = row.tStatusType;
@@ -337,6 +386,25 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return { ...state };
   }
 
+  if (historyPayload.isCut === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
+    // Add both the original and cleared (cut) state for undo/redo
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: historyPayload.history,
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
+    }];
+    // state.undoHistory = [...state.undoHistory, {
+    //   id: historyPayload.id,
+    //   history: " ",  // Empty state after cut
+    //   state: "",
+    //   tStatusType: "",
+    //   tStatusValue: "",
+    // }];
+    return { ...state };
+  }
+
   if (historyPayload.isMT === 1) {
     state.undoHistory = [...state.undoHistory, {
       id: historyPayload.id,
@@ -374,10 +442,14 @@ const undo = (state: IAppState) => {
 
     const row: any = document.getElementById("custom-editor" + lastUndo.id);
 
-    let rowHtml = row.innerHTML;
+    let rowHtml: any = state.data.find((item: any) => item.id === lastUndo.id)?.target;
 
-    // Find all img tags and replace them with their alt values using regEx
-    rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    if (row) {
+      // Find all img tags and replace them with their alt values using regEx
+      rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    } else {
+      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    }
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
@@ -391,19 +463,25 @@ const undo = (state: IAppState) => {
       tStatusValue: state.data.find((row: any) => row.id === lastUndo.id)?.tStatusValue || "",
 
     });
-    appendTargetChild(lastUndoN.history, lastUndoN.id);
 
+    if (lastUndoN?.history) {
+      appendTargetChild(lastUndoN.history, lastUndoN.id);
+    }
+    let latestData: any = [];
     state.data.forEach((item: any) => {
-      if (item.id === lastUndoN.id) {
+      if (item?.id === lastUndoN?.id) {
         item.state = lastUndoN.state;
         item.tStatusType = lastUndoN.tStatusType;
         item.tStatusValue = lastUndoN.tStatusValue;
         item.isConfirmed = false;
+        item.target = lastUndoN.history;
       }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
+    state.data = latestData;
 
-    const rowToSave: any = state.data.find((row: any) => row.id === lastUndoN.id);
-    undoRedoPropagtion(state, rowToSave)
+    const rowToSave: any = state.data.find((row: any) => row?.id === lastUndoN?.id);
+    // undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
   }
@@ -415,7 +493,8 @@ const undo = (state: IAppState) => {
   };
 };
 
-const redo = (state: IAppState) => {
+const redo = (state: IAppState, action: IAction) => {
+  const selectedObj = action.payload;
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
 
@@ -424,7 +503,13 @@ const redo = (state: IAppState) => {
     lastRedoN = lastRedo;
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
-    let rowHtml: any = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    let rowHtml: any = state.data.find((item: any) => item.id === lastRedo.id)?.target;
+    if (row) {
+      rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+    } else {
+      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+
+    }
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
@@ -433,24 +518,28 @@ const redo = (state: IAppState) => {
     undoHistory.push({
       id: lastRedo.id,
       history: rowHtml,
-      state: state.selectedRow.state,
-      tStatusType: state.selectedRow.tStatusType,
-      tStatusValue: state.selectedRow.tStatusValue,
+      state: selectedObj?.selectedRow.state,
+      tStatusType: selectedObj?.selectedRow.tStatusType,
+      tStatusValue: selectedObj?.selectedRow.tStatusValue,
     });
-    appendTargetChild(lastRedoN.history, lastRedoN.id);
-
+    if (lastRedoN?.history) {
+      appendTargetChild(lastRedoN.history, lastRedoN.id);
+    }
+    let latestData: any = [];
     state.data.forEach((item: any) => {
-      if (item.id === lastRedoN.id) {
+      if (item?.id === lastRedoN?.id) {
         item.state = lastRedoN.state;
         item.tStatusType = lastRedoN.tStatusType;
         item.tStatusValue = lastRedoN.tStatusValue;
         item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
       }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
+    state.data = latestData;
 
-    const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
+    const rowToSave = state.data.find((row: any) => row?.id === lastRedoN?.id);
     // handlePropagation("", rowToSave);
-    undoRedoPropagtion(state, rowToSave)
+    // undoRedoPropagtion(state, rowToSave)
 
     saveSegment(rowToSave, 1);
   }
@@ -473,7 +562,6 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
       if (tabHeadings) {
         for (let i = 0; i < tabHeadings.length; i++) {
           let tabHeading = tabHeadings[i] as HTMLElement;
-          // alert(panelSize)
           tabHeading.style.fontSize = panelSize + "px";
         }
       }
@@ -482,9 +570,10 @@ const setFontSize = (state: IAppState, { size, panelSize }: any) => {
         editor.fontSize = size + "px";
         sourceTd.fontSize = size + "px";
       }
+      state.fontSize = size + "px"
     });
   }
-  return state;
+  return { ...state };
 };
 
 const showCode = (state: IAppState, action: IAction) => {
@@ -539,91 +628,68 @@ const setFocus = (segment: any) => {
   }, 0);
 }
 
-function isTextWithinDel(nodesArray: any) {
-  let insideDel = 0;
-  for (const node of nodesArray) {
-    if (node === "DEL") {
-      insideDel++;
-    } else if (node === "/DEL") {
-      insideDel--;
-    } else if (node === "#text" && insideDel === 0) {
-      return false;
-    }
-  }
-  return true;
-}
+const removeTrackChanges = (element: any): string => {
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = typeof element === "string" ? element : element.innerHTML;
 
-function findNodesForDel(node: any, result: any) {
-  if (node.nodeName === "#text" && node.data.trim() !== "") {
-    result.push(node.nodeName);
-  } else if (node.nodeName !== "#text") {
-    result.push(node.nodeName);
-  } node.childNodes.forEach((item: any) => findNodesForDel(item, result))
-  if (node.nodeType === Node.ELEMENT_NODE) {
-    result.push("/" + node.nodeName);
-  }
-  return result;
-}
+  // Remove all <del> and <ins> elements along with their content
+  ['del', 'ins'].forEach(tag => {
+    const elements = tempDiv.querySelectorAll(tag);
+    elements.forEach(el => el.remove());
+  });
+
+  return tempDiv.innerHTML.trim() === "" ? "" : `<del>${tempDiv.innerHTML}</del>`;
+};
+
 
 const copySourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload?.data;
+  const selectedObj = action.payload?.selectedObj;
   let editorHTML: any;
   let rowsToSave: any = [];
-  focus = state.selected;
+  focus = selectedObj?.selected;
+
   if (data) {
     data.forEach((row: ISegment) => {
-      if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
+
+      if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
         editorHTML = document.getElementById("custom-editor" + row.id);
-        editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
-
-        let result: any = [];
-        const proofreadMode = isTextWithinDel(findNodesForDel(editorHTML, result)) && state.selectedService.code === "proofreading";
-
-        // if (editorHTML && ((editorHTML.innerText.replace('\n', '') === " " || editorHTML.innerText.replace(/(<br>|&nbsp;)/g, '') === "") || proofreadMode)) {
         if (editorHTML) {
+          editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
 
-          // Uncomment if you want to render XML tags in target
-          // let updatedTarget = row.source.replace(/&lt;p&gt;/g, '<p>');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '<\/p>');
-          // updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '<strong>');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '<\/strong>');
-          // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '<br>');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '<\/br');
+          const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
 
-          // Uncomment if you dont want to render XML tags in target
-          // let updatedTarget = row.source.replace(/&lt;p&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)p&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;strong&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)strong&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;br&gt;/g, '');
-          // updatedTarget = updatedTarget.replace(/&lt;(\/|&sol;)br&gt;/g, '').trim();
+          if (isTrackChanges) {
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source)}</ins>`;
+            row.target = updatedHtml + `<ins>${renderTags(row.source)}</ins>`;
+          } else {
+            editorHTML.innerHTML = renderTags(row.source)
+            row.target = renderTags(row.source)
+          }
 
-          editorHTML.innerHTML = renderTags(row.source);
-          row.target = row.source;
-
-          // if (proofreadMode && isTrackChanges) {
-          // editorHTML.innerHTML = editorHTML.innerHTML + "<ins>" + renderTags(row.source) + "</ins>";
-          // row.target = editorHTML.innerHTML + "<ins>" + row.source + "</ins>";
-          // }
-          // else {
-          //   editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-          //   row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
-          // }
-          row.tStatusType = "";
-          row.tStatusValue = "";
-          row.isConfirmed = false;
-          // addHisotry(state, {id: row.id, history: row.target, state: row.state})
-          // state.undoHistory.push({ id: row.id, history: row.target, state: "draft" });
-
-          rowsToSave.push(row);
-          handlePropagation("", row);
+        } else {
+          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source)}</ins>` : renderTags(row.source)
         }
+
+        //   editorHTML = document.getElementById("custom-editor" + row.id);
+        //   if (editorHTML) {
+        //     editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
+        //     editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
+        //   }
+        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
+
+        row.tStatusType = "";
+        row.tStatusValue = "";
+        row.isConfirmed = false;
+        rowsToSave.push(row);
+        handlePropagation("", row);
       }
     });
     saveSegment(rowsToSave, 1);
   }
-
-  setFocus(editorHTML);
+  if (editorHTML) {
+    setFocus(editorHTML);
+  }
 
   return { ...state };
 };
@@ -654,41 +720,32 @@ const copyTranslationDataToData = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
+  state.hitCopyAllPages = action.payload;
+  return { ...state };
+};
+
 const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
-  let rowsToSave: any = [];
   data.forEach((row: any) => {
 
     if (row.isLocked === false) {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
-      // if (editorHTML && editorHTML.textContent?.trim() === "") {
       if (editorHTML) {
-        // editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
         editorHTML.innerHTML = renderTags(row.source);
         row.tStatusType = "";
         row.tStatusValue = "";
-        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
         row.target = row.source;
         row.state = "draft";
         row.isConfirmed = false;
       }
-      rowsToSave.push(row);
     }
   });
 
-  saveSegment(rowsToSave);
-
+  {/* To toggle copy current page call */ }
+  state.hitCopyAllPages = state.hitCopyAllPages === 1 ? 2 : 1;
   {/* To add Loader on SaveSegment */ }
-  state.selected = 0;
-  state.translationDataLoading = action?.payload;
-
-  return { ...state };
-};
-
-const copyAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
-  state.hitCopyAllPages = action.payload;
-  // alert('sd1');??
 
   return { ...state };
 };
@@ -700,8 +757,6 @@ const editorMachineTranslation = (state: IAppState, action: IAction) => {
 
 const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
   state.hitPreTranslationAllPages = action.payload;
-  // alert('sd1');??
-
   return { ...state };
 };
 
@@ -710,26 +765,23 @@ const applyMachineTranslationOnAllPages = (state: IAppState, action: IAction) =>
   return { ...state };
 };
 
-const acceptRejectAllSegments = (state: IAppState, action: IAction) => {
-  state.hitTrackChanges = action.payload;
-  // alert('sd1');??
-
-  return { ...state };
-};
-
 const clearTranslation = (state: IAppState, action: IAction) => {
   const data = action.payload.data;
+  const selectedObj = action.payload.selectedObj;
   let doc: any;
   let rowsToSave: any = [];
 
   data.forEach(async (row: ISegment) => {
-    if ((row.id === focus || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
+    if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
       doc = document.getElementById("custom-editor" + row.id);
 
+
+      row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
+      row.previousTStatusValue = row.tStatusValue;
+      row.previousState = row.state;  // Store previous state
+
       if (doc) {
-        row.previousTStatusType = row.tStatusType;  // Store previous tStatusType
-        row.previousTStatusValue = row.tStatusValue;
-        row.previousState = row.state;  // Store previous state
+
 
         if (isTrackChanges) {
           {/* To remove span tags to get focus after del tag */ }
@@ -751,25 +803,36 @@ const clearTranslation = (state: IAppState, action: IAction) => {
               }
             });
 
-            handlePropagation('', state.selectedRow)
+            handlePropagation('', selectedObj?.selectedRow)
           }, 200);
         } else {
           doc.innerHTML = " ";
           row.target = "";
         }
+      }
+      else {
+        row.target = isTrackChanges ? "<del contenteditable=false>" + row.target + "</del>" : " ";
+      }
+
+      const tempDiv: any = document.createElement('div');
+      if (tempDiv && doc) {
+        tempDiv.innerHTML = doc.innerHTML;
+      } else {
+        tempDiv.innerHTML = row.target;
+      }
+
+      if (tempDiv.textContent?.trim() === "") {
         row.tStatusType = "";
         row.tStatusValue = "";
-        row.isConfirmed = false;
-        row.state = "";
-        rowsToSave.push(row);
-        handlePropagation("clear", row);
-        // editorHTML.innerHTML = " ";
-        // row.tStatusType = "";
-        // row.tStatusValue = "";
-        // row.target = "";
-        // row.state = "draft";
-        // saveSegment(row, 1);
+      } else {
+        row.tStatusType = isTrackChanges ? (row.tStatusType.includes("MT") ? "cMT2" : row.tStatusType.includes("TM") ? "cTM2" : "") : "";
+        row.tStatusValue = isTrackChanges ? row.tStatusValue : "";
       }
+
+      row.isConfirmed = false;
+      row.state = "";
+      rowsToSave.push(row);
+      handlePropagation("clear", row);
     }
   });
   saveSegment(rowsToSave, 1);
@@ -819,23 +882,25 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
               ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
-            row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
-              ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
+            // row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
+            // ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
             editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-            row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
+            // row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
 
             editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-            row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
+            // row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
             // Convert img tags to alt values
             const updatedHTML = convertImgToAlt(editorHTML.innerHTML);
             editorHTML.innerHTML = updatedHTML;
             row.target = updatedHTML;
+            row.state = "draft";
           }
           else {
             editorHTML.innerHTML = " ";
             row.target = "";
+            row.state = "";
           }
           // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
           // editorHTML.innerHTML = ' ';
@@ -843,18 +908,23 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
           row.tStatusValue = "";
           // row.target = "";
           row.isConfirmed = false;
-          row.state = "";
 
 
-          rowsToSave.push(row);
+          // rowsToSave.push(row);
         }
       }
     });
 
-    saveSegment(rowsToSave);
+    // saveSegment(rowsToSave);
+
+    if (state.hitClearAllSegments === 1) {
+      state.hitClearAllSegments = 2;
+    } else {
+      state.hitClearAllSegments = 1;
+    }
+
 
     {/* To add Loader on SaveSegment */ }
-    state.selected = 0;
     state.translationDataLoading = action?.payload;
   }
 
@@ -862,7 +932,10 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 };
 
 const translationMatches = (state: IAppState, action: IAction) => {
+  let latestData = state.data;
+
   if (focus !== "") {
+    latestData = [];
     const text = action.payload.translatedText;
     let from = action.payload?.__typename;
     const withTags = action.payload?.withTags;
@@ -875,22 +948,39 @@ const translationMatches = (state: IAppState, action: IAction) => {
       if (row.id === focus && row.isLocked === false) {
         let from = (flag === 'MT') ? action.payload.engine : (flag === 'TM') ? 'TM: ' + action.payload?.tmName : "TB";
         let doc: any = document.getElementById('custom-editor' + row.id);
-        if (doc && from !== "TB") {
-          row.target = text;
+        if (from !== "TB") {
+
           row.tStatusType = flag;
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
+
+          const formattedText = withTags
+            ? renderTags(text)
+            : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
+
           if (isTrackChanges) {
-            doc.innerHTML = withTags ? "<ins>" + renderTags(text) + "</ins>" : "<ins>" + text.replace(/\{(\d+:|:\d+|\:\d+|\d+)\}/g, "").replace(/\s{2,}/g, " ") + "</ins>";
+            const wrappedText = `<ins>${formattedText}</ins>`;
+            if (doc) doc.innerHTML = wrappedText;
+            row.target = wrappedText;
           } else {
-            doc.innerHTML = withTags ? renderTags(text) : text.replace(/\{(\d+:|:\d+|\:\d+|\d+|:\d+:\d+|:\d+:\d+:|:\d+:)\}/g, "").replace(/\s{2,}/g, " ");
+            if (doc) doc.innerHTML = formattedText;
+            row.target = formattedText;
           }
-        } else if (doc && from === "TB") {
-          doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
+
+        } else if (from === "TB") {
+          if (doc) {
+            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
+          } else {
+            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text)}</ins>` : " " + row.target + renderTags(text);
+          }
         }
         handlePropagation("fromTM", row);
         saveSegment(row, 1);
       }
+      latestData.push({ ...row }); // Spread to avoid mutating original segment object   
     });
+    state.data = latestData;
+    state.ignoreScroll = 1;
+
   }
   return { ...state };
 };
@@ -903,7 +993,7 @@ const toggleConcordSearch = (state: IAppState, action: IAction) => {
 const concordanceSearch = (state: IAppState, action: IAction) => {
 
   const { text, flag } = action.payload;
-  const selectedRow = state.selectedRow;
+  const selectedRow = action.payload.selectedRow;
 
   if (selectedRow.isLocked === false) {
     state.concordSearch.expanded = true;
@@ -918,18 +1008,21 @@ const concordanceReplace = (state: IAppState, action: IAction) => {
   if (focus !== "") {
     const textToReplace = action.payload.text.toString();
     const replaceWith = action.payload.row.target.toString();
+
     if (textToReplace !== "") {
       let doc: any = document.getElementById("custom-editor" + focus);
-      doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
-      state.data.forEach((element: ISegment) => {
-        if (element.id === focus && element.isLocked === false) {
-          element.target = doc?.textContent;
-          element.state = "draft";
-          if (element.tStatusType === 'TM' || element.tStatusType === 'TB' || element.tStatusType === 'MT') {
-            element.tStatusType = 'c' + element.tStatusType;
+      if (doc) {
+        doc.innerHTML = doc?.textContent?.replace(textToReplace, replaceWith);
+      }
+      state.data.forEach((row: ISegment) => {
+        if (row.id === focus && row.isLocked === false) {
+          row.target = doc ? doc?.textContent : replaceWith;
+          row.state = "draft";
+          if (row.tStatusType === 'TM' || row.tStatusType === 'TB' || row.tStatusType === 'MT') {
+            row.tStatusType = 'c' + row.tStatusType;
           }
-          handlePropagation(undefined, element);
-          saveSegment(element, 1);
+          handlePropagation(undefined, row);
+          saveSegment(row, 1);
         }
       });
     }
@@ -957,27 +1050,19 @@ const boldText = (state: IAppState) => {
             let replaceText = '<b>' + text + '</b>';
             element.target = target.replace(text, replaceText);
           }
-
-        }
-        else {
+        } else {
           if (target.includes('<b>')) {
             let abc = target.replace(new RegExp(escapeRegExp('<b>'), 'g'), '');
             let xyz = abc.replace(new RegExp(escapeRegExp('</b>'), 'g'), '');
             element.target = xyz;
-
           } else {
             let replaceText = '<b>' + target + '</b>';
             element.target = replaceText;
           }
-
-
         }
-
       }
     });
-
   }
-
 
   return { ...state };
 }
@@ -998,41 +1083,31 @@ const addNewTerm = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-// const confirmData = (state: IAppState, action: IAction) => {
-//   const rowsToSave = action.payload;
-//   if (Array.isArray(rowsToSave)) {
-//     rowsToSave.forEach((row: any) => {
-//       if (row.isLocked === false) {
-//         row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-//         row.isConfirmed = true;
-//       }
-//     })
-//   }
-//   else {
-//     if (rowsToSave.isLocked === false) {
-//       rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-//       rowsToSave.isConfirmed = true;
-//     }
-//   }
-
-//   saveSegment(rowsToSave, 1);
-
-//   state.isConfirmed = 1;
-//   return { ...state };
-// };
-
-const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
-
+const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handleSelect: any) => {
   let data = state.data;
   const currentIndex = data.findIndex((row: any) => row.id === currentSegId);
   let nextIndex = currentIndex + 1;
 
-
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
     if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
+
+      const scrollToSegment = document.getElementById("custom-editor" + nextSegment.id);
+
+      if (!scrollToSegment) {
+        // If segment is not in the DOM, scroll the container to load it
+        const container = document.querySelector("#virtualized-table"); // Replace with your actual container selector
+        if (container) {
+          container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
+
+          // handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+
+        }
+        await waitForElement(`#custom-editor${nextSegment.id}`);
+      }
+
       const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
-      setSelectedSegment(state, { type: 'SET_SELECTED', payload: [nextSegment.id, nextSegment?.key] });
+      handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
 
       setTimeout(() => {
         if (nextSegmentElement) {
@@ -1045,17 +1120,36 @@ const focusNextUntranslatedSegment = (state: any, currentSegId: any) => {
           selection?.addRange(range);
           focus = nextSegment.id;
         }
-      }, 10);
+      }, 100);
       break;
     }
     nextIndex++;
   }
-
-
 }
 
-const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
-  if ((state.selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
+// Helper function to wait for an element to be available in the DOM
+const waitForElement = (selector: string, timeout = 5000): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    const interval = 100;
+    let elapsed = 0;
+
+    const check = () => {
+      if (document.querySelector(selector)) {
+        resolve();
+      } else if (elapsed >= timeout) {
+        // reject(new Error(`Element ${selector} not found within ${timeout}ms`));
+      } else {
+        elapsed += interval;
+        setTimeout(check, interval);
+      }
+    };
+
+    check();
+  });
+};
+
+const isPropagatedSegment = (selectedSegments: any, alreadyFoundProp: any, rowId: any, state: any, rowsLength: any) => {
+  if ((selectedSegments.some((item: any) => item.id === rowId) || state.data.length === rowsLength) && alreadyFoundProp.some((item: any) => item.id === rowId)) {
     return true;
   } else {
     return false;
@@ -1063,12 +1157,23 @@ const isPropagatedSegment = (alreadyFoundProp: any, rowId: any, state: any, rows
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToSave = action.payload;
+  const rowsToConfirm = action.payload.rowsToConfirm;
+  const handleSelect = action.payload.handleSelect;
+  const selectedObj = action.payload.selectedObj;
+  const isMTPE = state.mtpeService;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
-  if (Array.isArray(rowsToSave)) {
-    rowsToSave.forEach((row: any) => {
+
+  // handle confirm all segments
+  if (rowsToConfirm.length === state.data.length) {
+    state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
+    return { ...state };
+  }
+
+  if (Array.isArray(rowsToConfirm)) {
+
+    rowsToConfirm.forEach((row: any) => {
       if (!row.isLocked) {
         if (row.isPropagationOn === 1) {
 
@@ -1082,95 +1187,118 @@ const confirmData = (state: IAppState, action: IAction) => {
           const matchingRows = state.data.filter(
             otherRow => (otherRow.isPropagationOn === 1 && row.source === otherRow.source && !otherRow.isLocked) || row.id === otherRow.id
           );
-
           matchingRows.forEach((matchingRow: any) => {
-            matchingRow.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
+
+            // if (row.id !== matchingRow.id) {
+            matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
             let editorHTML: any = document.getElementById(
               "custom-editor" + matchingRow.id
             );
 
-            editorHTML.innerHTML = currentRow.innerHTML;
-            matchingRow.target = currentRow.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+            if (editorHTML && currentRow) {
+              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML));
+            }
+            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML)) : row.target;
 
-            if (row.id !== matchingRow.id && isPropagatedSegment(alreadyFoundProp, row.id, state, rowsToSave.length)) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
 
           });
 
+          let latestData: any = [];
+          state.data.forEach((segment: any) => {
+            const matchingItem = matchingRows.find(item => item.id === segment.id);
+            if (matchingItem) {
+              // Update segment.target if matchingItem is found
+              segment.target = matchingItem.target;
+            }
+            // Add the segment (modified or not) to the latestData array
+            latestData.push({ ...segment }); // Spread to avoid mutating original segment object
+          });
+          state.isConfirmed = 1;
+          state.data = latestData;
           currentSegId = row.id;
 
-          focusNextUntranslatedSegment(state, currentSegId);
+          focusNextUntranslatedSegment(state, currentSegId, handleSelect);
 
         }
         else {
-          row.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-          // update row target in case of loader
-          if (rowsToSave.length > 10) {
-            let editorHTML: any = document.getElementById(
-              "custom-editor" + row.id
-            );
-            row.target = editorHTML.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+          row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+
+          let editorHTML: any = document.getElementById(
+            "custom-editor" + row.id
+          );
+          if (editorHTML) {
+            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML));
           }
+          // else {
+          //   row.target = row.target;
+          // }
+
+          let latestData: any = [];
+          state.data.forEach((segment: any) => {
+            // const matchingItem = rowsToConfirm.find(item => item.id === segment.id);
+            if (row.id === segment.id) {
+              // Update segment.target if matchingItem is found
+              segment.target = row.target;
+              segment.tStatusType = row.tStatusType;
+              segment.tStatusValue = row.tStatusValue;
+              segment.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+              segment.isConfirmed = true;
+            }
+
+            // Add the segment (modified or not) to the latestData array
+            latestData.push({ ...segment }); // Spread to avoid mutating original segment object
+          });
+
+          state.isConfirmed = 1;
+          state.data = latestData;
         }
 
+        row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
         updateConfirm = true;
         currentSegId = row.id;
-        focusNextUntranslatedSegment(state, currentSegId);
 
+        if (typeof action.payload.doScrollToNextUnTranslated === "undefined") {
+          focusNextUntranslatedSegment(state, currentSegId, handleSelect);
+        }
       }
     });
-  }
-  else {
-    if (rowsToSave.isLocked === false) {
-      rowsToSave.state = state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated';
-      rowsToSave.isConfirmed = true;
-      if (rowsToSave.isConfirmed === true) {
+
+  } else {
+    if (rowsToConfirm.isLocked === false) {
+      rowsToConfirm.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+      rowsToConfirm.isConfirmed = true;
+      if (rowsToConfirm.isConfirmed === true) {
         updateConfirm = true;
       }
-      currentSegId = rowsToSave.id;
-      focusNextUntranslatedSegment(state, currentSegId);
+      currentSegId = rowsToConfirm.id;
+      focusNextUntranslatedSegment(state, currentSegId, handleSelect);
     }
   }
 
-  // Conditionally handle confirm all or confirm 11 or more segments
-  if (rowsToSave.length > 10) {
-    saveSegment(rowsToSave, 2);
-    // To add Loader on ConfirmSegment
-    state.selected = 0;
-    state.translationDataLoading = action?.payload;
-  }
-  else {
-    saveSegment(rowsToSave, 1);
-  }
 
+  if (rowsToConfirm.length !== state.data.length) {
+    saveSegment(rowsToConfirm, 1);
+  }
   if (updateConfirm) {
     state.isConfirmed = 1;
   }
-
-
-
   return { ...state };
 };
 
 const confirmBitUpdate = (state: IAppState, action: IAction) => {
-
-  // if(state.isConfirmed == 0 || state.isConfirmed == 2) {
   state.isConfirmed = action.payload;
-  // } else {
-  //     state.isConfirmed = 2;
-  // }
-
-
   return { ...state };
 };
 
-const moveToNextRange = (data: any, nextSegCount: number) => {
+const moveToNextRange = (state: IAppState, data: any, nextSegCount: number) => {
   const currentSegment: any = data.find((row: any) => row.segmentCount === nextSegCount);
-  const nextSegment: any = document?.getElementById("custom-editor" + currentSegment.id);
+  const nextSegment: any = document?.getElementById("custom-editor" + currentSegment?.id);
   setTimeout(() => {
     if (nextSegment) {
       nextSegment.focus();
@@ -1185,8 +1313,15 @@ const moveToNextRange = (data: any, nextSegCount: number) => {
   }, 10);
 }
 
-const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any) => {
-  const delElements: NodeListOf<HTMLElement> = element.querySelectorAll('del');
+const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState, isMove: any, selectedRowId: any) => {
+
+  // Create a temporary div to hold the HTML string
+  const tempDiv: any = document.createElement('div');
+  if (tempDiv) {
+    tempDiv.innerHTML = element; // Set the HTML string to the div
+  }
+
+  const delElements: NodeListOf<HTMLElement> = tempDiv.querySelectorAll('del');
   delElements.forEach((delElement: HTMLElement) => {
     if (accept) {
       delElement.parentNode?.removeChild(delElement);
@@ -1200,7 +1335,7 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
       if (isMove) {
         state.data.map((row: any) => {
           // Restore previous tStatusType and state if rejecting
-          if (row.id === state.selectedRow.id) { // Update only the selected row
+          if (row.id === selectedRowId) { // Update only the selected row
             if (row.previousTStatusType) {
               row.tStatusType = row.previousTStatusType;
             }
@@ -1234,36 +1369,55 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
 
 };
 
+const removeDelClassDivs = (htmlString: string): string => {
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = htmlString;
 
-const handleTrackChanges = (id: any, shouldAccept: boolean, state: IAppState, isMove: any) => {
-  const div: any = document.getElementById("custom-editor" + id);
+  const delClassDivs = tempDiv.querySelectorAll('div.delClass');
+  delClassDivs.forEach((div) => {
+    div.outerHTML = div.innerHTML; // Replace the div with its inner content
+  });
 
-  // const delElementsWithDiv: any = div?.querySelectorAll('del > div');
-  // if (!shouldAccept) {
-  //   delElementsWithDiv.forEach((node: any) => {
-  //     node.outerHTML = node?.innerHTML;
-  //   });
-  // }
+  return tempDiv.innerHTML;
+};
 
-  processDelTags(div, shouldAccept, state, isMove);
+const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, isMove: any, selectedRowId: any) => {
+  const div: any = document.getElementById("custom-editor" + row.id);
+  const divTarget: any = row.target;
+
+  if (div) {
+    processDelTags(div, shouldAccept, state, isMove, selectedRowId);
+  } else {
+    processDelTags(divTarget, shouldAccept, state, isMove, selectedRowId);
+
+  }
+
+  // Create a temporary div to hold the HTML string
+  const tempDiv: any = document.createElement('div');
+  if (tempDiv && div) {
+    tempDiv.innerHTML = div.innerHTML; // Set the HTML string to the div
+  } else {
+    tempDiv.innerHTML = divTarget; // Set the HTML string to the divTarget
+  }
 
   ["ins", "del", "font", "u"].forEach(tag => {
-    if (div) {
-      let nodes = div.querySelectorAll(tag);
+    if (div || divTarget) {
+      let nodes = tempDiv.querySelectorAll(tag);
       while (nodes.length) {  // To handle double <ins> or <del> tags
         nodes.forEach((node: any) => {
           if (tag === 'del') {
-            shouldAccept ? node?.parentNode.removeChild(node) : node.outerHTML = node?.innerHTML;
+            shouldAccept ? node?.parentNode?.removeChild(node) : node.outerHTML = node?.innerHTML;
           } else if (tag === 'ins' || tag === "u" || tag === 'font') {
-            shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode.removeChild(node);
+            shouldAccept ? node.outerHTML = node?.innerHTML : node?.parentNode?.removeChild(node);
           }
         });
-        nodes = div.querySelectorAll(tag); // Re-select nodes after modification
+        nodes = tempDiv.querySelectorAll(tag); // Re-select nodes after modification
       }
     }
+
   });
 
-  const updatedSegment = div?.innerHTML;
+  const updatedSegment = removeDelClassDivs(tempDiv?.innerHTML);
   return updatedSegment;
 }
 
@@ -1273,70 +1427,112 @@ const removeSpanTags = (html: any) => {
 };
 
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
-  const { data, isAccept, isMove, toAll } = action.payload;
+  const { data, isAccept, isMove, toAll, selectedObj, handleSelect } = action.payload;
   let allowed: boolean = false, rowsToSave: any = [];
   let newSegmentCount: number = 0;
   const totalSegments = state.data?.length || 0;
-  const currentPage: any = state.pagination[0]?.currentPage;
-  const processedRows = (currentPage - 1) * 50; // Assuming 50 rows per page
+  const currentPage: any = state.pagination?.currentPage;
+  const processedRows = (currentPage - 1) * 500; // Assuming 500 rows per page
 
+  let latestData: any = [];
   state.data?.forEach((row: any, index: number) => {
     const adjustedIndex = index + processedRows; // Adjusting index based on current page
     const div = document.getElementById("custom-editor" + row.id);
 
-    if ((row.id === state.selectedRow.id || state.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
-      if (!toAll && isMove && div) {
+    if ((row.id === selectedObj?.selectedRow.id || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
 
-        const prevHtml = div.innerHTML;
-        const newHtml = handleTrackChanges(row.id, isAccept, state, isMove);
+      allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 500)); // Check if there is a next segment
+      newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
 
-        allowed = adjustedIndex + 1 < (totalSegments + ((currentPage - 1) * 50)); // Check if there is a next segment
-        newSegmentCount = adjustedIndex + 2; // Since index is zero-based, next segment would be index + 1, and we need to add 1 more for zero-based correction
+      let prevTarget, newTarget;
 
-        if (prevHtml !== newHtml) {
-          const spanHTML = removeSpanTags(newHtml);
+      prevTarget = row.target;
 
-          if (spanHTML.trim() === "") {
-            row.tStatusType = '';
-            row.tStatusValue = '';
-          }
-          rowsToSave.push(row)
+      // prevTarget = (div ? div.innerHTML : row.target);
+
+      newTarget = handleTrackChanges(row, isAccept, state, isMove, selectedObj?.selectedRow.id);
+
+      if (prevTarget !== newTarget) {
+        const spanHTML = removeSpanTags(newTarget);
+
+        if (spanHTML.trim() === "") {
+          row.tStatusType = '';
+          row.tStatusValue = '';
+          row.state = 'draft'; // Set empty state if target is empty
         }
+        else {
+          row.state = 'draft'; // Update to draft if target has content
+        }
+
+        row.target = spanHTML;
+
+        if (div) {
+          div.innerHTML = spanHTML;
+        }
+        // row.target = spanHTML;
+        rowsToSave.push(row)
       }
     }
-
-    if (!toAll && !isMove && div) {
-
-      const prevHtml = div.innerHTML;
-      const newHtml = handleTrackChanges(row.id, isAccept, state, isMove);
+    // update all segments that are in DOM
+    if (!isMove && div) {
+      const prevHtml = div?.innerHTML;
+      const newHtml = handleTrackChanges(row, isAccept, state, isMove, selectedObj?.selectedRow.id);
       const spanHTML = removeSpanTags(newHtml);
-
       if (prevHtml !== newHtml) {
         if (spanHTML.trim() === "") {
           row.tStatusType = '';
           row.tStatusValue = '';
-          row.state = '';
+          row.state = 'draft';
         }
-        rowsToSave.push(row);
+        else {
+          row.state = 'draft';
+        }
+        // div.innerHTML = spanHTML;
+        row.target = spanHTML;
       }
-
     }
+
+    latestData.push({ ...row }); // Spread to avoid mutating original segment object   
+
   });
 
-  if (rowsToSave.length > 0) {
-    saveSegment(rowsToSave, 1);
+  state.ignoreScroll = 1;
+  if (latestData.length > 0) {
+    state.data = latestData;
   }
+
+  if (rowsToSave.length > 0 && isMove) {
+    setTimeout(() => {
+      saveSegment(rowsToSave, 1);
+    }, 500);
+  } else {
+    state.acceptRejectCurrentPage = toAll ? 0 : 1; // Decide weather to update current page or all pages.
+  }
+
   if (isMove && allowed) {
-    moveToNextRange(data, newSegmentCount);
+    moveToNextRange(state, data, newSegmentCount);
+    const currentSegment = data.find((row: any) => row.segmentCount === newSegmentCount);
+    if (currentSegment) {
+      handleSelect({ id: currentSegment.id, key: currentSegment.key, data: state.data, segmentFilters: state.segmentFilters });
+    }
   }
+
+  if (!isMove) {
+    // Toggle between 1 and 3 for accept, and 2 and 4 for reject
+    state.hitTrackChanges = isAccept
+      ? (state.hitTrackChanges === 1 ? 3 : 1)
+      : (state.hitTrackChanges === 2 ? 4 : 2);
+  }
+
   return { ...state }
 }
 
-const unsetSelection = (state: IAppState) => {
-  state.selected = 0;
-  state.selectedRow = {};
-  state.selectedSegments = []
+const unsetSelection = (state: IAppState, action: IAction) => {
+
+  const handleSelect = action.payload;
+  handleSelect({ resetSelected: true });
   return { ...state }
+
 }
 
 const setDraft = (state: IAppState, action: IAction) => {
@@ -1359,23 +1555,37 @@ const setSegmentId = (state: IAppState, action: IAction) => {
   return { ...state, segmentId: data };
 }
 
-const setSelectedSegment = (state: IAppState, action: IAction) => {
+// const setSelectedSegment = (state: IAppState, action: IAction) => {
 
-  const id = action.payload[0];
-  const key = action.payload[1];
-  const filters: any = state.segmentFilters;
-  const isAnyFilterTrue = Object.values(filters).some(value => value === true);
+//   const id = action.payload[0];
+//   const key = action.payload[1];
+//   const filters: any = state.segmentFilters;
+//   const isAnyFilterTrue = Object.values(filters).some(value => value === true);
 
-  if (isAnyFilterTrue) {
-    state.selectedKey = parseInt(key);
-  }
-  state.selected = parseInt(id);
-  let r: any = state.data.find((item: any) => item.id === parseInt(id));
-  if (r) {
-    state.selectedRow = r;
-    if (state.selectedSegments.length < 2) {
-      state.selectedSegments = [r]
-    }
+//   if (isAnyFilterTrue) {
+//     state.selectedKey = parseInt(key);
+//   }
+//   state.selected = parseInt(id);
+//   let r: any = state.data.find((item: any) => item.id === parseInt(id));
+//   if (r) {
+//     state.selectedRow = r;
+//     // if (state.selectedSegments.length < 2) {
+//     //   state.selectedSegments = [r]
+//     // }
+//     // else{
+//     state.selectedSegments = [r]
+//     // }
+//   }
+
+//   return { ...state };
+// }
+
+const setUpdatedSegment = (state: IAppState, action: IAction) => {
+
+  if (action.payload?.id && action.payload?.key) {
+    state.updatedSegment = action.payload;
+  } else {
+    state.updatedSegment = {};
   }
 
   return { ...state };
@@ -1388,10 +1598,10 @@ const setTrackTM = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
-const setMultipleSelection = (state: IAppState, action: IAction) => {
-  state.selectedSegments = action.payload;
-  return { ...state };
-}
+// const setMultipleSelection = (state: IAppState, action: IAction) => {
+//   state.selectedSegments = action.payload;
+//   return { ...state };
+// }
 
 const updatePropagation = (state: IAppState, action: IAction) => {
   const rowId = action.payload;
@@ -1405,7 +1615,8 @@ const updatePropagation = (state: IAppState, action: IAction) => {
 }
 
 const handleTagDropped = (state: IAppState, action: IAction) => {
-  const rowId = action.payload;
+  const rowId = action.payload.id;
+  const handleSelect = action.payload.handleSelect;
   let rowKey = 0;
   state.data.forEach((row: any) => {
     if (row.id === rowId && !row.isLocked) {
@@ -1423,20 +1634,75 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
       }
     }
   })
-  setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
+  // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
+
+  // handleSelect({ id: rowId, key: rowKey, data: state.data, segmentFilters: state.segmentFilters });
+
   return { ...state };
+}
+
+
+const convertData = (state: IAppState, action: IAction) => {
+
+  let data: any = [];
+  let isFromReplace = action.isFromReplace;
+  let segments = action.segments;
+  let pagination = action.pagination;
+  let currentPage = pagination?.currentPage;
+
+  if (isFromReplace) {
+    data = action.replacedData
+  }
+  else if (segments) {
+    segments.forEach((segments: any, idx: number) => {
+      let segmentCount = 1;
+      if (currentPage === 1) {
+        segmentCount = currentPage * (idx + 1);
+      } else {
+        segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
+      }
+      let segments_data = {
+        id: segments?.sSegmentId,
+        key: segments?.key,
+        segmentCount: segmentCount,
+        isPropagationOn: segments.isPropagationOn,
+        source: segments.source,
+        sourcePlain: segments.sourcePlain,
+        target: segments.target,
+        state: segments.state,
+        isLocked: segments.isLocked,
+        tSegmentId: segments.tSegmentId,
+        sSegmentId: segments.sSegmentId,
+        tl: state.selectedLanguage,
+        tStatusType: segments.tStatusType,
+        tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+      }
+      data.push(segments_data)
+    });
+  }
+
+  return {
+    ...state,
+    data: data,
+    // selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
+    // selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
+    // selectedSegments: [data.find((row: any) => row.id === state.updatedSegment.id) || data[0]],
+    selectedSegments: [],
+    pagination: pagination,
+    searchCounts: action.searchCounts,
+    segments: segments,
+    translationDataLoading: false
+  };
 }
 
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
+      return convertData(state, action);
+    case "EMPTY_DATA":
       return {
         ...state,
-        data: action.payload,
-        selectedRow: action.payload[0],
-        pagination: action.pagination,
-        searchCounts: action.searchCounts,
-        segments: action.segments,
+        data: [],
       };
     case "CONFIRM_DATA":
       return confirmData(state, action);
@@ -1457,12 +1723,12 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "UNDO":
       return undo(state);
     case "REDO":
-      return redo(state);
+      return redo(state, action);
     case "SHOW_CODE":
       return showCode(state, action);
-    case "WHITE_SPACES":
-      // return showWhiteSpace(state);
-      return state;
+    // case "WHITE_SPACES":
+    // return showWhiteSpace(state);
+    // return state;
     case "BOLD":
       return boldText(state);
     case "COPY":
@@ -1479,10 +1745,6 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return editorMachineTranslation(state, action);
     case "MACHINE_TRANSLATION_ALL_PAGES":
       return applyMachineTranslationOnAllPages(state, action);
-    case "ACCEPT_ALL_CHANGES":
-      return acceptRejectAllSegments(state, action);
-    case "REJECT_ALL_CHANGES":
-      return acceptRejectAllSegments(state, action);
     case "CLEAR":
       return clearTranslation(state, action);
     case "CLEAR_ALL":
@@ -1521,10 +1783,16 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandReplace(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+    case "UPDATE_LOCK_STATUS":
+      return updateLockStatus(state, action);
 
     case "UPDATE_PROPAGATION":
       return updatePropagation(state, action);
-
+    case "RESET_IGNORE_SCROLL":
+      return {
+        ...state,
+        ignoreScroll: 0
+      };
     case "SET_QA_REPORT":
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":
@@ -1536,17 +1804,17 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_ACTION_STATE_CHANGED":
       return setActionStateChanged(state, action);
     case "UNSET_SELECTED":
-      return unsetSelection(state);
+      return unsetSelection(state, action);
     case "SET_DRAFT":
       return setDraft(state, action);
     case "SET_SEGMENT_ID":
       return setSegmentId(state, action);
-    case "SET_SELECTED":
-      return setSelectedSegment(state, action);
+    // case "SET_SELECTED":
+    //   return setSelectedSegment(state, action);
+    // case "MULTIPLE_SELECTION":
+    //   return setMultipleSelection(state, action);
     case "TM_TRACK":
       return setTrackTM(state, action);
-    case "MULTIPLE_SELECTION":
-      return setMultipleSelection(state, action);
     case "DEFAULT_SELECTION":
       return setDefaultSelection(state, action);
     case "TAG_DROPPED":
@@ -1556,6 +1824,14 @@ const AppReducer = (state: IAppState, action: IAction) => {
         ...state,
         hitHistory: !state.hitHistory
       }
+    case "SET_UPDATED_SEGMENT":
+      return setUpdatedSegment(state, action);
+
+    case "MTPE_SERVICE":
+      return {
+        ...state,
+        mtpeService: action.payload,
+      };
 
     default:
       return state;

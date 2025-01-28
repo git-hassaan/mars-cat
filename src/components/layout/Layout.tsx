@@ -4,8 +4,8 @@ import TranslationTable from "./TranslationTable";
 import SegmentDataBox from "./SegmentDataBox";
 import { IAppState } from "src/interfaces";
 import BottomBar from "src/components/bottom-bar/BottomBar";
-import AppReducer, { initialState } from "../../AppReducer";
 import useStyles from "../../pages/home/HomeStyles";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
 	appDispatch: Function,
@@ -20,7 +20,6 @@ interface IProps {
 	setTempPage: any,
 	tbRowData: any,
 	setTbRowData: any,
-	scrollValue: any,
 	headerData: any,
 	rowsPerPage: any,
 	setRowsPerPage: any,
@@ -34,26 +33,42 @@ interface IProps {
 	notConfirmed: any,
 	setNotConfirmed: Function,
 	setSearchedId: Function,
-	fileProgress: any
+	fileProgress: any,
+	preTranslateStatus: any,
+	setPreTranslateStatus: any,
+	tmInProgress: any,
+	searchedId: any,
+	GetFileProgress: any,
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
-	currentPage, tbRowData, setTbRowData, scrollValue, tempPage, setTempPage, setcurretPage, rowsPerPage,
+	currentPage, tbRowData, setTbRowData, tempPage, setTempPage, setcurretPage, rowsPerPage,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
-	notConfirmed, setNotConfirmed, setSearchedId, fileProgress }: IProps) => {
+	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
+	searchedId, GetFileProgress }: IProps) => {
+
+	const { selectedObj, handleSelect } = useSelectedObj();
+	const classes = useStyles({});
 
 	useEffect(() => {
-		setTimeout(() => {
-			appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-		}, 500);
+		// setTimeout(() => {
+		appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+		// }, 500);
 
 		appDispatch({ type: "QUERY_EXECUTE_FILTERS", payload: true });
-		appDispatch({ type: "UNSET_SELECTED", })
+		appDispatch({ type: "UNSET_SELECTED", payload: handleSelect })
 		setcurretPage(tempPage);
 
 	}, [tempPage]);
 
-	const classes = useStyles({});
+	const getQueryParam = (parameterName: any) => {
+		const urlSearchParams = new URLSearchParams(window.location.search);
+		return urlSearchParams.get(parameterName);
+	};
+
+	const isReadOnly = getQueryParam('ro')
+
+
 
 	// const [expanded, setExpanded] = useState(false);
 
@@ -71,7 +86,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						actionDispatch={actionDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
-						totalPages={totalPages}
+						//	totalPages={totalPages}
 						currentPage={currentPage}
 						setTbRowData={setTbRowData}
 						headerData={headerData}
@@ -81,28 +96,29 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						projectId={projectId}
 						setTempPage={setTempPage}
 						actionState={actionState}
-						fromEditorMenu={fromEditorMenu}
-						setFromEditorMenu={setFromEditorMenu}
+						//	fromEditorMenu={fromEditorMenu}
+						//		setFromEditorMenu={setFromEditorMenu}
 						notConfirmed={notConfirmed}
 						setNotConfirmed={setNotConfirmed}
 						setSearchedId={setSearchedId}
 						expanded={expanded}
-
+						preTranslateStatus={preTranslateStatus}
+						setPreTranslateStatus={setPreTranslateStatus}
+						tmInProgress={tmInProgress}
+						searchedId={searchedId}
+						GetFileProgress={GetFileProgress}
 					/>
 
 				</Grid>
 
 				<Grid item xs={4} style={{ padding: '16px 16px 0 16px' }}>
 					<SegmentDataBox
-						selectedRow={appState.selectedRow}
 						appDispatch={appDispatch}
 						appState={appState}
 						toggle={toggle}
 						setToggle={setToggle}
 						tbRowData={tbRowData}
 						headerData={headerData}
-						scrollValue={scrollValue}
-						expand={expanded}
 						actionState={actionState}
 					/>
 					{/* <CommentBox /> */}
@@ -116,7 +132,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 					left: 0,
 					right: 0,
 				}}>
-					{appState.selectedService.isAssigned === 1 ?
+					{appState.selectedService.isAssigned === 1 || (appState.selectedService.isAssigned === 0 && isReadOnly === "0") ?
 						<BottomBar
 							appState={appState}
 							appDispatch={appDispatch}
@@ -129,6 +145,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							setSearchedId={setSearchedId}
 							currentPage={currentPage}
 							totalPages={totalPages}
+							rowsPerPage={rowsPerPage}
+							setRowsPerPage={setRowsPerPage}
 						/>
 						: ''}
 				</Grid>

@@ -1,9 +1,9 @@
-import React, { useState, useRef, useEffect, MouseEvent, useReducer } from 'react';
+import React, { useState, useRef, useEffect, MouseEvent } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar, Tooltip,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import SelectLanguage from './SelectLanguage';
 import SelectDocument from './SelectDocument';
 import useStyles from './HeaderStyles';
@@ -12,31 +12,31 @@ import ShortcutModal from './ShortcutModal';
 import { IGetProjectDetailById } from 'src/interfaces';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import GET_FILESEGMENTS_BY_LANGUAGE from 'src/helpers/queries/GetFileSegBySrcLang';
-import AppReducer, { initialState } from "../../AppReducer";
+// import AppReducer, { initialState } from "../../AppReducer";
 import { useNavigate } from 'react-router-dom';
 import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
 import RefreshIcon from '@material-ui/icons/Refresh';
 import SUBMIT from 'src/helpers/mutations/submit';
 import { Alert } from '@material-ui/lab';
-import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
+// import PROJECT_DETAIL from 'src/helpers/queries/ProjectDetailsById';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import logout from 'src/helpers/custom-hooks/Logout';
 import LOGOUT from 'src/helpers/mutations/logout';
 import SubmitModal from './SubmitModal';
-import { handleErrors } from 'src/helpers/errorHandler';
+// import { handleErrors } from 'src/helpers/errorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
+import { withStyles, Theme } from "@material-ui/core/styles";
+import { getCookie } from 'src/helpers/custom-hooks/GetCookie';
 
 interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
-    actionDispatch: Function,
     appState: any,
     headerData: IGetProjectDetailById,
     projectId: string
     currentPage: number,
-    userType: any,
     rowsPerPage: any,
     verify: any,
     searchedId: any,
@@ -44,7 +44,8 @@ interface IProps {
     progressData: any,
 }
 
-const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify, searchedId }: IProps) => {
+const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage,
+    rowsPerPage, verify, searchedId }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -78,14 +79,14 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         GET_CURRENT_USER_DETAILS
     );
 
-    const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
-        PROJECT_DETAIL,
-    );
+    // const [GetProjectDetailById, { data: projectSettingsData, error: peojectSettingsError }] = useLazyQuery(
+    //     PROJECT_DETAIL,
+    // );
 
     const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
         errorPolicy: 'all',
         variables: {
-            token: localStorage.getItem("access_token")
+            token: getCookie('access_token')
         },
         onCompleted: (data: any) => {
             if (logoutData) {
@@ -172,24 +173,14 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [GetFileSegmentsByLanguage, { data, error }] = useLazyQuery(GET_FILESEGMENTS_BY_LANGUAGE, {
         fetchPolicy: 'no-cache',
         onCompleted: (result) => {
-            if (appState.showCode) {
-                setTimeout(() => {
-                    appDispatch({
-                        type: 'SHOW_CODE',
-                        payload: appState.showCode,
-                    })
-                }, 1500);
-            }
-            setTimeout(() => {
-                appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-            }, 500);
+            if (result?.getFileSegmentsByLanguage?.segments) {
+                setTimeout(() => {
+                    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+                }, 1000);
+            }
         },
     });
-
-    const navigatePtojectList = () => {
-        navigate('/');
-    };
 
     useEffect(() => {
         let themeValues: any = localStorage.getItem('themeValues');
@@ -202,19 +193,56 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                     type: 'SET_FONT_SIZE',
                     payload: { size, panelSize }
                 })
-            }, 3500);
+            }, 1000);
         } else {
             localStorage.setItem('themeValues', JSON.stringify({ size: 14, panelSize: 14, mode: themeType, }));
         }
-    }, []);
+    }, [appState.data]);
 
     useEffect(() => {
-        document.body.addEventListener("click", () => {
-            if (document.body.classList.contains("open")) {
-                document.body.classList.remove("fixed-position");
-                document.body.classList.remove("open");
+        if (role === "translator" || role === "PM") {
+            localStorage.setItem("role", role);
+            setCurrentRole(role);
+        }
+        else {
+            let prevRole = localStorage.getItem("role")
+            setCurrentRole(prevRole);
+        }
+        if (urlFileVal) {
+            setFileId(+urlFileVal);
+        }
+
+        getCurrentUserDetails({
+            context: {
+                headers: {
+                    'Content-Type': 'application/json',
+                    // "authorization": 'Bearer ' + localStorage.getItem('access_token')
+                    "authorization": 'Bearer ' + getCookie('access_token')
+                }
             }
         });
+
+        const handleClick = () => {
+            const body = document.body;
+            if (body.classList.contains("open")) {
+                body.classList.remove("fixed-position", "open");
+            }
+        };
+
+        document.body.addEventListener("click", handleClick);
+
+        // Cleanup event listener on component unmount or effect re-run
+        return () => {
+            document.body.removeEventListener("click", handleClick);
+        };
+
+        // document.body.addEventListener("click", () => {
+        //     if (document.body.classList.contains("open")) {
+        //         document.body.classList.remove("fixed-position");
+        //         document.body.classList.remove("open");
+        //     }
+        // });
+
     }, []);
 
     useEffect(() => {
@@ -261,55 +289,55 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
-    useEffect(() => {
-        if (role === "translator" || role === "PM") {
-            localStorage.setItem("role", role);
-            setCurrentRole(role);
-        }
-        else {
-            let prevRole = localStorage.getItem("role")
-            setCurrentRole(prevRole);
-        }
-    }, []);
+    //  useEffect(() => {
+    // if (role === "translator" || role === "PM") {
+    //     localStorage.setItem("role", role);
+    //     setCurrentRole(role);
+    // }
+    // else {
+    //     let prevRole = localStorage.getItem("role")
+    //     setCurrentRole(prevRole);
+    // }
+    // }, []);
 
-    useEffect(() => {
-        if (urlFileVal) {
-            setFileId(+urlFileVal);
-        }
+    // useEffect(() => {
+    // if (urlFileVal) {
+    //     setFileId(+urlFileVal);
+    // }
 
-        getCurrentUserDetails({
-            context: {
-                headers: {
-                    'Content-Type': 'application/json',
-                    "authorization": 'Bearer ' + localStorage.getItem('access_token')
-                }
-            }
-        });
+    // getCurrentUserDetails({
+    //     context: {
+    //         headers: {
+    //             'Content-Type': 'application/json',
+    //             "authorization": 'Bearer ' + localStorage.getItem('access_token')
+    //         }
+    //     }
+    // });
 
-        let start = null;
-        let end = null;
+    // let start = null;
+    // let end = null;
 
 
-        if (typeof startVal != "undefined" && startVal) {
-            start = parseInt(startVal);
-        }
-        if (typeof endVal != "undefined" && endVal) {
-            end = parseInt(endVal);
-        }
+    // if (typeof startVal != "undefined" && startVal) {
+    //     start = parseInt(startVal);
+    // }
+    // if (typeof endVal != "undefined" && endVal) {
+    //     end = parseInt(endVal);
+    // }
 
-        GetProjectDetailById({
-            variables: {
-                id: headerData?.id,
-                readonly: roVal == "1" ? 1 : 0,
-                role: role,
-                fileId: fileId + "",
-                tl: urlLangVal ? urlLangVal : "",
-                service: type?.toLowerCase(),
-                start: start,
-                end: end
-            }
-        });
-    }, []);
+    // GetProjectDetailById({
+    //     variables: {
+    //         id: headerData?.id,
+    //         readonly: roVal == "1" ? 1 : 0,
+    //         role: role,
+    //         fileId: fileId + "",
+    //         tl: urlLangVal ? urlLangVal : "",
+    //         service: type?.toLowerCase(),
+    //         start: start,
+    //         end: end
+    //     }
+    // });
+    // }, []);
 
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {
@@ -317,19 +345,15 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
             appDispatch({ type: "SELECTED_FILE", payload: headerData?.files.find((it: any) => it.id == fileId) });
         }
+        if (headerData?.settings) {
+            appDispatch({ type: "SET_PROJECT_SETTINGS", payload: headerData?.settings });
+        }
+
     }, [headerData, fileId]);
 
     useEffect(() => {
         appDispatch({ type: "SET_CURRENT_USER", payload: userData?.getCurrentUserDetails });
     }, [userData]);
-
-    useEffect(() => {
-        appDispatch({ type: "SET_PROJECT_SETTINGS", payload: projectSettingsData?.getProjectDetailById?.settings });
-    }, [projectSettingsData]);
-
-    const [start, setStart] = useState(null);
-
-    const [end, setEnd] = useState(null);
 
     useEffect(() => {
         if (fileId && targetLang) {
@@ -351,6 +375,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 }
                 if (typeof endVal != "undefined" && endVal) {
                     end = parseInt(endVal);
+                }
+
+                if (!appState.updatedSegment?.id) {
+                    appDispatch({
+                        type: 'EMPTY_DATA'
+                    })
                 }
 
                 GetFileSegmentsByLanguage({
@@ -382,10 +412,10 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                 let end = null;
 
                 if (typeof startVal !== "undefined" && startVal) {
-                    start = parseInt(startVal, 10);
+                    start = parseInt(startVal);
                 }
                 if (typeof endVal !== "undefined" && endVal) {
-                    end = parseInt(endVal, 10);
+                    end = parseInt(endVal);
                 }
 
                 await GetFileProgress({
@@ -453,7 +483,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }
 
     const [service, setService] = useState(serviceVal);
-    const currentStatus = appState.selectedService.code === "translation" ? t('common.translated') : t('common.reviewed');
+    const currentStatus = (appState.selectedService.code === "translation" || appState.mtpeService) ? t('common.translated') : t('common.reviewed');
     const anchorRef = useRef<HTMLButtonElement>(null); // currentPage
     const handleToggle = () => {
         setOpen((prevOpen: any) => !prevOpen);
@@ -581,16 +611,20 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         },
     ];
 
-    useEffect(() => {
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-    }, [data]);
+    // useEffect(() => {
+    //     if (appState.data.length > 0) {
+    //         setTimeout(() => {
+    //             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+    //         }, 6500)
+    //     }
+    // }, [appState.data]);
 
     const showProgressBar = () => {
         let index = status.findIndex((x: any) => x.name === currentStatus);
         let segmentValue = status[index].value;
         let statusClass = status[index].class;
         if (progressData) {
-            let segmentPercentage = appState.selectedService.code === "translation" ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
+            let segmentPercentage = (appState.selectedService.code === "translation" || appState.mtpeService) ? progressData.getFileProgress?.percentTranslated : progressData.getFileProgress?.percentReviewed;
 
             return <Box className={classes.progressBarStyles}>
                 <Box className={classes.progressStatus}>
@@ -609,7 +643,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         < LinearProgress className={statusClass} color="primary" variant="determinate" value={segmentPercentage} />
                         : ''
                 }
-                {progressData?.getFileProgress?.totalSegments !== progressData?.getFileProgress?.totalSegmentsOriginal &&
+                {progressData?.getFileProgress?.totalSegments < progressData?.getFileProgress?.totalSegmentsOriginal &&
                     <Box className={classes.loadingProgressStatus}>
                         <Typography component={'span'} variant="body2"
                             className={classes.loadingStyle}>Loading Segments...</Typography>
@@ -633,16 +667,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     };
 
-    const handleProjectSubmit = () => {
-        // setOpenSubmit(true);
-        submit();
-    };
-
     if (error) {
         return <div>
             <h1 style={{ color: 'red' }} >{t('common.error')} {error?.message}</h1>
         </div>
     }
+
+    const LightTooltip = withStyles((theme: Theme) => ({
+        tooltip: {
+            backgroundColor: theme.palette.common.white,
+            color: "#494949",
+            border: "1px solid #E0E0E0",
+            fontSize: 12,
+            margin: "2px 0",
+        },
+    }))(Tooltip);
 
     const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
         if (reason === 'clickaway') {
@@ -666,6 +705,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         <SelectLanguage
                             appDispatch={appDispatch}
+
+                            appState={appState}
                             languageArray={fileLangs}
                             data1={data}
                             targetLang={targetLang}
@@ -681,7 +722,9 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             <Button color="inherit" onClick={handleClick}>
                                 {/*<LanguageIcon color="primary" fontSize="medium" />*/}
                                 <Box>
-                                    <Typography className={classes.headerFont} component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>{service?.name}</Typography>
+                                    <Typography className={classes.headerFont} component={'span'} variant="body2" style={{ textTransform: 'capitalize' }}>
+                                        {appState.mtpeService ? t('header.translation') : service?.name}
+                                    </Typography>
                                 </Box>
                             </Button>
                             <Menu
@@ -708,17 +751,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
 
                         <Box className={classes.fileNameStyles}>
-                            <Button
-                                ref={anchorRef}
-                                aria-controls={open ? 'menu-list-grow' : undefined}
-                                aria-haspopup="true"
-                                onClick={handleToggle}
-                                className={classes.fileNameBtn}
+                            <LightTooltip
+                                title={appState.selectedFile.filename}
+                                placement="bottom-start"
                             >
-                                {/* {fileName}  */}
-                                {appState.selectedFile.filename}
-                            </Button>
-
+                                <Button
+                                    ref={anchorRef}
+                                    aria-controls={open ? 'menu-list-grow' : undefined}
+                                    aria-haspopup="true"
+                                    onClick={handleToggle}
+                                    className={classes.fileNameBtn}
+                                >
+                                    {/* {fileName}  */}
+                                    {appState.selectedFile.filename}
+                                </Button>
+                            </LightTooltip>
                         </Box>
                         {showProgressBar()}
                     </Box>
@@ -792,7 +839,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         </Menu>
 
                         <Box className={classes.logoDivider}>
-                            <img src="/assets/images/Marscat.svg" className={classes.logoStyle} alt="MarsCat" onClick={navigatePtojectList} />
+                            <img src="/assets/images/Marscat.svg" className={classes.logoStyle} alt="MarsCat" />
                         </Box>
                     </Box>
                 </Toolbar>

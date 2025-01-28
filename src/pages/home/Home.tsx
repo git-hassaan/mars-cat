@@ -6,13 +6,14 @@ import {
     ThemeConfigDark,
     ThemeConfigGreen,
 } from "src/material-ui";
-import { Header, EditorMenu, BottomBar, Layout } from "src/components";
+import { Header, EditorMenu, Layout } from "src/components";
 import { useLazyQuery } from "@apollo/client";
 import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
 import AppReducer, { initialState } from "../../AppReducer";
 import "../../App.css";
 import ActionReducer, { intialState } from "../../components/editor-menu/ActionReducer";
 import GET_FILE_PROGRESS from "src/helpers/queries/GetFileProgress";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 const Home = () => {
     const [themeType, setThemeType] = useState("light");
@@ -26,54 +27,64 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage]: any = React.useState(50);
+    const [rowsPerPage, setRowsPerPage]: any = React.useState(100);
+    const { selectedObj } = useSelectedObj();
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
-    const [scrollValue, setScrollValue]: any = useState(0);
+    // const [scrollValue, setScrollValue]: any = useState(0);
     const [expanded, setExpanded] = useState(false);
     const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
     const [searchedId, setSearchedId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
+    const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
 
 
     let [projectId, setProjectId] = useState("");
 
-    let userType = state.user_type;
+    // let userType = state.user_type;
 
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
+
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
 
     useEffect(() => {
         let id = window.location.href.split('?projectId=')[1].split('&')[0];
         if (id != "" && typeof id != "undefined") {
             setProjectId(id);
         }
+
+        if (getQueryParam('mtpe')) {
+            dispatch({
+                type: "MTPE_SERVICE",
+                payload: parseInt(getQueryParam('mtpe') + "")
+            })
+        }
+
     }, [window.location.href]);
 
-    useEffect(() => {
-        const onScroll = (e: any) => {
-            setScrollValue(e.target.documentElement.scrollTop);
-        };
-        window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
-    }, [scrollValue]);
+    // useEffect(() => {
+    //     const onScroll = (e: any) => {
+    //         setScrollValue(e.target.documentElement.scrollTop);
+    //     };
+    //     window.addEventListener('scroll', onScroll);
+    //     return () => window.removeEventListener('scroll', onScroll);
+    // }, [scrollValue]);
 
     useEffect(() => {
-        if (state?.pagination && state?.pagination[0]) {
-            let totalP = state?.pagination[0]?.totalPages;
-            let currentP = state.pagination[0].currentPage;
+        if (state?.pagination && state?.pagination) {
+            let totalP = state?.pagination?.totalPages;
+            let currentP = state.pagination.currentPage;
             settotalPages(parseInt(totalP));
             setcurretPage(currentP);
         }
     }, [state.pagination]);
-
-    const getQueryParam = (parameterName: any) => {
-        const urlSearchParams = new URLSearchParams(window.location.search);
-        return urlSearchParams.get(parameterName);
-    };
 
     useEffect(() => {
         // ?id=202209231663918116
@@ -110,6 +121,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end
                 }
@@ -124,6 +136,7 @@ const Home = () => {
                     fileId: fileId + "",
                     tl: tl ? tl : "",
                     service: type?.toLowerCase(),
+                    swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end
                 }
@@ -145,19 +158,50 @@ const Home = () => {
 
     }, [projectId]);
 
+    const scrollIntoDOM = async (rowId: any) => {
+        if (state.translationDataLoading === false && state.data) {
+            const selectedRowIndex = state.data.findIndex((row: any) => row.id === rowId);
+            const targetScrollTop = selectedRowIndex * 50;
+            const container = document.getElementById('virtualized-table');
 
+            if (targetScrollTop >= 0 && container) {
+                await new Promise<void>((resolve) => {
+                    container.scrollTo({
+                        top: targetScrollTop,
+                        behavior: 'smooth',
+                    });
+                    const checkRowInDOM = () => {
+                        const isRowInDOM = document.getElementById('custom-editor' + rowId);
+                        if (isRowInDOM) {
+                            resolve();
+                        } else {
+                            requestAnimationFrame(checkRowInDOM);
+                        }
+                    };
+                    checkRowInDOM();
+                });
+            }
+        }
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === "z" && e.ctrlKey) {
-            // @ts-ignore
-            dispatch({ type: "UNDO" });
-        } else if (e.key === "y" && e.ctrlKey) {
-            // @ts-ignore
-            dispatch({ type: "REDO" });
+        const isUndo = e.key === "z" && e.ctrlKey;
+        const isRedo = e.key === "y" && e.ctrlKey;
+        // @ts-ignore
+        const dispatchAction = () => dispatch(isUndo ? { type: "UNDO" } : { type: "REDO", payload: selectedObj });
+
+        if (isUndo || isRedo) {
+            const undoRowId = state.undoHistory[state.undoHistory.length - 1]?.id;
+            const isRowInDOM = !!document.getElementById(`custom-editor${undoRowId}`);
+            if (!isRowInDOM) {
+                scrollIntoDOM(undoRowId).then(dispatchAction);
+            } else {
+                dispatchAction();
+            }
         }
     };
 
-    const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
+    const [GetFileProgress, { data: progressData }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
 
     if (error && error?.message) {
@@ -186,11 +230,11 @@ const Home = () => {
                         themeType={themeType}
                         appDispatch={dispatch}
                         appState={state}
-                        actionDispatch={actionDispatch}
+                        //  actionDispatch={actionDispatch}
                         headerData={data && data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}
-                        userType={userType}
+                        // userType={userType}
                         rowsPerPage={rowsPerPage}
                         verify={verify}
                         searchedId={searchedId}
@@ -199,7 +243,6 @@ const Home = () => {
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
                         <>
                             <EditorMenu
-                                scrollValue={scrollValue}
                                 appState={state}
                                 appDispatch={dispatch}
                                 actionDispatch={actionDispatch}
@@ -211,9 +254,14 @@ const Home = () => {
                                 setFromEditorMenu={setFromEditorMenu}
                                 setNotConfirmed={setNotConfirmed}
                                 setTempPage={setTempPage}
+                                preTranslateStatus={preTranslateStatus}
+                                setPreTranslateStatus={setPreTranslateStatus}
+                                rowsPerPage={rowsPerPage}
+                                searchedId={searchedId}
+                                currentPage={currentPage}
                             />
                             <Layout
-                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
+                                fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
                                 toggle={toggle}
                                 setToggle={setToggle}
                                 appState={state}
@@ -226,7 +274,6 @@ const Home = () => {
                                 setTempPage={setTempPage}
                                 tbRowData={tbRowData}
                                 setTbRowData={setTbRowData}
-                                scrollValue={scrollValue}
                                 headerData={data?.getProjectDetailById}
                                 rowsPerPage={rowsPerPage}
                                 setRowsPerPage={setRowsPerPage}
@@ -240,6 +287,12 @@ const Home = () => {
                                 notConfirmed={notConfirmed}
                                 setNotConfirmed={setNotConfirmed}
                                 setSearchedId={setSearchedId}
+                                preTranslateStatus={preTranslateStatus}
+                                setPreTranslateStatus={setPreTranslateStatus}
+                                tmInProgress={progressData}
+                                searchedId={searchedId}
+                                GetFileProgress={GetFileProgress}
+
                             />
                         </>
                     </Box>

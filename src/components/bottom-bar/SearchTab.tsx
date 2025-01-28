@@ -27,6 +27,7 @@ import { useLazyQuery } from "@apollo/client";
 import CircularProgress from '@material-ui/core/CircularProgress';
 import { renderTags } from "src/helpers";
 import CustomNoRowsOverlay from "./CustomNoRowsOverlay";
+import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 interface IProps {
     value: string;
@@ -46,6 +47,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
     const [toggleSearch, setToggleSearch] = useState(false);
     const [concordanceData, setConcordanceData] = useState([]);
     const { t } = useTranslation();
+    const { selectedObj } = useSelectedObj();
 
     const handleChange = (event: any) => {
         setText(event.target.value);
@@ -122,7 +124,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
 
     const getConcordanceSearch = () => {
         setLoading(true);
-        let tl: any = appState.selectedRow?.tl;
+        let tl: any = selectedObj?.selectedRow?.tl;
         if (tl) {
             ConcordanceSearch({
                 variables: {
@@ -160,17 +162,21 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                     created_by: concordanceData[i].contributor,
                     source: concordanceData[i].sourceText,
                     target: concordanceData[i].translatedText,
-                    tmName: concordanceData[i].tmName
+                    tmName: concordanceData[i].tmName,
+                    tbName: concordanceData[i].tmName
                 });
             }
 
-            if (headerData?.sl?.code.includes('zh-'))
+            // Filter if source language is Chinese and search is from source
+            if (headerData?.sl?.code.includes('zh-') && flag === 's') {
                 dataRows = dataRows.filter((item: any) => item.target.includes(text) || item.source.includes(text));
+            }
+
             setConcordanceData(dataRows);
             setLoading(false);
         }
 
-    }, [data, appState.selected]);
+    }, [data, selectedObj?.selected]);
 
     return (
         <TabPanel value={value} index="search">
@@ -271,6 +277,9 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                                                         dangerouslySetInnerHTML={{
                                                             __html: renderTags(row.target),
                                                         }} />
+
+                                                    <TableCell className={classes.typeCell}>{typeof row.tmName === "string" ? 'TM' : 'TB'}</TableCell>
+
                                                 </TableRow>
                                             ))}
                                         </TableBody>
