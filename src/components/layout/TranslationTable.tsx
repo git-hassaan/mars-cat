@@ -1374,6 +1374,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setChangedRows([...changedRows, rows.id]);
         }
 
+        // To save changes and setTranslationData on scroll (Format Buttons Save)
+        setTimeout(() => {
+          setTranslationData((prevRows: any) =>
+            prevRows.map((item: any) =>
+              item.id === selectedObj.selected ? { ...item, target: docContent } : item
+            )
+          );
+        }, 500);
+
       }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
