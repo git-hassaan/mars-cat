@@ -11,10 +11,10 @@ ENV PATH /app/node_modules/.bin:$PATH
 # copy package.json file to /app directory for installation prep
 COPY ./package.json /app/
 
-RUN npm install -g npm@latest
+RUN npm install -g npm@6.14.5
 # install dependencies
 # RUN yarn --silent
-RUN npm install --legacy-peer-deps
+RUN npm install
 
 # copy everything to /app directory
 COPY . /app
