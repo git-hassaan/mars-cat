@@ -52,6 +52,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     const [anchorElLogout, setAnchorElLogout] = useState<null | HTMLElement>(null);
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
+    const [logoutLoading, setLogoutLoading] = useState(false);
     const { t } = useTranslation();
 
     const [openSetting, setOpenSetting] = useState(false);
@@ -83,16 +84,18 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     //     PROJECT_DETAIL,
     // );
 
-    const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
+    const [logoutMutation, { loading }] = useMutation(LOGOUT, {
         errorPolicy: 'all',
         variables: {
             token: getCookie('access_token')
         },
         onCompleted: (data: any) => {
-            if (logoutData) {
+            if (data) {
                 logout();
             }
         }, onError: (error: any) => {
+
+            setLogoutLoading(false);
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
             {/* To handle GraphQl errors in SnackBar */ }
@@ -833,7 +836,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                                 style: { minWidth: 200 },
                             }}
                         >
-                            <MenuItem onClick={() => logoutMutation()}>
+                            <MenuItem onClick={() => {
+                                setLogoutLoading(true);
+                                if (!logoutLoading) {
+                                    logoutMutation();
+                                }
+                            }} >
                                 <ExitToAppIcon className={classes.logoutIcon} />{t('header.logout')}</MenuItem>
 
                         </Menu>

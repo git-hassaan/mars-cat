@@ -105,7 +105,7 @@ export const Authentication = (props: any) => {
             if (!token) {
                 // setIsRedirecting(true);
                 localStorage.setItem('referer', window.location.href);
-                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
+                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.origin);
             } else {
                 // localStorage.setItem('access_token', token);
                 setCookie('access_token', token, 1);
@@ -137,7 +137,7 @@ export const Authentication = (props: any) => {
 
             const finalToken = cloudToken || accessToken; // Use cloudToken if it exists, otherwise use accessToken
 
-            localStorage.setItem('referer', window.location.href);
+            // localStorage.setItem('referer', window.location.href);
             registerUser({
                 variables: {
                     firstName: firstName,
