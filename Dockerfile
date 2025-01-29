@@ -11,7 +11,7 @@ ENV PATH /app/node_modules/.bin:$PATH
 # copy package.json file to /app directory for installation prep
 COPY ./package.json /app/
 
-RUN npm install -g npm@6.14.5
+RUN npm install -g npm@latest
 # install dependencies
 # RUN yarn --silent
 RUN npm install
