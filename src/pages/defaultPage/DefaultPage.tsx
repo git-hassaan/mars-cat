@@ -13,7 +13,11 @@ const DefaultPage = () => {
             const url: any = localStorage.getItem('redirectUrl');
             localStorage.removeItem('redirectUrl');
 
-            navigate(url);
+            const relativeUrl = url.replace(window.location.origin, "");
+
+            navigate(relativeUrl);
+
+            // navigate(url);
             // window.location.href = url;
         }
 

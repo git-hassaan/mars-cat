@@ -139,7 +139,10 @@ export const Authentication = (props: any) => {
 
             const finalToken = cloudToken || accessToken; // Use cloudToken if it exists, otherwise use accessToken
 
-            // localStorage.setItem('referer', window.location.href);
+            if (window.location.href.includes("/home")) {
+                localStorage.setItem('referer', window.location.href);
+            }
+
             registerUser({
                 variables: {
                     firstName: firstName,
