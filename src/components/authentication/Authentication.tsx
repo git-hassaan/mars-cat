@@ -3,6 +3,7 @@ import { gql, useMutation } from '@apollo/client';
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import { getCookie } from "src/helpers/custom-hooks/GetCookie";
+import { useNavigate } from "react-router-dom";
 
 const REGISTER_USER_GQL = gql`mutation registerUser($firstName: String!,$lastName: String!, $email: String, $accessToken: String){
     registerUser(firstName: $firstName,lastName: $lastName,email: $email, accessToken: $accessToken ) {
@@ -20,6 +21,7 @@ const setCookie = (name: string, value: string, days: number): void => {
 export const Authentication = (props: any) => {
 
     const [token, setToken] = useState('');
+    const navigate = useNavigate();
 
     const {
         gqlError,
@@ -41,7 +43,9 @@ export const Authentication = (props: any) => {
             const url = localStorage.getItem('referer');
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
-                window.location.href = url;
+                // window.location.href = url;
+                navigate(url);
+
             } else {
                 window.location.href = '/';
             }
@@ -84,7 +88,8 @@ export const Authentication = (props: any) => {
 
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
-                window.location.href = url;
+                // window.location.href = url;
+                navigate(url);
             }
             // Save the token to localStorage
             // localStorage.setItem('access_token', finalToken);
@@ -93,7 +98,8 @@ export const Authentication = (props: any) => {
 
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
-                window.location.href = url;
+                // window.location.href = url;
+                navigate(url);
             }
             // Save the token to localStorage
             // localStorage.setItem('access_token', finalToken);

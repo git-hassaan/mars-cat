@@ -1,21 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, TextField, Checkbox, InputLabel, Button } from '@material-ui/core';
 import useStyles from "../../pages/projects/ProjectStyles";
+import { useNavigate } from 'react-router-dom';
 
 const DefaultPage = () => {
     const classes = useStyles();
-
+    const navigate = useNavigate();
 
     useEffect(() => {
 
-        if(localStorage.getItem('redirectUrl')) {
-            const url:any = localStorage.getItem('redirectUrl');
+        if (localStorage.getItem('redirectUrl')) {
+            const url: any = localStorage.getItem('redirectUrl');
             localStorage.removeItem('redirectUrl');
 
-            window.location.href = url;
+            navigate(url);
+            // window.location.href = url;
         }
 
-    },[]);
+    }, []);
 
 
     return (
