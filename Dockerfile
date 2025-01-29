@@ -14,7 +14,7 @@ COPY ./package.json /app/
 RUN npm install -g npm@latest
 # install dependencies
 # RUN yarn --silent
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # copy everything to /app directory
 COPY . /app
