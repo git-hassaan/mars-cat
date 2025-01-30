@@ -532,6 +532,7 @@ const redo = (state: IAppState, action: IAction) => {
         item.tStatusType = lastRedoN.tStatusType;
         item.tStatusValue = lastRedoN.tStatusValue;
         item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
+        item.target = lastRedoN.history;
       }
       latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
