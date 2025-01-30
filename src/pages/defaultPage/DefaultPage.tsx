@@ -7,22 +7,28 @@ const DefaultPage = () => {
     const classes = useStyles();
     const navigate = useNavigate();
 
+    // useEffect(() => {
+    //     if (localStorage.getItem('redirectUrl')) {
+    //         const url: any = localStorage.getItem('redirectUrl');
+    //         localStorage.removeItem('redirectUrl');
+
+    //         const relativeUrl = url.replace(window.location.origin, "");
+
+    //         navigate(relativeUrl);
+
+    //         // navigate(url);
+    //         // window.location.href = url;
+    //     }
+    // }, []);
+
     useEffect(() => {
+        const lastVisitedUrl = localStorage.getItem("lastVisitedUrl");
 
-        if (localStorage.getItem('redirectUrl')) {
-            const url: any = localStorage.getItem('redirectUrl');
-            localStorage.removeItem('redirectUrl');
-
-            const relativeUrl = url.replace(window.location.origin, "");
-
-            navigate(relativeUrl);
-
-            // navigate(url);
-            // window.location.href = url;
+        if (lastVisitedUrl) {
+            localStorage.removeItem("lastVisitedUrl"); // Clear after redirect
+            window.location.href = lastVisitedUrl; // Redirect to last visited page
         }
-
     }, []);
-
 
     return (
         <Box className={classes.defaultPage} px={8} py={8}>
