@@ -10,6 +10,7 @@ import { getCookie } from "src/helpers/custom-hooks/GetCookie";
 
 let reactAppEndPoint: any = process.env?.REACT_APP_ENDPOINT;
 
+
 const httpLink = new HttpLink({
   // uri: 'http://localhost:8085/',
 

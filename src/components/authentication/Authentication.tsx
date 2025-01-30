@@ -42,6 +42,8 @@ export const Authentication = (props: any) => {
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
                 window.location.href = url;
+
+
             } else {
                 window.location.href = '/';
             }
@@ -105,7 +107,7 @@ export const Authentication = (props: any) => {
             if (!token) {
                 // setIsRedirecting(true);
                 localStorage.setItem('referer', window.location.href);
-                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.href);
+                window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.origin);
             } else {
                 // localStorage.setItem('access_token', token);
                 setCookie('access_token', token, 1);
@@ -137,7 +139,10 @@ export const Authentication = (props: any) => {
 
             const finalToken = cloudToken || accessToken; // Use cloudToken if it exists, otherwise use accessToken
 
-            localStorage.setItem('referer', window.location.href);
+            if (window.location.href.includes("/home")) {
+                localStorage.setItem('referer', window.location.href);
+            }
+
             registerUser({
                 variables: {
                     firstName: firstName,

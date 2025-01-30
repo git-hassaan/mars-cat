@@ -108,6 +108,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     const [isEdit, setEdit] = React.useState(0);
     const [searchedId, setSearchedId] = React.useState();
     const [open, setOpen] = React.useState(false);
+    const [isLoadingTM, setIsLoadingTM] = React.useState(false);
     const [selectedService, setSelectedService] = useState('');
     const abortControllerRef: any = useRef(null); // Reference for AbortController
     const debounceTimeoutRef: any = useRef(null); // Reference for debouncing
@@ -153,6 +154,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                         temp.push({ id: id, data: d, language: appState.selectedLanguage });
                         setTranslationData(temp);
                     }
+                    setIsLoadingTM(false);
                 }
             }, onError: (error: any) => {
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -162,6 +164,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                 } else {
                     console.error("Error fetching data:", error);
                 }
+                setIsLoadingTM(false);
 
 
             }
@@ -293,6 +296,8 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     }, []);
 
     useEffect(() => {
+
+        setIsLoadingTM(true);
 
         // Clear the debounce timeout
         if (debounceTimeoutRef.current) {
@@ -821,7 +826,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                 <Box className={classes.tmTbBox}>
                                     <TableContainer>
                                         {/*{translationData && translationData.length>0 && JSON.stringify(translationData)}*/}
-                                        {translationData &&
+                                        {translationData && !isLoadingTM &&
                                             translationData.map((item: any, index: any) => {
                                                 if (item.id === selectedRow?.id && item.language == appState.selectedLanguage) {
                                                     return <Box key={index} maxHeight={'330px'}>

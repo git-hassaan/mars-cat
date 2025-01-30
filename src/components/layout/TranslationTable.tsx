@@ -1377,6 +1377,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setChangedRows([...changedRows, rows.id]);
         }
 
+        // To save changes and setTranslationData on scroll (Format Buttons Save)
+        setTimeout(() => {
+          setTranslationData((prevRows: any) =>
+            prevRows.map((item: any) =>
+              item.id === selectedObj.selected ? { ...item, target: docContent } : item
+            )
+          );
+        }, 500);
+
       }
     }
     if (data.length > 0 && (flag === 1 || target1 !== previousTarget)) {
@@ -1509,19 +1518,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
-      setTimeout(() => {
-        setTranslationData((prevRows: any) =>
-          prevRows.map((item: any) =>
-            item.id === row.id ? { ...item, target: rowHTML } : item
-          )
-        );
-      }, 500);
-
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
         row.tStatusValue = "";
       }
+
+      setTimeout(() => {
+        setTranslationData((prevRows: any) =>
+          prevRows.map((item: any) =>
+            item.id === row.id ? { ...item, target: rowHTML, state: rowState, tStatusType: row.tStatusType, tStatusValue: row.tStatusValue } : item
+          )
+        );
+      }, 500);
 
       if (rowHTML === row.source)
         onSaveSegments(row, 1)

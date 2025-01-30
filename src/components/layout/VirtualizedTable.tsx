@@ -131,10 +131,11 @@ const VirtualizedTable = ({
                 : null;
 
             // If the row is removed from updateRows and the target has changed, or if it's not saved yet
+
+            // && !savedRows.has(selectedObj?.selectedRow?.id) removed from below condition to handle save on scroll
             if (
                 currentRow &&
-                (previousTarget !== currentRow.target) &&
-                !savedRows.has(selectedObj?.selectedRow?.id)
+                (previousTarget !== currentRow.target)
             ) {
 
 

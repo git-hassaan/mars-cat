@@ -204,11 +204,11 @@ const Home = () => {
     const [GetFileProgress, { data: progressData }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
 
-    if (error && error?.message) {
-        return <div>
-            Error {error?.message}
-        </div>
-    }
+    // if (error && error?.message) {
+    //     return <div>
+    //         Error {error?.message}
+    //     </div>
+    // }
 
     return (
         <Suspense fallback="loading">

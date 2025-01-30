@@ -24,7 +24,7 @@ function Routing() {
     const CreateProjectWithHeader = withHomeHeader(CreateProject);
 
     return (
-        <BrowserRouter>
+        <>
             <div>
                 <Routes>
                     <Route path="/" element={<DefaultPageWithHeader />} />
@@ -34,7 +34,7 @@ function Routing() {
                     <Route path="/questions" element={<AnswerQueryLog />} />
                 </Routes>
             </div>
-        </BrowserRouter>
+        </>
     );
 }
 
