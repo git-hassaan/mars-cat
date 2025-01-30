@@ -28,7 +28,7 @@ const Home = () => {
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     const [rowsPerPage, setRowsPerPage]: any = React.useState(100);
-    const { selectedObj } = useSelectedObj();
+    const { selectedObj, handleSelect } = useSelectedObj();
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
@@ -188,7 +188,7 @@ const Home = () => {
         const isUndo = e.key === "z" && e.ctrlKey;
         const isRedo = e.key === "y" && e.ctrlKey;
         // @ts-ignore
-        const dispatchAction = () => dispatch(isUndo ? { type: "UNDO" } : { type: "REDO", payload: selectedObj });
+        const dispatchAction = () => dispatch({ type: isUndo ? "UNDO" : "REDO", payload: { selectedObj, handleSelect } });
 
         if (isUndo || isRedo) {
             const undoRowId = state.undoHistory[state.undoHistory.length - 1]?.id;

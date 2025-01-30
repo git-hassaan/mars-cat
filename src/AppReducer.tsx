@@ -1,6 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
+import { useSelectedObj } from "./routes/custom-hooks/SelectedObjContext";
 // import $ from 'jquery';
 
 interface IAction {
@@ -432,9 +433,11 @@ const addHisotry = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const undo = (state: IAppState) => {
+const undo = (state: IAppState, action: IAction) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  const handleSelect = action.payload.handleSelect;
 
   if (undoHistory.length > 0) {
     let lastUndoN: any, lastUndo: any = undoHistory.pop();
@@ -484,6 +487,27 @@ const undo = (state: IAppState) => {
     // undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
+    const selectedKey: any = state.data.find(item => item.id === lastUndoN.id);
+
+    handleSelect({ id: lastUndoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+
+    setTimeout(() => {
+      const restoredRow = document.getElementById("custom-editor" + lastUndoN.id);
+
+      if (restoredRow) {
+        restoredRow.focus(); // Ensure focus
+
+        // Move cursor to the end of contentEditable div
+        const range = document.createRange();
+        range.selectNodeContents(restoredRow);
+        range.collapse(false); // Collapse at end
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }, 10); // Small delay to allow UI updates
+
   }
 
   return {
@@ -494,9 +518,11 @@ const undo = (state: IAppState) => {
 };
 
 const redo = (state: IAppState, action: IAction) => {
-  const selectedObj = action.payload;
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  const selectedObj = action.payload.selectedObj;
+  const handleSelect = action.payload.handleSelect;
 
   if (redoHistory.length > 0) {
     let lastRedoN: any, lastRedo: any = redoHistory.pop();
@@ -543,6 +569,27 @@ const redo = (state: IAppState, action: IAction) => {
     // undoRedoPropagtion(state, rowToSave)
 
     saveSegment(rowToSave, 1);
+
+    const selectedKey: any = state.data.find(item => item.id === lastRedoN.id);
+
+    handleSelect({ id: lastRedoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+
+    setTimeout(() => {
+      const restoredRow = document.getElementById("custom-editor" + lastRedoN.id);
+
+      if (restoredRow) {
+        restoredRow.focus(); // Ensure focus
+
+        // Move cursor to the end of contentEditable div
+        const range = document.createRange();
+        range.selectNodeContents(restoredRow);
+        range.collapse(false); // Collapse at end
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }, 10); // Small delay to allow UI updates
   }
 
   return {
@@ -1722,7 +1769,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_FONT_SIZE":
       return setFontSize(state, action.payload);
     case "UNDO":
-      return undo(state);
+      return undo(state, action);
     case "REDO":
       return redo(state, action);
     case "SHOW_CODE":
