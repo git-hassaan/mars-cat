@@ -11,7 +11,8 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
-  DialogTitle
+  DialogTitle,
+  Typography
 } from "@material-ui/core";
 
 import { withStyles, Theme } from '@material-ui/core/styles';
@@ -666,7 +667,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     setVisibleNotifications({
       mtConverted: appState?.selectedFile?.mtConverted == 0,
-      tmInProgress: preTranslateStatus === 1,
+      tmInProgress: preTranslateStatus !== 0,
       dispatchJob: fileProgress === 100,
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
@@ -2616,15 +2617,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 alignItems: "center",
                 background: "#cde5f8",
                 padding: "10px",
-                fontSize: "12px",
-                color: "#4949ce",
                 textAlign: "center",
                 position: "relative",
-                textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
+                color: "#4949ce",
                 marginBottom: "1px",
               }}
             >
-              {notif.text}
+              {notif.key === "tmInProgress" && preTranslateStatus > 0 &&
+                <Typography style={{ marginRight: "10px", fontSize: "12px", fontWeight: 700 }}>
+                  {preTranslateStatus > 0 ? `${preTranslateStatus > 0 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
+                </Typography>
+              }
+              <Typography
+                style={{
+                  fontSize: "12px",
+                  textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none"
+                }}
+              >
+                {notif.text}
+              </Typography>
               <IconButton
                 size="small"
                 style={{
