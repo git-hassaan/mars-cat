@@ -49,8 +49,9 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 const keepAliveFix = isSafari ? { keepalive: false } : {};
 
 // Custom Fetch with Timeout to Prevent Stuck Requests
-const customFetch = (uri:any, options:any) => {
-    const timeout = new Promise((_, reject) =>
+// Custom Fetch with Timeout to Prevent Stuck Requests (Fixed TS7006)
+const customFetch = (uri: string, options: RequestInit): Promise<Response> => {
+    const timeout = new Promise<Response>((_, reject) =>
         setTimeout(() => reject(new Error("Request timed out")), 10000) // 10 sec timeout
     );
     return Promise.race([fetch(uri, { ...options, ...keepAliveFix }), timeout]);
@@ -70,7 +71,7 @@ const createHttpLink = () => new HttpLink({
 const httpLinks = Array.from({ length: 4 }, () => createHttpLink());
 
 // Error Handling (Detecting Network & Server Errors)
-const errorLink = onError(({ networkError, graphQLErrors }:any) => {
+const errorLink = onError(({ networkError, graphQLErrors }) => {
     if (graphQLErrors) {
         graphQLErrors.forEach(({ message, locations, path }) => {
             console.error(`[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`);
