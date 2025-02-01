@@ -50,11 +50,11 @@ const keepAliveFix = isSafari ? { keepalive: false } : {};
 
 // Custom Fetch with Timeout to Prevent Stuck Requests
 // Custom Fetch with Timeout to Prevent Stuck Requests (Fixed TS7006)
-const customFetch = (uri: string, options: RequestInit): Promise<Response> => {
+const customFetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const timeout = new Promise<Response>((_, reject) =>
         setTimeout(() => reject(new Error("Request timed out")), 10000) // 10 sec timeout
     );
-    return Promise.race([fetch(uri, { ...options, ...keepAliveFix }), timeout]);
+    return Promise.race([fetch(input, init), timeout]);
 };
 
 // Function to Create HTTP Links (Used for Parallel Requests)
