@@ -36,7 +36,8 @@
 // //   cache: new InMemoryCache(),
 // //   uri: "http://me-backend.lifesciencetranslation.com:8084/"
 // // });
-import { ApolloClient, ApolloLink, InMemoryCache, HttpLink, from, onError } from "@apollo/client";
+import { ApolloClient, ApolloLink, InMemoryCache, HttpLink, from } from "@apollo/client";
+import { onError } from "@apollo/client/link/error";
 import { errorControl } from "../helpers/errorHandler";
 import { getCookie } from "src/helpers/custom-hooks/GetCookie";
 
