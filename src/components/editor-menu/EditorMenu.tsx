@@ -219,7 +219,7 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
 
     if (type === "REDO" || type === "UNDO") {
       const dispatchAction = () => {
-        appDispatch({ type: type, payload: type === "REDO" ? selectedObj : undefined });
+        appDispatch({ type: type, payload: { selectedObj, handleSelect } });
       };
 
       if (!isRowInDOM) {
