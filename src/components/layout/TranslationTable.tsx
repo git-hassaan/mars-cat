@@ -1149,25 +1149,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
+    //   requestAnimationFrame(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
       setScrollTopState(newScrollTop);
     }
+    //  });
   }, []);
 
   // Effect for scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
-      container.addEventListener('scroll', handleScroll);
+      container.addEventListener('scroll', handleScroll); //wheel scroll
+      // container.addEventListener('wheel', handleScroll, { passive: true });
     }
-
     return () => {
       if (container) {
-        container.removeEventListener('scroll', handleScroll);
+        container.removeEventListener('scroll', handleScroll); //wheel scroll
+        // container.removeEventListener('wheel', handleScroll);
       }
     };
-  }, []);
+  }, [translationData]);
 
   useEffect(() => {
     const temp = appState.addNewTerm;
