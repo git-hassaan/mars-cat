@@ -17,6 +17,7 @@ const setCookie = (name: string, value: string, days: number): void => {
     document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
 };
 
+
 export const Authentication = (props: any) => {
 
     const [token, setToken] = useState('');
@@ -42,6 +43,13 @@ export const Authentication = (props: any) => {
 
     });
 
+
+    function removeQueryParams(url: any, paramsToRemove: any) {
+        const urlObj = new URL(url);
+        paramsToRemove?.forEach((param: any) => urlObj?.searchParams.delete(param));
+        return urlObj?.toString();
+    }
+
     const getUrlParameterValue = (name: any) => {
         name = name.replace(/[]/, '\\[').replace(/[\]]/, '\\]');
         const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
@@ -55,13 +63,12 @@ export const Authentication = (props: any) => {
     };
 
     useEffect(() => {
-
         const accessToken = getUrlParameterValue('accessToken');
         const refreshToken = getUrlParameterValue('RefreshToken');
         const cloudToken = getQueryParam('token');
         const cloudFirstname: any = getQueryParam('first_name');
         const email = getQueryParam('email');
-        const lastName = getUrlParameterValue('last_name');
+        // const lastName = getUrlParameterValue('last_name');
         const username = getUrlParameterValue('username');
         const _token = getCookie('access_token');
 
@@ -93,8 +100,13 @@ export const Authentication = (props: any) => {
         } else if (!accessToken && cloudToken) {
             if (getCookie('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
 
+                const url = window.location.href;
+                const paramsToRemove = ['accessToken', 'token', 'email', 'first_name'];
+                const cleanedUrl = removeQueryParams(url, paramsToRemove);
+
+                // Store the cleaned URL in localStorage
+                localStorage.setItem('referer', cleanedUrl);
                 localStorage.setItem('first_name', cloudFirstname ? cloudFirstname : '');
-                localStorage.setItem('referer', window.location.href);
 
                 registerUser({
                     variables: {
@@ -127,13 +139,13 @@ export const Authentication = (props: any) => {
         }
 
         // Remove token and email from URL params
-        // const urlSearchParams = new URLSearchParams(window.location.search);
-        // urlSearchParams.delete('accessToken');
-        // urlSearchParams.delete('token');
-        // urlSearchParams.delete('email');
-        // urlSearchParams.delete('first_name');
-        // const newUrl = `${window.location.pathname}?${urlSearchParams.toString()}`;
-        // window.history.pushState({}, document.title, newUrl);
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        urlSearchParams.delete('accessToken');
+        urlSearchParams.delete('token');
+        urlSearchParams.delete('email');
+        urlSearchParams.delete('first_name');
+        const newUrl = `${window.location.pathname}?${urlSearchParams.toString()}`;
+        window.history.pushState({}, document.title, newUrl);
     }, []);
 
     return (<><CustomSnackbar
