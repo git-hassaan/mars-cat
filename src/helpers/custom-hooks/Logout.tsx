@@ -9,6 +9,13 @@ const logout = () => {
     // let logoutUrl: any = process.env?.REACT_APP_SSO_LOGOUT_URL;
     let logoutBaseUrl: any = process.env?.REACT_APP_SSO_ENDPOINT;
     // alert(logoutBaseUrl+'/logout?access_token='+token+'&redirect_url='+encodeURI(window.location.href));
+
+
+
+    const currentUrl = window.location.href;
+    localStorage.setItem("lastVisitedUrl", currentUrl);
+    window.location.href = `${logoutBaseUrl}/login?access_token=${token}&redirect_url=${window.location.origin}}`;
+
     const logoutUrl = `${logoutBaseUrl}/logout?access_token=${token}&redirect_url=${window.location.origin}`;
 
     // alert(logoutUrl);

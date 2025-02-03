@@ -1,6 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
+import { useSelectedObj } from "./routes/custom-hooks/SelectedObjContext";
 // import $ from 'jquery';
 
 interface IAction {
@@ -432,13 +433,21 @@ const addHisotry = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const undo = (state: IAppState) => {
+const undo = (state: IAppState, action: IAction) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  const handleSelect = action.payload.handleSelect;
+
+  if (undoHistory.length === 0) {
+    return state; // Prevents modifying state if there's nothing to undo
+  }
 
   if (undoHistory.length > 0) {
     let lastUndoN: any, lastUndo: any = undoHistory.pop();
     lastUndoN = lastUndo;
+
+    if (!lastUndoN) return state; // Ensure lastUndoN is not undefined
 
     const row: any = document.getElementById("custom-editor" + lastUndo.id);
 
@@ -453,6 +462,8 @@ const undo = (state: IAppState) => {
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
+      if (!lastUndoN) return state; // Avoid modifying state if there's no valid undo action
+
     }
 
     redoHistory.push({
@@ -484,6 +495,27 @@ const undo = (state: IAppState) => {
     // undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
+    const selectedKey: any = state.data.find(item => item.id === lastUndoN.id);
+
+    handleSelect({ id: lastUndoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+
+    setTimeout(() => {
+      const restoredRow = document.getElementById("custom-editor" + lastUndoN.id);
+
+      if (restoredRow) {
+        restoredRow.focus(); // Ensure focus
+
+        // Move cursor to the end of contentEditable div
+        const range = document.createRange();
+        range.selectNodeContents(restoredRow);
+        range.collapse(false); // Collapse at end
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }, 10); // Small delay to allow UI updates
+
   }
 
   return {
@@ -494,13 +526,21 @@ const undo = (state: IAppState) => {
 };
 
 const redo = (state: IAppState, action: IAction) => {
-  const selectedObj = action.payload;
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  const selectedObj = action.payload.selectedObj;
+  const handleSelect = action.payload.handleSelect;
+
+  if (redoHistory.length === 0) {
+    return state; // Prevents modifying state if there's nothing to redo
+  }
 
   if (redoHistory.length > 0) {
     let lastRedoN: any, lastRedo: any = redoHistory.pop();
     lastRedoN = lastRedo;
+
+    if (!lastRedo) return state; // Ensure there's something to redo
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
     let rowHtml: any = state.data.find((item: any) => item.id === lastRedo.id)?.target;
@@ -513,6 +553,7 @@ const redo = (state: IAppState, action: IAction) => {
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
+      if (!lastRedoN) return state; // Avoid modifying state if there's no valid redo action
     }
 
     undoHistory.push({
@@ -532,6 +573,7 @@ const redo = (state: IAppState, action: IAction) => {
         item.tStatusType = lastRedoN.tStatusType;
         item.tStatusValue = lastRedoN.tStatusValue;
         item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
+        item.target = lastRedoN.history;
       }
       latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
@@ -542,6 +584,27 @@ const redo = (state: IAppState, action: IAction) => {
     // undoRedoPropagtion(state, rowToSave)
 
     saveSegment(rowToSave, 1);
+
+    const selectedKey: any = state.data.find(item => item.id === lastRedoN.id);
+
+    handleSelect({ id: lastRedoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+
+    setTimeout(() => {
+      const restoredRow = document.getElementById("custom-editor" + lastRedoN.id);
+
+      if (restoredRow) {
+        restoredRow.focus(); // Ensure focus
+
+        // Move cursor to the end of contentEditable div
+        const range = document.createRange();
+        range.selectNodeContents(restoredRow);
+        range.collapse(false); // Collapse at end
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }, 10); // Small delay to allow UI updates
   }
 
   return {
@@ -1721,7 +1784,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_FONT_SIZE":
       return setFontSize(state, action.payload);
     case "UNDO":
-      return undo(state);
+      return undo(state, action);
     case "REDO":
       return redo(state, action);
     case "SHOW_CODE":
