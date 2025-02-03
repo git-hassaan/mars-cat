@@ -439,9 +439,15 @@ const undo = (state: IAppState, action: IAction) => {
 
   const handleSelect = action.payload.handleSelect;
 
+  if (undoHistory.length === 0) {
+    return state; // Prevents modifying state if there's nothing to undo
+  }
+
   if (undoHistory.length > 0) {
     let lastUndoN: any, lastUndo: any = undoHistory.pop();
     lastUndoN = lastUndo;
+
+    if (!lastUndoN) return state; // Ensure lastUndoN is not undefined
 
     const row: any = document.getElementById("custom-editor" + lastUndo.id);
 
@@ -456,6 +462,8 @@ const undo = (state: IAppState, action: IAction) => {
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
+      if (!lastUndoN) return state; // Avoid modifying state if there's no valid undo action
+
     }
 
     redoHistory.push({
@@ -524,9 +532,15 @@ const redo = (state: IAppState, action: IAction) => {
   const selectedObj = action.payload.selectedObj;
   const handleSelect = action.payload.handleSelect;
 
+  if (redoHistory.length === 0) {
+    return state; // Prevents modifying state if there's nothing to redo
+  }
+
   if (redoHistory.length > 0) {
     let lastRedoN: any, lastRedo: any = redoHistory.pop();
     lastRedoN = lastRedo;
+
+    if (!lastRedo) return state; // Ensure there's something to redo
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
     let rowHtml: any = state.data.find((item: any) => item.id === lastRedo.id)?.target;
@@ -539,6 +553,7 @@ const redo = (state: IAppState, action: IAction) => {
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
+      if (!lastRedoN) return state; // Avoid modifying state if there's no valid redo action
     }
 
     undoHistory.push({
