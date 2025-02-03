@@ -2625,7 +2625,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             >
               {notif.key === "tmInProgress" && preTranslateStatus > 0 &&
                 <Typography style={{ marginRight: "10px", fontSize: "12px", fontWeight: 700 }}>
-                  {preTranslateStatus > 0 ? `${preTranslateStatus > 0 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
+                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
                 </Typography>
               }
               <Typography
