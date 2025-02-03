@@ -42,7 +42,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         translationTable: {
-            // display: 'block',
+            display: 'block',
             '& tr.active': {
                 backgroundColor: '#FCF5ED',
             },
