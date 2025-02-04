@@ -1154,36 +1154,18 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
     if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
-
       const scrollToSegment = document.getElementById("custom-editor" + nextSegment.id);
-
       if (!scrollToSegment) {
         // If segment is not in the DOM, scroll the container to load it
         const container = document.querySelector("#virtualized-table"); // Replace with your actual container selector
         if (container) {
           container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
-
-          // handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
-
         }
+        
         await waitForElement(`#custom-editor${nextSegment.id}`);
       }
-
-      const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
       handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
 
-      setTimeout(() => {
-        if (nextSegmentElement) {
-          nextSegmentElement.focus();
-          const range = document.createRange();
-          const selection = window.getSelection();
-          range.selectNodeContents(nextSegmentElement);
-          range.collapse(false);
-          selection?.removeAllRanges();
-          selection?.addRange(range);
-          focus = nextSegment.id;
-        }
-      }, 100);
       break;
     }
     nextIndex++;
@@ -1291,10 +1273,9 @@ const confirmData = (state: IAppState, action: IAction) => {
         else {
           row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
-          let editorHTML: any = document.getElementById(
-            "custom-editor" + row.id
-          );
+          let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
+            editorHTML.blur();
             row.target = renderTags(convertImgToAlt(editorHTML.innerHTML));
           }
           // else {
