@@ -128,7 +128,20 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     const { vertical, horizontal }: any = state;
     const [tbSourceMismatch, setTbSourceMismatch]: any = useState(false);
 
-
+    const focusSelectedSegment = () => {
+        setTimeout(() => {
+            const selectedSegment = document.getElementById('custom-editor' + selectedObj.selectedRow?.id);
+            if (selectedSegment) {
+                selectedSegment.focus();
+                const range = document.createRange();
+                const selection = window.getSelection();
+                range.selectNodeContents(selectedSegment);
+                range.collapse(false);
+                selection?.removeAllRanges();
+                selection?.addRange(range);
+            }
+        }, 100);
+    }
     const [GetSegmentTranslations, { data, loading: translationDataLoading, error }] = useLazyQuery(
         SEGMENT_TRANSLATIONS,
         {
@@ -156,17 +169,16 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                     }
                     setIsLoadingTM(false);
                 }
+                focusSelectedSegment();
             }, onError: (error: any) => {
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
-
+                focusSelectedSegment();
                 if (error.name === "AbortError") {
                     console.log("Request aborted for row:", selectedRow?.id);
                 } else {
                     console.error("Error fetching data:", error);
                 }
                 setIsLoadingTM(false);
-
-
             }
         }
     );
