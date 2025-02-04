@@ -1070,7 +1070,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
       }
 
-      selectedSegment.focus();
+      // selectedSegment.focus();
     }
   }, [translationData]);
 
@@ -1478,7 +1478,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
 
-    if (row.isLocked === false) {
+    if (row.isLocked === false && !load) {
       let rowHTML: any;
       let rowState: any;
       let keyCode: any;
