@@ -265,6 +265,20 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
     }
     else {
       actionDispatch({ type: type, payload: appState.formatter });
+
+      let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml.innerHTML, // Updated HTML with <del>
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        },
+      });
+
       let x = appState.formatter.format;
       let act: any = appState.formatter.active;
       if (x.includes(type) && act.find((i: any) => { if (i.name === type) return i.active })?.active) {
