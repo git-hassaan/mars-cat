@@ -1,94 +1,77 @@
-import { ApolloClient, ApolloLink, InMemoryCache, HttpLink, from, DefaultOptions, WatchQueryFetchPolicy } from "@apollo/client";
-import { onError } from "@apollo/client/link/error";
-import { RetryLink } from "@apollo/client/link/retry";
-import { errorControl } from "../helpers/errorHandler";
-import { getCookie } from "src/helpers/custom-hooks/GetCookie";
+import { InMemoryCache, ApolloClient } from "apollo-boost";
+import { createUploadLink } from 'apollo-upload-client'
+import { ApolloLink, concat } from 'apollo-link';
+import { onError } from "apollo-link-error";
+import { showAlert } from "../store";
+import store from "../store/store";
 
-// Environment variable for GraphQL API endpoint
-const reactAppEndPoint: string | undefined = process.env.REACT_APP_ENDPOINT;
-const parallelLinksCount: number = parseInt(process.env.REACT_APP_PARALLEL_LINKS || "4", 10);
+const httpLink = createUploadLink({
+    // uri: 'https://ent.marstranslation.com/graphiql/',
+    uri: process.env.REACT_APP_API_END_POINT + '/graphiql/',
+    // uri: 'http://local.mtenterprise.com/graphiql/',
+});
 
-// Detect Safari & Fix Keep-Alive Issue
-const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-const keepAliveFix: RequestInit = isSafari ? { keepalive: false } : {};
+function getCookie(name:any) {
+    let cookies = document.cookie.split("; ");
+    for (let cookie of cookies) {
+        let [key, value] = cookie.split("=");
+        if (key === name) {
+            return decodeURIComponent(value);
+        }
+    }
+    return null; // Return null if not found
+}
 
-// Custom Fetch with Timeout to Prevent Stuck Requests
-const customFetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const timeout = new Promise<Response>((_, reject) =>
-        setTimeout(() => reject(new Error("Request timed out")), 10000) // 10 sec timeout
-    );
-    return Promise.race([fetch(input, init), timeout]);
-};
+const authMiddleware = () => new ApolloLink((operation, forward) => {
 
-// Function to Create HTTP Links (Used for Parallel Requests)
-const createHttpLink = (): HttpLink =>
-    new HttpLink({
-        uri: reactAppEndPoint,
-        fetch: customFetch,
+    operation.setContext({
         headers: {
-            "Content-Type": "application/json",
-            authorization: "Bearer " + getCookie("access_token"),
-        },
+            "keep-alive": "true",
+            "accept": "application/json",
+            "content-type": 'application/json',
+            "authorization": 'Bearer ' + getCookie('access_token'),
+            "Cache-Control": "public, max-age=31536000, immutable",
+        }
     });
 
-// Create Parallel HTTP Links to Prevent Blocking
-const httpLinks: HttpLink[] = Array.from({ length: parallelLinksCount }, createHttpLink);
+    return forward(operation);
+});
 
-// Error Handling (Detecting Network & Server Errors)
-const errorLink = onError(({ networkError, graphQLErrors }) => {
-    if (graphQLErrors) {
-        graphQLErrors.forEach(({ message, locations, path }) => {
-            console.error(`[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`);
-            // Optionally show a toast notification to the user
-        });
+const errors = (store: any) => onError(({ graphQLErrors, networkError }: any) => {
+
+    if (graphQLErrors && graphQLErrors.length > 0 && graphQLErrors[0].message && graphQLErrors[0].message == 'Data not found') {
+        // windo
+    } else if (graphQLErrors && graphQLErrors.length > 0 && graphQLErrors[0].message && graphQLErrors[0].message != 'Email does not exist') {
+        store.dispatch(showAlert({
+            message: graphQLErrors[0].message && graphQLErrors[0].message,
+            messageType: 'error',
+            showAlertMessage: true,
+            graphqlError: true
+        }));
     }
+
     if (networkError) {
-        console.error(`[Network error]: ${networkError.message}`);
-        // Optionally show a toast notification to the user
+        store.dispatch(showAlert({
+            message: 'Network error',
+            messageType: 'error',
+            showAlertMessage: true,
+            graphqlError: true
+        }));
+    }
+
+    if (networkError && networkError.statusCode === 401) {
+        localStorage.clear();
+        // window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + process.env.REACT_APP_SSO_RETURN_URL);
+
+        window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.origin);
     }
 });
 
-// Retry Logic for Failed Requests
-const retryLink = new RetryLink({
-    delay: {
-        initial: 300,
-        max: Infinity,
-        jitter: true,
-    },
-    attempts: {
-        max: 3,
-        retryIf: (error) => !!error,
-    },
-});
+const graphqlHooks = concat(errors(store), authMiddleware());
 
-// Define the fetch policy type
-const fetchPolicy: WatchQueryFetchPolicy = "network-only";
-
-// Prevent Request Deduplication & Force Network Fetch
-const defaultOptions: DefaultOptions = {
-    watchQuery: { fetchPolicy },
-    query: { fetchPolicy },
-    mutate: { fetchPolicy },
-};
-
-// Apollo Client Setup
 export const client = new ApolloClient({
-    cache: new InMemoryCache(),
-    link: errorControl.concat(ApolloLink.from([errorLink, retryLink, ...httpLinks])), // Add retryLink
-    queryDeduplication: false,
-    defaultOptions,
-});
-
-// Detect when Network is Back & Refetch Queries
-window.addEventListener("online", () => {
-    console.log("Network restored! Refetching GraphQL queries...");
-    client.refetchQueries({ include: "all" });
-});
-
-// Detect When Browser Tab Becomes Active Again
-document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-        console.log("Browser tab activated. Refetching queries...");
-        client.refetchQueries({ include: "all" });
-    }
+    link: concat(graphqlHooks, httpLink),
+    cache: new InMemoryCache({
+        addTypename: false,
+    })
 });
