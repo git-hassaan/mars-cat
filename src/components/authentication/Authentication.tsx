@@ -17,6 +17,7 @@ const setCookie = (name: string, value: string, days: number): void => {
     document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
 };
 
+
 export const Authentication = (props: any) => {
 
     const [token, setToken] = useState('');
@@ -31,29 +32,25 @@ export const Authentication = (props: any) => {
     const [registerUser, { loading: loadingSegments }] = useMutation(REGISTER_USER_GQL, {
         errorPolicy: 'all',
         onCompleted: (data: any) => {
-            // setData(data);
-            // localStorage.setItem('access_token', token);
             setCookie('access_token', token, 1);
-
-            // const cloudToken = getQueryParam('token');
-
-            // if (!cloudToken) {
             const url = localStorage.getItem('referer');
             if (url && typeof url != "undefined") {
-                localStorage.removeItem('referer');
                 window.location.href = url;
-
-
             } else {
                 window.location.href = '/';
             }
-            // }
         }, onError: handleError
 
     });
 
+
+    function removeQueryParams(url: any, paramsToRemove: any) {
+        const urlObj = new URL(url);
+        paramsToRemove?.forEach((param: any) => urlObj?.searchParams.delete(param));
+        return urlObj?.toString();
+    }
+
     const getUrlParameterValue = (name: any) => {
-        // eslint-disable-next-line no-empty-character-class
         name = name.replace(/[]/, '\\[').replace(/[\]]/, '\\]');
         const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
         const results = regex.exec(window.location.search);
@@ -66,61 +63,50 @@ export const Authentication = (props: any) => {
     };
 
     useEffect(() => {
-
         const accessToken = getUrlParameterValue('accessToken');
         const refreshToken = getUrlParameterValue('RefreshToken');
         const cloudToken = getQueryParam('token');
         const cloudFirstname: any = getQueryParam('first_name');
         const email = getQueryParam('email');
-        const lastName = getUrlParameterValue('last_name');
+        // const lastName = getUrlParameterValue('last_name');
         const username = getUrlParameterValue('username');
+        const _token = getCookie('access_token');
 
         if (cloudToken) {
             setToken(cloudToken);
-        } else {
+        } else if (accessToken) {
             setToken(accessToken);
+        } else if (_token) {
+            setToken(_token);
         }
 
         if (username && !refreshToken && !accessToken && !cloudToken) {
             const url = localStorage.getItem('referer');
-
             if (url && typeof url != "undefined") {
                 localStorage.removeItem('referer');
                 window.location.href = url;
             }
-            // Save the token to localStorage
-            // localStorage.setItem('access_token', finalToken);
-        } else if (refreshToken && lastName) {
-            const url = localStorage.getItem('referer');
-
-            if (url && typeof url != "undefined") {
-                localStorage.removeItem('referer');
-                window.location.href = url;
-            }
-            // Save the token to localStorage
-            // localStorage.setItem('access_token', finalToken);
-        } else if (!accessToken && !cloudToken) {
-            // const token = localStorage.getItem('access_token');
-            const token = getCookie('access_token');
-
-
-            if (!token) {
-                // setIsRedirecting(true);
-                localStorage.setItem('referer', window.location.href);
+        }
+        // else if (refreshToken && lastName) {
+        //     const url = localStorage.getItem('referer');
+        //     if (url && typeof url != "undefined") {
+        //         window.location.href = url;
+        //     }
+        // }
+        else if (!accessToken && !cloudToken) {
+            if (!_token) {
                 window.location.href = (process.env.REACT_APP_SSO_ENDPOINT + '/login?redirect_url=' + window.location.origin);
-            } else {
-                // localStorage.setItem('access_token', token);
-                setCookie('access_token', token, 1);
-
-                // dispatch(setAuth(token));
             }
         } else if (!accessToken && cloudToken) {
-            // if (localStorage.getItem('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
             if (getCookie('access_token') != cloudToken /*|| localStorage.getItem('first_name') != cloudFirstname*/) {
-                // localStorage.setItem('access_token', cloudToken);
-                setCookie('access_token', cloudToken, 1);
+
+                const url = window.location.href;
+                const paramsToRemove = ['accessToken', 'token', 'email', 'first_name'];
+                const cleanedUrl = removeQueryParams(url, paramsToRemove);
+
+                // Store the cleaned URL in localStorage
+                localStorage.setItem('referer', cleanedUrl);
                 localStorage.setItem('first_name', cloudFirstname ? cloudFirstname : '');
-                localStorage.setItem('referer', window.location.href);
 
                 registerUser({
                     variables: {
@@ -136,7 +122,6 @@ export const Authentication = (props: any) => {
             const email = getUrlParameterValue('email');
             const firstName = name;
             const lastName = getUrlParameterValue('last_name');
-
             const finalToken = cloudToken || accessToken; // Use cloudToken if it exists, otherwise use accessToken
 
             if (window.location.href.includes("/home")) {
@@ -151,10 +136,6 @@ export const Authentication = (props: any) => {
                     accessToken: finalToken
                 }
             });
-
-            // Save the token to localStorage
-            // localStorage.setItem('access_token', finalToken);
-            setCookie('access_token', finalToken, 1);
         }
 
         // Remove token and email from URL params

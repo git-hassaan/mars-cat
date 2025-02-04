@@ -165,6 +165,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [replacedSegments, setReplacedSegments]: any = useState([]);
   const [showConfirm, setShowConfirm]: any = useState(false);
   const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
+  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
 
   // Function to calculate the height dynamically
@@ -449,18 +450,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     onCompleted: (data: any) => {
       // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
-
+      // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+      //   appDispatch({
+      //     type: "QUERY_EXECUTE_FILTERS",
+      //     payload: 2
+      //   });
+      // } else {
+      //   appDispatch({
+      //     type: "QUERY_EXECUTE_FILTERS",
+      //     payload: 1
+      //   });
+      // }
+      const minusOne: any = -1;
+      prevTmProgressRef.current = minusOne;  // Toggle to show apply pre-translation modal
 
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -651,13 +653,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
-  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
   useEffect(() => {
     // Runs after each GetFileProgress update (tmInProgress).
     // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
     const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
-    if (prevTmProgressRef.current === 1 && currentTmProgress === 0) {
+    if (prevTmProgressRef.current === -1 && currentTmProgress === 0) {
       setShowConfirm(true);
     }
     prevTmProgressRef.current = currentTmProgress;
@@ -742,7 +743,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
 
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
       createPreTranslation();
     }
@@ -1149,25 +1150,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
+    //   requestAnimationFrame(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
       setScrollTopState(newScrollTop);
     }
+    //  });
   }, []);
 
   // Effect for scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
-      container.addEventListener('scroll', handleScroll);
+      container.addEventListener('scroll', handleScroll); //wheel scroll
+      // container.addEventListener('wheel', handleScroll, { passive: true });
     }
-
     return () => {
       if (container) {
-        container.removeEventListener('scroll', handleScroll);
+        container.removeEventListener('scroll', handleScroll); //wheel scroll
+        // container.removeEventListener('wheel', handleScroll);
       }
     };
-  }, []);
+  }, [translationData]);
 
   useEffect(() => {
     const temp = appState.addNewTerm;
@@ -2645,7 +2649,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             >
               {notif.key === "tmInProgress" && preTranslateStatus > 0 &&
                 <Typography style={{ marginRight: "10px", fontSize: "12px", fontWeight: 700 }}>
-                  {preTranslateStatus > 0 ? `${preTranslateStatus > 0 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
+                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
                 </Typography>
               }
               <Typography

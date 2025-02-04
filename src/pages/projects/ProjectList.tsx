@@ -8,37 +8,34 @@ import TableRow from '@material-ui/core/TableRow';
 import Paper from '@material-ui/core/Paper';
 import { Box, Typography, Button, TextField, LinearProgress, Theme } from '@material-ui/core';
 import useStyles from "../../pages/projects/ProjectStyles";
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItemText from '@material-ui/core/ListItemText';
 import { createStyles, withStyles } from '@material-ui/core/styles';
 import TablePagination from '@material-ui/core/TablePagination';
 import { useNavigate } from 'react-router-dom';
 import GET_ALL_PROJECTS from "src/helpers/queries/GetAllProjects";
 import { useLazyQuery } from "@apollo/client";
-import PROJECT_DETAIL from "../../helpers/queries/ProjectDetailsById";
+
 
 const ProjectList = () => {
 
     const navigate = useNavigate();
     const classes = useStyles();
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    //  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
     const [GETALLPROJECTS, { data, error }] = useLazyQuery(
         GET_ALL_PROJECTS
     );
 
-    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
+    // const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    //     setAnchorEl(event.currentTarget);
+    // };
 
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
+    // const handleClose = () => {
+    //     setAnchorEl(null);
+    // };
 
-    function createData(id: string, name: string, targetLanguage: string, progress: any, createdAt: string, action: any) {
-        return { id, name, targetLanguage, progress, createdAt, action };
-    }
+    // function createData(id: string, name: string, targetLanguage: string, progress: any, createdAt: string, action: any) {
+    //     return { id, name, targetLanguage, progress, createdAt, action };
+    // }
 
     const BorderLinearProgress = withStyles((theme: Theme) =>
         createStyles({
@@ -88,11 +85,11 @@ const ProjectList = () => {
         navigate('/home?projectId=' + projectId);
     }
 
-    const dateFormat = (row: any) => {
-        const date = new Date(parseInt(row.date));
-        const dateString = date.toDateString(); // format the date into a string
-        return <div>{dateString}</div>;
-    }
+    // const dateFormat = (row: any) => {
+    //     const date = new Date(parseInt(row.date));
+    //     const dateString = date.toDateString(); // format the date into a string
+    //     return <div>{dateString}</div>;
+    // }
 
     useEffect(() => {
         GETALLPROJECTS({
