@@ -23,9 +23,11 @@ import React from "react";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert, actionState }: any) => {
   const classes = useStyles({});
   const { selectedObj } = useSelectedObj();
+
+  const [lastCutText, setLastCutText] = useState<string | null>(null); // Store the last cut text
 
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -52,44 +54,114 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       : true;
   let text = window?.getSelection()?.toString();
 
-  const onCut = (e: any) => {
+  const onCut = (e: ClipboardEvent) => {
     const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    if (!rowHtml) return;
 
-    // Capture the current state before the cut
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
-        state: selectedObj?.selectedRow.state,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
-        isCut: 1  // New flag to indicate cut operation
-      },
-    });
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
 
-    document.execCommand('cut');  // Perform the actual cut operation
+    const range = selection.getRangeAt(0);
+    const cutText = range.toString().trim(); // Get selected text
 
-    // Optionally capture the state after the cut (to maintain undo/redo consistency)
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowHtml?.innerHTML || "",  // Content after the cut (usually empty or updated)
-        state: selectedObj?.selectedRow.state,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
-        isCut: 1  // Maintain cut flag
-      },
-    });
+    if (!cutText) return; // Prevent empty cut
+
+    if (actionState.trackChanges) {
+      // Wrap cut text in <del> tag
+      const delElement = document.createElement("del");
+      delElement.innerHTML = cutText;
+      range.deleteContents();
+      range.insertNode(delElement);
+
+      // Store cut text for pasting manually
+      setLastCutText(cutText);
+
+      // Copy cut text manually to clipboard
+      navigator.clipboard.writeText(cutText).catch(err => console.error("Clipboard write failed", err));
+
+      // Capture history for undo/redo
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml.innerHTML, // Updated HTML with <del>
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 1, // Mark as cut operation
+        },
+      });
+
+      e.preventDefault(); // Prevent default cut behavior
+    } else {
+      document.execCommand("cut"); // Default cut when track changes are OFF
+
+      // Optionally capture the state after the cut (to maintain undo/redo consistency)
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || "",  // Content after the cut (usually empty or updated)
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 1  // Maintain cut flag
+        },
+      });
+    }
   };
 
   const onCopy = (e: any) => {
     document.execCommand('copy');
   };
 
-  const onPaste = async (e: any) => {
-    setPasteAlert(true)
+  const onPaste = async (e: ClipboardEvent) => {
+    if (e.type === "paste") {
+
+      if (!actionState.trackChanges) return; // Let browser handle paste if track changes are OFF
+
+      e.preventDefault(); // Prevent default paste behavior
+
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+
+      const range = selection.getRangeAt(0);
+      const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      if (!rowHtml) return;
+
+      let pastedText = await navigator.clipboard.readText(); // Read from clipboard
+
+      // If we have a stored cut text (from right-click cut), use it
+      if (lastCutText) {
+        pastedText = lastCutText;
+        setLastCutText(null); // Clear after pasting
+      }
+
+      if (!pastedText) return; // Prevent empty paste
+
+      // Wrap in <ins> tag
+      const insElement = document.createElement("ins");
+      insElement.innerHTML = pastedText;
+      range.deleteContents();
+      range.insertNode(insElement);
+
+      // Update history for undo/redo with <ins> wrapped content
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml.innerHTML, // Updated HTML with <ins>
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 0, // Reset cut flag
+        },
+      });
+
+
+    } else {
+      setPasteAlert(true);
+    }
   };
 
   const onLock = (e: any) => {

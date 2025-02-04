@@ -2597,6 +2597,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setPasteAlert={setPasteAlert}
           headerData={headerData}
           setMTAlert={setMTAlert}
+          actionState={actionState}
         />
       ) : (
         ""
