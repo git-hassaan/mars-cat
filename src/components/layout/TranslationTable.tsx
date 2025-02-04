@@ -1402,7 +1402,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setTimeout(() => {
           setTranslationData((prevRows: any) =>
             prevRows.map((item: any) =>
-              item.id === selectedObj.selected ? { ...item, target: docContent } : item
+              item.id === rows.id ? { ...item, target: docContent } : item
             )
           );
         }, 500);
