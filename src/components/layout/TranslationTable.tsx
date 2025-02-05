@@ -2738,7 +2738,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           changedRows={changedRows}
           save={save}
           saveErrors={saveErrors}
-          setSelected={setSelected}
 
           // Search and Replace
           value={value}
