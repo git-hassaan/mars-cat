@@ -54,7 +54,7 @@ const VirtualizedTable = ({
     expanded,
     setValue,
     setTargetValue,
-    renderLock, setIsLocked }: any) => {
+    renderLock, setIsLocked, setSelected }: any) => {
 
     const classes = useStyles({});
 
@@ -760,6 +760,8 @@ const VirtualizedTable = ({
                                                             //     type: "SET_SELECTED",
                                                             //     payload: [row.id, row.key]
                                                             // });
+
+                                                            setSelected(row.id)
 
                                                             handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
 
