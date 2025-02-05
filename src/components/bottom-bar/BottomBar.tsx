@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, CircularProgress, IconButton, TextField, Typography } from "@material-ui/core";
+import { Button, CircularProgress, IconButton, MenuItem, Select, TextField, Typography } from "@material-ui/core";
 import {
     Accordion,
     AccordionDetails,
@@ -45,10 +45,11 @@ interface IProps {
     setSearchedId: Function;
     currentPage: any;
     totalPages: any;
-
+    rowsPerPage: any;
+    setRowsPerPage: Function;
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("search");
     const { t } = useTranslation();
@@ -140,12 +141,14 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     };
 
     const handlePagination = (pageNumber: number) => {
+        appDispatch({ type: "RESET_HISTORY" })
         setTempPage(pageNumber)
         window.scrollTo(0, 0);
     }
 
     const handlePageEnter = () => {
         if (selectedPageNumber >= 1 && selectedPageNumber <= totalPages) {
+            appDispatch({ type: "RESET_HISTORY" })
             setTempPage(Number(selectedPageNumber))
             window.scrollTo(0, 0);
         }
@@ -208,15 +211,26 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
         }
     };
 
-    if (error) {
+    if (error && value === "history") {
         return <div>Error in History {error?.message}</div>
     }
+
+    const handleChangeRowsPerPage = (event: any) => {
+        appDispatch({ type: "RESET_HISTORY" })
+        setRowsPerPage(parseInt(event?.target.value));
+        setcurretPage(1);
+        setTimeout(() => {
+            appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+        }, 500);
+    };
 
     return (
         <Box className={classes.footerWrap}>
             {/* Pagination */}
             {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&
-                <div className={classes.root}>
+                <div className={classes.root}
+                    style={{ backgroundColor: "white" }}
+                >
                     <Box className={classes.pagination}>
                         <IconButton
                             size="small"
@@ -274,6 +288,23 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                         >
                             <SkipNextOutlinedIcon style={{ fontSize: '24px' }} />
                         </IconButton>
+                        <Box sx={{ padding: '0 10px' }}>
+                            <TextField
+                                select
+                                variant="outlined"
+                                className={classes.rowsPerPageInput}
+                                value={rowsPerPage}
+                                onChange={e => { handleChangeRowsPerPage(e) }}
+                                inputProps={{
+                                    name: 'Rows',
+                                    id: 'outlined-age-native-simple',
+                                }}
+                            >
+                                <MenuItem value={100} style={{ fontSize: '14px' }}>100</MenuItem>
+                                <MenuItem value={250} style={{ fontSize: '14px' }}>250</MenuItem>
+                                <MenuItem value={500} style={{ fontSize: '14px' }}>500</MenuItem>
+                            </TextField>
+                        </Box>
                     </Box>
                 </div>
             }

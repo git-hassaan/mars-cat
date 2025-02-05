@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, MouseEvent } from 'react';
 import {
-    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar
+    AppBar, Toolbar, Typography, Box, Button, LinearProgress, Fade, MenuItem, Menu, IconButton, Snackbar, Tooltip,
 } from "@material-ui/core";
 import * as Icons from 'src/material-ui';
 import { useTranslation } from 'react-i18next';
@@ -26,17 +26,17 @@ import SubmitModal from './SubmitModal';
 // import { handleErrors } from 'src/helpers/errorHandler';
 import CustomSnackbar from '../custom-snackbar/CustomSnackbar';
 import useErrorHandler from 'src/helpers/custom-hooks/UseErrorHandler';
+import { withStyles, Theme } from "@material-ui/core/styles";
+import { getCookie } from 'src/helpers/custom-hooks/GetCookie';
 
 interface IProps {
     setThemeType: Function,
     themeType: string,
     appDispatch: Function,
-    actionDispatch: Function,
     appState: any,
     headerData: IGetProjectDetailById,
     projectId: string
     currentPage: number,
-    userType: any,
     rowsPerPage: any,
     verify: any,
     searchedId: any,
@@ -44,13 +44,15 @@ interface IProps {
     progressData: any,
 }
 
-const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage, userType, actionDispatch, rowsPerPage, verify, searchedId }: IProps) => {
+const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage,
+    rowsPerPage, verify, searchedId }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [anchorElLogout, setAnchorElLogout] = useState<null | HTMLElement>(null);
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
+    const [logoutLoading, setLogoutLoading] = useState(false);
     const { t } = useTranslation();
 
     const [openSetting, setOpenSetting] = useState(false);
@@ -82,16 +84,18 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     //     PROJECT_DETAIL,
     // );
 
-    const [logoutMutation, { data: logoutData, loading }] = useMutation(LOGOUT, {
+    const [logoutMutation, { loading }] = useMutation(LOGOUT, {
         errorPolicy: 'all',
         variables: {
-            token: localStorage.getItem("access_token")
+            token: getCookie('access_token')
         },
         onCompleted: (data: any) => {
-            if (logoutData) {
+            if (data) {
                 logout();
             }
         }, onError: (error: any) => {
+
+            setLogoutLoading(false);
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
             {/* To handle GraphQl errors in SnackBar */ }
@@ -199,12 +203,49 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }, [appState.data]);
 
     useEffect(() => {
-        document.body.addEventListener("click", () => {
-            if (document.body.classList.contains("open")) {
-                document.body.classList.remove("fixed-position");
-                document.body.classList.remove("open");
+        if (role === "translator" || role === "PM") {
+            localStorage.setItem("role", role);
+            setCurrentRole(role);
+        }
+        else {
+            let prevRole = localStorage.getItem("role")
+            setCurrentRole(prevRole);
+        }
+        if (urlFileVal) {
+            setFileId(+urlFileVal);
+        }
+
+        getCurrentUserDetails({
+            context: {
+                headers: {
+                    'Content-Type': 'application/json',
+                    // "authorization": 'Bearer ' + localStorage.getItem('access_token')
+                    "authorization": 'Bearer ' + getCookie('access_token')
+                }
             }
         });
+
+        const handleClick = () => {
+            const body = document.body;
+            if (body.classList.contains("open")) {
+                body.classList.remove("fixed-position", "open");
+            }
+        };
+
+        document.body.addEventListener("click", handleClick);
+
+        // Cleanup event listener on component unmount or effect re-run
+        return () => {
+            document.body.removeEventListener("click", handleClick);
+        };
+
+        // document.body.addEventListener("click", () => {
+        //     if (document.body.classList.contains("open")) {
+        //         document.body.classList.remove("fixed-position");
+        //         document.body.classList.remove("open");
+        //     }
+        // });
+
     }, []);
 
     useEffect(() => {
@@ -251,55 +292,55 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
-    useEffect(() => {
-        if (role === "translator" || role === "PM") {
-            localStorage.setItem("role", role);
-            setCurrentRole(role);
-        }
-        else {
-            let prevRole = localStorage.getItem("role")
-            setCurrentRole(prevRole);
-        }
-    }, []);
+    //  useEffect(() => {
+    // if (role === "translator" || role === "PM") {
+    //     localStorage.setItem("role", role);
+    //     setCurrentRole(role);
+    // }
+    // else {
+    //     let prevRole = localStorage.getItem("role")
+    //     setCurrentRole(prevRole);
+    // }
+    // }, []);
 
-    useEffect(() => {
-        if (urlFileVal) {
-            setFileId(+urlFileVal);
-        }
+    // useEffect(() => {
+    // if (urlFileVal) {
+    //     setFileId(+urlFileVal);
+    // }
 
-        getCurrentUserDetails({
-            context: {
-                headers: {
-                    'Content-Type': 'application/json',
-                    "authorization": 'Bearer ' + localStorage.getItem('access_token')
-                }
-            }
-        });
+    // getCurrentUserDetails({
+    //     context: {
+    //         headers: {
+    //             'Content-Type': 'application/json',
+    //             "authorization": 'Bearer ' + localStorage.getItem('access_token')
+    //         }
+    //     }
+    // });
 
-        // let start = null;
-        // let end = null;
+    // let start = null;
+    // let end = null;
 
 
-        // if (typeof startVal != "undefined" && startVal) {
-        //     start = parseInt(startVal);
-        // }
-        // if (typeof endVal != "undefined" && endVal) {
-        //     end = parseInt(endVal);
-        // }
+    // if (typeof startVal != "undefined" && startVal) {
+    //     start = parseInt(startVal);
+    // }
+    // if (typeof endVal != "undefined" && endVal) {
+    //     end = parseInt(endVal);
+    // }
 
-        // GetProjectDetailById({
-        //     variables: {
-        //         id: headerData?.id,
-        //         readonly: roVal == "1" ? 1 : 0,
-        //         role: role,
-        //         fileId: fileId + "",
-        //         tl: urlLangVal ? urlLangVal : "",
-        //         service: type?.toLowerCase(),
-        //         start: start,
-        //         end: end
-        //     }
-        // });
-    }, []);
+    // GetProjectDetailById({
+    //     variables: {
+    //         id: headerData?.id,
+    //         readonly: roVal == "1" ? 1 : 0,
+    //         role: role,
+    //         fileId: fileId + "",
+    //         tl: urlLangVal ? urlLangVal : "",
+    //         service: type?.toLowerCase(),
+    //         start: start,
+    //         end: end
+    //     }
+    // });
+    // }, []);
 
     useEffect(() => {
         if ((headerData?.files && headerData?.files.length > 0)) {
@@ -629,13 +670,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     };
 
-
-
     if (error) {
         return <div>
             <h1 style={{ color: 'red' }} >{t('common.error')} {error?.message}</h1>
         </div>
     }
+
+    const LightTooltip = withStyles((theme: Theme) => ({
+        tooltip: {
+            backgroundColor: theme.palette.common.white,
+            color: "#494949",
+            border: "1px solid #E0E0E0",
+            fontSize: 12,
+            margin: "2px 0",
+        },
+    }))(Tooltip);
 
     const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
         if (reason === 'clickaway') {
@@ -705,17 +754,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
 
                         <Box className={classes.fileNameStyles}>
-                            <Button
-                                ref={anchorRef}
-                                aria-controls={open ? 'menu-list-grow' : undefined}
-                                aria-haspopup="true"
-                                onClick={handleToggle}
-                                className={classes.fileNameBtn}
+                            <LightTooltip
+                                title={appState.selectedFile.filename}
+                                placement="bottom-start"
                             >
-                                {/* {fileName}  */}
-                                {appState.selectedFile.filename}
-                            </Button>
-
+                                <Button
+                                    ref={anchorRef}
+                                    aria-controls={open ? 'menu-list-grow' : undefined}
+                                    aria-haspopup="true"
+                                    onClick={handleToggle}
+                                    className={classes.fileNameBtn}
+                                >
+                                    {/* {fileName}  */}
+                                    {appState.selectedFile.filename}
+                                </Button>
+                            </LightTooltip>
                         </Box>
                         {showProgressBar()}
                     </Box>
@@ -783,7 +836,12 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                                 style: { minWidth: 200 },
                             }}
                         >
-                            <MenuItem onClick={() => logoutMutation()}>
+                            <MenuItem onClick={() => {
+                                setLogoutLoading(true);
+                                if (!logoutLoading) {
+                                    logoutMutation();
+                                }
+                            }} >
                                 <ExitToAppIcon className={classes.logoutIcon} />{t('header.logout')}</MenuItem>
 
                         </Menu>

@@ -186,13 +186,51 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
     };
   });
 
+  const scrollIntoDOM = async (rowId: any) => {
+    if (appState.translationDataLoading === false && appState.data) {
+      const selectedRowIndex = appState.data.findIndex((row: any) => row.id === rowId);
+      const targetScrollTop = selectedRowIndex * 50;
+      const container = document.getElementById('virtualized-table');
+
+      if (targetScrollTop >= 0 && container) {
+        await new Promise<void>((resolve) => {
+          container.scrollTo({
+            top: targetScrollTop,
+            behavior: 'smooth',
+          });
+          const checkRowInDOM = () => {
+            const isRowInDOM = document.getElementById('custom-editor' + rowId);
+            if (isRowInDOM) {
+              resolve();
+            } else {
+              requestAnimationFrame(checkRowInDOM);
+            }
+          };
+          checkRowInDOM();
+        });
+      }
+    }
+  }
+
   const handleClick = (type: string) => {
     let service = getQueryParam('type');
+    const undoRowId = appState.undoHistory[appState.undoHistory.length - 1]?.id;
+    const isRowInDOM = document.getElementById('custom-editor' + undoRowId);
 
-    if (type === "REDO") {
-      appDispatch({ type: "REDO", payload: selectedObj });
-    } else if (type === "UNDO") {
-      appDispatch({ type: type });
+    if (type === "REDO" || type === "UNDO") {
+      const dispatchAction = () => {
+        appDispatch({ type: type, payload: { selectedObj, handleSelect } });
+      };
+
+      if (!isRowInDOM) {
+        scrollIntoDOM(undoRowId).then(() => {
+          setTimeout(() => {
+            dispatchAction()
+          }, 500);
+        });
+      } else {
+        dispatchAction();
+      }
     }
 
     else if (type === "SHOW_CODE") {
@@ -227,6 +265,24 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
     }
     else {
       actionDispatch({ type: type, payload: appState.formatter });
+
+
+      if (type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH") {
+        let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+        if (rowHtml) {
+          appDispatch({
+            type: "ADD_HISTORY",
+            payload: {
+              id: selectedObj?.selectedRow.id,
+              history: rowHtml.innerHTML, // Updated HTML with <del>
+              state: selectedObj?.selectedRow.state,
+              tStatusType: selectedObj?.selectedRow.tStatusType,
+              tStatusValue: selectedObj?.selectedRow.tStatusValue,
+            },
+          });
+        }
+      }
+
       let x = appState.formatter.format;
       let act: any = appState.formatter.active;
       if (x.includes(type) && act.find((i: any) => { if (i.name === type) return i.active })?.active) {

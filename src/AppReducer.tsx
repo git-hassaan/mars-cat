@@ -1,6 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
+import { useSelectedObj } from "./routes/custom-hooks/SelectedObjContext";
 // import $ from 'jquery';
 
 interface IAction {
@@ -329,7 +330,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 60) {
+  if (maxLimit > 30) {
     state.undoHistory.shift();
   }
   let historyPayload = action.payload;
@@ -386,6 +387,25 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return { ...state };
   }
 
+  if (historyPayload.isCut === 1 && (historyPayload.history !== " " && historyPayload.history !== "")) {
+    // Add both the original and cleared (cut) state for undo/redo
+    state.undoHistory = [...state.undoHistory, {
+      id: historyPayload.id,
+      history: historyPayload.history,
+      state: historyPayload.state,
+      tStatusType: historyPayload.tStatusType,
+      tStatusValue: historyPayload.tStatusValue,
+    }];
+    // state.undoHistory = [...state.undoHistory, {
+    //   id: historyPayload.id,
+    //   history: " ",  // Empty state after cut
+    //   state: "",
+    //   tStatusType: "",
+    //   tStatusValue: "",
+    // }];
+    return { ...state };
+  }
+
   if (historyPayload.isMT === 1) {
     state.undoHistory = [...state.undoHistory, {
       id: historyPayload.id,
@@ -413,13 +433,21 @@ const addHisotry = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const undo = (state: IAppState) => {
+const undo = (state: IAppState, action: IAction) => {
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  const handleSelect = action.payload.handleSelect;
+
+  if (undoHistory.length === 0) {
+    return state; // Prevents modifying state if there's nothing to undo
+  }
 
   if (undoHistory.length > 0) {
     let lastUndoN: any, lastUndo: any = undoHistory.pop();
     lastUndoN = lastUndo;
+
+    if (!lastUndoN) return state; // Ensure lastUndoN is not undefined
 
     const row: any = document.getElementById("custom-editor" + lastUndo.id);
 
@@ -434,6 +462,8 @@ const undo = (state: IAppState) => {
 
     if (row && lastUndo.history == rowHtml) {
       lastUndoN = undoHistory.pop();
+      if (!lastUndoN) return state; // Avoid modifying state if there's no valid undo action
+
     }
 
     redoHistory.push({
@@ -445,21 +475,46 @@ const undo = (state: IAppState) => {
 
     });
 
-    if (lastUndoN.history) {
+    if (lastUndoN?.history) {
       appendTargetChild(lastUndoN.history, lastUndoN.id);
     }
+    let latestData: any = [];
     state.data.forEach((item: any) => {
-      if (item.id === lastUndoN.id) {
+      if (item?.id === lastUndoN?.id) {
         item.state = lastUndoN.state;
         item.tStatusType = lastUndoN.tStatusType;
         item.tStatusValue = lastUndoN.tStatusValue;
         item.isConfirmed = false;
+        item.target = lastUndoN.history;
       }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
+    state.data = latestData;
 
-    const rowToSave: any = state.data.find((row: any) => row.id === lastUndoN.id);
+    const rowToSave: any = state.data.find((row: any) => row?.id === lastUndoN?.id);
     // undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
+
+    const selectedKey: any = state.data.find(item => item.id === lastUndoN.id);
+
+    handleSelect({ id: lastUndoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+
+    setTimeout(() => {
+      const restoredRow = document.getElementById("custom-editor" + lastUndoN.id);
+
+      if (restoredRow) {
+        restoredRow.focus(); // Ensure focus
+
+        // Move cursor to the end of contentEditable div
+        const range = document.createRange();
+        range.selectNodeContents(restoredRow);
+        range.collapse(false); // Collapse at end
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }, 10); // Small delay to allow UI updates
 
   }
 
@@ -471,13 +526,21 @@ const undo = (state: IAppState) => {
 };
 
 const redo = (state: IAppState, action: IAction) => {
-  const selectedObj = action.payload;
   let undoHistory: IHistory[] = [...state.undoHistory];
   let redoHistory: IHistory[] = [...state.redoHistory];
+
+  const selectedObj = action.payload.selectedObj;
+  const handleSelect = action.payload.handleSelect;
+
+  if (redoHistory.length === 0) {
+    return state; // Prevents modifying state if there's nothing to redo
+  }
 
   if (redoHistory.length > 0) {
     let lastRedoN: any, lastRedo: any = redoHistory.pop();
     lastRedoN = lastRedo;
+
+    if (!lastRedo) return state; // Ensure there's something to redo
 
     const row: any = document.getElementById("custom-editor" + lastRedo.id);
     let rowHtml: any = state.data.find((item: any) => item.id === lastRedo.id)?.target;
@@ -490,6 +553,7 @@ const redo = (state: IAppState, action: IAction) => {
 
     if (row && lastRedoN.history == rowHtml) {
       lastRedoN = redoHistory.pop();
+      if (!lastRedoN) return state; // Avoid modifying state if there's no valid redo action
     }
 
     undoHistory.push({
@@ -502,20 +566,45 @@ const redo = (state: IAppState, action: IAction) => {
     if (lastRedoN?.history) {
       appendTargetChild(lastRedoN.history, lastRedoN.id);
     }
+    let latestData: any = [];
     state.data.forEach((item: any) => {
-      if (item.id === lastRedoN.id) {
+      if (item?.id === lastRedoN?.id) {
         item.state = lastRedoN.state;
         item.tStatusType = lastRedoN.tStatusType;
         item.tStatusValue = lastRedoN.tStatusValue;
         item.isConfirmed = lastRedoN.state === "translated" || lastRedoN.state === "reviewed" ? true : false;
+        item.target = lastRedoN.history;
       }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
     });
+    state.data = latestData;
 
-    const rowToSave = state.data.find((row: any) => row.id === lastRedoN.id);
+    const rowToSave = state.data.find((row: any) => row?.id === lastRedoN?.id);
     // handlePropagation("", rowToSave);
     // undoRedoPropagtion(state, rowToSave)
 
     saveSegment(rowToSave, 1);
+
+    const selectedKey: any = state.data.find(item => item.id === lastRedoN.id);
+
+    handleSelect({ id: lastRedoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+
+    setTimeout(() => {
+      const restoredRow = document.getElementById("custom-editor" + lastRedoN.id);
+
+      if (restoredRow) {
+        restoredRow.focus(); // Ensure focus
+
+        // Move cursor to the end of contentEditable div
+        const range = document.createRange();
+        range.selectNodeContents(restoredRow);
+        range.collapse(false); // Collapse at end
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }, 10); // Small delay to allow UI updates
   }
 
   return {
@@ -1065,36 +1154,18 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
     if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
-
       const scrollToSegment = document.getElementById("custom-editor" + nextSegment.id);
-
       if (!scrollToSegment) {
         // If segment is not in the DOM, scroll the container to load it
         const container = document.querySelector("#virtualized-table"); // Replace with your actual container selector
         if (container) {
           container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
-
-          // handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
-
         }
+
         await waitForElement(`#custom-editor${nextSegment.id}`);
       }
-
-      const nextSegmentElement = document?.getElementById("custom-editor" + nextSegment.id);
       handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
 
-      setTimeout(() => {
-        if (nextSegmentElement) {
-          nextSegmentElement.focus();
-          const range = document.createRange();
-          const selection = window.getSelection();
-          range.selectNodeContents(nextSegmentElement);
-          range.collapse(false);
-          selection?.removeAllRanges();
-          selection?.addRange(range);
-          focus = nextSegment.id;
-        }
-      }, 100);
       break;
     }
     nextIndex++;
@@ -1202,10 +1273,9 @@ const confirmData = (state: IAppState, action: IAction) => {
         else {
           row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
-          let editorHTML: any = document.getElementById(
-            "custom-editor" + row.id
-          );
+          let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
+            editorHTML.blur();
             row.target = renderTags(convertImgToAlt(editorHTML.innerHTML));
           }
           // else {
@@ -1218,6 +1288,8 @@ const confirmData = (state: IAppState, action: IAction) => {
             if (row.id === segment.id) {
               // Update segment.target if matchingItem is found
               segment.target = row.target;
+              segment.tStatusType = row.tStatusType;
+              segment.tStatusValue = row.tStatusValue;
               segment.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
               segment.isConfirmed = true;
             }
@@ -1693,7 +1765,7 @@ const AppReducer = (state: IAppState, action: IAction) => {
     case "SET_FONT_SIZE":
       return setFontSize(state, action.payload);
     case "UNDO":
-      return undo(state);
+      return undo(state, action);
     case "REDO":
       return redo(state, action);
     case "SHOW_CODE":

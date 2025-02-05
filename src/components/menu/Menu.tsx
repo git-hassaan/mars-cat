@@ -23,9 +23,11 @@ import React from "react";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert, actionState }: any) => {
   const classes = useStyles({});
   const { selectedObj } = useSelectedObj();
+
+  const [lastCutText, setLastCutText] = useState<string | null>(null); // Store the last cut text
 
   const user_type = appState?.selectedService?.code == 'translation' ? true : false;
   const style = (): any => {
@@ -52,26 +54,138 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       : true;
   let text = window?.getSelection()?.toString();
 
-  const onCut = (e: any) => {
-    document.execCommand('cut');
+  const onCut = (e: ClipboardEvent) => {
+    const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    if (!rowHtml) return;
+
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const range = selection.getRangeAt(0);
+    const cutText = range.toString().trim(); // Get selected text
+
+    if (!cutText) return; // Prevent empty cut
+
+    if (actionState.trackChanges) {
+
+      // Capture the current state before the cut
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 1  // New flag to indicate cut operation
+        },
+      });
+
+      // Wrap cut text in <del> tag
+      const delElement = document.createElement("del");
+      delElement.innerHTML = cutText;
+      range.deleteContents();
+      range.insertNode(delElement);
+
+      // Store cut text for pasting manually
+      setLastCutText(cutText);
+
+      // Copy cut text manually to clipboard
+      navigator.clipboard.writeText(cutText).catch(err => console.error("Clipboard write failed", err));
+
+      // Clear selection range
+      selection.removeAllRanges();
+
+      // Move cursor to the end of the text
+      const newRange = document.createRange();
+      newRange.setStartAfter(delElement); // Set cursor after <del> tag
+      newRange.collapse(true); // Collapse range to a single point (end of text)
+
+      selection.addRange(newRange); // Apply new range
+
+      e.preventDefault(); // Prevent default cut behavior
+    }
+    else {
+
+      // Capture the current state before the cut
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 1  // New flag to indicate cut operation
+        },
+      });
+
+      document.execCommand("cut"); // Default cut when track changes are OFF
+
+    }
   };
 
   const onCopy = (e: any) => {
     document.execCommand('copy');
   };
 
-  const onPaste = async (e: any) => {
-    setPasteAlert(true)
+  const onPaste = async (e: ClipboardEvent) => {
+    if (e.type === "paste") {
+
+      if (!actionState.trackChanges) return; // Let browser handle paste if track changes are OFF
+
+      e.preventDefault(); // Prevent default paste behavior
+
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+
+      const range = selection.getRangeAt(0);
+      const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      if (!rowHtml) return;
+
+      let pastedText = await navigator.clipboard.readText(); // Read from clipboard
+
+      // If we have a stored cut text (from right-click cut), use it
+      if (lastCutText) {
+        pastedText = lastCutText;
+        setLastCutText(null); // Clear after pasting
+      }
+
+      if (!pastedText) return; // Prevent empty paste
+
+      // Wrap in <ins> tag
+      const insElement = document.createElement("ins");
+      insElement.innerHTML = pastedText;
+      range.deleteContents();
+      range.insertNode(insElement);
+
+      // Update history for undo/redo with <ins> wrapped content
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml.innerHTML, // Updated HTML with <ins>
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 0, // Reset cut flag
+        },
+      });
+
+
+    } else {
+      setPasteAlert(true);
+    }
   };
 
-  const onLock = (e: any) => {
-    e?.preventDefault();
-    menuData("lock");
+  const onLock = (rowId: any) => {
+    // e?.preventDefault();
+    menuData("lock", rowId);
   };
 
-  const onUnLock = (e: any) => {
-    e?.preventDefault();
-    menuData("unlock");
+  const onUnLock = (rowId: any) => {
+    // e?.preventDefault();
+    menuData("unlock", rowId);
     let temp = menuItem;
     temp.forEach((item: any) => {
       if (item.id === 11) {
@@ -84,25 +198,25 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     setMenuItem(temp);
   };
 
-  const onDraft = (e: any) => {
-    menuData("draft");
+  const onDraft = (rowId: any) => {
+    menuData("draft", rowId);
   };
 
-  const onTranslated = (e: any) => {
+  const onTranslated = (rowId: any) => {
     setLoad(true);
-    menuData("translated");
+    menuData("translated", rowId);
   };
 
-  const onReviewed = (e: any) => {
-    menuData("reviewed");
+  const onReviewed = (rowId: any) => {
+    menuData("reviewed", rowId);
   };
 
-  const onTranslationApproved = (e: any) => {
-    menuData("approved");
+  const onTranslationApproved = (rowId: any) => {
+    menuData("approved", rowId);
   };
 
-  const onTranslationRejected = (e: any) => {
-    menuData("rejected");
+  const onTranslationRejected = (rowId: any) => {
+    menuData("rejected", rowId);
   };
 
   const onApplyMachineTranslation = (e: any) => {
@@ -155,51 +269,56 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     console.log("onMultiEngineMachineTranslation ", e);
   };
 
-  const onMergeSegments = (e: any) => {
-    e?.preventDefault();
+  const onMergeSegments = (rowId: any) => {
+    // e?.preventDefault();
     setRestrictSave(true);
     // menuData("merge");
     if (getCurrentSegment().length > 0) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      localStorage.setItem("current_segment", JSON.stringify(selectedObj?.selectedRow.id));
+      localStorage.setItem("current_segment", JSON.stringify(rowId));
       mergeSegment();
     }
   };
 
-  const onExtendSelection = (e: any) => {
-    e?.preventDefault();
-    menuData("extendSelection");
+  const onExtendSelection = (rowId: any) => {
+    // e?.preventDefault();
+    menuData("extendSelection", rowId);
   };
 
-  const onNextTextRange = (e: any) => {
-    e?.preventDefault();
-    menuData("next_text_range");
+  const onNextTextRange = (rowId: any) => {
+    // e?.preventDefault();
+    menuData("next_text_range", rowId);
   };
 
-  const onCopySourcetoTarget = (e: any) => {
+  const onCopySourcetoTarget = (rowId: any) => {
+    let updatedRow = appState.data.find((row: any) => row.id == rowId);
+
     appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
-    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + rowId);
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
-        state: selectedObj?.selectedRow.state,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        id: rowId,
+        history: rowHtml?.innerHTML || updatedRow.target,
+        state: updatedRow.state,
+        tStatusType: updatedRow.tStatusType,
+        tStatusValue: updatedRow.tStatusValue,
         isCopy: 1
       },
     });
   };
 
-  const onClearTranslation = (e: any) => {
+  const onClearTranslation = (rowId: any) => {
 
-    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    let rowHtml: any = document.getElementById("custom-editor" + rowId);
     let rowVal = rowHtml.innerHTML;
-    let rowState = selectedObj?.selectedRow.state;
 
-    e?.preventDefault();
+    let updatedRow = appState.data.find((row: any) => row.id == rowId);
+
+    let rowState = updatedRow.state;
+
+    // e?.preventDefault();
     appDispatch({
       type: "CLEAR",
       payload: { data: appState.data, selectedObj },
@@ -208,11 +327,11 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
-        id: selectedObj?.selectedRow.id,
+        id: rowId,
         history: rowVal == "" ? " " : rowVal,
         state: rowState,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
+        tStatusType: updatedRow.tStatusType,
+        tStatusValue: updatedRow.tStatusValue,
         isClear: 1,
         isRemovePrev: 1
       },
@@ -220,15 +339,17 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   };
 
-  const onConcordanceSearch = (e: any) => {
+  const onConcordanceSearch = (rowId: any) => {
+
+    let updatedRow = appState.data.find((row: any) => row.id == rowId);
 
     appDispatch({
       type: "CONCORDANCE_SEARCH",
-      payload: { flag, text, selectedRow: selectedObj?.selectedRow },
+      payload: { flag, text, selectedRow: updatedRow },
     });
   };
 
-  const onAddNewTerm = (e: any) => {
+  const onAddNewTerm = () => {
     // menuData("addNewTerm");
     // setOpen(true);
     appDispatch({
@@ -258,19 +379,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     { 'id': 3, 'title': 'menu.applyMT', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F1', 'enable': 1, 'function': onApplyMachineTranslation },
     { 'id': 4, 'title': 'menu.applyMTwithout', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "Cmd+X", 'enable': 1, 'function': onApplyMachineTranslationWithoutTags },
     { 'id': 5, 'title': 'menu.multiEnfineMT', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F2', 'enable': 1, 'function': onMultiEngineMachineTranslation },
-    { 'id': 6, 'title': 'common.mergeSegments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "", 'enable': 1, 'function': onMergeSegments },
-    { 'id': 7, 'title': 'menu.extendSelection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + E" : "Cmd + E", 'enable': 1, 'function': onExtendSelection },
-    { 'id': 8, 'title': 'menu.nextTextRange', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Tab" : "Cmd + R", 'enable': 1, 'function': onNextTextRange },
-    { 'id': 9, 'title': 'common.copySourceToTarget', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1, 'function': onCopySourcetoTarget },
-    { 'id': 10, 'title': 'common.clearTranslation', 'icon': <RiEraserFill className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1, 'function': onClearTranslation },
-    { 'id': 11, 'title': 'menu.lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1, 'function': onLock },
-    { 'id': 12, 'title': 'menu.unlock', 'icon': <LockOpenIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1, 'function': onUnLock },
-    { 'id': 13, 'title': 'filters.draft', 'icon': <EditIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': '', 'enable': 1, 'function': onDraft },
-    { 'id': 14, 'title': 'common.translated', 'icon': <CheckIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1, 'function': onTranslated },
-    { 'id': 15, 'title': 'common.reviewed', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1, 'function': onReviewed },
-    { 'id': 16, 'title': 'menu.translationRejected', 'icon': <ErrorIcon className={`${classes.iconStyle} ${classes.iconWarning}`} fontSize="small" />, 'key': checkOs ? "ALT + P" : "Option + P", 'enable': 1, 'function': onTranslationRejected },
-    { 'id': 17, 'title': 'menu.translationApproved', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconSuccess}`} fontSize="small" />, 'key': checkOs ? "ALT + A" : "Option + A", 'enable': 1, 'function': onTranslationApproved },
-    { 'id': 18, 'title': 'menu.concordanceSearch', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "F3" : "fn + F3", 'enable': 1, 'function': onConcordanceSearch },
+    { 'id': 6, 'title': 'common.mergeSegments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "", 'enable': 1, 'function': () => onMergeSegments(selectedObj?.selectedRow.id) },
+    { 'id': 7, 'title': 'menu.extendSelection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + E" : "Cmd + E", 'enable': 1, 'function': () => onExtendSelection(selectedObj?.selectedRow.id) },
+    { 'id': 8, 'title': 'menu.nextTextRange', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Tab" : "Cmd + R", 'enable': 1, 'function': () => onNextTextRange(selectedObj?.selectedRow.id) },
+    { 'id': 9, 'title': 'common.copySourceToTarget', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1, 'function': () => onCopySourcetoTarget(selectedObj?.selectedRow.id) },
+    { 'id': 10, 'title': 'common.clearTranslation', 'icon': <RiEraserFill className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + D" : "Cmd + D", 'enable': 1, 'function': () => onClearTranslation(selectedObj?.selectedRow.id) },
+    { 'id': 11, 'title': 'menu.lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + L" : "Cmd + L", 'enable': 1, 'function': () => onLock(selectedObj?.selectedRow.id) },
+    { 'id': 12, 'title': 'menu.unlock', 'icon': <LockOpenIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + K" : "Cmd + K", 'enable': 1, 'function': () => onUnLock(selectedObj?.selectedRow.id) },
+    { 'id': 13, 'title': 'filters.draft', 'icon': <EditIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': '', 'enable': 1, 'function': () => onDraft(selectedObj?.selectedRow.id) },
+    { 'id': 14, 'title': 'common.translated', 'icon': <CheckIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': checkOs ? "Ctrl + Enter" : "Cmd + Enter", 'enable': 1, 'function': () => onTranslated(selectedObj?.selectedRow.id) },
+    { 'id': 15, 'title': 'common.reviewed', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, 'key': checkOs ? "ALT+Enter" : "Option + Enter", 'enable': 1, 'function': () => onReviewed(selectedObj?.selectedRow.id) },
+    { 'id': 16, 'title': 'menu.translationRejected', 'icon': <ErrorIcon className={`${classes.iconStyle} ${classes.iconWarning}`} fontSize="small" />, 'key': checkOs ? "ALT + P" : "Option + P", 'enable': 1, 'function': () => onTranslationRejected(selectedObj?.selectedRow.id) },
+    { 'id': 17, 'title': 'menu.translationApproved', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconSuccess}`} fontSize="small" />, 'key': checkOs ? "ALT + A" : "Option + A", 'enable': 1, 'function': () => onTranslationApproved(selectedObj?.selectedRow.id) },
+    { 'id': 18, 'title': 'menu.concordanceSearch', 'icon': <SearchIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "F3" : "fn + F3", 'enable': 1, 'function': () => onConcordanceSearch(selectedObj?.selectedRow.id) },
     { 'id': 19, 'title': 'menu.addNewTerm', 'icon': <AddIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F4', 'enable': 1, 'function': onAddNewTerm },
   ]);
 
@@ -288,6 +409,60 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           item.enable = 0
         }
 
+        if (item.id === 6) {
+          item.function = () => onMergeSegments(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 7) {
+          item.function = () => onExtendSelection(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 8) {
+          item.function = () => onNextTextRange(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 9) {
+          item.function = () => onCopySourcetoTarget(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 10) {
+          item.function = () => onClearTranslation(selectedObj?.selectedRow.id);
+        }
+
+
+        if (item.id === 11) {
+          item.function = () => onLock(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 12) {
+          item.function = () => onUnLock(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 13) {
+          item.function = () => onDraft(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 14) {
+          item.function = () => onTranslated(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 15) {
+          item.function = () => onReviewed(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 16) {
+          item.function = () => onTranslationRejected(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 17) {
+          item.function = () => onTranslationApproved(selectedObj?.selectedRow.id);
+        }
+
+        if (item.id === 18) {
+          item.function = () => onConcordanceSearch(selectedObj?.selectedRow.id);
+        }
+
+        // item.rowId = selectedObj?.selectedRow.id;
         // MCE-1100: Hide Machine Translation button (Temporarily)
         if (item.id === 3 || item.id === 4 || item.id === 5) {
           item.enable = 0

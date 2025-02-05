@@ -32,18 +32,17 @@ import { useTranslation } from "react-i18next";
 import { IAppState } from "../../interfaces/types/SegmentType";
 import IMPORT_KEY_TERM_MISMATCH from "src/helpers/mutations/importKeyTermMismatch";
 import { useMutation } from "@apollo/client";
-import Dropzone from "react-dropzone-uploader";
+
 import { useDropzone } from 'react-dropzone';
 import axios from 'axios';
 import Pagination from '@material-ui/lab/Pagination';
 import CircularProgress from '@material-ui/core/CircularProgress';
-import GET_CURRENT_USER_DETAILS from "src/helpers/queries/GetCurrentUserDetails";
-import { useLazyQuery } from '@apollo/client';
+
 import { Alert } from "@material-ui/lab";
-import PROJECT_DETAIL from "src/helpers/queries/ProjectDetailsById";
-import { handleErrors } from "src/helpers/errorHandler";
+
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
+import { getCookie } from "src/helpers/custom-hooks/GetCookie";
 
 interface IProps {
     actionState: IState;
@@ -730,7 +729,7 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
 
         let headers = {
             'Accept': 'application/json',
-            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+            'Authorization': 'Bearer ' + getCookie('access_token')
         };
 
         var invalid = false;

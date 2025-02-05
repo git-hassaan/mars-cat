@@ -22,6 +22,10 @@ del {
     color: #f24822;
 }
 
+grammarly-extension {
+    display: none !important;
+}
+
 /* ins::after {
     content: "";
     position: absolute;

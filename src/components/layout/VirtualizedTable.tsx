@@ -1,8 +1,7 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect } from "react";
 import { TableContainer, Table, TableBody, TableRow, TableCell, Box, IconButton, CircularProgress, Tooltip } from "@material-ui/core";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
-import { flushSync } from "react-dom";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
 
@@ -12,6 +11,8 @@ import useStyles from "../../pages/home/HomeStyles";
 import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import { flushSync } from "react-dom";
+
 
 // Custom Functions 
 
@@ -36,7 +37,9 @@ const VirtualizedTable = ({
     setPreviusTarget, restrictSave, setRestrictSave,
     onSaveSegments, setLastFocusedRow,
     handleTrackChange, TargetKeyDown, flag,
-    menuData, setOpen, setToggle,
+    menuData,
+    // setOpen,
+    setToggle,
     mergeSegment, getCurrentSegment,
     setNotConfirmed, headerData, setMTAlert,
     changeTab, setTempPage, checkDraft, handleInput,
@@ -65,9 +68,10 @@ const VirtualizedTable = ({
     const [virtualizedData, setVirtualizedData] = useState([])
 
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
-    const { selectedObj, setSelectedObj, handleSelect } = useSelectedObj();
-
+    const { selectedObj, handleSelect } = useSelectedObj();
+    // useLayoutEffect
     useEffect(() => {
+
         let updateRows: any = [];
         // Update rows based on `translationData`
         const updatedData = appState.data.map((item: any) => {
@@ -102,10 +106,11 @@ const VirtualizedTable = ({
                 : null;
 
             // If the row is removed from updateRows and the target has changed, or if it's not saved yet
+
+            // && !savedRows.has(selectedObj?.selectedRow?.id) removed from below condition to handle save on scroll
             if (
                 currentRow &&
-                (previousTarget !== currentRow.target) &&
-                !savedRows.has(selectedObj?.selectedRow?.id)
+                (previousTarget !== currentRow.target)
             ) {
 
                 appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
@@ -775,7 +780,7 @@ const VirtualizedTable = ({
                                                                 setRestrictSave(false);
                                                                 setTimeout(() => {
                                                                     appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
-                                                                }, 10);
+                                                                }, 500);
                                                                 await onSaveSegments(virtualizedData[ind], 0);
                                                                 setLastFocusedRow(row.id);
                                                             }
@@ -889,13 +894,14 @@ const VirtualizedTable = ({
 
                                                     </TableCell>
                                                 </TableRow > : ''}
-                                                {ind === (virtualizedData?.length - 1) && (
+                                                {/* {ind === (virtualizedData?.length - 1) && (
                                                     <div style={{ marginTop: 100 }} ></div>
-                                                )}
+                                                )} */}
                                             </React.Fragment>
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <div style={{ marginTop: 120 }} />
                             </TableContainer>
 
                             {/*</Table>*/}

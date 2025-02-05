@@ -11,7 +11,8 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
-  DialogTitle
+  DialogTitle,
+  Typography
 } from "@material-ui/core";
 
 import { withStyles, Theme } from '@material-ui/core/styles';
@@ -57,7 +58,7 @@ interface IProps {
   actionDispatch: Function;
   toggle: any;
   setToggle: Function;
-  totalPages: any,
+  // totalPages: any,
   currentPage: any,
   setTbRowData: any,
   headerData: any,
@@ -67,8 +68,8 @@ interface IProps {
   projectId: any,
   setTempPage: any,
   actionState: any,
-  fromEditorMenu: any,
-  setFromEditorMenu: any,
+  // fromEditorMenu: any,
+  // setFromEditorMenu: any,
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
@@ -81,9 +82,13 @@ interface IProps {
   GetFileProgress: any,
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, totalPages, currentPage,
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
+  // totalPages,
+  currentPage,
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState, fromEditorMenu, setFromEditorMenu, notConfirmed, setNotConfirmed, setSearchedId, expanded,
+  actionState,
+  // fromEditorMenu, setFromEditorMenu,
+  notConfirmed, setNotConfirmed, setSearchedId, expanded,
   fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
 
   const classes = useStyles({});
@@ -107,6 +112,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [renderLock, setRenderLock]: any = useState(false);
 
+  const isFocusInsideTable = useRef(true); // Track if focus is inside the table
 
   const [x, setX] = useState<any>(0);
   const [y, setY] = useState<any>(0);
@@ -159,6 +165,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [replacedSegments, setReplacedSegments]: any = useState([]);
   const [showConfirm, setShowConfirm]: any = useState(false);
   const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
+  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
 
   // Function to calculate the height dynamically
@@ -238,14 +245,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     handleErrorSnackBarClose,
     handleError,
   } = useErrorHandler();
-
-  const handleChangeRowsPerPage = (event: any) => {
-    setRowsPerPage(parseInt(event?.target.value));
-    setcurretPage(1);
-    setTimeout(() => {
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-    }, 500);
-  };
 
   const [GetSegmentTranslations, { data, error }]: any = useLazyQuery(
     SEGMENT_TRANSLATIONS,
@@ -449,21 +448,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
+      if (appState.data.length > 150) {
+        const minusOne: any = -1;
+        prevTmProgressRef.current = minusOne;  // Toggle to show apply pre-translation modal
       } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
+        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+        setPreTranslateStatus(0)
+        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 2
+          });
+        } else {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 1
+          });
+        }
       }
-
-
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -653,13 +656,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
-  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
 
   useEffect(() => {
     // Runs after each GetFileProgress update (tmInProgress).
     // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
     const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
-    if (prevTmProgressRef.current === 1 && currentTmProgress === 0) {
+    if (prevTmProgressRef.current === -1 && currentTmProgress === 0) {
       setShowConfirm(true);
     }
     prevTmProgressRef.current = currentTmProgress;
@@ -670,7 +672,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     setVisibleNotifications({
       mtConverted: appState?.selectedFile?.mtConverted == 0,
-      tmInProgress: preTranslateStatus === 1,
+      tmInProgress: preTranslateStatus !== 0,
       dispatchJob: fileProgress === 100,
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
@@ -744,7 +746,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
 
-      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      if (appState.data.length <= 150)
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
       createPreTranslation();
     }
@@ -1025,7 +1028,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // console.log('appState.data', appState.data);
     }, 500);
     checkPropagation();
-    appDispatch({ type: "RESET_HISTORY" })
+    // appDispatch({ type: "RESET_HISTORY" })
 
     if (appState.isConfirmed != 1 && appState.ignoreScroll != 1) {
       setScrollTopState(0);
@@ -1040,6 +1043,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (appState.searchFilters.source !== "" || appState.searchFilters.target !== "") {
       handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption);
     }
+
+    // **Check if focus is inside the table before applying focus**
+    if (!isFocusInsideTable.current) return;
 
     // To focus the selected segment after clearing filters:
     const rowId = translationData.find((item: any) => item.key === selectedObj?.selectedKey)?.id;
@@ -1068,9 +1074,24 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
       }
 
-      selectedSegment.focus();
+      // selectedSegment.focus();
     }
   }, [translationData]);
+
+  // **Handle focus events globally**
+  useEffect(() => {
+    const handleFocusChange = (event: FocusEvent) => {
+      const tableContainer = document.getElementById("virtualized-table");
+      if (tableContainer && tableContainer.contains(event.target as Node)) {
+        isFocusInsideTable.current = true;
+      } else {
+        isFocusInsideTable.current = false;
+      }
+    };
+
+    document.addEventListener("focusin", handleFocusChange);
+    return () => document.removeEventListener("focusin", handleFocusChange);
+  }, []);
 
   // useEffect(() => {
   //   appDispatch({
@@ -1133,25 +1154,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
+    //   requestAnimationFrame(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
       setScrollTopState(newScrollTop);
     }
+    //  });
   }, []);
 
   // Effect for scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
-      container.addEventListener('scroll', handleScroll);
+      container.addEventListener('scroll', handleScroll); //wheel scroll
+      // container.addEventListener('wheel', handleScroll, { passive: true });
     }
-
     return () => {
       if (container) {
-        container.removeEventListener('scroll', handleScroll);
+        container.removeEventListener('scroll', handleScroll); //wheel scroll
+        // container.removeEventListener('wheel', handleScroll);
       }
     };
-  }, []);
+  }, [translationData]);
 
   useEffect(() => {
     const temp = appState.addNewTerm;
@@ -1333,8 +1357,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows.id)?.innerHTML || rows.target;
-      let textContent: any = document?.getElementById("custom-editor" + rows.id)?.textContent || rows.target;
+      let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
+      let textContent: any = document?.getElementById("custom-editor" + rows?.id)?.textContent || rows?.target;
       if (docContent || docContent === " ") {
         // target1 = cleanSave(docContent);
 
@@ -1374,9 +1398,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           end: endParam,
         });
 
-        if (!changedRows.includes(rows.id)) {
+        if (!changedRows.includes(rows?.id)) {
           setChangedRows([...changedRows, rows.id]);
         }
+
+        // To save changes and setTranslationData on scroll (Format Buttons Save)
+        setTimeout(() => {
+          setTranslationData((prevRows: any) =>
+            prevRows.map((item: any) =>
+              item.id === rows.id ? { ...item, target: docContent } : item
+            )
+          );
+        }, 500);
 
       }
     }
@@ -1394,7 +1427,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           await SaveSegments({ variables: { data } });
           // Save is successful, reset the list of changed rows
           if (!Array.isArray(rows)) {
-            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows.id));
+            setSaveErrors(prevSaveErrors => prevSaveErrors.filter(id => id !== rows?.id));
           }
           setChangedRows([]);
           setSave(true);
@@ -1449,7 +1482,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
 
-    if (row.isLocked === false) {
+    if (row.isLocked === false && !load) {
       let rowHTML: any;
       let rowState: any;
       let keyCode: any;
@@ -1510,19 +1543,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
-      setTimeout(() => {
-        setTranslationData((prevRows: any) =>
-          prevRows.map((item: any) =>
-            item.id === row.id ? { ...item, target: rowHTML } : item
-          )
-        );
-      }, 500);
-
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
         row.tStatusValue = "";
       }
+
+      setTimeout(() => {
+        setTranslationData((prevRows: any) =>
+          prevRows.map((item: any) =>
+            item.id === row.id ? { ...item, target: rowHTML, state: rowState, tStatusType: row.tStatusType, tStatusValue: row.tStatusValue } : item
+          )
+        );
+      }, 500);
 
       if (rowHTML === row.source)
         onSaveSegments(row, 1)
@@ -1561,7 +1594,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return parsedEngines;
   };
 
-  const menuData = async (exec: any) => {
+  const menuData = async (exec: any, selectedRow?: number) => {
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
@@ -1578,7 +1611,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appDispatch,
         setNotConfirmed,
         selectedObj,
-        handleSelect
+        handleSelect,
+        selectedRow
       );
       if (res && res.length > 0) {
         setTranslationData(res);
@@ -2148,7 +2182,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e.preventDefault();
     const text: any = e.clipboardData.getData('text/plain');
 
-    if (text !== "" && !row.isLocked) {
+    if (text !== "" && !row.isLocked && appState.selectedService.isAssigned === 1) {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
       const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2572,6 +2606,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setPasteAlert={setPasteAlert}
           headerData={headerData}
           setMTAlert={setMTAlert}
+          actionState={actionState}
         />
       ) : (
         ""
@@ -2611,15 +2646,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                 alignItems: "center",
                 background: "#cde5f8",
                 padding: "10px",
-                fontSize: "12px",
-                color: "#4949ce",
                 textAlign: "center",
                 position: "relative",
-                textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
+                color: "#4949ce",
                 marginBottom: "1px",
               }}
             >
-              {notif.text}
+              {notif.key === "tmInProgress" && preTranslateStatus > 0 &&
+                <Typography style={{ marginRight: "10px", fontSize: "12px", fontWeight: 700 }}>
+                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
+                </Typography>
+              }
+              <Typography
+                style={{
+                  fontSize: "12px",
+                  textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none"
+                }}
+              >
+                {notif.text}
+              </Typography>
               <IconButton
                 size="small"
                 style={{

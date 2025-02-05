@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Box, Typography, TextField, Checkbox, InputLabel, Button } from '@material-ui/core';
 import useStyles from "../../pages/projects/ProjectStyles";
 import { DropzoneArea } from 'material-ui-dropzone';
@@ -6,8 +6,8 @@ import Autocomplete from '@material-ui/lab/Autocomplete';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Languages from './languages';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { Formik, Form, Field } from 'formik';
+// import { NavLink, useNavigate } from 'react-router-dom';
+import { Formik, Form } from 'formik';
 
 const CreateProject = () => {
     const classes = useStyles();
@@ -54,7 +54,7 @@ const CreateProject = () => {
         { id: 2, value: "Translation + Proofreading" },
     ];
 
-    const [selectedLanguage, setSelectedLanguage] = useState(null);
+    // const [selectedLanguage, setSelectedLanguage] = useState(null);
 
     // function handleFinish() {
     //     navigate('/home');

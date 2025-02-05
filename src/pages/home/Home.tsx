@@ -27,8 +27,8 @@ const Home = () => {
     });
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage]: any = React.useState(500);
-    const { selectedObj } = useSelectedObj();
+    const [rowsPerPage, setRowsPerPage]: any = React.useState(100);
+    const { selectedObj, handleSelect } = useSelectedObj();
 
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
@@ -43,7 +43,7 @@ const Home = () => {
 
     let [projectId, setProjectId] = useState("");
 
-    let userType = state.user_type;
+    // let userType = state.user_type;
 
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
@@ -158,29 +158,57 @@ const Home = () => {
 
     }, [projectId]);
 
+    const scrollIntoDOM = async (rowId: any) => {
+        if (state.translationDataLoading === false && state.data) {
+            const selectedRowIndex = state.data.findIndex((row: any) => row.id === rowId);
+            const targetScrollTop = selectedRowIndex * 50;
+            const container = document.getElementById('virtualized-table');
+
+            if (targetScrollTop >= 0 && container) {
+                await new Promise<void>((resolve) => {
+                    container.scrollTo({
+                        top: targetScrollTop,
+                        behavior: 'smooth',
+                    });
+                    const checkRowInDOM = () => {
+                        const isRowInDOM = document.getElementById('custom-editor' + rowId);
+                        if (isRowInDOM) {
+                            resolve();
+                        } else {
+                            requestAnimationFrame(checkRowInDOM);
+                        }
+                    };
+                    checkRowInDOM();
+                });
+            }
+        }
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === "z" && e.ctrlKey) {
+        const isUndo = e.key === "z" && e.ctrlKey;
+        const isRedo = e.key === "y" && e.ctrlKey;
+        // @ts-ignore
+        const dispatchAction = () => dispatch({ type: isUndo ? "UNDO" : "REDO", payload: { selectedObj, handleSelect } });
 
-            if (state.undoHistory.length > 1) {
-                // @ts-ignore
-                dispatch({ type: "UNDO" });
-            }
-        } else if (e.key === "y" && e.ctrlKey) {
-            if (state.redoHistory.length > 1) {
-                dispatch({ type: "REDO", payload: selectedObj });
+        if (isUndo || isRedo) {
+            const undoRowId = state.undoHistory[state.undoHistory.length - 1]?.id;
+            const isRowInDOM = !!document.getElementById(`custom-editor${undoRowId}`);
+            if (!isRowInDOM) {
+                scrollIntoDOM(undoRowId).then(dispatchAction);
+            } else {
+                dispatchAction();
             }
         }
     };
 
-    const [GetFileProgress, { data: progressData, error: progressError }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
+    const [GetFileProgress, { data: progressData }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
 
-    if (error && error?.message) {
-        return <div>
-            Error {error?.message}
-        </div>
-    }
+    // if (error && error?.message) {
+    //     return <div>
+    //         Error {error?.message}
+    //     </div>
+    // }
 
     return (
         <Suspense fallback="loading">
@@ -202,11 +230,11 @@ const Home = () => {
                         themeType={themeType}
                         appDispatch={dispatch}
                         appState={state}
-                        actionDispatch={actionDispatch}
+                        //  actionDispatch={actionDispatch}
                         headerData={data && data?.getProjectDetailById}
                         projectId={projectId}
                         currentPage={currentPage}
-                        userType={userType}
+                        // userType={userType}
                         rowsPerPage={rowsPerPage}
                         verify={verify}
                         searchedId={searchedId}
