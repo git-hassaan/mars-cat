@@ -548,7 +548,9 @@ const ActionWraper = ({
         setMTAlert(true)
       }
     } else if (type === "PRE_TRANSLATION") {
-      setPreTranslateStatus(1);
+      if (appState.data.length > 150) {
+        setPreTranslateStatus(1);
+      }
       let copyVal = 1;
       if (appState.hitPreTranslationAllPages == 1) {
         copyVal = 2
