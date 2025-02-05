@@ -25,7 +25,8 @@ async function MenuData(
       let rowsToLock: any = [];
       temp.forEach((element: ISegment) => {
         // if (element.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === element.id || propagatedSegStatus(element))) {
-        if (element.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) {
+        // if (element.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) { // commented to prevent locking both current and previous segments
+        if (element.id === selected) {
 
           rowsToLock.push(element.id);
           element.isLocked = true;
@@ -68,6 +69,7 @@ async function MenuData(
 
     case 'unlock':
       temp.forEach((element: ISegment) => {
+        // if (element.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) { // commented to prevent locking both current and previous segments
         if (element.id === selected || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) {
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
