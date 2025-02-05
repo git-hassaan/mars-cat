@@ -67,6 +67,20 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (!cutText) return; // Prevent empty cut
 
     if (actionState.trackChanges) {
+
+      // Capture the current state before the cut
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 1  // New flag to indicate cut operation
+        },
+      });
+
       // Wrap cut text in <del> tag
       const delElement = document.createElement("del");
       delElement.innerHTML = cutText;
@@ -79,22 +93,8 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       // Copy cut text manually to clipboard
       navigator.clipboard.writeText(cutText).catch(err => console.error("Clipboard write failed", err));
 
-      // Capture history for undo/redo
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: selectedObj?.selectedRow.id,
-          history: rowHtml.innerHTML, // Updated HTML with <del>
-          state: selectedObj?.selectedRow.state,
-          tStatusType: selectedObj?.selectedRow.tStatusType,
-          tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isCut: 1, // Mark as cut operation
-        },
-      });
-
       // Clear selection range
       selection.removeAllRanges();
-
 
       // Move cursor to the end of the text
       const newRange = document.createRange();
@@ -103,24 +103,25 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
       selection.addRange(newRange); // Apply new range
 
-
-
       e.preventDefault(); // Prevent default cut behavior
-    } else {
-      document.execCommand("cut"); // Default cut when track changes are OFF
+    }
+    else {
 
-      // Optionally capture the state after the cut (to maintain undo/redo consistency)
+      // Capture the current state before the cut
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
           id: selectedObj?.selectedRow.id,
-          history: rowHtml?.innerHTML || "",  // Content after the cut (usually empty or updated)
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
           state: selectedObj?.selectedRow.state,
           tStatusType: selectedObj?.selectedRow.tStatusType,
           tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isCut: 1  // Maintain cut flag
+          isCut: 1  // New flag to indicate cut operation
         },
       });
+
+      document.execCommand("cut"); // Default cut when track changes are OFF
+
     }
   };
 
