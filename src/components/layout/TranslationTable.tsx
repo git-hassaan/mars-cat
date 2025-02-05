@@ -448,22 +448,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
-      // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-      //   appDispatch({
-      //     type: "QUERY_EXECUTE_FILTERS",
-      //     payload: 2
-      //   });
-      // } else {
-      //   appDispatch({
-      //     type: "QUERY_EXECUTE_FILTERS",
-      //     payload: 1
-      //   });
-      // }
-      const minusOne: any = -1;
-      prevTmProgressRef.current = minusOne;  // Toggle to show apply pre-translation modal
-
+      if (appState.data.length > 150) {
+        const minusOne: any = -1;
+        prevTmProgressRef.current = minusOne;  // Toggle to show apply pre-translation modal
+      } else {
+        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+        setPreTranslateStatus(0)
+        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 2
+          });
+        } else {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 1
+          });
+        }
+      }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -743,7 +746,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
 
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      if (appState.data.length <= 150)
+        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
       createPreTranslation();
     }
@@ -2177,7 +2181,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     e.preventDefault();
     const text: any = e.clipboardData.getData('text/plain');
 
-    if (text !== "" && !row.isLocked) {
+    if (text !== "" && !row.isLocked && appState.selectedService.isAssigned === 1) {
       // Remove span tags with specific color and prevent HTML tags from being rendered
       const filterSpanTag = text.replace(/<span\s+style=["']color:\s*rgb\(180,\s*180,\s*180\);\s*["']>(.*?)<\/span>/gi, '$1');
       const escapedText = filterSpanTag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
