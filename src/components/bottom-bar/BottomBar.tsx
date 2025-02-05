@@ -141,12 +141,14 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     };
 
     const handlePagination = (pageNumber: number) => {
+        appDispatch({ type: "RESET_HISTORY" })
         setTempPage(pageNumber)
         window.scrollTo(0, 0);
     }
 
     const handlePageEnter = () => {
         if (selectedPageNumber >= 1 && selectedPageNumber <= totalPages) {
+            appDispatch({ type: "RESET_HISTORY" })
             setTempPage(Number(selectedPageNumber))
             window.scrollTo(0, 0);
         }
@@ -214,6 +216,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     }
 
     const handleChangeRowsPerPage = (event: any) => {
+        appDispatch({ type: "RESET_HISTORY" })
         setRowsPerPage(parseInt(event?.target.value));
         setcurretPage(1);
         setTimeout(() => {
