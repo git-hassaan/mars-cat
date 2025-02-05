@@ -330,7 +330,7 @@ const addHisotry = (state: IAppState, action: IAction) => {
 
   focus = action.payload.id;
   let maxLimit = state.redoHistory.length + state.undoHistory.length;
-  if (maxLimit > 60) {
+  if (maxLimit > 30) {
     state.undoHistory.shift();
   }
   let historyPayload = action.payload;
@@ -1161,7 +1161,7 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
         if (container) {
           container.scrollTo({ top: nextIndex * 50, behavior: "smooth" }); // Adjust 50 to your row height
         }
-        
+
         await waitForElement(`#custom-editor${nextSegment.id}`);
       }
       handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
