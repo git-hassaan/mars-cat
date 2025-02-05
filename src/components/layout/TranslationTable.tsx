@@ -1154,25 +1154,28 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [appState.translationDataLoading]);
 
   const handleScroll = useCallback(() => {
+    //   requestAnimationFrame(() => {
     if (containerRef && containerRef.current) {
       const newScrollTop = containerRef.current.scrollTop;
       setScrollTopState(newScrollTop);
     }
+    //  });
   }, []);
 
   // Effect for scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
-      container.addEventListener('scroll', handleScroll);
+      container.addEventListener('scroll', handleScroll); //wheel scroll
+      // container.addEventListener('wheel', handleScroll, { passive: true });
     }
-
     return () => {
       if (container) {
-        container.removeEventListener('scroll', handleScroll);
+        container.removeEventListener('scroll', handleScroll); //wheel scroll
+        // container.removeEventListener('wheel', handleScroll);
       }
     };
-  }, []);
+  }, [translationData]);
 
   useEffect(() => {
     const temp = appState.addNewTerm;
@@ -1403,7 +1406,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setTimeout(() => {
           setTranslationData((prevRows: any) =>
             prevRows.map((item: any) =>
-              item.id === selectedObj.selected ? { ...item, target: docContent } : item
+              item.id === rows.id ? { ...item, target: docContent } : item
             )
           );
         }, 500);
@@ -2602,6 +2605,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setPasteAlert={setPasteAlert}
           headerData={headerData}
           setMTAlert={setMTAlert}
+          actionState={actionState}
         />
       ) : (
         ""
