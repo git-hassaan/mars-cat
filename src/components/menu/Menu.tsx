@@ -92,6 +92,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         },
       });
 
+      // Clear selection range
+      selection.removeAllRanges();
+
+
+      // Move cursor to the end of the text
+      const newRange = document.createRange();
+      newRange.setStartAfter(delElement); // Set cursor after <del> tag
+      newRange.collapse(true); // Collapse range to a single point (end of text)
+
+      selection.addRange(newRange); // Apply new range
+
+
+
       e.preventDefault(); // Prevent default cut behavior
     } else {
       document.execCommand("cut"); // Default cut when track changes are OFF

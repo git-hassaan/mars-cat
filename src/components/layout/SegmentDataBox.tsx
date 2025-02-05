@@ -376,7 +376,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
             fetchData(selectedObj?.selectedRow);
         }, 1000);
 
-    }, [selectedObj?.selectedRow, appState.selectedLanguage, appState.isConfirmed, recall]);
+    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall]);
 
     useEffect(() => {
         if (tbRowData.source !== "" && tbRowData.target !== "") {
