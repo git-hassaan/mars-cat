@@ -176,7 +176,7 @@ async function MenuData(
 
     case 'next_text_range':
       temp.forEach((element: any, index: number) => {
-        if (element.id === selectedRow) {
+        if (element.id === selected) {
           if (index + 1 < temp?.length) {
 
             const container = document.getElementById('virtualized-table');
