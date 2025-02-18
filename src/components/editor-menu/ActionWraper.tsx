@@ -505,7 +505,8 @@ const ActionWraper = ({
       confirmSelectedSegments(0)
     } else if (type === "CONFIRM_CURRENT") {
       confirmAllSegments()
-    } else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
+    } else if (type.includes("LOCK_HUNDRED_MATCHES") && appState.data.length) {
+      // will also work for UNLOCK_HUNDRED_MATCHES
       handleHundredMatches(type);
     } else if (track.includes(type)) {
       appDispatch({
@@ -1062,7 +1063,7 @@ const ActionWraper = ({
                                 ? t(option.name).replace("Ctrl", "Cmd")
                                 : t(option.name)}
                             </MenuItem>
-                            {item.type === "BATCH_TASK" && optionIndex === 1 ? <Divider /> : null}
+                            {item.type === "BATCH_TASK" && optionIndex % 2 !== 0 ? <Divider /> : null}
                           </React.Fragment>
                         )}
                       </Box>
