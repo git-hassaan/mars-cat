@@ -451,10 +451,10 @@ const ActionWraper = ({
 
   }
 
-  const confirmAllSegments = () => {
+  const confirmAllSegments = (type: string) => {
     appDispatch({
       type: "CONFIRM_DATA",
-      payload: { rowsToConfirm: appState.data, handleSelect, selectedObj },
+      payload: { rowsToConfirm: appState.data, handleSelect, selectedObj, isBatch: type === "BATCH" },
     });
   }
 
@@ -504,10 +504,11 @@ const ActionWraper = ({
     if (type === "CONFIRM") {
       confirmSelectedSegments(0)
     } else if (type === "CONFIRM_CURRENT") {
-      confirmAllSegments()
-    } else if (type.includes("LOCK_HUNDRED_MATCHES") && appState.data.length) {
-      // will also work for UNLOCK_HUNDRED_MATCHES
+      confirmAllSegments("ALL")
+    } else if (type.includes("LOCK_HUNDRED_MATCHES") && appState.data.length) { // will also work for UNLOCK_HUNDRED_MATCHES
       handleHundredMatches(type);
+    } else if (type === "CONFIRM_HUNDRED_MATCHES" && appState.data.length) { // will also work for UNLOCK_HUNDRED_MATCHES
+      confirmAllSegments("BATCH");
     } else if (track.includes(type)) {
       appDispatch({
         type: "HANDLE_TRACK_CHANGES",
