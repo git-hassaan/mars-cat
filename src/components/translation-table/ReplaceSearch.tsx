@@ -62,7 +62,7 @@ const ReplaceBody = (
     );
 
     const notSearchButtonDisabled = () => {
-        return appState.selectedService.isAssigned === 1 && (value.trim() !== "" || targetValue.trim() !== "");
+        return appState.selectedService.isAssigned === 1 && (value !== "" || targetValue !== "");
     }
 
     return (
