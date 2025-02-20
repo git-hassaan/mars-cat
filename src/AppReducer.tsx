@@ -1153,7 +1153,9 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
 
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
-    if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
+
+    if (((state.selectedService.code === "translation" && nextSegment.state !== "translated")
+      || (state.selectedService.code === "proofreading" && nextSegment.state !== "reviewed")) && !nextSegment.isLocked) {
       const scrollToSegment = document.getElementById("custom-editor" + nextSegment.id);
       if (!scrollToSegment) {
         // If segment is not in the DOM, scroll the container to load it
@@ -1168,6 +1170,7 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
 
       break;
     }
+
     nextIndex++;
   }
 }
