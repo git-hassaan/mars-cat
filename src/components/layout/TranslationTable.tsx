@@ -1601,7 +1601,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return parsedEngines;
   };
 
-  const menuData = async (exec: any) => {
+  const menuData = async (exec: any, selectedRow?: number) => {
     let targetDivContent: any = document?.getElementById(
       "custom-editor" + selected
     );
@@ -1618,7 +1618,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appDispatch,
         setNotConfirmed,
         selectedObj,
-        handleSelect
+        handleSelect,
+        selectedRow
       );
       if (res && res.length > 0) {
         setTranslationData(res);
