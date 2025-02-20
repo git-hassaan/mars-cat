@@ -738,7 +738,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitConfirmAllSegments == 1 || appState.hitConfirmAllSegments == 2) {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      handleConfirmSegments();
+      handleConfirmSegments("ALL");
+    } else if (appState.hitConfirmAllSegments == 3 || appState.hitConfirmAllSegments == 4) {
+      appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      handleConfirmSegments("BATCH");
     }
   }, [appState.hitConfirmAllSegments]);
 
@@ -1273,8 +1276,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     return newContent.documentElement.outerHTML;
   }
 
-  const handleConfirmSegments = () => {
+  const handleConfirmSegments = (type: string) => {
     // const rowsToConfirm = rows.map((row: any) => row.id);
+    const isBatchTask = type === "BATCH";
     const projectId = getQueryParam('projectId');
     const targetLanguage = getQueryParam('tl');
     const service = getQueryParam('type');
@@ -1287,7 +1291,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               segmentIds: appState.data.map((segment: any) => segment.id) || [],
               tl: targetLanguage?.toString(),
               projectId: headerData?.id || projectId?.toString(),
-              state: appState.mtpeService ? 'translated' : service === 'proofreading' ? 'reviewed' : 'translated'
+              state: appState.mtpeService ? 'translated' : service === 'proofreading' ? 'reviewed' : 'translated',
+              isBatchTask: isBatchTask,
+              service: appState.selectedService.code,
+              fileId: appState.selectedFile.id,
             }
           }
         });

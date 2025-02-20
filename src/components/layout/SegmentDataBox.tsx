@@ -717,8 +717,10 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     const markDifferencesInTM = (text: any, originalText: any) => {
 
         const normalize = (str: string) => str.replace(/['"‘’“”]/g, '');
+        const normalizedText = normalize(text);
         const normalizedOriginalText = normalize(originalText);
-        const diff = diffWords(normalizedOriginalText, text);
+
+        const diff = diffWords(normalizedOriginalText, normalizedText);
 
         // Construct updated text while preserving original quotes
         const updatedText = diff.map((part: any) => {

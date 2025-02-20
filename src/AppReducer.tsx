@@ -1206,14 +1206,18 @@ const confirmData = (state: IAppState, action: IAction) => {
   const handleSelect = action.payload.handleSelect;
   const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
+  const isBatchTask = action.payload.isBatch || false;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
 
   // handle confirm all segments
   if (rowsToConfirm.length === state.data.length) {
-    state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
-    return { ...state };
+    if (isBatchTask) {
+      state.hitConfirmAllSegments = state.hitConfirmAllSegments === 3 ? 4 : 3;
+    } else {
+      state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
+    } return { ...state };
   }
 
   if (Array.isArray(rowsToConfirm)) {
