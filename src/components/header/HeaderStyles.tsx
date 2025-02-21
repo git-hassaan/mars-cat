@@ -1,5 +1,7 @@
 import { Slider } from '@material-ui/core';
 import { createStyles, makeStyles, withStyles, Theme } from '@material-ui/core/styles';
+import Tooltip from "@material-ui/core/Tooltip";
+
 
 export const PrettoSlider = withStyles({
     thumb: {
@@ -26,6 +28,16 @@ export const PrettoSlider = withStyles({
         borderRadius: 4,
     },
 })(Slider);
+
+export const LightTooltip = withStyles((theme: Theme) => ({
+    tooltip: {
+        backgroundColor: theme.palette.common.white,
+        color: "#494949",
+        border: "1px solid #E0E0E0",
+        fontSize: 12,
+        margin: "2px 0",
+    },
+}))(Tooltip);
 
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -285,7 +297,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             fontSize: '13px',
             color: 'red',
             marginTop: '8px'
-        }
+        },
     }),
 );
 

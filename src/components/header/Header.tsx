@@ -49,6 +49,11 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
+
+    const [anchorElButton, setAnchorElButton] = useState<null | HTMLElement>(null);
+
+
     const [anchorElLogout, setAnchorElLogout] = useState<null | HTMLElement>(null);
     const [isSelectDoc, setIsSelectDoc] = useState(false);
     const [isSetLang, setIsSetLang] = useState(false);
@@ -249,21 +254,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
     }, []);
 
     useEffect(() => {
-        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc || !isSetLang || !anchorElLogout) {
+        if (!openSetting || !openShortcut || !anchorEl || !isSelectDoc || !isSetLang || !anchorElLogout || !anchorElMenu) {
             setTimeout(function () {
                 document.body.removeAttribute("style");
                 document.body.classList.remove("fixed-position");
                 document.body.classList.remove("open")
             }, 1);
         }
-        if (openSetting || openShortcut || anchorEl || isSelectDoc || isSetLang || anchorElLogout) {
+        if (openSetting || openShortcut || anchorEl || isSelectDoc || isSetLang || anchorElLogout || anchorElMenu) {
             setTimeout(function () {
                 document.body.removeAttribute("style");
                 document.body.classList.add("fixed-position");
                 document.body.classList.add("open")
             }, 1);
         }
-    }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang, anchorElLogout]);
+    }, [openSetting, openShortcut, anchorEl, isSelectDoc, isSetLang, anchorElLogout, anchorElMenu]);
 
     const urlFileVal: any = getQueryParam('fileId');
 
@@ -465,6 +470,19 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const handleClose = () => {
         setAnchorEl(null);
+    };
+
+    const handleClickMenu = (event: React.MouseEvent<HTMLElement>) => {
+        setOpen(true);
+        setAnchorElMenu(event.currentTarget);
+        setIsSelectDoc(true);
+    };
+
+    const handleCloseMenu = () => {
+        setOpen(false);
+        setAnchorElMenu(null);
+        setAnchorElButton(null);
+        setIsSelectDoc(false);
     };
 
     const handleClickLogout = (event: MouseEvent<HTMLElement>) => {
@@ -704,6 +722,14 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             chooseFile={handleCloseFile}
                             setIsSelectDoc={setIsSelectDoc}
                             role={currentRole}
+                            anchorElMenu={anchorElMenu}
+                            anchorElButton={anchorElButton}
+                            open={open}
+                            handleClickMenu={handleClickMenu}
+                            handleCloseMenu={handleCloseMenu}
+                            appState={appState}
+                            isFileMenu={true}
+                            anchorRef={anchorRef}
                         />
 
                         <SelectLanguage
@@ -752,23 +778,21 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         </Box>
 
-
                         <Box className={classes.fileNameStyles}>
-                            <LightTooltip
-                                title={appState.selectedFile.filename}
-                                placement="bottom-start"
-                            >
-                                <Button
-                                    ref={anchorRef}
-                                    aria-controls={open ? 'menu-list-grow' : undefined}
-                                    aria-haspopup="true"
-                                    onClick={handleToggle}
-                                    className={classes.fileNameBtn}
-                                >
-                                    {/* {fileName}  */}
-                                    {appState.selectedFile.filename}
-                                </Button>
-                            </LightTooltip>
+                            <SelectDocument
+                                data={headerData?.files}
+                                chooseFile={handleCloseFile}
+                                setIsSelectDoc={setIsSelectDoc}
+                                role={currentRole}
+                                anchorElMenu={anchorElMenu}
+                                anchorElButton={anchorElButton}
+                                open={open}
+                                handleClickMenu={handleClickMenu}
+                                handleCloseMenu={handleCloseMenu}
+                                appState={appState}
+                                isFileMenu={false}
+                                anchorRef={anchorRef}
+                            />
                         </Box>
                         {showProgressBar()}
                     </Box>

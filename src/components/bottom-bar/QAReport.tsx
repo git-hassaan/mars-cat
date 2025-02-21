@@ -144,14 +144,14 @@ const QAReport = ({ value, appState, appDispatch, headerData, expanded, height }
 
         if (selectedObj?.selectedRow && expanded && value === "qaReport") {
 
-            let tl: any = selectedObj?.selectedRow?.tl;
+            let tl: any = appState.selectedLanguage;
             let source = selectedObj?.selectedRow?.source;
 
             if (tl && source) {
                 GetSegmentReports({
                     variables: {
                         sourceSegmentId: selectedObj?.selectedRow.id + "",
-                        tl: selectedObj?.selectedLanguage,
+                        tl: appState.selectedLanguage,
                     }
                 });
             }
