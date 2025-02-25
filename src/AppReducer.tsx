@@ -344,15 +344,15 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return state;
   }
 
-  if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-    state.undoHistory = [...state.undoHistory, {
-      id: historyPayload.id,
-      history: " ",
-      state: "",
-      tStatusType: "",
-      tStatusValue: "",
-    }];
-  }
+  // if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+  //   state.undoHistory = [...state.undoHistory, {
+  //     id: historyPayload.id,
+  //     history: " ",
+  //     state: "",
+  //     tStatusType: "",
+  //     tStatusValue: "",
+  //   }];
+  // }
 
   // if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
   //   state.undoHistory = [...state.undoHistory, {
@@ -517,6 +517,8 @@ const undo = (state: IAppState, action: IAction) => {
     }, 10); // Small delay to allow UI updates
 
   }
+
+  state.ignoreScroll = 1;
 
   return {
     ...state,
