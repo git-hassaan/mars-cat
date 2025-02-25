@@ -47,17 +47,20 @@ const TargetKeyDown = (
     appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
-        state: selectedObj?.selectedRow.state,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
-        isCopy: 1
-      },
-    });
+    setTimeout(() => {
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCopy: 1
+        },
+      });
+    }, 100);
   }
 
   // Clear Target (Ctrl + D)

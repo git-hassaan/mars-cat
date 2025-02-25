@@ -298,6 +298,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
     let rowHtml: any = document.getElementById("custom-editor" + rowId);
+
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
@@ -325,19 +326,20 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "CLEAR",
       payload: { data: appState.data, selectedObj },
     });
-
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: rowId,
-        history: rowVal == "" ? " " : rowVal,
-        state: rowState,
-        tStatusType: updatedRow.tStatusType,
-        tStatusValue: updatedRow.tStatusValue,
-        isClear: 1,
-        isRemovePrev: 1
-      },
-    });
+    setTimeout(() => {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: rowId,
+          history: rowVal == "" ? " " : rowVal,
+          state: rowState,
+          tStatusType: updatedRow.tStatusType,
+          tStatusValue: updatedRow.tStatusValue,
+          isClear: 1,
+          isRemovePrev: 1
+        },
+      });
+    }, 100);
 
   };
 
