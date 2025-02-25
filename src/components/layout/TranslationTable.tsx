@@ -448,11 +448,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-
       if (appState.data.length > 150) {
         const minusOne: any = -1;
         prevTmProgressRef.current = minusOne;  // Toggle to show apply pre-translation modal
-      } else {
+      } else if (appState.data.length <= 150) {
         // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
         setPreTranslateStatus(0)
         if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
@@ -661,10 +660,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // Runs after each GetFileProgress update (tmInProgress).
     // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
     const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
-    if (prevTmProgressRef.current === -1 && currentTmProgress === 0) {
-      setShowConfirm(true);
+    if (prevTmProgressRef.current === -1 && currentTmProgress === 0 && appState.selectedService.isAssigned === 0) {
+      // setShowConfirm(true);
+
+      applyPreTranslation();
+      let tempService = appState.selectedService;
+      tempService = { ...tempService, isAssigned: 1 }
+
+      appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
     }
     prevTmProgressRef.current = currentTmProgress;
+
+
     setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
 
   }, [tmInProgress])
@@ -749,10 +756,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (appState.hitPreTranslationAllPages == 1 || appState.hitPreTranslationAllPages == 2) {
 
-      if (appState.data.length <= 150)
+      if (appState.data.length <= 150) {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      }
+      else if (appState.data.length > 150) {
+        let tempService = appState.selectedService;
+        tempService = { ...tempService, isAssigned: 0 }
+
+        appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
+
+        const minusOne: any = -1;
+        prevTmProgressRef.current = minusOne;
+      }
 
       createPreTranslation();
+
+
     }
   }, [appState.hitPreTranslationAllPages]);
 
