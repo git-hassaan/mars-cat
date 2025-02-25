@@ -1323,7 +1323,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       rows.map((row: ISegment) => {
         let docContent: any = document?.getElementById("custom-editor" + row.id)?.innerHTML || row.target;
         let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent || row.target;
-        docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
+        // docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
         // target1 = cleanSave(docContent);
 
         // Remove <mark> tags
@@ -1380,7 +1380,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
         textContent = textContent?.replace(/\u21B5/g, "");
 
-        docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
+        // docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
