@@ -62,7 +62,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (!selection || selection.rangeCount === 0) return;
 
     const range = selection.getRangeAt(0);
-    const cutText = range.toString().trim(); // Get selected text
+
+    const div = document.createElement('div');
+    div.appendChild(range.cloneContents());
+    const cutText = div.innerHTML; // Exact selection with HTML tags
 
     if (!cutText) return; // Prevent empty cut
 
@@ -91,7 +94,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       setLastCutText(cutText);
 
       // Copy cut text manually to clipboard
-      navigator.clipboard.writeText(cutText).catch(err => console.error("Clipboard write failed", err));
+      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
 
       // Clear selection range
       selection.removeAllRanges();
@@ -100,7 +103,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       const newRange = document.createRange();
       newRange.setStartAfter(delElement); // Set cursor after <del> tag
       newRange.collapse(true); // Collapse range to a single point (end of text)
-
       selection.addRange(newRange); // Apply new range
 
       e.preventDefault(); // Prevent default cut behavior
