@@ -404,7 +404,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         caseSensitive: appState.searchFilters?.case,
                         segmentFilters: appState.segmentFilters,
                         start: start,
-                        end: end
+                        end: end,
+                        key: parseFloat(getQueryParam('segId') as string) || null
                     }
                 })
             }
