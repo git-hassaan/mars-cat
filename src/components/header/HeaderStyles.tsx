@@ -69,6 +69,15 @@ export const useStyles = makeStyles((theme: Theme) =>
                 marginLeft: '0 !important',
             }
         },
+        errorPrompt: {
+            marginLeft: '12px',
+            fontSize: '12px',
+            color: '#3d80c3',
+            fontWeight: 600,
+            [theme.breakpoints.down(1430)]: {
+                marginLeft: '0 !important',
+            }
+        },
         fontFeild: {
             width: '60px',
             minWidth: '60px',

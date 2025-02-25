@@ -432,7 +432,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         fileId: fileId,
                         tl: targetLang,
                         start: start,
-                        end: end
+                        end: end,
+                        fromEditor: 1
                     }
                 });
             }
@@ -674,7 +675,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         </Typography>
                     </Box>
                 }
-
             </Box>;
         } else {
             return <Box width={250} ml={8.5}>
@@ -795,6 +795,18 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             />
                         </Box>
                         {showProgressBar()}
+
+                        {
+                            progressData?.getFileProgress?.totalLockedNotconfirmed > 0 &&
+                            <Box>
+                                <Typography component={'span'} variant="body2" className={classes.errorPrompt}>
+                                    {
+                                        `${progressData?.getFileProgress?.totalLockedNotconfirmed} Locked ${progressData?.getFileProgress?.totalLockedNotconfirmed === 1 ? 'Segment is' : 'Segments are'} Untranslated!`
+                                    }
+                                </Typography>
+                            </Box>
+                        }
+
                     </Box>
 
                     <Box display="flex" alignItems="center">
