@@ -493,7 +493,7 @@ const ActionWraper = ({
     ];
 
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    let rowVal;
+    let rowVal: any;
     if (rowHtml) {
       rowVal = rowHtml.innerHTML;
     } else {
@@ -577,17 +577,19 @@ const ActionWraper = ({
         payload: { data: appState.data, selectedObj },
       });
 
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: selectedObj?.selectedRow?.id,
-          history: rowVal == "" ? " " : rowVal,
-          state: rowState,
-          tStatusType: selectedObj?.selectedRow.tStatusType,
-          tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isClear: 1,
-          isRemovePrev: 1
-        },
+      setTimeout(() => {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: selectedObj?.selectedRow?.id,
+            history: rowVal == "" ? " " : rowVal,
+            state: rowState,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
+            isClear: 1,
+            isRemovePrev: 1
+          },
+        }, 100);
       });
 
     } else if (type === "COPY") {

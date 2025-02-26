@@ -65,25 +65,24 @@ const TargetKeyDown = (
 
   // Clear Target (Ctrl + D)
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
-    event?.preventDefault();
+    event.preventDefault();
+    appDispatch({ type: 'CLEAR', payload: { data: appState.data, selectedObj } });
+
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    let rowVal = rowHtml?.innerHTML || selectedObj?.selectedRow?.target;
-    let rowState = selectedObj?.selectedRow.state;
-    appDispatch({
-      type: "CLEAR",
-      payload: { data: appState.data, selectedObj },
-    });
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowVal == "" ? " " : rowVal,
-        state: rowState,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
-        isClear: 1
-      },
-    });
+    setTimeout(() => {
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isClear: 1,
+        },
+      });
+    }, 100);
   }
 
   // Concordance Search (F3)

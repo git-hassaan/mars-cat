@@ -457,7 +457,7 @@ const undo = (state: IAppState, action: IAction) => {
       // Find all img tags and replace them with their alt values using regEx
       rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
     } else {
-      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+      rowHtml = rowHtml?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
     }
 
     if (row && lastUndo.history == rowHtml) {
@@ -497,7 +497,7 @@ const undo = (state: IAppState, action: IAction) => {
 
     const selectedKey: any = state.data.find(item => item.id === lastUndoN.id);
 
-    handleSelect({ id: lastUndoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+    handleSelect({ id: lastUndoN.id, key: selectedKey?.key, data: state.data, segmentFilters: state.segmentFilters });
 
     setTimeout(() => {
       const restoredRow = document.getElementById("custom-editor" + lastUndoN.id);
@@ -835,6 +835,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   const selectedObj = action.payload.selectedObj;
   let doc: any;
   let rowsToSave: any = [];
+  let updatedHistory: any = []; // Store history for all cleared segments
+
 
   data.forEach(async (row: ISegment) => {
     if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
@@ -897,10 +899,18 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       row.isConfirmed = false;
       row.state = "";
       rowsToSave.push(row);
+      updatedHistory.push({ ...row }); // Store each cleared segment history
+
       handlePropagation("clear", row);
     }
   });
   saveSegment(rowsToSave, 1);
+
+  // Ensure all cleared segments are added to history
+  updatedHistory.forEach((entry: ISegment) => {
+    addHisotry(state, { type: "ADD_HISTORY", payload: { segment: entry } });
+  });
+
   if (doc) {
     setFocus(doc)
   }
