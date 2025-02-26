@@ -2167,7 +2167,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState)
     }
     else {
       event.preventDefault();

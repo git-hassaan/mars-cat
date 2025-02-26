@@ -748,7 +748,7 @@ const VirtualizedTable = ({
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                                                             TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
+                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState)
                                                         }}
                                                         onClick={(e: any) => {
                                                             // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
