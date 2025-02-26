@@ -509,7 +509,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         fileId: appState.selectedFile.id,
         tl: appState.selectedLanguage,
         engine: advance ? JSON.parse(advance)[1].children[0].inputValue + " Translate" : 'Google Translate',
-        segmentIds: selectedObj?.selectedSegments.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment.id) : [],
+        segmentIds: selectedObj?.selectedSegments?.length > 1 && !appState.hitMachineTranslationAllPages ? selectedObj?.selectedSegments.map((segment: any) => segment.id) : [],
         ignoreTags: tags ? false : true,
         isTrackOn: actionState.trackChanges,
         start: appState.data[0]?.key,
@@ -542,7 +542,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   });
 
   const getCurrentSegment: any = () => {
-    let selected = selectedObj?.selectedRow.id;
+    let selected: any = selectedObj?.selectedRow?.id;
     let selectedIndex = appState.data.findIndex((row: any) => row.id === selected);
     if ((selectedIndex + 1) !== appState.data.length) {
       let nextSegment: any = appState.data[selectedIndex + 1]?.id;
@@ -572,7 +572,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     variables: {
       data: {
         sourceSegmentId: getCurrentSegment()[0],
-        key: selectedObj?.selectedRow.key,
+        key: selectedObj?.selectedRow?.key,
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
         segmentPayload: {
