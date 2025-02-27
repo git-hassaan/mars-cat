@@ -36,16 +36,16 @@ async function MenuData(
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor) {
             editor.contentEditable = "true";
-            // const isEmpty = editor.innerHTML.trim() === "";
-            const isEmpty = editor.textContent.trim() === "";
 
-            // const hasDiv = editor.innerHTML.includes('<div>');
+            const pattern = /{\d+:}|{:\d+}|{:\d+:}/g; // Tags pattern
+            const editorHTML = editor.innerHTML.trim();
+            const isEmpty = editor.textContent.trim() === "" && !pattern.test(editorHTML);
             const isNotDisable = !editor.innerHTML.includes('<div class="disableInput">');
 
             if (isNotDisable) {
               if (isEmpty) {
                 editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
-                element.target = '<div class="disableInput">&nbsp;</div>';
+                element.target = ' ';
               }
               else {
                 editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
