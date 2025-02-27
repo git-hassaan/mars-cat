@@ -377,13 +377,15 @@ const addHisotry = (state: IAppState, action: IAction) => {
       tStatusType: historyPayload.tStatusType,
       tStatusValue: historyPayload.tStatusValue,
     }];
-    state.undoHistory = [...state.undoHistory, {
-      id: historyPayload.id,
-      history: " ",
-      state: "",
-      tStatusType: "",
-      tStatusValue: "",
-    }];
+    if (historyPayload.rightClick === 1) {
+      state.undoHistory = [...state.undoHistory, {
+        id: historyPayload.id,
+        history: " ",
+        state: "",
+        tStatusType: "",
+        tStatusValue: "",
+      }];
+    }
     return { ...state };
   }
 
@@ -429,7 +431,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   state.undoHistory = [...state.undoHistory, historyPayload];
-
   return { ...state };
 };
 

@@ -336,7 +336,8 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           tStatusType: updatedRow.tStatusType,
           tStatusValue: updatedRow.tStatusValue,
           isClear: 1,
-          isRemovePrev: 1
+          isRemovePrev: 1,
+          rightClick: 1,
         },
       });
     }, 100);
