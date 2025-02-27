@@ -165,7 +165,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [replacedSegments, setReplacedSegments]: any = useState([]);
   const [showConfirm, setShowConfirm]: any = useState(false);
   const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
-  const prevTmProgressRef = useRef();  // Ref to store the previous tmProgress value
+  const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
 
   // Function to calculate the height dynamically
@@ -455,9 +455,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     onCompleted: (data: any) => {
       if (appState.data.length > 150) {
         const minusOne: any = -1;
-        prevTmProgressRef.current = minusOne;  // Toggle to show apply pre-translation modal
+        prevTmProgressRef.current = minusOne;
       } else if (appState.data.length <= 150) {
-        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+
         setPreTranslateStatus(0)
         if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
           appDispatch({
@@ -664,8 +664,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     // Runs after each GetFileProgress update (tmInProgress).
     // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
-    const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress;
-    if (prevTmProgressRef.current === -1 && currentTmProgress === 0 && appState.selectedService.isAssigned === 0) {
+    const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress; //-1, 0
+
+    if (prevTmProgressRef.current !== 0 && currentTmProgress === 0 && appState.selectedService.isAssigned === 0) {
       // setShowConfirm(true);
 
       applyPreTranslation();
@@ -674,7 +675,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
     }
-    prevTmProgressRef.current = currentTmProgress;
+
+    prevTmProgressRef.current = currentTmProgress; //-1
 
 
     setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
