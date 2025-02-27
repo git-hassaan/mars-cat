@@ -284,7 +284,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           fileId: appState.selectedFile.id,
           tl: appState.selectedLanguage,
           start: start,
-          end: end
+          end: end,
+          fromEditor: 1,
+          state: appState.selectedService.code === "translation" ? 'translated' : 'reviewed'
         }
       });
     }
@@ -295,35 +297,38 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     errorPolicy: 'all',
     onCompleted: (data: any) => {
 
-      handleSelect({ id: 0, key: 0, data: [], segmentFilters: [], resetSelected: true });
+      setTimeout(() => {
+        handleSelect({ id: 0, key: 0, data: [], segmentFilters: [], resetSelected: true });
 
-      if (appState.isConfirmed == 1) {
-        appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
-      }
+        if (appState.isConfirmed == 1) {
+          appDispatch({ type: "CONFIRM_BIT_UPDATE", payload: 2 })
+        }
 
-      if (actionState.trackChanges) {
-        setTimeout(() => {
-          actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
-        }, 500);
-      }
-      appDispatch({ type: "UPDATE_HISTORY" })
-      setTranslationData([])
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
+        if (actionState.trackChanges) {
+          setTimeout(() => {
+            actionDispatch({ type: "REINITIALIZE_TRACK_CHANGES", payload: translationData });
+          }, 500);
+        }
+        appDispatch({ type: "UPDATE_HISTORY" })
+        setTranslationData([])
+        // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
 
-      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 2
-        });
-      } else {
-        appDispatch({
-          type: "QUERY_EXECUTE_FILTERS",
-          payload: 1
-        });
-      }
+        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 2
+          });
+        } else {
+          appDispatch({
+            type: "QUERY_EXECUTE_FILTERS",
+            payload: 1
+          });
+        }
 
-      fetchFileProgress();
+        fetchFileProgress();
+      }, 2000);
+
     }, onError: (error: any) => {
       // setSaveErrors(true);
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });

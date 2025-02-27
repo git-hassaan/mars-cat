@@ -802,20 +802,11 @@ const VirtualizedTable = ({
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onPaste={(e) => handlePasteText(e, row)}
                                                     >
-                                                        {/* {row.isLocked ?
-                            <div
-                            className={'disableInput'}
-                            dangerouslySetInnerHTML={{
-                                __html: renderTags(row.target),
-                            }}
-                            /> : */}
                                                         <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),                                                            // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
-
+                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),
                                                             }}
                                                         />
-                                                        {/* } */}
                                                     </TableCell>
 
                                                     <TableCell
