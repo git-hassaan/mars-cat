@@ -434,7 +434,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         tl: targetLang,
                         start: start,
                         end: end,
-                        fromEditor: 1
+                        fromEditor: 1,
+                        state: appState.selectedService.code === "translation" ? 'translated' : 'reviewed'
                     }
                 });
             }
@@ -450,7 +451,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             if (isMounted) {
                 fetchFileProgress();
             }
-        }, 20000);
+        }, 10000);
 
         return () => {
             isMounted = false;
