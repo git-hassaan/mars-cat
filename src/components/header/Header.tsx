@@ -450,7 +450,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             if (isMounted) {
                 fetchFileProgress();
             }
-        }, 20000);
+        }, 10000);
 
         return () => {
             isMounted = false;
