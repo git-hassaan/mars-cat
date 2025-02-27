@@ -381,13 +381,13 @@ const ActionWraper = ({
 
     if (val === "SPLIT") {
 
-      if (selectedObj?.selectedSegments.length > 1) {
+      if (selectedObj?.selectedSegments?.length > 1) {
         setSplitAlert(true);
       }
       else if (selectedObj?.selectedRow.isLocked) {
         setSplitLock(true);
       }
-      else if (selectedObj?.selectedSegments.length === 1) {
+      else if (selectedObj?.selectedSegments?.length === 1) {
         setSplitModalOpen(true);
       }
       else {
@@ -433,7 +433,7 @@ const ActionWraper = ({
 
     // Flag to confirm selected rows or data shorter than 11 rows.
     if (flag === 0) {
-      selectedRows = selectedObj?.selectedSegments.length > 1
+      selectedRows = selectedObj?.selectedSegments?.length > 1
         ? selectedObj?.selectedSegments
         : [selectedObj?.selectedRow];
     } else {
@@ -533,7 +533,7 @@ const ActionWraper = ({
 
         appDispatch({
           type: "MACHINE_TRANSLATION",
-          payload: selectedObj?.selectedSegments.length > 1 ? "all" : "1",
+          payload: selectedObj?.selectedSegments?.length > 1 ? "all" : "1",
         });
 
       } else {
@@ -859,8 +859,8 @@ const ActionWraper = ({
     // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
     if (((disableBtn.includes(type) && selectedObj?.selected === 0)
       || (type === "CONFIRM" && isSelected)
-      || (type === "COPY" && !selectedObj?.selectedSegments.some((item: any) => item.isLocked === false))
-      || (type === "CLEAR" && !selectedObj?.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "COPY" && !selectedObj?.selectedSegments?.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR" && !selectedObj?.selectedSegments?.some((item: any) => item.isLocked === false))
       || (type === "COPY_ALL" && !appState.data.some((item: any) => item.isLocked === false))
       || (type === "CLEAR_ALL" && !appState.data.some((item: any) => item.isLocked === false)
       ))) {
