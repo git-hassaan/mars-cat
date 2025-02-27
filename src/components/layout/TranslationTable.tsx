@@ -284,7 +284,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           fileId: appState.selectedFile.id,
           tl: appState.selectedLanguage,
           start: start,
-          end: end
+          end: end,
+          fromEditor: 1,
+          state: appState.selectedService.code === "translation" ? 'translated' : 'reviewed'
         }
       });
     }
