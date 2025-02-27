@@ -855,7 +855,7 @@ const ActionWraper = ({
   };
 
   const isButtonDisabled = (type: any) => {
-    const isSelected = selectedObj?.selectedSegments.length === 0;
+    const isSelected = selectedObj?.selectedSegments?.length === 0;
     // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
     if (((disableBtn.includes(type) && selectedObj?.selected === 0)
       || (type === "CONFIRM" && isSelected)
