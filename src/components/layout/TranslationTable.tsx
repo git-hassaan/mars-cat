@@ -691,7 +691,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
 
-
+  useEffect(() => {
+    if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+      const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
+      url.searchParams.append('topic', `confirmSegments/${appState.selectedFile.id}/${appState.selectedLanguage}`);
+      const eventSource = new EventSource(url);
+      // The callback will be called every time an update is published
+      eventSource.onmessage = () => {
+        // Used to refresh data 
+        applyPreTranslation()
+      };
+    }
+  }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
