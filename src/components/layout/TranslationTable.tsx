@@ -698,8 +698,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const eventSource = new EventSource(url);
       // The callback will be called every time an update is published
       eventSource.onmessage = () => {
+        console.log("confirmSegments mercure hit...")
+
+        let tempService = appState.selectedService;
+        tempService = { ...tempService, isAssigned: 1 }
+        appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
         // Used to refresh data 
-        applyPreTranslation()
+        setTimeout(() => {
+          applyPreTranslation()
+        }, 100);
+
       };
     }
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
@@ -1667,7 +1675,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
           }
-          if (exec === 'lock') {
+          if (exec === 'lock' || exec === 'unlock') {
             setRenderLock(!renderLock);
           }
         }
