@@ -691,7 +691,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
 
+  useEffect(() => {
+    if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
+      const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
+      url.searchParams.append('topic', `confirmSegments/${appState.selectedFile.id}/${appState.selectedLanguage}`);
+      const eventSource = new EventSource(url);
+      // The callback will be called every time an update is published
+      eventSource.onmessage = () => {
+        console.log("confirmSegments mercure hit...")
 
+        let tempService = appState.selectedService;
+        tempService = { ...tempService, isAssigned: 1 }
+        appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
+        // Used to refresh data 
+        setTimeout(() => {
+          applyPreTranslation()
+        }, 100);
+
+      };
+    }
+  }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -1656,7 +1675,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           if (exec !== 'translated' && exec !== 'reviewed') {
             onSaveSegments(result, 1);
           }
-          if (exec === 'lock') {
+          if (exec === 'lock' || exec === 'unlock') {
             setRenderLock(!renderLock);
           }
         }
