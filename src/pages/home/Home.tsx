@@ -61,35 +61,6 @@ const Home = () => {
     };
 
     useEffect(() => {
-        // Runs after each GetFileProgress update (progressData).
-        const currentTmProgress = progressData?.getFileProgress?.tmProgress;
-        if (currentTmProgress !== 0 && state.selectedService.isAssigned === 1) {
-            let tempService = state.selectedService;
-            tempService = { ...tempService, isAssigned: 0 }
-            dispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
-        }
-        setPreTranslateStatus(progressData?.getFileProgress?.tmProgress);
-
-    }, [progressData])
-
-    const applyPreTranslation = () => {
-        dispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-        setTimeout(() => {
-            if (state.searchFilters?.queryExecute === true || state.searchFilters?.queryExecute === 1) {
-                dispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 2
-                });
-            } else {
-                dispatch({
-                    type: "QUERY_EXECUTE_FILTERS",
-                    payload: 1
-                });
-            }
-        }, 500);
-    }
-
-    useEffect(() => {
         let id = window.location.href.split('?projectId=')[1].split('&')[0];
         if (id != "" && typeof id != "undefined") {
             setProjectId(id);

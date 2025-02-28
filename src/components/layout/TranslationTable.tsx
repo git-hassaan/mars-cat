@@ -163,9 +163,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [visibleNotifications, setVisibleNotifications]: any = useState({});
 
   const [replacedSegments, setReplacedSegments]: any = useState([]);
-  const [showConfirm, setShowConfirm]: any = useState(false);
   const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
-  const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
+  // const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
 
   // Function to calculate the height dynamically
@@ -453,23 +452,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
     },
     onCompleted: (data: any) => {
-      if (appState.data.length > 150) {
-        const minusOne: any = -1;
-        prevTmProgressRef.current = minusOne;
-      } else if (appState.data.length <= 150) {
-
+      // if (appState.data.length > 150) {
+      //   const minusOne: any = -1;
+      //   prevTmProgressRef.current = minusOne;
+      // } else 
+      if (appState.data.length <= 150) {
         setPreTranslateStatus(0)
-        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 2
-          });
-        } else {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 1
-          });
-        }
+        applyPreTranslation()
       }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -660,29 +649,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     }
   });
 
-
-  useEffect(() => {
-    // Runs after each GetFileProgress update (tmInProgress).
-    // Checks if pre-translation is complete, then prompts the user to apply updates to the current table.
-    const currentTmProgress = tmInProgress?.getFileProgress?.tmProgress; //-1, 0
-
-    if (prevTmProgressRef.current !== 0 && currentTmProgress === 0 && appState.selectedService.isAssigned === 0) {
-      // setShowConfirm(true);
-
-      applyPreTranslation();
-      let tempService = appState.selectedService;
-      tempService = { ...tempService, isAssigned: 1 }
-
-      appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
-    }
-
-    prevTmProgressRef.current = currentTmProgress; //-1
-
-
-    setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
-
-  }, [tmInProgress])
-
   useEffect(() => {
     setVisibleNotifications({
       mtConverted: appState?.selectedFile?.mtConverted == 0,
@@ -690,6 +656,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       dispatchJob: fileProgress === 100,
     })
   }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
+
+
+
+  useEffect(() => {
+    setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
+  }, [tmInProgress])
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -715,26 +687,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
 
-      // const topic = '?topic=' + encodeURIComponent(`preTranslateStatus/${appState.selectedFile.id}${appState.selectedLanguage}`);
-      // console.log('topic',topic);
-      //
-      // const hubUrl = process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure';
-      // const eventSource = new EventSource(hubUrl + topic);
-      // eventSource.onmessage = function (event) {
-      //   console.log("event: ", event)
-      //
-      //   setPreTranslateStatus(0);
-      // };
-
       const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
-      url.searchParams.append('topic', 'preTranslateStatus/' + appState.selectedFile.id + appState.selectedLanguage);
+      url.searchParams.append('topic', `preTranslateStatus/${appState.selectedFile.id}/${appState.selectedLanguage}`);
       const eventSource = new EventSource(url);
       // The callback will be called every time an update is published
       eventSource.onmessage = () => {
+        console.log("preTranslateStatus mercure hit...")
 
-        console.log("event: mercure");
-        setPreTranslateStatus(0);
-        // fetchAndHandleData()
+        let tempService = appState.selectedService;
+        tempService = { ...tempService, isAssigned: 1 }
+        appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
+        setPreTranslateStatus(0); // Remove pretranslation notification
+        setTimeout(() => {
+          applyPreTranslation()
+        }, 100);
       };
     }
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
@@ -784,20 +750,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       if (appState.data.length <= 150) {
         appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-      }
-      else if (appState.data.length > 150) {
+      } else if (appState.data.length > 150) {
         let tempService = appState.selectedService;
         tempService = { ...tempService, isAssigned: 0 }
 
         appDispatch({ type: "SELECTED_SERVICE", payload: tempService, pagination: null });
 
-        const minusOne: any = -1;
-        prevTmProgressRef.current = minusOne;
+        // const minusOne: any = -1;
+        // prevTmProgressRef.current = minusOne;
       }
-
       createPreTranslation();
-
-
     }
   }, [appState.hitPreTranslationAllPages]);
 
@@ -2596,7 +2558,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const applyPreTranslation = () => {
-    setShowConfirm(false);
+
     appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
     setTimeout(() => {
       if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
@@ -2610,6 +2572,19 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           payload: 1
         });
       }
+
+      if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 2
+        });
+      } else {
+        appDispatch({
+          type: "QUERY_EXECUTE_FILTERS",
+          payload: 1
+        });
+      }
+
     }, 500);
   }
 
@@ -2828,53 +2803,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         {/* } */}
         {/* </Box> */}
       </Paper>
-
-      {showConfirm && (
-        <Box>
-          <Dialog
-            open={showConfirm}
-            onClose={() => setShowConfirm(false)}
-            aria-labelledby="alert-dialog-title"
-            aria-describedby="alert-dialog-description"
-            classes={{ paper: classes.paper }}
-            className={classes.dialogBoxWrap}
-            BackdropProps={{
-              style: { backgroundColor: 'transparent', boxShadow: 'none' }
-            }}
-          >
-            <DialogTitle
-              className={classes.dialogTitle}
-              id="alert-dialog-title"
-            >
-              {t('translationTable.applyPretranslationChanges')}
-            </DialogTitle>
-
-            <DialogContent
-              className={classes.dialogContent}
-            >
-              <DialogContentText id="alert-dialog-description">
-                {t('translationTable.preTranslationPrompt')}
-              </DialogContentText>
-            </DialogContent>
-
-            <DialogActions
-              className={classes.dialogActions}
-            >
-              <Button
-                onClick={() => applyPreTranslation()}
-                color="primary"
-                variant="contained"
-                autoFocus
-              >
-                {t('verify.yes')}
-              </Button>
-              <Button onClick={() => setShowConfirm(false)} autoFocus>
-                {t('qa.no')}
-              </Button>
-            </DialogActions>
-          </Dialog>
-        </Box>
-      )}
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
