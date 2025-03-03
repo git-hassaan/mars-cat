@@ -125,6 +125,16 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       document.execCommand("cut"); // Default cut when track changes are OFF
 
     }
+
+    if (rowHtml) {
+      const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+      appDispatch({
+        type: 'UPDATE_TRANSLATION_DATA', payload: {
+          id: selectedObj?.selectedRow.id,
+          target: updatedContent, // Save modified content
+        },
+      });
+    }
   };
 
   const onCopy = (e: any) => {
