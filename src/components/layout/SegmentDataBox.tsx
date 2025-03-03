@@ -61,7 +61,7 @@ import ReplyIcon from '@material-ui/icons/Reply';
 import ANSWER_QUERY_LOG from "src/helpers/mutations/answerQueryLog";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
-import { diffWords } from "diff";
+import { diffChars, diffWords } from "diff";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
@@ -715,10 +715,10 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
     }
 
     const markDifferencesInTM = (text: any, originalText: any) => {
+        const normalizedText = text;
+        const normalizedOriginalText = originalText;
 
-        const normalize = (str: string) => str.replace(/['"‘’“”]/g, '');
-        const normalizedOriginalText = normalize(originalText);
-        const diff = diffWords(normalizedOriginalText, text);
+        const diff = diffChars(normalizedOriginalText, normalizedText);
 
         // Construct updated text while preserving original quotes
         const updatedText = diff.map((part: any) => {

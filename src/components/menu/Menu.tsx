@@ -62,7 +62,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (!selection || selection.rangeCount === 0) return;
 
     const range = selection.getRangeAt(0);
-    const cutText = range.toString().trim(); // Get selected text
+
+    const div = document.createElement('div');
+    div.appendChild(range.cloneContents());
+    const cutText = div.innerHTML; // Exact selection with HTML tags
 
     if (!cutText) return; // Prevent empty cut
 
@@ -91,7 +94,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       setLastCutText(cutText);
 
       // Copy cut text manually to clipboard
-      navigator.clipboard.writeText(cutText).catch(err => console.error("Clipboard write failed", err));
+      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
 
       // Clear selection range
       selection.removeAllRanges();
@@ -100,7 +103,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       const newRange = document.createRange();
       newRange.setStartAfter(delElement); // Set cursor after <del> tag
       newRange.collapse(true); // Collapse range to a single point (end of text)
-
       selection.addRange(newRange); // Apply new range
 
       e.preventDefault(); // Prevent default cut behavior
@@ -122,6 +124,16 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
       document.execCommand("cut"); // Default cut when track changes are OFF
 
+    }
+
+    if (rowHtml) {
+      const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+      appDispatch({
+        type: 'UPDATE_TRANSLATION_DATA', payload: {
+          id: selectedObj?.selectedRow.id,
+          target: updatedContent, // Save modified content
+        },
+      });
     }
   };
 
@@ -296,6 +308,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
     let rowHtml: any = document.getElementById("custom-editor" + rowId);
+
     appDispatch({
       type: "ADD_HISTORY",
       payload: {
@@ -323,19 +336,21 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "CLEAR",
       payload: { data: appState.data, selectedObj },
     });
-
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: rowId,
-        history: rowVal == "" ? " " : rowVal,
-        state: rowState,
-        tStatusType: updatedRow.tStatusType,
-        tStatusValue: updatedRow.tStatusValue,
-        isClear: 1,
-        isRemovePrev: 1
-      },
-    });
+    setTimeout(() => {
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: rowId,
+          history: rowVal == "" ? " " : rowVal,
+          state: rowState,
+          tStatusType: updatedRow.tStatusType,
+          tStatusValue: updatedRow.tStatusValue,
+          isClear: 1,
+          isRemovePrev: 1,
+          rightClick: 1,
+        },
+      });
+    }, 100);
 
   };
 

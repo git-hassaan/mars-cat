@@ -204,6 +204,19 @@ const updateLockStatus = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const updateSegmentState = (state: IAppState, action: IAction) => {
+
+  let rowsToUpdate = action?.payload.rowsToUpdate;
+  let status = action?.payload.state;
+  state.data.map((row: ISegment) => {
+    if (rowsToUpdate.includes(row.id)) {
+      row.state = status;
+    }
+  });
+
+  return { ...state };
+};
+
 const setFilters = (state: IAppState, action: IAction) => {
 
   state.searchFilters = action?.payload;
@@ -344,15 +357,15 @@ const addHisotry = (state: IAppState, action: IAction) => {
     return state;
   }
 
-  if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-    state.undoHistory = [...state.undoHistory, {
-      id: historyPayload.id,
-      history: " ",
-      state: "",
-      tStatusType: "",
-      tStatusValue: "",
-    }];
-  }
+  // if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
+  //   state.undoHistory = [...state.undoHistory, {
+  //     id: historyPayload.id,
+  //     history: " ",
+  //     state: "",
+  //     tStatusType: "",
+  //     tStatusValue: "",
+  //   }];
+  // }
 
   // if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
   //   state.undoHistory = [...state.undoHistory, {
@@ -377,13 +390,15 @@ const addHisotry = (state: IAppState, action: IAction) => {
       tStatusType: historyPayload.tStatusType,
       tStatusValue: historyPayload.tStatusValue,
     }];
-    state.undoHistory = [...state.undoHistory, {
-      id: historyPayload.id,
-      history: " ",
-      state: "",
-      tStatusType: "",
-      tStatusValue: "",
-    }];
+    if (historyPayload.rightClick === 1) {
+      state.undoHistory = [...state.undoHistory, {
+        id: historyPayload.id,
+        history: " ",
+        state: "",
+        tStatusType: "",
+        tStatusValue: "",
+      }];
+    }
     return { ...state };
   }
 
@@ -429,7 +444,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
   }
 
   state.undoHistory = [...state.undoHistory, historyPayload];
-
   return { ...state };
 };
 
@@ -457,7 +471,7 @@ const undo = (state: IAppState, action: IAction) => {
       // Find all img tags and replace them with their alt values using regEx
       rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
     } else {
-      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+      rowHtml = rowHtml?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
     }
 
     if (row && lastUndo.history == rowHtml) {
@@ -497,7 +511,7 @@ const undo = (state: IAppState, action: IAction) => {
 
     const selectedKey: any = state.data.find(item => item.id === lastUndoN.id);
 
-    handleSelect({ id: lastUndoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+    handleSelect({ id: lastUndoN.id, key: selectedKey?.key, data: state.data, segmentFilters: state.segmentFilters });
 
     setTimeout(() => {
       const restoredRow = document.getElementById("custom-editor" + lastUndoN.id);
@@ -517,6 +531,8 @@ const undo = (state: IAppState, action: IAction) => {
     }, 10); // Small delay to allow UI updates
 
   }
+
+  state.ignoreScroll = 1;
 
   return {
     ...state,
@@ -833,6 +849,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
   const selectedObj = action.payload.selectedObj;
   let doc: any;
   let rowsToSave: any = [];
+  let updatedHistory: any = []; // Store history for all cleared segments
+
 
   data.forEach(async (row: ISegment) => {
     if ((row.id === focus || selectedObj?.selectedSegments.some((item: any) => item.id === row.id)) && row.isLocked === false) {
@@ -895,10 +913,18 @@ const clearTranslation = (state: IAppState, action: IAction) => {
       row.isConfirmed = false;
       row.state = "";
       rowsToSave.push(row);
+      updatedHistory.push({ ...row }); // Store each cleared segment history
+
       handlePropagation("clear", row);
     }
   });
   saveSegment(rowsToSave, 1);
+
+  // Ensure all cleared segments are added to history
+  updatedHistory.forEach((entry: ISegment) => {
+    addHisotry(state, { type: "ADD_HISTORY", payload: { segment: entry } });
+  });
+
   if (doc) {
     setFocus(doc)
   }
@@ -1153,7 +1179,9 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
 
   while (nextIndex < data.length) {
     const nextSegment = data[nextIndex];
-    if (nextSegment.state !== "translated" && nextSegment.state !== "reviewed" && !nextSegment.isLocked) {
+
+    if (((state.selectedService.code === "translation" && nextSegment.state !== "translated")
+      || (state.selectedService.code === "proofreading" && nextSegment.state !== "reviewed")) && !nextSegment.isLocked) {
       const scrollToSegment = document.getElementById("custom-editor" + nextSegment.id);
       if (!scrollToSegment) {
         // If segment is not in the DOM, scroll the container to load it
@@ -1168,6 +1196,7 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
 
       break;
     }
+
     nextIndex++;
   }
 }
@@ -1206,14 +1235,18 @@ const confirmData = (state: IAppState, action: IAction) => {
   const handleSelect = action.payload.handleSelect;
   const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
+  const isBatchTask = action.payload.isBatch || false;
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
 
   // handle confirm all segments
   if (rowsToConfirm.length === state.data.length) {
-    state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
-    return { ...state };
+    if (isBatchTask) {
+      state.hitConfirmAllSegments = state.hitConfirmAllSegments === 3 ? 4 : 3;
+    } else {
+      state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
+    } return { ...state };
   }
 
   if (Array.isArray(rowsToConfirm)) {
@@ -1829,6 +1862,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return updateTranslationData(state, action);
     case "UPDATE_LOCK_STATUS":
       return updateLockStatus(state, action);
+    case "UPDATE_STATE":
+      return updateSegmentState(state, action);
 
     case "UPDATE_PROPAGATION":
       return updatePropagation(state, action);

@@ -218,7 +218,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const handleChangeRowsPerPage = (event: any) => {
         appDispatch({ type: "RESET_HISTORY" })
         setRowsPerPage(parseInt(event?.target.value));
-        setcurretPage(1);
+        setTempPage(1);
+        // setcurretPage(1);
         setTimeout(() => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
         }, 500);

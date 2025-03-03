@@ -17,7 +17,8 @@ const TargetKeyDown = (
   changeTab: Function,
   setValue: Function,
   setTargetValue: Function,
-  setTempPage: Function
+  setTempPage: Function,
+  actionState: any
 ) => {
 
   var code = event?.keyCode;
@@ -30,6 +31,79 @@ const TargetKeyDown = (
       }, 100);
     }
   };
+
+  // Cut (Ctrl + X)
+  if (code === 88 && (event?.ctrlKey || event.metaKey)) {
+    event?.preventDefault();
+
+    const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    if (!rowHtml) return;
+
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const range = selection.getRangeAt(0);
+
+    const div = document.createElement('div');
+    div.appendChild(range.cloneContents());
+    const cutText = div.innerHTML; // Exact selection with HTML tags
+
+    if (!cutText) return; // Prevent empty cut
+
+    if (actionState.trackChanges) {
+
+      // Capture the current state before the cut
+      setTimeout(() => {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: selectedObj?.selectedRow.id,
+            history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+            state: selectedObj?.selectedRow.state,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
+            isCut: 1  // New flag to indicate cut operation
+          },
+        });
+      }, 100);
+
+      // Wrap cut text in <del> tag
+      const delElement = document.createElement("del");
+      delElement.innerHTML = cutText;
+      range.deleteContents();
+      range.insertNode(delElement);
+
+      // Copy cut text manually to clipboard
+      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
+
+      // Clear selection range
+      selection.removeAllRanges();
+
+      // Move cursor to the end of the text
+      const newRange = document.createRange();
+      newRange.setStartAfter(delElement); // Set cursor after <del> tag
+      newRange.collapse(true); // Collapse range to a single point (end of text)
+      selection.addRange(newRange); // Apply new range
+    }
+    else {
+
+      // Capture the current state before the cut
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCut: 1  // New flag to indicate cut operation
+        },
+      });
+
+      document.execCommand("cut"); // Default cut when track changes are OFF
+
+    }
+  }
 
   // Merge Segments (Ctrl + M)
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
@@ -47,40 +121,42 @@ const TargetKeyDown = (
     appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
 
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
-        state: selectedObj?.selectedRow.state,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
-        isCopy: 1
-      },
-    });
+    setTimeout(() => {
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isCopy: 1
+        },
+      });
+    }, 100);
   }
 
   // Clear Target (Ctrl + D)
   if (code === 68 && (event?.ctrlKey || event.metaKey)) {
-    event?.preventDefault();
+    event.preventDefault();
+    appDispatch({ type: 'CLEAR', payload: { data: appState.data, selectedObj } });
+
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    let rowVal = rowHtml?.innerHTML || selectedObj?.selectedRow?.target;
-    let rowState = selectedObj?.selectedRow.state;
-    appDispatch({
-      type: "CLEAR",
-      payload: { data: appState.data, selectedObj },
-    });
-    appDispatch({
-      type: "ADD_HISTORY",
-      payload: {
-        id: selectedObj?.selectedRow.id,
-        history: rowVal == "" ? " " : rowVal,
-        state: rowState,
-        tStatusType: selectedObj?.selectedRow.tStatusType,
-        tStatusValue: selectedObj?.selectedRow.tStatusValue,
-        isClear: 1
-      },
-    });
+    setTimeout(() => {
+
+      appDispatch({
+        type: "ADD_HISTORY",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          history: rowHtml?.innerHTML || selectedObj?.selectedRow?.target,
+          state: selectedObj?.selectedRow.state,
+          tStatusType: selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isClear: 1,
+        },
+      });
+    }, 100);
   }
 
   // Concordance Search (F3)

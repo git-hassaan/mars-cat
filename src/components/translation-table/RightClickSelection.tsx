@@ -19,6 +19,7 @@ async function MenuData(
   const { renderTags } = useRenderTags();
   // const { selectedObj, handleSelect } = useSelectedObj();
   let rowsToConfirm: any = [];
+  let rowsToUpdate: any = [];
 
   switch (exec) {
 
@@ -36,16 +37,16 @@ async function MenuData(
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor) {
             editor.contentEditable = "true";
-            // const isEmpty = editor.innerHTML.trim() === "";
-            const isEmpty = editor.textContent.trim() === "";
 
-            // const hasDiv = editor.innerHTML.includes('<div>');
+            const pattern = /{\d+:}|{:\d+}|{:\d+:}/g; // Tags pattern
+            const editorHTML = editor.innerHTML.trim();
+            const isEmpty = editor.textContent.trim() === "" && !pattern.test(editorHTML);
             const isNotDisable = !editor.innerHTML.includes('<div class="disableInput">');
 
             if (isNotDisable) {
               if (isEmpty) {
                 editor.innerHTML = '<div class="disableInput">&nbsp;</div>';
-                element.target = '<div class="disableInput">&nbsp;</div>';
+                element.target = ' ';
               }
               else {
                 editor.innerHTML = '<div class="disableInput">' + editor.innerHTML + '</div>';
@@ -201,27 +202,38 @@ async function MenuData(
       break;
 
     case 'approved':
+      rowsToUpdate = []
       temp.forEach((element: any) => {
         if ((element.id === selectedRow || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'approved';
+          rowsToUpdate.push(element.id)
         }
       });
       ret = temp;
       setTimeout(() => {
-        appDispatch({ type: "RESET_HISTORY" })
+        appDispatch({ type: "UPDATE_STATE", payload: { rowsToUpdate, state: 'approved' } });
+        setTimeout(() => {
+          appDispatch({ type: "RESET_HISTORY" });
+        }, 500);
       }, 500);
       break;
 
     case 'rejected':
+      rowsToUpdate = []
       temp.forEach((element: any) => {
         if ((element.id === selectedRow || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) && element.isLocked === false) {
           element.state = 'rejected';
           element.isConfirmed = false;
+          rowsToUpdate.push(element.id)
+
         }
       });
       ret = temp;
       setTimeout(() => {
-        appDispatch({ type: "RESET_HISTORY" })
+        appDispatch({ type: "UPDATE_STATE", payload: { rowsToUpdate, state: 'rejected' } })
+        setTimeout(() => {
+          appDispatch({ type: "RESET_HISTORY" });
+        }, 500);
       }, 500);
       break;
 

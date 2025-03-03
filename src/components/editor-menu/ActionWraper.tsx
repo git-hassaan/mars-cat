@@ -381,13 +381,13 @@ const ActionWraper = ({
 
     if (val === "SPLIT") {
 
-      if (selectedObj?.selectedSegments.length > 1) {
+      if (selectedObj?.selectedSegments?.length > 1) {
         setSplitAlert(true);
       }
       else if (selectedObj?.selectedRow.isLocked) {
         setSplitLock(true);
       }
-      else if (selectedObj?.selectedSegments.length === 1) {
+      else if (selectedObj?.selectedSegments?.length === 1) {
         setSplitModalOpen(true);
       }
       else {
@@ -433,7 +433,7 @@ const ActionWraper = ({
 
     // Flag to confirm selected rows or data shorter than 11 rows.
     if (flag === 0) {
-      selectedRows = selectedObj?.selectedSegments.length > 1
+      selectedRows = selectedObj?.selectedSegments?.length > 1
         ? selectedObj?.selectedSegments
         : [selectedObj?.selectedRow];
     } else {
@@ -451,10 +451,10 @@ const ActionWraper = ({
 
   }
 
-  const confirmAllSegments = () => {
+  const confirmAllSegments = (type: string) => {
     appDispatch({
       type: "CONFIRM_DATA",
-      payload: { rowsToConfirm: appState.data, handleSelect, selectedObj },
+      payload: { rowsToConfirm: appState.data, handleSelect, selectedObj, isBatch: type === "BATCH" },
     });
   }
 
@@ -493,7 +493,7 @@ const ActionWraper = ({
     ];
 
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    let rowVal;
+    let rowVal: any;
     if (rowHtml) {
       rowVal = rowHtml.innerHTML;
     } else {
@@ -504,9 +504,11 @@ const ActionWraper = ({
     if (type === "CONFIRM") {
       confirmSelectedSegments(0)
     } else if (type === "CONFIRM_CURRENT") {
-      confirmAllSegments()
-    } else if (type.includes("HUNDRED_MATCHES") && appState.data.length) {
+      confirmAllSegments("ALL")
+    } else if (type.includes("LOCK_HUNDRED_MATCHES") && appState.data.length) { // will also work for UNLOCK_HUNDRED_MATCHES
       handleHundredMatches(type);
+    } else if (type === "CONFIRM_HUNDRED_MATCHES" && appState.data.length) { // will also work for UNLOCK_HUNDRED_MATCHES
+      confirmAllSegments("BATCH");
     } else if (track.includes(type)) {
       appDispatch({
         type: "HANDLE_TRACK_CHANGES",
@@ -531,7 +533,7 @@ const ActionWraper = ({
 
         appDispatch({
           type: "MACHINE_TRANSLATION",
-          payload: selectedObj?.selectedSegments.length > 1 ? "all" : "1",
+          payload: selectedObj?.selectedSegments?.length > 1 ? "all" : "1",
         });
 
       } else {
@@ -575,17 +577,19 @@ const ActionWraper = ({
         payload: { data: appState.data, selectedObj },
       });
 
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: selectedObj?.selectedRow?.id,
-          history: rowVal == "" ? " " : rowVal,
-          state: rowState,
-          tStatusType: selectedObj?.selectedRow.tStatusType,
-          tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isClear: 1,
-          isRemovePrev: 1
-        },
+      setTimeout(() => {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: selectedObj?.selectedRow?.id,
+            history: rowVal == "" ? " " : rowVal,
+            state: rowState,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
+            isClear: 1,
+            isRemovePrev: 1
+          },
+        }, 100);
       });
 
     } else if (type === "COPY") {
@@ -851,12 +855,12 @@ const ActionWraper = ({
   };
 
   const isButtonDisabled = (type: any) => {
-    const isSelected = selectedObj?.selectedSegments.length === 0;
+    const isSelected = selectedObj?.selectedSegments?.length === 0;
     // if ((disableBtn.includes(type) && isSelected) || (type === "CONFIRM" && checkInnerHtmlNotEmpty())) {
     if (((disableBtn.includes(type) && selectedObj?.selected === 0)
       || (type === "CONFIRM" && isSelected)
-      || (type === "COPY" && !selectedObj?.selectedSegments.some((item: any) => item.isLocked === false))
-      || (type === "CLEAR" && !selectedObj?.selectedSegments.some((item: any) => item.isLocked === false))
+      || (type === "COPY" && !selectedObj?.selectedSegments?.some((item: any) => item.isLocked === false))
+      || (type === "CLEAR" && !selectedObj?.selectedSegments?.some((item: any) => item.isLocked === false))
       || (type === "COPY_ALL" && !appState.data.some((item: any) => item.isLocked === false))
       || (type === "CLEAR_ALL" && !appState.data.some((item: any) => item.isLocked === false)
       ))) {
@@ -883,7 +887,7 @@ const ActionWraper = ({
                     disabled={appState.selectedService.isAssigned == 0
                       || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
-                      || (item.type === "UNDO" && (appState.undoHistory.length === 0 || appState.undoHistory.length === 1))
+                      || (item.type === "UNDO" && (appState.undoHistory.length === 0))
                       || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
                     onMouseLeave={() => setIsHover(false)}
                     id={
@@ -935,7 +939,7 @@ const ActionWraper = ({
                         opacity: appState.selectedService.isAssigned == 0
                           || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                           || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
-                          || (item.type === "UNDO" && (appState.undoHistory.length === 0 || appState.undoHistory.length === 1))
+                          || (item.type === "UNDO" && (appState.undoHistory.length === 0))
                           || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
                       }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
                         {item.icon}
@@ -1062,7 +1066,7 @@ const ActionWraper = ({
                                 ? t(option.name).replace("Ctrl", "Cmd")
                                 : t(option.name)}
                             </MenuItem>
-                            {item.type === "BATCH_TASK" && optionIndex === 1 ? <Divider /> : null}
+                            {item.type === "BATCH_TASK" && optionIndex % 2 !== 0 ? <Divider /> : null}
                           </React.Fragment>
                         )}
                       </Box>

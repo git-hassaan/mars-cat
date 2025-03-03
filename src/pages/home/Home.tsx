@@ -39,6 +39,7 @@ const Home = () => {
     const [searchedId, setSearchedId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
     const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
+    const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
 
     let [projectId, setProjectId] = useState("");
@@ -48,6 +49,11 @@ const Home = () => {
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
     );
+
+    const [GetFileProgress, { data: progressData }] = useLazyQuery(
+        GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' }
+    );
+
 
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
@@ -201,7 +207,6 @@ const Home = () => {
         }
     };
 
-    const [GetFileProgress, { data: progressData }] = useLazyQuery(GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' });
 
 
     // if (error && error?.message) {

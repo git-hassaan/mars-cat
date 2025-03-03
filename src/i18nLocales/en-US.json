@@ -83,6 +83,7 @@
         "rejectAllChanges": "Reject All Changes",
         "lockHundredMatches": "Lock 100% Matches",
         "unlockHundredMatches": "Unlock 100% Matches",
+        "confirmHundredMatches": "Confirm 100% Matches",
         "accept": "Accept",
         "reject": "Reject",
         "lastSegMerge": "Cannot Merge last Segment of page",
@@ -198,11 +199,11 @@
         "mismatchPunctuation": "Mismatch punctuation",
         "cancel": "Cancel",
         "target": "Target",
-        "dispatchThisJob":"Please return to the job details page on MarsCloud to dispatch this job.",
-        "tmInProgress":"Pre-translation is in progress. Please wait.",
-        "mtInProgress":"Machine translation is in progress. Please wait.",
-        "applyPretranslationChanges":"Apply Pre-Translation Changes",
-        "preTranslationPrompt":"Pre-translation has successfully completed. Would you like to update the current table with new translation?"
+        "dispatchThisJob": "Please return to the job details page on MarsCloud to dispatch this job.",
+        "tmInProgress": "Pre-translation is in progress. Please wait.",
+        "mtInProgress": "Machine translation is in progress. Please wait.",
+        "applyPretranslationChanges": "Apply Pre-Translation Changes",
+        "preTranslationPrompt": "Pre-translation has successfully completed. Would you like to update the current table with new translation?"
     },
     "menu": {
         "applyMT": "Apply Machine Translation",

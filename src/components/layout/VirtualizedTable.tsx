@@ -117,7 +117,9 @@ const VirtualizedTable = ({
                 // Find all img tags and replace them with their alt values using regEx
 
                 // Save the target and mark the row as saved
-                onSaveSegments(currentRow, 1);
+                if (appState.translationDataLoading === false) {
+                    onSaveSegments(currentRow, 1);
+                }
 
                 // Update the savedRows state with the current row ID and target
                 setSavedRows((prevSavedRows) => {
@@ -748,7 +750,7 @@ const VirtualizedTable = ({
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                                                             TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage)
+                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState)
                                                         }}
                                                         onClick={(e: any) => {
                                                             // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
@@ -756,6 +758,7 @@ const VirtualizedTable = ({
                                                             // }
                                                         }}
                                                         onContextMenu={() => {
+
                                                             // appDispatch({
                                                             //     type: "SET_SELECTED",
                                                             //     payload: [row.id, row.key]
@@ -772,7 +775,7 @@ const VirtualizedTable = ({
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
-                                                            if (restrictSave || row.state === "translated" || row.state === "reviewed") {
+                                                            if (restrictSave) {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(true);
                                                             } else {
@@ -802,20 +805,11 @@ const VirtualizedTable = ({
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onPaste={(e) => handlePasteText(e, row)}
                                                     >
-                                                        {/* {row.isLocked ?
-                            <div
-                            className={'disableInput'}
-                            dangerouslySetInnerHTML={{
-                                __html: renderTags(row.target),
-                            }}
-                            /> : */}
                                                         <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),                                                            // __html: renderXMLTags(renderTags(row.target).replace(/<meta[^>]+>/g, "")),
-
+                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),
                                                             }}
                                                         />
-                                                        {/* } */}
                                                     </TableCell>
 
                                                     <TableCell
