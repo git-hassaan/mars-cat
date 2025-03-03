@@ -117,7 +117,9 @@ const VirtualizedTable = ({
                 // Find all img tags and replace them with their alt values using regEx
 
                 // Save the target and mark the row as saved
-                onSaveSegments(currentRow, 1);
+                if (appState.translationDataLoading === false) {
+                    onSaveSegments(currentRow, 1);
+                }
 
                 // Update the savedRows state with the current row ID and target
                 setSavedRows((prevSavedRows) => {
