@@ -285,7 +285,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           start: start,
           end: end,
           fromEditor: 1,
-          state: appState.selectedService.code === "translation" ? 'translated' : 'reviewed'
+          state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed'
         }
       });
     }
