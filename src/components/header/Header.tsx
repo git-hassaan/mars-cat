@@ -435,7 +435,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         start: start,
                         end: end,
                         fromEditor: 1,
-                        state: appState.selectedService.code === "translation" ? 'translated' : 'reviewed'
+                        state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed'
                     }
                 });
             }
