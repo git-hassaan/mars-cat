@@ -758,6 +758,7 @@ const VirtualizedTable = ({
                                                             // }
                                                         }}
                                                         onContextMenu={() => {
+
                                                             // appDispatch({
                                                             //     type: "SET_SELECTED",
                                                             //     payload: [row.id, row.key]
@@ -774,7 +775,7 @@ const VirtualizedTable = ({
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
-                                                            if (restrictSave || row.state === "translated" || row.state === "reviewed") {
+                                                            if (restrictSave) {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(true);
                                                             } else {
