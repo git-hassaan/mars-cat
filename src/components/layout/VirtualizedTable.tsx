@@ -117,7 +117,9 @@ const VirtualizedTable = ({
                 // Find all img tags and replace them with their alt values using regEx
 
                 // Save the target and mark the row as saved
-                onSaveSegments(currentRow, 1);
+                if (appState.translationDataLoading === false) {
+                    onSaveSegments(currentRow, 1);
+                }
 
                 // Update the savedRows state with the current row ID and target
                 setSavedRows((prevSavedRows) => {
@@ -756,6 +758,7 @@ const VirtualizedTable = ({
                                                             // }
                                                         }}
                                                         onContextMenu={() => {
+
                                                             // appDispatch({
                                                             //     type: "SET_SELECTED",
                                                             //     payload: [row.id, row.key]
@@ -772,7 +775,7 @@ const VirtualizedTable = ({
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
-                                                            if (restrictSave || row.state === "translated" || row.state === "reviewed") {
+                                                            if (restrictSave) {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(true);
                                                             } else {
