@@ -776,13 +776,9 @@ const VirtualizedTable = ({
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
                                                             if (restrictSave) {
-                                                                console.log(restrictSave, " restrictSave");
-
                                                                 e?.preventDefault();
                                                                 setRestrictSave(true);
                                                             } else {
-                                                                console.log("ELSE");
-
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
                                                                 setTimeout(() => {
