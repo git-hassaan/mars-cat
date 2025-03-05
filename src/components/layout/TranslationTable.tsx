@@ -1371,9 +1371,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
+      // let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
       let textContent: any = document?.getElementById("custom-editor" + rows?.id)?.textContent || rows?.target;
-      if (docContent || docContent === " ") {
+      let doc: any = document?.getElementById("custom-editor" + rows?.id);
+      let docContent: any = '';
+      if (doc) {
+        docContent = doc.innerHTML;
+      } else {
+        docContent = rows?.target;
+      }
+
+      if (docContent || docContent.trim() === "") {
         // target1 = cleanSave(docContent);
 
         // const isPropagation = propagaionData.some((innerArray: any) => {
