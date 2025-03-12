@@ -743,7 +743,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
             'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
         const lang = str?.split("-");
         if (lang && rightLang.find((item: any) => item === lang[0])) {
-            const styl: any = { direction: 'rtl', textAlign: 'right' };
+            const styl: any = { direction: 'rtl', textAlign: 'right', border: '1px solid red !important' };
             return styl;
         } else {
             const styl: any = { direction: 'ltr', textAlign: 'left' };
@@ -901,8 +901,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                                                                                 />
                                                                                             </Typography>
                                                                                         </Box>
-
-                                                                                        <Box style={{ ...getLanguageStyle(selectedRow?.tl), width: '100%' }}>
+                                                                                        <Box style={{ ...getLanguageStyle(appState.selectedLanguage), width: '100%' }}>
                                                                                             <LightTooltip
                                                                                                 title={t('segmentDataBox.pasteMatches') as any}
                                                                                                 placement="bottom"
