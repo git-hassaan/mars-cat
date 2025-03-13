@@ -747,7 +747,8 @@ const VirtualizedTable = ({
                                                         id={"custom-editor" + row.id}
                                                         style={{
                                                             ...getLanguageStyle(row.tl),
-                                                            fontSize: appState?.fontSize || "14px"
+                                                            fontSize: appState?.fontSize || "14px",
+                                                            whiteSpace: "pre-wrap" // Ensure spaces are preserved
                                                         }}
 
                                                         suppressContentEditableWarning={true}

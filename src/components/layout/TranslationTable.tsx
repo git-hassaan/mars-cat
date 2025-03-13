@@ -1566,7 +1566,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // setTranslationData(newTranslationData); // Update state with modified array
 
       const isGermanLang = row.tl === 'de-DE'
-      if (isGermanLang && e.nativeEvent.data === `"`) {
+      if (isGermanLang && e.nativeEvent?.data === `"`) {
         const selection = window.getSelection();
         const range = selection?.getRangeAt(0);
 
