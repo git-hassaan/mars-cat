@@ -1565,6 +1565,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
+      const isGermanLang = row.tl === 'de-DE'
+      if (isGermanLang && e.nativeEvent?.data === `"`) {
+        const selection = window.getSelection();
+        const range = selection?.getRangeAt(0);
+
+        if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
+          const textNode = range.startContainer as Text;
+          const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
+
+          // Only replace if the previous character is a space
+          if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
+            // Remove the incorrect upper quote added by default
+            range.setStart(textNode, range.startOffset - 1);
+            range.deleteContents();
+
+            // Insert the correct lower double quote
+            const newTextNode = document.createTextNode("„");
+            range.insertNode(newTextNode);
+
+            // Move the caret after the inserted character
+            range.setStartAfter(newTextNode);
+            range.setEndAfter(newTextNode);
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+          }
+        }
+      }
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
