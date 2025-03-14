@@ -2268,7 +2268,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // When track changes are off, insert plain text
 
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = renderTags(escapedText);
+        tempDiv.innerHTML = renderTags(escapedText, appState.selectedLanguage);
 
         // Handle the insertion carefully to avoid disrupting the content order
         const fragment = document.createDocumentFragment();
