@@ -2153,6 +2153,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.preventDefault();
     } else if (!row.isLocked) {
       // After the tag is dropped
+      const tag = event.dataTransfer.getData('text');
+
+      console.log('dropped', tag, ' = ', typeof tag)
 
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
