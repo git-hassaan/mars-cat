@@ -20,11 +20,6 @@ const TAG = {
     }
 }
 
-function getLanguageDirection(text: any) {
-    const rtlScriptRegex = /[\u0590-\u08FF\u200F\u202A-\u202E\uFB1D-\uFB4F\u0600-\u06FF\u0750-\u077F\u0591-\u05F4]/;
-    return rtlScriptRegex.test(text) ? 'rtl' : 'ltr';
-}
-
 const handleHtmlParsedTags = (source: any) => {
     let replacedSource = source.replace(/&lbrace;/g, '{');
     replacedSource = replacedSource.replace(/&rcub;/g, '}');
@@ -32,7 +27,25 @@ const handleHtmlParsedTags = (source: any) => {
     return replacedSource;
 };
 
-export const renderTags = (codeText: string) => {
+const getQueryParam = (parameterName: any) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+};
+
+const getLanguageDirection = (str: string) => {
+    if (str) {
+        const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+            'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+        const lang = str?.split("-");
+        if (rightLang.find((item: any) => item === lang[0])) {
+            return 'rtl';
+        } else {
+            return 'ltr';
+        }
+    }
+}
+
+export const renderTags = (codeText: string, lang: string = "") => {
     if (typeof codeText === "undefined") {
         return "";
     }
@@ -40,8 +53,9 @@ export const renderTags = (codeText: string) => {
         return codeText;
     }
 
+
     var baseUrl = process.env.REACT_APP_ENDPOINT;
-    const langDirection: any = getLanguageDirection(codeText);
+    const langDirection: any = getLanguageDirection(lang);
 
     // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
     // &nbsp; and ZeroWidthSpace is removed and "&#32;" space is added to prevent double whitespace and line-break issues. 
@@ -52,7 +66,6 @@ export const renderTags = (codeText: string) => {
 
     if (codeText.includes('{') && codeText.includes('}')) {
         if (langDirection === "ltr") {
-
             codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
                 // Extract the numeric part inside curly braces and keep only the first three digits
                 const numericValue = p2.substring(0, 3);

@@ -319,10 +319,10 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
     });
 }
 
-const appendTargetChild = (t: any, id: string | number) => {
+const appendTargetChild = (t: any, id: string | number, state: any) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
-    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue));
+    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue), state.selectedLanguage);
     // editor.innerHTML = "";
     // editor.appendChild(t);
   }
@@ -490,7 +490,7 @@ const undo = (state: IAppState, action: IAction) => {
     });
 
     if (lastUndoN?.history) {
-      appendTargetChild(lastUndoN.history, lastUndoN.id);
+      appendTargetChild(lastUndoN.history, lastUndoN.id, state);
     }
     let latestData: any = [];
     state.data.forEach((item: any) => {
@@ -580,7 +580,7 @@ const redo = (state: IAppState, action: IAction) => {
       tStatusValue: selectedObj?.selectedRow.tStatusValue,
     });
     if (lastRedoN?.history) {
-      appendTargetChild(lastRedoN.history, lastRedoN.id);
+      appendTargetChild(lastRedoN.history, lastRedoN.id, state);
     }
     let latestData: any = [];
     state.data.forEach((item: any) => {
@@ -683,7 +683,7 @@ const showCode = (state: IAppState, action: IAction) => {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        editorHTML.innerHTML = renderTags(editorHTML.innerHTML);
+        editorHTML.innerHTML = renderTags(editorHTML.innerHTML, state.selectedLanguage);
       }
     });
   }
@@ -739,15 +739,15 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
 
           if (isTrackChanges) {
-            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source)}</ins>`;
-            row.target = updatedHtml + `<ins>${renderTags(row.source)}</ins>`;
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>`;
+            row.target = updatedHtml + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>`;
           } else {
-            editorHTML.innerHTML = renderTags(row.source)
-            row.target = renderTags(row.source)
+            editorHTML.innerHTML = renderTags(row.source, state.selectedLanguage)
+            row.target = renderTags(row.source, state.selectedLanguage)
           }
 
         } else {
-          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source)}</ins>` : renderTags(row.source)
+          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>` : renderTags(row.source, state.selectedLanguage)
         }
 
         //   editorHTML = document.getElementById("custom-editor" + row.id);
@@ -812,7 +812,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
       if (editorHTML) {
-        editorHTML.innerHTML = renderTags(row.source);
+        editorHTML.innerHTML = renderTags(row.source, state.selectedLanguage);
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
@@ -1043,7 +1043,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
 
           const formattedText = withTags
-            ? renderTags(text)
+            ? renderTags(text, state.selectedLanguage)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
           if (isTrackChanges) {
@@ -1057,9 +1057,9 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
         } else if (from === "TB") {
           if (doc) {
-            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text)}</ins>` : " " + doc.innerHTML + renderTags(text);
+            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, state.selectedLanguage)}</ins>` : " " + doc.innerHTML + renderTags(text, state.selectedLanguage);
           } else {
-            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text)}</ins>` : " " + row.target + renderTags(text);
+            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, state.selectedLanguage)}</ins>` : " " + row.target + renderTags(text, state.selectedLanguage);
           }
         }
         handlePropagation("fromTM", row);
@@ -1275,9 +1275,9 @@ const confirmData = (state: IAppState, action: IAction) => {
             );
 
             if (editorHTML && currentRow) {
-              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML));
+              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), state.selectedLanguage);
             }
-            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML)) : row.target;
+            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), state.selectedLanguage) : row.target;
 
             if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
@@ -1309,7 +1309,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
             editorHTML.blur();
-            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML));
+            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), state.selectedLanguage);
           }
           // else {
           //   row.target = row.target;

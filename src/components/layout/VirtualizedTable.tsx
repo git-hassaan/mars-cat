@@ -586,34 +586,27 @@ const VirtualizedTable = ({
                                                         onInput={(e: any) => handleInput(e, row)}
                                                         onClick={(e: any) => {
                                                             if (!e.ctrlKey) {
-                                                                // appDispatch({
-                                                                //     type: "SET_SELECTED",
-                                                                //     payload: [row.id, row.key]
-                                                                // });
                                                                 handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
                                                             }
                                                             handlePropagation();
                                                             multipleSelection(e, row)
                                                         }}
                                                         onContextMenu={() => {
                                                             if (selectedObj?.selectedSegments?.length <= 1) {
-                                                                // appDispatch({
-                                                                //     type: "SET_SELECTED",
-                                                                //     payload: [row.id, row.key]
-                                                                // });
-
                                                                 handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
                                                         }}
                                                     >
                                                         <div
-                                                            style={style()}
+                                                            style={{
+                                                                ...style(),
+                                                                ...getLanguageStyle(headerData?.sl?.code),
+                                                                ...(getLanguageStyle(headerData?.sl?.code).direction === 'rtl' ? { marginRight: 10 } : {})
+                                                            }}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: markXMLTags(renderTags(row.source)),
+                                                                __html: markXMLTags(renderTags(row.source, headerData?.sl?.code)),
                                                             }}
                                                         />
                                                         {hoveredRowId === row.id && (
@@ -816,9 +809,10 @@ const VirtualizedTable = ({
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onPaste={(e) => handlePasteText(e, row)}
                                                     >
-                                                        <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
+                                                        <span className={classes.spanStyle}
+                                                            style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),
+                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))), appState.selectedLanguage),
                                                             }}
                                                         />
                                                     </TableCell>
