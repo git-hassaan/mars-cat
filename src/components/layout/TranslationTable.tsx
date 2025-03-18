@@ -1381,7 +1381,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         docContent = rows?.target;
       }
 
-      if (docContent || docContent.trim() === "") {
+      if (docContent || docContent?.trim() === "") {
         // target1 = cleanSave(docContent);
 
         // const isPropagation = propagaionData.some((innerArray: any) => {
