@@ -249,7 +249,10 @@ const VirtualizedTable = ({
                 let textContent = child.nodeValue || '';
 
                 if (showWhiteSpace) {
-                    textContent = textContent.replace(/\n/g, '↵\n');
+                    // Ensure `↵` is added only once before each newline
+                    if (!textContent.includes('↵')) {
+                        textContent = textContent.replace(/\n/g, '↵\n');
+                    }
                 } else {
                     textContent = textContent.replace(/↵/g, '');
                 }
