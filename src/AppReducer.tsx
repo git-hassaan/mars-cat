@@ -563,7 +563,7 @@ const redo = (state: IAppState, action: IAction) => {
     if (row) {
       rowHtml = row.innerHTML.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
     } else {
-      rowHtml = rowHtml.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
+      rowHtml = rowHtml?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue);
 
     }
 
@@ -575,9 +575,9 @@ const redo = (state: IAppState, action: IAction) => {
     undoHistory.push({
       id: lastRedo.id,
       history: rowHtml,
-      state: selectedObj?.selectedRow.state,
-      tStatusType: selectedObj?.selectedRow.tStatusType,
-      tStatusValue: selectedObj?.selectedRow.tStatusValue,
+      state: selectedObj?.selectedRow?.state,
+      tStatusType: selectedObj?.selectedRow?.tStatusType,
+      tStatusValue: selectedObj?.selectedRow?.tStatusValue,
     });
     if (lastRedoN?.history) {
       appendTargetChild(lastRedoN.history, lastRedoN.id, state);
@@ -603,7 +603,7 @@ const redo = (state: IAppState, action: IAction) => {
 
     const selectedKey: any = state.data.find(item => item.id === lastRedoN.id);
 
-    handleSelect({ id: lastRedoN.id, key: selectedKey.key, data: state.data, segmentFilters: state.segmentFilters });
+    handleSelect({ id: lastRedoN.id, key: selectedKey?.key, data: state.data, segmentFilters: state.segmentFilters });
 
     setTimeout(() => {
       const restoredRow = document.getElementById("custom-editor" + lastRedoN.id);
