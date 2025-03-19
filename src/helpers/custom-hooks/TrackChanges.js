@@ -264,7 +264,7 @@ export const trackChanges = (evt) => {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
                 range.insertNode(stringToNodes(renderTags(tagSource)));
             } else {
-                range.insertNode(inputText)
+                // range.insertNode(inputText)
             }
         } else {
             var ins = document.createElement("ins");
