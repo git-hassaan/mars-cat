@@ -67,23 +67,36 @@ const TargetKeyDown = (
         });
       }, 100);
 
-      // Wrap cut text in <del> tag
-      const delElement = document.createElement("del");
-      delElement.innerHTML = cutText;
-      range.deleteContents();
-      range.insertNode(delElement);
+      let isFullyInsideIns = false;
+      const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
+      const insTags = rowClone.querySelectorAll("ins");
+
+      insTags.forEach(insTag => {
+        if (insTag.innerHTML.includes(cutText)) {
+          isFullyInsideIns = true;
+        }
+      });
+
+      if (isFullyInsideIns) {
+        range.deleteContents(); // Just remove text without applying <del>
+      } else {
+        // Wrap cut text in <del> tag
+        const delElement = document.createElement("del");
+        delElement.innerHTML = cutText;
+        range.deleteContents();
+        range.insertNode(delElement);
+
+        const newRange = document.createRange();
+        newRange.setStartAfter(delElement); // Set cursor after <del> tag
+        newRange.collapse(true); // Collapse range to a single point (end of text)
+        selection.addRange(newRange); // Apply new range
+      }
 
       // Copy cut text manually to clipboard
       navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
 
       // Clear selection range
       selection.removeAllRanges();
-
-      // Move cursor to the end of the text
-      const newRange = document.createRange();
-      newRange.setStartAfter(delElement); // Set cursor after <del> tag
-      newRange.collapse(true); // Collapse range to a single point (end of text)
-      selection.addRange(newRange); // Apply new range
     }
     else {
 

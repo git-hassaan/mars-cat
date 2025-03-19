@@ -427,6 +427,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             loadingHistoryTab={loadingHistoryTab}
                             expanded={expanded}
                             height={height}
+                            sourceLanguage={headerData?.sl?.code}
+                            targetLanguague={appState.selectedLanguage}
                         />
                         <VerifyTab
                             headerData={headerData}
