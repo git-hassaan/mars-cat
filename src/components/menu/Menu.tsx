@@ -70,7 +70,6 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     if (!cutText) return; // Prevent empty cut
 
     if (actionState.trackChanges) {
-
       // Capture the current state before the cut
       appDispatch({
         type: "ADD_HISTORY",
@@ -84,29 +83,50 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         },
       });
 
-      // Wrap cut text in <del> tag
-      const delElement = document.createElement("del");
-      delElement.innerHTML = cutText;
-      range.deleteContents();
-      range.insertNode(delElement);
+      // Check if the selection is completely inside an <ins> tag
+      let isFullyInsideIns = false;
+      const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
+      const insTags = rowClone.querySelectorAll("ins");
+
+      insTags.forEach(insTag => {
+        if (insTag.innerHTML.includes(cutText)) {
+          isFullyInsideIns = true;
+        }
+      });
+
+      if (isFullyInsideIns) {
+        range.deleteContents(); // Just remove text without applying <del>
+      } else {
+        // Wrap cut text in <del> tag
+        const delElement = document.createElement("del");
+        delElement.innerHTML = cutText;
+        range.deleteContents();
+        range.insertNode(delElement);
+      }
 
       // Store cut text for pasting manually
       setLastCutText(cutText);
 
-      // Copy cut text manually to clipboard
-      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
+      // Copy cut text manually to clipboard (handling <img alt="text"> correctly)
+      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'))
+        .catch(err => console.error("Clipboard write failed", err));
 
       // Clear selection range
       selection.removeAllRanges();
 
       // Move cursor to the end of the text
       const newRange = document.createRange();
-      newRange.setStartAfter(delElement); // Set cursor after <del> tag
-      newRange.collapse(true); // Collapse range to a single point (end of text)
+      if (rowHtml.lastChild) {
+        newRange.setStartAfter(rowHtml.lastChild);
+      } else {
+        newRange.setStartAfter(rowHtml); // Fallback to rowHtml itself
+      } // Set cursor at the end
+      newRange.collapse(true); // Collapse to single point
       selection.addRange(newRange); // Apply new range
 
       e.preventDefault(); // Prevent default cut behavior
     }
+
     else {
 
       // Capture the current state before the cut
