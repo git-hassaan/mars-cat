@@ -33,6 +33,91 @@ const TargetKeyDown = (
   };
 
   // Cut (Ctrl + X)
+  // if (code === 88 && (event?.ctrlKey || event.metaKey)) {
+  //   event?.preventDefault();
+
+  //   const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+  //   if (!rowHtml) return;
+
+  //   const selection = window.getSelection();
+  //   if (!selection || selection.rangeCount === 0) return;
+
+  //   const range = selection.getRangeAt(0);
+
+  //   const div = document.createElement('div');
+  //   div.appendChild(range.cloneContents());
+  //   const cutText = div.innerHTML; // Exact selection with HTML tags
+
+  //   if (!cutText) return; // Prevent empty cut
+
+  //   if (actionState.trackChanges) {
+
+  //     // Capture the current state before the cut
+  //     setTimeout(() => {
+  //       appDispatch({
+  //         type: "ADD_HISTORY",
+  //         payload: {
+  //           id: selectedObj?.selectedRow.id,
+  //           history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+  //           state: selectedObj?.selectedRow.state,
+  //           tStatusType: selectedObj?.selectedRow.tStatusType,
+  //           tStatusValue: selectedObj?.selectedRow.tStatusValue,
+  //           isCut: 1  // New flag to indicate cut operation
+  //         },
+  //       });
+  //     }, 100);
+
+  //     let isFullyInsideIns = false;
+  //     const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
+  //     const insTags = rowClone.querySelectorAll("ins");
+
+  //     insTags.forEach(insTag => {
+  //       if (insTag.innerHTML.includes(cutText)) {
+  //         isFullyInsideIns = true;
+  //       }
+  //     });
+
+  //     if (isFullyInsideIns) {
+  //       range.deleteContents(); // Just remove text without applying <del>
+  //     } else {
+  //       // Wrap cut text in <del> tag
+  //       const delElement = document.createElement("del");
+  //       delElement.innerHTML = cutText;
+  //       range.deleteContents();
+  //       range.insertNode(delElement);
+
+  //       const newRange = document.createRange();
+  //       newRange.setStartAfter(delElement); // Set cursor after <del> tag
+  //       newRange.collapse(true); // Collapse range to a single point (end of text)
+  //       selection.addRange(newRange); // Apply new range
+  //     }
+
+  //     // Copy cut text manually to clipboard
+  //     navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
+
+  //     // Clear selection range
+  //     selection.removeAllRanges();
+  //   }
+  //   else {
+
+  //     // Capture the current state before the cut
+  //     appDispatch({
+  //       type: "ADD_HISTORY",
+  //       payload: {
+  //         id: selectedObj?.selectedRow.id,
+  //         history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+  //         state: selectedObj?.selectedRow.state,
+  //         tStatusType: selectedObj?.selectedRow.tStatusType,
+  //         tStatusValue: selectedObj?.selectedRow.tStatusValue,
+  //         isCut: 1  // New flag to indicate cut operation
+  //       },
+  //     });
+
+  //     document.execCommand("cut"); // Default cut when track changes are OFF
+
+  //   }
+  // }
+
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();
 
@@ -44,15 +129,13 @@ const TargetKeyDown = (
 
     const range = selection.getRangeAt(0);
 
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.appendChild(range.cloneContents());
     const cutText = div.innerHTML; // Exact selection with HTML tags
 
     if (!cutText) return; // Prevent empty cut
 
     if (actionState.trackChanges) {
-
-      // Capture the current state before the cut
       setTimeout(() => {
         appDispatch({
           type: "ADD_HISTORY",
@@ -62,45 +145,77 @@ const TargetKeyDown = (
             state: selectedObj?.selectedRow.state,
             tStatusType: selectedObj?.selectedRow.tStatusType,
             tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            isCut: 1  // New flag to indicate cut operation
+            isCut: 1, // New flag to indicate cut operation
           },
         });
       }, 100);
 
+      // Check if selection is fully inside an <ins> tag
       let isFullyInsideIns = false;
-      const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
+      const rowClone = rowHtml.cloneNode(true) as Element;
       const insTags = rowClone.querySelectorAll("ins");
 
-      insTags.forEach(insTag => {
+      insTags.forEach((insTag) => {
         if (insTag.innerHTML.includes(cutText)) {
           isFullyInsideIns = true;
         }
       });
 
       if (isFullyInsideIns) {
-        range.deleteContents(); // Just remove text without applying <del>
+        range.deleteContents(); // Just remove <ins> text without adding <del>
       } else {
-        // Wrap cut text in <del> tag
-        const delElement = document.createElement("del");
-        delElement.innerHTML = cutText;
-        range.deleteContents();
-        range.insertNode(delElement);
+        // Find if selection contains <ins> and non-<ins> text
+        const containsInsTag = range.cloneContents().querySelector("ins");
 
-        const newRange = document.createRange();
-        newRange.setStartAfter(delElement); // Set cursor after <del> tag
-        newRange.collapse(true); // Collapse range to a single point (end of text)
-        selection.addRange(newRange); // Apply new range
+        // If selection contains both <ins> and other text, handle separately
+        if (containsInsTag) {
+          const tempDiv = document.createElement("div");
+          tempDiv.innerHTML = cutText;
+
+          tempDiv.querySelectorAll("ins").forEach((ins) => ins.remove()); // Remove <ins> content
+
+          const cleanedText = tempDiv.innerHTML.trim();
+          if (cleanedText) {
+            const delElement = document.createElement("del");
+            delElement.innerHTML = cleanedText;
+            range.deleteContents();
+            range.insertNode(delElement);
+          } else {
+            range.deleteContents(); // If only <ins> was selected, just remove it
+          }
+        } else {
+          // Wrap cut text in <del> tag
+          const delElement = document.createElement("del");
+          delElement.innerHTML = cutText;
+          range.deleteContents();
+          range.insertNode(delElement);
+        }
       }
 
+      // Remove empty <del> tags with only empty <span>
+      rowHtml.querySelectorAll("del").forEach((delTag) => {
+        if (!delTag.innerText.trim()) delTag.remove();
+      });
+
       // Copy cut text manually to clipboard
-      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
+      navigator.clipboard
+        .writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, "$1"))
+        .catch((err) => console.error("Clipboard write failed", err));
 
       // Clear selection range
       selection.removeAllRanges();
-    }
-    else {
 
-      // Capture the current state before the cut
+      // Move cursor to the end of text
+      const newRange = document.createRange();
+      if (rowHtml.lastChild) {
+        newRange.setStartAfter(rowHtml.lastChild);
+      } else {
+        newRange.setStartAfter(rowHtml);
+      }
+      newRange.collapse(true);
+      selection.addRange(newRange);
+    } else {
+      // Track changes OFF: Default cut operation
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
@@ -109,14 +224,15 @@ const TargetKeyDown = (
           state: selectedObj?.selectedRow.state,
           tStatusType: selectedObj?.selectedRow.tStatusType,
           tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isCut: 1  // New flag to indicate cut operation
+          isCut: 1, // New flag to indicate cut operation
         },
       });
 
-      document.execCommand("cut"); // Default cut when track changes are OFF
-
+      document.execCommand("cut");
     }
   }
+
+
 
   // Merge Segments (Ctrl + M)
   if (code === 77 && (event?.ctrlKey || event.metaKey)) {
