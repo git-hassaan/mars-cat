@@ -54,6 +54,130 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       : true;
   let text = window?.getSelection()?.toString();
 
+  // const onCut = (e: ClipboardEvent) => {
+  //   const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+  //   if (!rowHtml) return;
+
+  //   const selection = window.getSelection();
+  //   if (!selection || selection.rangeCount === 0) return;
+
+  //   const range = selection.getRangeAt(0);
+
+  //   const div = document.createElement('div');
+  //   div.appendChild(range.cloneContents());
+  //   const cutText = div.innerHTML; // Exact selection with HTML tags
+
+  //   if (!cutText) return; // Prevent empty cut
+
+  //   if (actionState.trackChanges) {
+  //     // Capture the current state before the cut
+  //     appDispatch({
+  //       type: "ADD_HISTORY",
+  //       payload: {
+  //         id: selectedObj?.selectedRow.id,
+  //         history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+  //         state: selectedObj?.selectedRow.state,
+  //         tStatusType: selectedObj?.selectedRow.tStatusType,
+  //         tStatusValue: selectedObj?.selectedRow.tStatusValue,
+  //         isCut: 1  // New flag to indicate cut operation
+  //       },
+  //     });
+
+  //     // New Logic to Handle <span> + <ins> Combination
+  //     const tempDiv = document.createElement("div");
+  //     tempDiv.innerHTML = cutText;
+
+  //     const insTag = tempDiv.querySelector("ins");
+  //     const spanTag = tempDiv.querySelector("span");
+
+  //     if (insTag && spanTag) {
+  //       console.log(insTag, " insTag");
+  //       console.log(spanTag, " spanTag");
+
+  //       // Wrap <span> content in <del>
+  //       const delElement = document.createElement("del");
+  //       delElement.innerHTML = spanTag.outerHTML;
+
+  //       range.deleteContents();
+  //       range.insertNode(delElement);
+
+  //     }
+  //     else {
+  //       // Check if the selection is completely inside an <ins> tag
+  //       let isFullyInsideIns = false;
+  //       const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
+  //       const insTags = rowClone.querySelectorAll("ins");
+
+  //       insTags.forEach(insTag => {
+  //         if (insTag.innerHTML.includes(cutText)) {
+  //           isFullyInsideIns = true;
+  //         }
+  //       });
+
+  //       if (isFullyInsideIns) {
+  //         range.deleteContents(); // Just remove text without applying <del>
+  //       } else {
+  //         // Wrap cut text in <del> tag
+  //         const delElement = document.createElement("del");
+  //         delElement.innerHTML = cutText;
+  //         range.deleteContents();
+  //         range.insertNode(delElement);
+  //       }
+  //     }
+
+  //     // Store cut text for pasting manually
+  //     setLastCutText(cutText);
+
+  //     // Copy cut text manually to clipboard (handling <img alt="text"> correctly)
+  //     navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'))
+  //       .catch(err => console.error("Clipboard write failed", err));
+
+  //     // Clear selection range
+  //     selection.removeAllRanges();
+
+  //     // Move cursor to the end of the text
+  //     const newRange = document.createRange();
+  //     if (rowHtml.lastChild) {
+  //       newRange.setStartAfter(rowHtml.lastChild);
+  //     } else {
+  //       newRange.setStartAfter(rowHtml); // Fallback to rowHtml itself
+  //     } // Set cursor at the end
+  //     newRange.collapse(true); // Collapse to single point
+  //     selection.addRange(newRange); // Apply new range
+
+  //     e.preventDefault(); // Prevent default cut behavior
+  //   }
+
+  //   else {
+
+  //     // Capture the current state before the cut
+  //     appDispatch({
+  //       type: "ADD_HISTORY",
+  //       payload: {
+  //         id: selectedObj?.selectedRow.id,
+  //         history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
+  //         state: selectedObj?.selectedRow.state,
+  //         tStatusType: selectedObj?.selectedRow.tStatusType,
+  //         tStatusValue: selectedObj?.selectedRow.tStatusValue,
+  //         isCut: 1  // New flag to indicate cut operation
+  //       },
+  //     });
+
+  //     document.execCommand("cut"); // Default cut when track changes are OFF
+
+  //   }
+
+  //   if (rowHtml) {
+  //     const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+  //     appDispatch({
+  //       type: 'UPDATE_TRANSLATION_DATA', payload: {
+  //         id: selectedObj?.selectedRow.id,
+  //         target: updatedContent, // Save modified content
+  //       },
+  //     });
+  //   }
+  // };
+
   const onCut = (e: ClipboardEvent) => {
     const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
     if (!rowHtml) return;
@@ -63,53 +187,65 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
     const range = selection.getRangeAt(0);
 
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.appendChild(range.cloneContents());
     const cutText = div.innerHTML; // Exact selection with HTML tags
 
     if (!cutText) return; // Prevent empty cut
 
     if (actionState.trackChanges) {
-      // Capture the current state before the cut
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: selectedObj?.selectedRow.id,
-          history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
-          state: selectedObj?.selectedRow.state,
-          tStatusType: selectedObj?.selectedRow.tStatusType,
-          tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isCut: 1  // New flag to indicate cut operation
-        },
-      });
+      // **Step 1: Remove empty <del> tags containing only empty <span>**
+      const emptyDelTags = rowHtml.querySelectorAll("del:empty, del:has(span:empty)");
+      emptyDelTags.forEach((del) => del.remove()); // ✅ Remove empty <del> tags
 
-      // Check if the selection is completely inside an <ins> tag
+      // **Step 2: Check if the selection is fully inside an <ins> tag**
       let isFullyInsideIns = false;
-      const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
+      const rowClone = rowHtml.cloneNode(true) as Element;
       const insTags = rowClone.querySelectorAll("ins");
 
-      insTags.forEach(insTag => {
+      insTags.forEach((insTag) => {
         if (insTag.innerHTML.includes(cutText)) {
           isFullyInsideIns = true;
         }
       });
 
       if (isFullyInsideIns) {
-        range.deleteContents(); // Just remove text without applying <del>
+        range.deleteContents(); // ✅ Just remove text inside <ins>
       } else {
-        // Wrap cut text in <del> tag
-        const delElement = document.createElement("del");
-        delElement.innerHTML = cutText;
-        range.deleteContents();
-        range.insertNode(delElement);
+        // **Step 3: Check if selection contains both an empty node and an <ins>**
+        let containsOnlyEmptyNodeAndIns = true;
+        range.cloneContents().childNodes.forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim() !== "") {
+            containsOnlyEmptyNodeAndIns = false; // Text exists
+          } else if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName !== "INS") {
+            containsOnlyEmptyNodeAndIns = false; // Another tag exists
+          }
+        });
+
+        if (containsOnlyEmptyNodeAndIns) {
+          range.deleteContents(); // ✅ Remove everything (no <del> needed)
+        } else {
+          // ✅ Step 4: Wrap normal text in <del>, but remove <ins> text separately
+          const delElement = document.createElement("del");
+          range.cloneContents().childNodes.forEach((node) => {
+            if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName === "INS") {
+              return; // Skip <ins> text (delete it instead)
+            }
+            delElement.appendChild(node.cloneNode(true));
+          });
+
+          range.deleteContents(); // Remove original content
+          range.insertNode(delElement); // Insert <del> only for non-<ins> text
+        }
       }
 
       // Store cut text for pasting manually
       setLastCutText(cutText);
 
       // Copy cut text manually to clipboard (handling <img alt="text"> correctly)
-      navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'))
-        .catch(err => console.error("Clipboard write failed", err));
+      navigator.clipboard
+        .writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, "$1"))
+        .catch((err) => console.error("Clipboard write failed", err));
 
       // Clear selection range
       selection.removeAllRanges();
@@ -120,16 +256,13 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         newRange.setStartAfter(rowHtml.lastChild);
       } else {
         newRange.setStartAfter(rowHtml); // Fallback to rowHtml itself
-      } // Set cursor at the end
-      newRange.collapse(true); // Collapse to single point
+      }
+      newRange.collapse(true); // Collapse to a single point
       selection.addRange(newRange); // Apply new range
 
       e.preventDefault(); // Prevent default cut behavior
-    }
-
-    else {
-
-      // Capture the current state before the cut
+    } else {
+      // **Default Cut Behavior (Track Changes Off)**
       appDispatch({
         type: "ADD_HISTORY",
         payload: {
@@ -138,18 +271,18 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           state: selectedObj?.selectedRow.state,
           tStatusType: selectedObj?.selectedRow.tStatusType,
           tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isCut: 1  // New flag to indicate cut operation
+          isCut: 1, // New flag to indicate cut operation
         },
       });
 
       document.execCommand("cut"); // Default cut when track changes are OFF
-
     }
 
     if (rowHtml) {
       const updatedContent = rowHtml.innerHTML; // Get latest row HTML
       appDispatch({
-        type: 'UPDATE_TRANSLATION_DATA', payload: {
+        type: "UPDATE_TRANSLATION_DATA",
+        payload: {
           id: selectedObj?.selectedRow.id,
           target: updatedContent, // Save modified content
         },
