@@ -867,7 +867,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const doc = document.getElementById('custom-editor' + row.id);
           if (doc) {
-            doc.innerHTML = renderTags(translatedText);
+            doc.innerHTML = renderTags(translatedText, appState.selectedLanguage);
           }
           row.target = translatedText;
           row.state = "draft";
