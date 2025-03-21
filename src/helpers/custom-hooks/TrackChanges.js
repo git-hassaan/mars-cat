@@ -89,8 +89,7 @@ const getQueryParam = (parameterName) => {
     return urlSearchParams.get(parameterName);
 };
 
-const getLanguageDirection = () => {
-    const str = getQueryParam('tl');
+const getLanguageDirection = (str) => {
     if (str) {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
             'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
@@ -111,9 +110,15 @@ const getImageAlt = (tagSource) => {
     const name = params.get('name');
     const type = params.get('type').replace('/', "");
 
+    const sourceLanguage = localStorage.getItem('sl');
+    const targetLanguage = getQueryParam('tl');
+
+    const sourceDirection = getLanguageDirection(sourceLanguage);
+    const targetDirection = getLanguageDirection(targetLanguage);
+
     const draggedFromTarget = localStorage.getItem('dragFromTarget');
-    const langDirection = getLanguageDirection();
-    const isRtl = langDirection === 'rtl' && draggedFromTarget === 'false';
+    const notSameLanguage = sourceDirection !== targetDirection;
+    const isRtl = draggedFromTarget === 'false' && notSameLanguage;
 
     // Determine alt value based on extracted parameters
     let altValue = '';
@@ -278,7 +283,8 @@ export const trackChanges = (evt) => {
         let tagSource = evt.dataTransfer?.getData("text/plain");
 
         const draggedFromTarget = localStorage.getItem('dragFromTarget');
-        const langDirection = getLanguageDirection();
+        const str = getQueryParam('tl');
+        const langDirection = getLanguageDirection(str);
         const isRtl = langDirection === 'rtl' && draggedFromTarget === 'false';
 
         if (isRtl && tagSource?.includes('/tags-images/')) {
@@ -320,6 +326,7 @@ export const trackChanges = (evt) => {
                     ins.appendChild(imgElement);
                     range.insertNode(ins);
                 } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
+                    alert("sdsdsd")
                     // if tag is dropped as alt value i.e. {1:}
                     ins.appendChild(stringToNodes(renderTags(tagSource)));
                     range.insertNode(ins);
