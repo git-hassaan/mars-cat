@@ -1402,6 +1402,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
         target1 = docContent;
 
+        while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+          target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        }
+
         data.push({
           target: target1,
           tSegmentId: rows.tSegmentId ?? 0,
@@ -2154,13 +2158,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     } else if (!row.isLocked) {
       // After the tag is dropped
       const tag = event.dataTransfer.getData('text');
-
-      console.log('dropped', tag, ' = ', typeof tag)
+      const tagHTML = event.dataTransfer.getData('text/html');
 
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
-
 
       setTimeout(() => {
         handleInput(event, row);
