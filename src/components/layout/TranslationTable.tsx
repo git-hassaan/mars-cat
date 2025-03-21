@@ -1402,6 +1402,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
         target1 = docContent;
 
+        while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+          target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        }
+
         data.push({
           target: target1,
           tSegmentId: rows.tSegmentId ?? 0,
