@@ -227,11 +227,23 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         } else {
           // ✅ Step 4: Wrap normal text in <del>, but remove <ins> text separately
           const delElement = document.createElement("del");
+
           range.cloneContents().childNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName === "INS") {
               return; // Skip <ins> text (delete it instead)
             }
             delElement.appendChild(node.cloneNode(true));
+          });
+
+          // To add delClass only on img tag 
+          const delTagsWithImg = delElement.querySelectorAll('img');
+          delTagsWithImg.forEach((img: any) => {
+            const div = document.createElement('div');
+            div.className = 'delClass';
+            if (img.parentNode) {
+              img.parentNode.insertBefore(div, img);
+              div.appendChild(img);
+            }
           });
 
           range.deleteContents(); // Remove original content
