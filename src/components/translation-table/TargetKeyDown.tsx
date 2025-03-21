@@ -184,17 +184,42 @@ const TargetKeyDown = (
             range.deleteContents(); // If only <ins> was selected, just remove it
           }
         } else {
-          // Wrap cut text in <del> tag
-          const delElement = document.createElement("del");
-          delElement.innerHTML = cutText;
-          range.deleteContents();
-          range.insertNode(delElement);
+          // Check if selection contains an <img> tag
+          const containsImgTag = range.cloneContents().querySelector("img");
+
+          if (containsImgTag) {
+            const delElement = document.createElement("del");
+
+            delElement.appendChild(range.cloneContents()); // Preserve the tag inside <del>
+
+            const delTagsWithImg = delElement.querySelectorAll('img');
+            delTagsWithImg.forEach((img: any) => {
+              const div = document.createElement('div');
+              div.className = 'delClass';
+              if (img.parentNode) {
+                img.parentNode.insertBefore(div, img);
+                div.appendChild(img);
+              }
+            });
+
+            // delElement.classList.add("delClass"); // Add class immediately
+            range.deleteContents();
+            range.insertNode(delElement);
+          } else {
+            // Wrap cut text in <del> tag
+            const delElement = document.createElement("del");
+            delElement.innerHTML = cutText;
+            range.deleteContents();
+            range.insertNode(delElement);
+          }
         }
       }
 
       // Remove empty <del> tags with only empty <span>
       rowHtml.querySelectorAll("del").forEach((delTag) => {
-        if (!delTag.innerText.trim()) delTag.remove();
+        // if (!delTag.innerText.trim()) delTag.remove();
+        if (!delTag.innerText.trim() && !delTag.querySelector("img")) delTag.remove();
+
       });
 
       // Copy cut text manually to clipboard
