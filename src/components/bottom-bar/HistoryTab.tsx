@@ -14,15 +14,37 @@ interface IProps {
     loadingHistoryTab: any;
     expanded: any;
     height: any;
+    sourceLanguage: any;
+    targetLanguague: any;
 }
 
-const HistoryTab = ({ value, data, source, loadingHistoryTab, expanded, height }: IProps) => {
+const HistoryTab = ({ value, data, source, loadingHistoryTab, expanded, height, sourceLanguage, targetLanguague }: IProps) => {
     const classes: any = useStyles();
 
     const { t } = useTranslation()
 
     function escapeRegExp(string: any) {
         return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+    }
+
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+
+    const tl: any = getQueryParam('tl');
+
+    const getLanguageStyle = (str: string) => {
+        const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+            'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+        const lang = str?.split("-");
+        if (rightLang.find((item: any) => item === lang[0])) {
+            const styl: any = { direction: 'rtl', textAlign: 'right' };
+            return styl;
+        } else {
+            const styl: any = { direction: 'ltr', textAlign: 'left' };
+            return styl;
+        }
     }
 
     return (
@@ -53,14 +75,22 @@ const HistoryTab = ({ value, data, source, loadingHistoryTab, expanded, height }
                                         .map((val: any) => (
                                             <TableRow>
                                                 <TableCell>{val.date}</TableCell>
-                                                <TableCell dangerouslySetInnerHTML={{
-                                                    __html: renderTags(source),
-                                                }} />
+                                                <TableCell
+                                                    style={{
+                                                        ...getLanguageStyle(sourceLanguage),
+                                                    }}
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: renderTags(source, sourceLanguage),
+                                                    }} />
                                                 {/* <TableCell>{val.translation?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
                                         ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')}</TableCell> */}
-                                                <TableCell dangerouslySetInnerHTML={{
-                                                    __html: renderTags(val.translation),
-                                                }} />
+                                                <TableCell
+                                                    style={{
+                                                        ...getLanguageStyle(tl),
+                                                    }}
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: renderTags(val.translation, targetLanguague),
+                                                    }} />
                                                 <TableCell>{val.state}</TableCell>
                                                 <TableCell>{val.user}</TableCell>
                                             </TableRow>

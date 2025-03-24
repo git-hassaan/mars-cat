@@ -178,6 +178,20 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
 
     }, [data, selectedObj?.selected]);
 
+
+    const getLanguageStyle = (str: string) => {
+        const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+            'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+        const lang = str?.split("-");
+        if (rightLang.find((item: any) => item === lang[0])) {
+            const styl: any = { direction: 'rtl', textAlign: 'right' };
+            return styl;
+        } else {
+            const styl: any = { direction: 'ltr', textAlign: 'left' };
+            return styl;
+        }
+    }
+
     return (
         <TabPanel value={value} index="search">
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
@@ -233,10 +247,16 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                                             {concordanceData.map((row: any, index: number) => (
                                                 <TableRow key={index}>
                                                     <TableCell className={classes.idCell}>{row.id}</TableCell>
-                                                    <TableCell className={classes.searchCell}>
+                                                    <TableCell
+                                                        className={classes.searchCell}
+                                                        style={{
+                                                            ...getLanguageStyle(headerData?.sl?.code),
+                                                        }}
+                                                    >
+
                                                         <div
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(row.source),
+                                                                __html: renderTags(row.source, headerData?.sl?.code),
                                                             }}
                                                         />
                                                         <Box mt={0.5}>
@@ -274,8 +294,11 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                                                     </TableCell>
 
                                                     <TableCell className={classes.searchCell} onClick={(e) => handleClick(e, row)}
+                                                        style={{
+                                                            ...getLanguageStyle(appState.selectedLanguage),
+                                                        }}
                                                         dangerouslySetInnerHTML={{
-                                                            __html: renderTags(row.target),
+                                                            __html: renderTags(row.target, appState.selectedLanguage),
                                                         }} />
 
                                                     <TableCell className={classes.typeCell}>{typeof row.tmName === "string" ? 'TM' : 'TB'}</TableCell>

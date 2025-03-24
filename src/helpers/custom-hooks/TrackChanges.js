@@ -84,6 +84,25 @@ const stringToNodes = (htmlString) => {
     return fragment;
 }
 
+const getQueryParam = (parameterName) => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    return urlSearchParams.get(parameterName);
+};
+
+const getLanguageDirection = (str) => {
+    if (str) {
+        const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+            'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+        const lang = str?.split("-");
+        if (rightLang.find((item) => item === lang[0])) {
+            return 'rtl';
+        } else {
+            return 'ltr';
+        }
+    }
+}
+
+
 const getImageAlt = (tagSource) => {
     // Extract parameters from URL made by tagSource
     const url = new URL(tagSource);
@@ -91,12 +110,22 @@ const getImageAlt = (tagSource) => {
     const name = params.get('name');
     const type = params.get('type').replace('/', "");
 
+    const sourceLanguage = localStorage.getItem('sl');
+    const targetLanguage = getQueryParam('tl');
+
+    const sourceDirection = getLanguageDirection(sourceLanguage);
+    const targetDirection = getLanguageDirection(targetLanguage);
+
+    const draggedFromTarget = localStorage.getItem('dragFromTarget');
+    const notSameLanguage = sourceDirection !== targetDirection;
+    const isRtl = draggedFromTarget === 'false' && notSameLanguage;
+
     // Determine alt value based on extracted parameters
     let altValue = '';
     if (type === '1') {
-        altValue = `{${name}:}`;
+        altValue = isRtl ? `{:${name}}` : `{${name}:}`;
     } else if (type === '2') {
-        altValue = `{:${name}}`;
+        altValue = isRtl ? `{${name}:}` : `{:${name}}`;
     } else if (type === '3') {
         altValue = `{:${name}:}`;
     }
@@ -226,6 +255,7 @@ export const trackChanges = (evt) => {
         return;
     }
     if (evt.inputType === 'insertText' || evt.inputType === 'insertFromPaste' || evt.inputType === 'insertFromDrop') {
+
         //insertCompositionText: 中文输入法等
         var fragment = range.extractContents();
         var mark = document.createElement("MARK");//用于获取光标位置前后元素
@@ -250,7 +280,26 @@ export const trackChanges = (evt) => {
         //如果拖动的是图片且仅有图片(非选中状态下), text会返回图片链接, 否则会返回alt属性中的内容
         var _data = evt.data || evt.dataTransfer.getData("text/plain");
         var inputText = document.createTextNode(_data);
-        const tagSource = evt.dataTransfer?.getData("text/plain");
+        let tagSource = evt.dataTransfer?.getData("text/plain");
+
+        const sourceLanguage = localStorage.getItem('sl');
+        const targetLanguage = getQueryParam('tl');
+
+        const sourceDirection = getLanguageDirection(sourceLanguage);
+        const targetDirection = getLanguageDirection(targetLanguage);
+
+        const draggedFromTarget = localStorage.getItem('dragFromTarget');
+        const notSameLanguage = sourceDirection !== targetDirection;
+        const isRtl = draggedFromTarget === 'false' && notSameLanguage;
+
+        if (isRtl && tagSource?.includes('/tags-images/')) {
+            tagSource = tagSource.replace(/(\/tags-images\/)(1|2)(\?name=\d+&type=)(1|2|3)/, (match, prefix, id, query, type) => {
+                if (type === "3") return match; // Keep type=3 unchanged
+                const newId = id === "1" ? "2" : "1";
+                const newType = type === "1" ? "2" : "1";
+                return `${prefix}${newId}${query}${newType}`;
+            });
+        }
 
         // 如果在ins里面, 这直接插入文本
         if (mark.parentElement.nodeName === "INS") {
@@ -264,7 +313,7 @@ export const trackChanges = (evt) => {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
                 range.insertNode(stringToNodes(renderTags(tagSource)));
             } else {
-                range.insertNode(inputText)
+                // range.insertNode(inputText)
             }
         } else {
             var ins = document.createElement("ins");

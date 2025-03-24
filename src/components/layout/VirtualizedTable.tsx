@@ -69,6 +69,9 @@ const VirtualizedTable = ({
 
     const [savedRows, setSavedRows] = useState<Map<string, string>>(new Map());
     const { selectedObj, handleSelect } = useSelectedObj();
+
+    const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
+
     // useLayoutEffect
     useEffect(() => {
 
@@ -484,6 +487,8 @@ const VirtualizedTable = ({
                                                     key={row.id}
                                                     className={`${selectedObj?.selectedSegments?.some((item: any) => item.id === row.id) ? "active" : ""}`}
                                                     id={"row" + row?.id}
+                                                    onMouseEnter={() => setHoveredRowId(row.id)}
+                                                    onMouseLeave={() => setHoveredRowId(null)}
                                                 >
                                                     <TableCell
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
@@ -574,49 +579,45 @@ const VirtualizedTable = ({
                                                         suppressContentEditableWarning={true}
                                                         onFocus={(e: any) => handleFocusSource(e, row)}
                                                         onDrop={(e) => e.preventDefault()}
+                                                        onDrag={() => localStorage.setItem('dragFromTarget', 'false')}
                                                         onKeyDown={(e: any) => preventInput(e)}
                                                         onInput={(e: any) => handleInput(e, row)}
                                                         onClick={(e: any) => {
                                                             if (!e.ctrlKey) {
-                                                                // appDispatch({
-                                                                //     type: "SET_SELECTED",
-                                                                //     payload: [row.id, row.key]
-                                                                // });
                                                                 handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
                                                             }
                                                             handlePropagation();
                                                             multipleSelection(e, row)
                                                         }}
                                                         onContextMenu={() => {
                                                             if (selectedObj?.selectedSegments?.length <= 1) {
-                                                                // appDispatch({
-                                                                //     type: "SET_SELECTED",
-                                                                //     payload: [row.id, row.key]
-                                                                // });
-
                                                                 handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
                                                             }
                                                             handlePropagation();
                                                             setPreviusTarget(row.target)
                                                         }}
                                                     >
                                                         <div
-                                                            style={style()}
+                                                            style={{
+                                                                ...style(),
+                                                                ...getLanguageStyle(headerData?.sl?.code),
+                                                                ...(getLanguageStyle(headerData?.sl?.code).direction === 'rtl' ? { marginRight: 10 } : {})
+                                                            }}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: markXMLTags(renderTags(row.source)),
+                                                                __html: markXMLTags(renderTags(row.source, headerData?.sl?.code)),
                                                             }}
                                                         />
-                                                        <a
-                                                            id={"copy" + row?.id}
-                                                            onClick={() => { handleIconClick(row) }}
-                                                        >
-                                                            <Icons.LogoutIcon
-                                                                className={`${classes.sourceIcon} custom_icon`}
-                                                                style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
-                                                            />
-                                                        </a>
+                                                        {hoveredRowId === row.id && (
+                                                            <a
+                                                                id={"copy" + row?.id}
+                                                                onClick={() => { handleIconClick(row) }}
+                                                            >
+                                                                <Icons.LogoutIcon
+                                                                    className={`${classes.sourceIcon} custom_icon`}
+                                                                    style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1 }}
+                                                                />
+                                                            </a>
+                                                        )}
                                                     </TableCell>
 
                                                     <TableCell
@@ -740,13 +741,17 @@ const VirtualizedTable = ({
                                                         id={"custom-editor" + row.id}
                                                         style={{
                                                             ...getLanguageStyle(row.tl),
-                                                            fontSize: appState?.fontSize || "14px"
+                                                            fontSize: appState?.fontSize || "14px",
+                                                            whiteSpace: "pre-wrap" // Ensure spaces are preserved
                                                         }}
 
                                                         suppressContentEditableWarning={true}
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
+
+                                                        onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e) => handleDrop(e, row)}
+
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                                                             TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
@@ -805,9 +810,10 @@ const VirtualizedTable = ({
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onPaste={(e) => handlePasteText(e, row)}
                                                     >
-                                                        <span className={classes.spanStyle} style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
+                                                        <span className={classes.spanStyle}
+                                                            style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))),
+                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))), appState.selectedLanguage),
                                                             }}
                                                         />
                                                     </TableCell>

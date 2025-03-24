@@ -685,6 +685,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
   useEffect(() => {
+    localStorage.setItem("sl", headerData?.sl?.code);
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
 
       const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
@@ -867,7 +868,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const doc = document.getElementById('custom-editor' + row.id);
           if (doc) {
-            doc.innerHTML = renderTags(translatedText);
+            doc.innerHTML = renderTags(translatedText, appState.selectedLanguage);
           }
           row.target = translatedText;
           row.state = "draft";
@@ -1371,9 +1372,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
     } else {
       // For Single Segment Save
-      let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
+      // let docContent = document?.getElementById("custom-editor" + rows?.id)?.innerHTML || rows?.target;
       let textContent: any = document?.getElementById("custom-editor" + rows?.id)?.textContent || rows?.target;
-      if (docContent || docContent === " ") {
+      let doc: any = document?.getElementById("custom-editor" + rows?.id);
+      let docContent: any = '';
+      if (doc) {
+        docContent = doc.innerHTML;
+      } else {
+        docContent = rows?.target;
+      }
+
+      if (docContent || docContent?.trim() === "") {
         // target1 = cleanSave(docContent);
 
         // const isPropagation = propagaionData.some((innerArray: any) => {
@@ -1393,6 +1402,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           docContent = '';
         }
         target1 = docContent;
+
+        while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+          target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        }
 
         data.push({
           target: target1,
@@ -1557,6 +1570,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
+      const isGermanLang = row.tl === 'de-DE'
+      if (isGermanLang && e.nativeEvent?.data === `"`) {
+        const selection = window.getSelection();
+        const range = selection?.getRangeAt(0);
+
+        if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
+          const textNode = range.startContainer as Text;
+          const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
+
+          // Only replace if the previous character is a space
+          if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
+            // Remove the incorrect upper quote added by default
+            range.setStart(textNode, range.startOffset - 1);
+            range.deleteContents();
+
+            // Insert the correct lower double quote
+            const newTextNode = document.createTextNode("„");
+            range.insertNode(newTextNode);
+
+            // Move the caret after the inserted character
+            range.setStartAfter(newTextNode);
+            range.setEndAfter(newTextNode);
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+          }
+        }
+      }
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
@@ -2117,12 +2157,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (sel !== "" || row.isLocked) {
       event.preventDefault();
     } else if (!row.isLocked) {
-      // After the tag is dropped
-
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
-
 
       setTimeout(() => {
         handleInput(event, row);
@@ -2233,7 +2270,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // When track changes are off, insert plain text
 
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = renderTags(escapedText);
+        tempDiv.innerHTML = renderTags(escapedText, appState.selectedLanguage);
 
         // Handle the insertion carefully to avoid disrupting the content order
         const fragment = document.createDocumentFragment();
