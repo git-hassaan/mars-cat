@@ -119,6 +119,7 @@ const getImageAlt = (tagSource) => {
     const draggedFromTarget = localStorage.getItem('dragFromTarget');
     const notSameLanguage = sourceDirection !== targetDirection;
     const isRtl = draggedFromTarget === 'false' && notSameLanguage;
+    console.log(isRtl)
 
     // Determine alt value based on extracted parameters
     let altValue = '';
@@ -282,12 +283,19 @@ export const trackChanges = (evt) => {
         var inputText = document.createTextNode(_data);
         let tagSource = evt.dataTransfer?.getData("text/plain");
 
+        const sourceLanguage = localStorage.getItem('sl');
+        const targetLanguage = getQueryParam('tl');
+
+        const sourceDirection = getLanguageDirection(sourceLanguage);
+        const targetDirection = getLanguageDirection(targetLanguage);
+
         const draggedFromTarget = localStorage.getItem('dragFromTarget');
-        const str = getQueryParam('tl');
-        const langDirection = getLanguageDirection(str);
-        const isRtl = langDirection === 'rtl' && draggedFromTarget === 'false';
+        const notSameLanguage = sourceDirection !== targetDirection;
+        const isRtl = draggedFromTarget === 'false' && notSameLanguage;
+        console.log('isRtl: ', isRtl)
 
         if (isRtl && tagSource?.includes('/tags-images/')) {
+            alert("asd")
             tagSource = tagSource.replace(/(\/tags-images\/)(1|2)(\?name=\d+&type=)(1|2|3)/, (match, prefix, id, query, type) => {
                 if (type === "3") return match; // Keep type=3 unchanged
                 const newId = id === "1" ? "2" : "1";
@@ -326,7 +334,6 @@ export const trackChanges = (evt) => {
                     ins.appendChild(imgElement);
                     range.insertNode(ins);
                 } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
-                    alert("sdsdsd")
                     // if tag is dropped as alt value i.e. {1:}
                     ins.appendChild(stringToNodes(renderTags(tagSource)));
                     range.insertNode(ins);

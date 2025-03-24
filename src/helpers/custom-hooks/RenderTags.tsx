@@ -56,8 +56,8 @@ export const renderTags = (codeText: string, lang: string = "") => {
 
     var baseUrl = process.env.REACT_APP_ENDPOINT;
     const langDirection: any = getLanguageDirection(lang);
-    const sl = localStorage.getItem('sl');
-    const srcLangDirection: any = getLanguageDirection('sl');
+    const sl: any = localStorage.getItem('sl');
+    const srcLangDirection: any = getLanguageDirection(sl);
 
     // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
     // &nbsp; and ZeroWidthSpace is removed and "&#32;" space is added to prevent double whitespace and line-break issues. 

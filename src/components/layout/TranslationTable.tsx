@@ -2166,7 +2166,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
 
       setTimeout(() => {
-        setRenderLock((prevRenderLock: any) => !prevRenderLock);
+        // setRenderLock((prevRenderLock: any) => !prevRenderLock);
 
         handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
