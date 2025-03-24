@@ -2157,22 +2157,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (sel !== "" || row.isLocked) {
       event.preventDefault();
     } else if (!row.isLocked) {
-      // After the tag is dropped
-      const tag = event.dataTransfer.getData('text');
-      const tagHTML = event.dataTransfer.getData('text/html');
-
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
 
       setTimeout(() => {
-        // setRenderLock((prevRenderLock: any) => !prevRenderLock);
-
         handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
         onSaveSegments(row, 1);
-      }, 2000);
+      }, 500);
 
     }
   };
