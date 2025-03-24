@@ -685,6 +685,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
   useEffect(() => {
+    localStorage.setItem("sl", headerData?.sl?.code);
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
 
       const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
@@ -2165,11 +2166,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
 
       setTimeout(() => {
+        // setRenderLock((prevRenderLock: any) => !prevRenderLock);
+
         handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
         onSaveSegments(row, 1);
-      }, 500);
+      }, 2000);
 
     }
   };

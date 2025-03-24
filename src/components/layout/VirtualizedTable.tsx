@@ -249,10 +249,7 @@ const VirtualizedTable = ({
                 let textContent = child.nodeValue || '';
 
                 if (showWhiteSpace) {
-                    // Ensure `↵` is added only once before each newline
-                    if (!textContent.includes('↵')) {
-                        textContent = textContent.replace(/\n/g, '↵\n');
-                    }
+                    textContent = textContent.replace(/\n/g, '↵\n');
                 } else {
                     textContent = textContent.replace(/↵/g, '');
                 }
@@ -581,8 +578,8 @@ const VirtualizedTable = ({
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         suppressContentEditableWarning={true}
                                                         onFocus={(e: any) => handleFocusSource(e, row)}
-                                                        onDrag={() => localStorage.setItem("dragFromTarget", "false")}
                                                         onDrop={(e) => e.preventDefault()}
+                                                        onDrag={() => localStorage.setItem('dragFromTarget', 'false')}
                                                         onKeyDown={(e: any) => preventInput(e)}
                                                         onInput={(e: any) => handleInput(e, row)}
                                                         onClick={(e: any) => {
@@ -752,7 +749,7 @@ const VirtualizedTable = ({
                                                         contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
 
-                                                        onDrag={() => localStorage.setItem("dragFromTarget", "true")}
+                                                        onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e) => handleDrop(e, row)}
 
                                                         onKeyDown={(e: any) => {

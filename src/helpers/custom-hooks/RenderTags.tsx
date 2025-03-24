@@ -56,6 +56,8 @@ export const renderTags = (codeText: string, lang: string = "") => {
 
     var baseUrl = process.env.REACT_APP_ENDPOINT;
     const langDirection: any = getLanguageDirection(lang);
+    const sl: any = localStorage.getItem('sl');
+    const srcLangDirection: any = getLanguageDirection(sl);
 
     // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
     // &nbsp; and ZeroWidthSpace is removed and "&#32;" space is added to prevent double whitespace and line-break issues. 
@@ -65,7 +67,7 @@ export const renderTags = (codeText: string, lang: string = "") => {
     codeText = handleHtmlParsedTags(codeText);
 
     if (codeText.includes('{') && codeText.includes('}')) {
-        if (langDirection === "ltr") {
+        if (langDirection === "ltr" || langDirection === srcLangDirection) {
             codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
                 // Extract the numeric part inside curly braces and keep only the first three digits
                 const numericValue = p2.substring(0, 3);
