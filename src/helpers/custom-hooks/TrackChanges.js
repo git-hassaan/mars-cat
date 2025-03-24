@@ -119,7 +119,6 @@ const getImageAlt = (tagSource) => {
     const draggedFromTarget = localStorage.getItem('dragFromTarget');
     const notSameLanguage = sourceDirection !== targetDirection;
     const isRtl = draggedFromTarget === 'false' && notSameLanguage;
-    console.log(isRtl)
 
     // Determine alt value based on extracted parameters
     let altValue = '';
@@ -292,10 +291,8 @@ export const trackChanges = (evt) => {
         const draggedFromTarget = localStorage.getItem('dragFromTarget');
         const notSameLanguage = sourceDirection !== targetDirection;
         const isRtl = draggedFromTarget === 'false' && notSameLanguage;
-        console.log('isRtl: ', isRtl)
 
         if (isRtl && tagSource?.includes('/tags-images/')) {
-            alert("asd")
             tagSource = tagSource.replace(/(\/tags-images\/)(1|2)(\?name=\d+&type=)(1|2|3)/, (match, prefix, id, query, type) => {
                 if (type === "3") return match; // Keep type=3 unchanged
                 const newId = id === "1" ? "2" : "1";
