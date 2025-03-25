@@ -685,6 +685,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [headerData?.id, appState.selectedFile.id, appState.selectedLanguage]);
 
   useEffect(() => {
+    localStorage.setItem("sl", headerData?.sl?.code);
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
 
       const url: any = new URL(process.env.REACT_APP_MERCURE_ENDPOINT + '/.well-known/mercure');
@@ -2156,10 +2157,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     if (sel !== "" || row.isLocked) {
       event.preventDefault();
     } else if (!row.isLocked) {
-      // After the tag is dropped
-      const tag = event.dataTransfer.getData('text');
-      const tagHTML = event.dataTransfer.getData('text/html');
-
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });

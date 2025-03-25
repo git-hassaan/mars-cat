@@ -89,8 +89,7 @@ const getQueryParam = (parameterName) => {
     return urlSearchParams.get(parameterName);
 };
 
-const getLanguageDirection = () => {
-    const str = getQueryParam('tl');
+const getLanguageDirection = (str) => {
     if (str) {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
             'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
@@ -111,9 +110,15 @@ const getImageAlt = (tagSource) => {
     const name = params.get('name');
     const type = params.get('type').replace('/', "");
 
+    const sourceLanguage = localStorage.getItem('sl');
+    const targetLanguage = getQueryParam('tl');
+
+    const sourceDirection = getLanguageDirection(sourceLanguage);
+    const targetDirection = getLanguageDirection(targetLanguage);
+
     const draggedFromTarget = localStorage.getItem('dragFromTarget');
-    const langDirection = getLanguageDirection();
-    const isRtl = langDirection === 'rtl' && draggedFromTarget === 'false';
+    const notSameLanguage = sourceDirection !== targetDirection;
+    const isRtl = draggedFromTarget === 'false' && notSameLanguage;
 
     // Determine alt value based on extracted parameters
     let altValue = '';
@@ -277,9 +282,15 @@ export const trackChanges = (evt) => {
         var inputText = document.createTextNode(_data);
         let tagSource = evt.dataTransfer?.getData("text/plain");
 
+        const sourceLanguage = localStorage.getItem('sl');
+        const targetLanguage = getQueryParam('tl');
+
+        const sourceDirection = getLanguageDirection(sourceLanguage);
+        const targetDirection = getLanguageDirection(targetLanguage);
+
         const draggedFromTarget = localStorage.getItem('dragFromTarget');
-        const langDirection = getLanguageDirection();
-        const isRtl = langDirection === 'rtl' && draggedFromTarget === 'false';
+        const notSameLanguage = sourceDirection !== targetDirection;
+        const isRtl = draggedFromTarget === 'false' && notSameLanguage;
 
         if (isRtl && tagSource?.includes('/tags-images/')) {
             tagSource = tagSource.replace(/(\/tags-images\/)(1|2)(\?name=\d+&type=)(1|2|3)/, (match, prefix, id, query, type) => {
