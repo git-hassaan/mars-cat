@@ -249,6 +249,13 @@ const VirtualizedTable = ({
                 let textContent = child.nodeValue || '';
 
                 if (showWhiteSpace) {
+                    // Ensure `↵` is added only once before each newline
+                    // if (!textContent.includes('↵')) {
+                    //     textContent = textContent.replace(/\n/g, '↵\n');
+                    // }
+
+                    // Remove existing extra ↵ before adding new ones
+                    textContent = textContent.replace(/↵+/g, '');
                     textContent = textContent.replace(/\n/g, '↵\n');
                 } else {
                     textContent = textContent.replace(/↵/g, '');
@@ -269,13 +276,17 @@ const VirtualizedTable = ({
                                 child.previousSibling.nodeType === Node.TEXT_NODE &&
                                 child.previousSibling.nodeValue?.endsWith('↵'))
                         ) {
-                            const arrowText = document.createTextNode('↵');
-                            node.insertBefore(arrowText, child);
+                            // Check if there's already an arrow before inserting
+                            if (!(child.previousSibling && child.previousSibling.textContent?.endsWith('↵'))) {
+                                const arrowText = document.createTextNode('↵');
+                                node.insertBefore(arrowText, child);
+                            }
                         }
                     } else {
                         if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
                             const prevText = child.previousSibling.nodeValue || '';
-                            child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
+                            child.previousSibling.nodeValue = prevText.replace(/↵+/g, '');
+                            // child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
                         }
                     }
                 } else {
