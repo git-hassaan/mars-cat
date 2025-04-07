@@ -256,7 +256,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
 
                                                         <div
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(row.source, headerData?.sl?.code),
+                                                                __html: renderTags(row.source, false),
                                                             }}
                                                         />
                                                         <Box mt={0.5}>
@@ -298,7 +298,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
                                                             ...getLanguageStyle(appState.selectedLanguage),
                                                         }}
                                                         dangerouslySetInnerHTML={{
-                                                            __html: renderTags(row.target, appState.selectedLanguage),
+                                                            __html: renderTags(row.target, true),
                                                         }} />
 
                                                     <TableCell className={classes.typeCell}>{typeof row.tmName === "string" ? 'TM' : 'TB'}</TableCell>

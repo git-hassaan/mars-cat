@@ -80,7 +80,7 @@ const HistoryTab = ({ value, data, source, loadingHistoryTab, expanded, height, 
                                                         ...getLanguageStyle(sourceLanguage),
                                                     }}
                                                     dangerouslySetInnerHTML={{
-                                                        __html: renderTags(source, sourceLanguage),
+                                                        __html: renderTags(source, false),
                                                     }} />
                                                 {/* <TableCell>{val.translation?.replace(new RegExp(escapeRegExp('<div>'), 'g'), '')
                                         ?.replace(new RegExp(escapeRegExp('</div>'), 'g'), '')}</TableCell> */}
@@ -89,7 +89,7 @@ const HistoryTab = ({ value, data, source, loadingHistoryTab, expanded, height, 
                                                         ...getLanguageStyle(tl),
                                                     }}
                                                     dangerouslySetInnerHTML={{
-                                                        __html: renderTags(val.translation, targetLanguague),
+                                                        __html: renderTags(val.translation, true),
                                                     }} />
                                                 <TableCell>{val.state}</TableCell>
                                                 <TableCell>{val.user}</TableCell>

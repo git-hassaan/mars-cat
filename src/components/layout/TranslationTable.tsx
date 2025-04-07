@@ -868,7 +868,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const doc = document.getElementById('custom-editor' + row.id);
           if (doc) {
-            doc.innerHTML = renderTags(translatedText, appState.selectedLanguage);
+            doc.innerHTML = renderTags(translatedText, true);
           }
           row.target = translatedText;
           row.state = "draft";
@@ -2270,7 +2270,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         // When track changes are off, insert plain text
 
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = renderTags(escapedText, appState.selectedLanguage);
+        tempDiv.innerHTML = renderTags(escapedText, true);
 
         // Handle the insertion carefully to avoid disrupting the content order
         const fragment = document.createDocumentFragment();
