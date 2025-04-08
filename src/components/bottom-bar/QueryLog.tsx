@@ -270,7 +270,7 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
         <TabPanel value={value} index="queryLog">
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
                 <>
-                    <Box p={3} className={classes.queryBox}>
+                    <Box p={3} width={'50%'} className={classes.queryBox}>
 
                         <TextField
                             id="qlText"
@@ -328,7 +328,7 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
                         <Snackbar key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={open}
                             autoHideDuration={2000} onClose={handleClose}>
                             <Alert className={classes.alertIcon} onClose={handleClose} severity="success"
-                                style={{ backgroundColor: "#F77D3D" }}>
+                                style={{ backgroundColor: "#F77D3D", color: '#ffffff' }}>
                                 {t('segmentDataBox.successAlert')}!
                             </Alert>
                         </Snackbar>

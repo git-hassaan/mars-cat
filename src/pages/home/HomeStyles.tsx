@@ -800,7 +800,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             overflowY: 'scroll',
         },
         queryBox: {
-            height: '66vh',
+            height: '100%',
             overflowY: 'scroll',
             '&::-webkit-scrollbar': {
                 display: 'none',
