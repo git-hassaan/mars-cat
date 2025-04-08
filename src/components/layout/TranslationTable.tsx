@@ -80,6 +80,8 @@ interface IProps {
   tmInProgress: any,
   searchedId: any,
   GetFileProgress: any,
+  toggleTabs: any;
+  setToggleTabs: any;
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
@@ -89,7 +91,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   actionState,
   // fromEditorMenu, setFromEditorMenu,
   notConfirmed, setNotConfirmed, setSearchedId, expanded,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs }: IProps) => {
 
   const classes = useStyles({});
 
@@ -928,32 +930,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [open]);
 
   const changeTab = (id: any) => {
+    setToggleTabs(!toggleTabs);
+    setToggle({ seg: "queryLog", id, textInput: toggle.textInput });
+  };
 
-    let temp =
-      setTimeout(() => {
-        const input1: any = document.getElementById('qlText');
-        if (input1) {
-          input1.value = '';
-          input1.innerHTML = '';
-          setToggle({ textInput: toggle.textInput });
-        }
-        setToggle({ seg: "query", id: id, textInput: toggle.textInput });
-        input1?.focus();
-        clearTimeout(temp);
-      }, 500);
-
+  useEffect(() => {
+    setTimeout(() => {
+      const input1: any = document.getElementById('qlText');
+      if (input1) {
+        input1.value = '';
+        input1.innerHTML = '';
+        input1.focus();
+      }
+    }, 500);
     // window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  // const LightTooltip = withStyles((theme: Theme) => ({
-  //   tooltip: {
-  //     backgroundColor: theme.palette.common.white,
-  //     color: '#494949',
-  //     border: '1px solid #E0E0E0',
-  //     fontSize: 12,
-  //     margin: '2px 0'
-  //   },
-  // }))(Tooltip);
+  }, [toggleTabs, toggle.seg]); // Or whatever state indicates the DOM is ready
 
   const LightTooltipError = withStyles((theme: Theme) => ({
     tooltip: {

@@ -31,6 +31,9 @@ import Comments from "./Comments";
 import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
 import PlayArrowOutlinedIcon from '@material-ui/icons/PlayArrowOutlined';
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import TmTb from "./TmTb";
+import QueryLog from "./QueryLog";
+import LiveHelpOutlinedIcon from '@material-ui/icons/LiveHelpOutlined';
 
 
 interface IProps {
@@ -47,11 +50,16 @@ interface IProps {
     totalPages: any;
     rowsPerPage: any;
     setRowsPerPage: Function;
+    tbRowData: any;
+    actionState: any;
+    toggle: any;
+    setToggle: any;
+    toggleTabs: any
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage, tbRowData, actionState, toggle, setToggle, toggleTabs }: IProps) => {
     const classes = useStyles();
-    const [value, setValue] = useState("search");
+    const [value, setValue] = useState("tmtb");
     const { t } = useTranslation();
 
     const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
@@ -62,6 +70,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const [startY, setStartY] = useState(0);
     const [startHeight, setStartHeight] = useState(305); // initial height
     const [preventToggle, setPreventToggle] = useState(false); // New state to prevent toggle
+    const [qlInput, setQlInput] = useState("");
+    const [isEdit, setEdit] = React.useState(0);
 
     const { selectedObj } = useSelectedObj();
 
@@ -96,6 +106,15 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
             setExpanded(true);
         }
     }, [appState.concordSearch.text, appState.concordSearch.expanded]);
+
+    useEffect(() => {
+        if (toggle.seg != "") {
+            setExpanded(true);
+            setValue(toggle.seg);
+            setQlInput("");
+            setEdit(0);
+        }
+    }, [toggle.seg, toggleTabs]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
@@ -342,6 +361,38 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                         //     style: { backgroundColor: 'orange' }
                         // }}
                         >
+
+                            <Tab
+                                value="tmtb"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('tmtb')}>
+                                        {value === 'tmtb' ?
+                                            <img src="/assets/images/Simplification.svg" alt="tmtb" />
+                                            :
+                                            <img src="/assets/images/tmtb.svg" alt="tmtb" />
+                                        }
+
+                                        <span style={getTabLabelStyle('tmtb')}>
+                                            TM | TB
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("tmtb")}
+                            />
+
+                            <Tab
+                                value="queryLog"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('queryLog')}>
+                                        <LiveHelpOutlinedIcon fontSize="small" style={{ color: getTabStyle('queryLog').color }} />
+                                        <span style={getTabLabelStyle('queryLog')}>
+                                            Query Log
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("queryLog")}
+                            />
+
                             <Tab
                                 value="search"
                                 label={
@@ -412,6 +463,32 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                 </AccordionSummary>
                 <AccordionDetails className={classes.accordionDetails}>
                     <Box width="100%" pt={0}>
+                        <TmTb
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                            height={height}
+                            tbRowData={tbRowData}
+                            actionState={actionState}
+                        />
+
+                        <QueryLog
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                            height={height}
+                            toggle={toggle}
+                            setToggle={setToggle}
+                            qlInput={qlInput}
+                            setQlInput={setQlInput}
+                            isEdit={isEdit}
+                            setEdit={setEdit}
+                        />
+
                         <SearchTab
                             value={value}
                             appState={appState}
