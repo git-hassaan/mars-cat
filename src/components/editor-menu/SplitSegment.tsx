@@ -257,7 +257,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             <div
                                 className={`${classes.splittedChunks} chunks`}
                                 dangerouslySetInnerHTML={{
-                                    __html: renderTags(selectedObj?.selectedRow.source).replace(/<meta[^>]+>/g, ""),
+                                    __html: renderTags(selectedObj?.selectedRow.source, true).replace(/<meta[^>]+>/g, ""),
                                 }}
                             />
                         </Box>

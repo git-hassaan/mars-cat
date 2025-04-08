@@ -45,7 +45,7 @@ const getLanguageDirection = (str: string) => {
     }
 }
 
-export const renderTags = (codeText: string, lang: string = "") => {
+export const renderTags = (codeText: string, isTarget: boolean = false) => {
     if (typeof codeText === "undefined") {
         return "";
     }
@@ -55,7 +55,9 @@ export const renderTags = (codeText: string, lang: string = "") => {
 
 
     var baseUrl = process.env.REACT_APP_ENDPOINT;
-    const langDirection: any = getLanguageDirection(lang);
+
+    const tl: any = getQueryParam('tl');
+    const langDirection: any = getLanguageDirection(tl);
     const sl: any = localStorage.getItem('sl');
     const srcLangDirection: any = getLanguageDirection(sl);
 
@@ -67,7 +69,23 @@ export const renderTags = (codeText: string, lang: string = "") => {
     codeText = handleHtmlParsedTags(codeText);
 
     if (codeText.includes('{') && codeText.includes('}')) {
-        if (langDirection === "ltr" || langDirection === srcLangDirection) {
+        if (isTarget && langDirection !== srcLangDirection) {
+            codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
+                // Extract the numeric part inside curly braces and keep only the first three digits
+                const numericValue = p2.substring(0, 3);
+                // Replace the numeric part in the match with the modified value
+                const modifiedMatch = match.replace(p2, numericValue);
+                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1&rtl=1>`;
+            });
+
+            codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
+                // Extract the numeric part inside curly braces and keep only the first three digits
+                const numericValue = p2.substring(0, 3);
+                // Replace the numeric part in the match with the modified value
+                const modifiedMatch = match.replace(p2, numericValue);
+                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2&rtl=1>`;
+            });
+        } else {
             codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
                 // Extract the numeric part inside curly braces and keep only the first three digits
                 const numericValue = p2.substring(0, 3);
@@ -84,23 +102,41 @@ export const renderTags = (codeText: string, lang: string = "") => {
                 return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
             });
         }
-        else if (langDirection === "rtl") {
-            codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
-                // Extract the numeric part inside curly braces and keep only the first three digits
-                const numericValue = p2.substring(0, 3);
-                // Replace the numeric part in the match with the modified value
-                const modifiedMatch = match.replace(p2, numericValue);
-                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
-            });
 
-            codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
-                // Extract the numeric part inside curly braces and keep only the first three digits
-                const numericValue = p2.substring(0, 3);
-                // Replace the numeric part in the match with the modified value
-                const modifiedMatch = match.replace(p2, numericValue);
-                return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
-            });
-        }
+        // if (langDirection === "ltr" || langDirection === srcLangDirection) {
+        //     codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
+        //         // Extract the numeric part inside curly braces and keep only the first three digits
+        //         const numericValue = p2.substring(0, 3);
+        //         // Replace the numeric part in the match with the modified value
+        //         const modifiedMatch = match.replace(p2, numericValue);
+        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
+        //     });
+
+        //     codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
+        //         // Extract the numeric part inside curly braces and keep only the first three digits
+        //         const numericValue = p2.substring(0, 3);
+        //         // Replace the numeric part in the match with the modified value
+        //         const modifiedMatch = match.replace(p2, numericValue);
+        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
+        //     });
+        // }
+        // else if (langDirection === "rtl") {
+        //     codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
+        //         // Extract the numeric part inside curly braces and keep only the first three digits
+        //         const numericValue = p2.substring(0, 3);
+        //         // Replace the numeric part in the match with the modified value
+        //         const modifiedMatch = match.replace(p2, numericValue);
+        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
+        //     });
+
+        //     codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
+        //         // Extract the numeric part inside curly braces and keep only the first three digits
+        //         const numericValue = p2.substring(0, 3);
+        //         // Replace the numeric part in the match with the modified value
+        //         const modifiedMatch = match.replace(p2, numericValue);
+        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
+        //     });
+        // }
 
         codeText = codeText.replace(TAG.EMPTY_GLOBAL, function (match, p1, p2) {
             // Extract the numeric part inside curly braces and keep only the first three digits

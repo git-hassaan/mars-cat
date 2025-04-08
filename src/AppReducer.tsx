@@ -322,7 +322,7 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
 const appendTargetChild = (t: any, id: string | number, state: any) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
-    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue), state.selectedLanguage);
+    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue), true);
     // editor.innerHTML = "";
     // editor.appendChild(t);
   }
@@ -683,7 +683,7 @@ const showCode = (state: IAppState, action: IAction) => {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        editorHTML.innerHTML = renderTags(editorHTML.innerHTML, state.selectedLanguage);
+        editorHTML.innerHTML = renderTags(editorHTML.innerHTML, true);
       }
     });
   }
@@ -739,15 +739,15 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
 
           if (isTrackChanges) {
-            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>`;
-            row.target = updatedHtml + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>`;
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
+            row.target = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
           } else {
-            editorHTML.innerHTML = renderTags(row.source, state.selectedLanguage)
-            row.target = renderTags(row.source, state.selectedLanguage)
+            editorHTML.innerHTML = renderTags(row.source, true)
+            row.target = renderTags(row.source, true)
           }
 
         } else {
-          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>` : renderTags(row.source, state.selectedLanguage)
+          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source, true)}</ins>` : renderTags(row.source, true)
         }
 
         //   editorHTML = document.getElementById("custom-editor" + row.id);
@@ -812,7 +812,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
       if (editorHTML) {
-        editorHTML.innerHTML = renderTags(row.source, state.selectedLanguage);
+        editorHTML.innerHTML = renderTags(row.source, true);
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
@@ -1043,7 +1043,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
 
           const formattedText = withTags
-            ? renderTags(text, state.selectedLanguage)
+            ? renderTags(text, true)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
           if (isTrackChanges) {
@@ -1057,9 +1057,9 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
         } else if (from === "TB") {
           if (doc) {
-            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, state.selectedLanguage)}</ins>` : " " + doc.innerHTML + renderTags(text, state.selectedLanguage);
+            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : " " + doc.innerHTML + renderTags(text, true);
           } else {
-            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, state.selectedLanguage)}</ins>` : " " + row.target + renderTags(text, state.selectedLanguage);
+            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, true)}</ins>` : " " + row.target + renderTags(text, true);
           }
         }
         handlePropagation("fromTM", row);
@@ -1275,9 +1275,9 @@ const confirmData = (state: IAppState, action: IAction) => {
             );
 
             if (editorHTML && currentRow) {
-              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), state.selectedLanguage);
+              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), true);
             }
-            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), state.selectedLanguage) : row.target;
+            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), true) : row.target;
 
             if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
               matchingRow.tStatusValue = row.tStatusValue;
@@ -1309,7 +1309,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
             editorHTML.blur();
-            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), state.selectedLanguage);
+            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), true);
           }
           // else {
           //   row.target = row.target;

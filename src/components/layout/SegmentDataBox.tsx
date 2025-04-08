@@ -896,7 +896,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                                                                                 <div
                                                                                                     className={classes.sourceText}
                                                                                                     dangerouslySetInnerHTML={{
-                                                                                                        __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText), headerData?.sl?.code),
+                                                                                                        __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText), false),
                                                                                                     }}
                                                                                                 />
                                                                                             </Typography>
@@ -910,7 +910,7 @@ const SegmentDataBox = ({ headerData, appDispatch, appState, toggle, setToggle, 
                                                                                                 <Box className={`${classes.textStyles} panelFont`}>
                                                                                                     <div className={classes.boldTarget}
                                                                                                         dangerouslySetInnerHTML={{
-                                                                                                            __html: renderTags(row.translatedText, appState.selectedLanguage),
+                                                                                                            __html: renderTags(row.translatedText, true),
                                                                                                         }}
                                                                                                     />
                                                                                                 </Box>

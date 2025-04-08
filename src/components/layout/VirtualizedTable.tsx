@@ -615,7 +615,7 @@ const VirtualizedTable = ({
                                                                 ...(getLanguageStyle(headerData?.sl?.code).direction === 'rtl' ? { marginRight: 10 } : {})
                                                             }}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: markXMLTags(renderTags(row.source, headerData?.sl?.code)),
+                                                                __html: markXMLTags(renderTags(row.source, false)),
                                                             }}
                                                         />
                                                         {hoveredRowId === row.id && (
@@ -824,7 +824,7 @@ const VirtualizedTable = ({
                                                         <span className={classes.spanStyle}
                                                             style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))), appState.selectedLanguage),
+                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))), true),
                                                             }}
                                                         />
                                                     </TableCell>
