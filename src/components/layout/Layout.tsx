@@ -48,6 +48,9 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 	searchedId, GetFileProgress }: IProps) => {
 
 	const { selectedObj, handleSelect } = useSelectedObj();
+
+	const [toggleTabs, setToggleTabs] = useState(false);
+
 	const classes = useStyles({});
 
 	useEffect(() => {
@@ -68,14 +71,10 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 
 	const isReadOnly = getQueryParam('ro')
 
-
-
-	// const [expanded, setExpanded] = useState(false);
-
 	return (
 		<Box px={3}>
 			<Grid container spacing={4}>
-				<Grid item xs={8} style={{ padding: '16px 16px 0 16px', marginBottom: expanded ? '0' : '0' }}>
+				<Grid item xs={12} style={{ padding: '16px 16px 0 16px', marginBottom: expanded ? '0' : '0' }}>
 
 					{/*QE: {appState.searchFilters?.queryExecute?'true':'false'}*/}
 
@@ -107,11 +106,13 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						tmInProgress={tmInProgress}
 						searchedId={searchedId}
 						GetFileProgress={GetFileProgress}
+						toggleTabs={toggleTabs}
+						setToggleTabs={setToggleTabs}
 					/>
 
 				</Grid>
 
-				<Grid item xs={4} style={{ padding: '16px 16px 0 16px' }}>
+				{/* <Grid item xs={4} style={{ padding: '16px 16px 0 16px' }}>
 					<SegmentDataBox
 						appDispatch={appDispatch}
 						appState={appState}
@@ -121,12 +122,10 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						headerData={headerData}
 						actionState={actionState}
 					/>
-					{/* <CommentBox /> */}
-					{/* <StyleGuideBox /> */}
-					{/* <QAReport /> */}
-				</Grid>
+					
+				</Grid> */}
 
-				<Grid item xs={8} className={classes.bottomGrid} style={{
+				<Grid item xs={12} className={classes.bottomGrid} style={{
 					bottom: 0,
 					position: 'fixed',
 					left: 0,
@@ -147,6 +146,11 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							totalPages={totalPages}
 							rowsPerPage={rowsPerPage}
 							setRowsPerPage={setRowsPerPage}
+							tbRowData={tbRowData}
+							actionState={actionState}
+							toggle={toggle}
+							setToggle={setToggle}
+							toggleTabs={toggleTabs}
 						/>
 						: ''}
 				</Grid>
