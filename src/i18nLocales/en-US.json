@@ -308,6 +308,7 @@
         "error": "Error",
         "reply": "Reply",
         "replace": "Replace",
+        "search": "Search",
         "segment": "Segment",
         "segments": "Segments",
         "addTerm": "Add Term",

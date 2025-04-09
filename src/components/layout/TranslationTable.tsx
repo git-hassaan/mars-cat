@@ -229,9 +229,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   // Adjust containerHeight based on expandReplace flag
   const adjustedContainerHeight = useMemo(() => {
-    return appState.expandReplace ? containerHeight - 46 : containerHeight;
-  }, [appState.expandReplace, containerHeight]);
-
+    return (appState.expandReplace || appState.expandSearch) ? containerHeight - 46 : containerHeight;
+  }, [appState.expandReplace, appState.expandSearch, containerHeight]);
 
   const visibleCount = useMemo(() => Math.ceil(adjustedContainerHeight / rowHeight), [adjustedContainerHeight, rowHeight]);
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
@@ -2688,7 +2687,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           loadingReplace
         )}
 
-        <Divider />
+        {appState.expandSearch === true &&
+          <Divider />
+        }
 
         {notifications && notifications
           .filter((notif) => notif.condition)

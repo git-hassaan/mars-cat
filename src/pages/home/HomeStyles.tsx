@@ -735,8 +735,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             '& .MuiAccordionSummary-root': {
                 padding: '0 12px 0 0 !important',
                 minHeight: '0 !important',
-                borderBottom: 'none',
-                borderTop: 'none',
+                borderBottom: 'none !important',
+                borderTop: 'none !important',
+                display: 'flex',
+                justifyContent: 'space-between'
             },
             '& .MuiAccordionSummary-content': {
                 margin: '0 !important'
@@ -780,7 +782,7 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         bottomGrid: {
             paddingLeft: '24px !important',
-            paddingRight: '19px !important',
+            paddingRight: '24px !important',
             paddingBottom: '0!important'
         },
         hideCursor: {

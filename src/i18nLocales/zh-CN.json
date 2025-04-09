@@ -308,6 +308,7 @@
         "error": "cn-Error",
         "reply": "cn-Reply",
         "replace": "cn-Replace",
+        "search": "cn-Search",
         "segment": "cn-Segment",
         "segments": "cn-Segments",
         "addTerm": "cn-Add Term",

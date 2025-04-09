@@ -8,9 +8,11 @@ export const useStyles = makeStyles((theme: Theme) =>
                 minHeight: 'auto',
                 borderBottom: '3px solid #F77D3D',
                 borderTop: '3px solid #c5c5c5',
+                padding: '0px 30px',
             },
             '& .MuiAccordionSummary-content': {
-                margin: 0
+                margin: 0,
+                display: 'contents'
             },
             '& .MuiAppBar-root': {
                 backgroundColor: 'transparent',
@@ -25,6 +27,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         expandIcon: {
             color: '#00000099',
+        },
+        expandIconStyle: {
+            padding: '6px !important',
         },
         accordionSummary: {
             backgroundColor: '#A6A6A6',
@@ -244,8 +249,8 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         pagination: {
             display: 'flex',
-            justifyContent: 'center !important',
-            alignItems: 'center'
+            // justifyContent: 'center !important',
+            alignItems: 'center',
         },
         paginationBtn: {
             display: 'flex',
@@ -273,13 +278,13 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
         },
         root: {
-            padding: '10px 0 10px 0',
+            // padding: '10px 0 10px 0',
             // backgroundColor: 'white',
-            boxShadow: '0px -2px 4px rgba(0.1, 0, 0, 0.2)',
-            '& > *': {
-                display: 'flex',
-                justifyContent: 'center'
-            },
+            // boxShadow: '0px -2px 4px rgba(0.1, 0, 0, 0.2)',
+            // '& > *': {
+            //     display: 'flex',
+            //     justifyContent: 'center'
+            // },
         },
         idCell: {
             padding: "15px",
@@ -288,6 +293,21 @@ export const useStyles = makeStyles((theme: Theme) =>
         typeCell: {
             padding: "15px",
             wordBreak: 'normal'
+        },
+        tabs: {
+            '& .MuiTab-root': {
+                minWidth: '125px !important',
+                padding: '6px !important'
+            },
+            '& .MuiTabs-flexContainer': {
+                display: 'flex',
+                justifyContent: 'flex-start',
+                alignItems: 'center'
+            }
+        },
+        tabIcon: {
+            width: '18px',
+            heiight: '18px'
         }
     }),
 );

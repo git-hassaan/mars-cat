@@ -62,6 +62,7 @@ export interface IAppState {
   hitTrackChanges: any;
   translationDataLoading: any;
   expandReplace: any;
+  expandSearch: any;
   segmentFilters: any;
   currentUser: any;
   projectSettings: any;

@@ -44,6 +44,7 @@ export const initialState: IAppState = {
   hitTrackChanges: 0,
   translationDataLoading: true,
   expandReplace: false,
+  expandSearch: false,
   segmentFilters: {},
   currentUser: {},
   projectSettings: [],
@@ -113,6 +114,11 @@ const setTranslationDataLoading = (state: IAppState, action: IAction) => {
 
 const setExpandReplace = (state: IAppState, action: IAction) => {
   state.expandReplace = action?.payload;
+  return { ...state };
+};
+
+const setExpandSearch = (state: IAppState, action: IAction) => {
+  state.expandSearch = action?.payload;
   return { ...state };
 };
 
@@ -1858,6 +1864,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setTranslationDataLoading(state, action);
     case "REPLACE":
       return setExpandReplace(state, action);
+    case "SEARCH":
+      return setExpandSearch(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
     case "UPDATE_LOCK_STATUS":

@@ -4,6 +4,7 @@ import { ISegment } from "src/interfaces";
 export interface IState {
     trackChanges: boolean;
     replace: boolean;
+    search: boolean;
     basic: any;
     common: any;
     advance: any;
@@ -18,6 +19,7 @@ interface IAction {
 export const intialState: IState = {
     trackChanges: false,
     replace: false,
+    search: false,
     showWhiteSpace: false,
     basic: [
         {
@@ -336,6 +338,12 @@ const toggleReplace = (state: IState, action: IAction) => {
     return replace;
 };
 
+const toggleSearch = (state: IState, action: IAction) => {
+    let search = !state.search;
+    state.search = action?.payload;
+    return search;
+};
+
 const insTagAction = (parent: any, act: IAction) => {
     let rowIns: any = parent.querySelectorAll('ins,u');
     let { type } = act;
@@ -451,6 +459,11 @@ const ActionReducer = (state: IState, action: IAction) => {
             return {
                 ...state,
                 replace: toggleReplace(state, action)
+            };
+        case 'SEARCH':
+            return {
+                ...state,
+                search: toggleSearch(state, action)
             };
         case 'WHITE_SPACES':
             return {
