@@ -366,7 +366,7 @@ const ActionWraper = ({
       'VERIFY',
     ];
 
-    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "VERIFY") {
+    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "SEARCH" && val !== "VERIFY") {
       setMenuItemClicked(val);
     }
 
@@ -888,7 +888,9 @@ const ActionWraper = ({
                       || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "UNDO" && (appState.undoHistory.length === 0))
-                      || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
+                      || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false
+                    || (item.type === "REPLACE" && (!appState.expandSearch))
+                    }
                     onMouseLeave={() => setIsHover(false)}
                     id={
                       item.type === "WHITE_SPACES"
@@ -920,7 +922,12 @@ const ActionWraper = ({
                         : ""
                       }
                                       ${item.type === "REPLACE" &&
-                        appState.expandReplace
+                        appState.expandReplace && appState.expandSearch
+                        ? classes.activeBtn
+                        : ""
+                      }
+                        ${item.type === "SEARCH" &&
+                        appState.expandSearch
                         ? classes.activeBtn
                         : ""
                       }
@@ -940,7 +947,7 @@ const ActionWraper = ({
                           || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                           || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
                           || (item.type === "UNDO" && (appState.undoHistory.length === 0))
-                          || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
+                          || (item.type === "REDO" && appState.redoHistory.length === 0) || (item.type === "REPLACE" && (!appState.expandSearch)) ? 0.5 : 1
                       }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
                         {item.icon}
                         <Typography variant="body2">

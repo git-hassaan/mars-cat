@@ -195,7 +195,7 @@ const SearchTab = ({ value, appState, appDispatch, headerData, expanded, height 
     return (
         <TabPanel value={value} index="search">
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
-                <Box className={classes.typeRadioWrap} mt={2} mb={2} ml={1}>
+                <Box className={classes.typeRadioWrap} mt={2} mb={2} ml={3}>
                     <FormControl>
                         <RadioGroup
                             name="type"

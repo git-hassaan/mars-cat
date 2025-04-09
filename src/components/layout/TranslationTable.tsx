@@ -172,7 +172,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // Function to calculate the height dynamically
   const calculateHeight = () => {
     // Example: Subtracting 100px for any margin, padding, or other offsets
-    const calculatedHeight = window.innerHeight - 100;
+    const calculatedHeight = window.innerHeight;
     setBoxHeight(calculatedHeight);
   };
 
@@ -228,10 +228,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [expanded, visibleNotifications, appState.selectedService.isAssigned, isReadOnly, boxHeight, notificationHeightAdjustment]);
 
   // Adjust containerHeight based on expandReplace flag
-  const adjustedContainerHeight = useMemo(() => {
-    return appState.expandReplace ? containerHeight - 46 : containerHeight;
-  }, [appState.expandReplace, containerHeight]);
+  const adjustedContainerHeight: any = useMemo(() => {
+    if (appState.expandReplace) {
+      return (appState.expandReplace) ? containerHeight - 134 : containerHeight;
+    }
+    else if (appState.expandSearch) {
+      return (appState.expandReplace || appState.expandSearch) ? containerHeight - 90 : containerHeight;
+    }
+    else {
+      return containerHeight;
+    }
 
+  }, [appState.expandReplace, appState.expandSearch, containerHeight]);
 
   const visibleCount = useMemo(() => Math.ceil(adjustedContainerHeight / rowHeight), [adjustedContainerHeight, rowHeight]);
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
@@ -2688,7 +2696,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           loadingReplace
         )}
 
-        <Divider />
+        {appState.expandSearch === true &&
+          <Divider />
+        }
 
         {notifications && notifications
           .filter((notif) => notif.condition)

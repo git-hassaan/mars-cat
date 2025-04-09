@@ -1,4 +1,5 @@
 import * as Icons from 'src/material-ui';
+import SearchOutlinedIcon from '@material-ui/icons/SearchOutlined';
 import { MdSubscript, MdSuperscript } from 'react-icons/md';
 import { TfiAngleDoubleDown } from "react-icons/tfi";
 import '../../../src/App.css';
@@ -92,6 +93,7 @@ const ButtonsList: any = [
             { name: 'editorMenu.rejectPageChanges', type: 'REJECT_CHANGES' },
         ]
     }],
+    [{ name: 'common.search', icon: <SearchOutlinedIcon />, type: 'SEARCH' }],
     [{ name: 'common.replace', icon: <Icons.ListSearchIcon />, type: 'REPLACE' }],
     [{ name: 'verify.title', icon: <Icons.VerifyChangesIcon />, type: 'VERIFY' }],
     [{

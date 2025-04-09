@@ -10,7 +10,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             width: '100%',
             borderRadius: '4px 4px 0 0',
             height: 'auto',
-            padding: 0,
+            padding: '0px !importnat',
             cursor: 'auto',
             '& .content': {
                 fontSize: 13,
@@ -76,6 +76,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         qlAccordian: {
             width: '100%',
             cursor: 'auto',
+            '& .MuiAccordionSummary-root': {
+                padding: '0 !important'
+            }
         },
         qlAccordianDetail: {
             padding: 0,

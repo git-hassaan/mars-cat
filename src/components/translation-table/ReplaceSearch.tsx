@@ -66,116 +66,118 @@ const ReplaceBody = (
     }
 
     return (
-        <Box id="replace-search" p={3} display="flex" justifyContent="flex-end" alignItems={'flex-start'}>
-            {/*<Box className={classes.searchIcon} mr={2.75}>*/}
-            {/*<Icons.ListSearchIcon className="custom_icon" />*/}
-            {/*</Box>*/}
-            <Box className={classes.fieldWrap} display={'flex'} justifyContent={'flex-end'} alignItems={'flex-end'} position="relative">
-                <Box display="flex" justifyContent={'space-between'} style={{ minWidth: '100%' }}>
-                    <TextField
-                        className={classes.searchFields}
-                        id='searchSourceText'
-                        variant="outlined"
-                        size="small"
-                        placeholder={t("translationTable.source") as any}
-                        onChange={searchSourceText}
-                        // onFocus={searchSourceText}
-                        value={value}
-                        disabled={appState.selectedService.isAssigned === 1 ? false : true}
-                    />
-
-                    <TextField
-                        className={classes.searchFields}
-                        id='searchTargetText'
-                        variant="outlined"
-                        size="small"
-                        onChange={searchTargetText}
-                        // onFocus={searchTargetText}
-                        placeholder={t("translationTable.target") as any}
-                        value={targetValue}
-                        disabled={appState.selectedService.isAssigned === 1 ? false : true}
-                    />
-                </Box>
-
-                {appState.expandReplace === true ?
-                    <>
-                        <TextField
-                            className={`${classes.replaceWithField} ${classes.searchFields}`}
-                            variant="outlined"
-                            size="small"
-                            placeholder={t("translationTable.replaceWith") as any}
-                            onChange={replaceText}
-                            value={replaceValue}
-                            disabled={appState.selectedService.isAssigned === 1 ? false : true}
-                        />
-
-                        <Box position="absolute" bottom={0} right={-220}>
-                            <Button
+        <>
+            {appState.expandSearch === true &&
+                <Box id="replace-search" p={3} display="flex" justifyContent="flex-end" alignItems={'flex-start'}>
+                    {/*<Box className={classes.searchIcon} mr={2.75}>*/}
+                    {/*<Icons.ListSearchIcon className="custom_icon" />*/}
+                    {/*</Box>*/}
+                    <Box className={classes.fieldWrap} display={'flex'} justifyContent={'flex-end'} alignItems={'flex-end'} position="relative">
+                        <Box display="flex" justifyContent={'space-between'} style={{ minWidth: '100%' }}>
+                            <TextField
+                                className={classes.searchFields}
+                                id='searchSourceText'
+                                variant="outlined"
                                 size="small"
-                                variant="contained"
-                                color="primary"
-                                className={classes.replaceBtn}
-                                disabled={disabledReplaceButtons}
-                                onClick={handleReplaceWith}
-                            >
-                                {t("common.replace")}
-                            </Button>
-
-                            <Button
-                                size="small"
-                                variant="contained"
-                                color="primary"
-                                className={classes.replaceBtn}
-                                disabled={disabledReplaceButtons}
-                                onClick={handleReplaceAll}
-                            >
-                                {t("translationTable.replaceAll")}
-                            </Button>
-
-
-                        </Box>
-                        <Box position="absolute" bottom={-10} right={-280}>
-                            {loadingReplace ? <CircularProgress disableShrink /> : ''}
-                        </Box>
-                    </>
-                    : ''
-                }
-            </Box>
-
-            <Box height={48} ml={3} mt={-1} display="flex">
-                <LightTooltip
-                    title={t("translationTable.caseSensitive") as any}
-                    placement="bottom"
-                    disableHoverListener={appState.selectedService.isAssigned !== 1}
-                >
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={caseSensitive}
-                                onChange={handleCaseCheck}
-                                name="caseSensitive"
-                                size="small"
-                                disabled={appState.selectedService.isAssigned !== 1}
-                                style={{ opacity: appState.selectedService.isAssigned === 1 ? 1 : 0.6 }}
+                                placeholder={t("translationTable.source") as any}
+                                onChange={searchSourceText}
+                                // onFocus={searchSourceText}
+                                value={value}
+                                disabled={appState.selectedService.isAssigned === 1 ? false : true}
                             />
-                        }
-                        label="Aa"
-                    />
-                </LightTooltip>
 
-                <LightTooltip
-                    title={t("translationTable.searchSegments") as any}
-                    placement="bottom"
-                    disableHoverListener={!notSearchButtonDisabled()}
-                >
-                    <span style={{ display: 'inline-flex' }}>
-                        <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={!notSearchButtonDisabled()}>
-                            <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b', opacity: notSearchButtonDisabled() ? 1 : 0.6 }} />
-                        </IconButton>
-                    </span>
-                </LightTooltip>
-                {/*onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}*/}
-                {/* {(value || targetValue) ? (
+                            <TextField
+                                className={classes.searchFields}
+                                id='searchTargetText'
+                                variant="outlined"
+                                size="small"
+                                onChange={searchTargetText}
+                                // onFocus={searchTargetText}
+                                placeholder={t("translationTable.target") as any}
+                                value={targetValue}
+                                disabled={appState.selectedService.isAssigned === 1 ? false : true}
+                            />
+                        </Box>
+
+                        {appState.expandReplace === true ?
+                            <>
+                                <TextField
+                                    className={`${classes.replaceWithField} ${classes.searchFields}`}
+                                    variant="outlined"
+                                    size="small"
+                                    placeholder={t("translationTable.replaceWith") as any}
+                                    onChange={replaceText}
+                                    value={replaceValue}
+                                    disabled={appState.selectedService.isAssigned === 1 ? false : true}
+                                />
+
+                                <Box position="absolute" bottom={0} right={-220}>
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        color="primary"
+                                        className={classes.replaceBtn}
+                                        disabled={disabledReplaceButtons}
+                                        onClick={handleReplaceWith}
+                                    >
+                                        {t("common.replace")}
+                                    </Button>
+
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        color="primary"
+                                        className={classes.replaceBtn}
+                                        disabled={disabledReplaceButtons}
+                                        onClick={handleReplaceAll}
+                                    >
+                                        {t("translationTable.replaceAll")}
+                                    </Button>
+
+
+                                </Box>
+                                <Box position="absolute" bottom={-10} right={-280}>
+                                    {loadingReplace ? <CircularProgress disableShrink /> : ''}
+                                </Box>
+                            </>
+                            : ''
+                        }
+                    </Box>
+
+                    <Box height={48} ml={3} mt={-1} display="flex">
+                        <LightTooltip
+                            title={t("translationTable.caseSensitive") as any}
+                            placement="bottom"
+                            disableHoverListener={appState.selectedService.isAssigned !== 1}
+                        >
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={caseSensitive}
+                                        onChange={handleCaseCheck}
+                                        name="caseSensitive"
+                                        size="small"
+                                        disabled={appState.selectedService.isAssigned !== 1}
+                                        style={{ opacity: appState.selectedService.isAssigned === 1 ? 1 : 0.6 }}
+                                    />
+                                }
+                                label="Aa"
+                            />
+                        </LightTooltip>
+
+                        <LightTooltip
+                            title={t("translationTable.searchSegments") as any}
+                            placement="bottom"
+                            disableHoverListener={!notSearchButtonDisabled()}
+                        >
+                            <span style={{ display: 'inline-flex' }}>
+                                <IconButton onClick={handleSearchFilters} style={{ width: 50 }} disabled={!notSearchButtonDisabled()}>
+                                    <Icons.ListSearchIcon className="custom_icon" style={{ width: 50, color: '#ff700b', opacity: notSearchButtonDisabled() ? 1 : 0.6 }} />
+                                </IconButton>
+                            </span>
+                        </LightTooltip>
+                        {/*onMouseUp={() => handleBothSearches([".sourceText", ".targetText"], [value, targetValue], markOption)}*/}
+                        {/* {(value || targetValue) ? (
                     <LightTooltip title={t("translationTable.refreshSegments") as any} placement="bottom">
                         <IconButton onClick={handleSearchFilters} >
                             <Icons.CachedRoundedIcon />
@@ -186,37 +188,39 @@ const ReplaceBody = (
                         <Icons.CachedRoundedIcon style={{ color: "#c5c5c5" }} />
                     </IconButton>
                 )} */}
-                <LightTooltip
-                    title={t("translationTable.removeAllFilters") as any}
-                    placement="bottom"
-                    disableHoverListener={appState.selectedService.isAssigned !== 1}
-                >
-                    <span style={{ display: 'inline-flex' }}>
-                        <IconButton onClick={handleClearFilters} style={{ width: 48 }} disabled={appState.selectedService.isAssigned !== 1}>
-                            <Icons.CleanIcon className="custom_icon" style={{ opacity: appState.selectedService.isAssigned === 1 ? 1 : 0.6 }}
-                            />
-                        </IconButton>
-                    </span>
-                </LightTooltip>
-                {appState.searchCounts && appState.searchCounts.total && (value || targetValue !== "") ? (
-                    <Box p={2} color={"#7f7f7f"}>
-                        {t("translationTable.found")}:
-                        <span
-                            style={{
-                                marginLeft: "4px",
-                                color: "#7f7f7f",
-                                fontWeight: "bold",
-                            }}
+                        <LightTooltip
+                            title={t("translationTable.removeAllFilters") as any}
+                            placement="bottom"
+                            disableHoverListener={appState.selectedService.isAssigned !== 1}
                         >
-                            {appState.searchCounts?.total}
-                        </span>
+                            <span style={{ display: 'inline-flex' }}>
+                                <IconButton onClick={handleClearFilters} style={{ width: 48 }} disabled={appState.selectedService.isAssigned !== 1}>
+                                    <Icons.CleanIcon className="custom_icon" style={{ opacity: appState.selectedService.isAssigned === 1 ? 1 : 0.6 }}
+                                    />
+                                </IconButton>
+                            </span>
+                        </LightTooltip>
+                        {appState.searchCounts && appState.searchCounts.total && (value || targetValue !== "") ? (
+                            <Box p={2} color={"#7f7f7f"}>
+                                {t("translationTable.found")}:
+                                <span
+                                    style={{
+                                        marginLeft: "4px",
+                                        color: "#7f7f7f",
+                                        fontWeight: "bold",
+                                    }}
+                                >
+                                    {appState.searchCounts?.total}
+                                </span>
+                            </Box>
+                        )
+                            : (
+                                <Box p={2} color={"#7f7f7f"}></Box>
+                            )}
                     </Box>
-                )
-                    : (
-                        <Box p={2} color={"#7f7f7f"}></Box>
-                    )}
-            </Box>
-        </Box >
+                </Box >
+            }
+        </>
     );
 };
 

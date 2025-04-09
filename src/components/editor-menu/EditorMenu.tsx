@@ -263,6 +263,9 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
     else if (type === "REPLACE") {
       appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
     }
+    else if (type === "SEARCH") {
+      appDispatch({ type: "SEARCH", payload: appState.expandSearch ? false : true });
+    }
     else {
       actionDispatch({ type: type, payload: appState.formatter });
 
