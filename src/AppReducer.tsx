@@ -118,6 +118,9 @@ const setExpandReplace = (state: IAppState, action: IAction) => {
 };
 
 const setExpandSearch = (state: IAppState, action: IAction) => {
+  if (!action.payload) {
+    state.expandReplace = action?.payload;
+  }
   state.expandSearch = action?.payload;
   return { ...state };
 };
