@@ -2191,7 +2191,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState, toggleTabs, setToggleTabs)
     }
     else {
       event.preventDefault();
@@ -2670,6 +2670,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           headerData={headerData}
           setMTAlert={setMTAlert}
           actionState={actionState}
+          toggleTabs={toggleTabs}
+          setToggleTabs={setToggleTabs}
+
+
         />
       ) : (
         ""
@@ -2835,6 +2839,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           fileProgress={fileProgress}
           renderLock={renderLock}
           setIsLocked={setIsLocked}
+          toggleTabs={toggleTabs}
+          setToggleTabs={setToggleTabs}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}
