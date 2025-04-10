@@ -305,6 +305,7 @@
     },
     "common": {
         "copy": "cn-Copy",
+        "clear": "cn-Clear",
         "error": "cn-Error",
         "reply": "cn-Reply",
         "replace": "cn-Replace",
@@ -321,6 +322,13 @@
         "targetSame": "cn-Target Same as Source",
         "clearTranslation": "cn-Clear Translation",
         "machineTranslation": "cn-Machine Translation",
-        "copySourceToTarget": "cn-Copy Source to Target"
+        "copySourceToTarget": "cn-Copy Source to Target",
+        "confirmSegments": "cn-Confirm",
+        "preTranslation": "cn-Pre-translation",
+        "trackChanges": "cn-Track Changes",
+        "search": "cn-Search",
+        "replace": "cn-Replace",
+        "allSegments": "cn-Segment Filtering",
+        "batchTasks": "cn-Batch Tasks"
     }
 }
