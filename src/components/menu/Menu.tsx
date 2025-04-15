@@ -23,7 +23,8 @@ import React from "react";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 
 
-const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment, getCurrentSegment, setPasteAlert, headerData, setMTAlert, actionState }: any) => {
+const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment,
+  getCurrentSegment, setPasteAlert, headerData, setMTAlert, actionState, toggleTabs, setToggleTabs }: any) => {
   const classes = useStyles({});
   const { selectedObj } = useSelectedObj();
 
@@ -536,7 +537,9 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       type: "ADD_NEW_TERM",
       payload: { flag, text },
     });
-    setToggle({ seg: "tm|tb", id: '', textInput: '' });
+
+    setToggleTabs(!toggleTabs);
+    setToggle({ seg: "tmtb", id: '', textInput: '' });
 
     if (flag === "t") {
       let tbTarget = document.getElementById("tbTarget");

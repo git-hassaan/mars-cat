@@ -199,12 +199,22 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
             const replaceDiv = document.getElementById("replace-search");
             if (replaceDiv) {
                 const replaceDivRect = replaceDiv.getBoundingClientRect();
-                const replaceDivTop = replaceDivRect.bottom - 37;
+                const replaceDivTop = replaceDivRect.bottom;
                 const newHeight = startHeight + (startY - e.clientY);
                 const allowedMaxHeight = window.innerHeight - replaceDivTop;
                 const calculatedHeight = Math.max(304, Math.min(allowedMaxHeight, newHeight));
 
                 setHeight(calculatedHeight);
+            } else {
+                const virtualizedTable = document.getElementById("virtualized-table");
+                if (virtualizedTable) {
+                    const virtualizedTableRect = virtualizedTable.getBoundingClientRect();
+                    const virtualizedTableTop = virtualizedTableRect.top;
+                    const newHeight = startHeight + (startY - e.clientY);
+                    const allowedMaxHeight = window.innerHeight - virtualizedTableTop;
+                    const calculatedHeight = Math.max(304, Math.min(allowedMaxHeight, newHeight));
+                    setHeight(calculatedHeight);
+                }
             }
         }
         setPreventToggle(true);

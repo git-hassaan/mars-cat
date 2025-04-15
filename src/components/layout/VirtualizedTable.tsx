@@ -17,44 +17,15 @@ import { flushSync } from "react-dom";
 // Custom Functions 
 
 const VirtualizedTable = ({
-    translationData,
-    startIndex, endIndex, rowHeight,
-    containerHeight, totalHeight,
-    // setTranslationData, 
-    // previousTarget,
-    //  value, 
-    // targetValue,
-    actionState,
-    appState,
-    appDispatch,
-    handlePropagation,
-    load,
-    lastFocusedRow,
-    changedRows,
-    save,
-    saveErrors,
-    handleBothSearches, handleFocus,
-    setPreviusTarget, restrictSave, setRestrictSave,
-    onSaveSegments, setLastFocusedRow,
-    handleTrackChange, TargetKeyDown, flag,
-    menuData,
-    // setOpen,
-    setToggle,
-    mergeSegment, getCurrentSegment,
-    setNotConfirmed, headerData, setMTAlert,
-    changeTab, setTempPage, checkDraft, handleInput,
-    containerRef, setLock, handlePasteText,
-    handleFocusStatusCell,
-    multipleSelection,
-    preventInput, getSegmentTitle,
-    handleContextMenu,
-    handleFocusInfo, handleFocusRowId,
-    handleFocusSource, handleTargetClick,
-    handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    expanded,
-    setValue,
-    setTargetValue,
-    renderLock, setIsLocked }: any) => {
+    translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
+    appDispatch, handlePropagation, load, lastFocusedRow, changedRows, save, saveErrors, handleBothSearches,
+    handleFocus, setPreviusTarget, restrictSave, setRestrictSave, onSaveSegments, setLastFocusedRow,
+    handleTrackChange, TargetKeyDown, flag, menuData, setToggle, mergeSegment, getCurrentSegment,
+    setNotConfirmed, headerData, setMTAlert, changeTab, setTempPage, checkDraft, handleInput,
+    containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
+    getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
+    handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
+    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs }: any) => {
 
     const classes = useStyles({});
 
@@ -671,8 +642,12 @@ const VirtualizedTable = ({
                                                             <Box>
                                                                 {row.isLocked === true
                                                                     ? GetIcon(classes, "lock", "")
-                                                                    :
-                                                                    GetIcon(classes, row.state, row?.tStatusValue)}
+                                                                    : row.state === 'unconfirmed' ?
+                                                                        <LightTooltip placement="bottom" title={'Blank Translation'}>
+                                                                            {GetIcon(classes, row.state, row?.tStatusValue)}
+                                                                        </LightTooltip>
+                                                                        :
+                                                                        GetIcon(classes, row.state, row?.tStatusValue)}
                                                             </Box>
 
                                                             {/* Conditionally render the loading icon */}
@@ -766,7 +741,7 @@ const VirtualizedTable = ({
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
                                                             TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState)
+                                                                setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState, toggleTabs, setToggleTabs)
                                                         }}
                                                         onClick={(e: any) => {
                                                             // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {

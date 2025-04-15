@@ -18,7 +18,9 @@ const TargetKeyDown = (
   setValue: Function,
   setTargetValue: Function,
   setTempPage: Function,
-  actionState: any
+  actionState: any,
+  toggleTabs: any,
+  setToggleTabs: any
 ) => {
 
   var code = event?.keyCode;
@@ -435,7 +437,8 @@ const TargetKeyDown = (
       type: "ADD_NEW_TERM",
       payload: { flag, text },
     });
-    setToggle({ seg: "tm|tb", id: '', textInput: '' });
+    setToggleTabs(!toggleTabs);
+    setToggle({ seg: "tmtb", id: '', textInput: '' });
   }
 
   // Add Notes in Query Log (Alt + M)
