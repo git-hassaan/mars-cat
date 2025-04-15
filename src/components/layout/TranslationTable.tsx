@@ -12,7 +12,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Typography
+  Typography,
+  Link
 } from "@material-ui/core";
 
 import { withStyles, Theme } from '@material-ui/core/styles';
@@ -2638,6 +2639,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setTranslationData(tableData);
   };
 
+  const jobPageURL = process.env.REACT_APP_JOBS_ENDPOINT;
+  let role: any = getQueryParam('role');
+
   if (error) {
     console.log('error ==>', error?.message);
 
@@ -2729,10 +2733,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               <Typography
                 style={{
                   fontSize: "12px",
-                  textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none"
+                  textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
                 }}
               >
-                {notif.text}
+                {notif.key === "dispatchJob" ?
+                  <>
+                    Please return to the job details page on {" "}
+                    {(jobPageURL && getQueryParam('role') !== "PM" && isReadOnly === "0") ?
+                      <Link style={{ color: "#4949ce", textDecoration: "underline" }} href={jobPageURL + getQueryParam('jobId')}>MarsCloud</Link>
+                      :
+                      'MarsCloud'
+                    }
+                    {" "}to deliver this job.
+                  </>
+                  : notif.text}
               </Typography>
               <IconButton
                 size="small"

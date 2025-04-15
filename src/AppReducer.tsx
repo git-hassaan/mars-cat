@@ -1203,6 +1203,19 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
       }
       handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
 
+      setTimeout(() => {
+        const doc = document.getElementById('custom-editor' + nextSegment.id);
+        if (doc) {
+          doc.focus();
+          const range = document.createRange();
+          const sel = window.getSelection();
+          range.selectNodeContents(doc);
+          range.collapse(false); // move cursor to end
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        }
+      }, 500)
+
       break;
     }
 
@@ -1276,6 +1289,14 @@ const confirmData = (state: IAppState, action: IAction) => {
           );
           matchingRows.forEach((matchingRow: any) => {
 
+            let segmentDoc: any = document.getElementById("custom-editor" + matchingRow.id);
+            let unconfirmed = false;
+            if (matchingRow.target.trim() === '' || (segmentDoc && convertImgToAlt(segmentDoc?.textContent) === '')) {
+              unconfirmed = true;
+            } else {
+              unconfirmed = false;
+            }
+
             // if (row.id !== matchingRow.id) {
             matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
@@ -1313,7 +1334,16 @@ const confirmData = (state: IAppState, action: IAction) => {
 
         }
         else {
-          row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+          let segmentDoc: any = document.getElementById("custom-editor" + row.id);
+          let unconfirmed = false;
+
+          if (row.target.trim() === '' || (segmentDoc && convertImgToAlt(segmentDoc?.textContent) === '')) {
+            unconfirmed = true;
+          } else {
+            unconfirmed = false;
+          }
+
+          row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
           let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
@@ -1328,11 +1358,19 @@ const confirmData = (state: IAppState, action: IAction) => {
           state.data.forEach((segment: any) => {
             // const matchingItem = rowsToConfirm.find(item => item.id === segment.id);
             if (row.id === segment.id) {
+              let segmentDoc: any = document.getElementById("custom-editor" + segment.id);
+              let unconfirmed = false;
+              if (segment.target.trim() === '' || (segmentDoc && convertImgToAlt(segmentDoc?.textContent) === '')) {
+                unconfirmed = true;
+              } else {
+                unconfirmed = false;
+              }
+
               // Update segment.target if matchingItem is found
               segment.target = row.target;
               segment.tStatusType = row.tStatusType;
               segment.tStatusValue = row.tStatusValue;
-              segment.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+              row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
               segment.isConfirmed = true;
             }
 

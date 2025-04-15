@@ -642,8 +642,12 @@ const VirtualizedTable = ({
                                                             <Box>
                                                                 {row.isLocked === true
                                                                     ? GetIcon(classes, "lock", "")
-                                                                    :
-                                                                    GetIcon(classes, row.state, row?.tStatusValue)}
+                                                                    : row.state === 'unconfirmed' ?
+                                                                        <LightTooltip placement="bottom" title={'Blank Translation'}>
+                                                                            {GetIcon(classes, row.state, row?.tStatusValue)}
+                                                                        </LightTooltip>
+                                                                        :
+                                                                        GetIcon(classes, row.state, row?.tStatusValue)}
                                                             </Box>
 
                                                             {/* Conditionally render the loading icon */}

@@ -7,6 +7,7 @@ import LockIcon from "@material-ui/icons/Lock";
 import CheckIcon from "@material-ui/icons/Check";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
+import ErrorOutlineIcon from '@material-ui/icons/ErrorOutline';
 
 const GetIconRandom = (classes: any, state: string, tValue: string) => {
 
@@ -54,6 +55,7 @@ const GetIconRandom = (classes: any, state: string, tValue: string) => {
         { 'state': 'unlock', 'icon': <LockOpenIcon className={classes.statusIcon} />, },
         { 'state': 'error_secondary', 'icon': <Icons.ErrorIcon color="secondary" /> },
         { 'state': 'lock', 'icon': <LockIcon className={classes.iconStyle} fontSize="small" />, },
+        { 'state': 'unconfirmed', 'icon': <ErrorOutlineIcon className={`${classes.iconStyle} ${classes.iconWarning}`} />, },
         { 'state': 'translated', 'icon': <CheckIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} />, },
         { 'state': 'reviewed', 'icon': <CheckCircleIcon className={`${classes.iconStyle} ${classes.iconPrimary}`} fontSize="small" />, },
         { 'state': 'rejected', 'icon': <ErrorIcon className={`${classes.iconStyle} ${classes.iconWarning}`} fontSize="small" />, },
