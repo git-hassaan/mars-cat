@@ -1570,33 +1570,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
-      const isGermanLang = row.tl === 'de-DE'
-      if (isGermanLang && e.nativeEvent?.data === `"`) {
-        const selection = window.getSelection();
-        const range = selection?.getRangeAt(0);
+      // const isGermanLang = row.tl === 'de-DE'
+      // if (isGermanLang && e.nativeEvent?.data === `"`) {
+      //   const selection = window.getSelection();
+      //   const range = selection?.getRangeAt(0);
 
-        if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
-          const textNode = range.startContainer as Text;
-          const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
+      //   if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
+      //     const textNode = range.startContainer as Text;
+      //     const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
 
-          // Only replace if the previous character is a space
-          if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
-            // Remove the incorrect upper quote added by default
-            range.setStart(textNode, range.startOffset - 1);
-            range.deleteContents();
+      //     // Only replace if the previous character is a space
+      //     if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
+      //       // Remove the incorrect upper quote added by default
+      //       range.setStart(textNode, range.startOffset - 1);
+      //       range.deleteContents();
 
-            // Insert the correct lower double quote
-            const newTextNode = document.createTextNode("„");
-            range.insertNode(newTextNode);
+      //       // Insert the correct lower double quote
+      //       const newTextNode = document.createTextNode("„");
+      //       range.insertNode(newTextNode);
 
-            // Move the caret after the inserted character
-            range.setStartAfter(newTextNode);
-            range.setEndAfter(newTextNode);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
-          }
-        }
-      }
+      //       // Move the caret after the inserted character
+      //       range.setStartAfter(newTextNode);
+      //       range.setEndAfter(newTextNode);
+      //       selection?.removeAllRanges();
+      //       selection?.addRange(range);
+      //     }
+      //   }
+      // }
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
@@ -1634,6 +1634,68 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           });
         }
       }
+    }
+  };
+
+  const handleBeforeInput = (e: any, row: any) => {
+    const inputEvent = e.nativeEvent as InputEvent;
+    const isGermanLang = row.tl === 'de-DE';
+
+    if (!isGermanLang || inputEvent.data !== `"`) return;
+
+    const selection = window.getSelection();
+    const range = selection?.getRangeAt(0);
+
+    if (!range) return;
+
+    let insertLowerQuote = false;
+    const container = range.startContainer;
+    const offset = range.startOffset;
+
+    if (container.nodeType === Node.TEXT_NODE) {
+      const textNode = container as Text;
+      const textBeforeCursor = textNode.textContent?.slice(0, offset);
+
+      if (!textBeforeCursor || textBeforeCursor.endsWith(" ")) {
+        insertLowerQuote = true;
+      }
+    } else if (container.nodeType === Node.ELEMENT_NODE) {
+      const el = container as Element;
+      const childBefore = el.childNodes[offset - 1];
+
+      if (childBefore) {
+        if (childBefore.nodeType === Node.TEXT_NODE) {
+          const text = childBefore.textContent ?? "";
+          if (text === "" || text.endsWith(" ")) {
+            insertLowerQuote = true;
+          }
+        } else if (childBefore.nodeName === "IMG") {
+          const nextNode = el.childNodes[offset];
+          if (
+            nextNode?.nodeType === Node.TEXT_NODE &&
+            nextNode.textContent?.startsWith(" ")
+          ) {
+            insertLowerQuote = true;
+          }
+        }
+      } else {
+        // Typing at beginning of container
+        insertLowerQuote = true;
+      }
+    }
+
+    if (insertLowerQuote) {
+      e.preventDefault(); // Prevent the default double quote from being inserted
+
+      const quoteNode = document.createTextNode("„");
+
+      range.deleteContents();
+      range.insertNode(quoteNode);
+
+      range.setStartAfter(quoteNode);
+      range.setEndAfter(quoteNode);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
     }
   };
 
@@ -2855,6 +2917,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setIsLocked={setIsLocked}
           toggleTabs={toggleTabs}
           setToggleTabs={setToggleTabs}
+
+          handleBeforeInput={handleBeforeInput}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}

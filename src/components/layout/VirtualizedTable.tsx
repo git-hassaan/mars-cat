@@ -25,7 +25,7 @@ const VirtualizedTable = ({
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
     handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs }: any) => {
+    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput }: any) => {
 
     const classes = useStyles({});
 
@@ -785,6 +785,8 @@ const VirtualizedTable = ({
                                                             }
                                                             handleInput(e, row)
                                                         }}
+                                                        onBeforeInput={(e) => handleBeforeInput(e, row)}
+
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
 
                                                         onMouseDown={() =>
