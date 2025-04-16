@@ -69,6 +69,7 @@ let saveSegment: Function;
 let menuData: Function;
 let isTrackChanges: any;
 let currentPage: any;
+const pattern = /{\d+:}|{:\d+}|{:\d+:}/g; // Tags pattern
 
 const setDefaultSelection = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
@@ -1252,6 +1253,10 @@ const isPropagatedSegment = (selectedSegments: any, alreadyFoundProp: any, rowId
   }
 }
 
+const isEmptySegment = (segmentDoc: any) => {
+  return segmentDoc.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML.trim())
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToConfirm = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
@@ -1291,25 +1296,23 @@ const confirmData = (state: IAppState, action: IAction) => {
 
             let segmentDoc: any = document.getElementById("custom-editor" + matchingRow.id);
             let unconfirmed = false;
-            if (matchingRow.target.trim() === '' || (segmentDoc && convertImgToAlt(segmentDoc?.textContent) === '')) {
+
+            if (segmentDoc && isEmptySegment(segmentDoc)) {
               unconfirmed = true;
             } else {
               unconfirmed = false;
             }
-
             // if (row.id !== matchingRow.id) {
-            matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+            row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
-            let editorHTML: any = document.getElementById(
-              "custom-editor" + matchingRow.id
-            );
+            let editorHTML: any = document.getElementById("custom-editor" + matchingRow.id);
 
             if (editorHTML && currentRow) {
               editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), true);
             }
             matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), true) : row.target;
 
-            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length) && !isEmptySegment(currentRow)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1337,7 +1340,7 @@ const confirmData = (state: IAppState, action: IAction) => {
           let segmentDoc: any = document.getElementById("custom-editor" + row.id);
           let unconfirmed = false;
 
-          if (row.target.trim() === '' || (segmentDoc && convertImgToAlt(segmentDoc?.textContent) === '')) {
+          if (segmentDoc && isEmptySegment(segmentDoc)) {
             unconfirmed = true;
           } else {
             unconfirmed = false;
@@ -1360,7 +1363,8 @@ const confirmData = (state: IAppState, action: IAction) => {
             if (row.id === segment.id) {
               let segmentDoc: any = document.getElementById("custom-editor" + segment.id);
               let unconfirmed = false;
-              if (segment.target.trim() === '' || (segmentDoc && convertImgToAlt(segmentDoc?.textContent) === '')) {
+
+              if (segmentDoc && isEmptySegment(segmentDoc)) {
                 unconfirmed = true;
               } else {
                 unconfirmed = false;
