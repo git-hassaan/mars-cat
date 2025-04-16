@@ -1254,7 +1254,8 @@ const isPropagatedSegment = (selectedSegments: any, alreadyFoundProp: any, rowId
 }
 
 const isEmptySegment = (segmentDoc: any) => {
-  return segmentDoc.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML.trim())
+  const imgPattern = /<img[^>]*>/;
+  return segmentDoc.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
@@ -1297,7 +1298,7 @@ const confirmData = (state: IAppState, action: IAction) => {
             let segmentDoc: any = document.getElementById("custom-editor" + matchingRow.id);
             let unconfirmed = false;
 
-            if (segmentDoc && isEmptySegment(segmentDoc)) {
+            if (isEmptySegment(segmentDoc) || isEmptySegment(currentRow)) {
               unconfirmed = true;
             } else {
               unconfirmed = false;
@@ -1307,12 +1308,14 @@ const confirmData = (state: IAppState, action: IAction) => {
 
             let editorHTML: any = document.getElementById("custom-editor" + matchingRow.id);
 
-            if (editorHTML && currentRow) {
-              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), true);
+            if (!isEmptySegment(currentRow)) {
+              if (editorHTML && currentRow) {
+                editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), true);
+              }
+              matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), true) : row.target;
             }
-            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), true) : row.target;
 
-            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length) && !isEmptySegment(currentRow)) {
+            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length) && !isEmptySegment(editorHTML)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1339,7 +1342,6 @@ const confirmData = (state: IAppState, action: IAction) => {
         else {
           let segmentDoc: any = document.getElementById("custom-editor" + row.id);
           let unconfirmed = false;
-
           if (segmentDoc && isEmptySegment(segmentDoc)) {
             unconfirmed = true;
           } else {
