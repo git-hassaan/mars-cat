@@ -1570,33 +1570,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
-      const isGermanLang = row.tl === 'de-DE'
-      if (isGermanLang && e.nativeEvent?.data === `"`) {
-        const selection = window.getSelection();
-        const range = selection?.getRangeAt(0);
+      // const isGermanLang = row.tl === 'de-DE'
+      // if (isGermanLang && e.nativeEvent?.data === `"`) {
+      //   const selection = window.getSelection();
+      //   const range = selection?.getRangeAt(0);
 
-        if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
-          const textNode = range.startContainer as Text;
-          const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
+      //   if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
+      //     const textNode = range.startContainer as Text;
+      //     const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
 
-          // Only replace if the previous character is a space
-          if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
-            // Remove the incorrect upper quote added by default
-            range.setStart(textNode, range.startOffset - 1);
-            range.deleteContents();
+      //     // Only replace if the previous character is a space
+      //     if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
+      //       // Remove the incorrect upper quote added by default
+      //       range.setStart(textNode, range.startOffset - 1);
+      //       range.deleteContents();
 
-            // Insert the correct lower double quote
-            const newTextNode = document.createTextNode("„");
-            range.insertNode(newTextNode);
+      //       // Insert the correct lower double quote
+      //       const newTextNode = document.createTextNode("„");
+      //       range.insertNode(newTextNode);
 
-            // Move the caret after the inserted character
-            range.setStartAfter(newTextNode);
-            range.setEndAfter(newTextNode);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
-          }
-        }
-      }
+      //       // Move the caret after the inserted character
+      //       range.setStartAfter(newTextNode);
+      //       range.setEndAfter(newTextNode);
+      //       selection?.removeAllRanges();
+      //       selection?.addRange(range);
+      //     }
+      //   }
+      // }
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
@@ -1634,6 +1634,68 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           });
         }
       }
+    }
+  };
+
+  const handleBeforeInput = (e: any, row: any) => {
+    const inputEvent = e.nativeEvent as InputEvent;
+    const isGermanLang = row.tl === 'de-DE';
+
+    if (!isGermanLang || inputEvent.data !== `"`) return;
+
+    const selection = window.getSelection();
+    const range = selection?.getRangeAt(0);
+
+    if (!range) return;
+
+    let insertLowerQuote = false;
+    const container = range.startContainer;
+    const offset = range.startOffset;
+
+    if (container.nodeType === Node.TEXT_NODE) {
+      const textNode = container as Text;
+      const textBeforeCursor = textNode.textContent?.slice(0, offset);
+
+      if (!textBeforeCursor || textBeforeCursor.endsWith(" ")) {
+        insertLowerQuote = true;
+      }
+    } else if (container.nodeType === Node.ELEMENT_NODE) {
+      const el = container as Element;
+      const childBefore = el.childNodes[offset - 1];
+
+      if (childBefore) {
+        if (childBefore.nodeType === Node.TEXT_NODE) {
+          const text = childBefore.textContent ?? "";
+          if (text === "" || text.endsWith(" ")) {
+            insertLowerQuote = true;
+          }
+        } else if (childBefore.nodeName === "IMG") {
+          const nextNode = el.childNodes[offset];
+          if (
+            nextNode?.nodeType === Node.TEXT_NODE &&
+            nextNode.textContent?.startsWith(" ")
+          ) {
+            insertLowerQuote = true;
+          }
+        }
+      } else {
+        // Typing at beginning of container
+        insertLowerQuote = true;
+      }
+    }
+
+    if (insertLowerQuote) {
+      e.preventDefault(); // Prevent the default double quote from being inserted
+
+      const quoteNode = document.createTextNode("„");
+
+      range.deleteContents();
+      range.insertNode(quoteNode);
+
+      range.setStartAfter(quoteNode);
+      range.setEndAfter(quoteNode);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
     }
   };
 
@@ -1750,9 +1812,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleFocus = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: any,
     row: ISegment
   ) => {
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
 
@@ -2525,72 +2588,54 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleTargetClick = (e: any, row: any) => {
-    // Prevent default only for single clicks, allowing for text selection on drag or double-click
-    if (e.detail === 1) e.preventDefault();
-
     const selection = window.getSelection();
     const { clientX, clientY } = e;
 
-    // If there’s an existing selection, skip custom caret logic to preserve the selection behavior
-    if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+    if ((selection && selection.rangeCount > 0 && !selection.isCollapsed) || e.detail === 2) {
       return;
     }
 
-    // Check if the clicked row is the first segment
     const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
-      // Dispatch only if it's not the first segment or it's being selected for the first time
-      // appDispatch({
-      //   type: "SET_SELECTED",
-      //   payload: [row.id, row.key]
-      // });
+      setTimeout(() => {
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+      });
 
-      handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
-
-      // Mark the first segment as selected
       if (isFirstSegment) {
         setIsFirstSegmentSelected(true);
       }
-    }
-    // Store target
-    setPreviusTarget(row.target);
 
-    // Handle single-click cursor positioning, allowing time for default selection on double-click
-    if (e.detail === 1) {
       setTimeout(() => {
-        const element = document.elementFromPoint(clientX, clientY);
+        const selection: any = window.getSelection();
+        if (selection && selection.rangeCount > 0 && !selection.isCollapsed) return;
 
-        if (element && element instanceof HTMLElement && element.isContentEditable) {
-          const selection = window.getSelection();
-          if (selection) {
-            selection.removeAllRanges();
-            const caretRange = document.caretRangeFromPoint(clientX, clientY);
+        requestAnimationFrame(() => {
+          const element = document.elementFromPoint(clientX, clientY);
+          if (element && element instanceof HTMLElement && element.isContentEditable) {
+            let range: any = null;
 
-            if (caretRange) {
-              const range = document.createRange();
-
-              if (
-                caretRange.startContainer.nodeType === Node.ELEMENT_NODE &&
-                caretRange.startContainer.childNodes.length > 0
-              ) {
-                const lastChild = caretRange.startContainer.childNodes[caretRange.startOffset - 1];
-                if (lastChild && lastChild.nodeType === Node.ELEMENT_NODE) {
-                  range.setStartAfter(lastChild);
-                } else {
-                  range.setStart(caretRange.startContainer, caretRange.startOffset);
-                }
-              } else {
-                range.setStart(caretRange.startContainer, caretRange.startOffset);
+            if ('caretRangeFromPoint' in document) {
+              const caretRange = document.caretRangeFromPoint(clientX, clientY);
+              if (caretRange) range = caretRange;
+            } else if ('caretPositionFromPoint' in document) {
+              const pos = (document as any).caretPositionFromPoint(clientX, clientY);
+              if (pos) {
+                range = (document as Document).createRange(); // 👈 Fix is here
+                range.setStart(pos.offsetNode, pos.offset);
+                range.collapse(true);
               }
+            }
 
-              range.collapse(true);
+            if (range) {
+              selection.removeAllRanges();
               selection.addRange(range);
             }
           }
-        }
+        });
       }, 0);
+    } else {
+      setPreviusTarget(row.target);
     }
   };
 
@@ -2855,6 +2900,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setIsLocked={setIsLocked}
           toggleTabs={toggleTabs}
           setToggleTabs={setToggleTabs}
+
+          handleBeforeInput={handleBeforeInput}
+
+          isFirstSegmentSelected={isFirstSegmentSelected}
+          setIsFirstSegmentSelected={setIsFirstSegmentSelected}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}
