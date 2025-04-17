@@ -260,7 +260,11 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
             <Accordion
                 expanded={expanded}
-                onChange={() => handlAccordionChange()}
+                onChange={(event) => {
+                    if (!(event.target as HTMLElement).closest(`.${classes.root}`)) {
+                        handlAccordionChange();
+                    }
+                }}
                 className={classes.btmBarStyles}
                 style={{ height: expanded ? height + "px" : "54px" }}
             >
@@ -285,11 +289,12 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             indicatorColor="primary"
                             textColor="primary"
                             value={value}
-                            onChange={handleChange}
+                            onChange={(event, newValue) => {
+                                if (!(event.target as HTMLElement).closest(`.${classes.root}`)) {
+                                    handleChange(event, newValue);
+                                }
+                            }}
                             className={classes.tabs}
-                        // TabIndicatorProps={{
-                        //     style: { backgroundColor: 'orange' }
-                        // }}
                         >
 
 
@@ -395,12 +400,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
                             {/* Pagination */}
                             {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&
-                                <div className={classes.root}
-                                    style={{
-                                        backgroundColor: "white", position: 'absolute',
-                                        right: 0
-                                    }}
-                                >
+                                <div className={classes.root} style={{ backgroundColor: "white", position: 'absolute', right: 0, }} >
                                     <Box className={classes.pagination}>
                                         <IconButton
                                             size="small"
