@@ -1812,9 +1812,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleFocus = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: any,
     row: ISegment
   ) => {
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
 
@@ -2587,72 +2588,54 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleTargetClick = (e: any, row: any) => {
-    // Prevent default only for single clicks, allowing for text selection on drag or double-click
-    if (e.detail === 1) e.preventDefault();
-
     const selection = window.getSelection();
     const { clientX, clientY } = e;
 
-    // If there’s an existing selection, skip custom caret logic to preserve the selection behavior
-    if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+    if ((selection && selection.rangeCount > 0 && !selection.isCollapsed) || e.detail === 2) {
       return;
     }
 
-    // Check if the clicked row is the first segment
     const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
-      // Dispatch only if it's not the first segment or it's being selected for the first time
-      // appDispatch({
-      //   type: "SET_SELECTED",
-      //   payload: [row.id, row.key]
-      // });
+      setTimeout(() => {
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+      });
 
-      handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
-
-      // Mark the first segment as selected
       if (isFirstSegment) {
         setIsFirstSegmentSelected(true);
       }
-    }
-    // Store target
-    setPreviusTarget(row.target);
 
-    // Handle single-click cursor positioning, allowing time for default selection on double-click
-    if (e.detail === 1) {
       setTimeout(() => {
-        const element = document.elementFromPoint(clientX, clientY);
+        const selection: any = window.getSelection();
+        if (selection && selection.rangeCount > 0 && !selection.isCollapsed) return;
 
-        if (element && element instanceof HTMLElement && element.isContentEditable) {
-          const selection = window.getSelection();
-          if (selection) {
-            selection.removeAllRanges();
-            const caretRange = document.caretRangeFromPoint(clientX, clientY);
+        requestAnimationFrame(() => {
+          const element = document.elementFromPoint(clientX, clientY);
+          if (element && element instanceof HTMLElement && element.isContentEditable) {
+            let range: any = null;
 
-            if (caretRange) {
-              const range = document.createRange();
-
-              if (
-                caretRange.startContainer.nodeType === Node.ELEMENT_NODE &&
-                caretRange.startContainer.childNodes.length > 0
-              ) {
-                const lastChild = caretRange.startContainer.childNodes[caretRange.startOffset - 1];
-                if (lastChild && lastChild.nodeType === Node.ELEMENT_NODE) {
-                  range.setStartAfter(lastChild);
-                } else {
-                  range.setStart(caretRange.startContainer, caretRange.startOffset);
-                }
-              } else {
-                range.setStart(caretRange.startContainer, caretRange.startOffset);
+            if ('caretRangeFromPoint' in document) {
+              const caretRange = document.caretRangeFromPoint(clientX, clientY);
+              if (caretRange) range = caretRange;
+            } else if ('caretPositionFromPoint' in document) {
+              const pos = (document as any).caretPositionFromPoint(clientX, clientY);
+              if (pos) {
+                range = (document as Document).createRange(); // 👈 Fix is here
+                range.setStart(pos.offsetNode, pos.offset);
+                range.collapse(true);
               }
+            }
 
-              range.collapse(true);
+            if (range) {
+              selection.removeAllRanges();
               selection.addRange(range);
             }
           }
-        }
+        });
       }, 0);
+    } else {
+      setPreviusTarget(row.target);
     }
   };
 
@@ -2919,6 +2902,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setToggleTabs={setToggleTabs}
 
           handleBeforeInput={handleBeforeInput}
+
+          isFirstSegmentSelected={isFirstSegmentSelected}
+          setIsFirstSegmentSelected={setIsFirstSegmentSelected}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}
