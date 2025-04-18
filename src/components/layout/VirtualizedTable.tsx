@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { TableContainer, Table, TableBody, TableRow, TableCell, Box, IconButton, CircularProgress, Tooltip } from "@material-ui/core";
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
@@ -25,7 +25,7 @@ const VirtualizedTable = ({
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
     handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs }: any) => {
+    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput }: any) => {
 
     const classes = useStyles({});
 
@@ -743,11 +743,11 @@ const VirtualizedTable = ({
                                                             TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
                                                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState, toggleTabs, setToggleTabs)
                                                         }}
-                                                        onClick={(e: any) => {
-                                                            // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
-                                                            handleTargetClick(e, row);
-                                                            // }
-                                                        }}
+                                                        // onClick={(e: any) => {
+                                                        // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
+                                                        // handleTargetClick(e, row);
+                                                        // }
+                                                        // }}
                                                         onContextMenu={() => {
 
                                                             // appDispatch({
@@ -785,13 +785,49 @@ const VirtualizedTable = ({
                                                             }
                                                             handleInput(e, row)
                                                         }}
+                                                        onBeforeInput={(e) => handleBeforeInput(e, row)}
+
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
 
-                                                        onMouseDown={() =>
+                                                        onMouseDown={(e: any) => {
+                                                            if (e.button !== 0) return;
+                                                            if (e.shiftKey || e.ctrlKey || e.metaKey) return;
 
-                                                            handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters })
+                                                            const startX = e.clientX;
+                                                            const startY = e.clientY;
 
-                                                        }
+                                                            const mouseUpHandler = (upEvent: MouseEvent) => {
+                                                                document.removeEventListener("mouseup", mouseUpHandler);
+
+                                                                const dx = Math.abs(upEvent.clientX - startX);
+                                                                const dy = Math.abs(upEvent.clientY - startY);
+                                                                const isClick = dx < 5 && dy < 5;
+
+                                                                // ✅ Always select the row (even on double/triple click)
+                                                                setTimeout(() => {
+                                                                    requestAnimationFrame(() => {
+                                                                        handleSelect({
+                                                                            id: row.id,
+                                                                            key: row.key,
+                                                                            data: appState.data,
+                                                                            segmentFilters: appState.segmentFilters,
+                                                                        });
+                                                                    });
+                                                                }, 100);
+
+                                                                if (isClick) {
+                                                                    if (e.detail === 1) {
+                                                                        // ✅ Only call handleTargetClick (caret logic) on single click
+                                                                        setTimeout(() => {
+                                                                            handleTargetClick(e, row);
+                                                                        }, 0);
+                                                                    }
+                                                                    // ✅ Skip handleTargetClick for double/triple click to preserve text selection
+                                                                }
+                                                            };
+
+                                                            document.addEventListener("mouseup", mouseUpHandler);
+                                                        }}
 
                                                         onMouseOver={() => { setLock(row.isLocked) }}
                                                         onPaste={(e) => handlePasteText(e, row)}
