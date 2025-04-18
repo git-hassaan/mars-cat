@@ -2228,6 +2228,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // Using a setTimeout to ensure the state is updated before calling the function
     setTimeout(() => handleCopySourceToTarget(row), 0);
   };
+  const getLanguageDirection = (str: string) => {
+    if (str) {
+      const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+        'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+      const lang = str?.split("-");
+      if (rightLang.find((item: any) => item === lang[0])) {
+        return 'rtl';
+      } else {
+        return 'ltr';
+      }
+    }
+  }
 
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
@@ -2242,6 +2254,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const range = selection.getRangeAt(0);
 
       if (actionState.trackChanges) {
+
+        const tl: any = getQueryParam('tl');
+        const langDirection: any = getLanguageDirection(tl);
+        const sl: any = localStorage.getItem('sl');
+        const srcLangDirection: any = getLanguageDirection(sl);
+
         if (!selection.isCollapsed) {
           const selectedText = range.extractContents();
           const isAlreadyMarked = selectedText.querySelector('ins') !== null;
@@ -2255,6 +2273,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const pastedNode = document.createElement("ins");
           pastedNode.innerHTML = renderTags(escapedText);
+
+          // Conditionally apply rtl=1 in img src if different direction languages exists.
+          if (langDirection !== srcLangDirection) {
+            pastedNode.querySelectorAll('img').forEach(img => {
+              const src = img.src;
+              if (!src.includes('rtl=1')) {
+                img.src = `${src}&rtl=1`;
+              }
+            });
+          }
+
           range.insertNode(pastedNode);
         } else {
           // No selection, insert the pasted text with <ins> tags:
@@ -2262,8 +2291,16 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
           const tempDiv = document.createElement('div');
           tempDiv.innerHTML = modifiedText;
+          // Conditionally apply rtl=1 in img src if different direction languages exists.
+          if (langDirection !== srcLangDirection) {
+            tempDiv.querySelectorAll('img').forEach((img: any) => {
+              const src = img.src;
+              if (!src.includes('rtl=1')) {
+                img.src = `${src}&rtl=1`;
+              }
+            });
+          }
           const nodes = Array.from(tempDiv.childNodes);
-
           nodes.forEach(node => range.insertNode(node));
         }
       } else {
