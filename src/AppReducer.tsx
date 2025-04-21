@@ -1255,7 +1255,7 @@ const isPropagatedSegment = (selectedSegments: any, alreadyFoundProp: any, rowId
 
 const isEmptySegment = (segmentDoc: any) => {
   const imgPattern = /<img[^>]*>/;
-  return segmentDoc.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
+  return segmentDoc?.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
