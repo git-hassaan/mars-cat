@@ -166,7 +166,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     };
 
     const handleKeyDown = (e: any) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
 
             // To remove Chunk with <br> in it.
             const splittedChunks: any = document.getElementsByClassName('chunks');
