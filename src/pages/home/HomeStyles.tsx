@@ -781,9 +781,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: '87vh !important'
         },
         bottomGrid: {
-            paddingLeft: '24px !important',
-            paddingRight: '24px !important',
-            paddingBottom: '0!important'
+            // paddingLeft: '24px !important',
+            // paddingRight: '24px !important',
+            // paddingBottom: '0!important'
+            padding: '0 24px !important'
         },
         hideCursor: {
             caretColor: 'transparent'
