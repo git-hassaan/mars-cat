@@ -131,6 +131,14 @@ const VirtualizedTable = ({
     // To handle WhiteSpace with ZeroWidthSpace
 
     useEffect(() => {
+        // Avoid disrupting user text selection
+        const selection = window.getSelection();
+        const isUserSelectingText = selection && selection.toString().length > 0;
+
+        if (isUserSelectingText) {
+            return; // ✅ Skip update if user is selecting
+        }
+
         // Iterate over all rows in the data
         virtualizedData.forEach((row: any) => {
             const selectedRow = document.getElementById('custom-editor' + row.id);
@@ -184,7 +192,11 @@ const VirtualizedTable = ({
                 }
 
                 // Update the row's innerHTML with the modified content
-                selectedRow.innerHTML = updatedContent;
+                // selectedRow.innerHTML = updatedContent;
+                const span = document.getElementById('custom-editor' + row.id);
+                if (span && span.firstChild && span.firstChild.nodeType === Node.TEXT_NODE) {
+                    (span.firstChild as Text).textContent = updatedContent;
+                }
             }
         });
     }, [actionState.showWhiteSpace, selectedObj?.selectedRow?.id]);
@@ -813,7 +825,7 @@ const VirtualizedTable = ({
                                                                             segmentFilters: appState.segmentFilters,
                                                                         });
                                                                     });
-                                                                }, 100);
+                                                                }, 0);
 
                                                                 if (isClick) {
                                                                     if (e.detail === 1) {
