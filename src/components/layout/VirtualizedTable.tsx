@@ -452,7 +452,7 @@ const VirtualizedTable = ({
             style={{
                 marginBottom: expanded ? '48px' : '100px', overflowY: virtualizedData?.length ? 'scroll' : 'hidden',
                 height: `${containerHeight + (expanded ? 40 : 43)}px`,
-                padding: '24px',
+                padding: '8px',
             }}
         >
             {appState.translationDataLoading ?
