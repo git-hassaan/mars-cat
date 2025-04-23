@@ -2643,34 +2643,34 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setIsFirstSegmentSelected(true);
       }
 
-      setTimeout(() => {
-        const selection: any = window.getSelection();
-        if (selection && selection.rangeCount > 0 && !selection.isCollapsed) return;
+      // setTimeout(() => {
+      //   const selection: any = window.getSelection();
+      //   if (selection && selection.rangeCount > 0 && !selection.isCollapsed) return;
 
-        requestAnimationFrame(() => {
-          const element = document.elementFromPoint(clientX, clientY);
-          if (element && element instanceof HTMLElement && element.isContentEditable) {
-            let range: any = null;
+      //   requestAnimationFrame(() => {
+      //     const element = document.elementFromPoint(clientX, clientY);
+      //     if (element && element instanceof HTMLElement && element.isContentEditable) {
+      //       let range: any = null;
 
-            if ('caretRangeFromPoint' in document) {
-              const caretRange = document.caretRangeFromPoint(clientX, clientY);
-              if (caretRange) range = caretRange;
-            } else if ('caretPositionFromPoint' in document) {
-              const pos = (document as any).caretPositionFromPoint(clientX, clientY);
-              if (pos) {
-                range = (document as Document).createRange(); // 👈 Fix is here
-                range.setStart(pos.offsetNode, pos.offset);
-                range.collapse(true);
-              }
-            }
+      //       if ('caretRangeFromPoint' in document) {
+      //         const caretRange = document.caretRangeFromPoint(clientX, clientY);
+      //         if (caretRange) range = caretRange;
+      //       } else if ('caretPositionFromPoint' in document) {
+      //         const pos = (document as any).caretPositionFromPoint(clientX, clientY);
+      //         if (pos) {
+      //           range = (document as Document).createRange(); // 👈 Fix is here
+      //           range.setStart(pos.offsetNode, pos.offset);
+      //           range.collapse(true);
+      //         }
+      //       }
 
-            if (range) {
-              selection.removeAllRanges();
-              selection.addRange(range);
-            }
-          }
-        });
-      }, 0);
+      //       if (range) {
+      //         selection.removeAllRanges();
+      //         selection.addRange(range);
+      //       }
+      //     }
+      //   });
+      // }, 0);
     } else {
       setPreviusTarget(row.target);
     }
