@@ -819,26 +819,23 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             </Box>
                         </Button> */}
 
-                        <Button color="inherit" onClick={() => setOpenSetting(true)}>
-                            <Icons.SettingsIcon className={classes.headerSvg} color="action" fontSize="medium" />
-                            <Box ml={.5} mr={1}>
-                                <Typography className={classes.headerFont} component={'span'} variant="body2">{t('header.settings')}</Typography>
-                            </Box>
-                        </Button>
+                        <LightTooltip title={t('header.settings') as any}>
+                            <IconButton color="inherit" onClick={() => setOpenSetting(true)}>
+                                <Icons.SettingsIcon className={classes.headerSvg} color="action" fontSize="medium" />
+                            </IconButton>
+                        </LightTooltip>
 
-                        <Button color="inherit" onClick={() => setOpenShortcut(true)}>
-                            <Icons.LayersIcon className={classes.headerSvg} color="action" fontSize="medium" />
-                            <Box ml={.5} mr={1}>
-                                <Typography className={classes.headerFont} component={'span'} variant="body2">{t('header.shortcut')}</Typography>
-                            </Box>
-                        </Button>
+                        <LightTooltip title={t('header.shortcut') as any}>
+                            <IconButton color="inherit" onClick={() => setOpenShortcut(true)}>
+                                <Icons.LayersIcon className={classes.headerSvg} color="action" fontSize="medium" />
+                            </IconButton>
+                        </LightTooltip>
 
-                        <Button color="inherit">
-                            <Icons.LiveHelpIcon className={classes.headerSvg} color="action" fontSize="medium" />
-                            <Box ml={.5} mr={1}>
-                                <Typography className={classes.headerFont} component={'span'} variant="body2">{t('header.helpCenter')}</Typography>
-                            </Box>
-                        </Button>
+                        <LightTooltip title={t('header.helpCenter') as any}>
+                            <IconButton color="inherit">
+                                <Icons.LiveHelpIcon className={classes.headerSvg} color="action" fontSize="medium" />
+                            </IconButton>
+                        </LightTooltip>
                         {/* 
                         <Button color="inherit"
                             onClick={() => {

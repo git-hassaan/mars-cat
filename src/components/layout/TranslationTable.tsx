@@ -83,6 +83,8 @@ interface IProps {
   GetFileProgress: any,
   toggleTabs: any;
   setToggleTabs: any;
+  setIsNumber: any;
+  isNumber: any
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
@@ -91,8 +93,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
   actionState,
   // fromEditorMenu, setFromEditorMenu,
-  notConfirmed, setNotConfirmed, setSearchedId, expanded,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs }: IProps) => {
+  notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber,
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber }: IProps) => {
 
   const classes = useStyles({});
 
@@ -2625,6 +2627,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleTargetClick = (e: any, row: any) => {
+
+    {/* To Copy Integer Values from Source to Target */ }
+
+    const value = row.source?.trim();
+
+    const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+
+    let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+
+    if (isNumberOnly && textContent.trim() === "") {
+      setIsNumber(true);
+    } else {
+      setIsNumber(false);
+    }
+
+    { /* */ }
+
     const selection = window.getSelection();
     const { clientX, clientY } = e;
 
@@ -2942,6 +2961,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           isFirstSegmentSelected={isFirstSegmentSelected}
           setIsFirstSegmentSelected={setIsFirstSegmentSelected}
+          isNumber={isNumber}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}
