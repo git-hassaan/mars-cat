@@ -51,6 +51,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 
 	const [toggleTabs, setToggleTabs] = useState(false);
 
+	const [isNumber, setIsNumber] = useState(false);
+
 	const classes = useStyles({});
 
 	useEffect(() => {
@@ -108,6 +110,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						GetFileProgress={GetFileProgress}
 						toggleTabs={toggleTabs}
 						setToggleTabs={setToggleTabs}
+						isNumber={isNumber}
+						setIsNumber={setIsNumber}
 					/>
 
 				</Grid>
@@ -151,6 +155,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							toggle={toggle}
 							setToggle={setToggle}
 							toggleTabs={toggleTabs}
+							isNumber={isNumber}
+							setIsNumber={setIsNumber}
 						/>
 						: ''}
 				</Grid>

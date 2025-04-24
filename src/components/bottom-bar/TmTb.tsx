@@ -51,10 +51,12 @@ interface IProps {
     expanded: any;
     height: any;
     tbRowData: any;
-    actionState: any
+    actionState: any;
+    isNumber: any;
+    setIsNumber: any;
 }
 
-const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRowData, actionState }: IProps) => {
+const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRowData, actionState, isNumber, setIsNumber }: IProps) => {
     const classes = useStyles();
 
     const { selectedObj } = useSelectedObj();
@@ -150,7 +152,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
 
                     //   setTranslationDataFlag(true);
 
-                    if (tl && source && expanded && value === "tmtb") {
+                    if (tl && source && (expanded && value === "tmtb") || isNumber) {
                         await GetSegmentTranslations({
                             variables: {
                                 segmentId: selectedRow?.id,
@@ -176,12 +178,11 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             }
         };
 
-
         debounceTimeoutRef.current = setTimeout(() => {
             fetchData(selectedObj?.selectedRow);
         }, 1000);
 
-    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded]);
+    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber]);
 
     useEffect(() => {
         const temp = appState.addNewTerm;
@@ -235,6 +236,26 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                         temp = [];
                         temp.push({ id: id, data: d, language: appState.selectedLanguage });
                         setTranslationData(temp);
+
+                        if (isNumber) {
+                            // ✅ Find 100% match from TM translations
+                            const exactMatch = d.tMTranslation?.find((tm: any) => tm.matchRate === "100%");
+                            console.log(exactMatch, " exactMatch");
+
+                            if (exactMatch) {
+                                appDispatch({
+                                    type: "TM",
+                                    payload: {
+                                        ...exactMatch,
+                                        withTags: true,
+                                        isTrackChanges: actionState.trackChanges,
+                                    },
+                                });
+                            } else {
+                                appDispatch({ type: 'COPY', payload: { data: appState.data, selectedObj } });
+                            }
+                            setIsNumber(false);
+                        }
                     }
                 }
                 setIsLoadingTM(false);

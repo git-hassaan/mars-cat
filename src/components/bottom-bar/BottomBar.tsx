@@ -54,10 +54,14 @@ interface IProps {
     actionState: any;
     toggle: any;
     setToggle: any;
-    toggleTabs: any
+    toggleTabs: any;
+    isNumber: any;
+    setIsNumber: any
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage, tbRowData, actionState, toggle, setToggle, toggleTabs }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage,
+    setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage, tbRowData, actionState, toggle, setToggle,
+    toggleTabs, isNumber, setIsNumber }: IProps) => {
     const classes = useStyles();
     const [value, setValue] = useState("tmtb");
     const { t } = useTranslation();
@@ -493,6 +497,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             height={height}
                             tbRowData={tbRowData}
                             actionState={actionState}
+                            isNumber={isNumber}
+                            setIsNumber={setIsNumber}
                         />
 
                         <QueryLog

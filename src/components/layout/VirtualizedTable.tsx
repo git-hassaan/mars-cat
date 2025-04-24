@@ -25,7 +25,7 @@ const VirtualizedTable = ({
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
     handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
-    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput }: any) => {
+    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber }: any) => {
 
     const classes = useStyles({});
 
@@ -664,7 +664,7 @@ const VirtualizedTable = ({
 
                                                             {/* Conditionally render the loading icon */}
                                                             <Box>
-                                                                {load && row.id === lastFocusedRow && changedRows.includes(row.id) ? (
+                                                                {load && row.id === lastFocusedRow && changedRows.includes(row.id) || (isNumber && row.id === selectedObj?.selected) ? (
                                                                     <LightTooltip placement="bottom" title={'Saving...'}>
                                                                         <CircularProgress
                                                                             variant="indeterminate"
