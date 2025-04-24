@@ -6,7 +6,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             minWidth: 'auto',
             height: 60,
             display: 'inline-block',
-            marginRight: 16,
+            marginRight: 10,
             '& .MuiButtonGroup-grouped': {
                 display: 'flex'
             },
@@ -210,10 +210,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: 'auto',
             borderBottom: '1px solid #e5e5e5',
             zIndex: 999,
-            maxHeight: '93px',
-            padding: '16px 24px 16px',
+            maxHeight: '81px',
+            padding: '10px 24px 10px',
             [theme.breakpoints.down(1430)]: {
-                maxHeight: '98px !important',
+                maxHeight: '86px !important',
             }
         },
         stickyShadow: {
