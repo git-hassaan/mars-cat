@@ -787,7 +787,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             padding: '0 24px !important'
         },
         hideCursor: {
-            caretColor: 'transparent'
+            caretColor: 'transparent',
         },
         tmTbBox: {
             // height: '66vh',
@@ -901,7 +901,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             wordBreak: 'break-word'
         },
         spanStyle: {
-            display: 'inline',
+            display: 'inline-block',
         }
     }),
 );

@@ -210,7 +210,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: 'auto',
             borderBottom: '1px solid #e5e5e5',
             zIndex: 999,
-            maxHeight: '103px',
+            maxHeight: '93px',
             padding: '16px 24px 16px',
             [theme.breakpoints.down(1430)]: {
                 maxHeight: '98px !important',
