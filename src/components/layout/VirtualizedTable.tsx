@@ -192,11 +192,11 @@ const VirtualizedTable = ({
                 }
 
                 // Update the row's innerHTML with the modified content
-                // selectedRow.innerHTML = updatedContent;
-                const span = document.getElementById('custom-editor' + row.id);
-                if (span && span.firstChild && span.firstChild.nodeType === Node.TEXT_NODE) {
-                    (span.firstChild as Text).textContent = updatedContent;
-                }
+                selectedRow.innerHTML = updatedContent;
+                // const span = document.getElementById('custom-editor' + row.id);
+                // if (span && span.firstChild && span.firstChild.nodeType === Node.TEXT_NODE) {
+                //     (span.firstChild as Text).textContent = updatedContent;
+                // }
             }
         });
     }, [actionState.showWhiteSpace, selectedObj?.selectedRow?.id]);
@@ -801,12 +801,53 @@ const VirtualizedTable = ({
 
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
 
+                                                        // onMouseDown={(e: any) => {
+                                                        //     if (e.button !== 0) return;
+                                                        //     if (e.shiftKey || e.ctrlKey || e.metaKey) return;
+
+                                                        //     const startX = e.clientX;
+                                                        //     const startY = e.clientY;
+
+                                                        //     const mouseUpHandler = (upEvent: MouseEvent) => {
+                                                        //         document.removeEventListener("mouseup", mouseUpHandler);
+
+                                                        //         const dx = Math.abs(upEvent.clientX - startX);
+                                                        //         const dy = Math.abs(upEvent.clientY - startY);
+                                                        //         const isClick = dx < 5 && dy < 5;
+
+                                                        //         // ✅ Always select the row (even on double/triple click)
+                                                        //         setTimeout(() => {
+                                                        //             requestAnimationFrame(() => {
+                                                        //                 handleSelect({
+                                                        //                     id: row.id,
+                                                        //                     key: row.key,
+                                                        //                     data: appState.data,
+                                                        //                     segmentFilters: appState.segmentFilters,
+                                                        //                 });
+                                                        //             });
+                                                        //         }, 0);
+
+                                                        //         if (isClick) {
+                                                        //             if (e.detail === 1) {
+                                                        //                 // ✅ Only call handleTargetClick (caret logic) on single click
+                                                        //                 setTimeout(() => {
+                                                        //                     handleTargetClick(e, row);
+                                                        //                 }, 0);
+                                                        //             }
+                                                        //             // ✅ Skip handleTargetClick for double/triple click to preserve text selection
+                                                        //         }
+                                                        //     };
+
+                                                        //     document.addEventListener("mouseup", mouseUpHandler);
+                                                        // }}
+
                                                         onMouseDown={(e: any) => {
                                                             if (e.button !== 0) return;
-                                                            if (e.shiftKey || e.ctrlKey || e.metaKey) return;
 
                                                             const startX = e.clientX;
                                                             const startY = e.clientY;
+
+                                                            const isSameRow = selectedObj?.selectedRow?.id === row.id && selectedObj?.selectedRow?.key === row.key;
 
                                                             const mouseUpHandler = (upEvent: MouseEvent) => {
                                                                 document.removeEventListener("mouseup", mouseUpHandler);
@@ -815,26 +856,63 @@ const VirtualizedTable = ({
                                                                 const dy = Math.abs(upEvent.clientY - startY);
                                                                 const isClick = dx < 5 && dy < 5;
 
-                                                                // ✅ Always select the row (even on double/triple click)
-                                                                setTimeout(() => {
-                                                                    requestAnimationFrame(() => {
+                                                                const selection = window.getSelection();
+                                                                const hasSelection = selection && !selection.isCollapsed;
+
+                                                                const doc = document as Document & {
+                                                                    caretPositionFromPoint?: (x: number, y: number) => {
+                                                                        offsetNode: Node;
+                                                                        offset: number;
+                                                                    } | null;
+                                                                };
+
+                                                                if (!isSameRow) {
+                                                                    if (isClick || !hasSelection) {
+                                                                        // 📍Simple click or no selection — select row and preserve caret
                                                                         handleSelect({
                                                                             id: row.id,
                                                                             key: row.key,
                                                                             data: appState.data,
                                                                             segmentFilters: appState.segmentFilters,
                                                                         });
-                                                                    });
-                                                                }, 0);
 
-                                                                if (isClick) {
-                                                                    if (e.detail === 1) {
-                                                                        // ✅ Only call handleTargetClick (caret logic) on single click
+                                                                        if (!hasSelection) {
+                                                                            requestAnimationFrame(() => {
+                                                                                const el: any = document.elementFromPoint(upEvent.clientX, upEvent.clientY);
+                                                                                if (el && el.isContentEditable) {
+                                                                                    let range: Range | null = null;
+
+                                                                                    if (typeof document.caretRangeFromPoint === "function") {
+                                                                                        range = document.caretRangeFromPoint(upEvent.clientX, upEvent.clientY);
+                                                                                    } else if (typeof doc.caretPositionFromPoint === "function") {
+                                                                                        const position = doc.caretPositionFromPoint(upEvent.clientX, upEvent.clientY);
+                                                                                        if (position) {
+                                                                                            range = document.createRange();
+                                                                                            range.setStart(position.offsetNode, position.offset);
+                                                                                            range.collapse(true);
+                                                                                        }
+                                                                                    }
+
+                                                                                    const selection = window.getSelection();
+                                                                                    if (range && selection) {
+                                                                                        selection.removeAllRanges();
+                                                                                        selection.addRange(range);
+                                                                                    }
+                                                                                }
+                                                                            });
+
+                                                                        }
+                                                                    } else {
+                                                                        // 🟡 It's a drag + text selection — wait until browser finishes
                                                                         setTimeout(() => {
-                                                                            handleTargetClick(e, row);
-                                                                        }, 0);
+                                                                            handleSelect({
+                                                                                id: row.id,
+                                                                                key: row.key,
+                                                                                data: appState.data,
+                                                                                segmentFilters: appState.segmentFilters,
+                                                                            });
+                                                                        }, 0); // Let native selection finish
                                                                     }
-                                                                    // ✅ Skip handleTargetClick for double/triple click to preserve text selection
                                                                 }
                                                             };
 
