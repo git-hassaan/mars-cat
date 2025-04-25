@@ -2632,17 +2632,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
     {/* To Copy Integer Values from Source to Target */ }
 
-    const value = row.source?.trim();
+    // const value = row.source?.trim();
 
-    const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+    // const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
 
-    let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+    // let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
 
-    if (isNumberOnly && textContent.trim() === "") {
-      setIsNumber(true);
-    } else {
-      setIsNumber(false);
-    }
+    // if (isNumberOnly && textContent.trim() === "") {
+    //   setIsNumber(true);
+    // } else {
+    //   setIsNumber(false);
+    // }
 
     { /* */ }
 
@@ -2964,6 +2964,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           isFirstSegmentSelected={isFirstSegmentSelected}
           setIsFirstSegmentSelected={setIsFirstSegmentSelected}
           isNumber={isNumber}
+          setIsNumber={setIsNumber}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}
