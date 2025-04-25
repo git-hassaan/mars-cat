@@ -152,6 +152,30 @@ const setProjectSettings = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const updateTranslationDataTags = (state: IAppState, action: IAction) => {
+
+  let selectedRow = action?.payload.segment;
+  let updatedTranslation = action?.payload.updatedTranslation;
+  let id = selectedRow.id;
+  const rowDoc = document.getElementById('custom-editor' + id)
+
+  state.data.map((row: ISegment) => {
+
+    if (row.id === id) {
+      if (rowDoc) {
+        // row.target = rowDoc.innerHTML;
+        rowDoc.innerHTML = updatedTranslation
+        row.target = updatedTranslation;
+      }
+      row.tStatusType = selectedRow?.tStatusType;
+      row.tStatusValue = selectedRow?.tStatusValue;
+    }
+  });
+
+  state.ignoreScroll = 1;
+  return { ...state };
+};
+
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
@@ -1915,6 +1939,10 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setExpandSearch(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+
+    case "UPDATE_TRANSLATION_DATA_TAGS":
+      return updateTranslationDataTags(state, action);
+
     case "UPDATE_LOCK_STATUS":
       return updateLockStatus(state, action);
     case "UPDATE_STATE":
