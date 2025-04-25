@@ -2227,9 +2227,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
 
       setTimeout(() => {
+        const dom = document.getElementById('custom-editor' + row.id);
+        const updatedTranslation = renderTags(dom?.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue) as string, true);
         handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-        appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
+        appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });
         onSaveSegments(row, 1);
       }, 500);
 
