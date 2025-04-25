@@ -744,7 +744,7 @@ const VirtualizedTable = ({
                                                         }}
 
                                                         suppressContentEditableWarning={true}
-                                                        contentEditable={appState.selectedService.isAssigned === 1 && !row.isLocked ? true : false}
+                                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
                                                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
 
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
@@ -797,7 +797,13 @@ const VirtualizedTable = ({
                                                             }
                                                             handleInput(e, row)
                                                         }}
-                                                        onBeforeInput={(e) => handleBeforeInput(e, row)}
+                                                        onBeforeInput={(e) => {
+                                                            if (row.isLocked) {
+                                                                e.preventDefault();
+                                                                return;
+                                                            }
+                                                            handleBeforeInput(e, row);
+                                                        }}
 
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
 
