@@ -12,6 +12,7 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
+import { notDeepEqual } from "assert";
 
 
 // Custom Functions 
@@ -858,7 +859,15 @@ const VirtualizedTable = ({
 
                                                             const value = row.source?.trim();
                                                             const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
-                                                            let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+                                                            const dom: any = document.getElementById("custom-editor" + row.id);
+                                                            const domNode: any = document.createElement("div");
+                                                            if (dom) {
+                                                                domNode.innerHTML = dom?.innerHTML?.replaceAll(
+                                                                    /<img\s+alt="(.*?)"[^>]*>/g,
+                                                                    (_: any, altValue: any) => altValue
+                                                                )
+                                                            }
+                                                            const textContent = domNode?.textContent || "";
                                                             if (isNumberOnly && textContent.trim() === "") {
                                                                 setIsNumber(true);
                                                             } else {
