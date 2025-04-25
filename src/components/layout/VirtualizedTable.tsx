@@ -24,7 +24,7 @@ const VirtualizedTable = ({
     setNotConfirmed, headerData, setMTAlert, changeTab, setTempPage, checkDraft, handleInput,
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
-    handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons,
+    handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons, setIsNumber,
     expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber }: any) => {
 
     const classes = useStyles({});
@@ -849,6 +849,15 @@ const VirtualizedTable = ({
 
                                                         onMouseDown={(e: any) => {
                                                             if (e.button !== 0) return;
+
+                                                            const value = row.source?.trim();
+                                                            const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+                                                            let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+                                                            if (isNumberOnly && textContent.trim() === "") {
+                                                                setIsNumber(true);
+                                                            } else {
+                                                                setIsNumber(false);
+                                                            }
 
                                                             const startX = e.clientX;
                                                             const startY = e.clientY;
