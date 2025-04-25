@@ -744,7 +744,8 @@ const VirtualizedTable = ({
                                                         }}
 
                                                         suppressContentEditableWarning={true}
-                                                        contentEditable={appState.selectedService.isAssigned === 1 ? true : false}
+                                                        contentEditable={appState.selectedService.isAssigned === 1 &&
+                                                            (!navigator.userAgent.toLowerCase().includes("firefox") || !load) ? true : false}
                                                         onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
 
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
@@ -798,6 +799,11 @@ const VirtualizedTable = ({
                                                             handleInput(e, row)
                                                         }}
                                                         onBeforeInput={(e) => {
+                                                            if (navigator.userAgent.toLowerCase().includes("firefox") && load) {
+                                                                e.preventDefault();
+                                                                return;
+                                                            }
+
                                                             if (row.isLocked) {
                                                                 e.preventDefault();
                                                                 return;
