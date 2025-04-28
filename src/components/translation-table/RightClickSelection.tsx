@@ -97,7 +97,7 @@ async function MenuData(
         }
       });
 
-      const selectedRows = selectedObj?.selectedSegments.length > 1
+      const selectedRows = selectedObj?.selectedSegments?.length > 1
         ? selectedObj?.selectedSegments
         : [selectedObj?.selectedRow];
 
@@ -250,19 +250,18 @@ async function MenuData(
         }
       });
 
-      if (rowsToConfirm.length > 0) {
-        if (rowsToConfirm.length > 10) {
+      if (rowsToConfirm?.length > 0) {
+        if (rowsToConfirm?.length > 10) {
           appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
         }
 
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj, doScrollToNextUnTranslated: false },
+          payload: { rowsToConfirm, handleSelect, selectedObj, doScrollToNextUnTranslated: false },
         });
       } else {
         setNotConfirmed(true);
       }
-
       // ret = temp;
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
