@@ -97,10 +97,14 @@ async function MenuData(
         }
       });
 
+      const selectedRows = selectedObj?.selectedSegments.length > 1
+        ? selectedObj?.selectedSegments
+        : [selectedObj?.selectedRow];
+
       if (rowsToConfirm.length > 0) {
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { rowsToConfirm, handleSelect, selectedObj, doScrollToNextUnTranslated: false },
+          payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj, doScrollToNextUnTranslated: false },
         });
       } else {
         setNotConfirmed(true);
