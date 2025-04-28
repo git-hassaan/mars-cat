@@ -257,7 +257,7 @@ async function MenuData(
 
         appDispatch({
           type: "CONFIRM_DATA",
-          payload: { rowsToConfirm, handleSelect, selectedObj, doScrollToNextUnTranslated: false },
+          payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj, doScrollToNextUnTranslated: false },
         });
       } else {
         setNotConfirmed(true);
