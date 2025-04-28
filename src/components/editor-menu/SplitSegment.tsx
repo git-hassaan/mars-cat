@@ -166,7 +166,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
     };
 
     const handleKeyDown = (e: any) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
 
             // To remove Chunk with <br> in it.
             const splittedChunks: any = document.getElementsByClassName('chunks');
@@ -257,7 +257,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                             <div
                                 className={`${classes.splittedChunks} chunks`}
                                 dangerouslySetInnerHTML={{
-                                    __html: renderTags(selectedObj?.selectedRow.source).replace(/<meta[^>]+>/g, ""),
+                                    __html: renderTags(selectedObj?.selectedRow.source, true).replace(/<meta[^>]+>/g, ""),
                                 }}
                             />
                         </Box>

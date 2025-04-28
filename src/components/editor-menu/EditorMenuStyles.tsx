@@ -3,15 +3,15 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         actionWrap: {
-            minWidth: 70,
-            height: 70,
+            minWidth: 'auto',
+            height: 60,
             display: 'inline-block',
-            marginRight: 16,
+            marginRight: 10,
             '& .MuiButtonGroup-grouped': {
                 display: 'flex'
             },
             '& .MuiButtonGroup-root': {
-                height: '70px !important',
+                height: '60px !important',
             },
             '& .MuiCardContent-root': {
                 padding: '0 !important',
@@ -99,9 +99,15 @@ export const useStyles = makeStyles((theme: Theme) =>
                 height: 25
             }
         },
+        btnGroup: {
+            '& .MuiButton-outlined': {
+                padding: '0 !important'
+            }
+        },
         singleBtn: {
-            minWidth: '70px !important',
-            padding: '8px 12px 10px',
+            minWidth: 'auto !important',
+            // padding: '8px 12px 10px',
+
         },
         firstBtn: {
             padding: '10px 0px 10px 10px'
@@ -204,10 +210,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: 'auto',
             borderBottom: '1px solid #e5e5e5',
             zIndex: 999,
-            maxHeight: '103px',
-            padding: '16px 24px 16px',
+            maxHeight: '81px',
+            padding: '10px 24px 10px',
             [theme.breakpoints.down(1430)]: {
-                maxHeight: '98px !important',
+                maxHeight: '86px !important',
             }
         },
         stickyShadow: {

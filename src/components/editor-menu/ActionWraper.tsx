@@ -366,7 +366,7 @@ const ActionWraper = ({
       'VERIFY',
     ];
 
-    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "VERIFY") {
+    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "SEARCH" && val !== "VERIFY") {
       setMenuItemClicked(val);
     }
 
@@ -796,9 +796,37 @@ const ActionWraper = ({
   const handleTooltip = (item: any) => {
     if (isHover && item.length === 1) return true;
   };
+
   const tooltipTitle = (itemType: any) => {
     let title;
     switch (itemType) {
+      case "CONFIRM_SEGMENT":
+        title = "common.confirmSegments";
+        break;
+      case "COPY_TEXT":
+        title = "common.copy";
+        break;
+      case "CLEAR_TEXT":
+        title = "common.clear";
+        break;
+      case "PRE_TRANSLATION":
+        title = "common.preTranslation";
+        break;
+      case "TRACK_CHANGES":
+        title = "common.trackChanges";
+        break;
+      case "SEARCH":
+        title = "common.search";
+        break;
+      case "REPLACE":
+        title = "common.replace";
+        break;
+      case "ALL_SEGMENTS":
+        title = "common.allSegments";
+        break;
+      case "BATCH_TASK":
+        title = "common.batchTasks";
+        break;
       case "MERGE":
         title = "common.mergeSegments";
         break;
@@ -881,14 +909,17 @@ const ActionWraper = ({
             // MCE-1100: Hide Machine Translation button (Temporarily)
             !(item.type === "MACHINE_TRANSLATION") && (
               <Box key={index}>
-                <ButtonGroup disableElevation variant="outlined" color="default">
+
+                <ButtonGroup className={classes.btnGroup} disableElevation variant="outlined" color="default">
                   <Button
                     // disabled={(item.type === 'ACCEPT' || item.type === 'REJECT') && !actionState.trackChanges ? true : false}
                     disabled={appState.selectedService.isAssigned == 0
                       || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
                       || (item.type === "UNDO" && (appState.undoHistory.length === 0))
-                      || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false}
+                      || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false
+                    || (item.type === "REPLACE" && (!appState.expandSearch))
+                    }
                     onMouseLeave={() => setIsHover(false)}
                     id={
                       item.type === "WHITE_SPACES"
@@ -920,7 +951,12 @@ const ActionWraper = ({
                         : ""
                       }
                                       ${item.type === "REPLACE" &&
-                        appState.expandReplace
+                        appState.expandReplace && appState.expandSearch
+                        ? classes.activeBtn
+                        : ""
+                      }
+                        ${item.type === "SEARCH" &&
+                        appState.expandSearch
                         ? classes.activeBtn
                         : ""
                       }
@@ -935,18 +971,30 @@ const ActionWraper = ({
                       placement="bottom-start"
                       open={handleTooltip(item)}
                     >
-                      <Box style={{
-                        opacity: appState.selectedService.isAssigned == 0
-                          || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
-                          || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
-                          || (item.type === "UNDO" && (appState.undoHistory.length === 0))
-                          || (item.type === "REDO" && appState.redoHistory.length === 0) ? 0.5 : 1
-                      }} display={'flex'} flexDirection={'column'} alignItems={'center'}>
+                      <Box
+                        style={{
+                          padding: item.type === "COPY_TEXT" ? '10px 10px 10px 20px'
+                            : item.type === "CLEAR_TEXT" || item.type === "REJECT" ? '10px 20px 10px 10px'
+                              : item.type === "ACCEPT" ? '10px 10px'
+                                : item.type === "MERGE" || item.type === "UNDO" || item.type === "TRACK_CHANGES" ? '20px 10px 20px 20px'
+                                  : item.type === "SPLIT" || item.type === "REDO" ? '20px 20px 20px 10px'
+                                    : !item?.options?.length ? '20px 20px' : '10px 20px',
+
+                          opacity: appState.selectedService.isAssigned == 0
+                            || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
+                            || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
+                            || (item.type === "UNDO" && (appState.undoHistory.length === 0))
+                            || (item.type === "REDO" && appState.redoHistory.length === 0) || (item.type === "REPLACE" && (!appState.expandSearch)) ? 0.5 : 1
+                        }}
+                        display={'flex'}
+                        flexDirection={'column'}
+                        alignItems={'center'}
+                      >
                         {item.icon}
-                        <Typography variant="body2">
+                        {/* <Typography variant="body2">
                           {" "}
                           {item.type === "ALL_SEGMENTS" ? currentFilters.length > 0 ? t(currentFilters[0].name) : t('filters.segmentFiltering') : t(item.name)}
-                        </Typography>
+                        </Typography> */}
                         {item.options && (
                           <ArrowDropDownIcon
                           // className={(item.type === "ACCEPT" || item.type === "REJECT") ? determineActionIconClass() : undefined}
@@ -1117,7 +1165,7 @@ const ActionWraper = ({
             </Box>
           </Modal>
         </CardContent>
-      </Card>
+      </Card >
 
       {splitModalOpen &&
         <SplitSegment currentPage={currentPage} projectId={headerData?.id} searchedId={searchedId} rowsPerPage={rowsPerPage} setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />

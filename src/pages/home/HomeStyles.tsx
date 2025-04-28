@@ -675,7 +675,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             fontWeight: 'bold',
             color: '#757575'
         },
-
+        emptyTm: {
+            fontSize: '12px',
+            fontWeight: 500,
+            color: 'red'
+        },
         tbCell: {
             padding: '14px 8px 4px 8px',
             border: 'none !important',
@@ -730,7 +734,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
             '& .MuiAccordionSummary-root': {
                 padding: '0 12px 0 0 !important',
-                minHeight: '0 !important'
+                minHeight: '0 !important',
+                borderBottom: 'none !important',
+                borderTop: 'none !important',
+                display: 'flex',
+                justifyContent: 'space-between'
             },
             '& .MuiAccordionSummary-content': {
                 margin: '0 !important'
@@ -750,7 +758,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             width: '100% !important',
         },
         feildLabel: {
-            width: '30%',
+            width: '20%',
             fontSize: '14px',
             color: '#757575'
         },
@@ -773,15 +781,16 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: '87vh !important'
         },
         bottomGrid: {
-            paddingLeft: '24px !important',
-            paddingRight: '19px !important',
-            paddingBottom: '0!important'
+            // paddingLeft: '24px !important',
+            // paddingRight: '24px !important',
+            // paddingBottom: '0!important'
+            padding: '0 24px !important'
         },
         hideCursor: {
-            caretColor: 'transparent'
+            caretColor: 'transparent',
         },
         tmTbBox: {
-            height: '66vh',
+            // height: '66vh',
             overflowY: 'scroll',
             '&::-webkit-scrollbar': {
                 display: 'none',
@@ -794,7 +803,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             overflowY: 'scroll',
         },
         queryBox: {
-            height: '66vh',
+            height: '100%',
             overflowY: 'scroll',
             '&::-webkit-scrollbar': {
                 display: 'none',
@@ -892,7 +901,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             wordBreak: 'break-word'
         },
         spanStyle: {
-            display: 'inline',
+            display: 'inline-block',
         }
     }),
 );

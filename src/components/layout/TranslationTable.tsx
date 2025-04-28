@@ -12,7 +12,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Typography
+  Typography,
+  Link
 } from "@material-ui/core";
 
 import { withStyles, Theme } from '@material-ui/core/styles';
@@ -80,6 +81,10 @@ interface IProps {
   tmInProgress: any,
   searchedId: any,
   GetFileProgress: any,
+  toggleTabs: any;
+  setToggleTabs: any;
+  setIsNumber: any;
+  isNumber: any
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
@@ -88,8 +93,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
   actionState,
   // fromEditorMenu, setFromEditorMenu,
-  notConfirmed, setNotConfirmed, setSearchedId, expanded,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress }: IProps) => {
+  notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber,
+  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber }: IProps) => {
 
   const classes = useStyles({});
 
@@ -170,7 +175,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // Function to calculate the height dynamically
   const calculateHeight = () => {
     // Example: Subtracting 100px for any margin, padding, or other offsets
-    const calculatedHeight = window.innerHeight - 100;
+    const calculatedHeight = window.innerHeight;
     setBoxHeight(calculatedHeight);
   };
 
@@ -226,10 +231,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [expanded, visibleNotifications, appState.selectedService.isAssigned, isReadOnly, boxHeight, notificationHeightAdjustment]);
 
   // Adjust containerHeight based on expandReplace flag
-  const adjustedContainerHeight = useMemo(() => {
-    return appState.expandReplace ? containerHeight - 46 : containerHeight;
-  }, [appState.expandReplace, containerHeight]);
+  const adjustedContainerHeight: any = useMemo(() => {
+    if (appState.expandReplace) {
+      return (appState.expandReplace) ? containerHeight - 134 : containerHeight;
+    }
+    else if (appState.expandSearch) {
+      return (appState.expandReplace || appState.expandSearch) ? containerHeight - 90 : containerHeight;
+    }
+    else {
+      return containerHeight;
+    }
 
+  }, [appState.expandReplace, appState.expandSearch, containerHeight]);
 
   const visibleCount = useMemo(() => Math.ceil(adjustedContainerHeight / rowHeight), [adjustedContainerHeight, rowHeight]);
   const totalHeight = useMemo(() => translationData.length * rowHeight, [translationData.length, rowHeight]);
@@ -868,7 +881,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const doc = document.getElementById('custom-editor' + row.id);
           if (doc) {
-            doc.innerHTML = renderTags(translatedText, appState.selectedLanguage);
+            doc.innerHTML = renderTags(translatedText, true);
           }
           row.target = translatedText;
           row.state = "draft";
@@ -928,32 +941,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   }, [open]);
 
   const changeTab = (id: any) => {
+    setToggleTabs(!toggleTabs);
+    setToggle({ seg: "queryLog", id, textInput: toggle.textInput });
+  };
 
-    let temp =
-      setTimeout(() => {
-        const input1: any = document.getElementById('qlText');
-        if (input1) {
-          input1.value = '';
-          input1.innerHTML = '';
-          setToggle({ textInput: toggle.textInput });
-        }
-        setToggle({ seg: "query", id: id, textInput: toggle.textInput });
-        input1?.focus();
-        clearTimeout(temp);
-      }, 500);
-
+  useEffect(() => {
+    setTimeout(() => {
+      const input1: any = document.getElementById('qlText');
+      if (input1) {
+        input1.value = '';
+        input1.innerHTML = '';
+        input1.focus();
+      }
+    }, 500);
     // window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  // const LightTooltip = withStyles((theme: Theme) => ({
-  //   tooltip: {
-  //     backgroundColor: theme.palette.common.white,
-  //     color: '#494949',
-  //     border: '1px solid #E0E0E0',
-  //     fontSize: 12,
-  //     margin: '2px 0'
-  //   },
-  // }))(Tooltip);
+  }, [toggleTabs, toggle.seg]); // Or whatever state indicates the DOM is ready
 
   const LightTooltipError = withStyles((theme: Theme) => ({
     tooltip: {
@@ -1570,33 +1572,33 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       // );
       // setTranslationData(newTranslationData); // Update state with modified array
 
-      const isGermanLang = row.tl === 'de-DE'
-      if (isGermanLang && e.nativeEvent?.data === `"`) {
-        const selection = window.getSelection();
-        const range = selection?.getRangeAt(0);
+      // const isGermanLang = row.tl === 'de-DE'
+      // if (isGermanLang && e.nativeEvent?.data === `"`) {
+      //   const selection = window.getSelection();
+      //   const range = selection?.getRangeAt(0);
 
-        if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
-          const textNode = range.startContainer as Text;
-          const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
+      //   if (range && range.startContainer.nodeType === Node.TEXT_NODE) {
+      //     const textNode = range.startContainer as Text;
+      //     const textBeforeCursor: any = textNode.textContent?.slice(0, range.startOffset - 1);
 
-          // Only replace if the previous character is a space
-          if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
-            // Remove the incorrect upper quote added by default
-            range.setStart(textNode, range.startOffset - 1);
-            range.deleteContents();
+      //     // Only replace if the previous character is a space
+      //     if (textBeforeCursor === "" || textBeforeCursor.endsWith(" ")) {
+      //       // Remove the incorrect upper quote added by default
+      //       range.setStart(textNode, range.startOffset - 1);
+      //       range.deleteContents();
 
-            // Insert the correct lower double quote
-            const newTextNode = document.createTextNode("„");
-            range.insertNode(newTextNode);
+      //       // Insert the correct lower double quote
+      //       const newTextNode = document.createTextNode("„");
+      //       range.insertNode(newTextNode);
 
-            // Move the caret after the inserted character
-            range.setStartAfter(newTextNode);
-            range.setEndAfter(newTextNode);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
-          }
-        }
-      }
+      //       // Move the caret after the inserted character
+      //       range.setStartAfter(newTextNode);
+      //       range.setEndAfter(newTextNode);
+      //       selection?.removeAllRanges();
+      //       selection?.addRange(range);
+      //     }
+      //   }
+      // }
 
       if (row.tStatusType === "AP") {
         row.tStatusType = "";
@@ -1634,6 +1636,68 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           });
         }
       }
+    }
+  };
+
+  const handleBeforeInput = (e: any, row: any) => {
+    const inputEvent = e.nativeEvent as InputEvent;
+    const isGermanLang = row.tl === 'de-DE';
+
+    if (!isGermanLang || inputEvent.data !== `"`) return;
+
+    const selection = window.getSelection();
+    const range = selection?.getRangeAt(0);
+
+    if (!range) return;
+
+    let insertLowerQuote = false;
+    const container = range.startContainer;
+    const offset = range.startOffset;
+
+    if (container.nodeType === Node.TEXT_NODE) {
+      const textNode = container as Text;
+      const textBeforeCursor = textNode.textContent?.slice(0, offset);
+
+      if (!textBeforeCursor || textBeforeCursor.endsWith(" ")) {
+        insertLowerQuote = true;
+      }
+    } else if (container.nodeType === Node.ELEMENT_NODE) {
+      const el = container as Element;
+      const childBefore = el.childNodes[offset - 1];
+
+      if (childBefore) {
+        if (childBefore.nodeType === Node.TEXT_NODE) {
+          const text = childBefore.textContent ?? "";
+          if (text === "" || text.endsWith(" ")) {
+            insertLowerQuote = true;
+          }
+        } else if (childBefore.nodeName === "IMG") {
+          const nextNode = el.childNodes[offset];
+          if (
+            nextNode?.nodeType === Node.TEXT_NODE &&
+            nextNode.textContent?.startsWith(" ")
+          ) {
+            insertLowerQuote = true;
+          }
+        }
+      } else {
+        // Typing at beginning of container
+        insertLowerQuote = true;
+      }
+    }
+
+    if (insertLowerQuote) {
+      e.preventDefault(); // Prevent the default double quote from being inserted
+
+      const quoteNode = document.createTextNode("„");
+
+      range.deleteContents();
+      range.insertNode(quoteNode);
+
+      range.setStartAfter(quoteNode);
+      range.setEndAfter(quoteNode);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
     }
   };
 
@@ -1750,9 +1814,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleFocus = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: any,
     row: ISegment
   ) => {
+
     let element = document.getElementById("custom-editor" + row.id);
     element?.addEventListener("contextmenu", handleContextMenu);
 
@@ -2162,9 +2227,11 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       });
 
       setTimeout(() => {
+        const dom = document.getElementById('custom-editor' + row.id);
+        const updatedTranslation = renderTags(dom?.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue) as string, true);
         handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-        appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
+        appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });
         onSaveSegments(row, 1);
       }, 500);
 
@@ -2192,7 +2259,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F3' ||
       event.key === 'F4') {
       TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
-        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState)
+        setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState, toggleTabs, setToggleTabs)
     }
     else {
       event.preventDefault();
@@ -2228,6 +2295,18 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     // Using a setTimeout to ensure the state is updated before calling the function
     setTimeout(() => handleCopySourceToTarget(row), 0);
   };
+  const getLanguageDirection = (str: string) => {
+    if (str) {
+      const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
+        'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
+      const lang = str?.split("-");
+      if (rightLang.find((item: any) => item === lang[0])) {
+        return 'rtl';
+      } else {
+        return 'ltr';
+      }
+    }
+  }
 
   const handlePasteText = (e: any, row: any) => {
     e.preventDefault();
@@ -2242,6 +2321,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       const range = selection.getRangeAt(0);
 
       if (actionState.trackChanges) {
+
+        const tl: any = getQueryParam('tl');
+        const langDirection: any = getLanguageDirection(tl);
+        const sl: any = localStorage.getItem('sl');
+        const srcLangDirection: any = getLanguageDirection(sl);
+
         if (!selection.isCollapsed) {
           const selectedText = range.extractContents();
           const isAlreadyMarked = selectedText.querySelector('ins') !== null;
@@ -2255,6 +2340,17 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
           const pastedNode = document.createElement("ins");
           pastedNode.innerHTML = renderTags(escapedText);
+
+          // Conditionally apply rtl=1 in img src if different direction languages exists.
+          if (langDirection !== srcLangDirection) {
+            pastedNode.querySelectorAll('img').forEach(img => {
+              const src = img.src;
+              if (!src.includes('rtl=1')) {
+                img.src = `${src}&rtl=1`;
+              }
+            });
+          }
+
           range.insertNode(pastedNode);
         } else {
           // No selection, insert the pasted text with <ins> tags:
@@ -2262,15 +2358,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           const modifiedText = parentNode === 'INS' ? renderTags(escapedText) : `<ins>${renderTags(escapedText)}</ins>`;
           const tempDiv = document.createElement('div');
           tempDiv.innerHTML = modifiedText;
+          // Conditionally apply rtl=1 in img src if different direction languages exists.
+          if (langDirection !== srcLangDirection) {
+            tempDiv.querySelectorAll('img').forEach((img: any) => {
+              const src = img.src;
+              if (!src.includes('rtl=1')) {
+                img.src = `${src}&rtl=1`;
+              }
+            });
+          }
           const nodes = Array.from(tempDiv.childNodes);
-
           nodes.forEach(node => range.insertNode(node));
         }
       } else {
         // When track changes are off, insert plain text
 
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = renderTags(escapedText, appState.selectedLanguage);
+        tempDiv.innerHTML = renderTags(escapedText, true);
 
         // Handle the insertion carefully to avoid disrupting the content order
         const fragment = document.createDocumentFragment();
@@ -2525,72 +2629,71 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   };
 
   const handleTargetClick = (e: any, row: any) => {
-    // Prevent default only for single clicks, allowing for text selection on drag or double-click
-    if (e.detail === 1) e.preventDefault();
+
+    {/* To Copy Integer Values from Source to Target */ }
+
+    // const value = row.source?.trim();
+
+    // const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+
+    // let textContent: any = document?.getElementById("custom-editor" + row.id)?.textContent;
+
+    // if (isNumberOnly && textContent.trim() === "") {
+    //   setIsNumber(true);
+    // } else {
+    //   setIsNumber(false);
+    // }
+
+    { /* */ }
 
     const selection = window.getSelection();
     const { clientX, clientY } = e;
 
-    // If there’s an existing selection, skip custom caret logic to preserve the selection behavior
-    if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+    if ((selection && selection.rangeCount > 0 && !selection.isCollapsed) || e.detail === 2) {
       return;
     }
 
-    // Check if the clicked row is the first segment
     const isFirstSegment = selectedObj?.selectedRow.id === row.id && selectedObj?.selectedRow.key === row.key;
 
     if (!isFirstSegment || !isFirstSegmentSelected) {
-      // Dispatch only if it's not the first segment or it's being selected for the first time
-      // appDispatch({
-      //   type: "SET_SELECTED",
-      //   payload: [row.id, row.key]
-      // });
+      setTimeout(() => {
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
+      });
 
-      handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-
-
-      // Mark the first segment as selected
       if (isFirstSegment) {
         setIsFirstSegmentSelected(true);
       }
-    }
-    // Store target
-    setPreviusTarget(row.target);
 
-    // Handle single-click cursor positioning, allowing time for default selection on double-click
-    if (e.detail === 1) {
-      setTimeout(() => {
-        const element = document.elementFromPoint(clientX, clientY);
+      // setTimeout(() => {
+      //   const selection: any = window.getSelection();
+      //   if (selection && selection.rangeCount > 0 && !selection.isCollapsed) return;
 
-        if (element && element instanceof HTMLElement && element.isContentEditable) {
-          const selection = window.getSelection();
-          if (selection) {
-            selection.removeAllRanges();
-            const caretRange = document.caretRangeFromPoint(clientX, clientY);
+      //   requestAnimationFrame(() => {
+      //     const element = document.elementFromPoint(clientX, clientY);
+      //     if (element && element instanceof HTMLElement && element.isContentEditable) {
+      //       let range: any = null;
 
-            if (caretRange) {
-              const range = document.createRange();
+      //       if ('caretRangeFromPoint' in document) {
+      //         const caretRange = document.caretRangeFromPoint(clientX, clientY);
+      //         if (caretRange) range = caretRange;
+      //       } else if ('caretPositionFromPoint' in document) {
+      //         const pos = (document as any).caretPositionFromPoint(clientX, clientY);
+      //         if (pos) {
+      //           range = (document as Document).createRange(); // 👈 Fix is here
+      //           range.setStart(pos.offsetNode, pos.offset);
+      //           range.collapse(true);
+      //         }
+      //       }
 
-              if (
-                caretRange.startContainer.nodeType === Node.ELEMENT_NODE &&
-                caretRange.startContainer.childNodes.length > 0
-              ) {
-                const lastChild = caretRange.startContainer.childNodes[caretRange.startOffset - 1];
-                if (lastChild && lastChild.nodeType === Node.ELEMENT_NODE) {
-                  range.setStartAfter(lastChild);
-                } else {
-                  range.setStart(caretRange.startContainer, caretRange.startOffset);
-                }
-              } else {
-                range.setStart(caretRange.startContainer, caretRange.startOffset);
-              }
-
-              range.collapse(true);
-              selection.addRange(range);
-            }
-          }
-        }
-      }, 0);
+      //       if (range) {
+      //         selection.removeAllRanges();
+      //         selection.addRange(range);
+      //       }
+      //     }
+      //   });
+      // }, 0);
+    } else {
+      setPreviusTarget(row.target);
     }
   };
 
@@ -2639,6 +2742,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setTranslationData(tableData);
   };
 
+  const jobPageURL = process.env.REACT_APP_JOBS_ENDPOINT;
+  let role: any = getQueryParam('role');
+
   if (error) {
     console.log('error ==>', error?.message);
 
@@ -2671,6 +2777,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           headerData={headerData}
           setMTAlert={setMTAlert}
           actionState={actionState}
+          toggleTabs={toggleTabs}
+          setToggleTabs={setToggleTabs}
+
+
         />
       ) : (
         ""
@@ -2697,7 +2807,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           loadingReplace
         )}
 
-        <Divider />
+        {appState.expandSearch === true &&
+          <Divider />
+        }
 
         {notifications && notifications
           .filter((notif) => notif.condition)
@@ -2724,10 +2836,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               <Typography
                 style={{
                   fontSize: "12px",
-                  textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none"
+                  textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
                 }}
               >
-                {notif.text}
+                {notif.key === "dispatchJob" ?
+                  <>
+                    Please return to the job details page on {" "}
+                    {(jobPageURL && getQueryParam('role') !== "PM" && isReadOnly === "0") ?
+                      <Link style={{ color: "#4949ce", textDecoration: "underline" }} href={jobPageURL + getQueryParam('jobId')}>MarsCloud</Link>
+                      :
+                      'MarsCloud'
+                    }
+                    {" "}to deliver this job.
+                  </>
+                  : notif.text}
               </Typography>
               <IconButton
                 size="small"
@@ -2834,6 +2956,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           fileProgress={fileProgress}
           renderLock={renderLock}
           setIsLocked={setIsLocked}
+          toggleTabs={toggleTabs}
+          setToggleTabs={setToggleTabs}
+
+          handleBeforeInput={handleBeforeInput}
+
+          isFirstSegmentSelected={isFirstSegmentSelected}
+          setIsFirstSegmentSelected={setIsFirstSegmentSelected}
+          isNumber={isNumber}
+          setIsNumber={setIsNumber}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}

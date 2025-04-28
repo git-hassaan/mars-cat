@@ -305,9 +305,11 @@
     },
     "common": {
         "copy": "Copy",
+        "clear": "Clear",
         "error": "Error",
         "reply": "Reply",
         "replace": "Replace",
+        "search": "Search",
         "segment": "Segment",
         "segments": "Segments",
         "addTerm": "Add Term",
@@ -320,6 +322,13 @@
         "targetSame": "Target Same as Source",
         "clearTranslation": "Clear Translation",
         "machineTranslation": "Machine Translation",
-        "copySourceToTarget": "Copy Source to Target"
+        "copySourceToTarget": "Copy Source to Target",
+        "confirmSegments": "Confirm",
+        "preTranslation": "Pre-translation",
+        "trackChanges": "Track Changes",
+        "search": "Search",
+        "replace": "Replace",
+        "allSegments": "Segment Filtering",
+        "batchTasks": "Batch Tasks"
     }
 }

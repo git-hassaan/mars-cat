@@ -44,6 +44,7 @@ export const initialState: IAppState = {
   hitTrackChanges: 0,
   translationDataLoading: true,
   expandReplace: false,
+  expandSearch: false,
   segmentFilters: {},
   currentUser: {},
   projectSettings: [],
@@ -68,6 +69,7 @@ let saveSegment: Function;
 let menuData: Function;
 let isTrackChanges: any;
 let currentPage: any;
+const pattern = /{\d+:}|{:\d+}|{:\d+:}/g; // Tags pattern
 
 const setDefaultSelection = (state: IAppState, action: IAction) => {
   handlePropagation = action?.payload.handleProp;
@@ -116,6 +118,14 @@ const setExpandReplace = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const setExpandSearch = (state: IAppState, action: IAction) => {
+  if (!action.payload) {
+    state.expandReplace = action?.payload;
+  }
+  state.expandSearch = action?.payload;
+  return { ...state };
+};
+
 const setActionStateChanged = (state: IAppState, action: IAction) => {
   state.isActionStateChanged = action?.payload;
   return { ...state };
@@ -139,6 +149,30 @@ const setProjectSettings = (state: IAppState, action: IAction) => {
 
   state.projectSettings = action?.payload;
 
+  return { ...state };
+};
+
+const updateTranslationDataTags = (state: IAppState, action: IAction) => {
+
+  let selectedRow = action?.payload.segment;
+  let updatedTranslation = action?.payload.updatedTranslation;
+  let id = selectedRow.id;
+  const rowDoc = document.getElementById('custom-editor' + id)
+
+  state.data.map((row: ISegment) => {
+
+    if (row.id === id) {
+      if (rowDoc) {
+        // row.target = rowDoc.innerHTML;
+        rowDoc.innerHTML = updatedTranslation
+        row.target = updatedTranslation;
+      }
+      row.tStatusType = selectedRow?.tStatusType;
+      row.tStatusValue = selectedRow?.tStatusValue;
+    }
+  });
+
+  state.ignoreScroll = 1;
   return { ...state };
 };
 
@@ -322,7 +356,7 @@ const undoRedoPropagtion = (state: IAppState, rowToSave: any) => {
 const appendTargetChild = (t: any, id: string | number, state: any) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
-    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue), state.selectedLanguage);
+    editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue), true);
     // editor.innerHTML = "";
     // editor.appendChild(t);
   }
@@ -683,7 +717,7 @@ const showCode = (state: IAppState, action: IAction) => {
     state.data.forEach((row: ISegment) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
       if (editorHTML) {
-        editorHTML.innerHTML = renderTags(editorHTML.innerHTML, state.selectedLanguage);
+        editorHTML.innerHTML = renderTags(editorHTML.innerHTML, true);
       }
     });
   }
@@ -739,15 +773,15 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
 
           if (isTrackChanges) {
-            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>`;
-            row.target = updatedHtml + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>`;
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
+            row.target = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
           } else {
-            editorHTML.innerHTML = renderTags(row.source, state.selectedLanguage)
-            row.target = renderTags(row.source, state.selectedLanguage)
+            editorHTML.innerHTML = renderTags(row.source, true)
+            row.target = renderTags(row.source, true)
           }
 
         } else {
-          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source, state.selectedLanguage)}</ins>` : renderTags(row.source, state.selectedLanguage)
+          row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source, true)}</ins>` : renderTags(row.source, true)
         }
 
         //   editorHTML = document.getElementById("custom-editor" + row.id);
@@ -812,7 +846,7 @@ const copyAllSourceToTarget = (state: IAppState, action: IAction) => {
       let editorHTML = document.getElementById("custom-editor" + row.id);
 
       if (editorHTML) {
-        editorHTML.innerHTML = renderTags(row.source, state.selectedLanguage);
+        editorHTML.innerHTML = renderTags(row.source, true);
         row.tStatusType = "";
         row.tStatusValue = "";
         row.target = row.source;
@@ -1043,7 +1077,7 @@ const translationMatches = (state: IAppState, action: IAction) => {
           row.tStatusValue = JSON.stringify({ matchRate: action.payload?.matchRate, from: from });
 
           const formattedText = withTags
-            ? renderTags(text, state.selectedLanguage)
+            ? renderTags(text, true)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
           if (isTrackChanges) {
@@ -1057,9 +1091,9 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
         } else if (from === "TB") {
           if (doc) {
-            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, state.selectedLanguage)}</ins>` : " " + doc.innerHTML + renderTags(text, state.selectedLanguage);
+            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : " " + doc.innerHTML + renderTags(text, true);
           } else {
-            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, state.selectedLanguage)}</ins>` : " " + row.target + renderTags(text, state.selectedLanguage);
+            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, true)}</ins>` : " " + row.target + renderTags(text, true);
           }
         }
         handlePropagation("fromTM", row);
@@ -1194,6 +1228,19 @@ const focusNextUntranslatedSegment = async (state: any, currentSegId: any, handl
       }
       handleSelect({ id: nextSegment.id, key: nextSegment.key, data: state.data, segmentFilters: state.segmentFilters });
 
+      setTimeout(() => {
+        const doc = document.getElementById('custom-editor' + nextSegment.id);
+        if (doc) {
+          doc.focus();
+          const range = document.createRange();
+          const sel = window.getSelection();
+          range.selectNodeContents(doc);
+          range.collapse(false); // move cursor to end
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        }
+      }, 500)
+
       break;
     }
 
@@ -1230,8 +1277,13 @@ const isPropagatedSegment = (selectedSegments: any, alreadyFoundProp: any, rowId
   }
 }
 
+const isEmptySegment = (segmentDoc: any) => {
+  const imgPattern = /<img[^>]*>/;
+  return segmentDoc?.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToConfirm = action.payload.rowsToConfirm;
+  const rowsToConfirm: any = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
   const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
@@ -1241,7 +1293,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   let currentSegId = "";
 
   // handle confirm all segments
-  if (rowsToConfirm.length === state.data.length) {
+  if (rowsToConfirm?.length === state.data.length) {
     if (isBatchTask) {
       state.hitConfirmAllSegments = state.hitConfirmAllSegments === 3 ? 4 : 3;
     } else {
@@ -1267,19 +1319,27 @@ const confirmData = (state: IAppState, action: IAction) => {
           );
           matchingRows.forEach((matchingRow: any) => {
 
-            // if (row.id !== matchingRow.id) {
-            matchingRow.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+            let segmentDoc: any = document.getElementById("custom-editor" + matchingRow.id);
+            let unconfirmed = false;
 
-            let editorHTML: any = document.getElementById(
-              "custom-editor" + matchingRow.id
-            );
-
-            if (editorHTML && currentRow) {
-              editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), state.selectedLanguage);
+            if (isEmptySegment(segmentDoc) || isEmptySegment(currentRow)) {
+              unconfirmed = true;
+            } else {
+              unconfirmed = false;
             }
-            matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), state.selectedLanguage) : row.target;
+            // if (row.id !== matchingRow.id) {
+            row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
-            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length)) {
+            let editorHTML: any = document.getElementById("custom-editor" + matchingRow.id);
+
+            if (!isEmptySegment(currentRow)) {
+              if (editorHTML && currentRow) {
+                editorHTML.innerHTML = renderTags(convertImgToAlt(currentRow.innerHTML), true);
+              }
+              matchingRow.target = currentRow?.innerHTML ? renderTags(convertImgToAlt(currentRow?.innerHTML), true) : row.target;
+            }
+
+            if (row.id !== matchingRow.id && isPropagatedSegment(selectedObj?.selectedSegments, alreadyFoundProp, row.id, state, rowsToConfirm.length) && !isEmptySegment(editorHTML)) {
               matchingRow.tStatusValue = row.tStatusValue;
               matchingRow.tStatusType = "AP";
             }
@@ -1290,8 +1350,18 @@ const confirmData = (state: IAppState, action: IAction) => {
           state.data.forEach((segment: any) => {
             const matchingItem = matchingRows.find(item => item.id === segment.id);
             if (matchingItem) {
+              let segmentDoc: any = document.getElementById("custom-editor" + segment.id);
+              let unconfirmed = false;
+
+              if (segmentDoc && isEmptySegment(segmentDoc)) {
+                unconfirmed = true;
+              } else {
+                unconfirmed = false;
+              }
+
               // Update segment.target if matchingItem is found
               segment.target = matchingItem.target;
+              segment.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
             }
             // Add the segment (modified or not) to the latestData array
             latestData.push({ ...segment }); // Spread to avoid mutating original segment object
@@ -1304,12 +1374,20 @@ const confirmData = (state: IAppState, action: IAction) => {
 
         }
         else {
-          row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+          let segmentDoc: any = document.getElementById("custom-editor" + row.id);
+          let unconfirmed = false;
+          if (segmentDoc && isEmptySegment(segmentDoc)) {
+            unconfirmed = true;
+          } else {
+            unconfirmed = false;
+          }
+
+          row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
 
           let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
             editorHTML.blur();
-            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), state.selectedLanguage);
+            row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), true);
           }
           // else {
           //   row.target = row.target;
@@ -1319,11 +1397,22 @@ const confirmData = (state: IAppState, action: IAction) => {
           state.data.forEach((segment: any) => {
             // const matchingItem = rowsToConfirm.find(item => item.id === segment.id);
             if (row.id === segment.id) {
+              let segmentDoc: any = document.getElementById("custom-editor" + segment.id);
+              let unconfirmed = false;
+
+              if (segmentDoc && isEmptySegment(segmentDoc)) {
+                unconfirmed = true;
+              } else {
+                unconfirmed = false;
+              }
+
               // Update segment.target if matchingItem is found
               segment.target = row.target;
               segment.tStatusType = row.tStatusType;
               segment.tStatusValue = row.tStatusValue;
-              segment.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+              row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+              segment.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+
               segment.isConfirmed = true;
             }
 
@@ -1347,7 +1436,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     });
 
   } else {
-    if (rowsToConfirm.isLocked === false) {
+    if (rowsToConfirm?.isLocked === false) {
       rowsToConfirm.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
       rowsToConfirm.isConfirmed = true;
       if (rowsToConfirm.isConfirmed === true) {
@@ -1359,7 +1448,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   }
 
 
-  if (rowsToConfirm.length !== state.data.length) {
+  if (rowsToConfirm?.length !== state.data?.length) {
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {
@@ -1858,8 +1947,14 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setTranslationDataLoading(state, action);
     case "REPLACE":
       return setExpandReplace(state, action);
+    case "SEARCH":
+      return setExpandSearch(state, action);
     case "UPDATE_TRANSLATION_DATA":
       return updateTranslationData(state, action);
+
+    case "UPDATE_TRANSLATION_DATA_TAGS":
+      return updateTranslationDataTags(state, action);
+
     case "UPDATE_LOCK_STATUS":
       return updateLockStatus(state, action);
     case "UPDATE_STATE":

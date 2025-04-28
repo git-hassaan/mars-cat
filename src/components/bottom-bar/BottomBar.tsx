@@ -31,6 +31,9 @@ import Comments from "./Comments";
 import SkipNextOutlinedIcon from '@material-ui/icons/SkipNextOutlined';
 import PlayArrowOutlinedIcon from '@material-ui/icons/PlayArrowOutlined';
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import TmTb from "./TmTb";
+import QueryLog from "./QueryLog";
+import LiveHelpOutlinedIcon from '@material-ui/icons/LiveHelpOutlined';
 
 
 interface IProps {
@@ -47,11 +50,20 @@ interface IProps {
     totalPages: any;
     rowsPerPage: any;
     setRowsPerPage: Function;
+    tbRowData: any;
+    actionState: any;
+    toggle: any;
+    setToggle: any;
+    toggleTabs: any;
+    isNumber: any;
+    setIsNumber: any
 }
 
-const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage, setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage }: IProps) => {
+const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, verify, setcurretPage, setTempPage,
+    setSearchedId, currentPage, totalPages, rowsPerPage, setRowsPerPage, tbRowData, actionState, toggle, setToggle,
+    toggleTabs, isNumber, setIsNumber }: IProps) => {
     const classes = useStyles();
-    const [value, setValue] = useState("search");
+    const [value, setValue] = useState("tmtb");
     const { t } = useTranslation();
 
     const [selectedPageNumber, setSelectedPageNumber]: any = useState(1);
@@ -62,6 +74,8 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
     const [startY, setStartY] = useState(0);
     const [startHeight, setStartHeight] = useState(305); // initial height
     const [preventToggle, setPreventToggle] = useState(false); // New state to prevent toggle
+    const [qlInput, setQlInput] = useState("");
+    const [isEdit, setEdit] = React.useState(0);
 
     const { selectedObj } = useSelectedObj();
 
@@ -96,6 +110,15 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
             setExpanded(true);
         }
     }, [appState.concordSearch.text, appState.concordSearch.expanded]);
+
+    useEffect(() => {
+        if (toggle.seg != "") {
+            setExpanded(true);
+            setValue(toggle.seg);
+            setQlInput("");
+            setEdit(0);
+        }
+    }, [toggle.seg, toggleTabs]);
 
     const handleChange = (event: React.ChangeEvent<{}>, newValue: string) => {
         if (!expanded) {
@@ -133,7 +156,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     const getTabLabelStyle = (tabValue: any) => {
         return {
-            fontSize: '14px',
+            fontSize: '13px',
             fontFamily: 'Roboto Medium',
             marginLeft: '4px',
             color: value === tabValue ? '#F77D3D' : '#00000099',
@@ -180,12 +203,22 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
             const replaceDiv = document.getElementById("replace-search");
             if (replaceDiv) {
                 const replaceDivRect = replaceDiv.getBoundingClientRect();
-                const replaceDivTop = replaceDivRect.bottom - 37;
+                const replaceDivTop = replaceDivRect.bottom;
                 const newHeight = startHeight + (startY - e.clientY);
                 const allowedMaxHeight = window.innerHeight - replaceDivTop;
                 const calculatedHeight = Math.max(304, Math.min(allowedMaxHeight, newHeight));
 
                 setHeight(calculatedHeight);
+            } else {
+                const virtualizedTable = document.getElementById("virtualized-table");
+                if (virtualizedTable) {
+                    const virtualizedTableRect = virtualizedTable.getBoundingClientRect();
+                    const virtualizedTableTop = virtualizedTableRect.top;
+                    const newHeight = startHeight + (startY - e.clientY);
+                    const allowedMaxHeight = window.innerHeight - virtualizedTableTop;
+                    const calculatedHeight = Math.max(304, Math.min(allowedMaxHeight, newHeight));
+                    setHeight(calculatedHeight);
+                }
             }
         }
         setPreventToggle(true);
@@ -227,92 +260,15 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
 
     return (
         <Box className={classes.footerWrap}>
-            {/* Pagination */}
-            {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&
-                <div className={classes.root}
-                    style={{ backgroundColor: "white" }}
-                >
-                    <Box className={classes.pagination}>
-                        <IconButton
-                            size="small"
-                            onClick={() => handlePagination(1)}
-                            disabled={currentPage === 1}
-                            style={{ opacity: currentPage !== 1 ? 1 : 0.5 }}
-                        >
-                            <SkipNextOutlinedIcon style={{ transform: 'rotate(180deg)', fontSize: '24px' }} />
-                        </IconButton>
-                        <Button
-                            style={{ color: "#f77d3d", opacity: currentPage !== 1 ? 1 : 0.5, fontSize: '14px !important' }}
-                            size="small"
-                            disabled={currentPage === 1}
-                            variant="text"
-                            onClick={() => handlePagination(currentPage - 1)}
-                        >
-                            <Box className={classes.paginationBtn}>
-                                <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', transform: 'rotate(180deg)' }} />
-                                <Typography className={classes.paginationLabels}>Previous</Typography>
-                            </Box>
-                        </Button>
-                        <Box className={classes.pagination} paddingX={2}>
-                            <TextField
-                                className={classes.paginagtionInput}
-                                variant="outlined"
-                                value={selectedPageNumber}
-                                onChange={(e: any) => handlePaginationInput(e)}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                        handlePageEnter();
-                                    }
-                                }}
-                            />
-                            <Typography style={{ marginRight: 2, fontSize: 12 }}>
-                                of {totalPages}
-                            </Typography>
-                        </Box>
-                        <Button
-                            style={{ color: "#f77d3d", opacity: currentPage !== totalPages ? 1 : 0.5 }}
-                            size="small"
-                            disabled={currentPage === totalPages}
-                            variant="text"
-                            onClick={() => handlePagination(currentPage + 1)}
-                        >
-                            <Box className={classes.paginationBtn}>
-                                <Typography className={classes.paginationLabels}>Next</Typography>
-                                <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', }} />
-                            </Box>
-                        </Button>
-                        <IconButton
-                            size="small"
-                            onClick={() => handlePagination(totalPages)}
-                            disabled={currentPage === totalPages}
-                            style={{ opacity: currentPage !== totalPages ? 1 : 0.5 }}
-                        >
-                            <SkipNextOutlinedIcon style={{ fontSize: '24px' }} />
-                        </IconButton>
-                        <Box sx={{ padding: '0 10px' }}>
-                            <TextField
-                                select
-                                variant="outlined"
-                                className={classes.rowsPerPageInput}
-                                value={rowsPerPage}
-                                onChange={e => { handleChangeRowsPerPage(e) }}
-                                inputProps={{
-                                    name: 'Rows',
-                                    id: 'outlined-age-native-simple',
-                                }}
-                            >
-                                <MenuItem value={100} style={{ fontSize: '14px' }}>100</MenuItem>
-                                <MenuItem value={250} style={{ fontSize: '14px' }}>250</MenuItem>
-                                <MenuItem value={500} style={{ fontSize: '14px' }}>500</MenuItem>
-                            </TextField>
-                        </Box>
-                    </Box>
-                </div>
-            }
+
 
             <Accordion
                 expanded={expanded}
-                onChange={() => handlAccordionChange()}
+                onChange={(event) => {
+                    if (!(event.target as HTMLElement).closest(`.${classes.root}`)) {
+                        handlAccordionChange();
+                    }
+                }}
                 className={classes.btmBarStyles}
                 style={{ height: expanded ? height + "px" : "54px" }}
             >
@@ -325,7 +281,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                     style={{ cursor: expanded ? "n-resize" : "pointer" }}
 
                 >
-                    <IconButton>
+                    <IconButton className={classes.expandIconStyle}>
                         {expanded ? (
                             <Icons.ExpandMoreIcon className={classes.expandIcon} />
                         ) : (
@@ -337,16 +293,51 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                             indicatorColor="primary"
                             textColor="primary"
                             value={value}
-                            onChange={handleChange}
-                        // TabIndicatorProps={{
-                        //     style: { backgroundColor: 'orange' }
-                        // }}
+                            onChange={(event, newValue) => {
+                                if (!(event.target as HTMLElement).closest(`.${classes.root}`)) {
+                                    handleChange(event, newValue);
+                                }
+                            }}
+                            className={classes.tabs}
                         >
+
+
+                            <Tab
+                                value="tmtb"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('tmtb')}>
+                                        {value === 'tmtb' ?
+                                            <img className={classes.tabIcon} src="/assets/images/Simplification.svg" alt="tmtb" />
+                                            :
+                                            <img className={classes.tabIcon} src="/assets/images/tmtb.svg" alt="tmtb" />
+                                        }
+
+                                        <span style={getTabLabelStyle('tmtb')}>
+                                            TM | TB
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("tmtb")}
+                            />
+
+                            <Tab
+                                value="queryLog"
+                                label={
+                                    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('queryLog')}>
+                                        <LiveHelpOutlinedIcon className={classes.tabIcon} fontSize="small" style={{ color: getTabStyle('queryLog').color }} />
+                                        <span style={getTabLabelStyle('queryLog')}>
+                                            Query Log
+                                        </span>
+                                    </Box>
+                                }
+                                {...a11yProps("queryLog")}
+                            />
+
                             <Tab
                                 value="search"
                                 label={
                                     <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('search')}>
-                                        <SearchIcon fontSize="small" style={{ color: getTabStyle('search').color }} />
+                                        <SearchIcon className={classes.tabIcon} fontSize="small" style={{ color: getTabStyle('search').color }} />
                                         <span style={getTabLabelStyle('search')}>
                                             {t('concordanceSearch.title')}
                                         </span>
@@ -358,7 +349,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                 value="history"
                                 label={
                                     <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('history')}>
-                                        <HistoryIcon fontSize="small" style={{ color: getTabStyle('history').color }} />
+                                        <HistoryIcon className={classes.tabIcon} fontSize="small" style={{ color: getTabStyle('history').color }} />
                                         <span style={getTabLabelStyle('history')}>
                                             {t('history.title')}
                                         </span>
@@ -371,7 +362,7 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                 value="verify"
                                 label={
                                     <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('verify')}>
-                                        <WarningIcon fontSize="small" style={{ color: getTabStyle('verify').color }} />
+                                        <WarningIcon className={classes.tabIcon} fontSize="small" style={{ color: getTabStyle('verify').color }} />
                                         <span style={getTabLabelStyle('verify')}>
                                             {t('verifyResult.title')}
                                         </span>
@@ -379,12 +370,12 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                 }
                                 {...a11yProps("verify")}
                             />
-                            {(appState.selectedService.code == "proofreading" || appState.mtpeService) && (
+                            {(appState.selectedService.code == "proofreading" || appState.mtpeService) ? (
                                 <Tab
                                     value="qaReport"
                                     label={
                                         <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('qaReport')}>
-                                            <PlaylistAddCheckOutlinedIcon fontSize="small" style={{ color: getTabStyle('qaReport').color }} />
+                                            <PlaylistAddCheckOutlinedIcon className={classes.tabIcon} fontSize="small" style={{ color: getTabStyle('qaReport').color }} />
                                             <span style={getTabLabelStyle('qaReport')}>
                                                 {t('qa.title')}
                                             </span>
@@ -392,14 +383,14 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                     }
                                     {...a11yProps("qa_report")}
                                 />
-                            )}
+                            ) : ''}
 
                             {/* make it conditional for projects with comments only */}
                             <Tab
                                 value="comments"
                                 label={
                                     <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'} style={getTabStyle('comments')}>
-                                        <ChatBubbleIcon fontSize="small" style={{ color: getTabStyle('comments').color }} />
+                                        <ChatBubbleIcon className={classes.tabIcon} fontSize="small" style={{ color: getTabStyle('comments').color }} />
                                         <span style={getTabLabelStyle('comments')}>
                                             {t('comments.title')}
                                         </span>
@@ -407,11 +398,124 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                 }
                                 {...a11yProps("comments")}
                             />
+
+
+
+
+                            {/* Pagination */}
+                            {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&
+                                <div className={classes.root} style={{ backgroundColor: "white", position: 'absolute', right: 0, }} >
+                                    <Box className={classes.pagination}>
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handlePagination(1)}
+                                            disabled={currentPage === 1}
+                                            style={{ opacity: currentPage !== 1 ? 1 : 0.5 }}
+                                        >
+                                            <SkipNextOutlinedIcon style={{ transform: 'rotate(180deg)', fontSize: '24px' }} />
+                                        </IconButton>
+                                        <Button
+                                            style={{ color: "#f77d3d", opacity: currentPage !== 1 ? 1 : 0.5, fontSize: '14px !important' }}
+                                            size="small"
+                                            disabled={currentPage === 1}
+                                            variant="text"
+                                            onClick={() => handlePagination(currentPage - 1)}
+                                        >
+                                            <Box className={classes.paginationBtn}>
+                                                <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', transform: 'rotate(180deg)' }} />
+                                                <Typography className={classes.paginationLabels}>Previous</Typography>
+                                            </Box>
+                                        </Button>
+                                        <Box className={classes.pagination} paddingX={2}>
+                                            <TextField
+                                                className={classes.paginagtionInput}
+                                                variant="outlined"
+                                                value={selectedPageNumber}
+                                                onChange={(e: any) => handlePaginationInput(e)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter") {
+                                                        handlePageEnter();
+                                                    }
+                                                }}
+                                            />
+                                            <Typography style={{ marginRight: 2, fontSize: 12 }}>
+                                                of {totalPages}
+                                            </Typography>
+                                        </Box>
+                                        <Button
+                                            style={{ color: "#f77d3d", opacity: currentPage !== totalPages ? 1 : 0.5 }}
+                                            size="small"
+                                            disabled={currentPage === totalPages}
+                                            variant="text"
+                                            onClick={() => handlePagination(currentPage + 1)}
+                                        >
+                                            <Box className={classes.paginationBtn}>
+                                                <Typography className={classes.paginationLabels}>Next</Typography>
+                                                <PlayArrowOutlinedIcon style={{ color: '#f77d3d', fontSize: '22px', }} />
+                                            </Box>
+                                        </Button>
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handlePagination(totalPages)}
+                                            disabled={currentPage === totalPages}
+                                            style={{ opacity: currentPage !== totalPages ? 1 : 0.5 }}
+                                        >
+                                            <SkipNextOutlinedIcon style={{ fontSize: '24px' }} />
+                                        </IconButton>
+                                        <Box sx={{ padding: '0 10px' }}>
+                                            <TextField
+                                                select
+                                                variant="outlined"
+                                                className={classes.rowsPerPageInput}
+                                                value={rowsPerPage}
+                                                onChange={e => { handleChangeRowsPerPage(e) }}
+                                                inputProps={{
+                                                    name: 'Rows',
+                                                    id: 'outlined-age-native-simple',
+                                                }}
+                                            >
+                                                <MenuItem value={100} style={{ fontSize: '14px' }}>100</MenuItem>
+                                                <MenuItem value={250} style={{ fontSize: '14px' }}>250</MenuItem>
+                                                <MenuItem value={500} style={{ fontSize: '14px' }}>500</MenuItem>
+                                            </TextField>
+                                        </Box>
+                                    </Box>
+                                </div>
+                            }
+
                         </Tabs>
                     </AppBar>
                 </AccordionSummary>
                 <AccordionDetails className={classes.accordionDetails}>
                     <Box width="100%" pt={0}>
+                        <TmTb
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                            height={height}
+                            tbRowData={tbRowData}
+                            actionState={actionState}
+                            isNumber={isNumber}
+                            setIsNumber={setIsNumber}
+                        />
+
+                        <QueryLog
+                            value={value}
+                            appState={appState}
+                            appDispatch={appDispatch}
+                            headerData={headerData}
+                            expanded={expanded}
+                            height={height}
+                            toggle={toggle}
+                            setToggle={setToggle}
+                            qlInput={qlInput}
+                            setQlInput={setQlInput}
+                            isEdit={isEdit}
+                            setEdit={setEdit}
+                        />
+
                         <SearchTab
                             value={value}
                             appState={appState}

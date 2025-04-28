@@ -311,7 +311,8 @@ export const trackChanges = (evt) => {
                 range.insertNode(imgElement);
             } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
-                range.insertNode(stringToNodes(renderTags(tagSource)));
+
+                range.insertNode(stringToNodes(renderTags(tagSource, true)));
             } else {
                 // range.insertNode(inputText)
             }
@@ -332,7 +333,7 @@ export const trackChanges = (evt) => {
                     range.insertNode(ins);
                 } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                     // if tag is dropped as alt value i.e. {1:}
-                    ins.appendChild(stringToNodes(renderTags(tagSource)));
+                    ins.appendChild(stringToNodes(renderTags(tagSource, true)));
                     range.insertNode(ins);
                 } else {
                     ins.innerText = evt.data;//撤销时会显示

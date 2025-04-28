@@ -35,6 +35,35 @@
   src: local('marseditor'), url('./shared/fonts/marseditor.woff2') format('truetype');
 }
 
+/* Firefox */
+* {
+  scrollbar-width: auto;
+  /* auto or thin — use "auto" for regular size */
+  /* thumb color, track color */
+}
+
+/* Target the entire scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* Track (background of the scrollbar) */
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 6px;
+}
+
+/* Thumb (scroll bar handle) */
+::-webkit-scrollbar-thumb {
+  background: #9e9e9e;
+  border-radius: 6px;
+}
+
+/* Hover effect */
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
 body {
   margin: 0;
   /* font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Oxygen',
@@ -153,6 +182,8 @@ code {
 
 .disableInput {
   -webkit-user-modify: read-only;
+  caret-color: transparent;
+  /* hide blinking cursor */
 }
 
 .sourceText {
