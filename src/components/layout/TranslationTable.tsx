@@ -2839,7 +2839,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
                   textTransform: notif.key !== "dispatchJob" ? "uppercase" : "none",
                 }}
               >
-                {notif.key === "dispatchJob" ?
+
+                {notif.key === "dispatchJob" && getQueryParam('jobId') ?
                   <>
                     Please return to the job details page on {" "}
                     {(jobPageURL && getQueryParam('role') !== "PM" && isReadOnly === "0") ?
