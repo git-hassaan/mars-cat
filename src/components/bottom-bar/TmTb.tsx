@@ -259,7 +259,9 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                     }
                 }
                 setIsLoadingTM(false);
-                focusSelectedSegment();
+
+                //Commented because issue is coming that cursor repositioning
+                // focusSelectedSegment();
             }, onError: (error: any) => {
                 // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
                 focusSelectedSegment();

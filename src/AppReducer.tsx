@@ -1283,7 +1283,7 @@ const isEmptySegment = (segmentDoc: any) => {
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
-  const rowsToConfirm = action.payload.rowsToConfirm;
+  const rowsToConfirm: any = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
   const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
@@ -1293,7 +1293,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   let currentSegId = "";
 
   // handle confirm all segments
-  if (rowsToConfirm.length === state.data.length) {
+  if (rowsToConfirm?.length === state.data.length) {
     if (isBatchTask) {
       state.hitConfirmAllSegments = state.hitConfirmAllSegments === 3 ? 4 : 3;
     } else {
@@ -1350,8 +1350,18 @@ const confirmData = (state: IAppState, action: IAction) => {
           state.data.forEach((segment: any) => {
             const matchingItem = matchingRows.find(item => item.id === segment.id);
             if (matchingItem) {
+              let segmentDoc: any = document.getElementById("custom-editor" + segment.id);
+              let unconfirmed = false;
+
+              if (segmentDoc && isEmptySegment(segmentDoc)) {
+                unconfirmed = true;
+              } else {
+                unconfirmed = false;
+              }
+
               // Update segment.target if matchingItem is found
               segment.target = matchingItem.target;
+              segment.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
             }
             // Add the segment (modified or not) to the latestData array
             latestData.push({ ...segment }); // Spread to avoid mutating original segment object
@@ -1401,6 +1411,8 @@ const confirmData = (state: IAppState, action: IAction) => {
               segment.tStatusType = row.tStatusType;
               segment.tStatusValue = row.tStatusValue;
               row.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+              segment.state = unconfirmed ? "unconfirmed" : isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
+
               segment.isConfirmed = true;
             }
 
@@ -1424,7 +1436,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     });
 
   } else {
-    if (rowsToConfirm.isLocked === false) {
+    if (rowsToConfirm?.isLocked === false) {
       rowsToConfirm.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
       rowsToConfirm.isConfirmed = true;
       if (rowsToConfirm.isConfirmed === true) {
@@ -1436,7 +1448,7 @@ const confirmData = (state: IAppState, action: IAction) => {
   }
 
 
-  if (rowsToConfirm.length !== state.data.length) {
+  if (rowsToConfirm?.length !== state.data?.length) {
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {
