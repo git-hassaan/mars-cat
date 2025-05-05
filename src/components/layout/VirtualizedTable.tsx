@@ -403,7 +403,7 @@ const VirtualizedTable = ({
     };
 
     const markXMLTags = (source: any) => {
-        return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#b4b4b4">$1</span>');
+        return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
     }
 
     const getLanguageStyle = (str: string) => {
@@ -957,7 +957,7 @@ const VirtualizedTable = ({
                                                         <span className={classes.spanStyle}
                                                             style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, ""))), true),
+                                                                __html: renderTags(markXMLTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))), true),
                                                             }}
                                                         />
                                                     </TableCell>
