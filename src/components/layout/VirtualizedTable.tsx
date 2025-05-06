@@ -466,7 +466,9 @@ const VirtualizedTable = ({
                             <TableContainer id={'table_container'} className={classes.tableContainer}>
                                 <Table
                                     id="translation-table"
-                                    className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
+                                    // className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''}`}
+                                    className={`${classes.translationTable} custom-table ${actionState.showWhiteSpace ? 'space' : ''} ${appState.hideDeletedContent ? 'hideDeleted' : ''}`}
+
                                     aria-label="simple table"
                                 >
                                     <TableBody id="custom-table">

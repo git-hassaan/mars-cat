@@ -186,6 +186,11 @@ code {
   /* hide blinking cursor */
 }
 
+.hideDeleted del {
+  display: none !important;
+}
+
+
 .sourceText {
   word-break: break-word !important;
 }

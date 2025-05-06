@@ -59,7 +59,8 @@ export const initialState: IAppState = {
   hitConfirmAllSegments: 0,
   updatedSegment: {},
   mtpeService: 0,
-  fontSize: ""
+  fontSize: "",
+  hideDeletedContent: false,
 };
 
 let focus: any;
@@ -2006,6 +2007,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         ...state,
         mtpeService: action.payload,
       };
+    case "SET_HIDE_DELETED_CONTENT":
+      return { ...state, hideDeletedContent: action.payload };
 
     default:
       return state;

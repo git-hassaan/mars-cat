@@ -307,6 +307,13 @@ export const useStyles = makeStyles((theme: Theme) =>
             color: 'red',
             marginTop: '8px'
         },
+        hideTrack: {
+            fontSize: '13px',
+            marginTop: '24px'
+        },
+        trackSwitch: {
+            fontSize: '14px'
+        }
     }),
 );
 

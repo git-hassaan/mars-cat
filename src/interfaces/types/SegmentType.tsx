@@ -78,4 +78,5 @@ export interface IAppState {
   updatedSegment: any;
   mtpeService: number;
   fontSize: string;
+  hideDeletedContent: boolean;
 }
