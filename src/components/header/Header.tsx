@@ -890,6 +890,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
             <SettingModal
                 appDispatch={appDispatch}
+                appState={appState}
                 setThemeType={setThemeType}
                 themeType={themeType}
                 setOpen={setOpenSetting}
