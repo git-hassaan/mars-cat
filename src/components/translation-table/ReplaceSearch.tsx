@@ -65,6 +65,18 @@ const ReplaceBody = (
         return appState.selectedService.isAssigned === 1 && (value !== "" || targetValue !== "");
     }
 
+    const handleKeyDownSearch = (e: any) => {
+        if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && notSearchButtonDisabled()) {
+            handleSearchFilters()
+        }
+    };
+
+    const handleKeyDownReplace = (e: any) => {
+        if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !disabledReplaceButtons) {
+            handleReplaceWith()
+        }
+    };
+
     return (
         <>
             {appState.expandSearch === true &&
@@ -81,7 +93,7 @@ const ReplaceBody = (
                                 size="small"
                                 placeholder={t("translationTable.source") as any}
                                 onChange={searchSourceText}
-                                // onFocus={searchSourceText}
+                                onKeyDown={(e) => handleKeyDownSearch(e)}
                                 value={value}
                                 disabled={appState.selectedService.isAssigned === 1 ? false : true}
                             />
@@ -92,7 +104,7 @@ const ReplaceBody = (
                                 variant="outlined"
                                 size="small"
                                 onChange={searchTargetText}
-                                // onFocus={searchTargetText}
+                                onKeyDown={(e) => handleKeyDownSearch(e)}
                                 placeholder={t("translationTable.target") as any}
                                 value={targetValue}
                                 disabled={appState.selectedService.isAssigned === 1 ? false : true}
@@ -107,6 +119,7 @@ const ReplaceBody = (
                                     size="small"
                                     placeholder={t("translationTable.replaceWith") as any}
                                     onChange={replaceText}
+                                    onKeyDown={(e) => handleKeyDownReplace(e)}
                                     value={replaceValue}
                                     disabled={appState.selectedService.isAssigned === 1 ? false : true}
                                 />

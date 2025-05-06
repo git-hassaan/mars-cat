@@ -762,6 +762,9 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = selectedObj?.selected;
+  const markXMLTags = (source: any) => {
+    return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+  }
 
   if (data) {
     data.forEach((row: ISegment) => {
@@ -774,10 +777,10 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
 
           if (isTrackChanges) {
-            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(markXMLTags(row.source), true)}</ins>`;
             row.target = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
           } else {
-            editorHTML.innerHTML = renderTags(row.source, true)
+            editorHTML.innerHTML = renderTags(markXMLTags(row.source), true)
             row.target = renderTags(row.source, true)
           }
 
