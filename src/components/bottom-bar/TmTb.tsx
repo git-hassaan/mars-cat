@@ -180,7 +180,6 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         debounceTimeoutRef.current = setTimeout(() => {
             const isEmpty = (obj: any) => !obj || Object.keys(obj).length === 0;
             const selectedThing = !isEmpty(selectedObj?.selectedRow) ? selectedObj.selectedRow : appState.data[0];
-            console.log("selectedThing: ", selectedThing)
             fetchData(selectedThing);
         }, 1000);
 
@@ -242,7 +241,6 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                         if (isNumber) {
                             // ✅ Find 100% match from TM translations
                             const exactMatch = d.tMTranslation?.find((tm: any) => tm.matchRate === "100%");
-                            console.log(exactMatch, " exactMatch");
 
                             if (exactMatch) {
                                 appDispatch({
@@ -327,6 +325,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     };
 
     const handleClick = (e: any, row: any) => {
+        console.log("row: ", row)
         if (row && e.detail === 2) {
             appDispatch({
                 type: "TM",
