@@ -150,8 +150,6 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                     let source = selectedRow?.source;
 
                     //   setTranslationDataFlag(true);
-                    console.log("expanded: ", expanded, appState.data[0], selectedObj?.selectedRow)
-                    console.log({ tl, source, expanded, value, isNumber })
 
                     if (tl && source && (expanded && value === "tmtb") || isNumber) {
                         await GetSegmentTranslations({
