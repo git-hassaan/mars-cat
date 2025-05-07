@@ -366,8 +366,9 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     }
 
     const markDifferencesInTM = (text: any, originalText: any) => {
-        const normalizedText = text;
-        const normalizedOriginalText = originalText;
+
+        const normalizedText = text.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+        const normalizedOriginalText = originalText.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 
         const diff = diffChars(normalizedOriginalText, normalizedText);
 
@@ -383,8 +384,12 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             }
         }).join('');
 
-        return updatedText;
+        // return updatedText;
+        return updatedText
+            .replace(/<(?!\/?(ins|del)\b)/g, '&lt;')
+            .replace(/(?<!<\/?(ins|del))>/g, '&gt;');
     };
+
 
     const getLanguageStyle = (str: string) => {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
