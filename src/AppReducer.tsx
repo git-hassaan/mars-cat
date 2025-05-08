@@ -1084,13 +1084,17 @@ const translationMatches = (state: IAppState, action: IAction) => {
             ? renderTags(text, true)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
+          const parser = new DOMParser();
+          const doc1 = parser.parseFromString(convertImgToAlt(formattedText), 'text/html');
+          const cleanText = doc1.body.textContent || '';
+
           if (isTrackChanges) {
-            const wrappedText = `<ins>${formattedText}</ins>`;
-            if (doc) doc.innerHTML = wrappedText;
+            const wrappedText = `<ins>${cleanText}</ins>`;
+            if (doc) doc.innerHTML = renderTags(wrappedText);
             row.target = wrappedText;
           } else {
-            if (doc) doc.innerHTML = formattedText;
-            row.target = formattedText;
+            if (doc) doc.innerHTML = renderTags(cleanText);
+            row.target = cleanText;
           }
 
         } else if (from === "TB") {
