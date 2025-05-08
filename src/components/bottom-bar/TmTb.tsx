@@ -115,8 +115,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     }, [tbRowData]);
 
     useEffect(() => {
-        if (selectedObj?.selectedRow?.id)
-            setIsLoadingTM(true);
+        setIsLoadingTM(true);
 
         // Clear the debounce timeout
         if (debounceTimeoutRef.current) {
@@ -179,7 +178,9 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         };
 
         debounceTimeoutRef.current = setTimeout(() => {
-            fetchData(selectedObj?.selectedRow);
+            const isEmpty = (obj: any) => !obj || Object.keys(obj).length === 0;
+            const selectedThing = !isEmpty(selectedObj?.selectedRow) ? selectedObj.selectedRow : appState.data[0];
+            fetchData(selectedThing);
         }, 1000);
 
     }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber]);
@@ -240,7 +241,6 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                         if (isNumber) {
                             // ✅ Find 100% match from TM translations
                             const exactMatch = d.tMTranslation?.find((tm: any) => tm.matchRate === "100%");
-                            console.log(exactMatch, " exactMatch");
 
                             if (exactMatch) {
                                 appDispatch({
@@ -325,6 +325,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     };
 
     const handleClick = (e: any, row: any) => {
+        console.log("row: ", row)
         if (row && e.detail === 2) {
             appDispatch({
                 type: "TM",
@@ -453,13 +454,13 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                     </Typography>
                                 </Box>
 
-                                {!selectedObj?.selectedRow?.id &&
+                                {/* {!selectedObj?.selectedRow?.id &&
                                     <Box mb='6px' mt='6px'>
                                         <Typography className={classes.emptyTm}>
                                             Click on a Segment to view its Translation Memory!
                                         </Typography>
                                     </Box>
-                                }
+                                } */}
                                 {isLoadingTM ?
                                     <Box style={{ minHeight: 200 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                                         <CircularProgress disableShrink />

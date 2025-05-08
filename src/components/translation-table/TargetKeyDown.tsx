@@ -35,90 +35,10 @@ const TargetKeyDown = (
   };
 
   // Cut (Ctrl + X)
-  // if (code === 88 && (event?.ctrlKey || event.metaKey)) {
-  //   event?.preventDefault();
-
-  //   const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-  //   if (!rowHtml) return;
-
-  //   const selection = window.getSelection();
-  //   if (!selection || selection.rangeCount === 0) return;
-
-  //   const range = selection.getRangeAt(0);
-
-  //   const div = document.createElement('div');
-  //   div.appendChild(range.cloneContents());
-  //   const cutText = div.innerHTML; // Exact selection with HTML tags
-
-  //   if (!cutText) return; // Prevent empty cut
-
-  //   if (actionState.trackChanges) {
-
-  //     // Capture the current state before the cut
-  //     setTimeout(() => {
-  //       appDispatch({
-  //         type: "ADD_HISTORY",
-  //         payload: {
-  //           id: selectedObj?.selectedRow.id,
-  //           history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
-  //           state: selectedObj?.selectedRow.state,
-  //           tStatusType: selectedObj?.selectedRow.tStatusType,
-  //           tStatusValue: selectedObj?.selectedRow.tStatusValue,
-  //           isCut: 1  // New flag to indicate cut operation
-  //         },
-  //       });
-  //     }, 100);
-
-  //     let isFullyInsideIns = false;
-  //     const rowClone = rowHtml.cloneNode(true) as Element; // ✅ Cast to Element
-  //     const insTags = rowClone.querySelectorAll("ins");
-
-  //     insTags.forEach(insTag => {
-  //       if (insTag.innerHTML.includes(cutText)) {
-  //         isFullyInsideIns = true;
-  //       }
-  //     });
-
-  //     if (isFullyInsideIns) {
-  //       range.deleteContents(); // Just remove text without applying <del>
-  //     } else {
-  //       // Wrap cut text in <del> tag
-  //       const delElement = document.createElement("del");
-  //       delElement.innerHTML = cutText;
-  //       range.deleteContents();
-  //       range.insertNode(delElement);
-
-  //       const newRange = document.createRange();
-  //       newRange.setStartAfter(delElement); // Set cursor after <del> tag
-  //       newRange.collapse(true); // Collapse range to a single point (end of text)
-  //       selection.addRange(newRange); // Apply new range
-  //     }
-
-  //     // Copy cut text manually to clipboard
-  //     navigator.clipboard.writeText(cutText.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')).catch(err => console.error("Clipboard write failed", err));
-
-  //     // Clear selection range
-  //     selection.removeAllRanges();
-  //   }
-  //   else {
-
-  //     // Capture the current state before the cut
-  //     appDispatch({
-  //       type: "ADD_HISTORY",
-  //       payload: {
-  //         id: selectedObj?.selectedRow.id,
-  //         history: rowHtml?.innerHTML || selectedObj?.selectedRow.target,
-  //         state: selectedObj?.selectedRow.state,
-  //         tStatusType: selectedObj?.selectedRow.tStatusType,
-  //         tStatusValue: selectedObj?.selectedRow.tStatusValue,
-  //         isCut: 1  // New flag to indicate cut operation
-  //       },
-  //     });
-
-  //     document.execCommand("cut"); // Default cut when track changes are OFF
-
-  //   }
-  // }
+  if (code === 88 && (event?.ctrlKey || event.metaKey)) {
+    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges)
+      return false;
+  }
 
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
     event?.preventDefault();

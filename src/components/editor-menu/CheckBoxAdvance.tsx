@@ -335,7 +335,9 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch, he
                     />
                 }
             />
-            <Box display={"flex"}>
+
+            {/* MCE-1277: Verify - remove the Machine Translation Check in editor */}
+            {/* <Box display={"flex"}>
                 <FormControlLabel
                     label={
                         <span className={classes.checkboxLabel}>
@@ -357,7 +359,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch, he
                 >
                     <SettingsIcon />
                 </IconButton>
-            </Box>
+            </Box> */}
         </Box>
     );
 
@@ -381,7 +383,7 @@ export default function CheckBoxAdvance({ actionState, appState, appDispatch, he
     };
 
     return (
-        <Box>
+        <Box mr={8}>
             <Box>
                 <FormControlLabel
                     label={
