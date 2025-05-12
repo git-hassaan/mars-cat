@@ -84,17 +84,13 @@ interface IProps {
   toggleTabs: any;
   setToggleTabs: any;
   setIsNumber: any;
-  isNumber: any
+  isNumber: any;
+  preTranslationValue: any;
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
-  // totalPages,
-  currentPage,
-  setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState,
-  // fromEditorMenu, setFromEditorMenu,
-  notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
+  setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
+  setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue }: IProps) => {
 
   const classes = useStyles({});
 
@@ -461,7 +457,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
         start: appState?.data && parseFloat(appState?.data[0]?.key + ""),
-        end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + "")
+        end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + ""),
+        preTranslationPercentage: parseInt(preTranslationValue)
       }
     },
     onCompleted: (data: any) => {

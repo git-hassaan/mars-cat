@@ -323,6 +323,37 @@ export const useStyles = makeStyles((theme: Theme) =>
         snackbarContainer: {
             position: 'fixed',
         },
+        paper: {
+            minWidth: "500px",
+            padding: "20px"
+        },
+        dialogBoxWrap: {
+            boxShadow: 'none'
+        },
+        dialogTitle: {
+            padding: '0',
+            '& h2': {
+                fontSize: '20px',
+                fontWeight: 'bold',
+                marginBottom: '15px'
+            }
+        },
+        dialogContent: {
+            padding: '0',
+            paddingBottom: '20px'
+        },
+        dialogActions: {
+            padding: '0'
+        },
+        textField: {
+            '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+                WebkitAppearance: 'none',
+                margin: 0,
+            },
+        },
+        valueBox: {
+            color: 'red'
+        }
     }),
 );
 

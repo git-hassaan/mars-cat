@@ -1595,9 +1595,22 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
   return updatedSegment;
 }
 
-const removeSpanTags = (html: any) => {
-  // Use a regular expression to remove all <span> tags and their content
-  return html.replace(/<\/?span[^>]*>/gi, '');
+// const removeSpanTags = (html: any) => {
+//   // Use a regular expression to remove all <span> tags and their content
+//   return html.replace(/<\/?span[^>]*>/gi, '');
+// };
+
+const removeSpanTags = (html: string) => {
+  // 1. Temporarily protect allowed spans
+  html = html.replace(/<span\s+style="color:#f77d3d">([\s\S]*?)<\/span>/gi, '___KEEP_SPAN__$1___END_SPAN___');
+
+  // 2. Remove all other <span> tags (open and close)
+  html = html.replace(/<\/?span[^>]*>/gi, '');
+
+  // 3. Restore the kept spans
+  html = html.replace(/___KEEP_SPAN__(.*?)___END_SPAN___/gi, '<span style="color:#f77d3d">$1</span>');
+
+  return html;
 };
 
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
