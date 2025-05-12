@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect, useState } from "react";
-import { Box, Button, ButtonGroup, Card, CardContent, Snackbar } from "@material-ui/core";
+import { Box, Button, ButtonGroup, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, Snackbar, TextField, Typography } from "@material-ui/core";
 import { IAppState } from "src/interfaces";
 import { IState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
@@ -21,17 +21,18 @@ interface IProps {
   headerData: any;
   setVerify: any;
   verify: any;
-  fromEditorMenu: any;
-  setFromEditorMenu: any;
   setNotConfirmed: Function;
   setTempPage: Function;
-  preTranslateStatus: any,
   setPreTranslateStatus: any,
   rowsPerPage: any,
   searchedId: any,
-  currentPage: any
+  currentPage: any,
+  preTranslationValue: any,
+  setPretranslationValue: any
 }
-const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, fromEditorMenu, setFromEditorMenu, setNotConfirmed, setTempPage, preTranslateStatus, setPreTranslateStatus, rowsPerPage, searchedId, currentPage }: IProps) => {
+const EditorMenu = ({
+  appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, setNotConfirmed,
+  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
   const [snackBarState, setSnackBarState]: any = useState({
@@ -49,6 +50,7 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
 
   const [mergeError, setMergeError] = useState("");
   const [mergeErrorSnackBar, setMergeErrorSnackBar] = useState(false);
+  const [openPretranslation, setOpenPretranslation] = React.useState(false);
 
   const { vertical, horizontal }: any = snackBarState;
 
@@ -232,7 +234,9 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
         dispatchAction();
       }
     }
-
+    else if (type === "PRE_TRANSLATION") {
+      setOpenPretranslation(true);
+    }
     else if (type === "SHOW_CODE") {
       appDispatch({
         type: "SHOW_CODE", payload: false,
@@ -326,6 +330,23 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
     setMergeErrorSnackBar(false);
   };
 
+  const handlePretranslation = () => {
+    if (appState.data.length > 150) {
+      setPreTranslateStatus(1);
+    }
+    let copyVal = 1;
+    if (appState.hitPreTranslationAllPages == 1) {
+      copyVal = 2
+    } else if (appState.hitPreTranslationAllPages == 2) {
+      copyVal = 1
+    }
+    appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
+    setOpenPretranslation(false);
+  }
+
+  const handlePretranslationClose = () => {
+    setOpenPretranslation(false);
+  };
 
   return (
     <Box className={classes.sticky}>
@@ -362,7 +383,6 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
           return <ActionWraper
             actionState={actionState}
             appState={appState}
-            actionDispatch={actionDispatch}
             appDispatch={appDispatch}
             headerData={headerData}
             setVerify={setVerify}
@@ -370,12 +390,8 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
             actionButtons={item}
             btnClick={handleClick}
             key={idx1}
-            fromEditorMenu={fromEditorMenu}
-            setFromEditorMenu={setFromEditorMenu}
             setNotConfirmed={setNotConfirmed}
             setTempPage={setTempPage}
-            preTranslateStatus={preTranslateStatus}
-            setPreTranslateStatus={setPreTranslateStatus}
             rowsPerPage={rowsPerPage}
             searchedId={searchedId}
             currentPage={currentPage}
@@ -411,7 +427,6 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
           return <ActionWraper
             actionState={actionState}
             appState={appState}
-            actionDispatch={actionDispatch}
             appDispatch={appDispatch}
             headerData={headerData}
             setVerify={setVerify}
@@ -419,18 +434,85 @@ const EditorMenu = ({ appState, appDispatch, actionDispatch, actionState, header
             actionButtons={item}
             btnClick={handleClick}
             key={idx1}
-            fromEditorMenu={fromEditorMenu}
-            setFromEditorMenu={setFromEditorMenu}
             setNotConfirmed={setNotConfirmed}
             setTempPage={setTempPage}
-            preTranslateStatus={preTranslateStatus}
-            setPreTranslateStatus={setPreTranslateStatus}
             rowsPerPage={rowsPerPage}
             searchedId={searchedId}
             currentPage={currentPage}
           />
         }
       }
+      )}
+
+      {openPretranslation && (
+        <Box>
+          <Dialog
+            open={openPretranslation}
+            onClose={handlePretranslationClose}
+            aria-labelledby="alert-dialog-title"
+            aria-describedby="alert-dialog-description"
+            classes={{ paper: classes.paper }}
+            className={classes.dialogBoxWrap}
+            BackdropProps={{
+              style: { backgroundColor: 'transparent', boxShadow: 'none' }
+            }}
+          >
+            <DialogTitle
+              className={classes.dialogTitle}
+              id="alert-dialog-title"
+            >
+              {t('editorMenu.preTranslationMatching')}
+            </DialogTitle>
+
+            <DialogContent
+              className={classes.dialogContent}
+            >
+              {/* <DialogContentText id="alert-dialog-description">
+                    {t('verify.areYouSure')}
+                  </DialogContentText> */}
+              <TextField
+                fullWidth
+                variant="outlined"
+                type="number"
+                inputProps={{
+                  min: 70,
+                  max: 100,
+                }}
+                className={classes.textField}
+                value={preTranslationValue}
+                onChange={(e: any) => {
+                  const re = /^[0-9]+$/;
+                  if (e.target.value === "" || re.test(e.target.value)) {
+                    setPretranslationValue(e.target.value);
+                  }
+                }}
+                InputProps={{
+                  endAdornment: <InputAdornment position="end">%</InputAdornment>,
+                }}
+              />
+              <Typography color="error" style={{ marginTop: "8px", fontSize: "12px" }}>
+                {t('editorMenu.matchingValue')}
+              </Typography>
+            </DialogContent>
+
+            <DialogActions
+              className={classes.dialogActions}
+            >
+              <Button
+                onClick={() => handlePretranslation()}
+                color="primary"
+                variant="contained"
+                autoFocus
+                disabled={!(preTranslationValue >= 70 && preTranslationValue <= 100)}
+              >
+                {t('editorMenu.apply')}
+              </Button>
+              <Button onClick={handlePretranslationClose} autoFocus>
+                {t('editorMenu.close')}
+              </Button>
+            </DialogActions>
+          </Dialog>
+        </Box>
       )}
 
       <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}

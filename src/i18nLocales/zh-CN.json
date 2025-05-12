@@ -97,7 +97,11 @@
         "preTranslate": "cn-Pre-translate current page",
         "splitLocked": "cn-Cannot split locked segments",
         "batchTask": "cn-Batch Tasks",
-        "allPagesActions": "cn-ALL PAGES ACTIONS"
+        "allPagesActions": "cn-ALL PAGES ACTIONS",
+        "preTranslationMatching": "cn-PRE-TRANSLATION MATCHING PERCENTAGE",
+        "apply": "cn-Apply",
+        "close": "cn-Close",
+        "matchingValue": "cn-Matching value must be between 70 - 100"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",

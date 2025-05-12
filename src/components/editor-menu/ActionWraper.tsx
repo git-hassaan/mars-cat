@@ -3,7 +3,6 @@ import {
   Card,
   CardContent,
   Button,
-  Typography,
   ButtonGroup,
   MenuItem,
   Menu,
@@ -15,7 +14,7 @@ import {
   Checkbox,
   Tooltip,
   Snackbar,
-  Divider
+  Divider,
 } from "@material-ui/core";
 import { ArrowDropDownIcon } from "src/material-ui";
 import { IButton } from "./Interfaces";
@@ -47,20 +46,15 @@ interface IProps {
   appState: IAppState;
   actionState: IState;
   btnClick: Function;
-  actionDispatch: Function;
   appDispatch: Function;
   headerData: any,
   setVerify: any,
   verify: any,
-  fromEditorMenu: any,
-  setFromEditorMenu: any,
   setNotConfirmed: Function;
   setTempPage: Function;
-  preTranslateStatus: any,
-  setPreTranslateStatus: any,
   rowsPerPage: any,
   searchedId: any,
-  currentPage: any
+  currentPage: any,
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -69,22 +63,17 @@ interface IAnchor {
 const ActionWraper = ({
   actionButtons,
   btnClick,
-  actionDispatch,
   appState,
   actionState,
   appDispatch,
   headerData,
   setVerify,
   verify,
-  fromEditorMenu,
-  setFromEditorMenu,
   setNotConfirmed,
   setTempPage,
-  preTranslateStatus,
-  setPreTranslateStatus,
   rowsPerPage,
   searchedId,
-  currentPage
+  currentPage,
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -549,18 +538,6 @@ const ActionWraper = ({
       } else {
         setMTAlert(true)
       }
-    } else if (type === "PRE_TRANSLATION") {
-      if (appState.data.length > 150) {
-        setPreTranslateStatus(1);
-      }
-      let copyVal = 1;
-      if (appState.hitPreTranslationAllPages == 1) {
-        copyVal = 2
-      } else if (appState.hitPreTranslationAllPages == 2) {
-        copyVal = 1
-      }
-
-      appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
     } else if (type === "COPY_ALL_PAGES") {
       let copyVal = 1;
       if (appState.hitCopyAllPages == 1) {

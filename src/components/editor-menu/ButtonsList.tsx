@@ -54,12 +54,7 @@ const ButtonsList: any = [
     ],
     [{ name: 'editorMenu.whitespace', icon: <Icons.VisibilityIcon />, type: 'WHITE_SPACES' }],
     [{
-        name: 'editorMenu.preTranslation',
-        icon: <Icons.TranslateOutlinedIcon />,
-        type: 'PRE_TRANSLATION',
-        options: [
-            { name: 'editorMenu.preTranslate', type: 'PRE_TRANSLATION' },
-        ]
+        name: 'editorMenu.preTranslation', icon: <Icons.TranslateOutlinedIcon />, type: 'PRE_TRANSLATION',
     },
     {
         name: 'common.machineTranslation',
