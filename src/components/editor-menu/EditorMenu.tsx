@@ -170,6 +170,10 @@ const EditorMenu = ({
     }
   });
 
+  useEffect(() => {
+    setPretranslationValue(headerData?.preTranslationPercentage);
+  }, [headerData?.preTranslationPercentage]);
+
 
   useEffect(() => {
     const handleKeyDown = (e: any) => {

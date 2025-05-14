@@ -35,6 +35,7 @@ const PROJECT_DETAIL = gql`query GetProjectDetailById($swId: Int, $id:String!, $
           tl
           engines
       }
+      preTranslationPercentage   
     }
   }`;
 
