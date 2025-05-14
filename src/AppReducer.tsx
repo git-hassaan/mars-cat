@@ -1058,6 +1058,10 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const markXMLTags = (source: any) => {
+  return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+}
+
 const translationMatches = (state: IAppState, action: IAction) => {
   let latestData = state.data;
 
@@ -1086,7 +1090,10 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
           const parser = new DOMParser();
           const doc1 = parser.parseFromString(convertImgToAlt(formattedText), 'text/html');
-          const cleanText = doc1.body.textContent || '';
+          // const cleanText = doc1.body.textContent || '';
+          const cleanText = markXMLTags(doc1.body.textContent?.replace(/<\/?(\S+?)>/g, match =>
+            match.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          )) || '';
 
           if (isTrackChanges) {
             const wrappedText = `<ins>${cleanText}</ins>`;
