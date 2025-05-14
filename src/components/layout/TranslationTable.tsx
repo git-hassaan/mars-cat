@@ -1315,6 +1315,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     confirmRows();
   }
 
+  const unwrapSpans = (html: string): string => {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+
+    const unwrap = (el: HTMLElement) => {
+      const spans = el.querySelectorAll('span');
+      spans.forEach(span => {
+        const parent = span.parentNode;
+        while (span.firstChild) {
+          parent?.insertBefore(span.firstChild, span);
+        }
+        parent?.removeChild(span);
+      });
+    };
+
+    unwrap(div);
+    return div.innerHTML;
+  };
+
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
 
     // Conditionally handle confirm all or confirm 5 or more segments
@@ -1345,6 +1364,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
 
         target1 = docContent;
+
+        // while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+        //   target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        // }
+
+        target1 = unwrapSpans(target1);
 
         data.push({
           target: target1,
@@ -1402,9 +1427,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
         target1 = docContent;
 
-        while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
-          target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-        }
+        // while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+        //   target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        // }
+        target1 = unwrapSpans(target1);
 
         data.push({
           target: target1,

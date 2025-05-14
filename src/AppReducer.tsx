@@ -93,6 +93,26 @@ const setSelected = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const markXMLTags = (source: any) => {
+  // Step 1: Remove invalid tag spans
+  source = source.replace(
+    /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
+    (_: any, inner: string) => {
+      const isValidTag = /^&lt;\/?[\w\s="'“”\-:;#,.]+&gt;$/.test(inner);
+      return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
+    }
+  );
+
+  // Step 2: Wrap valid unwrapped tags
+  return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, (match: any) => {
+    const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}</span>`);
+    return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
+  });
+};
+
+
+
+
 const setSelectedService = (state: IAppState, action: IAction) => {
 
   state.selectedService = action?.payload;
@@ -762,9 +782,6 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = selectedObj?.selected;
-  const markXMLTags = (source: any) => {
-    return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-  }
 
   if (data) {
     data.forEach((row: ISegment) => {
@@ -1057,10 +1074,6 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
 
   return { ...state };
 };
-
-const markXMLTags = (source: any) => {
-  return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-}
 
 const translationMatches = (state: IAppState, action: IAction) => {
   let latestData = state.data;
@@ -1401,8 +1414,10 @@ const confirmData = (state: IAppState, action: IAction) => {
 
           let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
+            editorHTML.innerHTML = renderTags(markXMLTags(convertImgToAlt(editorHTML.innerHTML)), true);
             editorHTML.blur();
             row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), true);
+
           }
           // else {
           //   row.target = row.target;

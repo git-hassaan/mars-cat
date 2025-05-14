@@ -325,7 +325,6 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     };
 
     const handleClick = (e: any, row: any) => {
-        console.log("row: ", row)
         if (row && e.detail === 2) {
             appDispatch({
                 type: "TM",
@@ -439,6 +438,10 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         });
     }
 
+    const markXMLTags = (str: any) => {
+        return str.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+    }
+
     return (
         <TabPanel value={value} index="tmtb" >
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
@@ -541,7 +544,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                                                                                     <Box className={`${classes.textStyles} panelFont`}>
                                                                                                         <div className={classes.boldTarget}
                                                                                                             dangerouslySetInnerHTML={{
-                                                                                                                __html: renderTags(row.translatedText, appState.selectedLanguage),
+                                                                                                                __html: renderTags(markXMLTags(row.translatedText), appState.selectedLanguage),
                                                                                                             }}
                                                                                                         />
                                                                                                     </Box>
