@@ -86,11 +86,13 @@ interface IProps {
   setIsNumber: any;
   isNumber: any;
   preTranslationValue: any;
+  setPretranslationValue: any
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
   setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
-  setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue }: IProps) => {
+  setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
+  setPretranslationValue }: IProps) => {
 
   const classes = useStyles({});
 
@@ -470,6 +472,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setPreTranslateStatus(0)
         applyPreTranslation()
       }
+
+      setPretranslationValue(headerData?.preTranslationPercentage);
+
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
