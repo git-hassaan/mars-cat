@@ -399,8 +399,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         tl: targetLang,
                         perPage: rowsPerPage,
                         currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
-                        source: appState.searchFilters?.source,
-                        target: appState.searchFilters?.target,
+                        source: escapeRealTags(appState.searchFilters?.source),
+                        target: escapeRealTags(appState.searchFilters?.target),
                         caseSensitive: appState.searchFilters?.case,
                         segmentFilters: appState.segmentFilters,
                         start: start,
@@ -466,6 +466,11 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             submit();
         }
     }, [openSubmit])
+
+    const escapeRealTags = (text: string) =>
+        text.replace(/<\/?[\w\s]+>/g, (match) =>
+            match.replace('<', '&lt;').replace('>', '&gt;')
+        );
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
