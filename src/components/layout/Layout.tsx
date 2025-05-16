@@ -39,14 +39,15 @@ interface IProps {
 	tmInProgress: any,
 	searchedId: any,
 	GetFileProgress: any,
-	preTranslationValue: any
+	preTranslationValue: any,
+	recallTM: any
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
 	currentPage, tbRowData, setTbRowData, tempPage, setTempPage, setcurretPage, rowsPerPage,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
 	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
-	searchedId, GetFileProgress, preTranslationValue }: IProps) => {
+	searchedId, GetFileProgress, preTranslationValue, recallTM }: IProps) => {
 
 	const { selectedObj, handleSelect } = useSelectedObj();
 
@@ -159,6 +160,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 							toggleTabs={toggleTabs}
 							isNumber={isNumber}
 							setIsNumber={setIsNumber}
+							recallTM={recallTM}
 						/>
 						: ''}
 				</Grid>
