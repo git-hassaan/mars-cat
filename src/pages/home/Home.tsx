@@ -42,7 +42,6 @@ const Home = () => {
     const [preTranslationValue, setPretranslationValue] = useState(100);
     const [recallTM, setRecallTM] = useState(false);
 
-
     const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
 
@@ -303,6 +302,7 @@ const Home = () => {
                                 GetFileProgress={GetFileProgress}
                                 preTranslationValue={preTranslationValue}
                                 recallTM={recallTM}
+                                setPretranslationValue={setPretranslationValue}
                             />
                         </>
                     </Box>
