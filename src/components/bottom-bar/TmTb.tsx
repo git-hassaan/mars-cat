@@ -54,9 +54,10 @@ interface IProps {
     actionState: any;
     isNumber: any;
     setIsNumber: any;
+    recallTM: any;
 }
 
-const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRowData, actionState, isNumber, setIsNumber }: IProps) => {
+const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRowData, actionState, isNumber, setIsNumber, recallTM }: IProps) => {
     const classes = useStyles();
 
     const { selectedObj } = useSelectedObj();
@@ -183,7 +184,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             fetchData(selectedThing);
         }, 1000);
 
-    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber]);
+    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber, recallTM]);
 
     useEffect(() => {
         const temp = appState.addNewTerm;

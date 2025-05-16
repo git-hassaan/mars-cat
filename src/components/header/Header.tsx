@@ -42,10 +42,11 @@ interface IProps {
     searchedId: any,
     GetFileProgress: any,
     progressData: any,
+    setRecallTM: any
 }
 
 const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage,
-    rowsPerPage, verify, searchedId }: IProps) => {
+    rowsPerPage, verify, searchedId, setRecallTM }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -741,7 +742,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         <SelectLanguage
                             appDispatch={appDispatch}
-
                             appState={appState}
                             languageArray={fileLangs}
                             data1={data}
@@ -751,6 +751,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             rowsPerPage={rowsPerPage}
                             setIsSetLang={setIsSetLang}
                             role={currentRole}
+                            setRecallTM={setRecallTM}
                         />
 
                         <Box className={classes.headerItem}>

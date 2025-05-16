@@ -39,7 +39,8 @@ const Home = () => {
     const [searchedId, setSearchedId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
     const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
-    const [preTranslationValue, setPretranslationValue] = useState(0);
+    const [preTranslationValue, setPretranslationValue] = useState(100);
+    const [recallTM, setRecallTM] = useState(false);
 
     const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
@@ -245,6 +246,7 @@ const Home = () => {
                         rowsPerPage={rowsPerPage}
                         verify={verify}
                         searchedId={searchedId}
+                        setRecallTM={setRecallTM}
                     /> : <div></div>}
 
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
@@ -299,6 +301,7 @@ const Home = () => {
                                 searchedId={searchedId}
                                 GetFileProgress={GetFileProgress}
                                 preTranslationValue={preTranslationValue}
+                                recallTM={recallTM}
                                 setPretranslationValue={setPretranslationValue}
                             />
                         </>
