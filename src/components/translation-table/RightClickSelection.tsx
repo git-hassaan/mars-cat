@@ -179,26 +179,62 @@ async function MenuData(
       });
       break;
 
+    // case 'next_text_range':
+    //   temp.forEach((element: any, index: number) => {
+    //     if (element.id === selected) {
+    //       if (index + 1 < temp?.length) {
+
+    //         const container = document.getElementById('virtualized-table');
+    //         const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[index + 1]?.id);
+    //         const targetScrollTop = selectedRowIndex * 50;
+
+    //         let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+
+    //         if (ele && container) {
+    //           handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
+    //           ele.focus();
+
+    //           container.scrollTo({
+    //             top: targetScrollTop,
+    //             behavior: 'smooth', // Optional for smooth scrolling
+    //           });
+
+    //         }
+    //       }
+    //     }
+    //   });
+    //   break;
     case 'next_text_range':
       temp.forEach((element: any, index: number) => {
         if (element.id === selected) {
-          if (index + 1 < temp?.length) {
+          let nextIndex = index + 1;
 
+          // Skip locked rows until we find an unlocked one or reach the end
+          while (nextIndex < temp.length && temp[nextIndex]?.isLocked === true) {
+            nextIndex++;
+          }
+
+          // Check if we have a valid next row
+          if (nextIndex < temp.length) {
             const container = document.getElementById('virtualized-table');
-            const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[index + 1]?.id);
+            const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[nextIndex]?.id);
             const targetScrollTop = selectedRowIndex * 50;
 
-            let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+            let ele: any = document.getElementById('custom-editor' + temp[nextIndex]?.id);
 
             if (ele && container) {
-              handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
+              handleSelect({
+                id: temp[nextIndex]?.id,
+                key: temp[nextIndex]?.key,
+                data: appState.data,
+                segmentFilters: appState.segmentFilters
+              });
               ele.focus();
 
               container.scrollTo({
                 top: targetScrollTop,
-                behavior: 'smooth', // Optional for smooth scrolling
+                behavior: 'smooth',
               });
-
             }
           }
         }
