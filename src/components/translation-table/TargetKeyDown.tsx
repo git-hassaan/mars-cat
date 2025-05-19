@@ -331,7 +331,7 @@ const TargetKeyDown = (
     menuData("approved");
   }
 
-  // Unlock Segment (Ctrl + K)
+  // Unlock Segment (Ctrl + F9)
   if (code === 120 && (event?.ctrlKey || event.metaKey) && appState?.user_type?.translate === false) {
     event?.preventDefault();
     appDispatch({
