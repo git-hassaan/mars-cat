@@ -42,10 +42,11 @@ interface IProps {
     searchedId: any,
     GetFileProgress: any,
     progressData: any,
+    setRecallTM: any
 }
 
 const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDispatch, appState, headerData, projectId, currentPage,
-    rowsPerPage, verify, searchedId }: IProps) => {
+    rowsPerPage, verify, searchedId, setRecallTM }: IProps) => {
 
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -399,8 +400,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         tl: targetLang,
                         perPage: rowsPerPage,
                         currentPage: searchedId ? 1 : (currentPage == 0 ? 1 : currentPage),
-                        source: appState.searchFilters?.source,
-                        target: appState.searchFilters?.target,
+                        source: escapeRealTags(appState.searchFilters?.source),
+                        target: escapeRealTags(appState.searchFilters?.target),
                         caseSensitive: appState.searchFilters?.case,
                         segmentFilters: appState.segmentFilters,
                         start: start,
@@ -466,6 +467,11 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             submit();
         }
     }, [openSubmit])
+
+    const escapeRealTags = (text: string) =>
+        text.replace(/<\/?[\w\s]+>/g, (match) =>
+            match.replace('<', '&lt;').replace('>', '&gt;')
+        );
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -736,7 +742,6 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
                         <SelectLanguage
                             appDispatch={appDispatch}
-
                             appState={appState}
                             languageArray={fileLangs}
                             data1={data}
@@ -746,6 +751,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             rowsPerPage={rowsPerPage}
                             setIsSetLang={setIsSetLang}
                             role={currentRole}
+                            setRecallTM={setRecallTM}
                         />
 
                         <Box className={classes.headerItem}>
@@ -890,6 +896,7 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
             <SettingModal
                 appDispatch={appDispatch}
+                appState={appState}
                 setThemeType={setThemeType}
                 themeType={themeType}
                 setOpen={setOpenSetting}

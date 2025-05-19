@@ -59,7 +59,8 @@ export const initialState: IAppState = {
   hitConfirmAllSegments: 0,
   updatedSegment: {},
   mtpeService: 0,
-  fontSize: ""
+  fontSize: "",
+  hideDeletedContent: false,
 };
 
 let focus: any;
@@ -91,6 +92,26 @@ const setSelected = (state: IAppState, action: IAction) => {
 
   return { ...state };
 };
+
+const markXMLTags = (source: any) => {
+  // Step 1: Remove invalid tag spans
+  source = source.replace(
+    /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
+    (_: any, inner: string) => {
+      const isValidTag = /^&lt;\/?[\w\s="'“”\-:;#,.]+&gt;$/.test(inner);
+      return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
+    }
+  );
+
+  // Step 2: Wrap valid unwrapped tags
+  return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, (match: any) => {
+    const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}</span>`);
+    return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
+  });
+};
+
+
+
 
 const setSelectedService = (state: IAppState, action: IAction) => {
 
@@ -751,7 +772,7 @@ const removeTrackChanges = (element: any): string => {
     elements.forEach(el => el.remove());
   });
 
-  return tempDiv.innerHTML.trim() === "" ? "" : `<del>${tempDiv.innerHTML}</del>`;
+  return tempDiv.innerHTML.trim() === "" ? "" : `<del>${removeSpanTags(tempDiv.innerHTML)}</del>`;
 };
 
 
@@ -773,10 +794,10 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
           const updatedHtml = removeTrackChanges(editorHTML.innerHTML);
 
           if (isTrackChanges) {
-            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
+            editorHTML.innerHTML = updatedHtml + `<ins>${renderTags(markXMLTags(row.source), true)}</ins>`;
             row.target = updatedHtml + `<ins>${renderTags(row.source, true)}</ins>`;
           } else {
-            editorHTML.innerHTML = renderTags(row.source, true)
+            editorHTML.innerHTML = renderTags(markXMLTags(row.source), true)
             row.target = renderTags(row.source, true)
           }
 
@@ -1080,13 +1101,20 @@ const translationMatches = (state: IAppState, action: IAction) => {
             ? renderTags(text, true)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
+          const parser = new DOMParser();
+          const doc1 = parser.parseFromString(convertImgToAlt(formattedText), 'text/html');
+          // const cleanText = doc1.body.textContent || '';
+          const cleanText = markXMLTags(doc1.body.textContent?.replace(/<\/?(\S+?)>/g, match =>
+            match.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          )) || '';
+
           if (isTrackChanges) {
-            const wrappedText = `<ins>${formattedText}</ins>`;
-            if (doc) doc.innerHTML = wrappedText;
+            const wrappedText = `<ins>${cleanText}</ins>`;
+            if (doc) doc.innerHTML = renderTags(wrappedText);
             row.target = wrappedText;
           } else {
-            if (doc) doc.innerHTML = formattedText;
-            row.target = formattedText;
+            if (doc) doc.innerHTML = renderTags(cleanText);
+            row.target = cleanText;
           }
 
         } else if (from === "TB") {
@@ -1386,8 +1414,10 @@ const confirmData = (state: IAppState, action: IAction) => {
 
           let editorHTML: any = document.getElementById("custom-editor" + row.id);
           if (editorHTML) {
+            editorHTML.innerHTML = renderTags(markXMLTags(convertImgToAlt(editorHTML.innerHTML)), true);
             editorHTML.blur();
             row.target = renderTags(convertImgToAlt(editorHTML.innerHTML), true);
+
           }
           // else {
           //   row.target = row.target;
@@ -1587,9 +1617,22 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
   return updatedSegment;
 }
 
-const removeSpanTags = (html: any) => {
-  // Use a regular expression to remove all <span> tags and their content
-  return html.replace(/<\/?span[^>]*>/gi, '');
+// const removeSpanTags = (html: any) => {
+//   // Use a regular expression to remove all <span> tags and their content
+//   return html.replace(/<\/?span[^>]*>/gi, '');
+// };
+
+const removeSpanTags = (html: string) => {
+  // 1. Temporarily protect allowed spans
+  html = html.replace(/<span\s+style="color:#f77d3d">([\s\S]*?)<\/span>/gi, '___KEEP_SPAN__$1___END_SPAN___');
+
+  // 2. Remove all other <span> tags (open and close)
+  html = html.replace(/<\/?span[^>]*>/gi, '');
+
+  // 3. Restore the kept spans
+  html = html.replace(/___KEEP_SPAN__(.*?)___END_SPAN___/gi, '<span style="color:#f77d3d">$1</span>');
+
+  return html;
 };
 
 const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
@@ -2006,6 +2049,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
         ...state,
         mtpeService: action.payload,
       };
+    case "SET_HIDE_DELETED_CONTENT":
+      return { ...state, hideDeletedContent: action.payload };
 
     default:
       return state;

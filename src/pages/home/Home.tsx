@@ -39,6 +39,9 @@ const Home = () => {
     const [searchedId, setSearchedId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
     const [preTranslateStatus, setPreTranslateStatus]: any = useState(0);
+    const [preTranslationValue, setPretranslationValue] = useState(100);
+    const [recallTM, setRecallTM] = useState(false);
+
     const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
 
@@ -243,6 +246,7 @@ const Home = () => {
                         rowsPerPage={rowsPerPage}
                         verify={verify}
                         searchedId={searchedId}
+                        setRecallTM={setRecallTM}
                     /> : <div></div>}
 
                     <Box className={expanded ? "handleBottom" : ''} onKeyDown={handleKeyDown}>
@@ -255,15 +259,14 @@ const Home = () => {
                                 headerData={data?.getProjectDetailById}
                                 verify={verify}
                                 setVerify={setVerify}
-                                fromEditorMenu={fromEditorMenu}
-                                setFromEditorMenu={setFromEditorMenu}
                                 setNotConfirmed={setNotConfirmed}
                                 setTempPage={setTempPage}
-                                preTranslateStatus={preTranslateStatus}
                                 setPreTranslateStatus={setPreTranslateStatus}
                                 rowsPerPage={rowsPerPage}
                                 searchedId={searchedId}
                                 currentPage={currentPage}
+                                preTranslationValue={preTranslationValue}
+                                setPretranslationValue={setPretranslationValue}
                             />
                             <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
@@ -297,7 +300,9 @@ const Home = () => {
                                 tmInProgress={progressData}
                                 searchedId={searchedId}
                                 GetFileProgress={GetFileProgress}
-
+                                preTranslationValue={preTranslationValue}
+                                recallTM={recallTM}
+                                setPretranslationValue={setPretranslationValue}
                             />
                         </>
                     </Box>

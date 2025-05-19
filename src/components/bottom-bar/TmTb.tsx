@@ -54,9 +54,10 @@ interface IProps {
     actionState: any;
     isNumber: any;
     setIsNumber: any;
+    recallTM: any;
 }
 
-const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRowData, actionState, isNumber, setIsNumber }: IProps) => {
+const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRowData, actionState, isNumber, setIsNumber, recallTM }: IProps) => {
     const classes = useStyles();
 
     const { selectedObj } = useSelectedObj();
@@ -115,8 +116,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     }, [tbRowData]);
 
     useEffect(() => {
-        if (selectedObj?.selectedRow?.id)
-            setIsLoadingTM(true);
+        setIsLoadingTM(true);
 
         // Clear the debounce timeout
         if (debounceTimeoutRef.current) {
@@ -179,10 +179,12 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         };
 
         debounceTimeoutRef.current = setTimeout(() => {
-            fetchData(selectedObj?.selectedRow);
+            const isEmpty = (obj: any) => !obj || Object.keys(obj).length === 0;
+            const selectedThing = !isEmpty(selectedObj?.selectedRow) ? selectedObj.selectedRow : appState.data[0];
+            fetchData(selectedThing);
         }, 1000);
 
-    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber]);
+    }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber, recallTM]);
 
     useEffect(() => {
         const temp = appState.addNewTerm;
@@ -240,7 +242,6 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                         if (isNumber) {
                             // ✅ Find 100% match from TM translations
                             const exactMatch = d.tMTranslation?.find((tm: any) => tm.matchRate === "100%");
-                            console.log(exactMatch, " exactMatch");
 
                             if (exactMatch) {
                                 appDispatch({
@@ -366,8 +367,9 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
     }
 
     const markDifferencesInTM = (text: any, originalText: any) => {
-        const normalizedText = text;
-        const normalizedOriginalText = originalText;
+
+        const normalizedText = text.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+        const normalizedOriginalText = originalText.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 
         const diff = diffChars(normalizedOriginalText, normalizedText);
 
@@ -383,8 +385,12 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             }
         }).join('');
 
-        return updatedText;
+        // return updatedText;
+        return updatedText
+            .replace(/<(?!\/?(ins|del)\b)/g, '&lt;')
+            .replace(/(?<!<\/?(ins|del))>/g, '&gt;');
     };
+
 
     const getLanguageStyle = (str: string) => {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
@@ -433,6 +439,10 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         });
     }
 
+    const markXMLTags = (str: any) => {
+        return str.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+    }
+
     return (
         <TabPanel value={value} index="tmtb" >
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
@@ -448,13 +458,13 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                     </Typography>
                                 </Box>
 
-                                {!selectedObj?.selectedRow?.id &&
+                                {/* {!selectedObj?.selectedRow?.id &&
                                     <Box mb='6px' mt='6px'>
                                         <Typography className={classes.emptyTm}>
                                             Click on a Segment to view its Translation Memory!
                                         </Typography>
                                     </Box>
-                                }
+                                } */}
                                 {isLoadingTM ?
                                     <Box style={{ minHeight: 200 }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                                         <CircularProgress disableShrink />
@@ -535,7 +545,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                                                                                     <Box className={`${classes.textStyles} panelFont`}>
                                                                                                         <div className={classes.boldTarget}
                                                                                                             dangerouslySetInnerHTML={{
-                                                                                                                __html: renderTags(row.translatedText, appState.selectedLanguage),
+                                                                                                                __html: renderTags(markXMLTags(row.translatedText), appState.selectedLanguage),
                                                                                                             }}
                                                                                                         />
                                                                                                     </Box>

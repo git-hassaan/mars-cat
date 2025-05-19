@@ -18,11 +18,12 @@ interface IProps {
     setTargetLang: Function,
     rowsPerPage: any,
     setIsSetLang: any,
-    role: any
+    role: any,
+    setRecallTM: any
 }
 
 
-const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role }: IProps) => {
+const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName, setTargetLang, targetLang, rowsPerPage, setIsSetLang, role, setRecallTM }: IProps) => {
     const classes = useStyles();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [language, setLanguage] = useState(targetLang ? (languageArray.find((item: any) => item.code == targetLang)) : (languageArray ? languageArray[0] : undefined));
@@ -76,6 +77,10 @@ const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName,
                 segments: data1?.getFileSegmentsByLanguage?.segments,
                 rowsPerPage: rowsPerPage
             })
+
+            setTimeout(() => {
+                setRecallTM((prev: boolean) => !prev);
+            }, 500);
 
         }
     }

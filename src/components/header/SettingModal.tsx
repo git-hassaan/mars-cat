@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel, TextField } from '@material-ui/core';
+import { Box, Typography, FormControl, Radio, RadioGroup, FormControlLabel, TextField, Switch } from '@material-ui/core';
 import { ScrollDialog } from 'src/material-ui';
 import useStyles, { PrettoSlider } from './HeaderStyles';
 import { useTranslation } from 'react-i18next';
@@ -8,10 +8,11 @@ interface IProps {
     themeType: string,
     setOpen: Function,
     setThemeType: Function,
-    appDispatch: Function
+    appDispatch: Function,
+    appState: any
 }
 
-const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: IProps) => {
+const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch, appState }: IProps) => {
     const classes = useStyles();
     const [size, setSize]: any = useState(14);
     const [panelSize, setPanelSize]: any = useState(14);
@@ -183,6 +184,17 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch }: I
                         </FormControl>
                     </Box>
                 </Box>
+
+
+                <Box mt={3} className={classes.trackSwitch}>
+                    <Switch
+                        checked={appState.hideDeletedContent}
+                        onChange={(e) => appDispatch({ type: "SET_HIDE_DELETED_CONTENT", payload: e.target.checked })}
+                        name="hideDeletedContentToggle"
+                    />
+                    <label>Hide Deleted Content</label>
+                </Box>
+
                 {/* <Box mt={2}>
                     <Typography component={'span'} className={classes.modalContentTitle}>{t('header.editorLanguage')}</Typography>
                     <Box className={classes.typeRadioWrap}>

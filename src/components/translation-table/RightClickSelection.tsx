@@ -71,11 +71,20 @@ async function MenuData(
       break;
 
     case 'unlock':
+      let rowsToUnclock: any = [];
       temp.forEach((element: ISegment) => {
+
         if (element.id === selectedRow || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) {
+          rowsToUnclock.push(element.id);
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor && editor.innerHTML.includes('<div class="disableInput">')) {
+            handleSelect({
+              id: element.id,
+              key: element?.key,
+              data: [...temp],
+              segmentFilters: appState.segmentFilters
+            });
             let str = editor.innerHTML;
             let output = str.replace('<div class="disableInput">', '').replace('</div>', '');
             editor.innerHTML = output;
@@ -86,6 +95,11 @@ async function MenuData(
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
       }, 500);
+
+      setTimeout(() => {
+        appDispatch({ type: "UPDATE_LOCK_STATUS", payload: { rowsToLock: rowsToUnclock, isLocked: false } })
+      }, 500);
+
       break;
 
     case 'translated':
@@ -179,26 +193,62 @@ async function MenuData(
       });
       break;
 
+    // case 'next_text_range':
+    //   temp.forEach((element: any, index: number) => {
+    //     if (element.id === selected) {
+    //       if (index + 1 < temp?.length) {
+
+    //         const container = document.getElementById('virtualized-table');
+    //         const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[index + 1]?.id);
+    //         const targetScrollTop = selectedRowIndex * 50;
+
+    //         let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+
+    //         if (ele && container) {
+    //           handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
+    //           ele.focus();
+
+    //           container.scrollTo({
+    //             top: targetScrollTop,
+    //             behavior: 'smooth', // Optional for smooth scrolling
+    //           });
+
+    //         }
+    //       }
+    //     }
+    //   });
+    //   break;
     case 'next_text_range':
       temp.forEach((element: any, index: number) => {
         if (element.id === selected) {
-          if (index + 1 < temp?.length) {
+          let nextIndex = index + 1;
 
+          // Skip locked rows until we find an unlocked one or reach the end
+          while (nextIndex < temp.length && temp[nextIndex]?.isLocked === true) {
+            nextIndex++;
+          }
+
+          // Check if we have a valid next row
+          if (nextIndex < temp.length) {
             const container = document.getElementById('virtualized-table');
-            const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[index + 1]?.id);
+            const selectedRowIndex = appState.data.findIndex((row: any) => row.id === temp[nextIndex]?.id);
             const targetScrollTop = selectedRowIndex * 50;
 
-            let ele: any = document.getElementById('custom-editor' + temp[index + 1]?.id);
+            let ele: any = document.getElementById('custom-editor' + temp[nextIndex]?.id);
 
             if (ele && container) {
-              handleSelect({ id: temp[index + 1]?.id, key: temp[index + 1]?.key, data: appState.data, segmentFilters: appState.segmentFilters });
+              handleSelect({
+                id: temp[nextIndex]?.id,
+                key: temp[nextIndex]?.key,
+                data: appState.data,
+                segmentFilters: appState.segmentFilters
+              });
               ele.focus();
 
               container.scrollTo({
                 top: targetScrollTop,
-                behavior: 'smooth', // Optional for smooth scrolling
+                behavior: 'smooth',
               });
-
             }
           }
         }

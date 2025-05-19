@@ -84,17 +84,15 @@ interface IProps {
   toggleTabs: any;
   setToggleTabs: any;
   setIsNumber: any;
-  isNumber: any
+  isNumber: any;
+  preTranslationValue: any;
+  setPretranslationValue: any
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle,
-  // totalPages,
-  currentPage,
-  setTbRowData, headerData, setcurretPage, rowsPerPage, setRowsPerPage, projectId, setTempPage,
-  actionState,
-  // fromEditorMenu, setFromEditorMenu,
-  notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber,
-  fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
+  setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
+  setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
+  setPretranslationValue }: IProps) => {
 
   const classes = useStyles({});
 
@@ -461,7 +459,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         tl: appState.selectedLanguage,
         isTrackOn: actionState.trackChanges,
         start: appState?.data && parseFloat(appState?.data[0]?.key + ""),
-        end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + "")
+        end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + ""),
+        preTranslationPercentage: parseInt(preTranslationValue)
       }
     },
     onCompleted: (data: any) => {
@@ -473,6 +472,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         setPreTranslateStatus(0)
         applyPreTranslation()
       }
+
+      setPretranslationValue(headerData?.preTranslationPercentage);
+
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -1318,6 +1320,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     confirmRows();
   }
 
+  const unwrapSpans = (html: string): string => {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+
+    const unwrap = (el: HTMLElement) => {
+      const spans = el.querySelectorAll('span');
+      spans.forEach(span => {
+        const parent = span.parentNode;
+        while (span.firstChild) {
+          parent?.insertBefore(span.firstChild, span);
+        }
+        parent?.removeChild(span);
+      });
+    };
+
+    unwrap(div);
+    return div.innerHTML;
+  };
+
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
 
     // Conditionally handle confirm all or confirm 5 or more segments
@@ -1348,6 +1369,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
 
         target1 = docContent;
+
+        // while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+        //   target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        // }
+
+        target1 = unwrapSpans(target1);
 
         data.push({
           target: target1,
@@ -1405,9 +1432,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }
         target1 = docContent;
 
-        while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
-          target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-        }
+        // while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
+        //   target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+        // }
+        target1 = unwrapSpans(target1);
 
         data.push({
           target: target1,
