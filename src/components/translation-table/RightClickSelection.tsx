@@ -71,11 +71,20 @@ async function MenuData(
       break;
 
     case 'unlock':
+      let rowsToUnclock: any = [];
       temp.forEach((element: ISegment) => {
+
         if (element.id === selectedRow || selectedObj?.selectedSegments.some((item: any) => item.id === element.id)) {
+          rowsToUnclock.push(element.id);
           element.isLocked = false;
           let editor: any = document.getElementById("custom-editor" + element.id);
           if (editor && editor.innerHTML.includes('<div class="disableInput">')) {
+            handleSelect({
+              id: element.id,
+              key: element?.key,
+              data: [...temp],
+              segmentFilters: appState.segmentFilters
+            });
             let str = editor.innerHTML;
             let output = str.replace('<div class="disableInput">', '').replace('</div>', '');
             editor.innerHTML = output;
@@ -86,6 +95,11 @@ async function MenuData(
       setTimeout(() => {
         appDispatch({ type: "RESET_HISTORY" })
       }, 500);
+
+      setTimeout(() => {
+        appDispatch({ type: "UPDATE_LOCK_STATUS", payload: { rowsToLock: rowsToUnclock, isLocked: false } })
+      }, 500);
+
       break;
 
     case 'translated':
