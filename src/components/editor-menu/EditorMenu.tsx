@@ -222,6 +222,28 @@ const EditorMenu = ({
     let service = getQueryParam('type');
     const undoRowId = appState.undoHistory[appState.undoHistory.length - 1]?.id;
     const isRowInDOM = document.getElementById('custom-editor' + undoRowId);
+    const isFormatting = type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH";
+
+    const selection = window.getSelection();
+    let isInsideDel = false;
+
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      let node: any = range.commonAncestorContainer;
+
+      if (node.nodeType === 3) {
+        node = node.parentNode;
+      }
+
+      while (node && node !== document) {
+        if (node.nodeName === 'DEL') {
+          isInsideDel = true;
+          break;
+        }
+        node = node.parentNode;
+      }
+    }
+
 
     if (type === "REDO" || type === "UNDO") {
       const dispatchAction = () => {
@@ -274,24 +296,22 @@ const EditorMenu = ({
     else if (type === "SEARCH") {
       appDispatch({ type: "SEARCH", payload: appState.expandSearch ? false : true });
     }
-    else {
-      actionDispatch({ type: type, payload: appState.formatter });
-
-
-      if (type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH") {
-        let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-        if (rowHtml) {
-          appDispatch({
-            type: "ADD_HISTORY",
-            payload: {
-              id: selectedObj?.selectedRow.id,
-              history: rowHtml.innerHTML, // Updated HTML with <del>
-              state: selectedObj?.selectedRow.state,
-              tStatusType: selectedObj?.selectedRow.tStatusType,
-              tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            },
-          });
-        }
+    else if (isFormatting && !selectedObj?.selectedRow?.isLocked && !isInsideDel) {
+      // actionDispatch({ type: type, payload: appState.formatter });
+      // const isFormatting = type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH";
+      appDispatch({ type: "FORMATTER", payload: { selectedRow: selectedObj?.selectedRow, type: type, isTrackChanges: actionState.trackChanges } })
+      let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      if (rowHtml) {
+        appDispatch({
+          type: "ADD_HISTORY",
+          payload: {
+            id: selectedObj?.selectedRow.id,
+            history: rowHtml.innerHTML, // Updated HTML with <del>
+            state: selectedObj?.selectedRow.state,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          },
+        });
       }
 
       let x = appState.formatter.format;
@@ -322,6 +342,11 @@ const EditorMenu = ({
       // console.log("else   actt: ", act.find((i: any) => { if (i.name === type) return i.active })?.active)
       appState.formatter.format = x;
       appState.formatter.active = act;
+      // setTimeout(() => {
+      //   const currentRow = appState.data.find((row: any) => row.id === selectedObj?.selectedRow?.id);
+      //   if (currentRow)
+      //     appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
+      // }, 500);
 
     }
   };
