@@ -925,7 +925,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
             ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          doc.innerHTML = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
+          doc.innerHTML = "<del contenteditable=false>" + removeSpanTags(doc.innerHTML) + "</del> ";
           row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
 
           setTimeout(() => {
@@ -1904,6 +1904,43 @@ const convertData = (state: IAppState, action: IAction) => {
   };
 }
 
+const handleFormat = (state: IAppState, action: IAction) => {
+  const isTrackChanges = action.payload.isTrackChanges;
+  const formatAction = action.payload.type;
+  const selectedRow = action.payload.selectedRow;
+  if (document) {
+    const selection: any = document.getSelection();
+    if (selection.anchorNode) {
+      document.execCommand(formatAction);
+      const range = selection?.getRangeAt(0);
+      if (range) {
+        if (isTrackChanges) {
+          const insElement = document.createElement('ins');
+          insElement.appendChild(range.cloneContents());
+          range.deleteContents();
+          range.insertNode(insElement);
+        }
+      }
+    }
+
+    let latestData: any = [];
+    state.data.forEach((item: any) => {
+      if (item?.id === selectedRow.id) {
+        const rowDoc = document.getElementById('custom-editor' + item.id)
+        if (rowDoc) {
+          item.target = rowDoc.innerHTML;
+        }
+        item.state = "draft";
+        item.tStatusType = selectedRow.tStatusType;
+        item.tStatusValue = selectedRow.tStatusValue;
+      }
+      latestData.push({ ...item }); // Spread to avoid mutating original segment object
+    });
+    state.data = latestData;
+  };
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "CONVERT_DATA":
@@ -1938,6 +1975,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
     // case "WHITE_SPACES":
     // return showWhiteSpace(state);
     // return state;
+    case "FORMATTER":
+      return handleFormat(state, action);
     case "BOLD":
       return boldText(state);
     case "COPY":
