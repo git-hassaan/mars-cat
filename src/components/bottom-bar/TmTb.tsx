@@ -439,9 +439,9 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         });
     }
 
-    const markXMLTags = (str: any) => {
-        return str.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-    }
+    const markXMLTags = (source: string) => {
+        return source.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+    };
 
     return (
         <TabPanel value={value} index="tmtb" >
