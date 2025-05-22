@@ -402,9 +402,12 @@ const VirtualizedTable = ({
         };
     };
 
-    const markXMLTags = (source: any) => {
-        return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-    }
+    // const markXMLTags = (source: any) => {
+    //     return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+    // }
+    const markXMLTags = (source: string) => {
+        return source.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+    };
 
     const getLanguageStyle = (str: string) => {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
