@@ -6,6 +6,7 @@ import {
     Radio,
     TextField,
     Button,
+    Divider,
 } from "@material-ui/core";
 import useStyles from "../../pages/home/HomeStyles";
 
@@ -269,7 +270,7 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
     return (
         <TabPanel value={value} index="queryLog">
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
-                <>
+                <Box className={classes.queryBoxWrap}>
                     <Box p={3} width={'50%'} className={classes.queryBox}>
 
                         <TextField
@@ -332,11 +333,27 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
                                 {t('segmentDataBox.successAlert')}!
                             </Alert>
                         </Snackbar>
-
-                        <Box className={classes.sideBarScroll}>
-                            <Box className={classes.qlBox}>
-                                {qlData.map((val: any, index: number) => (
-                                    selectedValue === "all" ?
+                    </Box>
+                    <Divider variant={'middle'} orientation={'vertical'} flexItem />
+                    <Box className={classes.sideBarScroll}>
+                        <Box className={classes.qlBox}>
+                            {qlData.map((val: any, index: number) => (
+                                selectedValue === "all" ?
+                                    <MessageBox
+                                        key={index}
+                                        segId={val?.segId}
+                                        id={val.id}
+                                        date={val.date}
+                                        message={val.message}
+                                        role={val.role}
+                                        handleReply={handleReply}
+                                        isReply={val.isReply}
+                                        reply={val.reply}
+                                        answers={val.answers}
+                                        segmentCount={getSegmentCount(val.segId)}
+                                    />
+                                    :
+                                    val.segId != 0 ?
                                         <MessageBox
                                             key={index}
                                             segId={val?.segId}
@@ -349,28 +366,12 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
                                             reply={val.reply}
                                             answers={val.answers}
                                             segmentCount={getSegmentCount(val.segId)}
-                                        />
-                                        :
-                                        val.segId != 0 ?
-                                            <MessageBox
-                                                key={index}
-                                                segId={val?.segId}
-                                                id={val.id}
-                                                date={val.date}
-                                                message={val.message}
-                                                role={val.role}
-                                                handleReply={handleReply}
-                                                isReply={val.isReply}
-                                                reply={val.reply}
-                                                answers={val.answers}
-                                                segmentCount={getSegmentCount(val.segId)}
-                                            /> : ''
-                                ))
-                                }
-                            </Box>
+                                        /> : ''
+                            ))
+                            }
                         </Box>
                     </Box>
-                </>
+                </Box>
             </div>
         </TabPanel>
     );
