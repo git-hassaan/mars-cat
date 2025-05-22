@@ -93,7 +93,7 @@ const setSelected = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
-const markXMLTags = (source: string) => {
+const markXMLTags = (source: any) => {
     // Step 1: Remove wrongly wrapped tags
     source = source.replace(
         /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
