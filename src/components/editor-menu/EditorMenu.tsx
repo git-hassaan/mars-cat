@@ -349,6 +349,9 @@ const EditorMenu = ({
       // }, 500);
 
     }
+    else {
+      actionDispatch({ type: type });
+    }
   };
 
   const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
