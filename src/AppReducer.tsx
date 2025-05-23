@@ -94,23 +94,21 @@ const setSelected = (state: IAppState, action: IAction) => {
 };
 
 const markXMLTags = (source: any) => {
-  // Step 1: Remove invalid tag spans
-  source = source.replace(
-    /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
-    (_: any, inner: string) => {
-      const isValidTag = /^&lt;\/?[\w\s="'“”\-:;#,.]+&gt;$/.test(inner);
-      return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
-    }
-  );
+    // Step 1: Remove wrongly wrapped tags
+    source = source.replace(
+        /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
+        (_: any, inner: string) => {
+            const isValidTag = /^&lt;.*?&gt;$/.test(inner);
+            return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
+        }
+    );
 
-  // Step 2: Wrap valid unwrapped tags
-  return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, (match: any) => {
-    const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}</span>`);
-    return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
-  });
+    // Step 2: Wrap all valid unwrapped &lt;...&gt; tags (non-greedy)
+    return source.replace(/(&lt;.*?&gt;)/g, (match: string) => {
+        const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}<\/span>`);
+        return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
+    });
 };
-
-
 
 
 const setSelectedService = (state: IAppState, action: IAction) => {
