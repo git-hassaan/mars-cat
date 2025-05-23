@@ -812,8 +812,14 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         //   }
         // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
 
-        row.tStatusType = "";
-        row.tStatusValue = "";
+        if (row.tStatusType === "MT") {
+          row.tStatusType = "cMT";
+        } else if (row.tStatusType === "TM") {
+          row.tStatusType = "cTM";
+        } else {
+          row.tStatusType = "";
+          row.tStatusValue = "";
+        }
         row.isConfirmed = false;
         rowsToSave.push(row);
         handlePropagation("", row);
