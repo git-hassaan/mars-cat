@@ -308,7 +308,27 @@ export const useStyles = makeStyles((theme: Theme) =>
         tabIcon: {
             width: '18px',
             heiight: '18px'
-        }
+        },
+        notification: {
+            position: 'absolute',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            top: '4px',
+            right: '12px',
+            height: '18px',
+            width: '18px',
+        },
+        qlNotification: {
+            position: 'absolute',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            top: '4px',
+            right: '6px',
+            height: '18px',
+            width: '18px',
+        },
     }),
 );
 

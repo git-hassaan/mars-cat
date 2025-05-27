@@ -1336,7 +1336,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     };
 
     unwrap(div);
-    return div.innerHTML;
+    return div.innerHTML.trim() === "" ? " " : div.innerHTML;
   };
 
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
