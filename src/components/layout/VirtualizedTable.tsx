@@ -449,6 +449,82 @@ const VirtualizedTable = ({
         return tempDiv.innerHTML;
     }
 
+    function insertTrackedSpace(row: any) {
+        const selection = window.getSelection();
+        if (!selection || !selection.rangeCount) return;
+
+        const range = selection.getRangeAt(0);
+        const selectedContent = range.extractContents(); // Extract selected content
+
+        const parentNode = selection.anchorNode?.parentNode;
+        const isInsideIns = parentNode && parentNode.nodeName === "INS";
+
+        // Helper to recursively process selected content and remove <ins> nodes
+        function processNode(node: Node): Node | null {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                const el = node as HTMLElement;
+
+                if (el.tagName === "INS") {
+                    // Skip <ins> nodes and their children entirely
+                    return null;
+                }
+
+                // Clone element and process its children recursively
+                const clone = el.cloneNode(false) as HTMLElement;
+                el.childNodes.forEach(child => {
+                    const processedChild = processNode(child);
+                    if (processedChild) {
+                        clone.appendChild(processedChild);
+                    }
+                });
+                return clone;
+            } else if (node.nodeType === Node.TEXT_NODE) {
+                // Keep text nodes as is
+                return node.cloneNode();
+            }
+
+            // Ignore other node types
+            return null;
+        }
+
+        // Process all child nodes of the extracted selection
+        const delContentFragment = document.createDocumentFragment();
+        selectedContent.childNodes.forEach(child => {
+            const processed = processNode(child);
+            if (processed) {
+                delContentFragment.appendChild(processed);
+            }
+        });
+
+        // Wrap processed content in <del> if there is any and not inside <ins>
+        if (delContentFragment.childNodes.length > 0 && !isInsideIns) {
+            const del = document.createElement("del");
+            del.setAttribute("data-trackchange", "delete");
+            del.appendChild(delContentFragment);
+            range.insertNode(del);
+
+            // Move range after <del>
+            range.setStartAfter(del);
+            range.setEndAfter(del);
+        }
+
+        // Insert tracked space as <ins>
+        const ins = document.createElement("ins");
+        ins.innerHTML = "&nbsp;";
+        ins.setAttribute("data-trackchange", "insert");
+
+        range.insertNode(ins);
+
+        // Move caret after the inserted <ins>
+        range.setStartAfter(ins);
+        range.setEndAfter(ins);
+
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+
+
     return (
         <div
             id="virtualized-table"
@@ -798,13 +874,15 @@ const VirtualizedTable = ({
                                                                 setLastFocusedRow(row.id);
                                                             }
                                                         }}
+
                                                         onInput={(e: any) => {
                                                             if (row.state !== "draft") {
                                                                 checkDraft(row);
                                                             }
                                                             handleInput(e, row)
                                                         }}
-                                                        onBeforeInput={(e) => {
+
+                                                        onBeforeInput={(e: any) => {
                                                             if (navigator.userAgent.toLowerCase().includes("firefox") && load) {
                                                                 e.preventDefault();
                                                                 return;
@@ -814,6 +892,15 @@ const VirtualizedTable = ({
                                                                 e.preventDefault();
                                                                 return;
                                                             }
+
+                                                            const nativeEvent: any = e.nativeEvent as InputEvent;
+                                                            const insertedData: any = nativeEvent?.key; // e.g., " " or "a" or null for deletes
+
+                                                            if (actionState.trackChanges && insertedData === " ") {
+                                                                e.preventDefault(); // 🛑 Prevent default browser space
+                                                                insertTrackedSpace(row); // ✅ Insert your custom <ins>&nbsp;</ins> or similar
+                                                            }
+
                                                             handleBeforeInput(e, row);
                                                         }}
 
