@@ -285,11 +285,6 @@ const EditorMenu = ({
         }
       }
     }
-    else if (type === "TRACK_CHANGES") {
-      if (service !== "proofreading") {
-        actionDispatch({ type: type, payload: appState.data });
-      }
-    }
     else if (type === "REPLACE") {
       appDispatch({ type: "REPLACE", payload: appState.expandReplace ? false : true });
     }
@@ -427,6 +422,7 @@ const EditorMenu = ({
             rowsPerPage={rowsPerPage}
             searchedId={searchedId}
             currentPage={currentPage}
+            actionDispatch={actionDispatch}
           />
         }
       }
@@ -471,6 +467,7 @@ const EditorMenu = ({
             rowsPerPage={rowsPerPage}
             searchedId={searchedId}
             currentPage={currentPage}
+            actionDispatch={actionDispatch}
           />
         }
       }
