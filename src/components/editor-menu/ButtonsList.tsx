@@ -68,7 +68,11 @@ const ButtonsList: any = [
     [{
         name: 'common.trackChanges',
         icon: <Icons.TrackChangesIcon />,
-        type: 'TRACK_CHANGES'
+        type: 'TRACK',
+        options: [
+            { name: 'editorMenu.trackChange', type: 'TRACK_CHANGES' },
+            { name: 'editorMenu.hideDeletedContent', type: 'HIDE_DELETED_CONTENT' },
+        ]
     },
     {
         name: 'editorMenu.accept',
