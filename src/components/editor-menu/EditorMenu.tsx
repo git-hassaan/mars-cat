@@ -376,7 +376,7 @@ const EditorMenu = ({
       type: 'PRE_TRANSLATION_ALL_PAGES',
       payload: {
         copyVal,
-        autoPopulate: autoPopulateIntegerVal, // this will be true or false
+        autoPopulateInteger: autoPopulateIntegerVal, // this will be true or false
       },
     });
     setOpenPretranslation(false);
