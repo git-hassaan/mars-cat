@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect, useState } from "react";
-import { Box, Button, ButtonGroup, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, Snackbar, TextField, Typography } from "@material-ui/core";
+import { Box, Button, ButtonGroup, Card, CardContent, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, InputAdornment, Snackbar, TextField, Typography } from "@material-ui/core";
 import { IAppState } from "src/interfaces";
 import { IState } from "./ActionReducer";
 import ActionWraper from "./ActionWraper";
@@ -35,6 +35,9 @@ const EditorMenu = ({
   setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+
+  const [autoPopulateIntegerVal, setAutoPopulateIntegerVal] = useState(false);
+
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -367,7 +370,15 @@ const EditorMenu = ({
     } else if (appState.hitPreTranslationAllPages == 2) {
       copyVal = 1
     }
-    appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
+    // appDispatch({ type: 'PRE_TRANSLATION_ALL_PAGES', payload: copyVal });
+
+    appDispatch({
+      type: 'PRE_TRANSLATION_ALL_PAGES',
+      payload: {
+        copyVal,
+        autoPopulate: autoPopulateIntegerVal, // this will be true or false
+      },
+    });
     setOpenPretranslation(false);
   }
 
@@ -519,9 +530,24 @@ const EditorMenu = ({
                   endAdornment: <InputAdornment position="end">%</InputAdornment>,
                 }}
               />
-              <Typography color="error" style={{ marginTop: "8px", fontSize: "12px" }}>
+              <Typography color="error" style={{ marginTop: "8px", marginBottom: '20px', fontSize: "12px" }}>
                 {t('editorMenu.matchingValue')}
               </Typography>
+
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={autoPopulateIntegerVal}
+                    onChange={(event: any) => {
+                      setAutoPopulateIntegerVal(event.target.checked)
+                    }}
+                    name="autoPopulateIntegerVal"
+                    size="small"
+                    style={{ color: "#f77d3d !important" }}
+                  />
+                }
+                label="Auto-populate the integer or decimal segments"
+              />
             </DialogContent>
 
             <DialogActions
@@ -542,7 +568,8 @@ const EditorMenu = ({
             </DialogActions>
           </Dialog>
         </Box>
-      )}
+      )
+      }
 
       <Snackbar className={classes.snackBarStyles} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
@@ -563,7 +590,7 @@ const EditorMenu = ({
         open={gqlErrorSnackBar}
         onClose={handleErrorSnackBarClose}
       />
-    </Box>
+    </Box >
   );
 };
 

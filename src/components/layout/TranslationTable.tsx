@@ -460,7 +460,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         isTrackOn: actionState.trackChanges,
         start: appState?.data && parseFloat(appState?.data[0]?.key + ""),
         end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + ""),
-        preTranslationPercentage: parseInt(preTranslationValue)
+        preTranslationPercentage: parseInt(preTranslationValue),
+        autoPopulateInteger: appState.autoPopulateIntegerVal,
       }
     },
     onCompleted: (data: any) => {
