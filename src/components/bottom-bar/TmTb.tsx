@@ -182,7 +182,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             const isEmpty = (obj: any) => !obj || Object.keys(obj).length === 0;
             const selectedThing = !isEmpty(selectedObj?.selectedRow) ? selectedObj.selectedRow : appState.data[0];
             fetchData(selectedThing);
-        }, 1000);
+        }, 500);
 
     }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber, recallTM]);
 
