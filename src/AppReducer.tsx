@@ -40,6 +40,7 @@ export const initialState: IAppState = {
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
   hitPreTranslationAllPages: 0,
+  autoPopulateIntegerVal: false,
   hitMachineTranslationAllPages: 0,
   hitTrackChanges: 0,
   translationDataLoading: true,
@@ -94,20 +95,20 @@ const setSelected = (state: IAppState, action: IAction) => {
 };
 
 const markXMLTags = (source: any) => {
-    // Step 1: Remove wrongly wrapped tags
-    source = source.replace(
-        /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
-        (_: any, inner: string) => {
-            const isValidTag = /^&lt;.*?&gt;$/.test(inner);
-            return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
-        }
-    );
+  // Step 1: Remove wrongly wrapped tags
+  source = source.replace(
+    /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
+    (_: any, inner: string) => {
+      const isValidTag = /^&lt;.*?&gt;$/.test(inner);
+      return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
+    }
+  );
 
-    // Step 2: Wrap all valid unwrapped &lt;...&gt; tags (non-greedy)
-    return source.replace(/(&lt;.*?&gt;)/g, (match: string) => {
-        const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}<\/span>`);
-        return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
-    });
+  // Step 2: Wrap all valid unwrapped &lt;...&gt; tags (non-greedy)
+  return source.replace(/(&lt;.*?&gt;)/g, (match: string) => {
+    const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}<\/span>`);
+    return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
+  });
 };
 
 
@@ -894,7 +895,9 @@ const editorMachineTranslation = (state: IAppState, action: IAction) => {
 }
 
 const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
-  state.hitPreTranslationAllPages = action.payload;
+  const { autoPopulate, copyVal } = action.payload;
+  state.hitPreTranslationAllPages = copyVal;
+  state.autoPopulateIntegerVal = autoPopulate;
   return { ...state };
 };
 
