@@ -895,9 +895,9 @@ const editorMachineTranslation = (state: IAppState, action: IAction) => {
 }
 
 const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
-  const { autoPopulate, copyVal } = action.payload;
+  const { autoPopulateInteger, copyVal } = action.payload;
   state.hitPreTranslationAllPages = copyVal;
-  state.autoPopulateIntegerVal = autoPopulate;
+  state.autoPopulateIntegerVal = autoPopulateInteger;
   return { ...state };
 };
 
