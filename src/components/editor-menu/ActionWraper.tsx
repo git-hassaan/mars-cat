@@ -159,6 +159,7 @@ const ActionWraper = ({
         fileId: fileId + "",
         tl: tl ? tl : "",
         service: type?.toLowerCase(),
+        jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : ''
       }
     });
 

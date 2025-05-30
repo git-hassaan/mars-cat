@@ -78,7 +78,7 @@ interface IProps {
   fileProgress: any,
   preTranslateStatus: any,
   setPreTranslateStatus: any,
-  tmInProgress: any,
+  progressData: any,
   searchedId: any,
   GetFileProgress: any,
   toggleTabs: any;
@@ -91,7 +91,7 @@ interface IProps {
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
   setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
-  setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
+  setPreTranslateStatus, progressData, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
   setPretranslationValue }: IProps) => {
 
   const classes = useStyles({});
@@ -296,7 +296,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           start: start,
           end: end,
           fromEditor: 1,
-          state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed'
+          state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed',
+          jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : ''
         }
       });
     }
@@ -668,15 +669,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setVisibleNotifications({
       mtConverted: appState?.selectedFile?.mtConverted == 0,
       tmInProgress: preTranslateStatus !== 0,
-      dispatchJob: fileProgress === 100,
+      dispatchJob: getQueryParam('jobId') ? progressData?.getFileProgress?.allDone : fileProgress === 100,
     })
-  }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
+  }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress, progressData?.getFileProgress?.allDone])
 
 
 
   useEffect(() => {
-    setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
-  }, [tmInProgress])
+    setPreTranslateStatus(progressData?.getFileProgress?.tmProgress);
+  }, [progressData])
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -2858,7 +2859,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             >
               {notif.key === "tmInProgress" && preTranslateStatus > 0 &&
                 <Typography style={{ marginRight: "10px", fontSize: "12px", fontWeight: 700 }}>
-                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
+                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${progressData?.getFileProgress?.totalSegments}` : ""}
                 </Typography>
               }
               <Typography
