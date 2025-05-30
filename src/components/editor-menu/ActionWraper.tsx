@@ -55,6 +55,7 @@ interface IProps {
   rowsPerPage: any,
   searchedId: any,
   currentPage: any,
+  actionDispatch: any
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -74,6 +75,7 @@ const ActionWraper = ({
   rowsPerPage,
   searchedId,
   currentPage,
+  actionDispatch
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -356,7 +358,7 @@ const ActionWraper = ({
       'VERIFY',
     ];
 
-    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "TRACK_CHANGES" && val !== "REPLACE" && val !== "SEARCH" && val !== "VERIFY") {
+    if (val !== "SHOW_CODE" && val !== "UNDO" && val !== "REDO" && val !== "MERGE" && val !== "SPLIT" && val !== "WHITE_SPACES" && val !== "PRE_TRANSLATION" && val !== "REPLACE" && val !== "SEARCH" && val !== "VERIFY") {
       setMenuItemClicked(val);
     }
 
@@ -480,6 +482,8 @@ const ActionWraper = ({
       'REJECT_AND_MOVE',
       'REJECT_CHANGES',
       'REJECT_ALL_CHANGES',
+      'TRACK_CHANGES',
+      'HIDE_DELETED_CONTENT'
     ];
 
     let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
@@ -584,7 +588,18 @@ const ActionWraper = ({
           isCopy: 1
         },
       });
-    } else {
+    }
+    else if (type === "TRACK_CHANGES") {
+      let service = getQueryParam('type');
+
+      if (service !== "proofreading") {
+        actionDispatch({ type: type, payload: appState.data });
+      }
+    }
+    else if (type === "HIDE_DELETED_CONTENT") {
+      appDispatch({ type: "SET_HIDE_DELETED_CONTENT", payload: !appState.hideDeletedContent })
+    }
+    else {
       appDispatch({
         type: type,
         payload: appState,
@@ -790,7 +805,7 @@ const ActionWraper = ({
       case "PRE_TRANSLATION":
         title = "common.preTranslation";
         break;
-      case "TRACK_CHANGES":
+      case "TRACK":
         title = "common.trackChanges";
         break;
       case "SEARCH":
@@ -923,7 +938,7 @@ const ActionWraper = ({
                         ? classes.activeBtn
                         : ""
                       }
-                                      ${item.type === "TRACK_CHANGES" &&
+                                      ${item.type === "TRACK" &&
                         actionState.trackChanges
                         ? classes.activeBtn
                         : ""
@@ -954,7 +969,7 @@ const ActionWraper = ({
                           padding: item.type === "COPY_TEXT" ? '10px 10px 10px 20px'
                             : item.type === "CLEAR_TEXT" || item.type === "REJECT" ? '10px 20px 10px 10px'
                               : item.type === "ACCEPT" ? '10px 10px'
-                                : item.type === "MERGE" || item.type === "UNDO" || item.type === "TRACK_CHANGES" ? '20px 10px 20px 20px'
+                                : item.type === "MERGE" || item.type === "UNDO" || item.type === "TRACK" ? '20px 10px 20px 20px'
                                   : item.type === "SPLIT" || item.type === "REDO" ? '20px 20px 20px 10px'
                                     : !item?.options?.length ? '20px 20px' : '10px 20px',
 
@@ -1090,7 +1105,10 @@ const ActionWraper = ({
                             >
                               {window?.navigator.userAgent.indexOf("Mac") !== -1
                                 ? t(option.name).replace("Ctrl", "Cmd")
-                                : t(option.name)}
+                                : option.type === "HIDE_DELETED_CONTENT"
+                                  ? (appState.hideDeletedContent ? t('editorMenu.showDeletedContent') : t("editorMenu.hideDeletedContent"))
+                                  : t(option.name)
+                              }
                             </MenuItem>
                             {item.type === "BATCH_TASK" && optionIndex % 2 !== 0 ? <Divider /> : null}
                           </React.Fragment>
