@@ -2423,6 +2423,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         checkDraft(row);
       }
 
+      if (row.tStatusType === "MT") {
+        row.tStatusType = "cMT";
+      } else if (row.tStatusType === "TM") {
+        row.tStatusType = "cTM";
+      }
+
       const selectedRow = document.getElementById('custom-editor' + row.id);
       updateSegmentTarget(row);
 
