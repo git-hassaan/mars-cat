@@ -133,7 +133,7 @@ const Home = () => {
                     swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end,
-                    jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : ''
+                    jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
                 }
             });
 
@@ -149,7 +149,7 @@ const Home = () => {
                     swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
                     end: end,
-                    jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : ''
+                    jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
                 }
             });
         }

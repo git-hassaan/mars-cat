@@ -297,7 +297,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           end: end,
           fromEditor: 1,
           state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed',
-          jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : ''
+          jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
         }
       });
     }
