@@ -781,6 +781,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = selectedObj?.selected;
+  const latestData: any = [];
 
   if (data) {
     data.forEach((row: ISegment) => {
@@ -823,6 +824,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         rowsToSave.push(row);
         handlePropagation("", row);
       }
+      latestData.push(row);
     });
     saveSegment(rowsToSave, 1);
   }
@@ -830,7 +832,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
     setFocus(editorHTML);
   }
 
-  return { ...state };
+  return { ...state, data: latestData };
 };
 
 const handleIsPropagation = (state: IAppState, action: IAction) => {
