@@ -1319,6 +1319,52 @@ const isEmptySegment = (segmentDoc: any) => {
   return segmentDoc?.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
 }
 
+function applyFuzzyMatches(state: IAppState, confirmedRow: any, confirmedTarget: string) {
+  const sourceRegex = confirmedRow.source.replace(/\d+/g, '(\\d+)');
+  const regex = new RegExp(`^${sourceRegex}$`);
+  const sourceNumbers = confirmedRow.source.match(/\d+/g);
+  const updatedSegments: any[] = [];
+
+  if (!sourceNumbers) return;
+
+  state.data.forEach(segment => {
+    if (
+      segment.id !== confirmedRow.id &&
+      segment.source &&
+      regex.test(segment.source) &&
+      !segment.isLocked &&
+      !segment.isConfirmed
+    ) {
+
+      const matchNumbers = segment.source.match(/\d+/g);
+      if (!matchNumbers) return;
+
+      let updatedTarget = confirmedTarget;
+      sourceNumbers.forEach((originalNumber: any, i: any) => {
+        const regexReplace = new RegExp(originalNumber, 'g');
+        updatedTarget = updatedTarget.replace(regexReplace, matchNumbers[i]);
+      });
+
+      const segmentDoc: any = document.getElementById("custom-editor" + segment.id);
+      if (segmentDoc) {
+        segmentDoc.innerHTML = renderTags(updatedTarget, true);
+      }
+
+      segment.target = updatedTarget;
+      segment.state = 'draft';
+      segment.tStatusValue = confirmedRow.tStatusValue;
+      segment.tStatusType = "AP";
+      // segment.isConfirmed = true;
+
+      updatedSegments.push(segment);
+
+    }
+  });
+
+  return updatedSegments;
+
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
   const rowsToConfirm: any = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
@@ -1461,6 +1507,12 @@ const confirmData = (state: IAppState, action: IAction) => {
 
           state.isConfirmed = 1;
           state.data = latestData;
+        }
+
+        const fuzzyUpdatedSegments: any = applyFuzzyMatches(state, row, row.target);
+
+        if (fuzzyUpdatedSegments.length > 0) {
+          saveSegment(fuzzyUpdatedSegments, 1); // 1 = Confirmed
         }
 
         row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
