@@ -1320,11 +1320,14 @@ const isEmptySegment = (segmentDoc: any) => {
 }
 
 const confirmData = (state: IAppState, action: IAction) => {
+
   const rowsToConfirm: any = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
   const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
   const isBatchTask = action.payload.isBatch || false;
+  const isControl = action.payload.isControl || false;
+
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
@@ -1333,9 +1336,11 @@ const confirmData = (state: IAppState, action: IAction) => {
   if (rowsToConfirm?.length === state.data.length) {
     if (isBatchTask) {
       state.hitConfirmAllSegments = state.hitConfirmAllSegments === 3 ? 4 : 3;
-    } else {
+      return { ...state };
+    } else if (state.data.length > 1) {
       state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
-    } return { ...state };
+      return { ...state };
+    }
   }
 
   if (Array.isArray(rowsToConfirm)) {
@@ -1486,8 +1491,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     }
   }
 
-
-  if (rowsToConfirm?.length !== state.data?.length) {
+  if (rowsToConfirm?.length !== state.data?.length || isControl) {
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {
