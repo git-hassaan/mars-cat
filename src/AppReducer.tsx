@@ -1347,7 +1347,7 @@ function applyFuzzyMatches(state: IAppState, confirmedRow: any, confirmedTarget:
 
       const segmentDoc: any = document.getElementById("custom-editor" + segment.id);
       if (segmentDoc) {
-        segmentDoc.innerHTML = renderTags(updatedTarget, true);
+        segmentDoc.innerHTML = renderTags(markXMLTags(convertImgToAlt(updatedTarget)), true);
       }
 
       segment.target = updatedTarget;
