@@ -1511,7 +1511,7 @@ const confirmData = (state: IAppState, action: IAction) => {
 
         const fuzzyUpdatedSegments: any = applyFuzzyMatches(state, row, row.target);
 
-        if (fuzzyUpdatedSegments.length > 0) {
+        if (fuzzyUpdatedSegments?.length > 0) {
           saveSegment(fuzzyUpdatedSegments, 1); // 1 = Confirmed
         }
 
