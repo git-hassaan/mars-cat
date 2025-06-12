@@ -101,7 +101,10 @@
         "preTranslationMatching": "PRE-TRANSLATION MATCHING PERCENTAGE",
         "apply": "Apply",
         "close": "Close",
-        "matchingValue": "Matching value must be between 70 - 100"
+        "matchingValue": "Matching value must be between 70 - 100",
+        "trackChange": "Track Change",
+        "showDeletedContent": "Show Deleted Content",
+        "hideDeletedContent": "Hide Deleted Content"
     },
     "verify": {
         "listOfChecks": "List of checks",
@@ -246,6 +249,7 @@
         "all": "All",
         "successAlert": "Shared link copied successfully",
         "termBase": "Termbase",
+        "addTermBase": "Add New Term",
         "translationMemory": "Translation Memory",
         "tbSourceNotFound": "Please add TB source from selected segment's source"
     },

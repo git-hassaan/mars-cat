@@ -182,7 +182,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             const isEmpty = (obj: any) => !obj || Object.keys(obj).length === 0;
             const selectedThing = !isEmpty(selectedObj?.selectedRow) ? selectedObj.selectedRow : appState.data[0];
             fetchData(selectedThing);
-        }, 1000);
+        }, 500);
 
     }, [selectedObj?.selectedRow?.id, appState.selectedLanguage, appState.isConfirmed, recall, expanded, isNumber, recallTM]);
 
@@ -443,6 +443,10 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         return source.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
     };
 
+    const matchedItem = translationData?.find(
+        (item: any) => item.id === selectedRow?.id && item.language === appState.selectedLanguage
+    );
+
     return (
         <TabPanel value={value} index="tmtb" >
             <div style={{ height: expanded ? (height - 54) + "px" : 250, overflowY: "auto" }}>
@@ -612,113 +616,14 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                             <Divider variant={'middle'} orientation={'vertical'} flexItem />
 
                             <Box flex={1}>
-                                <Accordion className={classes.addTerm} expanded={expanded1}>
-                                    <AccordionSummary
-                                        expandIcon={
-                                            <Box>
-                                                {expanded1 ? (
-                                                    <>
-                                                        <Icons.ExpandMoreIcon fontSize="small" />
-                                                        <RemoveIcon fontSize="small" className={classes.iconStyles} />
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <AddIcon fontSize="small" className={classes.iconStyles} />
-                                                        <Icons.ExpandMoreIcon fontSize="small" />
-                                                    </>
-                                                )}
-                                            </Box>
-                                        }
-                                        onClick={handleChangeIcon} // Move the onClick handler here
-                                        aria-controls="panel1a-content"
-                                        id="panel1a-header"
-                                    >
-                                        <Box>
-                                            <Typography className={classes.tabHeading}>
-                                                {t('segmentDataBox.termBase')}
-                                            </Typography>
-                                        </Box>
-                                    </AccordionSummary>
-                                    <AccordionDetails>
-                                        <Box
-                                            className={classes.tbFields}
-                                            display="flex"
-                                            justifyContent="space-between"
-                                            position="relative"
-                                            mb={1}
-                                        >
-                                            <Box
-                                                width="100%"
-                                                display="flex"
-                                                justifyContent="space-between"
-                                                flexDirection={'column'}
-                                                mt={1}
-                                            >
-                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
-                                                    <Typography className={classes.feildLabel}>
-                                                        {t('segmentDataBox.sourceTerm')}
-                                                    </Typography>
-                                                    <TextField
-                                                        id="tbSource"
-                                                        variant="outlined"
-                                                        size="small"
-                                                        placeholder={t('segmentDataBox.sourceTerm') as any}
-                                                        value={tbSource}
-                                                        onChange={(e) => setTbSource(e.target.value)}
-                                                        className={classes.tbTextFeild}
-                                                    />
-                                                </Box>
+                                {(matchedItem?.data?.tBTranslation?.length > 0 || isLoadingTM || loadingAddTermBase) && (
+                                    <Box maxHeight="330px" mb="6px" mt="6px">
+                                        <Typography id="tabHeading" className={`${classes.tabHeading} panelFont`}>
+                                            {t('segmentDataBox.termBase')}
+                                        </Typography>
+                                    </Box>
+                                )}
 
-                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
-                                                    <Typography className={classes.feildLabel}>
-                                                        {t('segmentDataBox.targetTerm')}
-                                                    </Typography>
-                                                    <TextField
-                                                        id="tbTarget"
-                                                        variant="outlined"
-                                                        size="small"
-                                                        placeholder={t('segmentDataBox.targetTerm') as any}
-                                                        value={tbTarget}
-                                                        onChange={(e) => setTbTarget(e.target.value)}
-                                                        className={classes.tbTextFeild}
-                                                    />
-                                                </Box>
-
-
-                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
-                                                    <Typography className={classes.feildLabel}>
-                                                        {t('segmentDataBox.comment')}
-                                                    </Typography>
-                                                    <TextField
-                                                        variant="outlined"
-                                                        size="small"
-                                                        placeholder={t('segmentDataBox.comment') as any}
-                                                        value={tbComment}
-                                                        onChange={(e) => setTbComment(e.target.value)}
-                                                        className={classes.tbTextFeild}
-                                                    />
-                                                </Box>
-
-                                                <Button
-                                                    size="small"
-                                                    variant="contained"
-                                                    color="primary"
-                                                    onClick={() => {
-                                                        addRow("flag");
-                                                        addTbScroll()
-                                                    }}
-                                                    disableElevation
-                                                    className={classes.tbAddBtn}
-                                                    disabled={(tbSource === "" || tbTarget === "" || !selectedObj?.selectedRow?.id) ? true : false}
-                                                >
-                                                    {t('segmentDataBox.add') as any}
-                                                </Button>
-
-                                            </Box>
-                                        </Box>
-
-                                    </AccordionDetails>
-                                </Accordion>
                                 {isLoadingTM || loadingAddTermBase ?
                                     <Box style={{ minHeight: !expanded1 ? 200 : 'auto' }} display={'flex'} alignItems={"center"} justifyContent={"center"}>
                                         <CircularProgress disableShrink />
@@ -837,6 +742,113 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                         </TableContainer>
                                     </Box>
                                 }
+                                <Accordion className={classes.addTerm} expanded={expanded1}>
+                                    <AccordionSummary
+                                        expandIcon={
+                                            <Box>
+                                                {expanded1 ? (
+                                                    <>
+                                                        <Icons.ExpandMoreIcon fontSize="small" />
+                                                        <RemoveIcon fontSize="small" className={classes.iconStyles} />
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <AddIcon fontSize="small" className={classes.iconStyles} />
+                                                        <Icons.ExpandMoreIcon fontSize="small" />
+                                                    </>
+                                                )}
+                                            </Box>
+                                        }
+                                        onClick={handleChangeIcon} // Move the onClick handler here
+                                        aria-controls="panel1a-content"
+                                        id="panel1a-header"
+                                    >
+                                        <Box>
+                                            <Typography className={classes.tabHeading}>
+                                                {t('segmentDataBox.addTermBase')}
+                                            </Typography>
+                                        </Box>
+                                    </AccordionSummary>
+                                    <AccordionDetails>
+                                        <Box
+                                            className={classes.tbFields}
+                                            display="flex"
+                                            justifyContent="space-between"
+                                            position="relative"
+                                            mb={1}
+                                        >
+                                            <Box
+                                                width="100%"
+                                                display="flex"
+                                                justifyContent="space-between"
+                                                flexDirection={'column'}
+                                                mt={1}
+                                            >
+                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
+                                                    <Typography className={classes.feildLabel}>
+                                                        {t('segmentDataBox.sourceTerm')}
+                                                    </Typography>
+                                                    <TextField
+                                                        id="tbSource"
+                                                        variant="outlined"
+                                                        size="small"
+                                                        placeholder={t('segmentDataBox.sourceTerm') as any}
+                                                        value={tbSource}
+                                                        onChange={(e) => setTbSource(e.target.value)}
+                                                        className={classes.tbTextFeild}
+                                                    />
+                                                </Box>
+
+                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
+                                                    <Typography className={classes.feildLabel}>
+                                                        {t('segmentDataBox.targetTerm')}
+                                                    </Typography>
+                                                    <TextField
+                                                        id="tbTarget"
+                                                        variant="outlined"
+                                                        size="small"
+                                                        placeholder={t('segmentDataBox.targetTerm') as any}
+                                                        value={tbTarget}
+                                                        onChange={(e) => setTbTarget(e.target.value)}
+                                                        className={classes.tbTextFeild}
+                                                    />
+                                                </Box>
+
+
+                                                <Box display={'flex'} alignItems={'center'} mb={'16px'}>
+                                                    <Typography className={classes.feildLabel}>
+                                                        {t('segmentDataBox.comment')}
+                                                    </Typography>
+                                                    <TextField
+                                                        variant="outlined"
+                                                        size="small"
+                                                        placeholder={t('segmentDataBox.comment') as any}
+                                                        value={tbComment}
+                                                        onChange={(e) => setTbComment(e.target.value)}
+                                                        className={classes.tbTextFeild}
+                                                    />
+                                                </Box>
+
+                                                <Button
+                                                    size="small"
+                                                    variant="contained"
+                                                    color="primary"
+                                                    onClick={() => {
+                                                        addRow("flag");
+                                                        addTbScroll()
+                                                    }}
+                                                    disableElevation
+                                                    className={classes.tbAddBtn}
+                                                    disabled={(tbSource === "" || tbTarget === "" || !selectedObj?.selectedRow?.id) ? true : false}
+                                                >
+                                                    {t('segmentDataBox.add') as any}
+                                                </Button>
+
+                                            </Box>
+                                        </Box>
+
+                                    </AccordionDetails>
+                                </Accordion>
                             </Box>
                         </Box>
 

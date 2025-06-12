@@ -4,6 +4,7 @@ const SAVE_SEGMENTS = gql`mutation SaveSegments($data:[SaveSegmentTranslationReq
    saveSegmentTranslation(data: $data){
       status
       error
+      refresh
   }
  
   }`;

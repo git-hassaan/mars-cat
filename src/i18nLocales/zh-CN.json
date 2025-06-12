@@ -101,7 +101,10 @@
         "preTranslationMatching": "cn-PRE-TRANSLATION MATCHING PERCENTAGE",
         "apply": "cn-Apply",
         "close": "cn-Close",
-        "matchingValue": "cn-Matching value must be between 70 - 100"
+        "matchingValue": "cn-Matching value must be between 70 - 100",
+        "trackChange": "cn-Track Change",
+        "showDeletedContent": "cn-Show Deleted Content",
+        "hideDeletedContent": "cn-Hide Deleted Content"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
@@ -246,6 +249,7 @@
         "all": "cn-All",
         "successAlert": "cn-Shared link copied successfully",
         "termBase": "cn-Termbase",
+        "addTermBase": "cn-Add New Term",
         "translationMemory": "cn-Translation Memory",
         "tbSourceNotFound": "cn-Please add TB source from selected segment's source"
     },

@@ -78,7 +78,7 @@ interface IProps {
   fileProgress: any,
   preTranslateStatus: any,
   setPreTranslateStatus: any,
-  tmInProgress: any,
+  progressData: any,
   searchedId: any,
   GetFileProgress: any,
   toggleTabs: any;
@@ -91,7 +91,7 @@ interface IProps {
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
   setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
-  setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
+  setPreTranslateStatus, progressData, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
   setPretranslationValue }: IProps) => {
 
   const classes = useStyles({});
@@ -296,7 +296,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           start: start,
           end: end,
           fromEditor: 1,
-          state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed'
+          state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed',
+          jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
         }
       });
     }
@@ -365,7 +366,23 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         }, 500);
       }
 
-      appDispatch({ type: "UPDATE_HISTORY" })
+      appDispatch({ type: "UPDATE_HISTORY" });
+
+      // if (data.saveSegmentTranslation.refresh === true) {
+      //   appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+
+      //   if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+      //     appDispatch({
+      //       type: "QUERY_EXECUTE_FILTERS",
+      //       payload: 2
+      //     });
+      //   } else {
+      //     appDispatch({
+      //       type: "QUERY_EXECUTE_FILTERS",
+      //       payload: 1
+      //     });
+      //   }
+      // }
 
       // if (!appState.updatedSegment?.id) {
       //   appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
@@ -460,7 +477,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         isTrackOn: actionState.trackChanges,
         start: appState?.data && parseFloat(appState?.data[0]?.key + ""),
         end: appState?.data && parseFloat(appState?.data[appState?.data.length - 1]?.key + ""),
-        preTranslationPercentage: parseInt(preTranslationValue)
+        preTranslationPercentage: parseInt(preTranslationValue),
+        autoPopulateInteger: appState.autoPopulateIntegerVal,
       }
     },
     onCompleted: (data: any) => {
@@ -668,15 +686,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setVisibleNotifications({
       mtConverted: appState?.selectedFile?.mtConverted == 0,
       tmInProgress: preTranslateStatus !== 0,
-      dispatchJob: fileProgress === 100,
+      dispatchJob: getQueryParam('jobId') ? progressData?.getFileProgress?.allDone : fileProgress === 100,
     })
-  }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress])
+  }, [appState?.selectedFile?.mtConverted, preTranslateStatus, fileProgress, progressData?.getFileProgress?.allDone])
 
 
 
   useEffect(() => {
-    setPreTranslateStatus(tmInProgress?.getFileProgress?.tmProgress);
-  }, [tmInProgress])
+    setPreTranslateStatus(progressData?.getFileProgress?.tmProgress);
+  }, [progressData])
 
   useEffect(() => {
     if (headerData?.id && appState.selectedFile.id && appState.selectedLanguage) {
@@ -1336,7 +1354,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     };
 
     unwrap(div);
-    return div.innerHTML;
+    return div.innerHTML.trim() === "" ? " " : div.innerHTML;
   };
 
   const onSaveSegments = (rows: ISegment | ISegment[], flag: number) => {
@@ -2422,6 +2440,12 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         checkDraft(row);
       }
 
+      if (row.tStatusType === "MT") {
+        row.tStatusType = "cMT";
+      } else if (row.tStatusType === "TM") {
+        row.tStatusType = "cTM";
+      }
+
       const selectedRow = document.getElementById('custom-editor' + row.id);
       updateSegmentTarget(row);
 
@@ -2858,7 +2882,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
             >
               {notif.key === "tmInProgress" && preTranslateStatus > 0 &&
                 <Typography style={{ marginRight: "10px", fontSize: "12px", fontWeight: 700 }}>
-                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${tmInProgress?.getFileProgress?.totalSegments}` : ""}
+                  {preTranslateStatus > 0 ? `${preTranslateStatus > 1 ? preTranslateStatus : 0}/${progressData?.getFileProgress?.totalSegments}` : ""}
                 </Typography>
               }
               <Typography

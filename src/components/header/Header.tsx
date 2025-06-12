@@ -298,6 +298,9 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
 
     const [targetLang, setTargetLang] = useState(langVal?.code);
 
+    const [jobId, setJobId] = useState(getQueryParam("jobId") || "");
+
+
     //  useEffect(() => {
     // if (role === "translator" || role === "PM") {
     //     localStorage.setItem("role", role);
@@ -436,7 +439,8 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                         start: start,
                         end: end,
                         fromEditor: 1,
-                        state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed'
+                        state: appState.selectedService.code === "translation" || appState.mtpeService ? 'translated' : 'reviewed',
+                        jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
                     }
                 });
             }
@@ -523,10 +527,13 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
             return;
         }
+        const jobId: any = getQueryParam("jobId");
 
         setFileName(name);
         setFileId(item.id);
         setFileLangs(item?.tlsArr);
+        setJobId(jobId);
+
 
         // Check if the current fileName has changed
         if (fileName !== name) {
@@ -534,16 +541,16 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
             if (item.tls.includes(langVal.code)) {
                 setTargetLang(langVal?.code)
                 // No need to update `tl`, keep the current value
-                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
+                navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&jobId=${jobId}`);
             } else {
                 setTargetLang(item.tls[0])
                 // `tl` not present in the `tls` array, so update `tl` to the first element of `tls`
-                navigate(`/home?projectId=${projectId}&tl=${item.tls[0]}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}`);
+                navigate(`/home?projectId=${projectId}&tl=${item.tls[0]}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&jobId=${jobId}`);
             }
         } else {
             setTargetLang(langVal?.code)
             // Default case with &start and &end in the URL
-            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&start=${startVal}&end=${endVal}`);
+            navigate(`/home?projectId=${projectId}&tl=${langVal.code}&type=${urlServiceVal}&fileId=${item.id}&role=${currentRole}&jobId=${jobId}&start=${startVal}&end=${endVal}`);
         }
     };
 
@@ -590,13 +597,15 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
         if (!firstTimeLoad) {
             setFirstTimeLoad(true);
         } else {
+            const jobIdParam = currentRole !== "PM" ? `&jobId=${jobId}` : "";
+
             if (startVal && endVal) {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&start=${startV}&end=${endV}&ro=${(roVal == "1") ? 1 : 0}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}${jobIdParam}&start=${startV}&end=${endV}&ro=${(roVal == "1") ? 1 : 0}`);
             } else {
-                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}&ro=${(roVal == "1") ? 1 : 0}`);
+                navigate(`/home?projectId=${projectId}&tl=${targetLang}&type=${service.name.toLowerCase()}&fileId=${fileId}&role=${currentRole}${jobIdParam}&ro=${(roVal == "1") ? 1 : 0}`);
             }
         }
-    }, [roVal]);
+    }, [roVal, jobId]);
 
     useEffect(() => {
         if (!firstTimeLoad) {

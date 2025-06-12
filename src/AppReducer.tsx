@@ -40,6 +40,7 @@ export const initialState: IAppState = {
   hitSearchFilters: 0,
   hitCopyAllPages: 0,
   hitPreTranslationAllPages: 0,
+  autoPopulateIntegerVal: false,
   hitMachineTranslationAllPages: 0,
   hitTrackChanges: 0,
   translationDataLoading: true,
@@ -94,20 +95,20 @@ const setSelected = (state: IAppState, action: IAction) => {
 };
 
 const markXMLTags = (source: any) => {
-    // Step 1: Remove wrongly wrapped tags
-    source = source.replace(
-        /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
-        (_: any, inner: string) => {
-            const isValidTag = /^&lt;.*?&gt;$/.test(inner);
-            return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
-        }
-    );
+  // Step 1: Remove wrongly wrapped tags
+  source = source.replace(
+    /<span[^>]*color:#f77d3d[^>]*>(.*?)<\/span>/g,
+    (_: any, inner: string) => {
+      const isValidTag = /^&lt;.*?&gt;$/.test(inner);
+      return isValidTag ? `<span style="color:#f77d3d">${inner}</span>` : inner;
+    }
+  );
 
-    // Step 2: Wrap all valid unwrapped &lt;...&gt; tags (non-greedy)
-    return source.replace(/(&lt;.*?&gt;)/g, (match: string) => {
-        const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}<\/span>`);
-        return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
-    });
+  // Step 2: Wrap all valid unwrapped &lt;...&gt; tags (non-greedy)
+  return source.replace(/(&lt;.*?&gt;)/g, (match: string) => {
+    const alreadyWrapped = new RegExp(`<span[^>]*color:#f77d3d[^>]*>${match}<\/span>`);
+    return alreadyWrapped.test(source) ? match : `<span style="color:#f77d3d">${match}</span>`;
+  });
 };
 
 
@@ -780,6 +781,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
   let editorHTML: any;
   let rowsToSave: any = [];
   focus = selectedObj?.selected;
+  const latestData: any = [];
 
   if (data) {
     data.forEach((row: ISegment) => {
@@ -810,12 +812,19 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         //   }
         // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
 
-        row.tStatusType = "";
-        row.tStatusValue = "";
+        if (row.tStatusType === "MT") {
+          row.tStatusType = "cMT";
+        } else if (row.tStatusType === "TM") {
+          row.tStatusType = "cTM";
+        } else {
+          row.tStatusType = "";
+          row.tStatusValue = "";
+        }
         row.isConfirmed = false;
         rowsToSave.push(row);
         handlePropagation("", row);
       }
+      latestData.push(row);
     });
     saveSegment(rowsToSave, 1);
   }
@@ -823,7 +832,7 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
     setFocus(editorHTML);
   }
 
-  return { ...state };
+  return { ...state, data: latestData };
 };
 
 const handleIsPropagation = (state: IAppState, action: IAction) => {
@@ -888,7 +897,9 @@ const editorMachineTranslation = (state: IAppState, action: IAction) => {
 }
 
 const preTranslationAllPagesSourceToTarget = (state: IAppState, action: IAction) => {
-  state.hitPreTranslationAllPages = action.payload;
+  const { autoPopulateInteger, copyVal } = action.payload;
+  state.hitPreTranslationAllPages = copyVal;
+  state.autoPopulateIntegerVal = autoPopulateInteger;
   return { ...state };
 };
 
@@ -1308,12 +1319,61 @@ const isEmptySegment = (segmentDoc: any) => {
   return segmentDoc?.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
 }
 
+function applyFuzzyMatches(state: IAppState, confirmedRow: any, confirmedTarget: string) {
+  const sourceRegex = confirmedRow.source.replace(/\d+/g, '(\\d+)');
+  const regex = new RegExp(`^${sourceRegex}$`);
+  const sourceNumbers = confirmedRow.source.match(/\d+/g);
+  const updatedSegments: any[] = [];
+
+  if (!sourceNumbers) return;
+
+  state.data.forEach(segment => {
+    if (
+      segment.id !== confirmedRow.id &&
+      segment.source &&
+      regex.test(segment.source) &&
+      !segment.isLocked &&
+      !segment.isConfirmed
+    ) {
+
+      const matchNumbers = segment.source.match(/\d+/g);
+      if (!matchNumbers) return;
+
+      let updatedTarget = confirmedTarget;
+      sourceNumbers.forEach((originalNumber: any, i: any) => {
+        const regexReplace = new RegExp(originalNumber, 'g');
+        updatedTarget = updatedTarget.replace(regexReplace, matchNumbers[i]);
+      });
+
+      const segmentDoc: any = document.getElementById("custom-editor" + segment.id);
+      if (segmentDoc) {
+        segmentDoc.innerHTML = renderTags(markXMLTags(convertImgToAlt(updatedTarget)), true);
+      }
+
+      segment.target = updatedTarget;
+      segment.state = 'draft';
+      segment.tStatusValue = confirmedRow.tStatusValue;
+      segment.tStatusType = "AP";
+      // segment.isConfirmed = true;
+
+      updatedSegments.push(segment);
+
+    }
+  });
+
+  return updatedSegments;
+
+}
+
 const confirmData = (state: IAppState, action: IAction) => {
+
   const rowsToConfirm: any = action.payload.rowsToConfirm;
   const handleSelect = action.payload.handleSelect;
   const selectedObj = action.payload.selectedObj;
   const isMTPE = state.mtpeService;
   const isBatchTask = action.payload.isBatch || false;
+  const isControl = action.payload.isControl || false;
+
   let alreadyFoundProp: any = [];
   let updateConfirm = false;
   let currentSegId = "";
@@ -1322,9 +1382,11 @@ const confirmData = (state: IAppState, action: IAction) => {
   if (rowsToConfirm?.length === state.data.length) {
     if (isBatchTask) {
       state.hitConfirmAllSegments = state.hitConfirmAllSegments === 3 ? 4 : 3;
-    } else {
+      return { ...state };
+    } else if (state.data.length > 1) {
       state.hitConfirmAllSegments = state.hitConfirmAllSegments === 1 ? 2 : 1;
-    } return { ...state };
+      return { ...state };
+    }
   }
 
   if (Array.isArray(rowsToConfirm)) {
@@ -1452,6 +1514,12 @@ const confirmData = (state: IAppState, action: IAction) => {
           state.data = latestData;
         }
 
+        const fuzzyUpdatedSegments: any = applyFuzzyMatches(state, row, row.target);
+
+        if (fuzzyUpdatedSegments?.length > 0) {
+          saveSegment(fuzzyUpdatedSegments, 1); // 1 = Confirmed
+        }
+
         row.state = isMTPE ? 'translated' : (state.selectedService.code === 'proofreading' ? 'reviewed' : 'translated');
         row.isConfirmed = true;
         updateConfirm = true;
@@ -1475,8 +1543,7 @@ const confirmData = (state: IAppState, action: IAction) => {
     }
   }
 
-
-  if (rowsToConfirm?.length !== state.data?.length) {
+  if (rowsToConfirm?.length !== state.data?.length || isControl) {
     saveSegment(rowsToConfirm, 1);
   }
   if (updateConfirm) {

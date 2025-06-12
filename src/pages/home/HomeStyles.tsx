@@ -207,6 +207,12 @@ export const useStyles = makeStyles((theme: Theme) =>
                 }
             }
         },
+        queryBoxWrap: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            height: '100%'
+        },
         queryField: {
             width: '100%',
             '& fieldset': {
@@ -299,9 +305,10 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         sideBarScroll: {
+            flex: 1,
             width: '100%',
             height: '100%',
-            overflow: 'hidden',
+            overflowY: 'scroll',
             position: 'relative',
         },
         copyLink: {
@@ -453,16 +460,18 @@ export const useStyles = makeStyles((theme: Theme) =>
             cursor: 'pointer'
         },
         qlBox: {
-            maxHeight: '280px',
+            // maxHeight: '280px',
+            // position: 'absolute',
+            // top: 0,
+            // left: 0,
+            // bottom: '-20px',
+            // right: '-14.1px',
             display: 'flex',
             alignItems: 'flex-end',
             flexDirection: 'column',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            bottom: '-20px',
-            right: '-14.1px',
             overflowY: 'scroll',
+            paddingTop: '20px',
+            paddingRight: '16px'
 
         },
         radioWrapper: {
@@ -803,6 +812,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             overflowY: 'scroll',
         },
         queryBox: {
+            flex: 1,
             height: '100%',
             overflowY: 'scroll',
             '&::-webkit-scrollbar': {

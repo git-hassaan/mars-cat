@@ -34,6 +34,8 @@ import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import TmTb from "./TmTb";
 import QueryLog from "./QueryLog";
 import LiveHelpOutlinedIcon from '@material-ui/icons/LiveHelpOutlined';
+import MessageIcon from '@material-ui/icons/Message';
+import { GoDotFill } from "react-icons/go";
 
 
 interface IProps {
@@ -316,6 +318,9 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                         <span style={getTabLabelStyle('tmtb')}>
                                             TM | TB
                                         </span>
+                                        <Box className={classes.notification}>
+                                            <GoDotFill style={{ fontSize: '11px', }} />
+                                        </Box>
                                     </Box>
                                 }
                                 {...a11yProps("tmtb")}
@@ -329,6 +334,9 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                         <span style={getTabLabelStyle('queryLog')}>
                                             Query Log
                                         </span>
+                                        <Box className={classes.qlNotification}>
+                                            <GoDotFill style={{ fontSize: '11px', }} />
+                                        </Box>
                                     </Box>
                                 }
                                 {...a11yProps("queryLog")}
@@ -395,13 +403,13 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                         <span style={getTabLabelStyle('comments')}>
                                             {t('comments.title')}
                                         </span>
+                                        <Box className={classes.qlNotification}>
+                                            <GoDotFill style={{ fontSize: '11px' }} />
+                                        </Box>
                                     </Box>
                                 }
                                 {...a11yProps("comments")}
                             />
-
-
-
 
                             {/* Pagination */}
                             {appState.data && appState.data.length > 0 && appState.data[0].source !== "" &&

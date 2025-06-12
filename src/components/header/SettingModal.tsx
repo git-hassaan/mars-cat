@@ -185,16 +185,6 @@ const SettingModal = ({ open, setOpen, themeType, setThemeType, appDispatch, app
                     </Box>
                 </Box>
 
-
-                <Box mt={3} className={classes.trackSwitch}>
-                    <Switch
-                        checked={appState.hideDeletedContent}
-                        onChange={(e) => appDispatch({ type: "SET_HIDE_DELETED_CONTENT", payload: e.target.checked })}
-                        name="hideDeletedContentToggle"
-                    />
-                    <label>Hide Deleted Content</label>
-                </Box>
-
                 {/* <Box mt={2}>
                     <Typography component={'span'} className={classes.modalContentTitle}>{t('header.editorLanguage')}</Typography>
                     <Box className={classes.typeRadioWrap}>

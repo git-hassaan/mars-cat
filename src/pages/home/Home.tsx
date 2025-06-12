@@ -132,7 +132,8 @@ const Home = () => {
                     service: type?.toLowerCase(),
                     swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
-                    end: end
+                    end: end,
+                    jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
                 }
             });
 
@@ -147,7 +148,8 @@ const Home = () => {
                     service: type?.toLowerCase(),
                     swId: parseInt(getQueryParam('swId') + ""),
                     start: start,
-                    end: end
+                    end: end,
+                    jobId: getQueryParam('jobId') ? parseInt(getQueryParam('jobId') + "") : null
                 }
             });
         }
