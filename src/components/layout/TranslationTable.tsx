@@ -368,21 +368,21 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       appDispatch({ type: "UPDATE_HISTORY" });
 
-      if (data.saveSegmentTranslation.refresh === true) {
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
+      // if (data.saveSegmentTranslation.refresh === true) {
+      //   appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
 
-        if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 2
-          });
-        } else {
-          appDispatch({
-            type: "QUERY_EXECUTE_FILTERS",
-            payload: 1
-          });
-        }
-      }
+      //   if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
+      //     appDispatch({
+      //       type: "QUERY_EXECUTE_FILTERS",
+      //       payload: 2
+      //     });
+      //   } else {
+      //     appDispatch({
+      //       type: "QUERY_EXECUTE_FILTERS",
+      //       payload: 1
+      //     });
+      //   }
+      // }
 
       // if (!appState.updatedSegment?.id) {
       //   appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
