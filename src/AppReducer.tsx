@@ -1330,7 +1330,7 @@ function applyFuzzyMatches(state: IAppState, confirmedRow: any, confirmedTarget:
   state.data.forEach(segment => {
     if (
       segment.id !== confirmedRow.id &&
-      segment.source &&
+      segment.source && segment.target.trim() != "" &&
       regex.test(segment.source) &&
       !segment.isLocked &&
       !segment.isConfirmed
