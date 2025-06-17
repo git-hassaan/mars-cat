@@ -1319,9 +1319,10 @@ const isEmptySegment = (segmentDoc: any) => {
   return segmentDoc?.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
 }
 
+
 function applyFuzzyMatches(state: IAppState, confirmedRow: any, confirmedTarget: string) {
   const sourceRegex = confirmedRow.source.replace(/\d+/g, '(\\d+)');
-  const regex = new RegExp(`^${sourceRegex}$`);
+  const regex = new RegExp(`^${escapeRegExp(sourceRegex)}$`);
   const sourceNumbers = confirmedRow.source.match(/\d+/g);
   const updatedSegments: any[] = [];
 
