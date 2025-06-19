@@ -409,6 +409,18 @@ const VirtualizedTable = ({
         return source.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
     };
 
+    const markXMLTagsTarget = (target: string) => {
+
+        const isConversion = /\.(xlsx|xlx|xml)$/i.test(appState?.selectedFile?.filename);
+        if (!isConversion)
+            return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+        else {
+            const helloTarge = target.replace(/<(?!\/?(?:body)\b)[^>]+>/gi, tag =>
+                tag.replace("<", "&lt;").replace(">", "&gt;")).replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>')
+            return helloTarge;
+        }
+    };
+
     const getLanguageStyle = (str: string) => {
         const rightLang = ['arc', 'dv', 'fa', 'ha', 'he',
             'khw', 'ks', 'ku', 'ps', 'ur', 'yi', 'ar']
@@ -1047,7 +1059,7 @@ const VirtualizedTable = ({
                                                         <span className={classes.spanStyle}
                                                             style={getLanguageStyle(appState.selectedLanguage).direction == 'rtl' ? { display: 'contents' } : {}}
                                                             dangerouslySetInnerHTML={{
-                                                                __html: renderTags(markXMLTags(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))), true),
+                                                                __html: renderTags(markXMLTagsTarget(convertImgToAlt(check_apply_lock(row, row?.target?.replace(/<meta[^>]+>/g, "")))), true),
                                                             }}
                                                         />
                                                     </TableCell>
