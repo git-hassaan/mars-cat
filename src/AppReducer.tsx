@@ -934,8 +934,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
             ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          doc.innerHTML = "<del contenteditable=false>" + removeSpanTags(doc.innerHTML) + "</del> ";
-          row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
+          doc.innerHTML = "<del contenteditable=false>" + removeSpanTags(doc.innerHTML) + "</del>";
+          row.target = "<del contenteditable=false>" + doc.innerHTML + "</del>";
 
           setTimeout(() => {
             const delTagsWithImg = doc.querySelectorAll('del img');
@@ -951,7 +951,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
             handlePropagation('', selectedObj?.selectedRow)
           }, 200);
         } else {
-          doc.innerHTML = " ";
+          doc.innerHTML = "";
           row.target = "";
         }
       }
