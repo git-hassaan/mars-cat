@@ -268,14 +268,14 @@
         "user": "User"
     },
     "verifyResult": {
-        "title": "Verify Result",
+        "title": "QA Result",
         "segment": "Seg.",
         "details": "Details",
         "severity": "Severity",
         "status": "Status"
     },
     "qa": {
-        "title": "QA",
+        "title": "Quality Report",
         "no": "No",
         "suggestedRevision": "Suggested Revision",
         "errorCategory": "Error Category",
@@ -293,7 +293,7 @@
         "revisionNotEmpty": "Revision cannot be empty!"
     },
     "comments": {
-        "title": "Comments",
+        "title": "Reference",
         "seg": "Seg.",
         "details": "Details",
         "suggestedRevision": "Suggested Revision",
@@ -322,7 +322,7 @@
         "reviewed": "Reviewed",
         "translated": "Translated",
         "translation": "Translation",
-        "verifyDoc": "Verify Document",
+        "verifyDoc": "Mars QA",
         "mergeSegments": "Merge Segments",
         "targetSame": "Target Same as Source",
         "clearTranslation": "Clear Translation",
