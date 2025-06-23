@@ -41,14 +41,19 @@ interface IProps {
 	GetFileProgress: any,
 	preTranslationValue: any,
 	recallTM: any
-	setPretranslationValue: any
+	setPretranslationValue: any,
+	splitLimitAlert: any,
+	setSplitLimitAlert: any,
+	splitError: any,
+	setSplitError: any,
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
 	currentPage, tbRowData, setTbRowData, tempPage, setTempPage, setcurretPage, rowsPerPage,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
 	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
-	searchedId, GetFileProgress, preTranslationValue, recallTM, setPretranslationValue }: IProps) => {
+	searchedId, GetFileProgress, preTranslationValue, recallTM, setPretranslationValue, splitLimitAlert,
+	setSplitLimitAlert, splitError, setSplitError }: IProps) => {
 
 	const { selectedObj, handleSelect } = useSelectedObj();
 
@@ -117,6 +122,10 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setIsNumber={setIsNumber}
 						preTranslationValue={preTranslationValue}
 						setPretranslationValue={setPretranslationValue}
+						splitLimitAlert={splitLimitAlert}
+						setSplitLimitAlert={setSplitLimitAlert}
+						splitError={splitError}
+						setSplitError={setSplitError}
 					/>
 
 				</Grid>

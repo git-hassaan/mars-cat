@@ -41,6 +41,19 @@ export const useStyles = makeStyles((theme: Theme) =>
       margin: '10px 0',
     },
 
+    snackBarStyles: {
+      '& .MuiAlert-standardError': {
+        backgroundColor: "#f44336",
+        color: '#ffffff',
+      }
+    },
+
+    alertIcon: {
+      '& .MuiSvgIcon-root': {
+        color: '#ffffff !important'
+      }
+    },
+
     menuItems: {
       display: 'flex',
       alignItems: 'center',
