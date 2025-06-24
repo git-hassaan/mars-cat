@@ -42,6 +42,9 @@ const Home = () => {
     const [preTranslationValue, setPretranslationValue] = useState(100);
     const [recallTM, setRecallTM] = useState(false);
 
+    const [splitLimitAlert, setSplitLimitAlert] = useState(false);
+    const [splitError, setSplitError] = useState("");
+
     const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
 
@@ -269,6 +272,10 @@ const Home = () => {
                                 currentPage={currentPage}
                                 preTranslationValue={preTranslationValue}
                                 setPretranslationValue={setPretranslationValue}
+                                splitLimitAlert={splitLimitAlert}
+                                setSplitLimitAlert={setSplitLimitAlert}
+                                splitError={splitError}
+                                setSplitError={setSplitError}
                             />
                             <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
@@ -305,6 +312,10 @@ const Home = () => {
                                 preTranslationValue={preTranslationValue}
                                 recallTM={recallTM}
                                 setPretranslationValue={setPretranslationValue}
+                                splitLimitAlert={splitLimitAlert}
+                                setSplitLimitAlert={setSplitLimitAlert}
+                                splitError={splitError}
+                                setSplitError={setSplitError}
                             />
                         </>
                     </Box>

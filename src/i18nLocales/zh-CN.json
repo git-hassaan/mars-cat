@@ -327,6 +327,7 @@
         "verifyDoc": "cn-Verify Document",
         "trackChanges": "cn-Track Changes",
         "mergeSegments": "cn-Merge Segments",
+        "splitSegments": "cn-Split Segments",
         "targetSame": "cn-Target Same as Source",
         "clearTranslation": "cn-Clear Translation",
         "machineTranslation": "cn-Machine Translation",

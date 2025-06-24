@@ -17,16 +17,23 @@ import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import ErrorIcon from "@material-ui/icons/Error";
 import SearchIcon from "@material-ui/icons/Search";
 import AddIcon from "@material-ui/icons/Add";
-import { Divider } from "@material-ui/core";
+import { Divider, Snackbar } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import CallSplitIcon from '@material-ui/icons/CallSplit';
+import SplitSegment from "../editor-menu/SplitSegment";
+import { Alert } from "@material-ui/lab";
 
 
 const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, show, setOpen, setToggle, setRestrictSave, setLoad, mergeSegment,
-  getCurrentSegment, setPasteAlert, headerData, setMTAlert, actionState, toggleTabs, setToggleTabs }: any) => {
+  getCurrentSegment, setPasteAlert, headerData, setMTAlert, actionState, toggleTabs, setToggleTabs, splitModalOpen, setSplitModalOpen, currentPage,
+  searchedId, rowsPerPage, setSplitLimitAlert, setSplitError }: any) => {
   const classes = useStyles({});
   const { selectedObj } = useSelectedObj();
+
+  const [splitAlert, setSplitAlert] = React.useState(false);
+  const [splitLock, setSplitLock] = React.useState(false);
 
   const [lastCutText, setLastCutText] = useState<string | null>(null); // Store the last cut text
 
@@ -47,6 +54,24 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       display: show ? "flex" : "none",
       border: "1px solid #c5c5c5",
     };
+  };
+
+  const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+  const [snackBarState, setSnackBarState]: any = useState({
+    vertical: 'bottom',
+    horizontal: 'right',
+  });
+
+  const { vertical, horizontal }: any = snackBarState;
+
+  const handleSnackBarClose = (event?: React.SyntheticEvent, reason?: string) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackBarOpen(false);
+    setSplitAlert(false);
+    setSplitLock(false);
+    setSplitLimitAlert(false);
   };
 
   const checkOs =
@@ -458,6 +483,21 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     }
   };
 
+  const onSplitSegments = (rowId: any) => {
+    if (selectedObj?.selectedSegments?.length > 1) {
+      setSplitAlert(true);
+    }
+    else if (selectedObj?.selectedRow.isLocked) {
+      setSplitLock(true);
+    }
+    else if (selectedObj?.selectedSegments?.length === 1) {
+      setSplitModalOpen(true);
+    }
+    else {
+      setSnackBarOpen(true);
+    }
+  };
+
   const onExtendSelection = (rowId: any) => {
     // e?.preventDefault();
     menuData("extendSelection", rowId);
@@ -563,6 +603,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     { 'id': 4, 'title': 'menu.applyMTwithout', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "Cmd+X", 'enable': 1, 'function': onApplyMachineTranslationWithoutTags },
     { 'id': 5, 'title': 'menu.multiEnfineMT', 'icon': <HelpOutlineIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F2', 'enable': 1, 'function': onMultiEngineMachineTranslation },
     { 'id': 6, 'title': 'common.mergeSegments', 'icon': <RemoveIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "", 'enable': 1, 'function': () => onMergeSegments(selectedObj?.selectedRow.id) },
+    { 'id': 20, 'title': 'common.splitSegments', 'icon': <CallSplitIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "" : "", 'enable': 1, 'function': () => onSplitSegments(selectedObj?.selectedRow.id) },
     { 'id': 7, 'title': 'menu.extendSelection', 'icon': <SwapHorizIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + E" : "Cmd + E", 'enable': 1, 'function': () => onExtendSelection(selectedObj?.selectedRow.id) },
     { 'id': 8, 'title': 'menu.nextTextRange', 'icon': <ArrowDropDownCircleOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Tab" : "Cmd + R", 'enable': 1, 'function': () => onNextTextRange(selectedObj?.selectedRow.id) },
     { 'id': 9, 'title': 'common.copySourceToTarget', 'icon': <DoubleArrowOutlinedIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + I" : "Cmd + I", 'enable': 1, 'function': () => onCopySourcetoTarget(selectedObj?.selectedRow.id) },
@@ -645,6 +686,10 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           item.function = () => onConcordanceSearch(selectedObj?.selectedRow.id);
         }
 
+        if (item.id === 20) {
+          item.function = () => onSplitSegments(selectedObj?.selectedRow.id);
+        }
+
         // item.rowId = selectedObj?.selectedRow.id;
         // MCE-1100: Hide Machine Translation button (Temporarily)
         if (item.id === 3 || item.id === 4 || item.id === 5) {
@@ -681,7 +726,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
 
   const { t } = useTranslation();
 
-  const dividerTitles = ['shortcuts.paste', 'menu.multiEnfineMT', 'common.mergeSegments', 'menu.nextTextRange', 'common.clearTranslation', isLocked === false ? 'menu.unlock' : '', appState.selectedService.isAssigned === 1 ? 'common.translated' : '', 'menu.translationApproved', 'menu.concordanceSearch'];
+  const dividerTitles = ['shortcuts.paste', 'menu.multiEnfineMT', 'common.splitSegments', 'menu.nextTextRange', 'common.clearTranslation', isLocked === false ? 'menu.unlock' : '', appState.selectedService.isAssigned === 1 ? 'common.translated' : '', 'menu.translationApproved', 'menu.concordanceSearch'];
 
   return (
     <React.Fragment>
@@ -710,6 +755,13 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
               :
               null)}
         </div> : ''}
+
+      <Snackbar className={classes.snackBarStyles} key={t('editorMenu.splitAlert')} anchorOrigin={{ vertical, horizontal }} open={splitAlert}
+        autoHideDuration={2000} onClose={handleSnackBarClose}>
+        <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">
+          {t('editorMenu.splitAlert')}
+        </Alert>
+      </Snackbar>
 
     </React.Fragment>
   );

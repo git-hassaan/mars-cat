@@ -28,11 +28,16 @@ interface IProps {
   searchedId: any,
   currentPage: any,
   preTranslationValue: any,
-  setPretranslationValue: any
+  setPretranslationValue: any,
+  splitLimitAlert: any,
+  setSplitLimitAlert: any,
+  splitError: any,
+  setSplitError: any,
 }
 const EditorMenu = ({
   appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, setNotConfirmed,
-  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue }: IProps) => {
+  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue,
+  splitLimitAlert, setSplitLimitAlert, splitError, setSplitError }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
 
@@ -434,6 +439,10 @@ const EditorMenu = ({
             searchedId={searchedId}
             currentPage={currentPage}
             actionDispatch={actionDispatch}
+            splitLimitAlert={splitLimitAlert}
+            setSplitLimitAlert={setSplitLimitAlert}
+            splitError={splitError}
+            setSplitError={setSplitError}
           />
         }
       }
@@ -479,6 +488,10 @@ const EditorMenu = ({
             searchedId={searchedId}
             currentPage={currentPage}
             actionDispatch={actionDispatch}
+            splitLimitAlert={splitLimitAlert}
+            setSplitLimitAlert={setSplitLimitAlert}
+            splitError={splitError}
+            setSplitError={setSplitError}
           />
         }
       }
