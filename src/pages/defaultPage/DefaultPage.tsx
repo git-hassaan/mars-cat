@@ -24,7 +24,7 @@ const DefaultPage = () => {
     return (
         <Box className={classes.defaultPage} px={8} py={8}>
             <Box display={'flex'} justifyContent={'center'}>
-                <img style={{ width: '300px', height: '300px' }} src="/assets/images/Marscat.svg" alt="MarsCat" />
+                <img style={{ width: '300px', height: '300px' }} src="/assets/images/mars-editor-logo.svg" alt="MarsEditor" />
             </Box>
         </Box>
     );

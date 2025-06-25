@@ -41,7 +41,7 @@ const HomeHeader = () => {
                             </Box>
                         </Button>
                         <Box pl={3.5} ml={1.75} className={classes.logoDivider}>
-                            <img src="/assets/images/Marscat.svg" alt="MarsCat" />
+                            <img src="/assets/images/mars-editor-logo.svg" alt="MarsEditor" />
                         </Box>
                     </Box>
                 </Toolbar>
