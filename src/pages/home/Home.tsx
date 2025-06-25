@@ -33,7 +33,7 @@ const Home = () => {
     const [tempPage, setTempPage] = useState(1);
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
     // const [scrollValue, setScrollValue]: any = useState(0);
-    const [expanded, setExpanded] = useState(false);
+    const [expanded, setExpanded] = useState(true);
     const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
     const [searchedId, setSearchedId] = useState(0);
