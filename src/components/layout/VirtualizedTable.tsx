@@ -411,14 +411,15 @@ const VirtualizedTable = ({
 
     const markXMLTagsTarget = (target: string) => {
 
-        const isConversion = /\.(xlsx|xlx|xml)$/i.test(appState?.selectedFile?.filename);
-        if (!isConversion)
-            return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-        else {
-            const helloTarge = target.replace(/<(?!\/?(?:body)\b)[^>]+>/gi, tag =>
-                tag.replace("<", "&lt;").replace(">", "&gt;")).replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>')
-            return helloTarge;
-        }
+        return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+        // const isConversion = /\.(xlsx|xlx|xml)$/i.test(appState?.selectedFile?.filename);
+        // if (!isConversion)
+        //     return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+        // else {
+        //     const helloTarge = target.replace(/<(?!\/?(?:body)\b)[^>]+>/gi, tag =>
+        //         tag.replace("<", "&lt;").replace(">", "&gt;")).replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>')
+        //     return helloTarge;
+        // }
     };
 
     const getLanguageStyle = (str: string) => {
