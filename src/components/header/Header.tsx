@@ -846,11 +846,11 @@ const Header = ({ GetFileProgress, progressData, setThemeType, themeType, appDis
                             </IconButton>
                         </LightTooltip>
 
-                        <LightTooltip title={t('header.helpCenter') as any}>
+                        {/* <LightTooltip title={t('header.helpCenter') as any}>
                             <IconButton color="inherit">
                                 <Icons.LiveHelpIcon className={classes.headerSvg} color="action" fontSize="medium" />
                             </IconButton>
-                        </LightTooltip>
+                        </LightTooltip> */}
                         {/* 
                         <Button color="inherit"
                             onClick={() => {

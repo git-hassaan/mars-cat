@@ -254,7 +254,7 @@ const TargetKeyDown = (
   // Extend Selection (Ctrl + E)
   if ((event?.ctrlKey || event.metaKey) && code === 69) {
     event?.preventDefault();
-    menuData("extendSelection");
+    menuData("extendSelection", selectedObj?.selectedRow.id);
   }
 
   // Stop this functionality if project is MTPE (Temporarily)

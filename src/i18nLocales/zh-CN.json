@@ -268,14 +268,14 @@
         "user": "cn-User"
     },
     "verifyResult": {
-        "title": "cn-VERIFY RESULT",
+        "title": "cn-QA Result",
         "segment": "cn-Seg.",
         "details": "cn-Details",
         "severity": "cn-Severity",
         "status": "cn-STATUS"
     },
     "qa": {
-        "title": "cn-QA",
+        "title": "cn-Quality Report",
         "no": "cn-No",
         "suggestedRevision": "cn-Suggested Revision",
         "errorCategory": "cn-Error Category",
@@ -293,7 +293,7 @@
         "revisionNotEmpty": "cn-Revision cannot be empty!"
     },
     "comments": {
-        "title": "cn-Comments",
+        "title": "cn-Reference",
         "seg": "cn-Seg.",
         "details": "cn-Details",
         "suggestedRevision": "Suggested Revision",
@@ -316,16 +316,13 @@
         "clear": "cn-Clear",
         "error": "cn-Error",
         "reply": "cn-Reply",
-        "replace": "cn-Replace",
-        "search": "cn-Search",
         "segment": "cn-Segment",
         "segments": "cn-Segments",
         "addTerm": "cn-Add Term",
         "reviewed": "cn-Reviewed",
         "translated": "cn-Translated",
         "translation": "cn-Translation",
-        "verifyDoc": "cn-Verify Document",
-        "trackChanges": "cn-Track Changes",
+        "verifyDoc": "cn-Mars QA",
         "mergeSegments": "cn-Merge Segments",
         "splitSegments": "cn-Split Segments",
         "targetSame": "cn-Target Same as Source",

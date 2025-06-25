@@ -2269,12 +2269,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   };
 
-  // This function will allow only tags to drop 
+  // This function will allow tags and text to drop 
   const handleDrop = (event: any, row: any) => {
-    let sel = window.getSelection()?.toString();
-    if (sel !== "" || row.isLocked) {
-      event.preventDefault();
-    } else if (!row.isLocked) {
+    if (!row.isLocked) {
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
