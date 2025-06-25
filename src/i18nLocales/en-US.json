@@ -324,6 +324,7 @@
         "translation": "Translation",
         "verifyDoc": "Mars QA",
         "mergeSegments": "Merge Segments",
+        "splitSegments": "Split Segments",
         "targetSame": "Target Same as Source",
         "clearTranslation": "Clear Translation",
         "machineTranslation": "Machine Translation",

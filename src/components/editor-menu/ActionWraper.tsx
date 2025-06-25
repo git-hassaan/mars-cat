@@ -55,7 +55,11 @@ interface IProps {
   rowsPerPage: any,
   searchedId: any,
   currentPage: any,
-  actionDispatch: any
+  actionDispatch: any,
+  splitLimitAlert: any,
+  setSplitLimitAlert: any,
+  splitError: any,
+  setSplitError: any,
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -75,7 +79,11 @@ const ActionWraper = ({
   rowsPerPage,
   searchedId,
   currentPage,
-  actionDispatch
+  actionDispatch,
+  splitLimitAlert,
+  setSplitLimitAlert,
+  splitError,
+  setSplitError,
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -86,14 +94,12 @@ const ActionWraper = ({
 
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
-  const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
   const [splitLock, setSplitLock] = React.useState(false);
+  const [splitModalOpen, setSplitModalOpen] = useState(false);
 
-  const [splitLimitAlert, setSplitLimitAlert] = useState(false);
-  const [splitError, setSplitError] = useState("");
   const { selectedObj, handleSelect } = useSelectedObj();
 
   const {

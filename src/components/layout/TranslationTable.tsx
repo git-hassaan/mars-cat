@@ -52,6 +52,7 @@ import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import VirtualizedTable from "./VirtualizedTable";
 import CLEAR_ALL_SEGMENTS from "src/helpers/mutations/clearAllSsegments";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import SplitSegment from "../editor-menu/SplitSegment";
 
 interface IProps {
   appState: IAppState;
@@ -86,13 +87,17 @@ interface IProps {
   setIsNumber: any;
   isNumber: any;
   preTranslationValue: any;
-  setPretranslationValue: any
+  setPretranslationValue: any,
+  splitLimitAlert: any,
+  setSplitLimitAlert: any,
+  splitError: any,
+  setSplitError: any,
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
   setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
   setPreTranslateStatus, progressData, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
-  setPretranslationValue }: IProps) => {
+  setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError, setSplitError }: IProps) => {
 
   const classes = useStyles({});
 
@@ -169,6 +174,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   const [isFirstSegmentSelected, setIsFirstSegmentSelected] = useState(false);
   // const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
+
+  const [toggleSplitModal, setToggleSplitModal] = useState(false);
 
   // Function to calculate the height dynamically
   const calculateHeight = () => {
@@ -2828,8 +2835,15 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           actionState={actionState}
           toggleTabs={toggleTabs}
           setToggleTabs={setToggleTabs}
-
-
+          splitModalOpen={toggleSplitModal}
+          setSplitModalOpen={setToggleSplitModal}
+          currentPage={currentPage}
+          searchedId={searchedId}
+          rowsPerPage={rowsPerPage}
+          splitLimitAlert={splitLimitAlert}
+          setSplitLimitAlert={setSplitLimitAlert}
+          splitError={splitError}
+          setSplitError={setSplitError}
         />
       ) : (
         ""
@@ -3021,6 +3035,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         {/* } */}
         {/* </Box> */}
       </Paper>
+
+      {toggleSplitModal &&
+        <SplitSegment currentPage={currentPage} projectId={headerData?.id} searchedId={searchedId} rowsPerPage={rowsPerPage} setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={toggleSplitModal} setSplitModalOpen={setToggleSplitModal} appState={appState} appDispatch={appDispatch} />
+      }
 
       <Snackbar className={classes.snackBarStyles} key={t('editorMenu.emptyCannotConfirmed')} anchorOrigin={{ vertical, horizontal }} open={notConfirmed}
         autoHideDuration={2000} onClose={handleSnackBarClose}>

@@ -324,6 +324,7 @@
         "translation": "cn-Translation",
         "verifyDoc": "cn-Mars QA",
         "mergeSegments": "cn-Merge Segments",
+        "splitSegments": "cn-Split Segments",
         "targetSame": "cn-Target Same as Source",
         "clearTranslation": "cn-Clear Translation",
         "machineTranslation": "cn-Machine Translation",
