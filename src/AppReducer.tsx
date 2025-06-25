@@ -771,7 +771,7 @@ const removeTrackChanges = (element: any): string => {
     elements.forEach(el => el.remove());
   });
 
-  return tempDiv.innerHTML.trim() === "" ? "" : `<del>${removeSpanTags(tempDiv.innerHTML)}</del>`;
+  return tempDiv.innerHTML.trim() === "" ? "" : `<del contenteditable=false>${removeSpanTags(tempDiv.innerHTML)}</del>`;
 };
 
 
