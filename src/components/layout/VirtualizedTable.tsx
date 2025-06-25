@@ -20,7 +20,7 @@ import { notDeepEqual } from "assert";
 const VirtualizedTable = ({
     translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
     appDispatch, handlePropagation, load, lastFocusedRow, changedRows, save, saveErrors, handleBothSearches,
-    handleFocus, setPreviusTarget, restrictSave, setRestrictSave, onSaveSegments, setLastFocusedRow,
+    handleFocus, setPreviusTarget, previousTarget, restrictSave, setRestrictSave, onSaveSegments, setLastFocusedRow,
     handleTrackChange, TargetKeyDown, flag, menuData, setToggle, mergeSegment, getCurrentSegment,
     setNotConfirmed, headerData, setMTAlert, changeTab, setTempPage, checkDraft, handleInput,
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
@@ -411,14 +411,15 @@ const VirtualizedTable = ({
 
     const markXMLTagsTarget = (target: string) => {
 
-        const isConversion = /\.(xlsx|xlx|xml)$/i.test(appState?.selectedFile?.filename);
-        if (!isConversion)
-            return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-        else {
-            const helloTarge = target.replace(/<(?!\/?(?:body)\b)[^>]+>/gi, tag =>
-                tag.replace("<", "&lt;").replace(">", "&gt;")).replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>')
-            return helloTarge;
-        }
+        return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+        // const isConversion = /\.(xlsx|xlx|xml)$/i.test(appState?.selectedFile?.filename);
+        // if (!isConversion)
+        //     return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
+        // else {
+        //     const helloTarge = target.replace(/<(?!\/?(?:body)\b)[^>]+>/gi, tag =>
+        //         tag.replace("<", "&lt;").replace(">", "&gt;")).replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>')
+        //     return helloTarge;
+        // }
     };
 
     const getLanguageStyle = (str: string) => {
@@ -827,6 +828,7 @@ const VirtualizedTable = ({
                                                         </Box>
                                                     </TableCell>
 
+
                                                     {/* {JSON.stringify(selectedObj)} */}
                                                     <TableCell
                                                         className="targetText"
@@ -840,7 +842,10 @@ const VirtualizedTable = ({
                                                         suppressContentEditableWarning={true}
                                                         contentEditable={appState.selectedService.isAssigned === 1 &&
                                                             (!navigator.userAgent.toLowerCase().includes("firefox") || !load) ? true : false}
-                                                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
+                                                        onFocus={(e: any) => {
+                                                            handleFocus(e, row);
+                                                            setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
+                                                        }}
 
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e) => handleDrop(e, row)}
@@ -866,23 +871,46 @@ const VirtualizedTable = ({
 
                                                             {/*selectedObj?.selected = row.id;*/ }
                                                             handlePropagation();
-                                                            setPreviusTarget(row.target);
+                                                            setPreviusTarget(row?.target?.replace(/<meta[^>]+>/g));
                                                             setIsLocked(row.isLocked);
 
                                                         }}
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
+
+                                                            const currentTarget: any = document.getElementById("custom-editor" + row.id)?.innerHTML;
+
+
                                                             if (restrictSave) {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(true);
                                                             } else {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
-                                                                setTimeout(() => {
-                                                                    appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
-                                                                }, 500);
-                                                                await onSaveSegments(virtualizedData[ind], 0);
+                                                                console.log(currentTarget, " currentTarget");
+
+                                                                console.log(previousTarget, " previousTarget");
+
+
+                                                                if (currentTarget !== previousTarget) {
+
+
+
+
+                                                                    setTimeout(() => {
+                                                                        appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
+                                                                    }, 500);
+                                                                    await onSaveSegments(virtualizedData[ind], 0);
+
+                                                                    // setSavedRows((prev) => {
+                                                                    //     const updated = new Map(prev);
+                                                                    //     updated.set(row.id, currentTarget);
+                                                                    //     return updated;
+                                                                    // });
+
+                                                                    setPreviusTarget(currentTarget); // Update previusTarget after save
+                                                                }
                                                                 setLastFocusedRow(row.id);
                                                             }
                                                         }}
@@ -891,7 +919,7 @@ const VirtualizedTable = ({
                                                             if (row.state !== "draft") {
                                                                 checkDraft(row);
                                                             }
-                                                            handleInput(e, row)
+                                                            handleInput(e, row);
                                                         }}
 
                                                         onBeforeInput={(e: any) => {
