@@ -40,6 +40,7 @@ import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import LOCK_OR_UNLOCK from "src/helpers/mutations/lockOrUnlock";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import ConfirmationDialogue from "./ConfirmationDialogue";
 
 interface IProps {
   actionButtons: IButton[];
@@ -110,6 +111,10 @@ const ActionWraper = ({
   } = useErrorHandler();
 
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+
+  const [copyCurrentPage, setCopyCurrentPage] = React.useState(false);
+  const [clearCurrentPage, setClearCurrentPage] = React.useState(false);
+
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -580,6 +585,8 @@ const ActionWraper = ({
         }, 100);
       });
 
+    } else if (type === "CLEAR_ALL") {
+      setClearCurrentPage(true)
     } else if (type === "COPY") {
       appDispatch({ type: type, payload: { data: appState.data, selectedObj: selectedObj } });
       // let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
@@ -594,6 +601,8 @@ const ActionWraper = ({
           isCopy: 1
         },
       });
+    } else if (type === "COPY_ALL") {
+      setCopyCurrentPage(true)
     }
     else if (type === "TRACK_CHANGES") {
       let service = getQueryParam('type');
@@ -1172,6 +1181,24 @@ const ActionWraper = ({
       {splitModalOpen &&
         <SplitSegment currentPage={currentPage} projectId={headerData?.id} searchedId={searchedId} rowsPerPage={rowsPerPage} setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
       }
+
+      {(copyCurrentPage || clearCurrentPage) && (
+        <ConfirmationDialogue
+          showConfirmModal={copyCurrentPage || clearCurrentPage}
+          title={copyCurrentPage ? t('editorMenu.copyAllTitle') : t('editorMenu.clearAllTitle')}
+          message={copyCurrentPage ? t('editorMenu.areYouSureCopyAll') : t('editorMenu.areYouSureClearAll')}
+          handleYes={() => {
+            appDispatch({
+              type: copyCurrentPage ? "COPY_ALL" : "CLEAR_ALL",
+              payload: appState
+            });
+            copyCurrentPage ? setCopyCurrentPage(false) : setClearCurrentPage(false);
+          }}
+          handleNo={() => { copyCurrentPage ? setCopyCurrentPage(false) : setClearCurrentPage(false); }}
+        />
+      )}
+
+
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">

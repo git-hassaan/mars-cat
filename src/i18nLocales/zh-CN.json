@@ -104,7 +104,11 @@
         "matchingValue": "cn-Matching value must be between 70 - 100",
         "trackChange": "cn-Track Change",
         "showDeletedContent": "cn-Show Deleted Content",
-        "hideDeletedContent": "cn-Hide Deleted Content"
+        "hideDeletedContent": "cn-Hide Deleted Content",
+        "clearAllTitle": "cn-Clear All Translations",
+        "copyAllTitle": "cn-Copy All Source Segments",
+        "areYouSureClearAll": "cn-Are you sure you want to clear all translations?",
+        "areYouSureCopyAll": "cn-Are you sure you want to copy all source segments?"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
