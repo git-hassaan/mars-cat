@@ -26,7 +26,8 @@ const VirtualizedTable = ({
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
     handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons, setIsNumber,
-    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber }: any) => {
+    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber,
+    skipNextFocusUpdate, setSkipNextFocusUpdate }: any) => {
 
     const classes = useStyles({});
 
@@ -843,6 +844,11 @@ const VirtualizedTable = ({
                                                         contentEditable={appState.selectedService.isAssigned === 1 &&
                                                             (!navigator.userAgent.toLowerCase().includes("firefox") || !load) ? true : false}
                                                         onFocus={(e: any) => {
+
+                                                            if (skipNextFocusUpdate) {
+                                                                setSkipNextFocusUpdate(false);
+                                                                return;
+                                                            }
                                                             handleFocus(e, row);
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                         }}
@@ -878,9 +884,7 @@ const VirtualizedTable = ({
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
-
                                                             const currentTarget: any = document.getElementById("custom-editor" + row.id)?.innerHTML;
-
 
                                                             if (restrictSave) {
                                                                 e?.preventDefault();
@@ -888,19 +892,12 @@ const VirtualizedTable = ({
                                                             } else {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
-                                                                console.log(currentTarget, " currentTarget");
-
-                                                                console.log(previousTarget, " previousTarget");
-
 
                                                                 if (currentTarget !== previousTarget) {
-
-
-
-
                                                                     setTimeout(() => {
                                                                         appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
                                                                     }, 500);
+
                                                                     await onSaveSegments(virtualizedData[ind], 0);
 
                                                                     // setSavedRows((prev) => {

@@ -46,6 +46,8 @@ interface IProps {
 	setSplitLimitAlert: any,
 	splitError: any,
 	setSplitError: any,
+	skipNextFocusUpdate: any,
+	setSkipNextFocusUpdate: any,
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
@@ -53,7 +55,7 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
 	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
 	searchedId, GetFileProgress, preTranslationValue, recallTM, setPretranslationValue, splitLimitAlert,
-	setSplitLimitAlert, splitError, setSplitError }: IProps) => {
+	setSplitLimitAlert, splitError, setSplitError, skipNextFocusUpdate, setSkipNextFocusUpdate }: IProps) => {
 
 	const { selectedObj, handleSelect } = useSelectedObj();
 
@@ -126,6 +128,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setSplitLimitAlert={setSplitLimitAlert}
 						splitError={splitError}
 						setSplitError={setSplitError}
+						skipNextFocusUpdate={skipNextFocusUpdate}
+						setSkipNextFocusUpdate={setSkipNextFocusUpdate}
 					/>
 
 				</Grid>
