@@ -92,12 +92,14 @@ interface IProps {
   setSplitLimitAlert: any,
   splitError: any,
   setSplitError: any,
+  skipNextFocusUpdate: any,
+  setSkipNextFocusUpdate: any,
 }
 
 const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
   setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
   setPreTranslateStatus, progressData, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
-  setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError, setSplitError }: IProps) => {
+  setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError, setSplitError, skipNextFocusUpdate, setSkipNextFocusUpdate }: IProps) => {
 
   const classes = useStyles({});
 
@@ -3029,6 +3031,9 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           setIsFirstSegmentSelected={setIsFirstSegmentSelected}
           isNumber={isNumber}
           setIsNumber={setIsNumber}
+
+          skipNextFocusUpdate={skipNextFocusUpdate}
+          setSkipNextFocusUpdate={setSkipNextFocusUpdate}
         />
         {/* {JSON.stringify(selectedObj?.selectedSegments)} */}
         {/* </> */}

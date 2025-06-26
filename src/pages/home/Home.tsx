@@ -44,6 +44,7 @@ const Home = () => {
 
     const [splitLimitAlert, setSplitLimitAlert] = useState(false);
     const [splitError, setSplitError] = useState("");
+    const [skipNextFocusUpdate, setSkipNextFocusUpdate] = useState(false)
 
     const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
 
@@ -276,6 +277,7 @@ const Home = () => {
                                 setSplitLimitAlert={setSplitLimitAlert}
                                 splitError={splitError}
                                 setSplitError={setSplitError}
+                                setSkipNextFocusUpdate={setSkipNextFocusUpdate}
                             />
                             <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
@@ -316,6 +318,8 @@ const Home = () => {
                                 setSplitLimitAlert={setSplitLimitAlert}
                                 splitError={splitError}
                                 setSplitError={setSplitError}
+                                skipNextFocusUpdate={skipNextFocusUpdate}
+                                setSkipNextFocusUpdate={setSkipNextFocusUpdate}
                             />
                         </>
                     </Box>
