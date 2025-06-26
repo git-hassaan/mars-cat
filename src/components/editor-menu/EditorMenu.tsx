@@ -33,11 +33,12 @@ interface IProps {
   setSplitLimitAlert: any,
   splitError: any,
   setSplitError: any,
+  setSkipNextFocusUpdate: any,
 }
 const EditorMenu = ({
   appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, setNotConfirmed,
   setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue,
-  splitLimitAlert, setSplitLimitAlert, splitError, setSplitError }: IProps) => {
+  splitLimitAlert, setSplitLimitAlert, splitError, setSplitError, setSkipNextFocusUpdate }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
 
@@ -302,7 +303,13 @@ const EditorMenu = ({
     else if (isFormatting && !selectedObj?.selectedRow?.isLocked && !isInsideDel) {
       // actionDispatch({ type: type, payload: appState.formatter });
       // const isFormatting = type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH";
-      appDispatch({ type: "FORMATTER", payload: { selectedRow: selectedObj?.selectedRow, type: type, isTrackChanges: actionState.trackChanges } })
+
+      setSkipNextFocusUpdate(true);
+
+      setTimeout(() => {
+        appDispatch({ type: "FORMATTER", payload: { selectedRow: selectedObj?.selectedRow, type: type, isTrackChanges: actionState.trackChanges } })
+      }, 100);
+
       let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
       if (rowHtml) {
         appDispatch({
