@@ -942,47 +942,6 @@ const VirtualizedTable = ({
                                                         }}
 
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
-
-                                                        // onMouseDown={(e: any) => {
-                                                        //     if (e.button !== 0) return;
-                                                        //     if (e.shiftKey || e.ctrlKey || e.metaKey) return;
-
-                                                        //     const startX = e.clientX;
-                                                        //     const startY = e.clientY;
-
-                                                        //     const mouseUpHandler = (upEvent: MouseEvent) => {
-                                                        //         document.removeEventListener("mouseup", mouseUpHandler);
-
-                                                        //         const dx = Math.abs(upEvent.clientX - startX);
-                                                        //         const dy = Math.abs(upEvent.clientY - startY);
-                                                        //         const isClick = dx < 5 && dy < 5;
-
-                                                        //         // ✅ Always select the row (even on double/triple click)
-                                                        //         setTimeout(() => {
-                                                        //             requestAnimationFrame(() => {
-                                                        //                 handleSelect({
-                                                        //                     id: row.id,
-                                                        //                     key: row.key,
-                                                        //                     data: appState.data,
-                                                        //                     segmentFilters: appState.segmentFilters,
-                                                        //                 });
-                                                        //             });
-                                                        //         }, 0);
-
-                                                        //         if (isClick) {
-                                                        //             if (e.detail === 1) {
-                                                        //                 // ✅ Only call handleTargetClick (caret logic) on single click
-                                                        //                 setTimeout(() => {
-                                                        //                     handleTargetClick(e, row);
-                                                        //                 }, 0);
-                                                        //             }
-                                                        //             // ✅ Skip handleTargetClick for double/triple click to preserve text selection
-                                                        //         }
-                                                        //     };
-
-                                                        //     document.addEventListener("mouseup", mouseUpHandler);
-                                                        // }}
-
                                                         onMouseDown={(e: any) => {
                                                             if (e.button !== 0) return;
 
@@ -1027,7 +986,7 @@ const VirtualizedTable = ({
 
                                                                 if (!isSameRow) {
                                                                     if (isClick || !hasSelection) {
-                                                                        // 📍Simple click or no selection — select row and preserve caret
+                                                                        // Simple click or no selection — select row and preserve caret
                                                                         handleSelect({
                                                                             id: row.id,
                                                                             key: row.key,
@@ -1062,7 +1021,7 @@ const VirtualizedTable = ({
 
                                                                         }
                                                                     } else {
-                                                                        // 🟡 It's a drag + text selection — wait until browser finishes
+                                                                        // It's a drag + text selection — wait until browser finishes
                                                                         setTimeout(() => {
                                                                             handleSelect({
                                                                                 id: row.id,
