@@ -204,8 +204,8 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   //   }
   // };
 
-  const onCut = (e: ClipboardEvent) => {
-    const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+  const onCut = (selectedRow: any) => {
+    const rowHtml = document.getElementById("custom-editor" + selectedRow.id);
     if (!rowHtml) return;
 
     const selection = window.getSelection();
@@ -298,7 +298,22 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
       newRange.collapse(true); // Collapse to a single point
       selection.addRange(newRange); // Apply new range
 
-      e.preventDefault(); // Prevent default cut behavior
+      if (rowHtml) {
+        const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+        appDispatch({
+          type: "UPDATE_TRANSLATION_DATA",
+          payload: {
+            id: selectedRow.id,
+            target: updatedContent,
+            tStatusType: selectedObj?.selectedRow.tStatusType === "TM" ? "cTM"
+              : selectedObj?.selectedRow.tStatusType === "MT" ? 'cMT'
+                : selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue,
+            isStateUpdated: true
+          },
+        });
+      }
+
     } else {
       // **Default Cut Behavior (Track Changes Off)**
       appDispatch({
@@ -312,19 +327,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           isCut: 1, // New flag to indicate cut operation
         },
       });
-
-      document.execCommand("cut"); // Default cut when track changes are OFF
-    }
-
-    if (rowHtml) {
-      const updatedContent = rowHtml.innerHTML; // Get latest row HTML
-      appDispatch({
-        type: "UPDATE_TRANSLATION_DATA",
-        payload: {
-          id: selectedObj?.selectedRow.id,
-          target: updatedContent, // Save modified content
-        },
-      });
+      document.execCommand("cut");
+      if (rowHtml) {
+        const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+        appDispatch({
+          type: "UPDATE_TRANSLATION_DATA",
+          payload: {
+            id: selectedRow.id,
+            target: updatedContent,
+            tStatusType: selectedObj?.selectedRow.tStatusType,
+            tStatusValue: selectedObj?.selectedRow.tStatusValue
+          },
+        });
+      }
     }
   };
 
@@ -596,7 +611,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
   };
 
   const [menuItem, setMenuItem]: any = useState([
-    { 'id': 0, 'title': 'shortcuts.cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': onCut },
+    { 'id': 0, 'title': 'shortcuts.cut', 'icon': <ShuffleIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + X" : "Cmd + X", 'enable': 1, 'function': () => onCut(selectedObj?.selectedRow) },
     { 'id': 1, 'title': 'common.copy', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + C" : "Cmd + C", 'enable': 1, 'function': onCopy },
     { 'id': 2, 'title': 'shortcuts.paste', 'icon': <FileCopyIcon className={classes.iconStyle} fontSize="small" />, 'key': checkOs ? "Ctrl + V" : "Cmd + V", 'enable': 1, 'function': onPaste },
     { 'id': 3, 'title': 'menu.applyMT', 'icon': <TextFormatIcon className={classes.iconStyle} fontSize="small" />, 'key': 'F1', 'enable': 1, 'function': onApplyMachineTranslation },

@@ -199,6 +199,7 @@ const updateTranslationDataTags = (state: IAppState, action: IAction) => {
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
+  let isStateUpdated = action?.payload.isStateUpdated;
   let id = action?.payload.id;
   // let updatedData: any = [];
   const rowDoc = document.getElementById('custom-editor' + id)
@@ -212,6 +213,10 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
       }
       row.tStatusType = action?.payload?.tStatusType;
       row.tStatusValue = action?.payload?.tStatusValue;
+      if (isStateUpdated) {
+        row.state = "draft"
+        saveSegment(row, 1);
+      }
     }
     // updatedData.push(row);
   });

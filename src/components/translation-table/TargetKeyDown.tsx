@@ -36,8 +36,27 @@ const TargetKeyDown = (
 
   // Cut (Ctrl + X)
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
-    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges)
+    const selection = window.getSelection();
+    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges) {
       return false;
+    } else if (actionState.trackChanges && selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+
+      const rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      const updatedContent = rowHtml.innerHTML;
+
+      appDispatch({
+        type: "UPDATE_TRANSLATION_DATA",
+        payload: {
+          id: selectedObj?.selectedRow.id,
+          target: updatedContent,
+          tStatusType: selectedObj?.selectedRow.tStatusType === "TM" ? "cTM"
+            : selectedObj?.selectedRow.tStatusType === "MT" ? 'cMT'
+              : selectedObj?.selectedRow.tStatusType,
+          tStatusValue: selectedObj?.selectedRow.tStatusValue,
+          isStateUpdated: true
+        },
+      });
+    }
   }
 
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
