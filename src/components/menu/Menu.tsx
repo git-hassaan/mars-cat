@@ -253,6 +253,7 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
         } else {
           // ✅ Step 4: Wrap normal text in <del>, but remove <ins> text separately
           const delElement = document.createElement("del");
+          delElement.contentEditable = "false";
 
           range.cloneContents().childNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName === "INS") {

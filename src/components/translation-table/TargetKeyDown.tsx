@@ -42,8 +42,7 @@ const TargetKeyDown = (
     } else if (actionState.trackChanges && selection && selection.rangeCount > 0 && !selection.isCollapsed) {
 
       const rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-      const updatedContent = rowHtml.innerHTML;
-
+      const updatedContent = rowHtml.innerHTML; // Get latest row HTML
       appDispatch({
         type: "UPDATE_TRANSLATION_DATA",
         payload: {
@@ -53,7 +52,8 @@ const TargetKeyDown = (
             : selectedObj?.selectedRow.tStatusType === "MT" ? 'cMT'
               : selectedObj?.selectedRow.tStatusType,
           tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isStateUpdated: true
+          isStateUpdated: true,
+          cutFromShortcut: true,
         },
       });
     }

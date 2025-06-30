@@ -196,11 +196,44 @@ const updateTranslationDataTags = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const unwrapSpans = (html: string): string => {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+
+  const unwrap = (el: HTMLElement) => {
+    const spans = el.querySelectorAll('span');
+    spans.forEach(span => {
+      const parent = span.parentNode;
+      while (span.firstChild) {
+        parent?.insertBefore(span.firstChild, span);
+      }
+      parent?.removeChild(span);
+    });
+  };
+
+  unwrap(div);
+  return div.innerHTML.trim() === "" ? " " : div.innerHTML;
+};
+
+const delCEFalse = (target: string, rowId: number) => {
+  let updatedHTML = unwrapSpans(target);
+  updatedHTML = target.replace(
+    /<del(?![^>]*contenteditable)[^>]*?>/g,
+    (match) => {
+      return match.replace('<del', '<del contenteditable="false"');
+    }
+  );
+  return updatedHTML;
+};
+
+
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
   let isStateUpdated = action?.payload.isStateUpdated;
   let id = action?.payload.id;
+  let cutFromShortcut = action?.payload.cutFromShortcut;
+
   // let updatedData: any = [];
   const rowDoc = document.getElementById('custom-editor' + id)
   state.data.map((row: ISegment) => {
@@ -213,10 +246,19 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
       }
       row.tStatusType = action?.payload?.tStatusType;
       row.tStatusValue = action?.payload?.tStatusValue;
+
       if (isStateUpdated) {
-        row.state = "draft"
+        row.state = "draft";
+
+        if (cutFromShortcut && rowDoc) {
+          const updatedHTML = delCEFalse(rowDoc.innerHTML, row.id); // set content editable false for all <del> tags
+          rowDoc.innerHTML = updatedHTML;
+          row.target = updatedHTML;
+        }
+
         saveSegment(row, 1);
       }
+
     }
     // updatedData.push(row);
   });
