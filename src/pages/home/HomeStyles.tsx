@@ -735,6 +735,14 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
 
         addTerm: {
+            '& .MuiAccordionDetails-root': {
+                padding: '0 !important',
+            },
+            '& .MuiIconButton-label': {
+                width: '24px !important',
+                height: '24px !important',
+                display: 'block !important'
+            },
             '&.MuiAccordion-root': {
                 boxShadow: 'none !important'
             },
