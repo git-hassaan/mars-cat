@@ -626,45 +626,6 @@ const ActionWraper = ({
     }
   };
 
-  const [updateProjectSettings, { data: verifydata, loading: verifyLoading }] = useMutation(UPDATE_PROJECT_SETTINGS, { errorPolicy: 'all' });
-
-  useEffect(() => {
-    if (appState.isActionStateChanged != 0) {
-      updateProjectSettings({
-        variables: {
-          data: {
-            projectId: headerData?.id,
-            settings: [
-              {
-                title: 'Basic',
-                checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'basic',
-                children: actionState.basic
-              }, {
-                title: 'Common',
-                checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'common',
-                children: actionState.common
-              }, {
-                title: 'Advance',
-                checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'advance',
-                children: actionState.advance
-              }, {
-                title: 'Exclude Segments',
-                checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'excludeSegments',
-                children: actionState.excludeSegments
-              }
-            ]
-
-          }
-        }
-      })
-    }
-
-  }, [appState.isActionStateChanged]);
-
   useEffect(() => {
     if (saveAlert !== '') {
     }

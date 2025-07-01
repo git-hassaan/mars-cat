@@ -421,19 +421,19 @@ export default function CheckBoxCommon({ actionState, appState, appDispatch, pro
             setIsAllChecked(0);
         }
 
-        let actionStateVal = 1;
+        // let actionStateVal = 1;
 
-        if (appState.isActionStateChanged == 0) {
-            actionStateVal = 1;
-        } else if (appState.isActionStateChanged == 1) {
-            actionStateVal = 2;
-        } else if (appState.isActionStateChanged == 2) {
-            actionStateVal = 1;
-        }
+        // if (appState.isActionStateChanged == 0) {
+        //     actionStateVal = 1;
+        // } else if (appState.isActionStateChanged == 1) {
+        //     actionStateVal = 2;
+        // } else if (appState.isActionStateChanged == 2) {
+        //     actionStateVal = 1;
+        // }
 
         // console.log('actionStateVal',actionStateVal);
 
-        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: actionStateVal });
+        appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: 1 });
     };
 
     const handleCheck = (event: any, name: any) => {
