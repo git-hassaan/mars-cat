@@ -1175,9 +1175,9 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
         } else if (from === "TB") {
           if (doc) {
-            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : " " + doc.innerHTML + renderTags(text, true);
+            doc.innerHTML = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
           } else {
-            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, true)}</ins>` : " " + row.target + renderTags(text, true);
+            row.target = isTrackChanges ? row.target + `<ins>${renderTags(text, true)}</ins>` : row.target + renderTags(text, true);
           }
         }
         handlePropagation("fromTM", row);
