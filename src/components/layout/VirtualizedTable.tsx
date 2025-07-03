@@ -4,6 +4,7 @@ import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
+import AssessmentIcon from '@material-ui/icons/Assessment';
 
 import { renderTags, trackChanges } from "src/helpers";
 import GetIcon from "../translation-table/GetIcon";
@@ -12,8 +13,6 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
-import { notDeepEqual } from "assert";
-
 
 // Custom Functions 
 
@@ -44,6 +43,12 @@ const VirtualizedTable = ({
     const { selectedObj, handleSelect } = useSelectedObj();
 
     const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
+
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+    const role = getQueryParam('role');
 
     // useLayoutEffect
     useEffect(() => {
@@ -537,6 +542,20 @@ const VirtualizedTable = ({
         selection.addRange(range);
     }
 
+    const getSegmentDistance: any = (id: any) => {
+        const matchedSeg = appState.segments.find((row: any) => row.sSegmentId === id);
+
+        // if (messageList.length > 0) {
+        //     return (
+        //         <span>
+        //             <ul style={{ padding: '0 !important', margin: '0 !important' }}>
+        //                 {messageList}
+        //             </ul>
+        //         </span>
+        //     );
+        // }
+        return null;
+    }
 
 
     return (
@@ -1090,14 +1109,8 @@ const VirtualizedTable = ({
                                                         }}
                                                         className={classes.hideCursor}
                                                     >
-                                                        <Box
-                                                            style={style()}
-                                                            display="flex"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                            className={classes.qaIcons}
-                                                        >
-                                                            <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
+                                                        <Box className={classes.infoIcons} >
+                                                            <LightTooltip placement="top" title={t('translationTable.askQuestion') as any} interactive>
                                                                 <Icons.HelpOutlineRoundedIcon
                                                                     style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, color: appState.segmentId.includes(row.id + "") ? '#3d80c3' : '' }}
                                                                     onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
@@ -1114,8 +1127,13 @@ const VirtualizedTable = ({
                                                                 />
                                                             </LightTooltip>
 
-                                                            {getSegmentTitle(row.id) &&
+                                                            {role !== "translator" && row.editDistance > 0 &&
+                                                                <LightTooltip placement="top-start" title={'Translation error rate: ' + row?.editDistance}>
+                                                                    <AssessmentIcon />
+                                                                </LightTooltip>
+                                                            }
 
+                                                            {getSegmentTitle(row.id) &&
                                                                 <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
                                                                     <Icons.WarningIcon color="primary" />
                                                                 </LightTooltipError>

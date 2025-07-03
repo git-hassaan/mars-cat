@@ -26,6 +26,7 @@ const GET_FILESEGMENTS_BY_LANGUAGE = gql`query GetFileSegmentsByLanguage($id:Int
         tStatusType
         tStatusValue
         isAT
+        editDistance
         verifyResult{
           level
           type

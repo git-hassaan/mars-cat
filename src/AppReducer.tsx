@@ -1999,6 +1999,7 @@ const convertData = (state: IAppState, action: IAction) => {
         tl: state.selectedLanguage,
         tStatusType: segments.tStatusType,
         tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+        editDistance: segments.editDistance
       }
       data.push(segments_data)
     });
