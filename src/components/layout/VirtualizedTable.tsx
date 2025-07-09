@@ -542,18 +542,31 @@ const VirtualizedTable = ({
         selection.addRange(range);
     }
 
-    const getSegmentDistance: any = (id: any) => {
-        const matchedSeg = appState.segments.find((row: any) => row.sSegmentId === id);
+    const getErrorReportTitle: any = (errorReport: any) => {
 
-        // if (messageList.length > 0) {
-        //     return (
-        //         <span>
-        //             <ul style={{ padding: '0 !important', margin: '0 !important' }}>
-        //                 {messageList}
-        //             </ul>
-        //         </span>
-        //     );
-        // }
+        if (errorReport) {
+            return (
+                <span>
+                    <ul style={{ padding: '0 !important', margin: '0 !important', listStyle: 'none' }}>
+                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+                            <strong>TER:</strong>  {errorReport?.TER != null ? Number(errorReport.TER).toFixed(4) : ''}
+
+                        </li>
+                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+                            <strong>Distance:</strong> {errorReport.editDistance}
+                        </li>
+                        {/* <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }}>
+                                {errorReport.finalTranslation}
+                            </li> */}
+
+                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+                            <strong>Shift Operations:</strong> {errorReport.shiftOperations}
+                        </li>
+                    </ul>
+                </span>
+            );
+        }
+
         return null;
     }
 
@@ -1127,8 +1140,8 @@ const VirtualizedTable = ({
                                                                 />
                                                             </LightTooltip>
 
-                                                            {role !== "translator" && row.editDistance > 0 &&
-                                                                <LightTooltip placement="top-start" title={'Translation error rate: ' + row?.editDistance}>
+                                                            {role !== "translator" && row.errorReport.editDistance > 0 &&
+                                                                <LightTooltip placement="top-start" title={getErrorReportTitle(row.errorReport)}>
                                                                     <AssessmentIcon />
                                                                 </LightTooltip>
                                                             }
