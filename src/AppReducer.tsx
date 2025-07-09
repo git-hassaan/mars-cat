@@ -2003,7 +2003,7 @@ const convertData = (state: IAppState, action: IAction) => {
         tl: state.selectedLanguage,
         tStatusType: segments.tStatusType,
         tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
-        editDistance: segments.editDistance
+        errorReport: segments.errorReport
       }
       data.push(segments_data)
     });
