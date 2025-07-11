@@ -518,7 +518,7 @@ const VirtualizedTable = ({
         // Wrap processed content in <del> if there is any and not inside <ins>
         if (delContentFragment.childNodes.length > 0 && !isInsideIns) {
             const del = document.createElement("del");
-            del.setAttribute("data-trackchange", "delete");
+            // del.setAttribute("data-trackchange", "delete");
             del.appendChild(delContentFragment);
             range.insertNode(del);
 
@@ -530,7 +530,7 @@ const VirtualizedTable = ({
         // Insert tracked space as <ins>
         const ins = document.createElement("ins");
         ins.innerHTML = "&nbsp;";
-        ins.setAttribute("data-trackchange", "insert");
+        // ins.setAttribute("data-trackchange", "insert");
 
         range.insertNode(ins);
 
