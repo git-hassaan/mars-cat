@@ -196,10 +196,44 @@ const updateTranslationDataTags = (state: IAppState, action: IAction) => {
   return { ...state };
 };
 
+const unwrapSpans = (html: string): string => {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+
+  const unwrap = (el: HTMLElement) => {
+    const spans = el.querySelectorAll('span');
+    spans.forEach(span => {
+      const parent = span.parentNode;
+      while (span.firstChild) {
+        parent?.insertBefore(span.firstChild, span);
+      }
+      parent?.removeChild(span);
+    });
+  };
+
+  unwrap(div);
+  return div.innerHTML.trim() === "" ? " " : div.innerHTML;
+};
+
+const delCEFalse = (target: string, rowId: number) => {
+  let updatedHTML = unwrapSpans(target);
+  updatedHTML = target.replace(
+    /<del(?![^>]*contenteditable)[^>]*?>/g,
+    (match) => {
+      return match.replace('<del', '<del contenteditable="false"');
+    }
+  );
+  return updatedHTML;
+};
+
+
 const updateTranslationData = (state: IAppState, action: IAction) => {
 
   let updatedTranslation = action?.payload.target;
+  let isStateUpdated = action?.payload.isStateUpdated;
   let id = action?.payload.id;
+  let cutFromShortcut = action?.payload.cutFromShortcut;
+
   // let updatedData: any = [];
   const rowDoc = document.getElementById('custom-editor' + id)
   state.data.map((row: ISegment) => {
@@ -212,6 +246,19 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
       }
       row.tStatusType = action?.payload?.tStatusType;
       row.tStatusValue = action?.payload?.tStatusValue;
+
+      if (isStateUpdated) {
+        row.state = "draft";
+
+        if (cutFromShortcut && rowDoc) {
+          const updatedHTML = delCEFalse(rowDoc.innerHTML, row.id); // set content editable false for all <del> tags
+          rowDoc.innerHTML = updatedHTML;
+          row.target = updatedHTML;
+        }
+
+        saveSegment(row, 1);
+      }
+
     }
     // updatedData.push(row);
   });
@@ -771,7 +818,7 @@ const removeTrackChanges = (element: any): string => {
     elements.forEach(el => el.remove());
   });
 
-  return tempDiv.innerHTML.trim() === "" ? "" : `<del>${removeSpanTags(tempDiv.innerHTML)}</del>`;
+  return tempDiv.innerHTML.trim() === "" ? "" : `<del contenteditable=false>${removeSpanTags(tempDiv.innerHTML)}</del>`;
 };
 
 
@@ -934,8 +981,8 @@ const clearTranslation = (state: IAppState, action: IAction) => {
             ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
 
           doc.innerHTML = doc.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-          doc.innerHTML = "<del contenteditable=false>" + removeSpanTags(doc.innerHTML) + "</del> ";
-          row.target = "<del contenteditable=false>" + doc.innerHTML + "</del> ";
+          doc.innerHTML = "<del contenteditable=false>" + removeSpanTags(doc.innerHTML) + "</del>";
+          row.target = "<del contenteditable=false>" + doc.innerHTML + "</del>";
 
           setTimeout(() => {
             const delTagsWithImg = doc.querySelectorAll('del img');
@@ -951,7 +998,7 @@ const clearTranslation = (state: IAppState, action: IAction) => {
             handlePropagation('', selectedObj?.selectedRow)
           }, 200);
         } else {
-          doc.innerHTML = " ";
+          doc.innerHTML = "";
           row.target = "";
         }
       }
@@ -1110,12 +1157,16 @@ const translationMatches = (state: IAppState, action: IAction) => {
             ? renderTags(text, true)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
+          console.log("formattedText: ", formattedText)
+
+
           const parser = new DOMParser();
           const doc1 = parser.parseFromString(convertImgToAlt(formattedText), 'text/html');
-          // const cleanText = doc1.body.textContent || '';
-          const cleanText = markXMLTags(doc1.body.textContent?.replace(/<\/?(\S+?)>/g, match =>
-            match.replace(/</g, '&lt;').replace(/>/g, '&gt;')
-          )) || '';
+          const bodyHTML = doc1.body.innerHTML.replace(/<meta[^>]*>/g, ''); // remove meta
+          // const cleanText = markXMLTags(doc1.body.textContent?.replace(/<\/?(\S+?)>/g, match =>
+          //   match.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          // )) || '';
+          const cleanText = markXMLTags(bodyHTML) || '';
 
           if (isTrackChanges) {
             const wrappedText = `<ins>${cleanText}</ins>`;
@@ -1128,9 +1179,10 @@ const translationMatches = (state: IAppState, action: IAction) => {
 
         } else if (from === "TB") {
           if (doc) {
-            doc.innerHTML = isTrackChanges ? " " + doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : " " + doc.innerHTML + renderTags(text, true);
+            doc.innerHTML = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
+            row.target = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
           } else {
-            row.target = isTrackChanges ? " " + row.target + `<ins>${renderTags(text, true)}</ins>` : " " + row.target + renderTags(text, true);
+            row.target = isTrackChanges ? row.target + `<ins>${renderTags(text, true)}</ins>` : row.target + renderTags(text, true);
           }
         }
         handlePropagation("fromTM", row);
@@ -1951,6 +2003,7 @@ const convertData = (state: IAppState, action: IAction) => {
         tl: state.selectedLanguage,
         tStatusType: segments.tStatusType,
         tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
+        errorReport: segments.errorReport
       }
       data.push(segments_data)
     });

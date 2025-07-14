@@ -13,6 +13,7 @@ import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import { IButton } from "./Interfaces";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import UPDATE_PROJECT_SETTINGS from "src/helpers/mutations/updateProjectSettings";
 interface IProps {
   appState: IAppState;
   appDispatch: Function;
@@ -28,11 +29,17 @@ interface IProps {
   searchedId: any,
   currentPage: any,
   preTranslationValue: any,
-  setPretranslationValue: any
+  setPretranslationValue: any,
+  splitLimitAlert: any,
+  setSplitLimitAlert: any,
+  splitError: any,
+  setSplitError: any,
+  setSkipNextFocusUpdate: any,
 }
 const EditorMenu = ({
   appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, setNotConfirmed,
-  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue }: IProps) => {
+  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue,
+  splitLimitAlert, setSplitLimitAlert, splitError, setSplitError, setSkipNextFocusUpdate }: IProps) => {
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
 
@@ -173,6 +180,49 @@ const EditorMenu = ({
     }
   });
 
+  const [updateProjectSettings, { data: verifydata, loading: verifyLoading }] = useMutation(UPDATE_PROJECT_SETTINGS, { errorPolicy: 'all' });
+
+  useEffect(() => {
+    if (appState.isActionStateChanged != 0) {
+      updateProjectSettings({
+        variables: {
+          data: {
+            projectId: headerData?.id,
+            settings: [
+              {
+                title: 'Basic',
+                checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'basic',
+                children: actionState.basic
+              }, {
+                title: 'Common',
+                checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'common',
+                children: actionState.common
+              }, {
+                title: 'Advance',
+                checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'advance',
+                children: actionState.advance
+              }, {
+                title: 'Exclude Segments',
+                checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
+                value: 'excludeSegments',
+                children: actionState.excludeSegments
+              }
+            ]
+
+          }
+        }
+      })
+
+      // Prevent multiple API calls (12) when verify settings change
+      appDispatch({ type: 'SET_ACTION_STATE_CHANGED', payload: 0 });
+
+    }
+
+  }, [appState.isActionStateChanged]);
+
   useEffect(() => {
     setPretranslationValue(headerData?.preTranslationPercentage);
   }, [headerData?.preTranslationPercentage]);
@@ -297,7 +347,13 @@ const EditorMenu = ({
     else if (isFormatting && !selectedObj?.selectedRow?.isLocked && !isInsideDel) {
       // actionDispatch({ type: type, payload: appState.formatter });
       // const isFormatting = type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH";
-      appDispatch({ type: "FORMATTER", payload: { selectedRow: selectedObj?.selectedRow, type: type, isTrackChanges: actionState.trackChanges } })
+
+      setSkipNextFocusUpdate(true);
+
+      setTimeout(() => {
+        appDispatch({ type: "FORMATTER", payload: { selectedRow: selectedObj?.selectedRow, type: type, isTrackChanges: actionState.trackChanges } })
+      }, 100);
+
       let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
       if (rowHtml) {
         appDispatch({
@@ -434,6 +490,10 @@ const EditorMenu = ({
             searchedId={searchedId}
             currentPage={currentPage}
             actionDispatch={actionDispatch}
+            splitLimitAlert={splitLimitAlert}
+            setSplitLimitAlert={setSplitLimitAlert}
+            splitError={splitError}
+            setSplitError={setSplitError}
           />
         }
       }
@@ -479,6 +539,10 @@ const EditorMenu = ({
             searchedId={searchedId}
             currentPage={currentPage}
             actionDispatch={actionDispatch}
+            splitLimitAlert={splitLimitAlert}
+            setSplitLimitAlert={setSplitLimitAlert}
+            splitError={splitError}
+            setSplitError={setSplitError}
           />
         }
       }

@@ -40,6 +40,7 @@ import useErrorHandler from "src/helpers/custom-hooks/UseErrorHandler";
 import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 import LOCK_OR_UNLOCK from "src/helpers/mutations/lockOrUnlock";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
+import ConfirmationDialogue from "./ConfirmationDialogue";
 
 interface IProps {
   actionButtons: IButton[];
@@ -55,7 +56,11 @@ interface IProps {
   rowsPerPage: any,
   searchedId: any,
   currentPage: any,
-  actionDispatch: any
+  actionDispatch: any,
+  splitLimitAlert: any,
+  setSplitLimitAlert: any,
+  splitError: any,
+  setSplitError: any,
 }
 interface IAnchor {
   [x: number]: Element | ((element: Element) => Element) | null | undefined;
@@ -75,7 +80,11 @@ const ActionWraper = ({
   rowsPerPage,
   searchedId,
   currentPage,
-  actionDispatch
+  actionDispatch,
+  splitLimitAlert,
+  setSplitLimitAlert,
+  splitError,
+  setSplitError,
 }: IProps) => {
   // const [app, setApp]: any = React.useState(appState);
   const classes = useStyles();
@@ -86,14 +95,12 @@ const ActionWraper = ({
 
   const [saveAlert, setSaveAlert] = useState('');
   const [isHover, setIsHover] = useState(false);
-  const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(0.5);
   const [mtAlert, setMTAlert] = React.useState(false);
   const [splitAlert, setSplitAlert] = React.useState(false);
   const [splitLock, setSplitLock] = React.useState(false);
+  const [splitModalOpen, setSplitModalOpen] = useState(false);
 
-  const [splitLimitAlert, setSplitLimitAlert] = useState(false);
-  const [splitError, setSplitError] = useState("");
   const { selectedObj, handleSelect } = useSelectedObj();
 
   const {
@@ -104,6 +111,10 @@ const ActionWraper = ({
   } = useErrorHandler();
 
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
+
+  const [copyCurrentPage, setCopyCurrentPage] = React.useState(false);
+  const [clearCurrentPage, setClearCurrentPage] = React.useState(false);
+
   const [snackBarState, setSnackBarState]: any = useState({
     vertical: 'bottom',
     horizontal: 'right',
@@ -574,6 +585,8 @@ const ActionWraper = ({
         }, 100);
       });
 
+    } else if (type === "CLEAR_ALL") {
+      setClearCurrentPage(true)
     } else if (type === "COPY") {
       appDispatch({ type: type, payload: { data: appState.data, selectedObj: selectedObj } });
       // let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
@@ -588,6 +601,8 @@ const ActionWraper = ({
           isCopy: 1
         },
       });
+    } else if (type === "COPY_ALL") {
+      setCopyCurrentPage(true)
     }
     else if (type === "TRACK_CHANGES") {
       let service = getQueryParam('type');
@@ -610,45 +625,6 @@ const ActionWraper = ({
       appDispatch({ type: "RESET_HISTORY" })
     }
   };
-
-  const [updateProjectSettings, { data: verifydata, loading: verifyLoading }] = useMutation(UPDATE_PROJECT_SETTINGS, { errorPolicy: 'all' });
-
-  useEffect(() => {
-    if (appState.isActionStateChanged != 0) {
-      updateProjectSettings({
-        variables: {
-          data: {
-            projectId: headerData?.id,
-            settings: [
-              {
-                title: 'Basic',
-                checked: actionState.basic.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'basic',
-                children: actionState.basic
-              }, {
-                title: 'Common',
-                checked: actionState.common.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'common',
-                children: actionState.common
-              }, {
-                title: 'Advance',
-                checked: actionState.advance.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'advance',
-                children: actionState.advance
-              }, {
-                title: 'Exclude Segments',
-                checked: actionState.excludeSegments.find((itm: any) => itm.checked === false) ? false : true,
-                value: 'excludeSegments',
-                children: actionState.excludeSegments
-              }
-            ]
-
-          }
-        }
-      })
-    }
-
-  }, [appState.isActionStateChanged]);
 
   useEffect(() => {
     if (saveAlert !== '') {
@@ -1166,6 +1142,24 @@ const ActionWraper = ({
       {splitModalOpen &&
         <SplitSegment currentPage={currentPage} projectId={headerData?.id} searchedId={searchedId} rowsPerPage={rowsPerPage} setSplitLimitAlert={setSplitLimitAlert} setSplitError={setSplitError} splitModalOpen={splitModalOpen} setSplitModalOpen={setSplitModalOpen} appState={appState} appDispatch={appDispatch} />
       }
+
+      {(copyCurrentPage || clearCurrentPage) && (
+        <ConfirmationDialogue
+          showConfirmModal={copyCurrentPage || clearCurrentPage}
+          title={copyCurrentPage ? t('editorMenu.copyAllTitle') : t('editorMenu.clearAllTitle')}
+          message={copyCurrentPage ? t('editorMenu.areYouSureCopyAll') : t('editorMenu.areYouSureClearAll')}
+          handleYes={() => {
+            appDispatch({
+              type: copyCurrentPage ? "COPY_ALL" : "CLEAR_ALL",
+              payload: appState
+            });
+            copyCurrentPage ? setCopyCurrentPage(false) : setClearCurrentPage(false);
+          }}
+          handleNo={() => { copyCurrentPage ? setCopyCurrentPage(false) : setClearCurrentPage(false); }}
+        />
+      )}
+
+
       <Snackbar className={classes.snackBarStyles} key={vertical + horizontal} anchorOrigin={{ vertical, horizontal }} open={snackBarOpen}
         autoHideDuration={2000} onClose={handleSnackBarClose}>
         <Alert className={classes.alertIcon} onClose={handleSnackBarClose} severity="error">

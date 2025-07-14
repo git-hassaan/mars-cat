@@ -104,7 +104,11 @@
         "matchingValue": "cn-Matching value must be between 70 - 100",
         "trackChange": "cn-Track Change",
         "showDeletedContent": "cn-Show Deleted Content",
-        "hideDeletedContent": "cn-Hide Deleted Content"
+        "hideDeletedContent": "cn-Hide Deleted Content",
+        "clearAllTitle": "cn-Clear All Translations",
+        "copyAllTitle": "cn-Copy All Source Segments",
+        "areYouSureClearAll": "cn-Are you sure you want to clear all translations?",
+        "areYouSureCopyAll": "cn-Are you sure you want to copy all source segments?"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",
@@ -268,14 +272,14 @@
         "user": "cn-User"
     },
     "verifyResult": {
-        "title": "cn-VERIFY RESULT",
+        "title": "cn-QA Result",
         "segment": "cn-Seg.",
         "details": "cn-Details",
         "severity": "cn-Severity",
         "status": "cn-STATUS"
     },
     "qa": {
-        "title": "cn-QA",
+        "title": "cn-Quality Report",
         "no": "cn-No",
         "suggestedRevision": "cn-Suggested Revision",
         "errorCategory": "cn-Error Category",
@@ -293,7 +297,7 @@
         "revisionNotEmpty": "cn-Revision cannot be empty!"
     },
     "comments": {
-        "title": "cn-Comments",
+        "title": "cn-Reference",
         "seg": "cn-Seg.",
         "details": "cn-Details",
         "suggestedRevision": "Suggested Revision",
@@ -316,17 +320,15 @@
         "clear": "cn-Clear",
         "error": "cn-Error",
         "reply": "cn-Reply",
-        "replace": "cn-Replace",
-        "search": "cn-Search",
         "segment": "cn-Segment",
         "segments": "cn-Segments",
         "addTerm": "cn-Add Term",
         "reviewed": "cn-Reviewed",
         "translated": "cn-Translated",
         "translation": "cn-Translation",
-        "verifyDoc": "cn-Verify Document",
-        "trackChanges": "cn-Track Changes",
+        "verifyDoc": "cn-Mars QA",
         "mergeSegments": "cn-Merge Segments",
+        "splitSegments": "cn-Split Segments",
         "targetSame": "cn-Target Same as Source",
         "clearTranslation": "cn-Clear Translation",
         "machineTranslation": "cn-Machine Translation",

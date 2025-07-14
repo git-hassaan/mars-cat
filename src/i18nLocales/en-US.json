@@ -104,7 +104,11 @@
         "matchingValue": "Matching value must be between 70 - 100",
         "trackChange": "Track Change",
         "showDeletedContent": "Show Deleted Content",
-        "hideDeletedContent": "Hide Deleted Content"
+        "hideDeletedContent": "Hide Deleted Content",
+        "clearAllTitle": "Clear All Translations",
+        "copyAllTitle": "Copy All Source Segments",
+        "areYouSureClearAll": "Are you sure you want to clear all translations?",
+        "areYouSureCopyAll": "Are you sure you want to copy all source segments?"
     },
     "verify": {
         "listOfChecks": "List of checks",
@@ -268,14 +272,14 @@
         "user": "User"
     },
     "verifyResult": {
-        "title": "Verify Result",
+        "title": "QA Result",
         "segment": "Seg.",
         "details": "Details",
         "severity": "Severity",
         "status": "Status"
     },
     "qa": {
-        "title": "QA",
+        "title": "Quality Report",
         "no": "No",
         "suggestedRevision": "Suggested Revision",
         "errorCategory": "Error Category",
@@ -293,7 +297,7 @@
         "revisionNotEmpty": "Revision cannot be empty!"
     },
     "comments": {
-        "title": "Comments",
+        "title": "Reference",
         "seg": "Seg.",
         "details": "Details",
         "suggestedRevision": "Suggested Revision",
@@ -316,17 +320,15 @@
         "clear": "Clear",
         "error": "Error",
         "reply": "Reply",
-        "replace": "Replace",
-        "search": "Search",
         "segment": "Segment",
         "segments": "Segments",
         "addTerm": "Add Term",
         "reviewed": "Reviewed",
         "translated": "Translated",
         "translation": "Translation",
-        "verifyDoc": "Verify Document",
-        "trackChanges": "Track Changes",
+        "verifyDoc": "Mars QA",
         "mergeSegments": "Merge Segments",
+        "splitSegments": "Split Segments",
         "targetSame": "Target Same as Source",
         "clearTranslation": "Clear Translation",
         "machineTranslation": "Machine Translation",

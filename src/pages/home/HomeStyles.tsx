@@ -456,8 +456,13 @@ export const useStyles = makeStyles((theme: Theme) =>
         statusIcon: {
             color: '#F77D3D',
         },
-        qaIcons: {
-            cursor: 'pointer'
+        infoIcons: {
+            WebkitUserModify: "read-only",
+            cursor: 'pointer',
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: '6px'
         },
         qlBox: {
             // maxHeight: '280px',
@@ -735,6 +740,14 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
 
         addTerm: {
+            '& .MuiAccordionDetails-root': {
+                padding: '0 !important',
+            },
+            '& .MuiIconButton-label': {
+                width: '24px !important',
+                height: '24px !important',
+                display: 'block !important'
+            },
             '&.MuiAccordion-root': {
                 boxShadow: 'none !important'
             },
@@ -911,7 +924,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             wordBreak: 'break-word'
         },
         spanStyle: {
-            display: 'inline-block',
+            display: 'contents',
         }
     }),
 );

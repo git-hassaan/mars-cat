@@ -181,8 +181,6 @@ export const trackChanges = (evt) => {
         var delFragment = document.createDocumentFragment();
         copyToDelFragment(fragment, delFragment)
 
-        var prev = mark.previousSibling;
-        var next = mark.nextSibling;
         var currentElemnet = mark.parentElement;
         var inDelEl = mark.parentElement.nodeName === "DEL";
         var inInsEl = mark.parentElement.nodeName === "INS";
@@ -225,7 +223,8 @@ export const trackChanges = (evt) => {
             if (inDelEl) {
                 console.log("拖拽元素del")
             } else {
-                if (delFragment.hasChildNodes()) {//delFragment.textContent != ''
+                if (delFragment.hasChildNodes() && mark.parentElement.nodeName !== "INS") {
+                    //delFragment.textContent != ''
                     // var del = document.createElement("del");
                     // del.setAttribute('contenteditable', 'false')
                     // del.appendChild(delFragment);
@@ -254,8 +253,8 @@ export const trackChanges = (evt) => {
         evt.stopPropagation();
         return;
     }
-    if (evt.inputType === 'insertText' || evt.inputType === 'insertFromPaste' || evt.inputType === 'insertFromDrop') {
 
+    if (evt.inputType === 'insertText' || evt.inputType === 'insertFromPaste' || evt.inputType === 'insertFromDrop') {
         //insertCompositionText: 中文输入法等
         var fragment = range.extractContents();
         var mark = document.createElement("MARK");//用于获取光标位置前后元素
@@ -278,16 +277,14 @@ export const trackChanges = (evt) => {
         }
         //参考: https://www.w3.org/TR/2016/WD-input-events-20161205/
         //如果拖动的是图片且仅有图片(非选中状态下), text会返回图片链接, 否则会返回alt属性中的内容
-        var _data = evt.data || evt.dataTransfer.getData("text/plain");
-        var inputText = document.createTextNode(_data);
+        // var _data = evt.data || evt.dataTransfer.getData("text/plain");
+        var _data = evt.data || (evt.dataTransfer && evt.dataTransfer.getData("text/plain")) || '';
         let tagSource = evt.dataTransfer?.getData("text/plain");
 
         const sourceLanguage = localStorage.getItem('sl');
         const targetLanguage = getQueryParam('tl');
-
         const sourceDirection = getLanguageDirection(sourceLanguage);
         const targetDirection = getLanguageDirection(targetLanguage);
-
         const draggedFromTarget = localStorage.getItem('dragFromTarget');
         const notSameLanguage = sourceDirection !== targetDirection;
         const isRtl = draggedFromTarget === 'false' && notSameLanguage;
@@ -311,10 +308,9 @@ export const trackChanges = (evt) => {
                 range.insertNode(imgElement);
             } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
-
                 range.insertNode(stringToNodes(renderTags(tagSource, true)));
             } else {
-                // range.insertNode(inputText)
+                range.insertNode(document.createTextNode(_data));
             }
         } else {
             var ins = document.createElement("ins");
@@ -336,7 +332,7 @@ export const trackChanges = (evt) => {
                     ins.appendChild(stringToNodes(renderTags(tagSource, true)));
                     range.insertNode(ins);
                 } else {
-                    ins.innerText = evt.data;//撤销时会显示
+                    ins.innerHTML = _data;
                     range.insertNode(ins);
                 }
                 range.selectNodeContents(ins);//替死鬼

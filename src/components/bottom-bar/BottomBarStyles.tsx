@@ -26,10 +26,13 @@ export const useStyles = makeStyles((theme: Theme) =>
             }
         },
         expandIcon: {
-            color: '#00000099',
+            color: '#000',
+            fontSize: '32px',
         },
         expandIconStyle: {
             padding: '6px !important',
+            borderRadius: '50%',
+            marginLeft: '10px',
         },
         accordionSummary: {
             backgroundColor: '#A6A6A6',

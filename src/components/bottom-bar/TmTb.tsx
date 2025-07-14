@@ -535,7 +535,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                                                                                     <div
                                                                                                         className={classes.sourceText}
                                                                                                         dangerouslySetInnerHTML={{
-                                                                                                            __html: renderTags(markDifferencesInTM(row.sourceText, row.originalText), headerData?.sl?.code),
+                                                                                                            __html: renderTags(markXMLTags(markDifferencesInTM(row.sourceText, row.originalText)), headerData?.sl?.code),
                                                                                                         }}
                                                                                                     />
                                                                                                 </Typography>
@@ -748,13 +748,11 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                             <Box>
                                                 {expanded1 ? (
                                                     <>
-                                                        <Icons.ExpandMoreIcon fontSize="small" />
-                                                        <RemoveIcon fontSize="small" className={classes.iconStyles} />
+                                                        <Icons.ExpandMoreIcon fontSize="medium" />
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <AddIcon fontSize="small" className={classes.iconStyles} />
-                                                        <Icons.ExpandMoreIcon fontSize="small" />
+                                                        <Icons.ExpandMoreIcon fontSize="medium" />
                                                     </>
                                                 )}
                                             </Box>

@@ -4,6 +4,7 @@ import { withStyles, Theme } from '@material-ui/core/styles';
 import { t } from "i18next";
 import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
 import SaveIcon from '@material-ui/icons/Save';
+import AssessmentIcon from '@material-ui/icons/Assessment';
 
 import { renderTags, trackChanges } from "src/helpers";
 import GetIcon from "../translation-table/GetIcon";
@@ -12,21 +13,20 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
-import { notDeepEqual } from "assert";
-
 
 // Custom Functions 
 
 const VirtualizedTable = ({
     translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
     appDispatch, handlePropagation, load, lastFocusedRow, changedRows, save, saveErrors, handleBothSearches,
-    handleFocus, setPreviusTarget, restrictSave, setRestrictSave, onSaveSegments, setLastFocusedRow,
+    handleFocus, setPreviusTarget, previousTarget, restrictSave, setRestrictSave, onSaveSegments, setLastFocusedRow,
     handleTrackChange, TargetKeyDown, flag, menuData, setToggle, mergeSegment, getCurrentSegment,
     setNotConfirmed, headerData, setMTAlert, changeTab, setTempPage, checkDraft, handleInput,
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
     handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons, setIsNumber,
-    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber }: any) => {
+    expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber,
+    skipNextFocusUpdate, setSkipNextFocusUpdate }: any) => {
 
     const classes = useStyles({});
 
@@ -43,6 +43,12 @@ const VirtualizedTable = ({
     const { selectedObj, handleSelect } = useSelectedObj();
 
     const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
+
+    const getQueryParam = (parameterName: any) => {
+        const urlSearchParams = new URLSearchParams(window.location.search);
+        return urlSearchParams.get(parameterName);
+    };
+    const role = getQueryParam('role');
 
     // useLayoutEffect
     useEffect(() => {
@@ -512,7 +518,7 @@ const VirtualizedTable = ({
         // Wrap processed content in <del> if there is any and not inside <ins>
         if (delContentFragment.childNodes.length > 0 && !isInsideIns) {
             const del = document.createElement("del");
-            del.setAttribute("data-trackchange", "delete");
+            // del.setAttribute("data-trackchange", "delete");
             del.appendChild(delContentFragment);
             range.insertNode(del);
 
@@ -524,7 +530,7 @@ const VirtualizedTable = ({
         // Insert tracked space as <ins>
         const ins = document.createElement("ins");
         ins.innerHTML = "&nbsp;";
-        ins.setAttribute("data-trackchange", "insert");
+        // ins.setAttribute("data-trackchange", "insert");
 
         range.insertNode(ins);
 
@@ -536,6 +542,33 @@ const VirtualizedTable = ({
         selection.addRange(range);
     }
 
+    const getErrorReportTitle: any = (errorReport: any) => {
+
+        if (errorReport) {
+            return (
+                <span>
+                    <ul style={{ padding: '0 !important', margin: '0 !important', listStyle: 'none' }}>
+                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+                            <strong>TER:</strong>  {errorReport?.TER != null ? Number(errorReport.TER).toFixed(4) : ''}
+
+                        </li>
+                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+                            <strong>Distance:</strong> {errorReport.editDistance}
+                        </li>
+                        {/* <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }}>
+                                {errorReport.finalTranslation}
+                            </li> */}
+
+                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+                            <strong>Shift Operations:</strong> {errorReport.shiftOperations}
+                        </li>
+                    </ul>
+                </span>
+            );
+        }
+
+        return null;
+    }
 
 
     return (
@@ -828,6 +861,7 @@ const VirtualizedTable = ({
                                                         </Box>
                                                     </TableCell>
 
+
                                                     {/* {JSON.stringify(selectedObj)} */}
                                                     <TableCell
                                                         className="targetText"
@@ -841,7 +875,15 @@ const VirtualizedTable = ({
                                                         suppressContentEditableWarning={true}
                                                         contentEditable={appState.selectedService.isAssigned === 1 &&
                                                             (!navigator.userAgent.toLowerCase().includes("firefox") || !load) ? true : false}
-                                                        onFocus={(e: any) => { handleFocus(e, row); setPreviusTarget(row.target) }}
+                                                        onFocus={(e: any) => {
+
+                                                            if (skipNextFocusUpdate) {
+                                                                setSkipNextFocusUpdate(false);
+                                                                return;
+                                                            }
+                                                            handleFocus(e, row);
+                                                            setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
+                                                        }}
 
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e) => handleDrop(e, row)}
@@ -867,23 +909,37 @@ const VirtualizedTable = ({
 
                                                             {/*selectedObj?.selected = row.id;*/ }
                                                             handlePropagation();
-                                                            setPreviusTarget(row.target);
+                                                            setPreviusTarget(row?.target?.replace(/<meta[^>]+>/g));
                                                             setIsLocked(row.isLocked);
 
                                                         }}
                                                         // onMouseEnter={() => { setCaretPos(row); }}
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
+                                                            const currentTarget: any = document.getElementById("custom-editor" + row.id)?.innerHTML;
+
                                                             if (restrictSave) {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(true);
                                                             } else {
                                                                 e?.preventDefault();
                                                                 setRestrictSave(false);
-                                                                setTimeout(() => {
-                                                                    appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
-                                                                }, 500);
-                                                                await onSaveSegments(virtualizedData[ind], 0);
+
+                                                                if (currentTarget !== previousTarget) {
+                                                                    setTimeout(() => {
+                                                                        appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: row });
+                                                                    }, 500);
+
+                                                                    await onSaveSegments(virtualizedData[ind], 0);
+
+                                                                    // setSavedRows((prev) => {
+                                                                    //     const updated = new Map(prev);
+                                                                    //     updated.set(row.id, currentTarget);
+                                                                    //     return updated;
+                                                                    // });
+
+                                                                    setPreviusTarget(currentTarget); // Update previusTarget after save
+                                                                }
                                                                 setLastFocusedRow(row.id);
                                                             }
                                                         }}
@@ -892,7 +948,7 @@ const VirtualizedTable = ({
                                                             if (row.state !== "draft") {
                                                                 checkDraft(row);
                                                             }
-                                                            handleInput(e, row)
+                                                            handleInput(e, row);
                                                         }}
 
                                                         onBeforeInput={(e: any) => {
@@ -918,47 +974,6 @@ const VirtualizedTable = ({
                                                         }}
 
                                                         onSelect={() => HandleFormatButtons(row.id, appState)}
-
-                                                        // onMouseDown={(e: any) => {
-                                                        //     if (e.button !== 0) return;
-                                                        //     if (e.shiftKey || e.ctrlKey || e.metaKey) return;
-
-                                                        //     const startX = e.clientX;
-                                                        //     const startY = e.clientY;
-
-                                                        //     const mouseUpHandler = (upEvent: MouseEvent) => {
-                                                        //         document.removeEventListener("mouseup", mouseUpHandler);
-
-                                                        //         const dx = Math.abs(upEvent.clientX - startX);
-                                                        //         const dy = Math.abs(upEvent.clientY - startY);
-                                                        //         const isClick = dx < 5 && dy < 5;
-
-                                                        //         // ✅ Always select the row (even on double/triple click)
-                                                        //         setTimeout(() => {
-                                                        //             requestAnimationFrame(() => {
-                                                        //                 handleSelect({
-                                                        //                     id: row.id,
-                                                        //                     key: row.key,
-                                                        //                     data: appState.data,
-                                                        //                     segmentFilters: appState.segmentFilters,
-                                                        //                 });
-                                                        //             });
-                                                        //         }, 0);
-
-                                                        //         if (isClick) {
-                                                        //             if (e.detail === 1) {
-                                                        //                 // ✅ Only call handleTargetClick (caret logic) on single click
-                                                        //                 setTimeout(() => {
-                                                        //                     handleTargetClick(e, row);
-                                                        //                 }, 0);
-                                                        //             }
-                                                        //             // ✅ Skip handleTargetClick for double/triple click to preserve text selection
-                                                        //         }
-                                                        //     };
-
-                                                        //     document.addEventListener("mouseup", mouseUpHandler);
-                                                        // }}
-
                                                         onMouseDown={(e: any) => {
                                                             if (e.button !== 0) return;
 
@@ -1003,7 +1018,7 @@ const VirtualizedTable = ({
 
                                                                 if (!isSameRow) {
                                                                     if (isClick || !hasSelection) {
-                                                                        // 📍Simple click or no selection — select row and preserve caret
+                                                                        // Simple click or no selection — select row and preserve caret
                                                                         handleSelect({
                                                                             id: row.id,
                                                                             key: row.key,
@@ -1038,7 +1053,7 @@ const VirtualizedTable = ({
 
                                                                         }
                                                                     } else {
-                                                                        // 🟡 It's a drag + text selection — wait until browser finishes
+                                                                        // It's a drag + text selection — wait until browser finishes
                                                                         setTimeout(() => {
                                                                             handleSelect({
                                                                                 id: row.id,
@@ -1107,14 +1122,8 @@ const VirtualizedTable = ({
                                                         }}
                                                         className={classes.hideCursor}
                                                     >
-                                                        <Box
-                                                            style={style()}
-                                                            display="flex"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                            className={classes.qaIcons}
-                                                        >
-                                                            <LightTooltip placement="bottom-end" title={t('translationTable.askQuestion') as any} interactive>
+                                                        <Box className={classes.infoIcons} >
+                                                            <LightTooltip placement="top" title={t('translationTable.askQuestion') as any} interactive>
                                                                 <Icons.HelpOutlineRoundedIcon
                                                                     style={{ opacity: appState.selectedService.isAssigned === 0 ? 0.5 : 1, color: appState.segmentId.includes(row.id + "") ? '#3d80c3' : '' }}
                                                                     onClick={appState.selectedService.isAssigned === 0 ? undefined : (e) => {
@@ -1131,8 +1140,13 @@ const VirtualizedTable = ({
                                                                 />
                                                             </LightTooltip>
 
-                                                            {getSegmentTitle(row.id) &&
+                                                            {role !== "translator" && row.errorReport.editDistance > 0 &&
+                                                                <LightTooltip placement="top-start" title={getErrorReportTitle(row.errorReport)}>
+                                                                    <AssessmentIcon />
+                                                                </LightTooltip>
+                                                            }
 
+                                                            {getSegmentTitle(row.id) &&
                                                                 <LightTooltipError placement="top-start" title={getSegmentTitle(row.id)}>
                                                                     <Icons.WarningIcon color="primary" />
                                                                 </LightTooltipError>
