@@ -234,8 +234,8 @@ const VirtualizedTable = ({
     // Helper function to recursively traverse and update text and <br> nodes
     function traverseAndUpdate(node: Node, showWhiteSpace: boolean) {
         const childNodes = Array.from(node.childNodes); // Create a copy to avoid live NodeList issues
-        childNodes.forEach((child, index) => {
-            if (child.nodeType === Node.TEXT_NODE && index !== childNodes.length - 1) {
+        childNodes.forEach((child) => {
+            if (child.nodeType === Node.TEXT_NODE) {
                 let textContent = child.nodeValue || '';
 
                 if (showWhiteSpace) {
