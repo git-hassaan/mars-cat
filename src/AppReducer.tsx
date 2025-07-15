@@ -233,10 +233,12 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
   let isStateUpdated = action?.payload.isStateUpdated;
   let id = action?.payload.id;
   let cutFromShortcut = action?.payload.cutFromShortcut;
+  let updatedData: any = [];
 
-  // let updatedData: any = [];
   const rowDoc = document.getElementById('custom-editor' + id)
-  state.data.map((row: ISegment) => {
+  const data = state.data;
+
+  data.map((row: ISegment) => {
 
     if (row.id === id) {
       if (rowDoc) {
@@ -258,36 +260,15 @@ const updateTranslationData = (state: IAppState, action: IAction) => {
 
         saveSegment(row, 1);
       }
-
     }
-    // updatedData.push(row);
+    updatedData.push(row);
   });
 
   state.ignoreScroll = 1;
-  // state.data = updatedData;
 
-  return { ...state };
-
-  // const updatedData: any = state.data.map((row: ISegment) => {
-  //   if (row.id === id) {
-  //     return {
-  //       ...row, // Create a new row object to avoid mutation
-  //       target: rowDoc ? rowDoc.innerHTML : updatedTranslation,
-  //       tStatusType: action?.payload?.tStatusType,
-  //       tStatusValue: action?.payload?.tStatusValue
-  //     };
-  //   }
-  //   return row; // Return unchanged rows as-is
-  // });
-
-  // // Return the new state with updated data
-  // return {
-  //   ...state,
-  //   ignoreScroll: 1,
-  //   data: updatedData, // Update the 'data' with the new array
-  //   // Keep this part unchanged if necessary
-  // };
+  return { ...state, data: updatedData };
 };
+
 const updateLockStatus = (state: IAppState, action: IAction) => {
 
   let rowsToLock = action?.payload.rowsToLock;
