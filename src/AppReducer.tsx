@@ -1775,7 +1775,8 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         row.target = spanHTML;
 
         if (div) {
-          div.innerHTML = spanHTML;
+          div.innerHTML = spanHTML.trim() === "↵" ? "" : spanHTML;
+          // div.innerHTML = spanHTML;
         }
         // row.target = spanHTML;
         rowsToSave.push(row)
