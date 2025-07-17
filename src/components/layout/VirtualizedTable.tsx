@@ -1140,7 +1140,8 @@ const VirtualizedTable = ({
                                                                 />
                                                             </LightTooltip>
 
-                                                            {role !== "translator" && row?.errorReport?.TER &&
+                                                            {/*role !== "translator" &&*/}
+                                                            {row?.errorReport?.TER &&
                                                             (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
                                                                 <LightTooltip placement="top-start" title={getErrorReportTitle(row.errorReport)}>
                                                                     <AssessmentIcon />
