@@ -1974,6 +1974,7 @@ const convertData = (state: IAppState, action: IAction) => {
         segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
       }
 
+      // Handle carriage return in source segment:
       const updatedSource = segments.source.replace(/\\n/g, '<br>');
 
       let segments_data = {
@@ -1983,7 +1984,7 @@ const convertData = (state: IAppState, action: IAction) => {
         isPropagationOn: segments.isPropagationOn,
         source: updatedSource,
         sourcePlain: segments.sourcePlain,
-        target: segments.target.replace(/&nbsp;/g, ' '),
+        target: segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'),
         state: segments.state,
         isLocked: segments.isLocked,
         tSegmentId: segments.tSegmentId,
