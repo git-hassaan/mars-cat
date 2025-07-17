@@ -1775,7 +1775,10 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         row.target = spanHTML;
 
         if (div) {
-          div.innerHTML = spanHTML.trim() === "↵" ? "" : spanHTML;
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = convertImgToAlt(newTarget);
+          const textContent = tempDiv.textContent;
+          div.innerHTML = textContent && /^[↵\s]*$/.test(textContent) ? "" : spanHTML;
           // div.innerHTML = spanHTML;
         }
         // row.target = spanHTML;
@@ -1970,14 +1973,18 @@ const convertData = (state: IAppState, action: IAction) => {
       } else {
         segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
       }
+
+      // Handle carriage return in source segment:
+      const updatedSource = segments.source.replace(/\\n/g, '<br>');
+
       let segments_data = {
         id: segments?.sSegmentId,
         key: segments?.key,
         segmentCount: segmentCount,
         isPropagationOn: segments.isPropagationOn,
-        source: segments.source,
+        source: updatedSource,
         sourcePlain: segments.sourcePlain,
-        target: segments.target.replace(/&nbsp;/g, ' '),
+        target: segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'),
         state: segments.state,
         isLocked: segments.isLocked,
         tSegmentId: segments.tSegmentId,
