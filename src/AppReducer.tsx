@@ -1775,7 +1775,10 @@ const acceptRejectTrackChanges = (state: IAppState, action: IAction) => {
         row.target = spanHTML;
 
         if (div) {
-          div.innerHTML = spanHTML.trim() === "↵" ? "" : spanHTML;
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = convertImgToAlt(newTarget);
+          const textContent = tempDiv.textContent;
+          div.innerHTML = textContent && /^[↵\s]*$/.test(textContent) ? "" : spanHTML;
           // div.innerHTML = spanHTML;
         }
         // row.target = spanHTML;
