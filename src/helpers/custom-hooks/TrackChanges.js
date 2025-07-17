@@ -233,15 +233,31 @@ export const trackChanges = (evt) => {
                     // range.setEndBefore(del);
 
                     // Instantly red line on deleted tag
-                    var div = document.createElement("div");
-                    var del = document.createElement("del");
-                    del.setAttribute('contenteditable', 'false')
+                    // var div = document.createElement("div");
+                    // var del = document.createElement("del");
+                    // del.setAttribute('contenteditable', 'false')
+                    // del.appendChild(delFragment);
+                    // div.appendChild(del);
+                    // div.className = 'delClass';
+                    // range.insertNode(div);
+                    // range.setStartBefore(div);
+                    // range.setEndBefore(div);
+
+                    const del = document.createElement('del');
+                    del.contentEditable = 'false';
                     del.appendChild(delFragment);
-                    div.appendChild(del);
-                    div.className = 'delClass';
-                    range.insertNode(div);
-                    range.setStartBefore(div);
-                    range.setEndBefore(div);
+
+                    Array.from(del.querySelectorAll('img')).forEach(img => {
+                        const wrap = document.createElement('div');
+                        wrap.className = 'delClass';
+                        img.replaceWith(wrap);
+                        wrap.appendChild(img);
+                    });
+
+                    range.insertNode(del);
+                    range.setStartBefore(del);
+                    range.setEndBefore(del);
+
 
                 }
             }
