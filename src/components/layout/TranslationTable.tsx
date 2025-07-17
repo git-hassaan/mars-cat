@@ -1566,7 +1566,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
 
-    if (row.isLocked === false && !load) {
+    if (row?.isLocked === false && !load) {
       let rowHTML: any;
       let rowState: any;
       let keyCode: any;
@@ -2274,6 +2274,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // This function will allow tags and text to drop 
   const handleDrop = (event: any, row: any) => {
     if (!row.isLocked) {
+
+      const draggedRowId = localStorage.getItem('dragRowId');
+      const draggedSegment = appState.data.find((item: any) => item.id == draggedRowId);
+
       appDispatch({
         type: "TAG_DROPPED", payload: { id: row.id, handleSelect }
       });
@@ -2281,6 +2285,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       setTimeout(() => {
         const dom = document.getElementById('custom-editor' + row.id);
         const updatedTranslation = renderTags(dom?.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue) as string, true);
+
+        // To also update the row from which the text was dragged
+        if (draggedSegment) {
+          appDispatch({
+            type: "UPDATE_TRANSLATION_DATA",
+            payload: {
+              id: draggedSegment.id,
+              target: draggedSegment.target,
+              tStatusType: draggedSegment.tStatusType === "TM" ? "cTM"
+                : draggedSegment.tStatusType === "MT" ? 'cMT'
+                  : draggedSegment.tStatusType,
+              tStatusValue: draggedSegment.tStatusValue,
+              isStateUpdated: true,
+            },
+          });
+        }
         handleInput(event, row);
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });

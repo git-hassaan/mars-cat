@@ -387,8 +387,8 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
 
         // return updatedText;
         return updatedText
-            .replace(/<(?!\/?(ins|del)\b)/g, '&lt;')
-            .replace(/(?<!<\/?(ins|del))>/g, '&gt;');
+            .replace(/<(?!\/?(ins|del|br)\b)/g, '&lt;')
+            .replace(/(?<!<\/?(ins|del|br))>/g, '&gt;');
     };
 
 

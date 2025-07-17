@@ -1138,9 +1138,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
             ? renderTags(text, true)
             : text.replace(/\{(\d+:|:\d+|:\d+:\d+|:\d+:\d+:|:\d+:|\d+)\}/g, "").replace(/\s{2,}/g, " ");
 
-          console.log("formattedText: ", formattedText)
-
-
           const parser = new DOMParser();
           const doc1 = parser.parseFromString(convertImgToAlt(formattedText), 'text/html');
           const bodyHTML = doc1.body.innerHTML.replace(/<meta[^>]*>/g, ''); // remove meta

@@ -885,6 +885,9 @@ const VirtualizedTable = ({
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                         }}
 
+                                                        onDragStart={(e) => {
+                                                            localStorage.setItem('dragRowId', row.id);
+                                                        }}
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e) => handleDrop(e, row)}
 
@@ -1142,7 +1145,7 @@ const VirtualizedTable = ({
 
                                                             {/*role !== "translator" &&*/}
                                                             {row?.errorReport?.TER &&
-                                                            (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
+                                                                (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
                                                                 <LightTooltip placement="top-start" title={getErrorReportTitle(row.errorReport)}>
                                                                     <AssessmentIcon />
                                                                 </LightTooltip>
