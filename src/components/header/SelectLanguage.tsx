@@ -68,15 +68,17 @@ const SelectLanguage = ({ appDispatch, appState, languageArray, data1, fileName,
         let segments = data1?.getFileSegmentsByLanguage?.segments;
         if (segments && segments?.length > 0) {
 
-            appDispatch({
-                type: 'CONVERT_DATA',
-                isFromReplace: false,
-                replacedData: [],
-                pagination: data1?.getFileSegmentsByLanguage?.pagination,
-                searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
-                segments: data1?.getFileSegmentsByLanguage?.segments,
-                rowsPerPage: rowsPerPage
-            })
+            setTimeout(() => {
+                appDispatch({
+                    type: 'CONVERT_DATA',
+                    isFromReplace: false,
+                    replacedData: [],
+                    pagination: data1?.getFileSegmentsByLanguage?.pagination,
+                    searchCounts: data1?.getFileSegmentsByLanguage?.searchCounts,
+                    segments: data1?.getFileSegmentsByLanguage?.segments,
+                    rowsPerPage: rowsPerPage
+                })
+            }, 500);
 
             setTimeout(() => {
                 setRecallTM((prev: boolean) => !prev);
