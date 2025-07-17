@@ -1973,12 +1973,15 @@ const convertData = (state: IAppState, action: IAction) => {
       } else {
         segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
       }
+
+      const updatedSource = segments.source.replace(/\\n/g, '<br>');
+
       let segments_data = {
         id: segments?.sSegmentId,
         key: segments?.key,
         segmentCount: segmentCount,
         isPropagationOn: segments.isPropagationOn,
-        source: segments.source,
+        source: updatedSource,
         sourcePlain: segments.sourcePlain,
         target: segments.target,
         state: segments.state,
