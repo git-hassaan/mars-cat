@@ -1977,7 +1977,7 @@ const convertData = (state: IAppState, action: IAction) => {
         isPropagationOn: segments.isPropagationOn,
         source: segments.source,
         sourcePlain: segments.sourcePlain,
-        target: segments.target,
+        target: segments.target.replace(/&nbsp;/g, ' '),
         state: segments.state,
         isLocked: segments.isLocked,
         tSegmentId: segments.tSegmentId,
@@ -1987,6 +1987,7 @@ const convertData = (state: IAppState, action: IAction) => {
         tStatusValue: (segments.tStatusValue != 'draft' && segments.tStatusValue != 'translated') ? segments.tStatusValue : '',
         errorReport: segments.errorReport
       }
+
       data.push(segments_data)
     });
   }
