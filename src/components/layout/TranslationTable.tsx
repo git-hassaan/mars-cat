@@ -2287,7 +2287,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         const updatedTranslation = renderTags(dom?.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue) as string, true);
 
         // To also update the row from which the text was dragged
-        if (draggedSegment) {
+        if (draggedSegment && !draggedSegment.isLocked) {
           appDispatch({
             type: "UPDATE_TRANSLATION_DATA",
             payload: {

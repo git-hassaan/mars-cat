@@ -34,6 +34,14 @@ const TargetKeyDown = (
     }
   };
 
+
+  // Bold Format (Ctrl + B)
+  if (code === 66 && (event?.ctrlKey || event.metaKey)) {
+    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges) {
+      event.stopPropagation();
+    }
+  }
+
   // Cut (Ctrl + X)
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
     const selection = window.getSelection();
