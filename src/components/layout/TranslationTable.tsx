@@ -2271,7 +2271,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     });
   };
 
-  // This function will allow tags and text to drop 
+  // This function will allow tags and text to drop into the translation
   const handleDrop = (event: any, row: any) => {
     if (!row.isLocked) {
 
