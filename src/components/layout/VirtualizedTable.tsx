@@ -550,18 +550,15 @@ const VirtualizedTable = ({
                     <ul style={{ padding: '0 !important', margin: '0 !important', listStyle: 'none' }}>
                         <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
                             <strong>TER:</strong>  {errorReport?.TER != null ? Number(errorReport.TER).toFixed(4) : ''}
-
                         </li>
-                        <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
+
+                        {/* <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
                             <strong>Distance:</strong> {errorReport.editDistance}
                         </li>
-                        {/* <li style={{ marginLeft: '-2em', listStylePosition: "outside", padding: '0 !important', margin: '0 !important' }}>
-                                {errorReport.finalTranslation}
-                            </li> */}
 
                         <li style={{ marginLeft: '-3em', padding: '0 !important', margin: '0 !important' }}>
                             <strong>Shift Operations:</strong> {errorReport.shiftOperations}
-                        </li>
+                        </li> */}
                     </ul>
                 </span>
             );
@@ -1142,7 +1139,7 @@ const VirtualizedTable = ({
 
                                                             {/*role !== "translator" &&*/}
                                                             {row?.errorReport?.TER &&
-                                                            (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
+                                                                (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
                                                                 <LightTooltip placement="top-start" title={getErrorReportTitle(row.errorReport)}>
                                                                     <AssessmentIcon />
                                                                 </LightTooltip>
