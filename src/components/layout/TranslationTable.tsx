@@ -2298,16 +2298,20 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });
         onSaveSegments(row, 1);
 
+        // Select the dropped text after renrender
         setTimeout(() => {
           if (actionState.trackChanges) {
             const editor = document.getElementById('custom-editor' + row.id);
             const dropped = editor?.querySelector('.dropped-temp');
             if (dropped) {
               const selRange = document.createRange();
-              selRange.selectNode(dropped);
+              selRange.setStartAfter(dropped);
+              selRange.collapse(true); // move caret after node
+
               const sel = window.getSelection();
               sel?.removeAllRanges();
               sel?.addRange(selRange);
+
               dropped.removeAttribute('class');
 
               if (dropped.tagName === 'SPAN') {
