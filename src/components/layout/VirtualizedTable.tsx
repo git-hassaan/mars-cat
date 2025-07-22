@@ -978,7 +978,10 @@ const VirtualizedTable = ({
                                                             if (e.button !== 0) return;
 
                                                             const value = row.source?.trim();
-                                                            const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+                                                            // const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+
+                                                            const isNumberOnly = /^-?(\d{1,3}([,\.\u202F]\d{3})*|\d+)([.,]\d+)?$/.test(value);
+
                                                             const dom: any = document.getElementById("custom-editor" + row.id);
                                                             const domNode: any = document.createElement("div");
                                                             if (dom) {
@@ -1142,7 +1145,7 @@ const VirtualizedTable = ({
 
                                                             {/*role !== "translator" &&*/}
                                                             {row?.errorReport?.TER &&
-                                                            (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
+                                                                (Number(row?.errorReport?.TER) > 0 || Number(row?.errorReport?.editDistance) > 0) &&
                                                                 <LightTooltip placement="top-start" title={getErrorReportTitle(row.errorReport)}>
                                                                     <AssessmentIcon />
                                                                 </LightTooltip>
