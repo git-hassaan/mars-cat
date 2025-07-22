@@ -981,7 +981,10 @@ const VirtualizedTable = ({
                                                             if (e.button !== 0) return;
 
                                                             const value = row.source?.trim();
-                                                            const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+                                                            // const isNumberOnly = /^-?\d+(\.\d+)?$/.test(value);
+
+                                                            const isNumberOnly = /^-?(\d{1,3}([,\.\u202F]\d{3})*|\d+)([.,]\d+)?$/.test(value);
+
                                                             const dom: any = document.getElementById("custom-editor" + row.id);
                                                             const domNode: any = document.createElement("div");
                                                             if (dom) {
