@@ -885,6 +885,9 @@ const VirtualizedTable = ({
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                         }}
 
+                                                        onDragStart={(e) => {
+                                                            localStorage.setItem('dragRowId', row.id);
+                                                        }}
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e) => handleDrop(e, row)}
 

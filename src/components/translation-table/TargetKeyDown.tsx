@@ -34,6 +34,14 @@ const TargetKeyDown = (
     }
   };
 
+
+  // Bold Format (Ctrl + B)
+  if (code === 66 && (event?.ctrlKey || event.metaKey)) {
+    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges) {
+      event.stopPropagation();
+    }
+  }
+
   // Cut (Ctrl + X)
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
     const selection = window.getSelection();
@@ -41,8 +49,23 @@ const TargetKeyDown = (
       return false;
     } else if (actionState.trackChanges && selection && selection.rangeCount > 0 && !selection.isCollapsed) {
 
+      // Save start container & offset before dispatch
+      const range = selection.getRangeAt(0);
+      const startContainer = range.startContainer;
+      const startOffset = range?.startOffset || 0;
+
       const rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
       const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+
+      let textNodeIndex = 0;
+      if (range) {
+        const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
+        while (walker.nextNode()) {
+          if (walker.currentNode === range.startContainer) break;
+          textNodeIndex++;
+        }
+      }
+
       appDispatch({
         type: "UPDATE_TRANSLATION_DATA",
         payload: {
@@ -56,6 +79,35 @@ const TargetKeyDown = (
           cutFromShortcut: true,
         },
       });
+
+
+      setTimeout(() => {
+        const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+        if (!rowHtml) return;
+
+        const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
+        let currentNode: Node | null = null;
+        let count = 0;
+
+        while (walker.nextNode()) {
+          if (count === textNodeIndex) {
+            currentNode = walker.currentNode;
+            break;
+          }
+          count++;
+        }
+
+        if (currentNode) {
+          const validOffset = Math.min(startOffset, currentNode.textContent?.length || 0);
+          const newRange = document.createRange();
+          newRange.setStart(currentNode, validOffset);
+          newRange.collapse(true);
+
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(newRange);
+        }
+      }, 0);
     }
   }
 

@@ -211,7 +211,19 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) return;
 
+    // Save start container & offset before dispatch
     const range = selection.getRangeAt(0);
+    const startContainer = range.startContainer;
+    const startOffset = range?.startOffset || 0;
+
+    let textNodeIndex = 0;
+    if (range) {
+      const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
+      while (walker.nextNode()) {
+        if (walker.currentNode === range.startContainer) break;
+        textNodeIndex++;
+      }
+    }
 
     const div = document.createElement("div");
     div.appendChild(range.cloneContents());
@@ -314,6 +326,34 @@ const Menu = ({ menuData, flag, isLocked, appDispatch, appState, anchorPoint, sh
           },
         });
       }
+
+      setTimeout(() => {
+        const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+        if (!rowHtml) return;
+
+        const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
+        let currentNode: Node | null = null;
+        let count = 0;
+
+        while (walker.nextNode()) {
+          if (count === textNodeIndex) {
+            currentNode = walker.currentNode;
+            break;
+          }
+          count++;
+        }
+
+        if (currentNode) {
+          const validOffset = Math.min(startOffset, currentNode.textContent?.length || 0);
+          const newRange = document.createRange();
+          newRange.setStart(currentNode, validOffset);
+          newRange.collapse(true);
+
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(newRange);
+        }
+      }, 0);
 
     } else {
       // **Default Cut Behavior (Track Changes Off)**

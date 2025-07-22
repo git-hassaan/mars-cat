@@ -348,7 +348,11 @@ export const trackChanges = (evt) => {
                     ins.appendChild(stringToNodes(renderTags(tagSource, true)));
                     range.insertNode(ins);
                 } else {
-                    ins.innerHTML = _data;
+
+                    // Replace _data to escape special HTML to render <special> content
+                    ins.innerHTML = _data
+                        .replace(/<(?!\/?(ins|del|br)\b)/g, '&lt;')
+                        .replace(/(?<!<\/?(ins|del|br))>/g, '&gt;');
                     range.insertNode(ins);
                 }
                 range.selectNodeContents(ins);//替死鬼
