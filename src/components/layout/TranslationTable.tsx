@@ -1439,30 +1439,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       if (docContent || docContent?.trim() === "") {
-        // target1 = cleanSave(docContent);
-
-        // const isPropagation = propagaionData.some((innerArray: any) => {
-        //   return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
-        // });
-
         // Remove <mark> tags
         docContent = docContent?.replace(/<\/?mark[^>]*>/g, "");
-
         docContent = docContent?.replace(/\u21B5/g, "");
-
         textContent = textContent?.replace(/\u21B5/g, "");
-
-        // docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
         target1 = docContent;
 
-        // while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
-        //   target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-        // }
+        // Remove any extra spans on the translation
         target1 = unwrapSpans(target1);
+
+        // Remove class attribute on <ins> or <img> tags in the translation
+        target1 = target1.replace(/<ins[^>]*class="[^"]*"([^>]*)>/g, '<ins$1>')
+          .replace(/<img[^>]*class="[^"]*"([^>]*)>/g, '<img$1>');
 
         data.push({
           target: target1,
@@ -2305,6 +2297,30 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });
         onSaveSegments(row, 1);
+
+        setTimeout(() => {
+          if (actionState.trackChanges) {
+            const editor = document.getElementById('custom-editor' + row.id);
+            const dropped = editor?.querySelector('.dropped-temp');
+            if (dropped) {
+              const selRange = document.createRange();
+              selRange.selectNode(dropped);
+              const sel = window.getSelection();
+              sel?.removeAllRanges();
+              sel?.addRange(selRange);
+              dropped.removeAttribute('class');
+
+              if (dropped.tagName === 'SPAN') {
+                const parent: any = dropped.parentNode;
+                while (dropped.firstChild) {
+                  parent.insertBefore(dropped.firstChild, dropped);
+                }
+                parent.removeChild(dropped);
+              }
+            }
+          }
+        }, 0);
+
       }, 500);
 
     }
