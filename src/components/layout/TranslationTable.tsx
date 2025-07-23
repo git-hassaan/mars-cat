@@ -1439,30 +1439,22 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       }
 
       if (docContent || docContent?.trim() === "") {
-        // target1 = cleanSave(docContent);
-
-        // const isPropagation = propagaionData.some((innerArray: any) => {
-        //   return innerArray.some((obj: any) => obj.propagation === true && obj.id === rows.id);
-        // });
-
         // Remove <mark> tags
         docContent = docContent?.replace(/<\/?mark[^>]*>/g, "");
-
         docContent = docContent?.replace(/\u21B5/g, "");
-
         textContent = textContent?.replace(/\u21B5/g, "");
-
-        // docContent = docContent?.replace(/•+/g, (match: any) => '&nbsp;'.repeat(match.length));
 
         if (typeof docContent != "undefined" && docContent?.trim() == '<br/>') {
           docContent = '';
         }
         target1 = docContent;
 
-        // while (/<span[^>]*>.*?<\/span>/g.test(target1)) {
-        //   target1 = target1.replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-        // }
+        // Remove any extra spans on the translation
         target1 = unwrapSpans(target1);
+
+        // Remove class attribute on <ins> or <img> tags in the translation
+        target1 = target1.replace(/<ins[^>]*class="[^"]*"([^>]*)>/g, '<ins$1>')
+          .replace(/<img[^>]*class="[^"]*"([^>]*)>/g, '<img$1>');
 
         data.push({
           target: target1,
@@ -2274,7 +2266,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // This function will allow tags and text to drop into the translation
   const handleDrop = (event: any, row: any) => {
     if (!row.isLocked) {
-
+      const dropX = event.clientX;
+      const dropY = event.clientY;
       const draggedRowId = localStorage.getItem('dragRowId');
       const draggedSegment = appState.data.find((item: any) => item.id == draggedRowId);
 
@@ -2284,31 +2277,87 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       setTimeout(() => {
         const dom = document.getElementById('custom-editor' + row.id);
-        const updatedTranslation = renderTags(dom?.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue) as string, true);
+        const updatedTranslation = renderTags(
+          dom?.innerHTML?.replaceAll(
+            /<img\s+alt="(.*?)"[^>]*>/g,
+            (_: any, altValue: any) => altValue
+          ) as string,
+          true
+        );
 
-        // To also update the row from which the text was dragged
         if (draggedSegment && !draggedSegment.isLocked) {
           appDispatch({
             type: "UPDATE_TRANSLATION_DATA",
             payload: {
               id: draggedSegment.id,
               target: draggedSegment.target,
-              tStatusType: draggedSegment.tStatusType === "TM" ? "cTM"
-                : draggedSegment.tStatusType === "MT" ? 'cMT'
-                  : draggedSegment.tStatusType,
+              tStatusType:
+                draggedSegment.tStatusType === "TM"
+                  ? "cTM"
+                  : draggedSegment.tStatusType === "MT"
+                    ? "cMT"
+                    : draggedSegment.tStatusType,
               tStatusValue: draggedSegment.tStatusValue,
               isStateUpdated: true,
             },
           });
         }
-        handleInput(event, row);
-        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-        appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });
-        onSaveSegments(row, 1);
-      }, 500);
 
+        handleInput(event, row);
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters, });
+        appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation }, });
+        onSaveSegments(row, 1);
+        if (actionState.trackChanges) {
+          setTimeout(() => {
+            const editor = document.getElementById('custom-editor' + row.id);
+            const dropped: any = editor?.querySelector('.dropped-temp');
+            const selRange = document.createRange();
+
+            selRange.setStartAfter(dropped);
+            selRange.collapse(true);
+
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(selRange);
+
+            dropped.removeAttribute('class');
+
+            if (dropped.tagName === 'SPAN') {
+              const parent: any = dropped.parentNode;
+              while (dropped.firstChild) {
+                parent.insertBefore(dropped.firstChild, dropped);
+              }
+              parent.removeChild(dropped);
+            }
+          }, 0);
+
+        } else {
+          setTimeout(() => {
+            // drop from another row (no .dropped-temp available)
+            const sel = window.getSelection();
+            const range =
+              document.caretRangeFromPoint?.(dropX, dropY) ||
+              (document as any).caretPositionFromPoint?.(dropX, dropY);
+
+            if (range) {
+              const fixedRange = document.createRange();
+              if ("offsetNode" in range) {
+                fixedRange.setStart(range.offsetNode, range.offset);
+              } else {
+                fixedRange.setStart(range.startContainer, range.startOffset);
+              }
+              fixedRange.collapse(true);
+              sel?.removeAllRanges();
+              sel?.addRange(fixedRange);
+            }
+          }, 300);
+        }
+      }, 300);
     }
   };
+
+
+
 
   const getCursorPosition = (e: any) => {
     let sel = document.getSelection();

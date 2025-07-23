@@ -80,7 +80,8 @@ const stringToNodes = (htmlString) => {
     Array.from(doc.body.childNodes).forEach(node => {
         fragment.appendChild(node);
     });
-
+    if (fragment)
+        fragment.classList?.add('dropped-temp');
     return fragment;
 }
 
@@ -321,15 +322,26 @@ export const trackChanges = (evt) => {
                 const imgElement = document.createElement("img");
                 imgElement.alt = getImageAlt(tagSource);
                 imgElement.src = tagSource;
+                imgElement.classList.add('dropped-temp');
                 range.insertNode(imgElement);
             } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
                 range.insertNode(stringToNodes(renderTags(tagSource, true)));
             } else {
-                range.insertNode(document.createTextNode(_data));
+                if (evt.inputType === 'insertFromDrop') {
+                    const span = document.createElement('span');
+                    span.className = 'dropped-temp';
+                    span.textContent = _data;
+                    range.insertNode(span);
+                } else {
+                    range.insertNode(document.createTextNode(_data));
+                }
             }
         } else {
             var ins = document.createElement("ins");
+            if (evt.inputType === 'insertFromDrop') {
+                ins.className = 'dropped-temp';
+            }
             if (evt.data === " ") {
                 ins.innerHTML = "&nbsp;";
                 range.insertNode(ins);

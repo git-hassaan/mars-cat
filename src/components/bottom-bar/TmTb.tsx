@@ -152,7 +152,7 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
 
                     //   setTranslationDataFlag(true);
 
-                    if (tl && source && (expanded && value === "tmtb") || isNumber) {
+                    if (tl && source || isNumber) {
                         await GetSegmentTranslations({
                             variables: {
                                 segmentId: selectedRow?.id,
@@ -257,6 +257,9 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                             }
                             setIsNumber(false);
                         }
+
+                        const hasTranslation = d.tMTranslation.length > 0 || d.tBTranslation.length > 0;
+                        appDispatch({ type: 'SET_NOTIFICATIONS', payload: { type: "TM", status: hasTranslation } });
                     }
                 }
                 setIsLoadingTM(false);

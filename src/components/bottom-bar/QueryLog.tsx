@@ -155,6 +155,7 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
                     }
 
                     appDispatch({ payload: dataRows.map((row) => row.segId), type: "SET_SEGMENT_ID" });
+                    appDispatch({ type: 'SET_NOTIFICATIONS', payload: { type: "QL", status: dataRows.length > 0 } });
                     setQlData(dataRows);
                 }
             }
@@ -180,8 +181,8 @@ const QueryLog = ({ value, appState, appDispatch, headerData, expanded, height, 
         if (appState?.selectedLanguage != null && Object.keys(appState?.selectedLanguage).length > 0) {
             fetchQueryLogs();
         }
-    }, [appState.selectedLanguage, queryLogRecall]);
-    // }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
+    }, [selectedObj?.selectedRow, appState.selectedLanguage, queryLogRecall]);
+    // }, [appState.selectedLanguage, queryLogRecall]);
 
     // useEffect(() => {
     //     setValue(toggle.seg);

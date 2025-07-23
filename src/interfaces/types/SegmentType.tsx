@@ -33,6 +33,12 @@ export interface IHistory {
   tStatusValue: string;
 }
 
+export interface INotifications {
+  translation: boolean;
+  queryLog: boolean;
+  reference: boolean;
+}
+
 export interface IAppState {
   undoHistory: IHistory[];
   redoHistory: IHistory[];
@@ -43,13 +49,10 @@ export interface IAppState {
   showCode: boolean;
   showWhiteSpace: boolean;
   filters: any;
-  // selected: string | number;
-  // selectedKey: number;
   formatter: any;
   concordSearch: any;
   addNewTerm: any;
   user_type: any;
-  // selectedRow: any;
   selectedService: any;
   selectedLanguage: any;
   selectedFile: any;
@@ -71,7 +74,6 @@ export interface IAppState {
   ignoreScroll: any;
   isActionStateChanged: any;
   qaReport: any;
-  // selectedSegments: any;
   hitHistory: boolean;
   hitClearAllSegments: any;
   acceptRejectCurrentPage: any;
@@ -80,4 +82,5 @@ export interface IAppState {
   mtpeService: number;
   fontSize: string;
   hideDeletedContent: boolean;
+  notifications: INotifications;
 }
