@@ -318,9 +318,13 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                         <span style={getTabLabelStyle('tmtb')}>
                                             TM | TB
                                         </span>
-                                        <Box className={classes.notification}>
-                                            <GoDotFill style={{ fontSize: '11px', }} />
-                                        </Box>
+
+                                        {appState.notifications.translation &&
+                                            <Box className={classes.notification}>
+                                                <GoDotFill style={{ fontSize: '11px', }} />
+                                            </Box>
+                                        }
+
                                     </Box>
                                 }
                                 {...a11yProps("tmtb")}
@@ -334,9 +338,11 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                         <span style={getTabLabelStyle('queryLog')}>
                                             Query Log
                                         </span>
-                                        <Box className={classes.qlNotification}>
-                                            <GoDotFill style={{ fontSize: '11px', }} />
-                                        </Box>
+                                        {appState.notifications.queryLog &&
+                                            <Box className={classes.qlNotification}>
+                                                <GoDotFill style={{ fontSize: '11px', }} />
+                                            </Box>
+                                        }
                                     </Box>
                                 }
                                 {...a11yProps("queryLog")}
@@ -403,9 +409,11 @@ const BottomBar = ({ appState, appDispatch, expanded, setExpanded, headerData, v
                                         <span style={getTabLabelStyle('comments')}>
                                             {t('comments.title')}
                                         </span>
-                                        <Box className={classes.qlNotification}>
-                                            <GoDotFill style={{ fontSize: '11px' }} />
-                                        </Box>
+                                        {appState.notifications.reference &&
+                                            <Box className={classes.qlNotification}>
+                                                <GoDotFill style={{ fontSize: '11px' }} />
+                                            </Box>
+                                        }
                                     </Box>
                                 }
                                 {...a11yProps("comments")}

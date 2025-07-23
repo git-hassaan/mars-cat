@@ -1,8 +1,6 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
-import { useSelectedObj } from "./routes/custom-hooks/SelectedObjContext";
-// import $ from 'jquery';
 
 interface IAction {
   type: string;
@@ -25,13 +23,10 @@ export const initialState: IAppState = {
   showCode: false,
   showWhiteSpace: false,
   filters: [],
-  // selected: 0,
-  // selectedKey: 0,
   formatter: { format: [], active: [] },
   concordSearch: { expanded: false, flag: "s", text: "" },
   addNewTerm: { expanded: false, flag: "", text: "" },
   user_type: { translate: false },
-  // selectedRow: {},
   searchFilters: {},
   selectedService: {},
   selectedLanguage: {},
@@ -53,7 +48,6 @@ export const initialState: IAppState = {
   ignoreScroll: 0,
   isActionStateChanged: 0,
   qaReport: [],
-  // selectedSegments: [],
   acceptRejectCurrentPage: 0,
   hitHistory: false,
   hitClearAllSegments: 0,
@@ -62,6 +56,7 @@ export const initialState: IAppState = {
   mtpeService: 0,
   fontSize: "",
   hideDeletedContent: false,
+  notifications: { translation: false, queryLog: false, reference: false },
 };
 
 let focus: any;
@@ -183,7 +178,6 @@ const updateTranslationDataTags = (state: IAppState, action: IAction) => {
 
     if (row.id === id) {
       if (rowDoc) {
-        // row.target = rowDoc.innerHTML;
         rowDoc.innerHTML = updatedTranslation
         row.target = updatedTranslation;
       }
@@ -280,9 +274,6 @@ const updateLockStatus = (state: IAppState, action: IAction) => {
       row.isLocked = isLocked;
     }
   });
-
-  // state.data = updatedData;
-
   return { ...state };
 };
 
@@ -405,8 +396,6 @@ const appendTargetChild = (t: any, id: string | number, state: any) => {
   let editor = document.getElementById("custom-editor" + id);
   if (editor) {
     editor.innerHTML = renderTags(t.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue), true);
-    // editor.innerHTML = "";
-    // editor.appendChild(t);
   }
 };
 
@@ -438,26 +427,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
   else if (selectedHistory.length > 0 && selectedHistory[selectedHistory.length - 1].history == historyPayload.history) {
     return state;
   }
-
-  // if (historyPayload.isCopy === 1 && selectedHistory.length == 0 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 0) {
-  //   state.undoHistory = [...state.undoHistory, {
-  //     id: historyPayload.id,
-  //     history: " ",
-  //     state: "",
-  //     tStatusType: "",
-  //     tStatusValue: "",
-  //   }];
-  // }
-
-  // if (historyPayload.isCopy === 2 && selectedHistory.length == 1 && (historyPayload.history != " " && historyPayload.history != "") && selectedHistory.filter((it) => it.history == " ").length == 1) {
-  //   state.undoHistory = [...state.undoHistory, {
-  //     id: historyPayload.id,
-  //     history: " ",
-  //     state: "",
-  //     tStatusType: "",
-  //     tStatusValue: "",
-  //   }];
-  // }
 
   if (historyPayload.isRemovePrev == 1) {
     state.undoHistory.pop();
@@ -493,13 +462,6 @@ const addHisotry = (state: IAppState, action: IAction) => {
       tStatusType: historyPayload.tStatusType,
       tStatusValue: historyPayload.tStatusValue,
     }];
-    // state.undoHistory = [...state.undoHistory, {
-    //   id: historyPayload.id,
-    //   history: " ",  // Empty state after cut
-    //   state: "",
-    //   tStatusType: "",
-    //   tStatusValue: "",
-    // }];
     return { ...state };
   }
 
@@ -588,7 +550,6 @@ const undo = (state: IAppState, action: IAction) => {
     state.data = latestData;
 
     const rowToSave: any = state.data.find((row: any) => row?.id === lastUndoN?.id);
-    // undoRedoPropagtion(state, rowToSave)
     saveSegment(rowToSave, 1);
 
     const selectedKey: any = state.data.find(item => item.id === lastUndoN.id);
@@ -678,8 +639,6 @@ const redo = (state: IAppState, action: IAction) => {
     state.data = latestData;
 
     const rowToSave = state.data.find((row: any) => row?.id === lastRedoN?.id);
-    // handlePropagation("", rowToSave);
-    // undoRedoPropagtion(state, rowToSave)
 
     saveSegment(rowToSave, 1);
 
@@ -832,13 +791,6 @@ const copySourceToTarget = (state: IAppState, action: IAction) => {
         } else {
           row.target = isTrackChanges ? removeTrackChanges(row.target) + `<ins>${renderTags(row.source, true)}</ins>` : renderTags(row.source, true)
         }
-
-        //   editorHTML = document.getElementById("custom-editor" + row.id);
-        //   if (editorHTML) {
-        //     editorHTML.innerHTML = editorHTML.innerHTML.replace(/<br>/g, ''); // Remove <br> tags
-        //     editorHTML.innerHTML = isTrackChanges ? "<ins>" + renderTags(row.source) + "</ins>" : renderTags(row.source);
-        //   }
-        // row.target = isTrackChanges ? "<ins>" + row.source + "</ins>" : row.source;
 
         if (row.tStatusType === "MT") {
           row.tStatusType = "cMT";
@@ -1062,15 +1014,8 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             {/* To remove span tags to get focus after del tag */ }
             editorHTML.innerHTML = editorHTML.innerHTML?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
               ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
-
-            // row.target = row.target?.replace(new RegExp(escapeRegExp('<span>'), 'g'), '')
-            // ?.replace(new RegExp(escapeRegExp('</span>'), 'g'), '')
-
             editorHTML.innerHTML = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-            // row.target = editorHTML.innerHTML.replace(/<ins\b[^<]*(?:(?!<\/ins>)<[^<]*)*<\/ins>/gi, "");
-
             editorHTML.innerHTML = "<del contenteditable=false>" + editorHTML.innerHTML + "</del> ";
-            // row.target = "<del contenteditable=false>" + editorHTML.innerHTML.replace(/(?<!<del[^>]*.*?) (?![^>]*?<\/del>)/g, "&nbsp;") + "</del> ";
 
             // Convert img tags to alt values
             const updatedHTML = convertImgToAlt(editorHTML.innerHTML);
@@ -1083,20 +1028,12 @@ const clearAllTranslation = (state: IAppState, action: IAction) => {
             row.target = "";
             row.state = "";
           }
-          // editorHTML.innerHTML = '<span contenteditable class="editorjs"></span>';
-          // editorHTML.innerHTML = ' ';
           row.tStatusType = "";
           row.tStatusValue = "";
-          // row.target = "";
           row.isConfirmed = false;
-
-
-          // rowsToSave.push(row);
         }
       }
     });
-
-    // saveSegment(rowsToSave);
 
     if (state.hitClearAllSegments === 1) {
       state.hitClearAllSegments = 2;
@@ -1141,9 +1078,6 @@ const translationMatches = (state: IAppState, action: IAction) => {
           const parser = new DOMParser();
           const doc1 = parser.parseFromString(convertImgToAlt(formattedText), 'text/html');
           const bodyHTML = doc1.body.innerHTML.replace(/<meta[^>]*>/g, ''); // remove meta
-          // const cleanText = markXMLTags(doc1.body.textContent?.replace(/<\/?(\S+?)>/g, match =>
-          //   match.replace(/</g, '&lt;').replace(/>/g, '&gt;')
-          // )) || '';
           const cleanText = markXMLTags(bodyHTML) || '';
 
           if (isTrackChanges) {
@@ -1653,9 +1587,6 @@ const processDelTags = (element: HTMLElement, accept: boolean, state: IAppState,
           }
         });
       }
-
-
-
     }
   });
 
@@ -1712,11 +1643,6 @@ const handleTrackChanges = (row: any, shouldAccept: boolean, state: IAppState, i
   const updatedSegment = removeDelClassDivs(tempDiv?.innerHTML);
   return updatedSegment;
 }
-
-// const removeSpanTags = (html: any) => {
-//   // Use a regular expression to remove all <span> tags and their content
-//   return html.replace(/<\/?span[^>]*>/gi, '');
-// };
 
 const removeSpanTags = (html: string) => {
   // 1. Temporarily protect allowed spans
@@ -1864,31 +1790,6 @@ const setSegmentId = (state: IAppState, action: IAction) => {
   return { ...state, segmentId: data };
 }
 
-// const setSelectedSegment = (state: IAppState, action: IAction) => {
-
-//   const id = action.payload[0];
-//   const key = action.payload[1];
-//   const filters: any = state.segmentFilters;
-//   const isAnyFilterTrue = Object.values(filters).some(value => value === true);
-
-//   if (isAnyFilterTrue) {
-//     state.selectedKey = parseInt(key);
-//   }
-//   state.selected = parseInt(id);
-//   let r: any = state.data.find((item: any) => item.id === parseInt(id));
-//   if (r) {
-//     state.selectedRow = r;
-//     // if (state.selectedSegments.length < 2) {
-//     //   state.selectedSegments = [r]
-//     // }
-//     // else{
-//     state.selectedSegments = [r]
-//     // }
-//   }
-
-//   return { ...state };
-// }
-
 const setUpdatedSegment = (state: IAppState, action: IAction) => {
 
   if (action.payload?.id && action.payload?.key) {
@@ -1906,11 +1807,6 @@ const setTrackTM = (state: IAppState, action: IAction) => {
 
   return { ...state };
 }
-
-// const setMultipleSelection = (state: IAppState, action: IAction) => {
-//   state.selectedSegments = action.payload;
-//   return { ...state };
-// }
 
 const updatePropagation = (state: IAppState, action: IAction) => {
   const rowId = action.payload;
@@ -1943,9 +1839,6 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
       }
     }
   })
-  // setSelectedSegment(state, { type: 'SET_SELECTED', payload: [rowId, rowKey] });
-
-  // handleSelect({ id: rowId, key: rowKey, data: state.data, segmentFilters: state.segmentFilters });
 
   return { ...state };
 }
@@ -1999,9 +1892,6 @@ const convertData = (state: IAppState, action: IAction) => {
   return {
     ...state,
     data: data,
-    // selected: data.find((row: any) => row.id === state.updatedSegment.id)?.id || data[0]?.id,
-    // selectedRow: data.find((row: any) => row.id === state.updatedSegment.id) || data[0],
-    // selectedSegments: [data.find((row: any) => row.id === state.updatedSegment.id) || data[0]],
     selectedSegments: [],
     pagination: pagination,
     searchCounts: action.searchCounts,
@@ -2047,155 +1937,142 @@ const handleFormat = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const setNotifications = (state: IAppState, action: IAction) => {
+  const { type, status } = action.payload;
+  if (type === "TM") {
+    state.notifications.translation = status;
+  } else if (type === "QL") {
+    state.notifications.queryLog = status;
+  } else {
+    state.notifications.reference = status;
+  }
+  return { ...state };
+}
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
-    case "CONVERT_DATA":
-      return convertData(state, action);
-    case "EMPTY_DATA":
-      return {
-        ...state,
-        data: [],
-      };
-    case "CONFIRM_DATA":
-      return confirmData(state, action);
-    case "CONFIRM_BIT_UPDATE":
-      return confirmBitUpdate(state, action);
     case "ADD_HISTORY":
       return addHisotry(state, action);
-    case "SET_HISTORY":
-      return setHisotry(state, action);
-    case "RESET_HISTORY":
-      return {
-        ...state,
-        undoHistory: [],
-        redoHistory: [],
-      };
-    case "SET_FONT_SIZE":
-      return setFontSize(state, action.payload);
-    case "UNDO":
-      return undo(state, action);
-    case "REDO":
-      return redo(state, action);
-    case "SHOW_CODE":
-      return showCode(state, action);
-    // case "WHITE_SPACES":
-    // return showWhiteSpace(state);
-    // return state;
-    case "FORMATTER":
-      return handleFormat(state, action);
+    case "ADD_NEW_TERM":
+      return addNewTerm(state, action);
     case "BOLD":
       return boldText(state);
-    case "COPY":
-      return copySourceToTarget(state, action);
-    case "HANDLE_PROPAGATION":
-      return handleIsPropagation(state, action);
-    case "COPY_ALL":
-      return copyAllSourceToTarget(state, action);
-    case "COPY_ALL_PAGES":
-      return copyAllPagesSourceToTarget(state, action);
-    case "PRE_TRANSLATION_ALL_PAGES":
-      return preTranslationAllPagesSourceToTarget(state, action);
-    case "MACHINE_TRANSLATION":
-      return editorMachineTranslation(state, action);
-    case "MACHINE_TRANSLATION_ALL_PAGES":
-      return applyMachineTranslationOnAllPages(state, action);
     case "CLEAR":
       return clearTranslation(state, action);
     case "CLEAR_ALL":
       return clearAllTranslation(state, action);
-    case "TM":
-      return translationMatches(state, action);
-    case "TOGGLE_CONCORDANCE":
-      return toggleConcordSearch(state, action);
-    case "CONCORDANCE_SEARCH":
-      return concordanceSearch(state, action);
+    case "CONFIRM_BIT_UPDATE":
+      return confirmBitUpdate(state, action);
+    case "CONFIRM_DATA":
+      return confirmData(state, action);
     case "CONCORDANCE_REPLACE":
       return concordanceReplace(state, action);
-    case "ADD_NEW_TERM":
-      return addNewTerm(state, action);
-    case "SELECTED":
-      return setSelected(state, action);
-    case "FILTERS":
-      return setFilters(state, action);
-    case "QUERY_EXECUTE_FILTERS":
-      return setQueryExecutionFilters(state, action);
-    case "SELECTED_SERVICE":
-      return setSelectedService(state, action);
-    case "SELECTED_LANGUAGE":
-      return setSelectedLanguage(state, action);
-    case "SELECTED_FILE":
-      return setSelectedFile(state, action);
+    case "CONCORDANCE_SEARCH":
+      return concordanceSearch(state, action);
+    case "CONVERT_DATA":
+      return convertData(state, action);
+    case "COPY":
+      return copySourceToTarget(state, action);
+    case "COPY_ALL":
+      return copyAllSourceToTarget(state, action);
+    case "COPY_ALL_PAGES":
+      return copyAllPagesSourceToTarget(state, action);
     case "COPY_TRANSLATION_DATA_DATA":
       return copyTranslationDataToData(state, action);
+    case "DEFAULT_SELECTION":
+      return setDefaultSelection(state, action);
+    case "EMPTY_DATA":
+      return { ...state, data: [], };
+    case "FILTERS":
+      return setFilters(state, action);
+    case "FORMATTER":
+      return handleFormat(state, action);
+    case "HANDLE_PROPAGATION":
+      return handleIsPropagation(state, action);
     case "HANDLE_TRACK_CHANGES":
       return acceptRejectTrackChanges(state, action);
-    case "SEARCH_HIT_FILTERS":
-      return setHitSearchFilters(state, action);
-    case "SET_TRANSLATION_DATA_LOADING":
-      return setTranslationDataLoading(state, action);
+    case "MACHINE_TRANSLATION":
+      return editorMachineTranslation(state, action);
+    case "MACHINE_TRANSLATION_ALL_PAGES":
+      return applyMachineTranslationOnAllPages(state, action);
+    case "MTPE_SERVICE":
+      return { ...state, mtpeService: action.payload, };
+    case "PRE_TRANSLATION_ALL_PAGES":
+      return preTranslationAllPagesSourceToTarget(state, action);
+    case "QUERY_EXECUTE_FILTERS":
+      return setQueryExecutionFilters(state, action);
+    case "REDO":
+      return redo(state, action);
     case "REPLACE":
       return setExpandReplace(state, action);
+    case "RESET_HISTORY":
+      return { ...state, undoHistory: [], redoHistory: [], };
+    case "RESET_IGNORE_SCROLL":
+      return { ...state, ignoreScroll: 0 };
     case "SEARCH":
       return setExpandSearch(state, action);
-    case "UPDATE_TRANSLATION_DATA":
-      return updateTranslationData(state, action);
-
-    case "UPDATE_TRANSLATION_DATA_TAGS":
-      return updateTranslationDataTags(state, action);
-
-    case "UPDATE_LOCK_STATUS":
-      return updateLockStatus(state, action);
-    case "UPDATE_STATE":
-      return updateSegmentState(state, action);
-
-    case "UPDATE_PROPAGATION":
-      return updatePropagation(state, action);
-    case "RESET_IGNORE_SCROLL":
-      return {
-        ...state,
-        ignoreScroll: 0
-      };
+    case "SEARCH_HIT_FILTERS":
+      return setHitSearchFilters(state, action);
+    case "SELECTED":
+      return setSelected(state, action);
+    case "SELECTED_FILE":
+      return setSelectedFile(state, action);
+    case "SELECTED_LANGUAGE":
+      return setSelectedLanguage(state, action);
+    case "SELECTED_SERVICE":
+      return setSelectedService(state, action);
+    case "SET_ACTION_STATE_CHANGED":
+      return setActionStateChanged(state, action);
+    case "SET_CURRENT_USER":
+      return setCurrentUser(state, action);
+    case "SET_DRAFT":
+      return setDraft(state, action);
+    case "SET_FONT_SIZE":
+      return setFontSize(state, action.payload);
+    case "SET_HISTORY":
+      return setHisotry(state, action);
+    case "SET_HIDE_DELETED_CONTENT":
+      return { ...state, hideDeletedContent: action.payload };
+    case "SET_NOTIFICATIONS":
+      return setNotifications(state, action);
+    case "SET_PROJECT_SETTINGS":
+      return setProjectSettings(state, action);
     case "SET_QA_REPORT":
       return setQAReport(state, action);
     case "SET_SEGMENT_FILTERS":
       return setSegmentFilters(state, action);
-    case "SET_CURRENT_USER":
-      return setCurrentUser(state, action);
-    case "SET_PROJECT_SETTINGS":
-      return setProjectSettings(state, action);
-    case "SET_ACTION_STATE_CHANGED":
-      return setActionStateChanged(state, action);
-    case "UNSET_SELECTED":
-      return unsetSelection(state, action);
-    case "SET_DRAFT":
-      return setDraft(state, action);
     case "SET_SEGMENT_ID":
       return setSegmentId(state, action);
-    // case "SET_SELECTED":
-    //   return setSelectedSegment(state, action);
-    // case "MULTIPLE_SELECTION":
-    //   return setMultipleSelection(state, action);
-    case "TM_TRACK":
-      return setTrackTM(state, action);
-    case "DEFAULT_SELECTION":
-      return setDefaultSelection(state, action);
-    case "TAG_DROPPED":
-      return handleTagDropped(state, action);
-    case "UPDATE_HISTORY":
-      return {
-        ...state,
-        hitHistory: !state.hitHistory
-      }
+    case "SET_TRANSLATION_DATA_LOADING":
+      return setTranslationDataLoading(state, action);
     case "SET_UPDATED_SEGMENT":
       return setUpdatedSegment(state, action);
-
-    case "MTPE_SERVICE":
-      return {
-        ...state,
-        mtpeService: action.payload,
-      };
-    case "SET_HIDE_DELETED_CONTENT":
-      return { ...state, hideDeletedContent: action.payload };
+    case "SHOW_CODE":
+      return showCode(state, action);
+    case "TAG_DROPPED":
+      return handleTagDropped(state, action);
+    case "TM":
+      return translationMatches(state, action);
+    case "TM_TRACK":
+      return setTrackTM(state, action);
+    case "TOGGLE_CONCORDANCE":
+      return toggleConcordSearch(state, action);
+    case "UNDO":
+      return undo(state, action);
+    case "UNSET_SELECTED":
+      return unsetSelection(state, action);
+    case "UPDATE_HISTORY":
+      return { ...state, hitHistory: !state.hitHistory }
+    case "UPDATE_LOCK_STATUS":
+      return updateLockStatus(state, action);
+    case "UPDATE_PROPAGATION":
+      return updatePropagation(state, action);
+    case "UPDATE_STATE":
+      return updateSegmentState(state, action);
+    case "UPDATE_TRANSLATION_DATA":
+      return updateTranslationData(state, action);
+    case "UPDATE_TRANSLATION_DATA_TAGS":
+      return updateTranslationDataTags(state, action);
 
     default:
       return state;
