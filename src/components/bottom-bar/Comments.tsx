@@ -103,6 +103,7 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
                 });
             }
             setComments(dataRows);
+            appDispatch({ type: 'SET_NOTIFICATIONS', payload: { type: "REF", status: dataRows.length > 0 } });
         }
     }, [data])
 
