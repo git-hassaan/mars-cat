@@ -1677,6 +1677,10 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         let redoFound = lastRedoH && lastRedoH.history === rowHTML;
         let undoFound = lastUndoH && lastUndoH.history === rowHTML;
 
+        // Optional: skip history if input is purely English during composition
+        const isChinese = /[\u4e00-\u9fff]/.test(rowHTML);
+        if (!isChinese && navigator.language.startsWith("zh")) return;
+
         if (!redoFound && !undoFound) {
 
           appDispatch({
