@@ -44,6 +44,8 @@ const VirtualizedTable = ({
 
     const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
 
+    const [isComposing, setIsComposing] = useState(false);
+
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
         return urlSearchParams.get(parameterName);
@@ -882,6 +884,16 @@ const VirtualizedTable = ({
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                         }}
 
+                                                        onCompositionStart={() => { setIsComposing(true); }}
+                                                        onCompositionEnd={(e) => {
+                                                            setIsComposing(false);
+                                                            // Get the finalized input
+                                                            const finalizedInput = e.currentTarget.innerHTML;
+
+                                                            // Only add history after composition ends
+                                                            handleInput({ target: { innerHTML: finalizedInput } }, row);
+                                                        }}
+
                                                         onDragStart={(e) => {
                                                             localStorage.setItem('dragRowId', row.id);
                                                         }}
@@ -948,7 +960,10 @@ const VirtualizedTable = ({
                                                             if (row.state !== "draft") {
                                                                 checkDraft(row);
                                                             }
-                                                            handleInput(e, row);
+
+                                                            if (!isComposing) {
+                                                                handleInput(e, row);
+                                                            }
                                                         }}
 
                                                         onBeforeInput={(e: any) => {
