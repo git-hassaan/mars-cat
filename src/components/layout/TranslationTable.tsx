@@ -2266,7 +2266,8 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // This function will allow tags and text to drop into the translation
   const handleDrop = (event: any, row: any) => {
     if (!row.isLocked) {
-
+      const dropX = event.clientX;
+      const dropY = event.clientY;
       const draggedRowId = localStorage.getItem('dragRowId');
       const draggedSegment = appState.data.find((item: any) => item.id == draggedRowId);
 
@@ -2276,59 +2277,87 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
       setTimeout(() => {
         const dom = document.getElementById('custom-editor' + row.id);
-        const updatedTranslation = renderTags(dom?.innerHTML?.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue) as string, true);
+        const updatedTranslation = renderTags(
+          dom?.innerHTML?.replaceAll(
+            /<img\s+alt="(.*?)"[^>]*>/g,
+            (_: any, altValue: any) => altValue
+          ) as string,
+          true
+        );
 
-        // To also update the row from which the text was dragged
         if (draggedSegment && !draggedSegment.isLocked) {
           appDispatch({
             type: "UPDATE_TRANSLATION_DATA",
             payload: {
               id: draggedSegment.id,
               target: draggedSegment.target,
-              tStatusType: draggedSegment.tStatusType === "TM" ? "cTM"
-                : draggedSegment.tStatusType === "MT" ? 'cMT'
-                  : draggedSegment.tStatusType,
+              tStatusType:
+                draggedSegment.tStatusType === "TM"
+                  ? "cTM"
+                  : draggedSegment.tStatusType === "MT"
+                    ? "cMT"
+                    : draggedSegment.tStatusType,
               tStatusValue: draggedSegment.tStatusValue,
               isStateUpdated: true,
             },
           });
         }
+
         handleInput(event, row);
-        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters });
-        appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation } });
+        handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters, });
+        appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation }, });
         onSaveSegments(row, 1);
-
-        // Select the dropped text after renrender
-        setTimeout(() => {
-          if (actionState.trackChanges) {
+        if (actionState.trackChanges) {
+          setTimeout(() => {
             const editor = document.getElementById('custom-editor' + row.id);
-            const dropped = editor?.querySelector('.dropped-temp');
-            if (dropped) {
-              const selRange = document.createRange();
-              selRange.setStartAfter(dropped);
-              selRange.collapse(true); // move caret after node
+            const dropped: any = editor?.querySelector('.dropped-temp');
+            const selRange = document.createRange();
 
-              const sel = window.getSelection();
-              sel?.removeAllRanges();
-              sel?.addRange(selRange);
+            selRange.setStartAfter(dropped);
+            selRange.collapse(true);
 
-              dropped.removeAttribute('class');
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(selRange);
 
-              if (dropped.tagName === 'SPAN') {
-                const parent: any = dropped.parentNode;
-                while (dropped.firstChild) {
-                  parent.insertBefore(dropped.firstChild, dropped);
-                }
-                parent.removeChild(dropped);
+            dropped.removeAttribute('class');
+
+            if (dropped.tagName === 'SPAN') {
+              const parent: any = dropped.parentNode;
+              while (dropped.firstChild) {
+                parent.insertBefore(dropped.firstChild, dropped);
               }
+              parent.removeChild(dropped);
             }
-          }
-        }, 0);
+          }, 0);
 
-      }, 500);
+        } else {
+          setTimeout(() => {
+            // drop from another row (no .dropped-temp available)
+            const sel = window.getSelection();
+            const range =
+              document.caretRangeFromPoint?.(dropX, dropY) ||
+              (document as any).caretPositionFromPoint?.(dropX, dropY);
 
+            if (range) {
+              const fixedRange = document.createRange();
+              if ("offsetNode" in range) {
+                fixedRange.setStart(range.offsetNode, range.offset);
+              } else {
+                fixedRange.setStart(range.startContainer, range.startOffset);
+              }
+              fixedRange.collapse(true);
+              sel?.removeAllRanges();
+              sel?.addRange(fixedRange);
+            }
+          }, 300);
+        }
+      }, 300);
     }
   };
+
+
+
 
   const getCursorPosition = (e: any) => {
     let sel = document.getSelection();
