@@ -331,6 +331,7 @@ export const trackChanges = (evt) => {
             } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
                 span.appendChild(stringToNodes(renderTags(tagSource, true)));
+                console.log("span: ", span)
                 range.insertNode(span);
             } else {
                 if (evt.inputType === 'insertFromDrop') {

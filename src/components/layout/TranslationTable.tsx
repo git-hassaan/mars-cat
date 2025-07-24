@@ -2324,14 +2324,13 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
               sel?.addRange(selRange);
 
               dropped.removeAttribute('class');
-
-              if (dropped.tagName === 'SPAN') {
-                const parent: any = dropped.parentNode;
-                while (dropped.firstChild) {
-                  parent.insertBefore(dropped.firstChild, dropped);
-                }
-                parent.removeChild(dropped);
-              }
+              // if (dropped.tagName === 'SPAN') {
+              //   const parent: any = dropped.parentNode;
+              //   while (dropped.firstChild) {
+              //     parent.insertBefore(dropped.firstChild, dropped);
+              //   }
+              //   parent.removeChild(dropped);
+              // }
             }
           }, 0);
 
