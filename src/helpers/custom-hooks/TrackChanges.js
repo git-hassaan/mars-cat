@@ -318,19 +318,22 @@ export const trackChanges = (evt) => {
         // 如果在ins里面, 这直接插入文本
         if (mark.parentElement.nodeName === "INS") {
             // if tag is dropped inside <ins> as image source
+            // Temp span to mark drop position; removed right after drop
+            const span = document.createElement('span');
+            span.className = 'dropped-temp';
+
             if (evt.inputType === 'insertFromDrop' && isImageSource(tagSource)) {
                 const imgElement = document.createElement("img");
                 imgElement.alt = getImageAlt(tagSource);
                 imgElement.src = tagSource;
-                imgElement.classList.add('dropped-temp');
-                range.insertNode(imgElement);
+                span.appendChild(imgElement);
+                range.insertNode(span);
             } else if (evt.inputType === 'insertFromDrop' && isTag(tagSource)) {
                 // if tag is dropped inside <ins> as alt value i.e. {1:}
-                range.insertNode(stringToNodes(renderTags(tagSource, true)));
+                span.appendChild(stringToNodes(renderTags(tagSource, true)));
+                range.insertNode(span);
             } else {
                 if (evt.inputType === 'insertFromDrop') {
-                    const span = document.createElement('span');
-                    span.className = 'dropped-temp';
                     span.textContent = _data;
                     range.insertNode(span);
                 } else {

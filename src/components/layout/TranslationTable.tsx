@@ -2309,25 +2309,25 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         onSaveSegments(row, 1);
         if (actionState.trackChanges) {
           setTimeout(() => {
-            const editor = document.getElementById('custom-editor' + row.id);
-            const dropped: any = editor?.querySelector('.dropped-temp');
-            const selRange = document.createRange();
+            const dropped: any = dom?.querySelector('.dropped-temp');
+            if (dropped) {
+              const selRange = document.createRange();
+              selRange.setStartAfter(dropped);
+              selRange.collapse(true);
 
-            selRange.setStartAfter(dropped);
-            selRange.collapse(true);
+              const sel = window.getSelection();
+              sel?.removeAllRanges();
+              sel?.addRange(selRange);
 
-            const sel = window.getSelection();
-            sel?.removeAllRanges();
-            sel?.addRange(selRange);
+              dropped.removeAttribute('class');
 
-            dropped.removeAttribute('class');
-
-            if (dropped.tagName === 'SPAN') {
-              const parent: any = dropped.parentNode;
-              while (dropped.firstChild) {
-                parent.insertBefore(dropped.firstChild, dropped);
+              if (dropped.tagName === 'SPAN') {
+                const parent: any = dropped.parentNode;
+                while (dropped.firstChild) {
+                  parent.insertBefore(dropped.firstChild, dropped);
+                }
+                parent.removeChild(dropped);
               }
-              parent.removeChild(dropped);
             }
           }, 0);
 
