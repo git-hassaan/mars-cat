@@ -2270,8 +2270,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
   // This function will allow tags and text to drop into the translation
   const handleDrop = (event: any, row: any) => {
     if (!row.isLocked) {
-      const dropX = event.clientX;
-      const dropY = event.clientY;
+
       const draggedRowId = localStorage.getItem('dragRowId');
       const draggedSegment = appState.data.find((item: any) => item.id == draggedRowId);
 
@@ -2311,56 +2310,26 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         handleSelect({ id: row.id, key: row.key, data: appState.data, segmentFilters: appState.segmentFilters, });
         appDispatch({ type: 'UPDATE_TRANSLATION_DATA_TAGS', payload: { segment: row, updatedTranslation }, });
         onSaveSegments(row, 1);
-        if (actionState.trackChanges) {
-          setTimeout(() => {
-            const dropped: any = dom?.querySelector('.dropped-temp');
-            if (dropped) {
-              const selRange = document.createRange();
-              selRange.setStartAfter(dropped);
-              selRange.collapse(true);
 
-              const sel = window.getSelection();
-              sel?.removeAllRanges();
-              sel?.addRange(selRange);
+        // Reset cursor position after drop
+        setTimeout(() => {
+          const dropped: any = dom?.querySelector('.dropped-temp');
+          if (dropped) {
+            const selRange = document.createRange();
+            selRange.setStartAfter(dropped);
+            selRange.collapse(true);
 
-              dropped.removeAttribute('class');
-              // if (dropped.tagName === 'SPAN') {
-              //   const parent: any = dropped.parentNode;
-              //   while (dropped.firstChild) {
-              //     parent.insertBefore(dropped.firstChild, dropped);
-              //   }
-              //   parent.removeChild(dropped);
-              // }
-            }
-          }, 0);
-
-        } else {
-          setTimeout(() => {
-            // drop from another row (no .dropped-temp available)
             const sel = window.getSelection();
-            const range =
-              document.caretRangeFromPoint?.(dropX, dropY) ||
-              (document as any).caretPositionFromPoint?.(dropX, dropY);
+            sel?.removeAllRanges();
+            sel?.addRange(selRange);
 
-            if (range) {
-              const fixedRange = document.createRange();
-              if ("offsetNode" in range) {
-                fixedRange.setStart(range.offsetNode, range.offset);
-              } else {
-                fixedRange.setStart(range.startContainer, range.startOffset);
-              }
-              fixedRange.collapse(true);
-              sel?.removeAllRanges();
-              sel?.addRange(fixedRange);
-            }
-          }, 300);
-        }
+            dropped.removeAttribute('class');
+          }
+        }, 0);
+
       }, 300);
     }
   };
-
-
-
 
   const getCursorPosition = (e: any) => {
     let sel = document.getSelection();

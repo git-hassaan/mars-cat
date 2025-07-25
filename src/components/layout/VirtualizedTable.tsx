@@ -13,6 +13,7 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
+import { handleDropCustom } from "./HandleDropCustom";
 
 // Custom Functions 
 
@@ -45,6 +46,7 @@ const VirtualizedTable = ({
     const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
 
     const [isComposing, setIsComposing] = useState(false);
+    const [dragSelectionRange, setDragSelectionRange]: any = useState();
 
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
@@ -896,9 +898,20 @@ const VirtualizedTable = ({
 
                                                         onDragStart={(e) => {
                                                             localStorage.setItem('dragRowId', row.id);
+                                                            const selection = window.getSelection();
+                                                            if (selection && !selection.isCollapsed) {
+                                                                setDragSelectionRange(selection.getRangeAt(0).cloneRange());
+                                                            }
                                                         }}
+
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
-                                                        onDrop={(e) => handleDrop(e, row)}
+                                                        onDrop={(e: any) => {
+                                                            if (!actionState.trackChanges) {
+                                                                e.preventDefault();
+                                                                handleDropCustom({ e, dragSelectionRange, setDragSelectionRange })
+                                                            }
+                                                            handleDrop(e, row)
+                                                        }}
 
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
