@@ -808,7 +808,7 @@ const VirtualizedTable = ({
                                                                     </LightTooltip>
                                                                 ) : (
                                                                     row.tStatusType === 'MT' || row.tStatusType === 'cMT' ? (
-                                                                        <LightTooltip placement="bottom" title={headerData && headerData.engines.filter((itm: any) => (itm.sl == headerData?.sl?.code && itm.tl == appState.selectedLanguage))?.find((itm: any) => itm.engines.length > 0)?.engines[0]}>
+                                                                        <LightTooltip placement="bottom" title={row?.tStatusValue && JSON.parse(row?.tStatusValue)?.from}>
                                                                             <div>
                                                                                 {GetIcon(classes, row?.tStatusType, row?.tStatusValue)}
                                                                             </div>
