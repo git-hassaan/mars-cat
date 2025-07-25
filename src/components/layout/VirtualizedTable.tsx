@@ -13,9 +13,8 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
-import { handleDropCustom } from "./HandleDropCustom";
-
-// Custom Functions 
+import { handleDrop } from "src/helpers/custom-hooks/HandleDrop";
+import { handleDropAfter } from "src/helpers/custom-hooks/HandleDropAfter";
 
 const VirtualizedTable = ({
     translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
@@ -25,7 +24,7 @@ const VirtualizedTable = ({
     setNotConfirmed, headerData, setMTAlert, changeTab, setTempPage, checkDraft, handleInput,
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
-    handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons, setIsNumber,
+    handleTargetClick, handleIconClick, check_apply_lock, HandleFormatButtons, setIsNumber,
     expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber,
     skipNextFocusUpdate, setSkipNextFocusUpdate }: any) => {
 
@@ -571,7 +570,6 @@ const VirtualizedTable = ({
         return null;
     }
 
-
     return (
         <div
             id="virtualized-table"
@@ -908,9 +906,9 @@ const VirtualizedTable = ({
                                                         onDrop={(e: any) => {
                                                             if (!actionState.trackChanges) {
                                                                 e.preventDefault();
-                                                                handleDropCustom({ e, dragSelectionRange, setDragSelectionRange })
+                                                                handleDrop({ e, dragSelectionRange, setDragSelectionRange })
                                                             }
-                                                            handleDrop(e, row)
+                                                            handleDropAfter({ event: e, row, appState, appDispatch, handleInput, handleSelect, onSaveSegments })
                                                         }}
 
                                                         onKeyDown={(e: any) => {
