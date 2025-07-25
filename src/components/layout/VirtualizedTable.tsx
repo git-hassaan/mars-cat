@@ -13,8 +13,8 @@ import * as Icons from "src/material-ui";
 import CustomNoRowsOverlay from "../bottom-bar/CustomNoRowsOverlay";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import { flushSync } from "react-dom";
-
-// Custom Functions 
+import { handleDrop } from "src/helpers/custom-hooks/HandleDrop";
+import { handleDropAfter } from "src/helpers/custom-hooks/HandleDropAfter";
 
 const VirtualizedTable = ({
     translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
@@ -24,7 +24,7 @@ const VirtualizedTable = ({
     setNotConfirmed, headerData, setMTAlert, changeTab, setTempPage, checkDraft, handleInput,
     containerRef, setLock, handlePasteText, handleFocusStatusCell, multipleSelection, preventInput,
     getSegmentTitle, handleContextMenu, handleFocusInfo, handleFocusRowId, handleFocusSource,
-    handleTargetClick, handleIconClick, handleDrop, check_apply_lock, HandleFormatButtons, setIsNumber,
+    handleTargetClick, handleIconClick, check_apply_lock, HandleFormatButtons, setIsNumber,
     expanded, setValue, setTargetValue, renderLock, setIsLocked, toggleTabs, setToggleTabs, handleBeforeInput, isNumber,
     skipNextFocusUpdate, setSkipNextFocusUpdate }: any) => {
 
@@ -45,6 +45,7 @@ const VirtualizedTable = ({
     const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
 
     const [isComposing, setIsComposing] = useState(false);
+    const [dragSelectionRange, setDragSelectionRange]: any = useState();
 
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
@@ -569,7 +570,6 @@ const VirtualizedTable = ({
         return null;
     }
 
-
     return (
         <div
             id="virtualized-table"
@@ -896,9 +896,20 @@ const VirtualizedTable = ({
 
                                                         onDragStart={(e) => {
                                                             localStorage.setItem('dragRowId', row.id);
+                                                            const selection = window.getSelection();
+                                                            if (selection && !selection.isCollapsed) {
+                                                                setDragSelectionRange(selection.getRangeAt(0).cloneRange());
+                                                            }
                                                         }}
+
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
-                                                        onDrop={(e) => handleDrop(e, row)}
+                                                        onDrop={(e: any) => {
+                                                            if (!actionState.trackChanges) {
+                                                                e.preventDefault();
+                                                                handleDrop({ e, dragSelectionRange, setDragSelectionRange })
+                                                            }
+                                                            handleDropAfter({ event: e, row, appState, appDispatch, handleInput, handleSelect, onSaveSegments })
+                                                        }}
 
                                                         onKeyDown={(e: any) => {
                                                             handleTrackChange(e, row.id); setLastFocusedRow(row.id);
