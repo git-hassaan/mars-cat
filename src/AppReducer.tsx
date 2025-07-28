@@ -1,7 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
-
+import { getSavedCaretRange, insertHtmlAtCaret } from "./helpers/custom-hooks/handleCursorPosition";
 interface IAction {
   type: string;
   payload: any;
@@ -1090,10 +1090,26 @@ const translationMatches = (state: IAppState, action: IAction) => {
           }
 
         } else if (from === "TB") {
+          // if (doc) {
+          //   doc.innerHTML = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
+          //   row.target = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
+          // } 
+
           if (doc) {
-            doc.innerHTML = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
-            row.target = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
-          } else {
+            const htmlToInsert = isTrackChanges
+              ? `<ins>${renderTags(text, true)}</ins>`
+              : renderTags(text, true);
+
+            const savedRange = getSavedCaretRange();
+
+            // Focus back on the doc before inserting
+            doc.focus();
+
+            insertHtmlAtCaret(htmlToInsert, savedRange);
+
+            row.target = doc.innerHTML;
+          }
+          else {
             row.target = isTrackChanges ? row.target + `<ins>${renderTags(text, true)}</ins>` : row.target + renderTags(text, true);
           }
         }
