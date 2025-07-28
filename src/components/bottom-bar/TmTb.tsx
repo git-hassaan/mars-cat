@@ -369,7 +369,32 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
         setShowConfirm(false);
     }
 
+    const renderCustomTags = (text: string): string => {
+        return text.replace(/\{([bius^_]+):\}(.*?)\{:\1\}/g, (_, tags, content) => {
+            const tagMap: Record<string, string> = {
+                b: 'strong',
+                i: 'em',
+                u: 'u',
+                s: 's',
+                '^': 'sup',
+                '_': 'sub',
+            };
+
+            // Build nested HTML
+            let result = content;
+            for (const tag of [...tags].reverse()) {
+                const htmlTag = tagMap[tag];
+                if (htmlTag) {
+                    result = `<${htmlTag}>${result}</${htmlTag}>`;
+                }
+            }
+            return result;
+        });
+    };
+
     const markDifferencesInTM = (text: any, originalText: any) => {
+
+
 
         const normalizedText = text.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
         const normalizedOriginalText = originalText.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
@@ -538,7 +563,14 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                                                                                     <div
                                                                                                         className={classes.sourceText}
                                                                                                         dangerouslySetInnerHTML={{
-                                                                                                            __html: renderTags(markXMLTags(markDifferencesInTM(row.sourceText, row.originalText)), headerData?.sl?.code),
+                                                                                                            __html: renderTags(
+                                                                                                                renderCustomTags(
+                                                                                                                    markXMLTags(
+                                                                                                                        markDifferencesInTM(row.sourceText, row.originalText)
+                                                                                                                    )
+                                                                                                                ),
+                                                                                                                headerData?.sl?.code
+                                                                                                            ),
                                                                                                         }}
                                                                                                     />
                                                                                                 </Typography>
