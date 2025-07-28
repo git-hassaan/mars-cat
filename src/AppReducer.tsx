@@ -1892,6 +1892,7 @@ const convertData = (state: IAppState, action: IAction) => {
 
       const updatedSource = renderCustomTags(rawSource);
 
+      const updatedtarget = renderCustomTags(segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'));
 
       let segments_data = {
         id: segments?.sSegmentId,
@@ -1900,7 +1901,7 @@ const convertData = (state: IAppState, action: IAction) => {
         isPropagationOn: segments.isPropagationOn,
         source: updatedSource,
         sourcePlain: segments.sourcePlain,
-        target: segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'),
+        target: updatedtarget,
         state: segments.state,
         isLocked: segments.isLocked,
         tSegmentId: segments.tSegmentId,
