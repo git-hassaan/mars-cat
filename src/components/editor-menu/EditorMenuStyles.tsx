@@ -6,7 +6,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             backgroundColor: '#F2F2F2',
             padding: '12px 16px',
             borderRadius: '5px',
-            width: '75px'
+            width: '75px',
         },
         rowButton: {
             display: 'flex',
@@ -162,7 +162,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             border: 'none',
             boxShadow: 'none',
             '&:hover': {
-                // backgroundColor: 'transparent',
+                backgroundColor: 'transparent',
                 boxShadow: 'none',
                 border: 'none',
             },
@@ -173,16 +173,14 @@ export const useStyles = makeStyles((theme: Theme) =>
         secondBtn: {
             padding: '10px 10px 10px 0px'
         },
+
         activeBtn: {
             color: '#f77d3d',
-            '& svg': {
-                color: '#f77d3d',
-            },
-            '& path': {
-                color: '#f77d3d',
+            '& svg:not(.ignore-fill) path': {
                 fill: '#f77d3d',
-            }
+            },
         },
+
         iconBtn: {
             fontSize: '12px',
         },

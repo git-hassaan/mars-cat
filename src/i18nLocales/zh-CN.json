@@ -65,7 +65,7 @@
         "next": "cn-Redo",
         "clear": "cn-Clear",
         "undoLastAction": "cn-Undo last action",
-        "redoLastAction": "cn-Redo the last action",
+        "redoLastAction": "cn-Redo last action",
         "confirmSegment": "cn-Confirm Segment (Ctrl+Enter)",
         "confirmSegOfCurPage": "cn-Confirm Segments of Current Page",
         "copySourceTargetShort": "cn-Copy Source to Target (Ctrl+I)",
@@ -110,7 +110,11 @@
         "areYouSureClearAll": "cn-Are you sure you want to clear all translations?",
         "areYouSureCopyAll": "cn-Are you sure you want to copy all source segments?",
         "searchTranslation": "cn-Search Translation",
-        "replaceTranslation": "cn-Replace Translation"
+        "replaceTranslation": "cn-Replace Translation",
+        "lockSelectedSegments": "cn-Lock Selected Segments",
+        "unlockSelectedSegments": "cn-Unock Selected Segments",
+        "acceptChanges": "cn-Accept Track Changes",
+        "rejectChanges": "cn-Reject Track Changes"
     },
     "verify": {
         "listOfChecks": "cn-List of checks",

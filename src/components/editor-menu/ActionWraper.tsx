@@ -818,8 +818,39 @@ const ActionWraper = ({
           !(item.type === "MACHINE_TRANSLATION") && (
             <Box sx={{ width: '100%' }} key={index}>
               <Button
+                disabled={appState.selectedService.isAssigned == 0
+                  || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
+                  || (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0))
+                  || (item.type === "UNDO" && (appState.undoHistory.length === 0))
+                  || (item.type === "LOCK" && selectedObj?.selectedSegments?.every((item: any) => item.isLocked))
+                  || (item.type === "UNLOCK" && selectedObj?.selectedSegments?.every((item: any) => !item.isLocked))
+                  || (item.type === "REDO" && appState.redoHistory.length === 0) ? true : false
+                || (item.type === "REPLACE" && (!appState.expandSearch))
+                }
                 disableRipple
-                className={classes.singleBtn}
+                className={`
+                  ${classes.singleBtn}
+                    ${item.type === "WHITE_SPACES" &&
+                    actionState.showWhiteSpace
+                    ? classes.activeBtn
+                    : ""
+                  }
+                    ${item.type === "TRACK" &&
+                    actionState.trackChanges
+                    ? classes.activeBtn
+                    : ""
+                  }
+                    ${item.type === "REPLACE" &&
+                    appState.expandReplace && appState.expandSearch
+                    ? classes.activeBtn
+                    : ""
+                  }
+                    ${item.type === "SEARCH" &&
+                    appState.expandSearch
+                    ? classes.activeBtn
+                    : ""
+                  }
+                    `}
                 style={{ padding: item.type === "SPLIT" ? '6px 3px 6px 10px' : item.type === "MERGE" ? '6px 10px 6px 3px' : '6px 10px' }}
                 onClick={(e: React.MouseEvent<HTMLElement>) => handleClick(e, index, item.type)}
               >
@@ -835,6 +866,20 @@ const ActionWraper = ({
                     justifyContent="center"
                     width="100%"
                     className={item.type === "MERGE" || item.type === "SPLIT" || item.type === "VERIFY" ? classes.actionBtn : ''}
+                    style={{
+                      opacity:
+                        appState.selectedService.isAssigned == 0 ||
+                          (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0)) ||
+                          (item.type === "MERGE" && (appState.translationDataLoading || selectedObj?.selected === 0)) ||
+                          (item.type === "UNDO" && appState.undoHistory.length === 0) ||
+                          (item.type === "LOCK" && selectedObj?.selectedSegments?.every((item: any) => item.isLocked)) ||
+                          (item.type === "UNLOCK" && selectedObj?.selectedSegments?.every((item: any) => !item.isLocked)) ||
+                          (item.type === "REDO" && appState.redoHistory.length === 0) ||
+                          (item.type === "REPLACE" && !appState.expandSearch)
+                          ? 0.5
+                          : 1
+                    }}
+
                   >
                     {actionButtons.length === 2 ? (
                       <Box className={classes.rowButton}>
@@ -852,9 +897,9 @@ const ActionWraper = ({
                         <Typography className={classes.buttonLabel}>
                           {t(item.name)}
                         </Typography>
-                        <Box sx={{ display: 'flex' }}>
+                        <Box sx={{ display: 'flex', padding: 5 }}>
                           {item.options && (
-                            <ExpandMoreIcon />
+                            <Icons.ArrowDown className="ignore-fill" />
                           )}
                         </Box>
                       </>

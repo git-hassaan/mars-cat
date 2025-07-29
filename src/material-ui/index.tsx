@@ -94,6 +94,7 @@ export { ReactComponent as FiltersIcon } from 'src/shared/icons/editor-menu/filt
 export { ReactComponent as ArrowIcon } from 'src/shared/icons/editor-menu/arrow.svg';
 export { ReactComponent as SearchIcon } from 'src/shared/icons/editor-menu/search.svg';
 export { ReactComponent as ReplaceIcon } from 'src/shared/icons/editor-menu/replace.svg';
+export { ReactComponent as ArrowDown } from 'src/shared/icons/editor-menu/arrow-down.svg';
 
 
 

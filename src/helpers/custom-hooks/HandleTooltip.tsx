@@ -50,10 +50,22 @@ export const tooltipTitle = (itemType: any) => {
             title = "common.verifyDoc";
             break;
         case "ACCEPT":
-            title = "editorMenu.acceptAndMove";
+            title = "editorMenu.acceptChanges";
             break;
         case "REJECT":
-            title = "editorMenu.rejectAndMove";
+            title = "editorMenu.rejectChanges";
+            break;
+        case "LOCK":
+            title = "editorMenu.lockSelectedSegments";
+            break;
+        case "UNLOCK":
+            title = "editorMenu.unlockSelectedSegments";
+            break;
+        case "ADD_TERM":
+            title = "menu.addNewTerm";
+            break;
+        case "ASK_QUESTION":
+            title = "common.askQuestion";
             break;
         default:
             title = "";
