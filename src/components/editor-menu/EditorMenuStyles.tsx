@@ -2,11 +2,27 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
+        actionBtn: {
+            backgroundColor: '#F2F2F2',
+            padding: '12px 16px',
+            borderRadius: '5px',
+            width: '75px'
+        },
+        rowButton: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'start',
+            // border: '1px solid blue',
+            width: '100%',
+            gap: '4px'
+        },
         actionWrap: {
+            // border: '1px solid red',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             minWidth: 'auto',
-            height: 60,
-            display: 'inline-block',
-            marginRight: 10,
+            height: '90px',
             '& .MuiButtonGroup-grouped': {
                 display: 'flex'
             },
@@ -63,6 +79,28 @@ export const useStyles = makeStyles((theme: Theme) =>
                 },
             }
         },
+        buttonLabel: {
+            display: 'flex',
+            marginTop: 4,
+            fontSize: '14px',
+            color: '#757575'
+        },
+        doubleBtnLabel: {
+            display: 'flex',
+            fontSize: '14px',
+            color: '#757575',
+            marginLeft: "4px"
+        },
+        buttonWithTwoOptions: {
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            '& svg': {
+                fontSize: 20,
+            },
+        },
         actionIcon: {
             fontSize: '14px !important',
             color: '#323232',
@@ -88,26 +126,46 @@ export const useStyles = makeStyles((theme: Theme) =>
         buttonGroup: {
             display: 'flex !important',
             flexWrap: 'wrap',
-            width: 95,
-            padding: 10,
             alignContent: 'center',
             justifyContent: 'center',
             '&>button': {
                 flex: '0 0 33.33%',
-                padding: 3,
+                padding: 1,
                 minWidth: 'auto',
-                height: 25
+                height: 35
             }
+        },
+        pairButtons: {
+            display: 'flex',
+            flexDirection: 'column',
+            // gap: 6,
+            width: '100%',
+            '& > button': {
+                justifyContent: 'space-between',
+                padding: '6px 12px',
+                textAlign: 'left'
+            },
+            '& .MuiButton-outlined': {
+                border: 'none !important'
+            },
         },
         btnGroup: {
             '& .MuiButton-outlined': {
-                padding: '0 !important'
-            }
+                padding: '0 !important',
+
+                border: 'none !important'
+            },
         },
         singleBtn: {
-            minWidth: 'auto !important',
-            // padding: '8px 12px 10px',
-
+            fontSize: '14px',
+            width: '100%',
+            border: 'none',
+            boxShadow: 'none',
+            '&:hover': {
+                // backgroundColor: 'transparent',
+                boxShadow: 'none',
+                border: 'none',
+            },
         },
         firstBtn: {
             padding: '10px 0px 10px 10px'
@@ -203,6 +261,8 @@ export const useStyles = makeStyles((theme: Theme) =>
             opacity: '1 !important',
         },
         sticky: {
+            display: 'flex',
+            alignItems: 'center',
             backgroundColor: '#fff',
             border: '1px solid #9D9D9D',
             borderLeft: 'none',
@@ -211,8 +271,7 @@ export const useStyles = makeStyles((theme: Theme) =>
             width: '100%',
             height: 'auto',
             zIndex: 999,
-            maxHeight: '81px',
-            padding: '10px 24px 10px',
+            padding: '0px 10px 0px 10px',
             [theme.breakpoints.down(1430)]: {
                 maxHeight: '86px !important',
             }

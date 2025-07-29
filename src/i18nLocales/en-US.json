@@ -108,11 +108,13 @@
         "clearAllTitle": "Clear All Translations",
         "copyAllTitle": "Copy All Source Segments",
         "areYouSureClearAll": "Are you sure you want to clear all translations?",
-        "areYouSureCopyAll": "Are you sure you want to copy all source segments?"
+        "areYouSureCopyAll": "Are you sure you want to copy all source segments?",
+        "searchTranslation": "Search Translation",
+        "replaceTranslation": "Replace Translation"
     },
     "verify": {
         "listOfChecks": "List of checks",
-        "title": "Verify",
+        "title": "MarsQA",
         "basic": "Basic",
         "inconsistencyInTarget": "Inconsistency in Target",
         "inconsistencyInSource": "Inconsistency in Source",
@@ -323,6 +325,7 @@
         "segment": "Segment",
         "segments": "Segments",
         "addTerm": "Add Term",
+        "askQuestion": "Ask Question",
         "reviewed": "Reviewed",
         "translated": "Translated",
         "translation": "Translation",

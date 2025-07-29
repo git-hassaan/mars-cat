@@ -444,11 +444,11 @@ const EditorMenu = ({
 
   return (
     <Box className={classes.sticky}>
-      {/*{appState.selectedService.isAssigned == 1 && }*/}
-      {appState.selectedService.isAssigned == 1 ? ButtonsList.map((item: any, idx1: number) => {
+      {ButtonsList && ButtonsList.map((item: any, idx1: number) => {
         if (item.length > 3) {
-          if (['docx', 'xlsx', 'pptx'].some(ext => appState.selectedFile.filename.endsWith(ext))) {
-            return <Card className={classes.actionWrap}
+          if (['docx', 'xlsx', 'pptx'].some(ext => appState.selectedFile.filename?.endsWith(ext))) {
+            return <Box className={classes.actionWrap}
+              sx={{ borderRight: '1px solid #DBDBDB' }}
               key={idx1}
             >
               <CardContent>
@@ -470,84 +470,35 @@ const EditorMenu = ({
                   )}
                 </ButtonGroup>
               </CardContent>
-            </Card>
+            </Box>
           }
         }
         else {
-          return <ActionWraper
-            actionState={actionState}
-            appState={appState}
-            appDispatch={appDispatch}
-            headerData={headerData}
-            setVerify={setVerify}
-            verify={verify}
-            actionButtons={item}
-            btnClick={handleClick}
-            key={idx1}
-            setNotConfirmed={setNotConfirmed}
-            setTempPage={setTempPage}
-            rowsPerPage={rowsPerPage}
-            searchedId={searchedId}
-            currentPage={currentPage}
-            actionDispatch={actionDispatch}
-            splitLimitAlert={splitLimitAlert}
-            setSplitLimitAlert={setSplitLimitAlert}
-            splitError={splitError}
-            setSplitError={setSplitError}
-          />
+          return <Box >
+            <ActionWraper
+              actionState={actionState}
+              appState={appState}
+              appDispatch={appDispatch}
+              headerData={headerData}
+              setVerify={setVerify}
+              verify={verify}
+              actionButtons={item}
+              btnClick={handleClick}
+              setNotConfirmed={setNotConfirmed}
+              setTempPage={setTempPage}
+              rowsPerPage={rowsPerPage}
+              searchedId={searchedId}
+              currentPage={currentPage}
+              actionDispatch={actionDispatch}
+              splitLimitAlert={splitLimitAlert}
+              setSplitLimitAlert={setSplitLimitAlert}
+              splitError={splitError}
+              setSplitError={setSplitError}
+            />
+          </Box>
         }
+      })
       }
-      ) : ButtonsList.map((item: any, idx1: number) => {
-        if (item.length > 3) {
-          // return <Card className={classes.actionWrap}
-          //   key={idx1}
-          // >
-          //   <CardContent>
-          //     <ButtonGroup
-          //       className={classes.buttonGroup}
-          //       variant="outlined"
-          //       color="default"
-          //     >
-          //       {item.map((btn: IButton, idx2: number) => {
-          //         return <Button
-          //           disabled={appState.selectedService.isAssigned == 0 ? true : false}
-          //           id={"btn-id" + btn.type}
-          //           className={(appState.formatter.format.includes(btn.type)
-          //             && appState.formatter?.active.find((i: any) => { if (i.name === btn.type) return i })?.active) ? "btn-active" : ""}
-          //           onClick={(e) => handleClick(btn.type)} key={idx2}>
-          //           {btn.icon}
-          //         </Button>
-          //       }
-          //       )}
-          //     </ButtonGroup>
-          //   </CardContent>
-          // </Card>
-        } else {
-          return <ActionWraper
-            actionState={actionState}
-            appState={appState}
-            appDispatch={appDispatch}
-            headerData={headerData}
-            setVerify={setVerify}
-            verify={verify}
-            actionButtons={item}
-            btnClick={handleClick}
-            key={idx1}
-            setNotConfirmed={setNotConfirmed}
-            setTempPage={setTempPage}
-            rowsPerPage={rowsPerPage}
-            searchedId={searchedId}
-            currentPage={currentPage}
-            actionDispatch={actionDispatch}
-            splitLimitAlert={splitLimitAlert}
-            setSplitLimitAlert={setSplitLimitAlert}
-            splitError={splitError}
-            setSplitError={setSplitError}
-          />
-        }
-      }
-      )}
-
       {openPretranslation && (
         <Box>
           <Dialog

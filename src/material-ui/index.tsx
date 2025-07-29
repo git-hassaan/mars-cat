@@ -6,7 +6,7 @@ export { default as ThemeConfigDark } from './ThemeConfigDark';
 export { default as ThemeConfigGreen } from './ThemeConfigGreen';
 
 // icons import
-export {default as CheckIcon} from '@material-ui/icons/Check';
+export { default as CheckIcon } from '@material-ui/icons/Check';
 export { default as FileCopyOutlinedIcon } from '@material-ui/icons/FileCopyOutlined';
 export { default as FormatClearOutlinedIcon } from '@material-ui/icons/FormatClearOutlined';
 export { default as MergeTypeOutlinedIcon } from '@material-ui/icons/MergeTypeOutlined';
@@ -62,3 +62,41 @@ export { ReactComponent as FilterIcon } from 'src/shared/icons/filter.svg';
 export { ReactComponent as SupScriptIcon } from 'src/shared/icons/sup-script.svg';
 export { ReactComponent as SubScriptIcon } from 'src/shared/icons/sub-script.svg';
 export { ReactComponent as CopyIcon } from 'src/shared/icons/copy.svg';
+
+// Editor menu icons
+export { ReactComponent as ConfirmIcon } from 'src/shared/icons/editor-menu/confirm.svg';
+export { ReactComponent as Copy } from 'src/shared/icons/editor-menu/copy-icon.svg';
+export { ReactComponent as ClearIcon } from 'src/shared/icons/editor-menu/clear.svg';
+// Formatting Icons
+export { ReactComponent as BoldIcon } from 'src/shared/icons/formats/bold.svg';
+export { ReactComponent as ItalicIcon } from 'src/shared/icons/formats/italic.svg';
+export { ReactComponent as UnderlineIcon } from 'src/shared/icons/formats/underline.svg';
+export { ReactComponent as StrikethroughIcon } from 'src/shared/icons/formats/strikethrough.svg';
+export { ReactComponent as SupIcon } from 'src/shared/icons/formats/supscript.svg';
+export { ReactComponent as SubIcon } from 'src/shared/icons/formats/subscript.svg';
+
+export { ReactComponent as UndoIcon } from 'src/shared/icons/editor-menu/undo.svg';
+export { ReactComponent as RedoIcon } from 'src/shared/icons/editor-menu/redo.svg';
+export { ReactComponent as MergeIcon } from 'src/shared/icons/editor-menu/merge.svg';
+export { ReactComponent as SplitIcon } from 'src/shared/icons/editor-menu/split.svg';
+export { ReactComponent as WhitespaceIcon } from 'src/shared/icons/editor-menu/whitespace.svg';
+export { ReactComponent as PretranslationIcon } from 'src/shared/icons/editor-menu/pretranslation.svg';
+export { ReactComponent as Lock } from 'src/shared/icons/editor-menu/lock.svg';
+export { ReactComponent as Unlock } from 'src/shared/icons/editor-menu/unlock.svg';
+export { ReactComponent as TrackchangeIcon } from 'src/shared/icons/editor-menu/trackchanges.svg';
+export { ReactComponent as AcceptIcon } from 'src/shared/icons/editor-menu/accept.svg';
+export { ReactComponent as RejectIcon } from 'src/shared/icons/editor-menu/reject.svg';
+export { ReactComponent as BatchIcon } from 'src/shared/icons/editor-menu/batch.svg';
+export { ReactComponent as AskQuestionIcon } from 'src/shared/icons/editor-menu/askquestion.svg';
+export { ReactComponent as AddTermIcon } from 'src/shared/icons/editor-menu/addterm.svg';
+export { ReactComponent as VerifyIcon } from 'src/shared/icons/editor-menu/verify.svg';
+export { ReactComponent as FiltersIcon } from 'src/shared/icons/editor-menu/filters.svg';
+export { ReactComponent as ArrowIcon } from 'src/shared/icons/editor-menu/arrow.svg';
+export { ReactComponent as SearchIcon } from 'src/shared/icons/editor-menu/search.svg';
+export { ReactComponent as ReplaceIcon } from 'src/shared/icons/editor-menu/replace.svg';
+
+
+
+
+
+
