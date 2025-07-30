@@ -45,6 +45,8 @@ import LOCK_OR_UNLOCK from "src/helpers/mutations/lockOrUnlock";
 import { useSelectedObj } from "src/routes/custom-hooks/SelectedObjContext";
 import ConfirmationDialogue from "./ConfirmationDialogue";
 import { handleTooltip, tooltipTitle } from "src/helpers/custom-hooks/HandleTooltip";
+import { handleEditorMenuActions } from "src/helpers/custom-hooks/HandleEditorMenuActions";
+import { getQueryParam } from "src/helpers/custom-hooks/GetQueryParam";
 
 interface IProps {
   actionButtons: IButton[];
@@ -131,11 +133,6 @@ const ActionWraper = ({
   const handleModalOpen = () => {
     setOpen(true);
     // setMenuItemClicked(true);
-  };
-
-  const getQueryParam = (parameterName: any) => {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return urlSearchParams.get(parameterName);
   };
 
   let isRO = getQueryParam('ro');
@@ -316,20 +313,7 @@ const ActionWraper = ({
       }
     },
     onCompleted: (data: any) => {
-      // appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
       setVerify(!verify);
-
-      // if (appState.searchFilters?.queryExecute === true || appState.searchFilters?.queryExecute === 1) {
-      //   appDispatch({
-      //     type: "QUERY_EXECUTE_FILTERS",
-      //     payload: 2
-      //   });
-      // } else {
-      //   appDispatch({
-      //     type: "QUERY_EXECUTE_FILTERS",
-      //     payload: 1
-      //   });
-      // }
     }, onError: (error: any) => {
       appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
 
@@ -433,201 +417,6 @@ const ActionWraper = ({
     setAnchorEl({ ...anchorEl, [index]: null });
   };
 
-  const confirmSelectedSegments = (flag: number) => {
-    setSaveAlert('');
-    let selectedRows: any;
-
-    // Flag to confirm selected rows or data shorter than 11 rows.
-    if (flag === 0) {
-      selectedRows = selectedObj?.selectedSegments?.length > 1
-        ? selectedObj?.selectedSegments
-        : [selectedObj?.selectedRow];
-    } else {
-      selectedRows = appState.data;
-    }
-
-    if (selectedRows.length > 0) {
-      appDispatch({
-        type: "CONFIRM_DATA",
-        payload: { rowsToConfirm: selectedRows, handleSelect, selectedObj },
-      });
-    } else {
-      setNotConfirmed(true);
-    }
-
-  }
-
-  const confirmAllSegments = (type: string) => {
-    appDispatch({
-      type: "CONFIRM_DATA",
-      payload: { rowsToConfirm: appState.data, handleSelect, selectedObj, isBatch: type === "BATCH" },
-    });
-  }
-
-  const handleHundredMatches = (type: string) => {
-    appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-
-    LockOrUnlock({
-      variables: {
-        data: {
-          fileId: appState.selectedFile.id,
-          tl: appState.selectedLanguage,
-          isLocked: !type.includes("UNLOCK"),
-        },
-      },
-    });
-  }
-
-  const handleMenuClick = (index: number, type: string) => {
-    const track = ["ACCEPT_AND_MOVE", "REJECT_AND_MOVE", "ACCEPT_CHANGES", "REJECT_CHANGES", "ACCEPT_ALL_CHANGES", "REJECT_ALL_CHANGES"];
-    handleClose(index);
-
-    const resetHistory: any = [
-      'CONFIRM_SEGMENT',
-      'CONFIRM_CURRENT',
-      'COPY_ALL',
-      'COPY_ALL_PAGES',
-      'CLEAR_ALL',
-      'TRANSLATE_ALL',
-      "PRE_TRANSLATION",
-      'ACCEPT_AND_MOVE',
-      'ACCEPT_CHANGES',
-      'ACCEPT_ALL_CHANGES',
-      'REJECT_AND_MOVE',
-      'REJECT_CHANGES',
-      'REJECT_ALL_CHANGES',
-      'TRACK_CHANGES',
-      'HIDE_DELETED_CONTENT'
-    ];
-
-    let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-    let rowVal: any;
-    if (rowHtml) {
-      rowVal = rowHtml.innerHTML;
-    } else {
-      rowVal = selectedObj?.selectedRow.target;
-    }
-    let rowState = selectedObj?.selectedRow.state;
-
-    if (type === "CONFIRM") {
-      confirmSelectedSegments(0)
-    } else if (type === "CONFIRM_CURRENT") {
-      confirmAllSegments("ALL")
-    } else if (type.includes("LOCK_HUNDRED_MATCHES") && appState.data.length) { // will also work for UNLOCK_HUNDRED_MATCHES
-      handleHundredMatches(type);
-    } else if (type === "CONFIRM_HUNDRED_MATCHES" && appState.data.length) { // will also work for UNLOCK_HUNDRED_MATCHES
-      confirmAllSegments("BATCH");
-    } else if (track.includes(type)) {
-      appDispatch({
-        type: "HANDLE_TRACK_CHANGES",
-        payload: { isAccept: type.startsWith("ACCEPT_"), isMove: type.endsWith("AND_MOVE"), toAll: type.endsWith("_ALL_CHANGES"), data: appState.data, selectedObj, handleSelect }
-      });
-    } else if (type === "TRANSLATE_SEGMENT") {
-      if (headerData.isMTEnabled) {
-
-        let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: selectedObj?.selectedRow.id,
-            history: rowHtml.innerHTML,
-            state: selectedObj?.selectedRow.state,
-            tStatusType: selectedObj?.selectedRow.tStatusType,
-            tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            isMT: 1
-          },
-        });
-
-        appDispatch({
-          type: "MACHINE_TRANSLATION",
-          payload: selectedObj?.selectedSegments?.length > 1 ? "all" : "1",
-        });
-
-      } else {
-        setMTAlert(true)
-      }
-
-
-    } else if (type === "TRANSLATE_ALL") {
-      if (headerData.isMTEnabled) {
-        applyMachineTranslationOnAllPages();
-        appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: true });
-
-      } else {
-        setMTAlert(true)
-      }
-    } else if (type === "COPY_ALL_PAGES") {
-      let copyVal = 1;
-      if (appState.hitCopyAllPages == 1) {
-        copyVal = 2
-      }
-      else if (appState.hitCopyAllPages == 2) {
-        copyVal = 1
-      }
-      appDispatch({ type: type, payload: copyVal });
-    } else if (type === "CLEAR") {
-
-      appDispatch({
-        type: "CLEAR",
-        payload: { data: appState.data, selectedObj },
-      });
-
-      setTimeout(() => {
-        appDispatch({
-          type: "ADD_HISTORY",
-          payload: {
-            id: selectedObj?.selectedRow?.id,
-            history: rowVal == "" ? " " : rowVal,
-            state: rowState,
-            tStatusType: selectedObj?.selectedRow.tStatusType,
-            tStatusValue: selectedObj?.selectedRow.tStatusValue,
-            isClear: 1,
-            isRemovePrev: 1
-          },
-        }, 100);
-      });
-
-    } else if (type === "CLEAR_ALL") {
-      setClearCurrentPage(true)
-    } else if (type === "COPY") {
-      appDispatch({ type: type, payload: { data: appState.data, selectedObj: selectedObj } });
-      // let rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-      appDispatch({
-        type: "ADD_HISTORY",
-        payload: {
-          id: selectedObj?.selectedRow.id,
-          history: rowVal,
-          state: selectedObj?.selectedRow.state,
-          tStatusType: selectedObj?.selectedRow.tStatusType,
-          tStatusValue: selectedObj?.selectedRow.tStatusValue,
-          isCopy: 1
-        },
-      });
-    } else if (type === "COPY_ALL") {
-      setCopyCurrentPage(true)
-    }
-    else if (type === "TRACK_CHANGES") {
-      let service = getQueryParam('type');
-
-      if (service !== "proofreading") {
-        actionDispatch({ type: type, payload: appState.data });
-      }
-    }
-    else if (type === "HIDE_DELETED_CONTENT") {
-      appDispatch({ type: "SET_HIDE_DELETED_CONTENT", payload: !appState.hideDeletedContent })
-    }
-    else {
-      appDispatch({
-        type: type,
-        payload: appState,
-      });
-    }
-
-    if (resetHistory.includes(type)) {
-      appDispatch({ type: "RESET_HISTORY" })
-    }
-  };
 
   useEffect(() => {
     if (saveAlert !== '') {
@@ -804,6 +593,26 @@ const ActionWraper = ({
 
   const borderedButtons = ["CLEAR_TEXT", "UNDO", "WHITE_SPACES", "PRE_TRANSLATION", "LOCK", "MERGE", "REJECT", "BATCH_TASK", "ADD_TERM", "VERIFY", "ALL_SEGMENTS"]
 
+  const getBtnClass = (type: any) => {
+    const classesList = [];
+
+    if (["MERGE", "SPLIT", "VERIFY"].includes(type)) classesList.push(classes.singleActionBtn); else classesList.push(classes.singleBtn);
+    if (type === "WHITE_SPACES" && actionState.showWhiteSpace) classesList.push(classes.activeBtn);
+    if (type === "TRACK" && actionState.trackChanges) classesList.push(classes.activeBtn);
+    if (type === "REPLACE" && appState.expandReplace && appState.expandSearch) classesList.push(classes.activeBtn);
+    if (type === "SEARCH" && appState.expandSearch) classesList.push(classes.activeBtn);
+
+    return classesList.join(' ');
+  };
+
+  const handleMenuClick = (index: number, type: string) => {
+    handleEditorMenuActions({
+      index, type, selectedObj, appState, appDispatch, headerData,
+      handleSelect, actionDispatch, setNotConfirmed, verify, setVerify,
+      setCopyCurrentPage, setSaveAlert, setClearCurrentPage, setMTAlert,
+      handleClose, handleError, LockOrUnlock
+    })
+  }
 
   return (
     <>
@@ -816,7 +625,7 @@ const ActionWraper = ({
       >
         {actionButtons.map((item: IButton, index) => (
           !(item.type === "MACHINE_TRANSLATION") && (
-            <Box sx={{ width: '100%' }} key={index}>
+            <Box sx={{ width: '100%', height: actionButtons.length === 2 ? 'auto' : '100%', display: 'flex', justifyContent: 'center' }} key={index} className={'main-button'}>
               <Button
                 disabled={appState.selectedService.isAssigned == 0
                   || (item.type === "SPLIT" && (appState.translationDataLoading || selectedObj?.selected === 0))
@@ -828,29 +637,7 @@ const ActionWraper = ({
                 || (item.type === "REPLACE" && (!appState.expandSearch))
                 }
                 disableRipple
-                className={`
-                  ${classes.singleBtn}
-                    ${item.type === "WHITE_SPACES" &&
-                    actionState.showWhiteSpace
-                    ? classes.activeBtn
-                    : ""
-                  }
-                    ${item.type === "TRACK" &&
-                    actionState.trackChanges
-                    ? classes.activeBtn
-                    : ""
-                  }
-                    ${item.type === "REPLACE" &&
-                    appState.expandReplace && appState.expandSearch
-                    ? classes.activeBtn
-                    : ""
-                  }
-                    ${item.type === "SEARCH" &&
-                    appState.expandSearch
-                    ? classes.activeBtn
-                    : ""
-                  }
-                    `}
+                className={getBtnClass(item.type)}
                 style={{ padding: item.type === "SPLIT" ? '6px 3px 6px 10px' : item.type === "MERGE" ? '6px 10px 6px 3px' : '6px 10px' }}
                 onClick={(e: React.MouseEvent<HTMLElement>) => handleClick(e, index, item.type)}
               >
@@ -879,29 +666,25 @@ const ActionWraper = ({
                           ? 0.5
                           : 1
                     }}
-
                   >
                     {actionButtons.length === 2 ? (
                       <Box className={classes.rowButton}>
                         <Box sx={{ display: 'flex', alignItems: 'center' }}>{item.icon}</Box>
-                        <Typography className={classes.doubleBtnLabel}>{t(item.name)}</Typography>
-                        {/* <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                          <ExpandMoreIcon />
-                        </Box> */}
+                        <Typography id="actionBtnLabel" className={classes.doubleBtnLabel}>{t(item.name)}</Typography>
                       </Box>
                     ) : (
                       <>
                         <Box sx={{ display: 'flex' }}>
                           {item.icon}
                         </Box>
-                        <Typography className={classes.buttonLabel}>
+                        <Typography id="actionBtnLabel1" className={classes.buttonLabel}>
                           {t(item.name)}
                         </Typography>
-                        <Box sx={{ display: 'flex', padding: 5 }}>
-                          {item.options && (
+                        {item.options && (
+                          <Box id="arrowDownIcon" sx={{ display: 'flex' }}>
                             <Icons.ArrowDown className="ignore-fill" />
-                          )}
-                        </Box>
+                          </Box>
+                        )}
                       </>
                     )}
 
@@ -1009,6 +792,7 @@ const ActionWraper = ({
                       ) : (
                         <React.Fragment key={"menu-" + optionIndex}>
                           <MenuItem
+                            // onClick={() => handleEditorMenuActions({ index, option.type, })}
                             onClick={() => handleMenuClick(index, option.type)}
                             disabled={isButtonDisabled(option.type)}
                           >

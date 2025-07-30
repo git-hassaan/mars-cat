@@ -12,50 +12,41 @@ export const useStyles = makeStyles((theme: Theme) =>
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'start',
-            // border: '1px solid blue',
             width: '100%',
-            gap: '4px'
+            gap: '4px',
+            '&:hover #actionBtnLabel': {
+                color: '#000',
+            },
         },
         actionWrap: {
-            // border: '1px solid red',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             minWidth: 'auto',
             height: '90px',
-            '& .MuiButtonGroup-grouped': {
-                display: 'flex'
-            },
-            '& .MuiButtonGroup-root': {
-                height: '60px !important',
-            },
-            '& .MuiCardContent-root': {
+            '& .main-button': {
+                // border: '1px solid red',
                 padding: '0 !important',
-                display: 'flex',
-                justifyContent: 'center',
                 '& .MuiButton-root': {
                     border: 'none',
                     minWidth: 'auto',
                     '& .MuiButton-label': {
-                        display: 'flex',
-                        flexDirection: 'column',
                         '& p': {
-                            fontSize: 12,
-                            minWidth: 36,
-                            maxWidth: 71,
-                            marginTop: 5,
-                            lineHeight: '13px'
+                            fontSize: 14,
+                            // marginTop: 5,
+                            lineHeight: '10px',
                         },
                         '& svg': {
-                            fontSize: 20,
+                            fontSize: 10,
                         }
                     }
                 }
             },
             [theme.breakpoints.down(1430)]: {
+                backgroundColor: '#32ffaaaa',
                 minWidth: 60,
                 height: 65,
-                marginRight: 10,
+                // marginRight: 10,
                 '& .MuiButtonGroup-root': {
                     height: '65px !important',
                 },
@@ -81,9 +72,9 @@ export const useStyles = makeStyles((theme: Theme) =>
         },
         buttonLabel: {
             display: 'flex',
-            marginTop: 4,
             fontSize: '14px',
-            color: '#757575'
+            color: '#757575',
+            padding: '8px 0'
         },
         doubleBtnLabel: {
             display: 'flex',
@@ -132,7 +123,10 @@ export const useStyles = makeStyles((theme: Theme) =>
                 flex: '0 0 33.33%',
                 padding: 1,
                 minWidth: 'auto',
-                height: 35
+                height: 35,
+            },
+            '& .MuiButtonGroup-groupedHorizontal': {
+                border: 'none !important'
             }
         },
         pairButtons: {
@@ -162,9 +156,30 @@ export const useStyles = makeStyles((theme: Theme) =>
             border: 'none',
             boxShadow: 'none',
             '&:hover': {
+                boxShadow: 'none',
+                border: 'none',
+            },
+            '&:hover #actionBtnLabel, &:hover #actionBtnLabel1,': {
+                color: '#000',
+            },
+            '&:hover #arrowDownIcon': {
+                '& svg path': {
+                    stroke: '#000',
+                },
+            },
+        },
+        singleActionBtn: {
+            fontSize: '14px',
+            width: '100%',
+            border: 'none',
+            boxShadow: 'none',
+            '&:hover': {
                 backgroundColor: 'transparent',
                 boxShadow: 'none',
                 border: 'none',
+            },
+            '&:hover #actionBtnLabel1,': {
+                color: '#000',
             },
         },
         firstBtn: {
