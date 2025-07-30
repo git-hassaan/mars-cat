@@ -1,7 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
-
+import { getSavedCaretRange, insertHtmlAtCaret } from "./helpers/custom-hooks/handleCursorPosition";
 interface IAction {
   type: string;
   payload: any;
@@ -1090,10 +1090,26 @@ const translationMatches = (state: IAppState, action: IAction) => {
           }
 
         } else if (from === "TB") {
+          // if (doc) {
+          //   doc.innerHTML = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
+          //   row.target = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
+          // } 
+
           if (doc) {
-            doc.innerHTML = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
-            row.target = isTrackChanges ? doc.innerHTML + `<ins>${renderTags(text, true)}</ins>` : doc.innerHTML + renderTags(text, true);
-          } else {
+            const htmlToInsert = isTrackChanges
+              ? `<ins>${renderTags(text, true)}</ins>`
+              : renderTags(text, true);
+
+            const savedRange = getSavedCaretRange();
+
+            // Focus back on the doc before inserting
+            doc.focus();
+
+            insertHtmlAtCaret(htmlToInsert, savedRange);
+
+            row.target = doc.innerHTML;
+          }
+          else {
             row.target = isTrackChanges ? row.target + `<ins>${renderTags(text, true)}</ins>` : row.target + renderTags(text, true);
           }
         }
@@ -1864,8 +1880,35 @@ const convertData = (state: IAppState, action: IAction) => {
         segmentCount = ((currentPage - 1) * action.rowsPerPage) + (idx + 1);
       }
 
+      const renderCustomTags = (text: string): string => {
+        return text.replace(/\{([bius^_]+):\}(.*?)\{:\1\}/g, (_, tags, content) => {
+          const tagMap: Record<string, string> = {
+            b: 'strong',
+            i: 'em',
+            u: 'u',
+            s: 's',
+            '^': 'sup',
+            '_': 'sub',
+          };
+
+          // Build nested HTML
+          let result = content;
+          for (const tag of [...tags].reverse()) {
+            const htmlTag = tagMap[tag];
+            if (htmlTag) {
+              result = `<${htmlTag}>${result}</${htmlTag}>`;
+            }
+          }
+          return result;
+        });
+      };
+
       // Handle carriage return in source segment:
-      const updatedSource = segments.source.replace(/\\n/g, '<br>');
+      const rawSource = segments.source.replace(/\\n/g, '<br>');
+
+      const updatedSource = renderCustomTags(rawSource);
+
+      const updatedtarget = renderCustomTags(segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'));
 
       let segments_data = {
         id: segments?.sSegmentId,
@@ -1874,7 +1917,7 @@ const convertData = (state: IAppState, action: IAction) => {
         isPropagationOn: segments.isPropagationOn,
         source: updatedSource,
         sourcePlain: segments.sourcePlain,
-        target: segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'),
+        target: updatedtarget,
         state: segments.state,
         isLocked: segments.isLocked,
         tSegmentId: segments.tSegmentId,

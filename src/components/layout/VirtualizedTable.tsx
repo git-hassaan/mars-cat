@@ -16,6 +16,8 @@ import { flushSync } from "react-dom";
 import { handleDrop } from "src/helpers/custom-hooks/HandleDrop";
 import { handleDropAfter } from "src/helpers/custom-hooks/HandleDropAfter";
 
+import { saveCaretRange } from "src/helpers/custom-hooks/handleCursorPosition";
+
 const VirtualizedTable = ({
     translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
     appDispatch, handlePropagation, load, lastFocusedRow, changedRows, save, saveErrors, handleBothSearches,
@@ -880,6 +882,13 @@ const VirtualizedTable = ({
                                                                 setSkipNextFocusUpdate(false);
                                                                 return;
                                                             }
+
+                                                            const selection = window.getSelection();
+                                                            if (selection && selection.rangeCount > 0) {
+                                                                const range = selection.getRangeAt(0);
+                                                                saveCaretRange(range);
+                                                            }
+
                                                             handleFocus(e, row);
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                         }}
@@ -999,7 +1008,15 @@ const VirtualizedTable = ({
                                                             handleBeforeInput(e, row);
                                                         }}
 
-                                                        onSelect={() => HandleFormatButtons(row.id, appState)}
+                                                        onSelect={() => {
+                                                            HandleFormatButtons(row.id, appState);
+
+                                                            const selection = window.getSelection();
+                                                            if (selection && selection.rangeCount > 0) {
+                                                                saveCaretRange(selection.getRangeAt(0));
+                                                            }
+
+                                                        }}
                                                         onMouseDown={(e: any) => {
                                                             if (e.button !== 0) return;
 
