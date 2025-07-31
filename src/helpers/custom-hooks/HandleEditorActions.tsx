@@ -60,7 +60,6 @@ export const handleEditorActions = ({
         }
     }
 
-
     if (type === "REDO" || type === "UNDO") {
         const dispatchAction = () => {
             appDispatch({ type: type, payload: { selectedObj, handleSelect } });
@@ -108,9 +107,6 @@ export const handleEditorActions = ({
         appDispatch({ type: "SEARCH", payload: appState.expandSearch ? false : true });
     }
     else if (isFormatting && !selectedObj?.selectedRow?.isLocked && !isInsideDel) {
-        // actionDispatch({ type: type, payload: appState.formatter });
-        // const isFormatting = type === "BOLD" || type === "ITALIC" || type === "SUPERSCRIPT" || type === "SUBSCRIPT" || type === "UNDERLINE" || type === "STRIKE_THROUGH";
-
         setSkipNextFocusUpdate(true);
 
         setTimeout(() => {
@@ -165,6 +161,18 @@ export const handleEditorActions = ({
         //     appDispatch({ type: 'UPDATE_TRANSLATION_DATA', payload: currentRow });
         // }, 500);
 
+    }
+    else if (type === "LOCK" || type === "UNLOCK") {
+        appDispatch({
+            type: "TOGGLE_SEGMENT_LOCK",
+            payload: {
+                data: appState.data,
+                isLocked: type === "LOCK",
+                selectedRow: selectedObj.selectedRow,
+                selectedSegments: selectedObj.selectedSegments,
+                handleSelect
+            }
+        });
     }
     else {
         actionDispatch({ type: type });

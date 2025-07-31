@@ -63,7 +63,7 @@ let focus: any;
 
 let handlePropagation: Function;
 let saveSegment: Function;
-let menuData: Function;
+var menuData: Function;
 let isTrackChanges: any;
 let currentPage: any;
 const pattern = /{\d+:}|{:\d+}|{:\d+:}/g; // Tags pattern
@@ -1299,7 +1299,6 @@ const isEmptySegment = (segmentDoc: any) => {
   return segmentDoc?.textContent.trim() === "" && !pattern.test(segmentDoc.innerHTML) && !imgPattern.test(segmentDoc.innerHTML);
 }
 
-
 function applyFuzzyMatches(state: IAppState, confirmedRow: any, confirmedTarget: string) {
   const sourceRegex = confirmedRow.source.replace(/\d+/g, '(\\d+)');
   const regex = new RegExp(`^${escapeRegExp(sourceRegex)}$`);
@@ -1859,7 +1858,6 @@ const handleTagDropped = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
-
 const convertData = (state: IAppState, action: IAction) => {
 
   let data: any = [];
@@ -1992,6 +1990,54 @@ const setNotifications = (state: IAppState, action: IAction) => {
   return { ...state };
 }
 
+const toggleSegmentLock = (state: IAppState, action: IAction) => {
+  const { data, isLocked, selectedRow, selectedSegments, handleSelect } = action.payload;
+
+  const updatedSegments = data.map((element: ISegment) => {
+    const isSelected = selectedRow === element.id || selectedSegments.some((item: any) => item.id === element.id);
+
+    if (!isSelected) return element;
+
+    element.isLocked = isLocked;
+    const editor: any = document.getElementById("custom-editor" + element.id);
+
+    if (isLocked) {
+      if (editor) {
+        editor.contentEditable = "true";
+
+        const html = editor.innerHTML;
+        const isEmpty = editor.textContent.trim() === "" && !/{\d+:}|{:\d+}|{:\d+:}/g.test(html);
+        const isNotDisabled = !html.includes('<div class="disableInput">');
+
+        if (isNotDisabled) {
+          editor.innerHTML = isEmpty ?
+            '<div class="disableInput">&nbsp;</div>'
+            : `<div class="disableInput">${html}</div>`;
+          if (isEmpty) element.target = '';
+        }
+      } else if (element.target.trim() === "") {
+        element.target = '<div class="disableInput">&nbsp;</div>';
+      }
+    } else if (editor?.innerHTML.includes('<div class="disableInput">')) {
+      handleSelect({
+        id: element.id,
+        key: element.key,
+        data,
+        segmentFilters: state.segmentFilters
+      });
+
+      editor.innerHTML = editor.innerHTML
+        .replace('<div class="disableInput">', '')
+        .replace('</div>', '');
+    }
+
+    return element;
+  });
+
+  return { ...state, data: updatedSegments, undoHistory: [], redoHistory: [] };
+};
+
+
 const AppReducer = (state: IAppState, action: IAction) => {
   switch (action.type) {
     case "ADD_HISTORY":
@@ -2100,6 +2146,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return setTrackTM(state, action);
     case "TOGGLE_CONCORDANCE":
       return toggleConcordSearch(state, action);
+    case "TOGGLE_SEGMENT_LOCK":
+      return toggleSegmentLock(state, action);
     case "UNDO":
       return undo(state, action);
     case "UNSET_SELECTED":
