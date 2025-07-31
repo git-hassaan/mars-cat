@@ -25,16 +25,9 @@ const scrollIntoDOM = async (rowId: any, appState: any) => {
     }
 }
 
-
 export const handleEditorActions = ({
-    type, appState, appDispatch, selectedObj, handleSelect,
-    setOpenPretranslation,
-    getCurrentSegment,
-    mergeSegment,
-    setSnackBarOpen,
-    setSkipNextFocusUpdate,
-    actionDispatch,
-    actionState
+    type, appState, appDispatch, selectedObj, handleSelect, setOpenPretranslation, getCurrentSegment, mergeSegment,
+    setSnackBarOpen, setSkipNextFocusUpdate, actionDispatch, actionState, toggle, setToggle, setToggleTabs, toggleTabs, selectedFrom
 }: any) => {
     const undoRowId = appState.undoHistory[appState.undoHistory.length - 1]?.id;
     const isRowInDOM = document.getElementById('custom-editor' + undoRowId);
@@ -173,6 +166,22 @@ export const handleEditorActions = ({
                 handleSelect
             }
         });
+    }
+    else if (type === "ADD_TERM") {
+        const text: any = window.getSelection()?.toString();
+        appDispatch({
+            type: "ADD_NEW_TERM",
+            payload: { flag: selectedFrom, text },
+        });
+        setToggleTabs(!toggleTabs);
+        setToggle({ seg: "tmtb", id: '', textInput: '' });
+    }
+    else if (type === "ASK_QUESTION") {
+        setToggleTabs(!toggleTabs);
+        setToggle({ seg: "queryLog", id: selectedObj.selectedRow.id || 0, textInput: toggle.textInput });
+        setTimeout(() => {
+            document.getElementById("qlText")?.focus();
+        }, 500);
     }
     else {
         actionDispatch({ type: type });

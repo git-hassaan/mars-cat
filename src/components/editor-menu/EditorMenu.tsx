@@ -36,11 +36,18 @@ interface IProps {
   splitError: any,
   setSplitError: any,
   setSkipNextFocusUpdate: any,
+  toggle: any,
+  setToggle: Function,
+  setToggleTabs: Function,
+  toggleTabs: any,
+  selectedFrom: any,
 }
 const EditorMenu = ({
   appState, appDispatch, actionDispatch, actionState, headerData, setVerify, verify, setNotConfirmed,
-  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue, setPretranslationValue,
-  splitLimitAlert, setSplitLimitAlert, splitError, setSplitError, setSkipNextFocusUpdate }: IProps) => {
+  setTempPage, setPreTranslateStatus, rowsPerPage, searchedId, currentPage, preTranslationValue,
+  setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError, setSplitError,
+  setSkipNextFocusUpdate, toggle, setToggle, setToggleTabs, toggleTabs, selectedFrom }: IProps) => {
+
   const classes = useStyles();
   const [snackBarOpen, setSnackBarOpen] = React.useState(false);
 
@@ -293,7 +300,12 @@ const EditorMenu = ({
       setSnackBarOpen,
       setSkipNextFocusUpdate,
       actionDispatch,
-      actionState
+      actionState,
+      toggle,
+      setToggle,
+      setToggleTabs,
+      toggleTabs,
+      selectedFrom
     })
   }
 

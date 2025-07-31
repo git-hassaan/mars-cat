@@ -13,6 +13,8 @@ interface IProps {
 	appState: IAppState,
 	toggle: any,
 	setToggle: Function,
+	toggleTabs: any,
+	setToggleTabs: Function,
 	totalPages: any,
 	currentPage: any,
 	setcurretPage: any,
@@ -28,8 +30,6 @@ interface IProps {
 	setExpanded: any,
 	actionState: any,
 	verify: any,
-	fromEditorMenu: any,
-	setFromEditorMenu: any,
 	notConfirmed: any,
 	setNotConfirmed: Function,
 	setSearchedId: Function,
@@ -48,19 +48,19 @@ interface IProps {
 	setSplitError: any,
 	skipNextFocusUpdate: any,
 	setSkipNextFocusUpdate: any,
+	selectedFrom: any,
+	setSelectedFrom: Function
 }
 
 const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle, setToggle, totalPages,
-	currentPage, tbRowData, setTbRowData, tempPage, setTempPage, setcurretPage, rowsPerPage,
-	setRowsPerPage, projectId, expanded, setExpanded, actionState, verify, fromEditorMenu, setFromEditorMenu,
-	notConfirmed, setNotConfirmed, setSearchedId, fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress,
-	searchedId, GetFileProgress, preTranslationValue, recallTM, setPretranslationValue, splitLimitAlert,
-	setSplitLimitAlert, splitError, setSplitError, skipNextFocusUpdate, setSkipNextFocusUpdate }: IProps) => {
+	currentPage, tbRowData, setTbRowData, tempPage, setTempPage, setcurretPage, rowsPerPage, setRowsPerPage,
+	projectId, expanded, setExpanded, actionState, verify, notConfirmed, setNotConfirmed, setSearchedId,
+	fileProgress, preTranslateStatus, setPreTranslateStatus, tmInProgress, searchedId, GetFileProgress,
+	preTranslationValue, recallTM, setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError,
+	setSplitError, skipNextFocusUpdate, setSkipNextFocusUpdate, toggleTabs, setToggleTabs, selectedFrom,
+	setSelectedFrom }: IProps) => {
 
 	const { selectedObj, handleSelect } = useSelectedObj();
-
-	const [toggleTabs, setToggleTabs] = useState(false);
-
 	const [isNumber, setIsNumber] = useState(false);
 
 	const classes = useStyles({});
@@ -97,18 +97,14 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						actionDispatch={actionDispatch}
 						toggle={toggle}
 						setToggle={setToggle}
-						//	totalPages={totalPages}
 						currentPage={currentPage}
 						setTbRowData={setTbRowData}
 						headerData={headerData}
 						setcurretPage={setcurretPage}
 						rowsPerPage={rowsPerPage}
-						setRowsPerPage={setRowsPerPage}
 						projectId={projectId}
 						setTempPage={setTempPage}
 						actionState={actionState}
-						//	fromEditorMenu={fromEditorMenu}
-						//		setFromEditorMenu={setFromEditorMenu}
 						notConfirmed={notConfirmed}
 						setNotConfirmed={setNotConfirmed}
 						setSearchedId={setSearchedId}
@@ -130,6 +126,8 @@ const HomeLayout = ({ headerData, appDispatch, actionDispatch, appState, toggle,
 						setSplitError={setSplitError}
 						skipNextFocusUpdate={skipNextFocusUpdate}
 						setSkipNextFocusUpdate={setSkipNextFocusUpdate}
+						selectedFrom={selectedFrom}
+						setSelectedFrom={setSelectedFrom}
 					/>
 
 				</Grid>

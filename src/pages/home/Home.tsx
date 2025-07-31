@@ -20,11 +20,13 @@ const Home = () => {
     const [state, dispatch] = useReducer(AppReducer, initialState);
     const textInput: any = useRef(null);
     const [toggle, setToggle]: any = useState({ seg: "", id: 0, textInput: textInput });
+    const [toggleTabs, setToggleTabs] = useState(false);
     const [tbRowData, setTbRowData] = useState({
         source: "",
         target: "",
         comment: ""
     });
+    const [selectedFrom, setSelectedFrom]: any = useState('');
     const [totalPages, settotalPages] = useState(6);
     const [currentPage, setcurretPage] = useState(1);
     const [rowsPerPage, setRowsPerPage]: any = React.useState(100);
@@ -34,7 +36,6 @@ const Home = () => {
     const [actionState, actionDispatch] = useReducer(ActionReducer, intialState);
     // const [scrollValue, setScrollValue]: any = useState(0);
     const [expanded, setExpanded] = useState(true);
-    const [fromEditorMenu, setFromEditorMenu] = useState(false);
     const [verify, setVerify] = useState(false);
     const [searchedId, setSearchedId] = useState(0);
     const [notConfirmed, setNotConfirmed] = useState(false);
@@ -46,12 +47,7 @@ const Home = () => {
     const [splitError, setSplitError] = useState("");
     const [skipNextFocusUpdate, setSkipNextFocusUpdate] = useState(false)
 
-    const prevTmProgressRef = useRef(-1);  // Ref to store the previous tmProgress value
-
-
     let [projectId, setProjectId] = useState("");
-
-    // let userType = state.user_type;
 
     const [GetProjectDetailById, { data, error }] = useLazyQuery(
         PROJECT_DETAIL
@@ -60,7 +56,6 @@ const Home = () => {
     const [GetFileProgress, { data: progressData }] = useLazyQuery(
         GET_FILE_PROGRESS, { fetchPolicy: 'no-cache' }
     );
-
 
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
@@ -82,14 +77,6 @@ const Home = () => {
 
     }, [window.location.href]);
 
-    // useEffect(() => {
-    //     const onScroll = (e: any) => {
-    //         setScrollValue(e.target.documentElement.scrollTop);
-    //     };
-    //     window.addEventListener('scroll', onScroll);
-    //     return () => window.removeEventListener('scroll', onScroll);
-    // }, [scrollValue]);
-
     useEffect(() => {
         if (state?.pagination && state?.pagination) {
             let totalP = state?.pagination?.totalPages;
@@ -100,9 +87,6 @@ const Home = () => {
     }, [state.pagination]);
 
     useEffect(() => {
-        // ?id=202209231663918116
-        // window.location.search = 'id=' + projectId // ?.search?.split('id=')[1];
-
         let id = getQueryParam('id');
         let isRO = getQueryParam('ro');
         let role = getQueryParam('role');
@@ -158,19 +142,6 @@ const Home = () => {
             });
         }
 
-        // const script2 = document.createElement("script");
-        // script2.src = "assets/js/marsEditor.js";
-        // script2.async = true;
-        // script2.onload = () => scriptLoaded2();
-        // document.body.appendChild(script2);
-        // return () => {
-        //     document.body.removeChild(script2);
-        // };
-
-        // You may find that it works just fine, or you may not.
-        // SUPPORTED TYPESCRIPT VERSIONS: >= 3.3.1 < 4.2.0
-        // YOUR TYPESCRIPT VERSION: 4.3.5
-
     }, [projectId]);
 
     const scrollIntoDOM = async (rowId: any) => {
@@ -215,14 +186,6 @@ const Home = () => {
             }
         }
     };
-
-
-
-    // if (error && error?.message) {
-    //     return <div>
-    //         Error {error?.message}
-    //     </div>
-    // }
 
     return (
         <Suspense fallback="loading">
@@ -278,11 +241,19 @@ const Home = () => {
                                 splitError={splitError}
                                 setSplitError={setSplitError}
                                 setSkipNextFocusUpdate={setSkipNextFocusUpdate}
+                                toggle={toggle}
+                                setToggle={setToggle}
+                                setToggleTabs={setToggleTabs}
+                                toggleTabs={toggleTabs}
+                                selectedFrom={selectedFrom}
+
                             />
                             <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
                                 toggle={toggle}
                                 setToggle={setToggle}
+                                toggleTabs={toggleTabs}
+                                setToggleTabs={setToggleTabs}
                                 appState={state}
                                 appDispatch={dispatch}
                                 actionDispatch={actionDispatch}
@@ -301,8 +272,6 @@ const Home = () => {
                                 setExpanded={setExpanded}
                                 actionState={actionState}
                                 verify={verify}
-                                fromEditorMenu={fromEditorMenu}
-                                setFromEditorMenu={setFromEditorMenu}
                                 notConfirmed={notConfirmed}
                                 setNotConfirmed={setNotConfirmed}
                                 setSearchedId={setSearchedId}
@@ -320,6 +289,8 @@ const Home = () => {
                                 setSplitError={setSplitError}
                                 skipNextFocusUpdate={skipNextFocusUpdate}
                                 setSkipNextFocusUpdate={setSkipNextFocusUpdate}
+                                selectedFrom={selectedFrom}
+                                setSelectedFrom={setSelectedFrom}
                             />
                         </>
                     </Box>

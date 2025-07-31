@@ -608,9 +608,9 @@ const ActionWraper = ({
   const handleMenuClick = (index: number, type: string) => {
     handleEditorMenuActions({
       index, type, selectedObj, appState, appDispatch, headerData,
-      handleSelect, actionDispatch, setNotConfirmed, verify, setVerify,
+      handleSelect, actionDispatch, setNotConfirmed,
       setCopyCurrentPage, setSaveAlert, setClearCurrentPage, setMTAlert,
-      handleClose, handleError, LockOrUnlock
+      handleClose, LockOrUnlock
     })
   }
 

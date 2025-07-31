@@ -12,16 +12,12 @@ export const handleEditorMenuActions = ({
     handleSelect,
     actionDispatch,
     setNotConfirmed,
-    verify,
-    setVerify,
     setCopyCurrentPage,
     setSaveAlert,
     setClearCurrentPage,
     setMTAlert,
     handleClose,
-    handleError,
     LockOrUnlock
-
 }: any) => {
 
     const confirmSelectedSegments = (flag: number) => {
