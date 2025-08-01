@@ -2,44 +2,51 @@ import { createStyles, makeStyles, Theme } from '@material-ui/core/styles';
 
 export const useStyles = makeStyles((theme: Theme) =>
     createStyles({
+        actionBtn: {
+            backgroundColor: '#F2F2F2',
+            padding: '12px 16px',
+            borderRadius: '5px',
+            width: '75px',
+        },
+        rowButton: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'start',
+            width: '100%',
+            gap: '4px',
+            '&:hover #actionBtnLabel': {
+                color: '#000',
+            },
+        },
         actionWrap: {
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             minWidth: 'auto',
-            height: 60,
-            display: 'inline-block',
-            marginRight: 10,
-            '& .MuiButtonGroup-grouped': {
-                display: 'flex'
-            },
-            '& .MuiButtonGroup-root': {
-                height: '60px !important',
-            },
-            '& .MuiCardContent-root': {
+            height: '90px',
+            '& .main-button': {
+                // border: '1px solid red',
                 padding: '0 !important',
-                display: 'flex',
-                justifyContent: 'center',
                 '& .MuiButton-root': {
                     border: 'none',
                     minWidth: 'auto',
                     '& .MuiButton-label': {
-                        display: 'flex',
-                        flexDirection: 'column',
                         '& p': {
-                            fontSize: 12,
-                            minWidth: 36,
-                            maxWidth: 71,
-                            marginTop: 5,
-                            lineHeight: '13px'
+                            fontSize: 14,
+                            // marginTop: 5,
+                            lineHeight: '10px',
                         },
                         '& svg': {
-                            fontSize: 20,
+                            fontSize: 10,
                         }
                     }
                 }
             },
             [theme.breakpoints.down(1430)]: {
+                backgroundColor: '#32ffaaaa',
                 minWidth: 60,
                 height: 65,
-                marginRight: 10,
+                // marginRight: 10,
                 '& .MuiButtonGroup-root': {
                     height: '65px !important',
                 },
@@ -62,6 +69,28 @@ export const useStyles = makeStyles((theme: Theme) =>
                     }
                 },
             }
+        },
+        buttonLabel: {
+            display: 'flex',
+            fontSize: '14px',
+            color: '#757575',
+            padding: '8px 0'
+        },
+        doubleBtnLabel: {
+            display: 'flex',
+            fontSize: '14px',
+            color: '#757575',
+            marginLeft: "4px"
+        },
+        buttonWithTwoOptions: {
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            '& svg': {
+                fontSize: 20,
+            },
         },
         actionIcon: {
             fontSize: '14px !important',
@@ -88,26 +117,70 @@ export const useStyles = makeStyles((theme: Theme) =>
         buttonGroup: {
             display: 'flex !important',
             flexWrap: 'wrap',
-            width: 95,
-            padding: 10,
             alignContent: 'center',
             justifyContent: 'center',
             '&>button': {
                 flex: '0 0 33.33%',
-                padding: 3,
+                padding: 1,
                 minWidth: 'auto',
-                height: 25
+                height: 35,
+            },
+            '& .MuiButtonGroup-groupedHorizontal': {
+                border: 'none !important'
             }
+        },
+        pairButtons: {
+            display: 'flex',
+            flexDirection: 'column',
+            // gap: 6,
+            width: '100%',
+            '& > button': {
+                justifyContent: 'space-between',
+                padding: '6px 12px',
+                textAlign: 'left'
+            },
+            '& .MuiButton-outlined': {
+                border: 'none !important'
+            },
         },
         btnGroup: {
             '& .MuiButton-outlined': {
-                padding: '0 !important'
-            }
+                padding: '0 !important',
+
+                border: 'none !important'
+            },
         },
         singleBtn: {
-            minWidth: 'auto !important',
-            // padding: '8px 12px 10px',
-
+            fontSize: '14px',
+            width: '100%',
+            border: 'none',
+            boxShadow: 'none',
+            '&:hover': {
+                boxShadow: 'none',
+                border: 'none',
+            },
+            '&:hover #actionBtnLabel, &:hover #actionBtnLabel1,': {
+                color: '#000',
+            },
+            '&:hover #arrowDownIcon': {
+                '& svg path': {
+                    stroke: '#000',
+                },
+            },
+        },
+        singleActionBtn: {
+            fontSize: '14px',
+            width: '100%',
+            border: 'none',
+            boxShadow: 'none',
+            '&:hover': {
+                backgroundColor: 'transparent',
+                boxShadow: 'none',
+                border: 'none',
+            },
+            '&:hover #actionBtnLabel1,': {
+                color: '#000',
+            },
         },
         firstBtn: {
             padding: '10px 0px 10px 10px'
@@ -115,16 +188,14 @@ export const useStyles = makeStyles((theme: Theme) =>
         secondBtn: {
             padding: '10px 10px 10px 0px'
         },
+
         activeBtn: {
             color: '#f77d3d',
-            '& svg': {
-                color: '#f77d3d',
-            },
-            '& path': {
-                color: '#f77d3d',
+            '& svg:not(.ignore-fill) path': {
                 fill: '#f77d3d',
-            }
+            },
         },
+
         iconBtn: {
             fontSize: '12px',
         },
@@ -203,15 +274,17 @@ export const useStyles = makeStyles((theme: Theme) =>
             opacity: '1 !important',
         },
         sticky: {
-            backgroundColor: '#e5e5e5',
-            // position: 'sticky',
-            // top: 0,
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            border: '1px solid #9D9D9D',
+            borderLeft: 'none',
+            borderRight: 'none',
+            marginBottom: '8px',
             width: '100%',
             height: 'auto',
-            borderBottom: '1px solid #e5e5e5',
             zIndex: 999,
-            maxHeight: '81px',
-            padding: '10px 24px 10px',
+            padding: '0px 10px 0px 10px',
             [theme.breakpoints.down(1430)]: {
                 maxHeight: '86px !important',
             }

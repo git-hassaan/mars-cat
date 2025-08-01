@@ -1,20 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import {
-  Box,
-  Divider,
-  IconButton,
-  Paper,
-  Tooltip,
-  Button,
-  Snackbar,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Typography,
-  Link
-} from "@material-ui/core";
+import { Box, Divider, IconButton, Paper, Tooltip, Snackbar, Typography, Link } from "@material-ui/core";
 
 import { withStyles, Theme } from '@material-ui/core/styles';
 import { useLazyQuery, useMutation } from '@apollo/client';
@@ -60,18 +45,14 @@ interface IProps {
   actionDispatch: Function;
   toggle: any;
   setToggle: Function;
-  // totalPages: any,
   currentPage: any,
   setTbRowData: any,
   headerData: any,
   setcurretPage: any,
   rowsPerPage: any,
-  setRowsPerPage: any,
   projectId: any,
   setTempPage: any,
   actionState: any,
-  // fromEditorMenu: any,
-  // setFromEditorMenu: any,
   notConfirmed: any,
   setNotConfirmed: Function,
   setSearchedId: Function,
@@ -94,12 +75,15 @@ interface IProps {
   setSplitError: any,
   skipNextFocusUpdate: any,
   setSkipNextFocusUpdate: any,
+  selectedFrom: any,
+  setSelectedFrom: Function
 }
 
-const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage, rowsPerPage,
-  setRowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress, preTranslateStatus,
-  setPreTranslateStatus, progressData, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber, preTranslationValue,
-  setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError, setSplitError, skipNextFocusUpdate, setSkipNextFocusUpdate }: IProps) => {
+const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setToggle, currentPage, setTbRowData, headerData, setcurretPage,
+  rowsPerPage, projectId, setTempPage, actionState, notConfirmed, setNotConfirmed, setSearchedId, expanded, isNumber, fileProgress,
+  preTranslateStatus, setPreTranslateStatus, progressData, searchedId, GetFileProgress, toggleTabs, setToggleTabs, setIsNumber,
+  preTranslationValue, setPretranslationValue, splitLimitAlert, setSplitLimitAlert, splitError, setSplitError, skipNextFocusUpdate,
+  setSkipNextFocusUpdate, selectedFrom, setSelectedFrom }: IProps) => {
 
   const classes = useStyles({});
 
@@ -133,8 +117,6 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
 
   const [value, setValue] = useState("");
   const [targetValue, setTargetValue] = useState("");
-
-  const [flag, setFlag]: any = useState();
 
   const [draft, setDraft]: any = useState(false);
   const [isLocked, setIsLocked]: any = useState(false);
@@ -1888,7 +1870,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     setFirstSelectedRow(row);
 
     setIsLocked(row.isLocked);
-    setFlag("t");
+    setSelectedFrom("t");
 
     // fault:
     // Multiple Selection
@@ -1927,7 +1909,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         },
       });
     }
-    setFlag("s");
+    setSelectedFrom("s");
   };
 
   const handleFocusStatusCell = (
@@ -1958,7 +1940,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         },
       });
     }
-    setFlag("s");
+    setSelectedFrom("s");
   };
 
   const handleFocusInfo = (
@@ -1994,7 +1976,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
         },
       });
     }
-    setFlag("s");
+    setSelectedFrom("s");
   };
 
   const handleFocusSource = (
@@ -2002,7 +1984,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
     row: ISegment
   ) => {
     // selectedObj?.selected = row.id;
-    setFlag("s");
+    setSelectedFrom("s");
     setSelected(row.id);
     setIsLocked(row.isLocked);
     handlePropagation();
@@ -2288,7 +2270,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
       event.key === 'F2' ||
       event.key === 'F3' ||
       event.key === 'F4') {
-      TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
+      TargetKeyDown(selectedObj, handleSelect, event, appDispatch, appState, selectedFrom, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
         setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState, toggleTabs, setToggleTabs)
     }
     else {
@@ -2797,7 +2779,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           id="context-menu"
           x={x} y={y}
           menuData={menuData}
-          flag={flag}
+          flag={selectedFrom}
           isLocked={isLocked}
           appDispatch={appDispatch}
           appState={appState}
@@ -2950,7 +2932,7 @@ const TranslationTable = ({ appState, appDispatch, actionDispatch, toggle, setTo
           // target keydown props:
           handleTrackChange={handleTrackChange}
           TargetKeyDown={TargetKeyDown}
-          flag={flag}
+          flag={selectedFrom}
           menuData={menuData}
           setOpen={setOpen}
           setToggle={setToggle}

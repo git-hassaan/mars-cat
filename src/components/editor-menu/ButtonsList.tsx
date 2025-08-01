@@ -8,7 +8,7 @@ import '../../../src/App.css';
 const ButtonsList: any = [
     [{
         name: 'editorMenu.confirm',
-        icon: <Icons.CheckIcon />,
+        icon: <Icons.ConfirmIcon />,
         type: 'CONFIRM_SEGMENT',
         options: [
             { name: 'editorMenu.confirmSegment', type: 'CONFIRM' },
@@ -16,88 +16,109 @@ const ButtonsList: any = [
         ],
     }],
     [{
-        name: 'common.copy',
-        icon: <Icons.CopyIcon />,
-        type: 'COPY_TEXT',
-        options: [
-            { name: 'editorMenu.copySourceTargetShort', type: 'COPY' },
-            { name: 'editorMenu.copyAllSource', type: 'COPY_ALL' },
-            // { name: 'editorMenu.copySourceToTargetAllPages', type: 'COPY_ALL_PAGES' },//TODO need to optimize
-        ]
-    },
-    {
         name: 'editorMenu.clear',
-        icon: <Icons.FormatClearOutlinedIcon />,
+        icon: <Icons.ClearIcon />,
         type: 'CLEAR_TEXT',
         options: [
             { name: 'editorMenu.clearTranslationShort', type: 'CLEAR' },
             { name: 'editorMenu.clearAll', type: 'CLEAR_ALL' },
         ]
+    },
+    {
+        name: 'common.copy',
+        icon: <Icons.Copy />,
+        type: 'COPY_TEXT',
+        options: [
+            { name: 'editorMenu.copySourceTargetShort', type: 'COPY' },
+            { name: 'editorMenu.copyAllSource', type: 'COPY_ALL' },
+        ]
     }],
     [
-        { name: 'Bold', icon: <Icons.FormatBoldIcon />, type: 'BOLD' },
-        { name: 'Underline', icon: <Icons.FormatUnderlinedIcon />, type: 'UNDERLINE' },
-        { name: 'Square', icon: <MdSuperscript size={'19px'} color={'#00000080'} />, type: 'SUPERSCRIPT' },
-        { name: 'Italic', icon: <Icons.FormatItalicIcon />, type: 'ITALIC' },
-        { name: 'Line Through', icon: <Icons.StrikethroughSIcon />, type: 'STRIKE_THROUGH' },
-        { name: 'Square', icon: <MdSubscript size={'19px'} color={'#00000080'} />, type: 'SUBSCRIPT' },
-    ],
-    [
-        { name: 'editorMenu.merge', icon: <Icons.MergeTypeOutlinedIcon />, type: 'MERGE' },
-        { name: 'editorMenu.split', icon: <Icons.CallSplitOutlinedIcon />, type: 'SPLIT' }
+        { name: 'Bold', icon: <Icons.BoldIcon />, type: 'BOLD' },
+        { name: 'Underline', icon: <Icons.UnderlineIcon />, type: 'UNDERLINE' },
+        { name: 'Italic', icon: <Icons.ItalicIcon />, type: 'ITALIC' },
+        { name: 'Line Through', icon: <Icons.StrikethroughIcon />, type: 'STRIKE_THROUGH' },
+        { name: 'Square', icon: <Icons.SubIcon />, type: 'SUBSCRIPT' },
+        { name: 'Square', icon: <Icons.SupIcon />, type: 'SUPERSCRIPT' },
     ],
     // MCE-899
     // [{ name: 'editorMenu.insertTag', icon: <Icons.CodeIcon />, type: 'SHOW_CODE' }],
     [
-        { name: 'editorMenu.undo', icon: <Icons.UndoOutlinedIcon />, type: 'UNDO' },
-        { name: 'editorMenu.next', icon: <Icons.RedoOutlinedIcon />, type: 'REDO' }
+        { name: 'editorMenu.undo', icon: <Icons.UndoIcon />, type: 'UNDO' },
+        { name: 'editorMenu.next', icon: <Icons.RedoIcon />, type: 'REDO' }
     ],
-    [{ name: 'editorMenu.whitespace', icon: <Icons.VisibilityIcon />, type: 'WHITE_SPACES' }],
+    [{ name: 'editorMenu.whitespace', icon: <Icons.WhitespaceIcon />, type: 'WHITE_SPACES' }],
     [{
-        name: 'editorMenu.preTranslation', icon: <Icons.TranslateOutlinedIcon />, type: 'PRE_TRANSLATION',
+        name: 'editorMenu.preTranslation', icon: <Icons.PretranslationIcon />, type: 'PRE_TRANSLATION',
     },
-    {
-        name: 'common.machineTranslation',
-        icon: <Icons.MemoryIcon />,
-        type: 'MACHINE_TRANSLATION',
-        options: [
-            { name: 'editorMenu.translateThis', type: 'TRANSLATE_SEGMENT' },
-            { name: 'editorMenu.translateAll', type: 'TRANSLATE_ALL' },
-        ]
-    }],
+        // {
+        //     name: 'common.machineTranslation',
+        //     icon: <Icons.MemoryIcon />,
+        //     type: 'MACHINE_TRANSLATION',
+        //     options: [
+        //         { name: 'editorMenu.translateThis', type: 'TRANSLATE_SEGMENT' },
+        //         { name: 'editorMenu.translateAll', type: 'TRANSLATE_ALL' },
+        //     ]
+        // }
+    ],
+    [
+        { name: 'editorMenu.split', icon: <Icons.SplitIcon />, type: 'SPLIT' }
+    ],
+    [
+        { name: 'editorMenu.merge', icon: <Icons.MergeIcon />, type: 'MERGE' },
+    ],
+    [
+        { name: 'shortcuts.lock', icon: <Icons.Lock />, type: 'LOCK' },
+        { name: 'shortcuts.unlock', icon: <Icons.Unlock />, type: 'UNLOCK' }
+    ],
     [{
         name: 'common.trackChanges',
-        icon: <Icons.TrackChangesIcon />,
+        icon: <Icons.TrackchangeIcon />,
         type: 'TRACK',
         options: [
             { name: 'editorMenu.trackChange', type: 'TRACK_CHANGES' },
             { name: 'editorMenu.hideDeletedContent', type: 'HIDE_DELETED_CONTENT' },
         ]
     },
-    {
+    ],
+    [{
         name: 'editorMenu.accept',
-        icon: <Icons.DoneAllIcon />,
+        icon: <Icons.AcceptIcon />,
         type: 'ACCEPT',
         options: [
             { name: 'editorMenu.acceptAndMove', type: 'ACCEPT_AND_MOVE' },
             { name: 'editorMenu.acceptPageChanges', type: 'ACCEPT_CHANGES' },
         ]
-    },
-    {
+    }],
+    [{
         name: 'editorMenu.reject',
-        icon: <Icons.RejectChangesIcon />,
+        icon: <Icons.RejectIcon />,
         type: 'REJECT',
         options: [
             { name: 'editorMenu.rejectAndMove', type: 'REJECT_AND_MOVE' },
             { name: 'editorMenu.rejectPageChanges', type: 'REJECT_CHANGES' },
         ]
     }],
-    [{ name: 'common.search', icon: <SearchOutlinedIcon />, type: 'SEARCH' }],
-    [{ name: 'common.replace', icon: <Icons.ListSearchIcon />, type: 'REPLACE' }],
-    [{ name: 'verify.title', icon: <Icons.VerifyChangesIcon />, type: 'VERIFY' }],
+    [{
+        name: 'editorMenu.batchTask',
+        icon: <Icons.BatchIcon />,
+        type: 'BATCH_TASK',
+        options: [
+            { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
+            { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
+            { name: 'editorMenu.lockHundredMatches', type: 'LOCK_HUNDRED_MATCHES' },
+            { name: 'editorMenu.unlockHundredMatches', type: 'UNLOCK_HUNDRED_MATCHES' },
+            { name: 'editorMenu.confirmHundredMatches', type: 'CONFIRM_HUNDRED_MATCHES' }
+        ]
+    }],
+    [
+        { name: 'common.addTerm', icon: <Icons.AddTermIcon />, type: 'ADD_TERM' },
+        { name: 'common.askQuestion', icon: <Icons.AskQuestionIcon />, type: 'ASK_QUESTION' }
+    ],
+    [{ name: 'verify.title', icon: <Icons.VerifyIcon />, type: 'VERIFY' }],
     [{
         name: 'filters.allSegments',
-        icon: <Icons.FilterIcon />,
+        icon: <Icons.FiltersIcon />,
         type: 'ALL_SEGMENTS',
         options: [
             { name: 'filters.allSegments', type: 'ALL_SEGMENTS' },
@@ -121,18 +142,10 @@ const ButtonsList: any = [
             { name: 'filters.errorWarning', type: 'ERROR' },
         ]
     }],
-    [{
-        name: 'editorMenu.batchTask',
-        icon: <TfiAngleDoubleDown />,
-        type: 'BATCH_TASK',
-        options: [
-            { name: 'editorMenu.acceptAllChanges', type: 'ACCEPT_ALL_CHANGES' },
-            { name: 'editorMenu.rejectAllChanges', type: 'REJECT_ALL_CHANGES' },
-            { name: 'editorMenu.lockHundredMatches', type: 'LOCK_HUNDRED_MATCHES' },
-            { name: 'editorMenu.unlockHundredMatches', type: 'UNLOCK_HUNDRED_MATCHES' },
-            { name: 'editorMenu.confirmHundredMatches', type: 'CONFIRM_HUNDRED_MATCHES' }
-        ]
-    }]
+    [
+        { name: 'editorMenu.searchTranslation', icon: <Icons.SearchIcon />, type: 'SEARCH' },
+        { name: 'editorMenu.replaceTranslation', icon: <Icons.ReplaceIcon />, type: 'REPLACE' }
+    ]
 ];
 
 export default ButtonsList;
