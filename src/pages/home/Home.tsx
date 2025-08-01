@@ -248,7 +248,7 @@ const Home = () => {
                                 selectedFrom={selectedFrom}
 
                             />
-                            {/* <Layout
+                            <Layout
                                 fileProgress={getQueryParam('type')?.toLowerCase() === "translation" || getQueryParam('mtpe') === "1" ? progressData?.getFileProgress?.percentTranslated : progressData?.getFileProgress?.percentReviewed}
                                 toggle={toggle}
                                 setToggle={setToggle}
@@ -291,7 +291,7 @@ const Home = () => {
                                 setSkipNextFocusUpdate={setSkipNextFocusUpdate}
                                 selectedFrom={selectedFrom}
                                 setSelectedFrom={setSelectedFrom}
-                            /> */}
+                            />
                         </>
                     </Box>
                 </ThemeProvider>
