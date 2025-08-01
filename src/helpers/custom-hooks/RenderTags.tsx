@@ -63,7 +63,7 @@ export const renderTags = (codeText: string, isTarget: boolean = false) => {
 
     // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
     // &nbsp; and ZeroWidthSpace is removed and "&#32;" space is added to prevent double whitespace and line-break issues. 
-    codeText = codeText.replace(/(?<!<(del|div|img|mark|span)[^>]*.*?) (?![^>]*?<\/(del|div|img|mark|span)>)/g, "&#32;");
+    codeText = codeText.replace(/(?<!<(del|ins|div|img|mark|span)[^>]*.*?) (?![^>]*?<\/(del|ins|div|img|mark|span)>)/g, "&#32;");
 
     {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
     codeText = handleHtmlParsedTags(codeText);
