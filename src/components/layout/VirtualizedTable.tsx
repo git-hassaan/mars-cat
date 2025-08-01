@@ -83,7 +83,9 @@ const VirtualizedTable = ({
                 existingRow.state = item.state;
                 existingRow.tStatusType = item.tStatusType;
                 existingRow.tStatusValue = item.tStatusValue;
-                existingRow.target = unwrapSpans(existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1'));
+                existingRow.target = unwrapSpans(existingRow.target
+                    .replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')
+                    .replace(/<ins\b[^>]*>(.*?)<\/ins>/g, '<ins>$1</ins>'));
             }
             return existingRow || item;
         });
