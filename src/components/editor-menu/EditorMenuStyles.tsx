@@ -7,6 +7,13 @@ export const useStyles = makeStyles((theme: Theme) =>
             padding: '12px 16px',
             borderRadius: '5px',
             width: '75px',
+            [theme.breakpoints.down(1550)]: {
+                padding: '4px 10px !important',
+                width: '50px',
+                '& .MuiTypography-root': {
+                    fontSize: '10px !important',
+                }
+            }
         },
         rowButton: {
             display: 'flex',
@@ -17,6 +24,17 @@ export const useStyles = makeStyles((theme: Theme) =>
             '&:hover #actionBtnLabel': {
                 color: '#000',
             },
+            [theme.breakpoints.down(1550)]: {
+                gap: 0,
+                whiteSpace: 'nowrap',
+                padding: '0 !important',
+                '& .MuiTypography-root': {
+                    fontSize: '10px !important',
+                },
+                '& svg': {
+                    width: '15px !important'
+                }
+            }
         },
         actionWrap: {
             display: 'flex',
@@ -25,7 +43,6 @@ export const useStyles = makeStyles((theme: Theme) =>
             minWidth: 'auto',
             height: '90px',
             '& .main-button': {
-                // border: '1px solid red',
                 padding: '0 !important',
                 '& .MuiButton-root': {
                     border: 'none',
@@ -33,7 +50,6 @@ export const useStyles = makeStyles((theme: Theme) =>
                     '& .MuiButton-label': {
                         '& p': {
                             fontSize: 14,
-                            // marginTop: 5,
                             lineHeight: '10px',
                         },
                         '& svg': {
@@ -42,32 +58,16 @@ export const useStyles = makeStyles((theme: Theme) =>
                     }
                 }
             },
-            [theme.breakpoints.down(1430)]: {
-                backgroundColor: '#32ffaaaa',
+            [theme.breakpoints.down(1550)]: {
                 minWidth: 60,
                 height: 65,
-                // marginRight: 10,
-                '& .MuiButtonGroup-root': {
-                    height: '65px !important',
+                '& p': {
+                    fontSize: '12px !important',
+                    padding: 'auto 2px'
                 },
-                '& .MuiCardContent-root': {
-                    '& .MuiButton-root': {
-                        '& .MuiButton-label': {
-                            '& p': {
-                                fontSize: '10px !important',
-                                minWidth: '30px !important',
-                                maxWidth: '55px !important',
-                                marginTop: '3px !important',
-                                lineHeight: '12px !important'
-                            },
-                            '& svg': {
-                                fontSize: '16px !important',
-                                width: '16px !important',
-                                height: '16px !important',
-                            }
-                        }
-                    }
-                },
+                '& svg.ignore-fill': {
+                    display: 'none',
+                }
             }
         },
         buttonLabel: {
@@ -75,6 +75,20 @@ export const useStyles = makeStyles((theme: Theme) =>
             fontSize: '14px',
             color: '#757575',
             padding: '8px 0'
+        },
+        verifyBadge: {
+            position: "absolute",
+            right: 10,
+            top: 10,
+            [theme.breakpoints.down(1550)]: {
+                right: 4,
+                top: 5,
+                '& .MuiIconButton-label': {
+                    '& svg': {
+                        width: '8px !important'
+                    }
+                }
+            }
         },
         doubleBtnLabel: {
             display: 'flex',
@@ -127,12 +141,22 @@ export const useStyles = makeStyles((theme: Theme) =>
             },
             '& .MuiButtonGroup-groupedHorizontal': {
                 border: 'none !important'
+            },
+            [theme.breakpoints.down(1550)]: {
+                '&>button': {
+                    flex: '0 0 30%',
+                    padding: '0 !important',
+                    height: 20
+                },
+                '& svg': {
+                    width: '14px !important',
+                    height: '14px',
+                },
             }
         },
         pairButtons: {
             display: 'flex',
             flexDirection: 'column',
-            // gap: 6,
             width: '100%',
             '& > button': {
                 justifyContent: 'space-between',
@@ -167,10 +191,15 @@ export const useStyles = makeStyles((theme: Theme) =>
                     stroke: '#000',
                 },
             },
+            [theme.breakpoints.down(1550)]: {
+                padding: '4px !important',
+                '& svg': {
+                    width: '22px',
+                },
+            }
         },
         singleActionBtn: {
             fontSize: '14px',
-            width: '100%',
             border: 'none',
             boxShadow: 'none',
             '&:hover': {
@@ -181,6 +210,21 @@ export const useStyles = makeStyles((theme: Theme) =>
             '&:hover #actionBtnLabel1,': {
                 color: '#000',
             },
+            [theme.breakpoints.down(1550)]: {
+                padding: '4px !important',
+                '& svg': {
+                    width: '18px',
+                },
+            }
+        },
+        bigBtn: {
+            [theme.breakpoints.down(1550)]: {
+                width: '60px',
+
+                '& p': {
+                    padding: '2px 0 !important'
+                }
+            }
         },
         firstBtn: {
             padding: '10px 0px 10px 10px'
@@ -285,8 +329,11 @@ export const useStyles = makeStyles((theme: Theme) =>
             height: 'auto',
             zIndex: 999,
             padding: '0px 10px 0px 10px',
-            [theme.breakpoints.down(1430)]: {
-                maxHeight: '86px !important',
+            [theme.breakpoints.down(1550)]: {
+                padding: '0px 5px 0px 5px',
+                '& svg': {
+                    width: '18px',
+                },
             }
         },
         stickyShadow: {
