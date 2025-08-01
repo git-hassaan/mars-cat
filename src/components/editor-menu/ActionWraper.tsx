@@ -601,6 +601,8 @@ const ActionWraper = ({
     if (type === "TRACK" && actionState.trackChanges) classesList.push(classes.activeBtn);
     if (type === "REPLACE" && appState.expandReplace && appState.expandSearch) classesList.push(classes.activeBtn);
     if (type === "SEARCH" && appState.expandSearch) classesList.push(classes.activeBtn);
+    if (type === "TRACK")
+      classesList.push(classes.bigBtn);
 
     return classesList.join(' ');
   };
@@ -695,7 +697,7 @@ const ActionWraper = ({
                             disabled={appState.selectedService.isAssigned == 0 ? true : false}
                             onClick={handleModalOpen}
                             size={"small"}
-                            style={{ position: "absolute", right: 11, top: 8 }}
+                            className={classes.verifyBadge}
                           >
                             <Icons.ArrowIcon className={classes.iconBtn} />
                           </IconButton>

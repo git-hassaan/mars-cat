@@ -317,7 +317,7 @@ const EditorMenu = ({
             if (['docx', 'xlsx', 'pptx'].some(ext => appState.selectedFile.filename?.endsWith(ext))) {
               return <Box className={classes.actionWrap} key={idx1} sx={{ borderRight: '1px solid #DBDBDB' }}>
                 <ButtonGroup
-                  className={classes.buttonGroup}
+                  className={`${classes.buttonGroup} ignore-wrap`}
                   variant="text"
                   color="default"
                 >
