@@ -43,70 +43,144 @@ const TargetKeyDown = (
   }
 
   // Cut (Ctrl + X)
+  // if (code === 88 && (event?.ctrlKey || event.metaKey)) {
+  //   const selection = window.getSelection();
+  //   if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges) {
+  //     return false;
+  //   } else if (actionState.trackChanges && selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+
+  //     // Save start container & offset before dispatch
+  //     const range = selection.getRangeAt(0);
+  //     const startContainer = range.startContainer;
+  //     const startOffset = range?.startOffset || 0;
+
+  //     const rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+  //     const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+
+  //     let textNodeIndex = 0;
+  //     if (range) {
+  //       const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
+  //       while (walker.nextNode()) {
+  //         if (walker.currentNode === range.startContainer) break;
+  //         textNodeIndex++;
+  //       }
+  //     }
+
+  //     appDispatch({
+  //       type: "UPDATE_TRANSLATION_DATA",
+  //       payload: {
+  //         id: selectedObj?.selectedRow.id,
+  //         target: updatedContent,
+  //         tStatusType: selectedObj?.selectedRow.tStatusType === "TM" ? "cTM"
+  //           : selectedObj?.selectedRow.tStatusType === "MT" ? 'cMT'
+  //             : selectedObj?.selectedRow.tStatusType,
+  //         tStatusValue: selectedObj?.selectedRow.tStatusValue,
+  //         isStateUpdated: true,
+  //         cutFromShortcut: true,
+  //       },
+  //     });
+
+
+  //     setTimeout(() => {
+  //       const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+  //       if (!rowHtml) return;
+
+  //       const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
+  //       let currentNode: Node | null = null;
+  //       let count = 0;
+
+  //       while (walker.nextNode()) {
+  //         if (count === textNodeIndex) {
+  //           currentNode = walker.currentNode;
+  //           break;
+  //         }
+  //         count++;
+  //       }
+
+  //       if (currentNode) {
+  //         const validOffset = Math.min(startOffset, currentNode.textContent?.length || 0);
+  //         const newRange = document.createRange();
+  //         newRange.setStart(currentNode, validOffset);
+  //         newRange.collapse(true);
+
+  //         const selection = window.getSelection();
+  //         selection?.removeAllRanges();
+  //         selection?.addRange(newRange);
+  //       }
+  //     }, 0);
+  //   }
+  // }
+
   if (code === 88 && (event?.ctrlKey || event.metaKey)) {
+    event.preventDefault();
     const selection = window.getSelection();
+
     if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges) {
       return false;
-    } else if (actionState.trackChanges && selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+    }
 
-      // Save start container & offset before dispatch
+    if (
+      actionState.trackChanges &&
+      selection &&
+      selection.rangeCount > 0 &&
+      !selection.isCollapsed
+    ) {
       const range = selection.getRangeAt(0);
-      const startContainer = range.startContainer;
-      const startOffset = range?.startOffset || 0;
+      const markerId = "cut-cursor-marker";
 
-      const rowHtml: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-      const updatedContent = rowHtml.innerHTML; // Get latest row HTML
+      // ⚠ Clean up any old markers (in case)
+      const old = document.getElementById(markerId);
+      if (old) old.remove();
 
-      let textNodeIndex = 0;
-      if (range) {
-        const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
-        while (walker.nextNode()) {
-          if (walker.currentNode === range.startContainer) break;
-          textNodeIndex++;
-        }
-      }
+      // ✅ 1. Insert marker AFTER selection
+      const marker = document.createElement("span");
+      marker.id = markerId;
+      marker.appendChild(document.createTextNode("\u200B")); // zero-width space
 
+      // Clone the range so we don't mess with current selection
+      const afterRange = range.cloneRange();
+      afterRange.collapse(false); // move to END of selection
+      afterRange.insertNode(marker);
+
+      // ✅ 2. Get updated HTML *with marker now inside DOM*
+      const rowHtmlEl: any = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+      const updatedContent = rowHtmlEl.innerHTML;
+
+      // ✅ 3. Dispatch update
       appDispatch({
         type: "UPDATE_TRANSLATION_DATA",
         payload: {
           id: selectedObj?.selectedRow.id,
-          target: updatedContent,
-          tStatusType: selectedObj?.selectedRow.tStatusType === "TM" ? "cTM"
-            : selectedObj?.selectedRow.tStatusType === "MT" ? 'cMT'
-              : selectedObj?.selectedRow.tStatusType,
+          target: updatedContent, // this includes the marker
+          tStatusType:
+            selectedObj?.selectedRow.tStatusType === "TM"
+              ? "cTM"
+              : selectedObj?.selectedRow.tStatusType === "MT"
+                ? "cMT"
+                : selectedObj?.selectedRow.tStatusType,
           tStatusValue: selectedObj?.selectedRow.tStatusValue,
           isStateUpdated: true,
           cutFromShortcut: true,
         },
       });
 
-
+      // ✅ 4. Wait for DOM update, then restore selection
       setTimeout(() => {
         const rowHtml = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
-        if (!rowHtml) return;
+        const anchor = rowHtml?.querySelector(`#${markerId}`);
 
-        const walker = document.createTreeWalker(rowHtml, NodeFilter.SHOW_TEXT, null);
-        let currentNode: Node | null = null;
-        let count = 0;
-
-        while (walker.nextNode()) {
-          if (count === textNodeIndex) {
-            currentNode = walker.currentNode;
-            break;
-          }
-          count++;
-        }
-
-        if (currentNode) {
-          const validOffset = Math.min(startOffset, currentNode.textContent?.length || 0);
+        if (anchor?.firstChild) {
           const newRange = document.createRange();
-          newRange.setStart(currentNode, validOffset);
+          newRange.setStart(anchor.firstChild, 1);
           newRange.collapse(true);
 
-          const selection = window.getSelection();
-          selection?.removeAllRanges();
-          selection?.addRange(newRange);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(newRange);
         }
+
+        // ✅ 5. Clean up marker
+        anchor?.parentNode?.removeChild(anchor);
       }, 0);
     }
   }

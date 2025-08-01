@@ -1,7 +1,7 @@
 import { IAppState, IHistory, ISegment } from "./interfaces/types/SegmentType";
 import { renderTags } from "./helpers";
 import { MakePropArray } from "./components";
-import { getSavedCaretRange, insertHtmlAtCaret } from "./helpers/custom-hooks/handleCursorPosition";
+import { getSavedCaretRange, insertHtmlAtCaret, restoreCaretFromMarker, saveCaretRange } from "./helpers/custom-hooks/handleCursorPosition";
 interface IAction {
   type: string;
   payload: any;
@@ -1103,11 +1103,13 @@ const translationMatches = (state: IAppState, action: IAction) => {
             const savedRange = getSavedCaretRange();
 
             // Focus back on the doc before inserting
-            doc.focus();
+            // doc.focus();
 
             insertHtmlAtCaret(htmlToInsert, savedRange);
-
             row.target = doc.innerHTML;
+
+            restoreCaretFromMarker(); // Restore caret after DOM update
+
           }
           else {
             row.target = isTrackChanges ? row.target + `<ins>${renderTags(text, true)}</ins>` : row.target + renderTags(text, true);

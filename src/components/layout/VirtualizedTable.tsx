@@ -54,7 +54,24 @@ const VirtualizedTable = ({
         return urlSearchParams.get(parameterName);
     };
     const role = getQueryParam('role');
+    const unwrapSpans = (html: string): string => {
+        const div = document.createElement('div');
+        div.innerHTML = html;
 
+        const unwrap = (el: HTMLElement) => {
+            const spans = el.querySelectorAll('span');
+            spans.forEach(span => {
+                const parent = span.parentNode;
+                while (span.firstChild) {
+                    parent?.insertBefore(span.firstChild, span);
+                }
+                parent?.removeChild(span);
+            });
+        };
+
+        unwrap(div);
+        return div.innerHTML.trim() === "" ? " " : div.innerHTML;
+    };
     // useLayoutEffect
     useEffect(() => {
 
@@ -66,9 +83,9 @@ const VirtualizedTable = ({
                 existingRow.state = item.state;
                 existingRow.tStatusType = item.tStatusType;
                 existingRow.tStatusValue = item.tStatusValue;
-                existingRow.target = existingRow.target
+                existingRow.target = unwrapSpans(existingRow.target
                     .replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')
-                    .replace(/<ins\b[^>]*>(.*?)<\/ins>/g, '<ins>$1</ins>'); // prevent any attribute inside <ins> tag
+                    .replace(/<ins\b[^>]*>(.*?)<\/ins>/g, '<ins>$1</ins>'));
             }
             return existingRow || item;
         });
@@ -875,12 +892,6 @@ const VirtualizedTable = ({
                                                                 return;
                                                             }
 
-                                                            const selection = window.getSelection();
-                                                            if (selection && selection.rangeCount > 0) {
-                                                                const range = selection.getRangeAt(0);
-                                                                saveCaretRange(range);
-                                                            }
-
                                                             handleFocus(e, row);
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                         }}
@@ -917,11 +928,17 @@ const VirtualizedTable = ({
                                                             TargetKeyDown(selectedObj, handleSelect, e, appDispatch, appState, flag, menuData, setToggle, mergeSegment, getCurrentSegment, setRestrictSave,
                                                                 setNotConfirmed, headerData, setMTAlert, changeTab, setValue, setTargetValue, setTempPage, actionState, toggleTabs, setToggleTabs)
                                                         }}
-                                                        // onClick={(e: any) => {
-                                                        // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
-                                                        // handleTargetClick(e, row);
-                                                        // }
-                                                        // }}
+                                                        onClick={(e: any) => {
+                                                            // if (selectedObj?.selectedRow.id !== row.id && selectedObj?.selectedRow.key !== row.key) {
+                                                            // handleTargetClick(e, row);
+                                                            // }
+
+                                                            const selection = window.getSelection();
+                                                            if (selection && selection.rangeCount > 0) {
+                                                                const range = selection.getRangeAt(0);
+                                                                saveCaretRange(range);
+                                                            }
+                                                        }}
                                                         onContextMenu={() => {
 
                                                             // appDispatch({
@@ -1007,7 +1024,6 @@ const VirtualizedTable = ({
                                                             if (selection && selection.rangeCount > 0) {
                                                                 saveCaretRange(selection.getRangeAt(0));
                                                             }
-
                                                         }}
                                                         onMouseDown={(e: any) => {
                                                             if (e.button !== 0) return;
