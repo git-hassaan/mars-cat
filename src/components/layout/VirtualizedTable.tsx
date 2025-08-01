@@ -66,7 +66,9 @@ const VirtualizedTable = ({
                 existingRow.state = item.state;
                 existingRow.tStatusType = item.tStatusType;
                 existingRow.tStatusValue = item.tStatusValue;
-                existingRow.target = existingRow.target.replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1');
+                existingRow.target = existingRow.target
+                    .replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')
+                    .replace(/<ins\b[^>]*>(.*?)<\/ins>/g, '<ins>$1</ins>'); // prevent any attribute inside <ins> tag
             }
             return existingRow || item;
         });
