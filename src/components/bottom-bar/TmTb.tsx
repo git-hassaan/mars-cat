@@ -330,10 +330,12 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
 
     const handleClick = (e: any, row: any) => {
         if (row && e.detail === 2) {
-            appDispatch({
-                type: "TM",
-                payload: { ...row, withTags: true, isTrackChanges: actionState.trackChanges },
-            });
+            setTimeout(() => {
+                appDispatch({
+                    type: "TM",
+                    payload: { ...row, withTags: true, isTrackChanges: actionState.trackChanges },
+                });
+            }, 10);
             // TM, TB, MT Double click will reset
             setTimeout(() => {
                 appDispatch({ type: "RESET_HISTORY" })
