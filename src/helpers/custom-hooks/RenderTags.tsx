@@ -63,7 +63,7 @@ export const renderTags = (codeText: string, isTarget: boolean = false) => {
 
     // To show spaces in source and target and restrict &nbsp; to come with <del>, <div>, and <img> tags
     // &nbsp; and ZeroWidthSpace is removed and "&#32;" space is added to prevent double whitespace and line-break issues. 
-    codeText = codeText.replace(/(?<!<(del|div|img|mark|span)[^>]*.*?) (?![^>]*?<\/(del|div|img|mark|span)>)/g, "&#32;");
+    codeText = codeText.replace(/(?<!<(del|ins|div|img|mark|span)[^>]*.*?) (?![^>]*?<\/(del|ins|div|img|mark|span)>)/g, "&#32;");
 
     {/* To handle handle HTML Parsed Tags (&lbrace; &rcub; &colon;) */ }
     codeText = handleHtmlParsedTags(codeText);
@@ -103,41 +103,6 @@ export const renderTags = (codeText: string, isTarget: boolean = false) => {
             });
         }
 
-        // if (langDirection === "ltr" || langDirection === srcLangDirection) {
-        //     codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
-        //         // Extract the numeric part inside curly braces and keep only the first three digits
-        //         const numericValue = p2.substring(0, 3);
-        //         // Replace the numeric part in the match with the modified value
-        //         const modifiedMatch = match.replace(p2, numericValue);
-        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
-        //     });
-
-        //     codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
-        //         // Extract the numeric part inside curly braces and keep only the first three digits
-        //         const numericValue = p2.substring(0, 3);
-        //         // Replace the numeric part in the match with the modified value
-        //         const modifiedMatch = match.replace(p2, numericValue);
-        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
-        //     });
-        // }
-        // else if (langDirection === "rtl") {
-        //     codeText = codeText.replace(TAG.START_TAG_GLOBAL, function (match, p1, p2) {
-        //         // Extract the numeric part inside curly braces and keep only the first three digits
-        //         const numericValue = p2.substring(0, 3);
-        //         // Replace the numeric part in the match with the modified value
-        //         const modifiedMatch = match.replace(p2, numericValue);
-        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/2?name=${numericValue}&type=2/>`;
-        //     });
-
-        //     codeText = codeText.replace(TAG.END_TAG_GLOBAL, function (match, p1, p2) {
-        //         // Extract the numeric part inside curly braces and keep only the first three digits
-        //         const numericValue = p2.substring(0, 3);
-        //         // Replace the numeric part in the match with the modified value
-        //         const modifiedMatch = match.replace(p2, numericValue);
-        //         return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/1?name=${numericValue}&type=1/>`;
-        //     });
-        // }
-
         codeText = codeText.replace(TAG.EMPTY_GLOBAL, function (match, p1, p2) {
             // Extract the numeric part inside curly braces and keep only the first three digits
             const numericValue = p2.substring(0, 3);
@@ -146,14 +111,6 @@ export const renderTags = (codeText: string, isTarget: boolean = false) => {
             return `<img alt='${modifiedMatch}' src=${baseUrl}tags-images/3?name=${numericValue}&type=3/>`;
         });
     }
-
-
-    // if (codeText.indexOf('{') >= 0 && codeText.indexOf('}') >= 0) {
-
-    //     codeText = codeText.replace(TAG.START_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/1?name=$2&type=1/>");
-    //     codeText = codeText.replace(TAG.END_TAG_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/2?name=$2&type=2/>");
-    //     codeText = codeText.replace(TAG.EMPTY_GLOBAL, "<img alt='$1' src=" + baseUrl + "/tags-images/3?name=$2&type=3/>");
-    // }
 
     codeText = codeText.replace(/(<del contenteditable='false'>.*?<img .*?>)/g, (match) => {
         return `<div class='delClass'>${match}</div>`;
