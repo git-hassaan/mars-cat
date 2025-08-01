@@ -5,7 +5,7 @@ const TargetKeyDown = (
   event: any,
   appDispatch: any,
   appState: IAppState,
-  flag: any,
+  selectedFrom: any,
   menuData: Function,
   setToggle: Function,
   mergeSegment: any,
@@ -22,7 +22,7 @@ const TargetKeyDown = (
   toggleTabs: any,
   setToggleTabs: any
 ) => {
-
+  var flag = selectedFrom;
   var code = event?.keyCode;
   const refreshFocus = (id: any) => {
     const divToFocus = document.getElementById('custom-editor' + id);

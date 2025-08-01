@@ -430,9 +430,7 @@ const VirtualizedTable = ({
         };
     };
 
-    // const markXMLTags = (source: any) => {
-    //     return source.replace(/(&lt;\/?[\w\s="'“”\-:;#,.]+&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-    // }
+
     const markXMLTags = (source: string) => {
         return source.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
     };
@@ -440,14 +438,6 @@ const VirtualizedTable = ({
     const markXMLTagsTarget = (target: string) => {
 
         return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-        // const isConversion = /\.(xlsx|xlx|xml)$/i.test(appState?.selectedFile?.filename);
-        // if (!isConversion)
-        //     return target.replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>');
-        // else {
-        //     const helloTarge = target.replace(/<(?!\/?(?:body)\b)[^>]+>/gi, tag =>
-        //         tag.replace("<", "&lt;").replace(">", "&gt;")).replace(/(&lt;.*?&gt;)/g, '<span style="color:#f77d3d">$1</span>')
-        //     return helloTarge;
-        // }
     };
 
     const getLanguageStyle = (str: string) => {
