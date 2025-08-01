@@ -1871,6 +1871,7 @@ const convertData = (state: IAppState, action: IAction) => {
   }
   else if (segments) {
     segments.forEach((segments: any, idx: number) => {
+
       let segmentCount = 1;
       if (currentPage === 1) {
         segmentCount = currentPage * (idx + 1);
@@ -1901,11 +1902,8 @@ const convertData = (state: IAppState, action: IAction) => {
         });
       };
 
-      // Handle carriage return in source segment:
-      const rawSource = segments.source.replace(/\\n/g, '<br>');
-
-      const updatedSource = renderCustomTags(rawSource);
-
+      // Handle carriage return and line breaks:      
+      const updatedSource = renderCustomTags(segments.source.replace(/\n/g, '<br>'));
       const updatedtarget = renderCustomTags(segments.target.replace(/&nbsp;/g, ' ').replace(/\\n/g, '<br>'));
 
       let segments_data = {
