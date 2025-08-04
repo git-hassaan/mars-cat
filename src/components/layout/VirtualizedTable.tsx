@@ -70,7 +70,7 @@ const VirtualizedTable = ({
         };
 
         unwrap(div);
-        return div.innerHTML.trim() === "" ? " " : div.innerHTML;
+        return div.innerHTML;
     };
     // useLayoutEffect
     useEffect(() => {
