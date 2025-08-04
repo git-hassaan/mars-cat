@@ -42,6 +42,8 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { Alert } from "@material-ui/lab";
 import { renderTags } from "src/helpers";
 import MessageIcon from '@material-ui/icons/Message';
+import { getSavedCaretRange } from "src/helpers/custom-hooks/handleCursorPosition";
+import CustomSnackbar from "../custom-snackbar/CustomSnackbar";
 
 interface IProps {
     value: string;
@@ -80,6 +82,8 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
 
     const [showConfirm, setShowConfirm] = React.useState(false);
     const [removeTbId, setRemoveTbId]: any = useState(null);
+
+    const [tbPlaceCursor, setTbPlaceCursor] = useState(false);
 
     const [state, setState]: any = useState({
         vertical: 'top',
@@ -330,6 +334,19 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
 
     const handleClick = (e: any, row: any) => {
         if (row && e.detail === 2) {
+
+            const range = getSavedCaretRange();
+
+            // Check if saved range exists AND is within this row
+            if (
+                !range ||
+                !range.startContainer ||
+                !document.getElementById(`custom-editor${selectedObj?.selectedRow.id}`)?.contains(range.startContainer)
+            ) {
+                setTbPlaceCursor(true);
+                return;
+            }
+
             setTimeout(() => {
                 appDispatch({
                     type: "TM",
@@ -457,6 +474,13 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
             return;
         }
         setTbSourceMismatch(false);
+    };
+
+    const handlePlaceCursorClose = (event?: React.SyntheticEvent, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setTbPlaceCursor(false);
     };
 
     const handleNo = () => {
@@ -894,6 +918,12 @@ const TmTb = ({ value, appState, appDispatch, headerData, expanded, height, tbRo
                                 {t('segmentDataBox.tbSourceNotFound')}
                             </Alert>
                         </Snackbar>
+
+                        <CustomSnackbar
+                            error={t('segmentDataBox.placeCurosr')}
+                            open={tbPlaceCursor}
+                            onClose={handlePlaceCursorClose}
+                        />
 
                         {showConfirm && (
                             <Box>

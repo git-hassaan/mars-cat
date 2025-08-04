@@ -261,7 +261,8 @@
         "termBase": "Termbase",
         "addTermBase": "Add New Term",
         "translationMemory": "Translation Memory",
-        "tbSourceNotFound": "Please add TB source from selected segment's source"
+        "tbSourceNotFound": "Please add TB source from selected segment's source",
+        "placeCurosr": "Place the cursor in the selected row before adding a Term Base"
     },
     "concordanceSearch": {
         "title": "Concordance Search",
