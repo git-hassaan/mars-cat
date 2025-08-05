@@ -57,6 +57,7 @@ export const initialState: IAppState = {
   fontSize: "",
   hideDeletedContent: false,
   notifications: { translation: false, queryLog: false, reference: false },
+  renderLock: false
 };
 
 let focus: any;
@@ -1992,6 +1993,7 @@ const setNotifications = (state: IAppState, action: IAction) => {
 
 const toggleSegmentLock = (state: IAppState, action: IAction) => {
   const { data, isLocked, selectedRow, selectedSegments, handleSelect } = action.payload;
+  const rowsToSave: any = [];
 
   const updatedSegments = data.map((element: ISegment) => {
     const isSelected = selectedRow === element.id || selectedSegments.some((item: any) => item.id === element.id);
@@ -2031,10 +2033,11 @@ const toggleSegmentLock = (state: IAppState, action: IAction) => {
         .replace('</div>', '');
     }
 
+    rowsToSave.push(element)
     return element;
   });
-
-  return { ...state, data: updatedSegments, undoHistory: [], redoHistory: [] };
+  saveSegment(rowsToSave, 1);
+  return { ...state, data: updatedSegments, undoHistory: [], redoHistory: [], renderLock: !state.renderLock };
 };
 
 

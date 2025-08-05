@@ -83,6 +83,7 @@ const VirtualizedTable = ({
                 existingRow.state = item.state;
                 existingRow.tStatusType = item.tStatusType;
                 existingRow.tStatusValue = item.tStatusValue;
+                existingRow.isLocked = item.isLocked;
                 existingRow.target = unwrapSpans(existingRow.target
                     .replace(/<img\s+alt="(.*?)"[^>]*>/g, '$1')
                     .replace(/<ins\b[^>]*>(.*?)<\/ins>/g, '<ins>$1</ins>'));
@@ -137,7 +138,7 @@ const VirtualizedTable = ({
             }
         }
 
-    }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed, renderLock]);
+    }, [startIndex, endIndex, appState.data, savedRows, appState.isConfirmed, renderLock, appState.renderLock]);
 
     useEffect(() => {
         let time_out = setTimeout(() => {
