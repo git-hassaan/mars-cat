@@ -83,4 +83,5 @@ export interface IAppState {
   fontSize: string;
   hideDeletedContent: boolean;
   notifications: INotifications;
+  renderLock: boolean;
 }
