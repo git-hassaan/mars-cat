@@ -1949,7 +1949,11 @@ const handleFormat = (state: IAppState, action: IAction) => {
   if (document) {
     const selection: any = document.getSelection();
     if (selection.anchorNode) {
-      document.execCommand(formatAction);
+      if (formatAction === "STRIKE_THROUGH") {
+        document.execCommand("STRIKETHROUGH");
+      } else {
+        document.execCommand(formatAction);
+      }
       const range = selection?.getRangeAt(0);
       if (range) {
         if (isTrackChanges) {
@@ -2039,6 +2043,11 @@ const toggleSegmentLock = (state: IAppState, action: IAction) => {
   saveSegment(rowsToSave, 1);
   return { ...state, data: updatedSegments, undoHistory: [], redoHistory: [], renderLock: !state.renderLock };
 };
+
+const updateFormatter = (state: IAppState, action: IAction) => {
+  const formatter = { format: action.payload.format, active: action.payload.active };
+  return { ...state, formatter }
+}
 
 
 const AppReducer = (state: IAppState, action: IAction) => {
@@ -2155,6 +2164,8 @@ const AppReducer = (state: IAppState, action: IAction) => {
       return undo(state, action);
     case "UNSET_SELECTED":
       return unsetSelection(state, action);
+    case "UPDATE_FORMATTER":
+      return updateFormatter(state, action);
     case "UPDATE_HISTORY":
       return { ...state, hitHistory: !state.hitHistory }
     case "UPDATE_LOCK_STATUS":

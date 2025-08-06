@@ -144,10 +144,13 @@ export const handleEditorActions = ({
                 }
             });
         }
+
+        appDispatch({ type: "UPDATE_FORMATTER", payload: { format: x, active: act } })
+
         // console.log("else   xxxx: ", x.includes(type))
         // console.log("else   actt: ", act.find((i: any) => { if (i.name === type) return i.active })?.active)
-        appState.formatter.format = x;
-        appState.formatter.active = act;
+        // appState.formatter.format = x;
+        // appState.formatter.active = act;
         // setTimeout(() => {
         //   const currentRow = appState.data.find((row: any) => row.id === selectedObj?.selectedRow?.id);
         //   if (currentRow)
