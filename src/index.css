@@ -176,8 +176,10 @@ code {
   background: #343434;
 }
 
-.btn-active svg {
+.btn-active svg path {
   color: #F77D3D !important;
+  fill: #F77D3D !important;
+  stroke: #F77D3D !important;
 }
 
 .disableInput {
