@@ -41,6 +41,22 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
     const [GetComments, { data, loading: loadingCommentsTab, error }] = useLazyQuery(
         GET_COMMENTS, {
         fetchPolicy: 'no-cache',
+        onCompleted: (data) => {
+            if (data) {
+                let dataRows = [];
+                let comments = data?.getComments;
+                for (let i = 0; i < comments.length; i++) {
+                    dataRows.push({
+                        id: comments[i].id,
+                        key: comments[i].key,
+                        comment: comments[i].comment,
+                        source: comments[i].sourceText,
+                    });
+                }
+                setComments(dataRows);
+                appDispatch({ type: 'SET_NOTIFICATIONS', payload: { type: "REF", status: dataRows.length > 0 } });
+            }
+        },
         onError: (error: any) => {
             appDispatch({ type: "SET_TRANSLATION_DATA_LOADING", payload: false });
             {/* To handle GraphQl errors in SnackBar */ }
@@ -58,54 +74,37 @@ const Comments = ({ value, appState, appDispatch, expanded, setSearchedId, heigh
     //  GetComments API Call
     useEffect(() => {
 
-        if (expanded && value === "comments") {
-            let id = getQueryParam('projectId');
-            let fileId = getQueryParam('fileId');
-            let tl = getQueryParam('tl');
-            let startVal = getQueryParam('start');
-            let endVal = getQueryParam('end');
+        // if (expanded) {
+        let id = getQueryParam('projectId');
+        let fileId = getQueryParam('fileId');
+        let tl = getQueryParam('tl');
+        let startVal = getQueryParam('start');
+        let endVal = getQueryParam('end');
 
-            let start = null;
-            let end = null;
+        let start = null;
+        let end = null;
 
-            if (startVal && typeof startVal !== "undefined") {
-                start = parseInt(startVal);
-            }
-            if (endVal && typeof endVal !== "undefined") {
-                end = parseInt(endVal);
-            }
-
-            if (tl && fileId && id) {
-                GetComments({
-                    variables: {
-                        id: selectedObj?.selected || 0,
-                        projectId: id,
-                        fileId: parseInt(fileId),
-                        tl: tl ? tl : "",
-                        start: start,
-                        end: end
-                    }
-                });
-            }
+        if (startVal && typeof startVal !== "undefined") {
+            start = parseInt(startVal);
         }
+        if (endVal && typeof endVal !== "undefined") {
+            end = parseInt(endVal);
+        }
+
+        if (tl && fileId && id) {
+            GetComments({
+                variables: {
+                    id: selectedObj?.selected || 0,
+                    projectId: id,
+                    fileId: parseInt(fileId),
+                    tl: tl ? tl : "",
+                    start: start,
+                    end: end
+                }
+            });
+        }
+        // }
     }, [appState.selectedLanguage, expanded, value, selectedObj?.selected, selectedObj?.selectedRow?.id]);
-
-    useEffect(() => {
-        if (data) {
-            let dataRows = [];
-            let comments = data?.getComments;
-            for (let i = 0; i < comments.length; i++) {
-                dataRows.push({
-                    id: comments[i].id,
-                    key: comments[i].key,
-                    comment: comments[i].comment,
-                    source: comments[i].sourceText,
-                });
-            }
-            setComments(dataRows);
-            appDispatch({ type: 'SET_NOTIFICATIONS', payload: { type: "REF", status: dataRows.length > 0 } });
-        }
-    }, [data])
 
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
