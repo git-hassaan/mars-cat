@@ -187,6 +187,8 @@ export const handleEditorActions = ({
         }, 500);
     }
     else {
-        actionDispatch({ type: type });
+        if (!selectedObj?.selectedRow?.isLocked) {
+            actionDispatch({ type: type });
+        }
     }
 };
