@@ -49,6 +49,9 @@ const VirtualizedTable = ({
     const [isComposing, setIsComposing] = useState(false);
     const [dragSelectionRange, setDragSelectionRange]: any = useState();
 
+    const [lastFocusedRowId, setLastFocusedRowId] = useState<string | null>(null);
+
+
     const getQueryParam = (parameterName: any) => {
         const urlSearchParams = new URLSearchParams(window.location.search);
         return urlSearchParams.get(parameterName);
@@ -231,9 +234,33 @@ const VirtualizedTable = ({
                 // }
             }
         });
-    }, [actionState.showWhiteSpace, selectedObj?.selectedRow?.id]);
+    }, [actionState.showWhiteSpace, selectedObj?.selectedRow?.id])
 
+    // To place cursor at the end after scroll
 
+    function placeCaretAtEnd(el: HTMLElement) {
+        if (!el) return;
+        const range = document.createRange();
+        const sel = window.getSelection();
+        range.selectNodeContents(el);
+        range.collapse(false); // false = end
+        if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+    }
+
+    useEffect(() => {
+        // When virtualization re-renders visible rows
+        if (lastFocusedRowId) {
+            const el = document.getElementById("custom-editor" + lastFocusedRowId);
+            if (el) {
+                requestAnimationFrame(() => {
+                    placeCaretAtEnd(el);   // 👈 always move caret to end
+                });
+            }
+        }
+    }, [virtualizedData, lastFocusedRowId]);
 
     // Function to save the cursor position
     function saveCaretPosition() {
@@ -895,6 +922,8 @@ const VirtualizedTable = ({
 
                                                             handleFocus(e, row);
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
+                                                            setLastFocusedRowId(row.id);   // 👈 track last focused row
+
                                                         }}
 
                                                         onCompositionStart={() => { setIsComposing(true); }}
