@@ -488,7 +488,14 @@ const addHisotry = (state: IAppState, action: IAction) => {
     };
   }
 
-  state.undoHistory = [...state.undoHistory, historyPayload];
+  if (historyPayload.isDropped) {
+    const arr = [...state.undoHistory];
+    arr.splice(arr.length - 1, 0, historyPayload); // insert before last element
+    state.undoHistory = arr;
+  } else {
+    state.undoHistory = [...state.undoHistory, historyPayload];
+  }
+
   return { ...state };
 };
 

@@ -238,11 +238,11 @@ const EditorMenu = ({
 
   useEffect(() => {
     const handleKeyDown = (e: any) => {
-      if (e.ctrlKey && e.key === 'b') {
+      if (e.ctrlKey && e.key === 'b' && appState.selectedService.isAssigned === 1) {
         e.preventDefault(); // Prevent the browser's default behavior
         handleClick('BOLD');
       }
-      if (e.ctrlKey && e.key === 'u') {
+      if (e.ctrlKey && e.key === 'u' && appState.selectedService.isAssigned === 1) {
         e.preventDefault();
         handleClick('UNDERLINE');
       }

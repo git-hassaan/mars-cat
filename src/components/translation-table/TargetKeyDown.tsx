@@ -115,7 +115,9 @@ const TargetKeyDown = (
     event.preventDefault();
     const selection = window.getSelection();
 
-    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges) {
+    // Return early if selection not inside the editor
+    const td = document.getElementById("custom-editor" + selectedObj?.selectedRow.id);
+    if (selectedObj?.selectedRow?.isLocked && actionState.trackChanges || (!td || !selection?.anchorNode || !td.contains(selection.anchorNode))) {
       return false;
     }
 
