@@ -67,10 +67,32 @@ const stringToNodes = (htmlString: string) => {
     return fragment;
 }
 
-export const handleDrop = ({ e, dragSelectionRange, setDragSelectionRange }: any) => {
+export const handleDrop = ({ e, dragSelectionRange, setDragSelectionRange, appStateData, appDispatch }: any) => {
 
     const data = e.dataTransfer?.getData('text/plain');
     if (!data) return;
+
+    // Add history for the segment from where the tag is being dropped
+    const draggedRowId = localStorage.getItem('dragRowId');
+    const dragFromTarget = localStorage.getItem('dragFromTarget');
+    const draggedSegment = appStateData.find((item: any) => item.id == draggedRowId);
+
+    if (draggedSegment && !draggedSegment.isLocked && dragFromTarget) {
+
+        setTimeout(() => {
+            appDispatch({
+                type: "ADD_HISTORY",
+                payload: {
+                    id: draggedSegment.id,
+                    history: draggedSegment.target.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+                    state: draggedSegment.state,
+                    tStatusType: draggedSegment.tStatusType,
+                    tStatusValue: draggedSegment.tStatusValue,
+                    isDropped: true
+                },
+            });
+        }, 100);
+    }
 
     if (dragSelectionRange) {
         dragSelectionRange.deleteContents();

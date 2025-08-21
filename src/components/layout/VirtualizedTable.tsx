@@ -277,31 +277,17 @@ const VirtualizedTable = ({
                 }
 
                 child.nodeValue = textContent;
-            } else if (child.nodeType === Node.ELEMENT_NODE) {
+            }
+            else if (child.nodeType === Node.ELEMENT_NODE) {
                 if (child.nodeName === 'BR') {
-                    const isLastChild = child === node.lastChild;
-                    const nextSiblingIsEmptyText =
-                        child.nextSibling &&
-                        child.nextSibling.nodeType === Node.TEXT_NODE &&
-                        !child.nextSibling.nodeValue?.trim();
-
-                    if (showWhiteSpace && !isLastChild && !nextSiblingIsEmptyText) {
-                        if (
-                            !(child.previousSibling &&
-                                child.previousSibling.nodeType === Node.TEXT_NODE &&
-                                child.previousSibling.nodeValue?.endsWith('↵'))
-                        ) {
-                            // Check if there's already an arrow before inserting
-                            if (!(child.previousSibling && child.previousSibling.textContent?.endsWith('↵'))) {
-                                const arrowText = document.createTextNode('↵');
-                                node.insertBefore(arrowText, child);
-                            }
-                        }
+                    if (showWhiteSpace) {
+                        // put ↵ BEFORE the <br>
+                        const arrowText = document.createTextNode('↵');
+                        node.insertBefore(arrowText, child);
                     } else {
-                        if (child.previousSibling && child.previousSibling.nodeType === Node.TEXT_NODE) {
-                            const prevText = child.previousSibling.nodeValue || '';
-                            child.previousSibling.nodeValue = prevText.replace(/↵+/g, '');
-                            // child.previousSibling.nodeValue = prevText.replace(/↵/g, '');
+                        const prevText = child.previousSibling as Text | null;
+                        if (prevText?.nodeType === Node.TEXT_NODE && prevText.nodeValue) {
+                            prevText.nodeValue = prevText.nodeValue.replace(/↵/g, '');
                         }
                     }
                 } else {
@@ -369,11 +355,13 @@ const VirtualizedTable = ({
 
     useEffect(() => {
         virtualizedData.forEach((row: any) => {
-            const selectedRow: any = document.getElementById('custom-editor' + row.id);
+            const selectedRowSource: any = document.getElementById('source-td' + row.id);
+            const selectedRowTarget: any = document.getElementById('custom-editor' + row.id);
             // Event listener for input changes to update the content dynamically
 
             // Initial content update when the page loads
-            updateContent(selectedRow);
+            updateContent(selectedRowSource);
+            updateContent(selectedRowTarget);
         });
     }, [actionState.showWhiteSpace, virtualizedData]);
 
@@ -919,7 +907,7 @@ const VirtualizedTable = ({
                                                         onDrop={(e: any) => {
                                                             if (!actionState.trackChanges) {
                                                                 e.preventDefault();
-                                                                handleDrop({ e, dragSelectionRange, setDragSelectionRange })
+                                                                handleDrop({ e, dragSelectionRange, setDragSelectionRange, appStateData: appState.data, appDispatch })
                                                             }
                                                             handleDropAfter({ event: e, row, appState, appDispatch, handleInput, handleSelect, onSaveSegments })
                                                         }}
