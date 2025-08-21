@@ -17,6 +17,7 @@ import { handleDrop } from "src/helpers/custom-hooks/HandleDrop";
 import { handleDropAfter } from "src/helpers/custom-hooks/HandleDropAfter";
 
 import { saveCaretRange } from "src/helpers/custom-hooks/handleCursorPosition";
+import { restoreCaretByPoint, saveCaretByPoint } from "src/helpers/custom-hooks/caretByPoint";
 
 const VirtualizedTable = ({
     translationData, startIndex, endIndex, rowHeight, containerHeight, totalHeight, actionState, appState,
@@ -50,6 +51,9 @@ const VirtualizedTable = ({
     const [dragSelectionRange, setDragSelectionRange]: any = useState();
 
     const [lastFocusedRowId, setLastFocusedRowId] = useState<string | null>(null);
+
+    const [lastCaretRowId, setLastCaretRowId] = useState<string | null>(null);
+
 
 
     const getQueryParam = (parameterName: any) => {
@@ -238,29 +242,58 @@ const VirtualizedTable = ({
 
     // To place cursor at the end after scroll
 
-    function placeCaretAtEnd(el: HTMLElement) {
-        if (!el) return;
-        const range = document.createRange();
-        const sel = window.getSelection();
-        range.selectNodeContents(el);
-        range.collapse(false); // false = end
-        if (sel) {
-            sel.removeAllRanges();
-            sel.addRange(range);
-        }
+    // function placeCaretAtEnd(el: HTMLElement) {
+    //     if (!el) return;
+    //     const range = document.createRange();
+    //     const sel = window.getSelection();
+    //     range.selectNodeContents(el);
+    //     range.collapse(false); // false = end
+    //     if (sel) {
+    //         sel.removeAllRanges();
+    //         sel.addRange(range);
+    //     }
+    // }
+
+    // useEffect(() => {
+    //     // When virtualization re-renders visible rows
+    //     if (lastFocusedRowId) {
+    //         const el = document.getElementById("custom-editor" + lastFocusedRowId);
+    //         if (el) {
+    //             requestAnimationFrame(() => {
+    //                 placeCaretAtEnd(el);   // 👈 always move caret to end
+    //             });
+    //         }
+    //     }
+    // }, [virtualizedData, lastFocusedRowId]);
+
+    function rememberCaret(rowId: string) {
+        const root = document.getElementById("custom-editor" + rowId) as HTMLElement | null;
+        if (!root) return;
+        saveCaretByPoint(rowId, root);
+        setLastCaretRowId(rowId);
     }
 
     useEffect(() => {
-        // When virtualization re-renders visible rows
-        if (lastFocusedRowId) {
-            const el = document.getElementById("custom-editor" + lastFocusedRowId);
-            if (el) {
-                requestAnimationFrame(() => {
-                    placeCaretAtEnd(el);   // 👈 always move caret to end
-                });
-            }
-        }
-    }, [virtualizedData, lastFocusedRowId]);
+        if (!lastCaretRowId) return;
+
+        // Wait for layout & your other effects to settle
+        const raf1 = requestAnimationFrame(() => {
+            const raf2 = requestAnimationFrame(() => {
+                restoreCaretByPoint(lastCaretRowId);
+            });
+            // cleanup inner raf
+            return () => cancelAnimationFrame(raf2);
+        });
+
+        return () => cancelAnimationFrame(raf1);
+    }, [virtualizedData, startIndex, endIndex]);
+
+    useEffect(() => {
+        if (!lastCaretRowId) return;
+
+        const t = setTimeout(() => restoreCaretByPoint(lastCaretRowId), 520); // just after your 500ms work
+        return () => clearTimeout(t);
+    }, [virtualizedData, startIndex, endIndex]);
 
     // Function to save the cursor position
     function saveCaretPosition() {
@@ -924,7 +957,10 @@ const VirtualizedTable = ({
                                                             setPreviusTarget(document.getElementById("custom-editor" + row.id)?.innerHTML)
                                                             setLastFocusedRowId(row.id);   // 👈 track last focused row
 
+                                                            setLastCaretRowId(String(row.id));  // track focused row id
                                                         }}
+
+                                                        onKeyUp={() => { rememberCaret(row.id); }}    // add this handler
 
                                                         onCompositionStart={() => { setIsComposing(true); }}
                                                         onCompositionEnd={(e) => {
@@ -963,6 +999,8 @@ const VirtualizedTable = ({
                                                             // handleTargetClick(e, row);
                                                             // }
 
+                                                            rememberCaret(row.id);
+
                                                             const selection = window.getSelection();
                                                             if (selection && selection.rangeCount > 0) {
                                                                 const range = selection.getRangeAt(0);
@@ -988,6 +1026,8 @@ const VirtualizedTable = ({
                                                         // onKeyUp={(e: any) => { e?.preventDefault(); }}
                                                         onBlur={async (e) => {
                                                             const currentTarget: any = document.getElementById("custom-editor" + row.id)?.innerHTML;
+
+                                                            rememberCaret(row.id);
 
                                                             if (restrictSave) {
                                                                 e?.preventDefault();
@@ -1023,6 +1063,8 @@ const VirtualizedTable = ({
                                                             if (!isComposing) {
                                                                 handleInput(e, row);
                                                             }
+
+                                                            rememberCaret(row.id);
                                                         }}
 
                                                         onBeforeInput={(e: any) => {
@@ -1109,6 +1151,8 @@ const VirtualizedTable = ({
                                                                             data: appState.data,
                                                                             segmentFilters: appState.segmentFilters,
                                                                         });
+
+                                                                        rememberCaret(row.id);
 
                                                                         if (!hasSelection) {
                                                                             requestAnimationFrame(() => {
