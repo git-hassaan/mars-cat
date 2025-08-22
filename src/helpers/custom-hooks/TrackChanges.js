@@ -366,8 +366,8 @@ export const trackChanges = (evt) => {
 
                     // Replace _data to escape special HTML to render <special> content
                     ins.innerHTML = _data
-                        .replace(/<(?!\/?(ins|del|br)\b)/g, '&lt;')
-                        .replace(/(?<!<\/?(ins|del|br))>/g, '&gt;');
+                        .replace(/<(?!\/?(ins|del)\b)/g, '&lt;')
+                        .replace(/(?<!<\/?(ins|del))>/g, '&gt;');
                     range.insertNode(ins);
                 }
                 range.selectNodeContents(ins);//替死鬼

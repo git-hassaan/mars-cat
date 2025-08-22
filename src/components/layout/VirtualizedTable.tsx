@@ -970,9 +970,31 @@ const VirtualizedTable = ({
 
                                                         onDrag={() => localStorage.setItem('dragFromTarget', 'true')}
                                                         onDrop={(e: any) => {
+                                                            const data = e.dataTransfer?.getData('text/plain');
                                                             if (!actionState.trackChanges) {
                                                                 e.preventDefault();
                                                                 handleDrop({ e, dragSelectionRange, setDragSelectionRange, appStateData: appState.data, appDispatch })
+                                                            } else {
+                                                                // Add history for the segment from where the tag is being dropped
+                                                                const draggedRowId = localStorage.getItem('dragRowId');
+                                                                const dragFromTarget = localStorage.getItem('dragFromTarget');
+                                                                const draggedSegment = appState.data.find((item: any) => item.id == draggedRowId);
+
+                                                                if (draggedSegment && !draggedSegment.isLocked && dragFromTarget && data) {
+                                                                    setTimeout(() => {
+                                                                        appDispatch({
+                                                                            type: "ADD_HISTORY",
+                                                                            payload: {
+                                                                                id: draggedSegment.id,
+                                                                                history: draggedSegment.target.replaceAll(/<img\s+alt="(.*?)"[^>]*>/g, (_: any, altValue: any) => altValue),
+                                                                                state: draggedSegment.state,
+                                                                                tStatusType: draggedSegment.tStatusType,
+                                                                                tStatusValue: draggedSegment.tStatusValue,
+                                                                                isDropped: true
+                                                                            },
+                                                                        });
+                                                                    }, 100);
+                                                                }
                                                             }
                                                             handleDropAfter({ event: e, row, appState, appDispatch, handleInput, handleSelect, onSaveSegments })
                                                         }}
