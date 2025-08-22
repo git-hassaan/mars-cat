@@ -189,8 +189,8 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
         }
     };
 
+    const toText = (str: string) => str.replace(/<br\s*\/?>/gi, '\n');
     const handleKeyUp = (e: any) => {
-
         const splittedChunks: any = document.getElementsByClassName('chunks');
 
         if (splittedChunks) {
@@ -210,7 +210,7 @@ export default function SplitSegment({ splitModalOpen, setSplitModalOpen, appSta
                     img.replaceWith(document.createTextNode(altText));
                 });
 
-                return tempDiv.innerHTML;
+                return toText(tempDiv.innerHTML);
             });
 
             setTextFields(splitArray);
